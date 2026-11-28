@@ -271,3 +271,14 @@ Recorded in the repository on the day (the first version of this file); kept wor
   replaces the old one tonight, kept first on a named branch, and the owner reviews it on the live site. Why: the
   owner's call after the prototype was merged ("go ahead", "let's plan to run all in one night").
 
+
+## Nov 28, 2026: the domain, and the first page opens on the whole chip
+
+- **The site's address is now <https://opensilicon.cc/>** (a custom domain on GitHub Pages, set by the owner in the
+  repository's Pages settings; the old `focusxyz11.github.io/open-silicon-lab/` address redirects there). Every link
+  to the site in the repository points to it. No CNAME file: the site deploys by GitHub Actions, which ignores one.
+- **The first page opens on the whole chip with its twelve challenges** (today's `#/hold/chip`), and the fifty years is
+  one direct way in from it (`#/hold/years`, the years block itself and one link by name). The same page and camera,
+  started pulled back: the fifty years becomes a dive into one block, and the four walls are shown as the chip's state
+  rather than played on landing. Why: the owner found the first view (one transistor and the fifty years) a bit plain
+  as the way into the lab; landing on every way in at once also fits *no linear path*. Task #582, after #579.

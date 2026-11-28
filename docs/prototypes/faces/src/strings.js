@@ -135,7 +135,7 @@ export const STR = {
     ctl: { care: 'The line\'s care', step: 'Step of the line', clk: 'Clock to meet', arrange: 'Arrange' }, care: ['Rough', 'Good', 'The best there is'],
     step: { crystal: 'Crystal', deposit: 'Deposit', print: 'Print', etch: 'Etch', implant: 'Implant', wires: 'Wires' },
     f: { die: 'die', blocks: 'blocks', arranged: 'arranged as', clock: 'clock to meet', arrives: 'last carry arrives', slack: 'to spare', cell: 'one cell', cellV: '4 switches', rules: 'drawing rules', pass: 'kept', masks: 'masks', masksV: '4 layers', next: 'next', print: 'down the road to Print', spread: 'spread of the copies', step: 'step', wrong: 'copies wrong', dust: 'specks of dust', yield: 'good chips', cost: 'cost of a good chip' } },
-  site: 'https://focusxyz11.github.io/open-silicon-lab/',
+  site: 'https://opensilicon.cc/',
   aria: { world: 'Your computer, drawn as eight plates from matter up to mind, standing on its plot in a field of every recipe', zoomIn: 'Closer', zoomOut: 'Further out' }
 };
 export const t = (s, v) => (v ? String(s).replace(/\{(\w+)\}/g, (_, k) => (v[k] != null ? v[k] : '')) : s);
