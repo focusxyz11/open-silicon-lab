@@ -55,7 +55,7 @@
  "foot.aria": "关于实验室",
  "foot.line": "一个开放的芯片实验室，由人和 AI 一起公开建造。",
  "foot.log": "你的日志",
- "foot.logN": "已完成 {n}/{of} 个挑战",
+ "foot.logN": "已完成 {n} / {of} 个挑战",
  "foot.ways": "入口",
  "foot.first": "首页",
  "foot.island": "岛",
@@ -70,6 +70,6 @@
  "foot.report": "报告问题",
  "foot.port": "面向 AI 的开放端口",
  "foot.join": "加入",
- "foot.contrib": "贡献",
+ "foot.contrib": "参与贡献",
  "foot.mit": "MIT 许可证"
 }

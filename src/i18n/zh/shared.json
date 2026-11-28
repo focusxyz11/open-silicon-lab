@@ -12,7 +12,7 @@
  "machines.need.wildfire.why": "放出去之后什么都不用改：最要紧的是电池。",
  "machines.need.rover.t": "火星车",
  "machines.need.rover.d": "遥远、寒冷、受辐射轰击",
- "machines.need.rover.why": "它的导航要接收来自地球的更新，而它的表决器和核心必须精确，因为那里的辐射会翻转比特。",
+ "machines.need.rover.why": "它的导航要接收地球发来的更新，而表决器和核心必须分毫不差，因为那里的辐射会翻转比特。",
  "machines.need.radio.t": "无处不听的无线电",
  "machines.need.radio.d": "它周围的信号以纳秒为单位变化",
  "machines.need.radio.why": "它追踪的信号变化得比大多数硬件重新布线还快：找到并提取信号的部分必须每 100 纳秒重塑一次，而且提取必须精确。"
