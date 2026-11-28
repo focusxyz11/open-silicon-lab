@@ -5,6 +5,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
+import './ledger.setup.mjs';
+import { settled, archAttempts } from '../src/engines/ledger.js';
+import { seasonOf, VERSION } from '../src/engines/arch.js';
 
 function server() {
   const p = spawn(process.execPath, [new URL('../scripts/mcp.mjs', import.meta.url).pathname], { stdio: ['pipe', 'pipe', 'inherit'] });
@@ -133,8 +136,13 @@ test('an agent grows an architecture through the port: scores a history, takes a
     const G0 = (await S.tool('grow_architecture', { start: { where: 'near', carrier: 'spikes', told: 'events', shape: 'grid' } })).structuredContent;
     assert.equal(G0.recipe.key, 'near/spikes/events/grid'); assert.equal(G0.year, 0); assert.ok(G0.built && G0.how && G0.note);
     assert.equal(G0.needs.length, 6); assert.ok(G0.needs.every(n => typeof n.now === 'number' && n.name));
-    /* the ledger's attempts, people's and agents' apart, and the first to win each need */
-    assert.ok(G0.ledger.people >= 1 && G0.ledger.agents >= 1 && Object.keys(G0.ledger.firstToWin).length === 6);
+    /* the ledger's attempts of the current season, people's and agents' apart, and the first to win each need in it: a
+       closed season's attempts are its history (#480), so the port counts exactly the settled ledger's current season */
+    const L = archAttempts(settled());
+    assert.ok(Number.isInteger(G0.ledger.people) && Number.isInteger(G0.ledger.agents) && Object.keys(G0.ledger.firstToWin).length === 6);
+    assert.equal(G0.ledger.people, L.people.length); assert.equal(G0.ledger.agents, L.agents.length);
+    assert.ok(L.all.every(e => seasonOf(e) === VERSION), 'the current season\'s attempts only');
+    assert.deepEqual(Object.entries(G0.ledger.firstToWin).filter(([, v]) => v).map(([n]) => n).sort(), Object.keys(L.first).sort());
     assert.equal((await S.tool('architecture_forks', { start: G0.recipe.key, years: [] })).structuredContent.forks.length, 0, 'the agents wait for the first year');
     let h = { start: G0.recipe.key, years: [['people'], ['people'], ['people']], changes: [] };
     const F = (await S.tool('architecture_forks', h)).structuredContent;
@@ -154,10 +162,15 @@ test('an agent grows an architecture through the port: scores a history, takes a
        every attempt with its credit; the agent chooses where to sweep, and its attempt comes back as an entry */
     const Fd = (await S.tool('architecture_field', {})).structuredContent;
     assert.equal(Fd.niches.length, 6 * 4);
-    assert.ok(Fd.niches.some(n => n.champion && n.champion.id) && Fd.niches.some(n => n.champion && n.champion.built), 'champions held by the ledger\'s attempts and by built recipes');
+    assert.ok(Fd.niches.some(n => n.champion && n.champion.built), 'champions held by built recipes');
+    assert.ok(Fd.niches.every(n => !n.champion || n.champion.built || L.all.some(e => e.id === n.champion.id)), 'and by the current season\'s attempts, never a closed season\'s');
     assert.ok(Fd.niches.every(n => Number.isInteger(n.untried) && n.untried >= 0) && Fd.niches.some(n => n.untried > 0));
-    assert.ok(Fd.attempts.length >= 2 && Fd.attempts.every(a => a.id && a.recipe && typeof a.firstToTry === 'boolean' && ['people', 'agents'].includes(a.group)));
-    assert.ok(Fd.attempts.some(a => a.firstToTry), 'the first attempt at an untried recipe is credited');
+    assert.ok(Fd.attempts.every(a => a.id && a.recipe && typeof a.firstToTry === 'boolean' && ['people', 'agents'].includes(a.group)));
+    assert.deepEqual(Fd.attempts.map(a => a.id), L.all.map(e => e.id), 'every scored attempt of the current season, and only those');
+    assert.equal(Fd.attempts.filter(a => a.firstToTry).length, L.all.filter(e => e.firstTry).length, 'the first attempt at an untried recipe is credited');
+    /* a closed season's champions stay as history, people's and agents' alike: season 1's two examples hold niches */
+    const ex = L.past.filter(e => seasonOf(e) === 1 && e.state === 'first');
+    assert.ok(ex.length >= 2 && ex.every(e => Fd.pastChampions.some(c => c.season === 1 && c.id === e.id && c.by === e.by)), 'season 1\'s examples are its champions');
     /* the open genome (#452): a complete proposal comes back as an entry marked a guess; one that is not says what the contract asks */
     const G1 = (await S.tool('propose_gene', { gene: 'shape', option: 'ring', name: 'A ring', what: 'Units joined in a ring, each passing its result to the next.', effect: { energy: 1.2 }, carry: { units: [4, 16, 64] }, author: 'An agent', kind: 'ai', ai: 'Proposed by an AI agent through the open port.' })).structuredContent;
     assert.ok(G1.ok && /-gene-/.test(G1.entry.id) && G1.entry.file.includes('"carry"') && /guess/.test(G1.status), JSON.stringify(G1));
