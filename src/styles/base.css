@@ -163,9 +163,15 @@ html[data-move=turn]::view-transition-new(root) { animation-name: vt-turn-in; }
 .wy[aria-current=page] { background: color-mix(in srgb, var(--ink) 15%, transparent); }
 .wym { flex: none; width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
 .wym .wy-w, .wym .wy-s, .wym .wy-t { stroke: var(--accent); }
+/* the lab's home on GitHub, beside the ways in: its mark alone, in the bar's ink (not on a phone, where the Map's footer has the way to join) */
+.ghbtn { display: grid; place-items: center; flex: none; color: var(--ink); }
+.ghbtn svg { width: 18px; height: 18px; fill: currentColor; }
+@media (max-width: 720px) { .bar .ghbtn { display: none; } }
 /* where the bar has less room, the island and the stack are their marks alone (their words kept for a screen reader) */
 .wy .lg { line-height: 1; }
 @media (max-width: 1240px) { .wy:not(.logbtn) { padding: 6px 9px; } .wy:not(.logbtn) .lg { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+/* with GitHub beside the ways in, the stages close up a little on a narrower desktop */
+@media (max-width: 1360px) { .loop button { padding: 8px 9px; } .loop li + li::before { width: 12px; } }
 @media (max-width: 1080px) { .loop .ln { display: none; } .loop button { padding: 8px 9px; } .brand b { display: none; }
 }
 

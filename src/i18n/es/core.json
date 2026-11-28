@@ -71,5 +71,6 @@
  "foot.port": "El puerto abierto para la IA",
  "foot.join": "Participa",
  "foot.contrib": "Contribuir",
- "foot.mit": "Licencia MIT"
+ "foot.mit": "Licencia MIT",
+ "loop.githubK": "El laboratorio en GitHub: su código, sus incidencias y cómo participar (pestaña nueva)"
 }

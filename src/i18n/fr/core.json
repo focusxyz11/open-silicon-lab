@@ -71,5 +71,6 @@
  "foot.port": "Le port ouvert pour l'IA",
  "foot.join": "Participer",
  "foot.contrib": "Contribuer",
- "foot.mit": "Licence MIT"
+ "foot.mit": "Licence MIT",
+ "loop.githubK": "Le labo sur GitHub : son code, ses tickets et comment participer (nouvel onglet)"
 }
