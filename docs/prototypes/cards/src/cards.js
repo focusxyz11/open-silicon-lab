@@ -3,7 +3,7 @@
    open: what nobody knows. eng: for the build, the engine behind the picture. */
 const CARDS = {
   perfect: {
-    cap: "144 copies of one drawing. Each bar shows how close that copy’s slowest signal comes to the clock’s tick: a full bar is only just in time. Red: it arrives after the tick, so the copy fails.",
+    cap: "The disc is one wafer of copies of one drawing; darker is closer to late. Beside it, the same copies, each a square set down at the moment its slowest signal arrives. The blue line is the clock’s tick. Red: after the tick, so the copy fails.",
     stand: "A design is an idea and a chip is a thing. What goes wrong lives in the gap between the two.",
     why: ["A design is checked as if every copy were the same. The factory makes billions of copies that each differ a little, heat up and age. Margins, tests and spares all exist to cover that gap.", "A design written by AI is right only as far as its checks go. And the largest AI machines use so many chips that rare faults turn up every day.", "Bridges, medicines, laws and software meet the same gap: a plan that is right on paper, in a world that never matches the paper."],
     h: ['slower', 'The clock you ask for', 'faster'],
@@ -24,7 +24,7 @@ const CARDS = {
     eng: 'Built from <code>digital()</code> and <code>cleanOne()</code> in <code>src/engines/lens.js</code>: the share of bits read wrong is the tail of the noise past the line, and the energy goes with the square of the swing. The same formulas run here.'
   },
   vn: {
-    cap: "Ten runs, one in each row. The small squares are the parts’ answers; the large square is what their vote gives. Red: wrong.",
+    cap: "The rows are ten runs: the small squares are the parts’ answers, the large one is what their vote gives. The grid is every number of copies against every kind of part. Green: the whole beats one part. Red: the vote makes it worse. The blue frame is where you are.",
     stand: "Nothing reliable is made of reliable parts. It is made reliable by how unreliable parts are put together.",
     why: ["Memory corrects its own flipped bits. A data centre keeps running while machines in it fail every day. A car doubles the circuits a life depends on.", "A language model is a part that is sometimes wrong, and people now build systems out of many of them. Quantum computers will work only if error correction does.", "Cells die and the body lives. People make mistakes and an institution can still decide well, or badly. How the parts are joined makes the difference."],
     h: ['1 part', 'Copies that vote', '9 parts'], v: ['good parts', 'How often one part is wrong', 'bad parts'],
@@ -84,7 +84,7 @@ const CARDS = {
     eng: 'Exact logic: each bit of the answer flips when the noise crosses half its swing, so it is right until it is suddenly very wrong. Physics: currents add on one wire and the answer drifts with the noise. Energy per sum, 1 against 0.13, is the round figure of <code>src/engines/mortal.js</code>; the lab’s lens uses <code>paradigms.js</code>.'
   },
   eff: {
-    cap: "Each dot is an answer; its size is the energy it takes. The dashed ring is all the energy spent today.",
+    cap: "Each grey dot is an answer, as big as the energy it takes; the dashed ring is all the energy spent today. The line is where that leads as answers get cheaper, for this much appetite; the blue dot is where you are.",
     stand: "Each answer from a machine takes less energy every year, and the world’s computing uses more energy every year. Both are true at once.",
     why: ["A more efficient chip makes each task cheaper, so people find more tasks. The saving on each task and the growth in tasks pull against each other, and so far the growth has won.", "AI data centres are now planned around the power they can get. Whether better chips shrink that demand or feed it decides energy plans, prices and where things are built.", "Jevons saw it with coal and steam engines in 1865. It comes back with roads, lighting and every tool that makes something cheaper to do."],
     h: ['asks a little more', 'How eagerly the world asks as answers get cheaper', 'asks far more'], v: ['today’s cost', 'What each answer costs', '8× cheaper'],
