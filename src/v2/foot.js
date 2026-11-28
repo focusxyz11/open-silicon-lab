@@ -1,7 +1,4 @@
-/* The lab's ways in, in the bar and at the foot of the page.
-   In the bar, beside the loop, three of them (drawWays): the island, the Map, your stack, each its mark and its word,
-   the one you are on lit.
-   The lab's footer, one for every page that ends (the Map, Your log, the reading pages, the first page): the less
+/* The lab's footer, one for every page that ends (the Map, Your log, the reading pages, the first page): the less
    important things, kept out of the way of the picture. Who you are here (Your log, with how far you have come), the
    ways in, the lab itself (its sources, the record of the build, a problem to report, the open port for AI), and how to
    join. Two densities of the same list: the whole footer at the foot of a page that scrolls (footHtml), and one line
@@ -42,23 +39,6 @@ export function footLine(sources) {
     '<a href="#/you">' + esc(t('foot.log')) + '</a>', out(REPO, 'GitHub'), out(REPO + '/blob/main/CONTRIBUTING.md', t('foot.contrib')), '<a href="' + esc(REPO + '/blob/main/LICENSE') + '" target="_blank" rel="noopener">' + esc(t('foot.mit')) + '</a>'].join('');   // i18n-ok: GitHub is a name
 }
 
-/* ---- the bar's three ways in (index.html: #islebtn, #logbtn, #stackbtn). Their marks, drawn in the bar's ink with one
-   stroke in the lab's blue: an island on the water; the cut through the ground the Map is drawn as (the ground line,
-   and shafts dug down from it); a stack of blocks, each standing on the one below ---- */
-const svgOf = d => '<svg class="wym" viewBox="0 0 16 16" aria-hidden="true">' + d + '</svg>';
-const BAR = [['islebtn', 'island', svgOf('<path d="M2.6 9.6c0-3.1 2.4-5.4 5.6-5.4 3 0 5.2 1.8 5.2 4.3 0 2.5-2.4 3.4-5.3 3.4-3.1 0-5.5-.4-5.5-2.3z"/><path d="M1 14h14" class="wy-w"/>')],
-  ['logbtn', 'map', svgOf('<path d="M1 3.5h14"/><path d="M3.5 3.5v10M8 3.5v6M12.5 3.5v8" class="wy-s"/>'), 'log'],
-  ['stackbtn', 'stack', svgOf('<rect x="2" y="11" width="12" height="3"/><rect x="3.5" y="6.5" width="9" height="3"/><rect x="5" y="2" width="6" height="3" class="wy-t"/>')]];
-let drawn = '';
-/* drawn again only when the words change (a new language); k, the view now (the first part of the address), lights its way */
-export function drawWays(k) {
-  if (typeof document === 'undefined') return;
-  const key = BAR.map(([, w]) => t('loop.' + w) + t('loop.' + w + 'K')).join();
-  for (const [id, w, mark, route] of BAR) { const a = document.getElementById(id); if (!a) continue;
-    if (key !== drawn) { a.innerHTML = mark + '<span class="lg">' + esc(t('loop.' + w)) + '</span>'; a.title = t('loop.' + w + 'K'); }
-    if (k !== undefined) a.setAttribute('aria-current', k === (route || w) ? 'page' : 'false'); }
-  drawn = key;
-}
 /* Report a problem, at the foot, is ⚑ in the bar: Break it, opened at the page you are on */
 if (typeof document !== 'undefined') document.addEventListener('click', e => { const f = e.target.closest && e.target.closest('[data-foot-break]'); if (!f) return;
   e.preventDefault(); const b = document.getElementById('breakbtn'); if (b && b.getAttribute('aria-expanded') !== 'true') b.click(); });

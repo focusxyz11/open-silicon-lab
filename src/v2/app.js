@@ -26,7 +26,6 @@ import { setBetScene, setChipScene } from '../app/betscene.js';
 import { createHold } from './hold.js';
 import { boot as frame2Boot, reading as frame2Reading } from './frame2.js';
 import { V, $, showStage, esc, hue, qColor, follow, followW, been } from './shell.js';
-import { drawWays } from './foot.js';
 
 export function start() {
   /* each view's glue (src/v2/glue/) loads when its view first opens, after the glue it builds on, with its areas' words
@@ -185,7 +184,7 @@ export function start() {
     const loopHtml = '<ol>' + Way.STAGES.map((s, i) => { const st = s === 'open' ? null : Game.stepState(S, s), full = !!st && st.done === st.total, name = t('loop.stage.' + s), held = W.stage !== s && Way.holds(W, s);
       return '<li><button type="button" data-stage="' + s + '"' + (s === W.stage ? ' aria-current="step"' : '') + ' class="' + (full ? 'full' : '') + (s === chipS ? ' chip' : '') + (held ? ' holds' : '') + '" title="' + esc(held ? t('loop.same', { as: t('loop.as.' + s) }) : t('loop.at.' + s)) + '" aria-label="' + esc(st ? t('game.stepAria', { n: i, step: name, done: st.done, total: st.total }) : t('loop.at.open')) + '"><span class="ld">' + (full ? '✓' : '') + '</span><span class="ln">' + esc(name) + '</span></button></li>'; }).join('') + '</ol>';
     if (loopHtml + location.hash !== hudKey || !hudEl.querySelector(':scope > ol')) { hudKey = loopHtml + location.hash; hudEl.innerHTML = loopHtml; }
-    drawWays(); $('breakbtn').setAttribute('aria-label', t('break.btn')); $('breakbtn').title = t('break.btn');   /* the ways in beside the loop (src/v2/foot.js), and Break it */
+    $('breakbtn').setAttribute('aria-label', t('break.btn')); $('breakbtn').title = t('break.btn');
   }
   function along(stage) {
     const W = whereNow(), to = Way.alongTo(W, stage), c = to && Way.carryOf(W, to); if (!to) return; V.alongCarry = c ? { at: to, level: c } : null;
@@ -516,7 +515,7 @@ export function start() {
     if (!/^#\/do\/(cheaper|onebad|oxen|jevons)$/.test(location.hash)) setBetScene(null, null, '');
     /* What if? holds the world grey with its columns only while it is open */
     if (k !== 'whatif') V.leaveWhatif();
-    page.hidden = true; page.classList.remove('reading'); drawWays(k); $('logbtn').classList.remove('glow');
+    page.hidden = true; page.classList.remove('reading'); for (const [id, r] of [['islebtn', 'island'], ['logbtn', 'log'], ['stackbtn', 'stack']]) $(id).setAttribute('aria-current', k === r ? 'page' : 'false'); $('logbtn').classList.remove('glow');
     const after = pr => { hud(); return Promise.resolve(pr).then(hud); };
     const [view, rank] = viewOf(parts), from = viewNow, move = V.nextMove || (from === 'bench' && view === 'studio' ? 'out' : rank > rankNow ? 'in' : rank < rankNow ? 'out' : 'along');
     V.nextMove = null; viewNow = view; rankNow = rank;

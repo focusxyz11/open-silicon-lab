@@ -5,7 +5,7 @@ A static site: plain ES modules, one stylesheet and one folder of words, split b
 ```
 index.html              the site: the chip world (src/main2.js, src/v2/)
 classic.html            the earlier site's address, now leading to the chip world (the earlier site: branch claude/before-retire-2026-11)
-src/v2/app.js           the shell: routes in the address, the bar with the loop, the frame's modes, the island's sheet, the ways in (drawn by src/v2/foot.js), Break it; each view's glue loads when it opens
+src/v2/app.js           the shell: routes in the address, the bar with the loop, the frame's modes, the island's sheet, the ways in, Break it; each view's glue loads when it opens
 src/v2/shell.js         what the shell and its glue share: V (the shared state, and the functions one part lends another), $, esc (from src/core/esc.js), follow
 src/v2/glue/            one module per view's glue, each create()d once when its view first opens, after the glue it builds on (GLUE in app.js):
   island.js             the island's cards: a place's card (the caption in Look, the side panel in Do, Ask and Read more) with its dials and its inside, the lenses over the island, the Lab's inside

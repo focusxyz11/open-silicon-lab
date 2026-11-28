@@ -23,16 +23,16 @@ body.firstpage .bar .loop{display:none}
 .hold .anton em,.hold .red{color:var(--red);font-style:normal}
 .hold .dim{color:var(--mid)}
 .hbar .sp{flex:1}
-/* the twelve challenges in the bar: a ring of twelve (lit once done, the next in ink), the count inside, and the next
-   one by its name; a tap goes to the whole chip */
+/* the twelve challenges in the bar: a dial of twelve ticks in the order the story meets them (lit once done, the next
+   in ink), the count inside, and the next one by its name; a tap goes to the whole chip */
 .hbar .tally .tl-c{display:inline-flex;align-items:center;gap:9px;height:38px;padding:0 15px 0 5px;border:1px solid var(--line);border-radius:999px;color:var(--mid);font:inherit;letter-spacing:inherit;text-transform:inherit;transition:color .2s,border-color .2s}
 .hbar .tally .tl-c:hover{color:var(--ink);border-color:var(--ink)}.hbar .tally b{color:var(--ink);font-weight:700}
-.hbar .tl-ring{position:relative;flex:none;display:grid;place-items:center;width:28px;height:28px}
-.hbar .tl-r{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--line);stroke-width:2.6}
-.hbar .tl-r path{transition:stroke .3s}.hbar .tl-r path.on{stroke:var(--red)}.hbar .tl-r path.nx{stroke:var(--ink)}
-.hbar .tally .tl-x{font-size:10px;letter-spacing:0;line-height:1}
+.hbar .tl-r{position:relative;flex:none;display:grid;place-items:center;width:30px;height:30px}
+.hbar .tl-r i{position:absolute;left:13.5px;top:0;width:3px;height:7px;border-radius:1px;background:var(--line);transform-origin:1.5px 15px;transform:rotate(calc(var(--i)*30deg));transition:background .3s}
+.hbar .tl-r i.on{background:var(--red)}.hbar .tl-r i.nx{background:var(--ink)}
+.hbar .tally .tl-x{font-size:11px;letter-spacing:0;line-height:1}
 .hbar .tl-t{display:grid;gap:1px;text-align:left;line-height:1.15}
-.hbar .tl-k{font-size:9.5px;color:var(--mid)}.hbar .tl-k b{color:var(--mid);font-weight:600}
+.hbar .tl-k{font-size:11px;color:var(--mid)}.hbar .tl-k b{color:var(--mid);font-weight:600}
 .hbar .tl-nm{max-width:32ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink);font-weight:600}
 .hold .bbtn,.hbar .bbtn{height:calc(var(--u)*30);padding:0 calc(var(--u)*11);border:1px solid var(--hair);display:inline-flex;align-items:center;gap:6px;color:var(--mid);transition:color .2s,border-color .2s;background:var(--paper)}
 .hold .bbtn:hover,.hbar .bbtn:hover{color:var(--ink);border-color:var(--ink)}

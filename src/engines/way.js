@@ -30,8 +30,7 @@ export const nextPlace = place => {
   const s = stageOfPlace(place); return STAGE_PLACE[STAGES[(STAGES.indexOf(s) + 1) % STAGES.length]];
 };
 
-/* the reading pages of the Map and Your log: the Map (#/log) behind the bar's Map button, Your log (#/you, and its
-   old addresses #/challenges and #/questions) at the foot of every page (src/v2/foot.js) */
+/* the Map (#/log) and Your log (#/you) */
 export const LOG_PAGES = ['log', 'you', 'challenges', 'questions'];
 /* the data centre is flown through: each stop of the flight shows one level */
 const FLIGHT = ['building', 'building', 'rack', 'rack', 'board', 'chip'];
