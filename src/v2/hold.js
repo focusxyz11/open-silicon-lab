@@ -126,7 +126,7 @@ export function createHold(host, ctx = {}) {
   function fit() {
     if (!host.clientHeight) return;
     /* where the visitor is, before the new layout: kept through a resize or a phone turned sideways */
-    const keep = sized && !flying ? here.a : null, same = host.clientHeight === vh && host.clientWidth === VW;
+    const keep = sized && !flying ? here.a : null, same = !stale();
     u = fitU(); vh = host.clientHeight; VW = host.clientWidth; const W = VW, R = root.style, ph = PHONE(), land = ph && LAND(), small = W <= 760 || land;
     /* the bar: on a wide screen its small chip and squares grow a little with the page (a phone's bar, and one on its side, is lower) */
     const ub = ph || u <= 1 ? 1 : Math.min(1.3, 1 + (u - 1) * .5), barH = small ? 62 : Math.round(42 + 30 * ub); let rw = 0, bandH, cxs, SH, SHc = 0;
@@ -178,17 +178,19 @@ export function createHold(host, ctx = {}) {
     $$('.card', secs.years).forEach(c => { c.classList.remove('sc'); tall(c); });
     sized = true; slot._s = 0; plan(); chart.fit(); fitBar(); for (const id in plates) plates[id].paint(S.T, 0);
     if (pend) { const r = pend; pend = null; goAddr(r); } else if (keep) restore(keep);
-    /* only a window that changed shape scrolls by itself (onScroll): the type arriving, or the page shown again, does not */
+    /* only a window that changed shape scrolls by itself */
     if (!same) fitAt = performance.now();
   }
   /* where the visitor is, said so that any layout can find it again: in the fifty years, the count (so the year); after
      them, the part of the story (the pull back, a block's section, the end) and how far through it */
   const here = { a: null, y: -1, until: 0 }; let fitAt = -1e9;
+  /* after a turn, until fit has seen it (late on a slow machine), nothing reads or moves the place on the old layout */
+  const stale = () => sized && host.clientHeight && (host.clientHeight !== vh || host.clientWidth !== VW), fresh = () => stale() && fit();
   function anchor() {
     const y = host.scrollTop, sy = secs.years, wy = yOfD(DWALL);
     if (y < pull.offsetTop) { const yy = y - sy.offsetTop; return yy <= wy ? { d: dOfY(Math.max(0, yy)) } : { el: sy, past: (yy - wy) / Math.max(1, sy.offsetHeight - wy) }; }
     let el = pull; for (const k of ORDER.slice(1)) if (secs[k].offsetTop <= y + 1) el = secs[k]; if (end.offsetTop <= y + 1) el = end;
-    /* at the very end, the end itself (what arrives later keeps you landed) */
+    /* at the very end, the end (what arrives later keeps you there) */
     return { el, f: (y - el.offsetTop) / Math.max(1, el.offsetHeight), top: el.offsetTop, last: y >= host.scrollHeight - vh - 2 };
   }
   function yOf(a) { const sy = secs.years, wy = yOfD(DWALL);
@@ -200,7 +202,7 @@ export function createHold(host, ctx = {}) {
   /* the camera's path, from where the story's sections are now (again whenever a card grows or shrinks):
      [where on the page, what the camera frames there, whether it pulls back a little on the way in] */
   function plan() {
-    if (!sized) return; const ph = PHONE();
+    if (!sized) return; if (stale()) return fit(); const ph = PHONE();
     /* a block's name and its thing to try arrive together, one each side (on a phone, in turn); its question after */
     ORDER.slice(1).forEach(id => { const [a, b, c] = secs[id]._c; b.style.marginTop = ph ? '' : vh * .04 - a.offsetHeight + 'px'; if (c) c.style.top = ph ? '' : vh * .17 + a.offsetHeight + 14 * u + 'px';
       /* a long question is set smaller, never cut by the window */
@@ -240,17 +242,17 @@ export function createHold(host, ctx = {}) {
     if (k >= 1) land0(); onScroll(true); });
   for (const ev of ['wheel', 'touchstart', 'pointerdown']) host.addEventListener(ev, () => { if (anim) { land0(); onScroll(); } }, { passive: true });
   /* the steps after the wall: the whole chip, then each block as it arrives and its question; after the last, inside */
-  function step(dir) { touch(); const y = anim ? anim.y1 : host.scrollTop;
+  function step(dir) { touch(); fresh(); const y = anim ? anim.y1 : host.scrollTop;
     if (dir > 0) { const b = BEATS.find(b => b[0] > y + 12); if (b) fly(b[0], true); else if (goIn) goIn(); }
     else { const b = BEATS.filter(b => b[0] < y - 12).pop(); fly(b ? b[0] : secs.years.offsetTop + yOfD(DWALL), true); } }
-  function goPlate(id, d, full, smooth) { touch(); const sec = secs[id], ph = PHONE(); let top = sec.offsetTop + 2;
+  function goPlate(id, d, full, smooth) { touch(); fresh(); const sec = secs[id], ph = PHONE(); let top = sec.offsetTop + 2;
     if (id === 'years') top = sec.offsetTop + yOfD(d || 0);
     else if (ph) top = full ? sec.offsetTop + sec._c[1].offsetTop - parseFloat(getComputedStyle(sec._c[1]).top) + 6 : top;
     else if (full) top = fullY(sec);
     fly(top, smooth); }
   /* where a block's last card (its question, or else its thing to try) has come to rest */
   function fullY(sec) { const c = sec._c[2] || sec._c[1], st = parseFloat(getComputedStyle(c).top) || 0; c.style.position = 'static'; const nat = c.offsetTop; c.style.position = ''; return Math.max(sec.offsetTop + 2, sec.offsetTop + nat - st + 40); }
-  const goOver = () => { touch(); fly(p0 + vh * 1.1, true); };
+  const goOver = () => { touch(); fresh(); fly(p0 + vh * 1.1, true); };
   function goChallenge(id) { const [pid, d] = CH_AT[id]; goPlate(pid, d, false, true); }
   S.onWallGo = goOver;
 
@@ -263,23 +265,22 @@ export function createHold(host, ctx = {}) {
   function addrOf() { const a = here.a || anchor();
     if (a.d != null || a.past != null) { const d = a.past != null ? DWALL : a.d, m = momAt(d), y = yearShown(d); return m ? '#/hold/' + m.id : y <= yearShown(0) ? '#/' : '#/hold/years/' + y; }
     return a.el === pull ? '#/hold/chip' : a.el === end ? '#/hold/end' : '#/hold/' + a.el.dataset.id; }
-  function goAddr(r) { const p = r.replace(/^#\/?/, '').split('/'), id = p[1] || ''; said = r;
+  function goAddr(r) { fresh(); const p = r.replace(/^#\/?/, '').split('/'), id = p[1] || ''; said = r;
     if (p[0] !== 'hold' || !id) { host.scrollTo({ top: 0, behavior: 'instant' }); onScroll(); }
     else if (id === 'years') goPlate('years', clamp(dAt(+p[2] || 0), 0, DWALL), false, false);
     else if (id === 'chip') fly(p0 + vh * 1.1, false); else if (id === 'end') fly(host.scrollHeight, false);
     else if (secs[id] || CH_AT[id]) goPlate(...(secs[id] ? [id, null] : CH_AT[id]), false, false); }
   const fromAddr = () => { const r = location.hash || '#/'; if (r === said || !ours(r)) return; if (sized) goAddr(r); else pend = r; };
-  function settle() { if (!LIVE.on || flying || !sized || !ours(location.hash)) return; const a = addrOf(), b = /^#\/hold\/([a-z]+)$/.exec(a); said = a;
+  function settle() { if (!LIVE.on || flying || !sized || stale() || !ours(location.hash)) return; const a = addrOf(), b = /^#\/hold\/([a-z]+)$/.exec(a); said = a;
     if (a !== (location.hash || '#/')) history.replaceState(history.state, '', a);
     const blk = b && secs[b[1]] && b[1] !== 'years' ? b[1] : null; if (blk && blk !== sayBlk) say(PW[blk].name()); sayBlk = blk; }
 
   function onScroll() {
-    if (!sized) return;
+    if (!sized) return; if (stale()) return fit();
     const y = host.scrollTop; let id = 'years';
-    /* where you are changes only as the page scrolls: a call with nothing scrolled (a word filled in, a card grown) keeps
-       it, and so does a scroll the browser makes itself as the window changes shape (for half a second after a new
-       layout, the place the layout was given stands) */
-    if (host.clientHeight === vh && host.clientWidth === VW && !flying && !(here.a && performance.now() < here.until && Math.abs(y - here.y) < 2) && (!here.a || (Math.abs(y - here.y) >= 1 && performance.now() - fitAt > 500))) { here.a = anchor(); here.y = y; here.until = 0; } for (const k of ORDER) if (secs[k].offsetTop <= y + 1) id = k;
+    /* where you are changes only as you scroll: not with nothing scrolled (a card grown), nor for half a second after the
+       window changed shape (the browser's own scroll) */
+    if (!flying && !(here.a && performance.now() < here.until && Math.abs(y - here.y) < 2) && (!here.a || (Math.abs(y - here.y) >= 1 && performance.now() - fitAt > 500))) { here.a = anchor(); here.y = y; here.until = 0; } for (const k of ORDER) if (secs[k].offsetTop <= y + 1) id = k;
     if (y > 40) touch();
     if (y < pull.offsetTop) { if (!flying) { const yy = y - secs.years.offsetTop; Yr.set(yy >= yOfD(DWALL) - 2 ? DWALL : dOfY(yy)); } } else if (!flying && S.d < DWALL) Yr.set(DWALL);
     if (id !== cur) { cur = id; setHolding(false); } if (id !== 'years') more();
@@ -379,7 +380,7 @@ export function createHold(host, ctx = {}) {
 
   /* for checks */
   window.__hold = { set: v => goPlate('years', v === 99 ? DWALL : v, false, false), go: (id, d) => goPlate(id, d === 99 ? DWALL : d, true), ch: goChallenge, at: id => (id === 'pull' ? p0 + vh * 1.1 : secs[id].offsetTop), chartX: y => chart.el.getBoundingClientRect().left + chart.X(y),
-    state: () => ({ d: S.d, cur, chip: !yrs, fly: !!anim, holding: S.holding, done: Object.keys(S.done), tried: Object.keys(S.tried), place: S.place, kept: S.kept, ways: !!$('.w-ways button[data-way]:not([hidden])', story) }), S };
+    state: () => ({ d: S.d, cur, laid: !stale(), chip: !yrs, fly: !!anim, holding: S.holding, done: Object.keys(S.done), tried: Object.keys(S.tried), place: S.place, kept: S.kept, ways: !!$('.w-ways button[data-way]:not([hidden])', story) }), S };
 
   /* the page's type, once */
   let ready = null;
