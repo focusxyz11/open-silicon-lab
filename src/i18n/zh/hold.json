@@ -215,8 +215,6 @@
  "hd.chm.done": "已完成",
  "hd.chm.next": "下一个",
  "hd.nx.down": "下一级",
- "hd.foot.mit": "MIT 许可",
- "hd.foot.join": "参与贡献",
  "hd.step.back": "上一步",
  "hd.place.lab": "实验室",
  "hd.place.studio": "设计工作室",
@@ -427,5 +425,7 @@
  "hd.sk.block.m": "其他排布方式",
  "hd.sk.chip.m": "适合这项工作的芯片",
  "hd.sk.machine.m": "你的机器",
- "hd.step.in": "走进去"
+ "hd.step.in": "走进去",
+ "hd.rail.next": "下一个：{what}",
+ "hd.rail.all": "十二个全部完成"
 }

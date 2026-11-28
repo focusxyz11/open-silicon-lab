@@ -157,7 +157,7 @@ export function cardHtml(id, { levelHref = () => '#/', show = 'lens', been = new
     '<h1 class="qc-q">' + esc(t(Q(id).word)) + '</h1><p class="qc-stand">' + esc(w(id, 'stand')) + '</p></header>' +
     '<figure class="qc-fig"><div class="qc-pic' + (C.two ? ' two' : '') + (C.tall ? ' tall' : '') + '" data-qcpic><canvas role="img" aria-label="' + esc(t('qc.ui.picAria')) + '"></canvas><div class="qc-labels" aria-hidden="true"></div></div>' +
     '<figcaption class="qc-cap" data-qccap>' + esc(w(id, 'cap')) + '</figcaption></figure>' +
-    '<div class="qc-band"><div class="qc-ctl"><p class="qc-hint">' + esc(t('qc.ui.drag')) + '</p>' + slider('h', '↔', w(id, 'h')) + (C.two ? slider('v', '↕', w(id, 'v')) : '') + '<p class="qc-kept" data-qckept hidden><a href="#/log">' + esc(t('qc.ui.kept')) + '</a></p></div>' +
+    '<div class="qc-band"><div class="qc-ctl"><p class="qc-hint">' + esc(t('qc.ui.drag')) + '</p>' + slider('h', '↔', w(id, 'h')) + (C.two ? slider('v', '↕', w(id, 'v')) : '') + '<p class="qc-kept" data-qckept hidden><a href="#/you">' + esc(t('qc.ui.kept')) + '</a></p></div>' +
     '<div class="qc-reads" data-qcreads aria-live="polite"></div></div></div>' +
     '<aside class="qc-inlab" aria-label="' + esc(t('qc.ui.inlab')) + '">' +
     '<section class="qc-foot">' + footHtml(id, levelHref, show, been, done) + '</section>' +

@@ -27,13 +27,13 @@ import { swarmInput, swarmStart } from '../swarm.js';
 import { tuneInput, tuneType } from '../tunebox.js';
 import { WORLD_IDS } from '../../data/worlds.js';
 import { SEEK, foundAt } from '../../data/seek.js';
-import { readHtml } from '../frame2.js';
 import { V, $, esc, qColor, follow, followW } from '../shell.js';
 import { STAGES, stageOfPlace, unOn } from '../../engines/way.js';
 import { latticeHtml, drawWires } from '../lattice.js';
 import { pathOf } from '../../data/lattice.js';
 import { RUNGS } from '../../data/path.js';
 import { QUESTIONS } from '../../data/frame.js';
+import { footHtml as labFoot } from '../foot.js';
 
 export function create() {
   Object.assign(V, { showPage, showRead, showMachines, showWorld, showEcosystem, showWhatif, leaveWhatif, askStop });
@@ -107,63 +107,81 @@ export function create() {
     /* a cross-section of the chip world: the loop is the ground line, every place stands on it and digs down into its
        levels, and under them all lie the four depths every chip shares, each a finer grain */
     return '<section class="cwmap' + (latOn ? ' lattice' : '') + '"><header class="wm-head f2rhead"><p class="kicker">' + esc(t('loop.map')) + '</p><h1>' + esc(t('page.map.k')) + '</h1>' + arr + '<p class="lead">' + esc(t(latOn ? 'page.lat.lead' : 'page.map.lead')) + '</p>' +
-      (latOn ? key : '') + '<p class="wm-cnt small"><b>' + esc(t('page.map.ch', { n: got, of: all })) + '</b><b class="wm-bn">' + esc(beenN ? t('page.map.been', { n: beenN, of: Game.PLACES.length }) : t('page.map.start')) + '</b></p></header>' +
+      (latOn ? key : '') + '<p class="wm-cnt small"><b>' + esc(t('page.map.ch', { n: got, of: all })) + '</b><b class="wm-bn">' + esc(beenN ? t('page.map.been', { n: beenN, of: Game.PLACES.length }) : t('page.map.start')) + '</b></p>' +
+      /* a jump to anything by name (the / key opens it) */
+      '<div class="jump wm-jump"><input type="search" data-jump autocomplete="off" placeholder="' + esc(t('jump.ph')) + '" aria-label="' + esc(t('jump.ph')) + '"><div class="jumpres" data-jumpres></div></div></header>' +
       (latOn ? latticeOf(B) : '<div class="wm-x">' + first + '<div class="wm-axis wm-across small"><span>' + esc(t('page.map.across')) + '</span>' + key + '<span>' + esc(t('page.map.turn')) + '</span></div><div class="wm-grid" style="grid-template-columns:' + tracks.map(x => 'minmax(0,' + x.w + 'fr)').join(' ') + '">' + cols + '</div>' +
       '<div class="wm-every">' + tails + '<p class="wm-axis small"><span>' + esc(t('page.map.every')) + '</span><a href="#/stack">' + esc(t('page.map.stack')) + '</a></p><ol>' + every + '</ol></div></div>') + '</section>';
   }
-  /* the less important things, at the foot of the Map: the lab's home, how to join, the licence */
-  const footHtml = () => '<footer class="wm-foot small"><a href="' + REPO + '" target="_blank" rel="noopener">GitHub ↗</a><a href="' + REPO + '/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">' + esc(t('page.foot.join')) + ' ↗</a><a href="' + REPO + '/blob/main/LICENSE" target="_blank" rel="noopener">' + esc(t('page.foot.mit')) + '</a></footer>';   // i18n-ok: GitHub is a name
+  /* the lab's footer (src/v2/foot.js), at the foot of every reading page: Your log there, with how far you have come */
+  const footHtml = () => { const F = Game.firstPage(localStorage); return labFoot({ done: Game.CHALLENGES.filter(c => Game.isDone(V.S, c.id)).length + F.filter(c => c.done).length, of: Game.CHALLENGES.length + F.length, here: location.hash }); };
   /* where you came from, marked on the Map (the reading page's way back names it, src/v2/frame2.js) */
   function markHere() { const bk = V.page.querySelector('.f2back'), to = bk && bk.getAttribute('href'); if (!to || latOn) return;
     for (const a of V.page.querySelectorAll('.cwmap .wm-pn, .cwmap li > a, .cwmap .wm-sn > a, .cwmap .wm-fl > a, .cwmap .wm-cr, .cwmap .wm-tail a')) if (a.getAttribute('href') === to) (a.matches('.wm-cr, .wm-tail a') ? a : a.closest('li, .wm-pl, .wm-fl')).classList.add('here'); }   /* i18n-ok: selectors */
   function showPage(k0) {
-    const k = 'log'; V.pageNow = k0;
-    /* the arrangement and the path lit are in the address */
-    const parts = V.partsOf(location.hash); latOn = k0 === 'log' && parts[1] === 'lattice'; latPath = latOn && pathOf(parts[2]) ? parts[2] : null;
+    V.pageNow = k0;
+    if (k0 !== 'log') return showLog(k0);
+    /* the Map: the arrangement and the path lit are in the address */
+    const parts = V.partsOf(location.hash); latOn = parts[1] === 'lattice'; latPath = latOn && pathOf(parts[2]) ? parts[2] : null;
     if (latOn && !FACT) facts().then(() => { if (latOn && V.partsOf(location.hash)[0] === 'log') latDraw(); });
-    /* a reading page (Read, src/v2/frame2.js): the column alone, its way back to where you came from */
-    const head = '<p class="kicker">' + esc(t('loop.logK')) + '</p><h2 class="wm-logh">' + esc(t('loop.log')) + '</h2><p class="lead">' + esc(t('page.' + k + '.lead')) + '</p>';
-    let h = '', hc = '';
-    const C = Game.community(V.S);
-    if (k === 'log') {
-      const nx = Game.next(V.S);
-      h += '<div class="jump"><input type="search" data-jump autocomplete="off" placeholder="' + esc(t('jump.ph')) + '" aria-label="' + esc(t('jump.ph')) + '"><div class="jumpres" data-jumpres></div></div>';
-      if (nx) h += '<section class="stepsec"><h2>' + esc(t('loop.nextUp')) + '</h2><div class="grid">' + V.chCard(nx) + '</div></section>';
-      const F = Game.firstPage(localStorage);
-      /* the first page's twelve, met before the loop's own (src/v2/hold.js) */
-      hc += '<section class="stepsec" data-first><h2><span class="num">0</span>' + esc(t('page.log.hold')) + ' <span class="small muted">' + F.filter(c => c.done).length + '/' + F.length + '</span></h2><div class="stopdo">' +
-        F.map(c => '<a class="dochip' + (c.done ? ' done' : '') + '" href="' + c.href + '"><span class="kicker">' + esc(t(c.done ? 'trail.did' : 'trail.do')) + '</span><b>' + esc(t('hd.ch.' + c.id)) + '</b></a>').join('') + '</div></section>';
-      hc += '<h2 id="log-challenges">' + esc(t('nav.challenges')) + '</h2><p class="small muted">' + esc(t(nx ? 'page.challenges.lead' : 'game.allDone')) + '</p>' + Game.STEPS.map((s, i) => { const st = Game.stepState(V.S, s); return '<section class="stepsec"><h2><span class="num">' + (i + 1) + '</span>' + esc(t('game.step.' + s)) + ' <span class="small muted">' + esc(t('map.' + Game.STATION[s] + '.t')) + ' · ' + st.done + '/' + st.total + '</span></h2><div class="grid">' + Game.stepChallenges(s).map(V.chCard).join('') + '</div></section>'; }).join('');
-      hc += '<section class="stepsec"><h2><span class="num">⚙</span>' + esc(t('game.jobs')) + ' <span class="small muted">' + esc(t('game.jobsD')) + '</span></h2><div class="grid">' + C.breaks.map(b => V.chCard(V.chOf('break:' + b.of))).join('') + C.jobs.map(V.jobCard).join('') + '</div></section>';
-      /* never a list of every question: the ones you have met, as strands you can pick up again, one way to meet
-         the next, and the ones you asked yourself. Only the strand you followed last shows what lies underneath. */
-      const strands = Object.keys(V.S.met).filter(th => THREADS.some(x => x.id === th) && V.S.met[th].some(d => Game.trail(th).includes(d))), last = strands[strands.length - 1];
-      if (strands.length) h += '<section class="stepsec"><h2>' + esc(t('page.questions.met')) + '</h2>' + strands.slice().reverse().map(th => { const ds = V.S.met[th].filter(d => Game.trail(th).includes(d)), d = ds[ds.length - 1], key = th + '.' + d;
-        return '<div class="strand" style="--qc:' + qColor(key) + '"><a class="q" href="' + esc(follow(key)) + '">' + esc(t('stop.' + key + '.q')) + '</a><div class="chips">' + ds.map(x => '<a class="chipb" href="' + esc(follow(th + '.' + x)) + '">' + esc(t('depth.' + x + '.name')) + '</a>').join('') + '</div>' +
-          (th === last && rootShown(V.S.met[th], Game.didOn(V.S, th)) ? '<p class="small muted">' + esc(t('ui.rootOf')) + ' <em class="rootq">' + esc(t('thread.' + th + '.root')) + '</em></p>' : '') + '</div>'; }).join('') + '</section>';
-      /* what you looked for and found at a level: where, what you looked for, and the question it led into */
-      const found = Object.keys(SEEK).filter(lv => foundAt(V.S.looked, lv));
-      if (found.length) h += '<section class="stepsec"><h2>' + esc(t('seek.log')) + '</h2><div class="seeklog">' + found.map(lv => { const Q = SEEK[lv];
-        return '<div class="strand" style="--qc:' + qColor(Q.ask) + '"><a class="kicker" href="' + esc(Q.at) + '">' + esc(V.seekWhere(lv)) + '</a><p class="small muted">' + esc(t('seek.' + lv + '.find')) + '</p><a class="q" href="' + esc(follow(Q.ask)) + '">' + esc(t('stop.' + Q.ask + '.q')) + '</a></div>'; }).join('') + '</div></section>';
-      /* what you did on a core question's card (#549): the design kept, the line drawn, each leading back to its card */
-      const cards = Game.cardsKept(localStorage), cw = c => (c.q === 'human' ? t('page.log.card.human', { n: c.n }) : isFinite(c.years) ? t('page.log.card.moore', { n: +c.years.toPrecision(2) }) : t('page.log.card.mooreNever'));
-      if (cards.length) h += '<section class="stepsec"><h2>' + esc(t('page.log.cards')) + '</h2><div class="seeklog">' + cards.map(c => '<div class="strand"><a class="q" href="' + esc(c.href) + '">' + esc(t(QUESTIONS.find(x => x.id === c.q).word)) + '</a><p class="small muted">' + esc(cw(c)) + '</p></div>').join('') + '</div></section>';
-      const bk = Game.BEACON[Game.STATION[Game.chipAt(V.S)]];
-      h += '<section class="stepsec"><h2>' + esc(t(strands.length ? 'page.questions.next' : 'page.questions.first')) + '</h2><p class="small muted">' + esc(t('page.questions.where')) + '</p><div class="qgrid">' +
-        '<a class="qcard" href="' + esc(followW(bk)) + '" style="--qc:' + qColor(bk) + '"><span class="kicker">' + esc(t('map.' + Game.STATION[Game.chipAt(V.S)] + '.t')) + '</span><span class="q">' + esc(t('stop.' + bk + '.q')) + '</span><span class="small muted">' + esc(t('sheet.follow')) + '</span></a></div></section>';
-      const asked = C.W.entries.filter(e => e.kind === 'question');
-      h += '<section class="stepsec"><h2>' + esc(t('page.questions.asked')) + '</h2>' + (asked.length ? asked.slice().reverse().map(V.askedHtml).join('') : '<p class="small muted">' + esc(t('page.questions.none')) + '</p>') + '</section>' + hc;
-    }
-    V.page.innerHTML = '<div class="inner">' + mapHtml() + readHtml({ cls: 'logpage', head, text: h + '<p class="small muted">' + esc(t('page.preview')) + '</p>' }) + footHtml() + '</div>'; V.page.hidden = false; V.page.scrollTop = 0;
+    V.page.innerHTML = '<div class="inner">' + mapHtml() + '<p class="small muted wm-note">' + esc(t('page.preview')) + '</p>' + footHtml() + '</div>'; V.page.hidden = false; V.page.scrollTop = 0;
     requestAnimationFrame(() => { if (latOn) drawWires(V.page); else markHere(); });
-    if (k0 === 'challenges') { const el = $('log-challenges'); if (el) V.page.scrollTop = el.offsetTop - 96; }
+  }
+  /* Your log (#/you; #/challenges opens it at the challenges), reached from the foot of every page: never a list of
+     everything. At the top, three counts; then two columns: what you did (the next challenge, then the challenges of
+     each step of a chip's life folded into one row each with how far you have come, opened where you have begun or
+     where the next one is) and what you met (the questions you have met, the next one, what you found and kept, what
+     people asked: the latest three, the rest folded) */
+  function showLog(k0) {
+    latOn = false;
+    const C = Game.community(V.S), nx = Game.next(V.S), F = Game.firstPage(localStorage), B = beenSet(), ch = Game.CHALLENGES;
+    const fN = F.filter(c => c.done).length, got = ch.filter(c => Game.isDone(V.S, c.id)).length + fN, all = ch.length + F.length, beenN = Game.PLACES.filter(p => B['#/place/' + p]).length;
+    const strands = Object.keys(V.S.met).filter(th => THREADS.some(x => x.id === th) && V.S.met[th].some(d => Game.trail(th).includes(d))), last = strands[strands.length - 1];
+    const bar = (n, of) => '<span class="yl-bar" aria-hidden="true"><i style="width:' + (of ? (100 * n / of).toFixed(1) : 0) + '%"></i></span>';
+    const sum = '<ul class="yl-sum">' + [[got, all, 'page.log.sum.ch'], [beenN, Game.PLACES.length, 'page.log.sum.places'], [strands.length, null, 'page.log.sum.q']].map(([n, of, k]) =>
+      '<li><b>' + n + (of != null ? '<span>/' + of + '</span>' : '') + '</b><span class="small">' + esc(t(k, { n })) + '</span>' + (of != null ? bar(n, of) : '') + '</li>').join('') + '</ul>';
+    const head = '<header class="f2rhead yl-head"><p class="kicker">' + esc(t('loop.logK')) + '</p><h1>' + esc(t('loop.log')) + '</h1><p class="lead">' + esc(t('page.log.lead')) + '</p>' + sum + '</header>';
+    /* a challenge in a row: done or not, its name, where it is played */
+    const row = c => { const d = Game.isDone(V.S, c.id); return '<li><button type="button" class="yl-ch' + (d ? ' done' : '') + '" data-open="' + esc(c.id) + '"><span class="st" aria-hidden="true">' + (d ? '✓' : '') + '</span><b>' + esc(titleOf(c)) + '</b><span class="small muted">' + esc(V.whereOf(c)) + '</span></button></li>'; };
+    const fold = (num, name, sub, n, of, open, body, attrs = '') => '<details class="stepsec yl-step"' + (open ? ' open' : '') + attrs + '><summary><span class="num">' + num + '</span><b>' + esc(name) + '</b><span class="small muted yl-sub">' + esc(sub) + '</span>' + bar(n, of) + '<span class="yl-n small">' + n + '/' + of + '</span></summary>' + body + '</details>';
+    let did = '';
+    if (nx) did += '<div class="yl-next"><p class="kicker">' + esc(t('loop.nextUp')) + '</p>' + V.chCard(nx) + '</div>';
+    did += '<h3 id="log-challenges">' + esc(t('nav.challenges')) + '</h3><p class="small muted">' + esc(t(nx ? 'page.challenges.lead' : 'game.allDone')) + '</p>';
+    /* the first page's twelve, met before the loop's own (src/v2/hold.js) */
+    did += fold('0', t('page.log.hold'), t('hd.hero.k'), fN, F.length, fN > 0 && fN < F.length, '<div class="stopdo">' + F.map(c => '<a class="dochip' + (c.done ? ' done' : '') + '" href="' + c.href + '"><span class="kicker">' + esc(t(c.done ? 'trail.did' : 'trail.do')) + '</span><b>' + esc(t('hd.ch.' + c.id)) + '</b></a>').join('') + '</div>', ' data-first');
+    const nxStep = nx && Game.STEPS.find(s => Game.stepChallenges(s).some(c => c.id === nx.id));
+    did += Game.STEPS.map((s, i) => { const st = Game.stepState(V.S, s); return fold(i + 1, t('game.step.' + s), t('map.' + Game.STATION[s] + '.t'), st.done, st.total, s === nxStep || (st.done > 0 && st.done < st.total), '<ul class="yl-list">' + Game.stepChallenges(s).map(row).join('') + '</ul>'); }).join('');
+    const jobs = C.breaks.map(b => V.chOf('break:' + b.of)).filter(Boolean);
+    did += fold('⚙', t('game.jobs'), t('game.jobsD'), 0, jobs.length + C.jobs.length, false, '<ul class="yl-list">' + jobs.map(row).join('') + C.jobs.map(j => '<li><button type="button" class="yl-ch" data-job="' + j.need + '"><span class="st" aria-hidden="true">?</span><b>' + esc(t('design.proj.' + j.p + '.t')) + '</b><span class="small muted">' + esc(t('build.need.' + j.need + '.d')) + '</span></button></li>').join('') + '</ul>');
+    /* never a list of every question: the ones you have met, as strands you can pick up again, one way to meet the
+       next, and the ones people asked. Only the strand you followed last shows what lies underneath. */
+    let met = '';
+    if (strands.length) met += '<h3>' + esc(t('page.questions.met')) + '</h3>' + strands.slice().reverse().map(th => { const ds = V.S.met[th].filter(d => Game.trail(th).includes(d)), d = ds[ds.length - 1], key = th + '.' + d;
+      return '<div class="strand" style="--qc:' + qColor(key) + '"><a class="q" href="' + esc(follow(key)) + '">' + esc(t('stop.' + key + '.q')) + '</a><div class="chips">' + ds.map(x => '<a class="chipb" href="' + esc(follow(th + '.' + x)) + '">' + esc(t('depth.' + x + '.name')) + '</a>').join('') + '</div>' +
+        (th === last && rootShown(V.S.met[th], Game.didOn(V.S, th)) ? '<p class="small muted">' + esc(t('ui.rootOf')) + ' <em class="rootq">' + esc(t('thread.' + th + '.root')) + '</em></p>' : '') + '</div>'; }).join('');
+    const bk = Game.BEACON[Game.STATION[Game.chipAt(V.S)]];
+    met += '<h3>' + esc(t(strands.length ? 'page.questions.next' : 'page.questions.first')) + '</h3><div class="qgrid">' +
+      '<a class="qcard" href="' + esc(followW(bk)) + '" style="--qc:' + qColor(bk) + '"><span class="kicker">' + esc(t('map.' + Game.STATION[Game.chipAt(V.S)] + '.t')) + '</span><span class="q">' + esc(t('stop.' + bk + '.q')) + '</span><span class="small muted">' + esc(t('sheet.follow')) + '</span></a></div><p class="small muted">' + esc(t('page.questions.where')) + '</p>';
+    /* what you looked for and found at a level: where, what you looked for, and the question it led into */
+    const found = Object.keys(SEEK).filter(lv => foundAt(V.S.looked, lv));
+    if (found.length) met += '<h3>' + esc(t('seek.log')) + '</h3><div class="seeklog">' + found.map(lv => { const Q = SEEK[lv];
+      return '<div class="strand" style="--qc:' + qColor(Q.ask) + '"><a class="kicker" href="' + esc(Q.at) + '">' + esc(V.seekWhere(lv)) + '</a><p class="small muted">' + esc(t('seek.' + lv + '.find')) + '</p><a class="q" href="' + esc(follow(Q.ask)) + '">' + esc(t('stop.' + Q.ask + '.q')) + '</a></div>'; }).join('') + '</div>';
+    /* what you did on a core question's card (#549): the design kept, the line drawn, each leading back to its card */
+    const cards = Game.cardsKept(localStorage), cw = c => (c.q === 'human' ? t('page.log.card.human', { n: c.n }) : isFinite(c.years) ? t('page.log.card.moore', { n: +c.years.toPrecision(2) }) : t('page.log.card.mooreNever'));
+    if (cards.length) met += '<h3>' + esc(t('page.log.cards')) + '</h3><div class="seeklog">' + cards.map(c => '<div class="strand"><a class="q" href="' + esc(c.href) + '">' + esc(t(QUESTIONS.find(x => x.id === c.q).word)) + '</a><p class="small muted">' + esc(cw(c)) + '</p></div>').join('') + '</div>';
+    /* what people and agents asked: the latest three, the rest folded */
+    const asked = C.W.entries.filter(e => e.kind === 'question').slice().reverse();
+    met += '<h3>' + esc(t('page.questions.asked')) + '</h3>' + (asked.length ? asked.slice(0, 3).map(V.askedHtml).join('') + (asked.length > 3 ? '<details class="yl-more"><summary class="small">' + esc(t('page.log.more', { n: asked.length - 3 })) + '</summary>' + asked.slice(3).map(V.askedHtml).join('') + '</details>' : '') : '<p class="small muted">' + esc(t('page.questions.none')) + '</p>');
+    V.page.innerHTML = '<div class="inner"><article class="ylog logpage">' + head + '<div class="yl-cols"><section class="yl-did"><h2>' + esc(t('page.log.did')) + '</h2>' + did + '</section><section class="yl-met"><h2>' + esc(t('page.log.met')) + '</h2>' + met + '</section></div></article>' + footHtml() + '</div>';
+    V.page.hidden = false; V.page.scrollTop = 0;
+    if (k0 === 'challenges') requestAnimationFrame(() => { const el = $('log-challenges'); if (el) V.page.scrollTop += el.getBoundingClientRect().top - V.page.getBoundingClientRect().top - 96; });
   }
   /* reading: every experiment as a document (src/v2/read.js), over the island; the index is the questions and
      challenges there are, by what can be done with them now */
   function showRead(id) {
     if (!FACT) { facts().then(() => { if (V.partsOf(location.hash)[0] === 'read') showRead(id); }); return; }
     const ctx = { S: V.S, FACT, titleOf, chOf: V.chOf, didOn: Game.didOn };
-    V.page.innerHTML = '<div class="inner">' + (id ? Read.experimentHtml(id, ctx) : Read.indexHtml()) + '</div>';
+    V.page.innerHTML = '<div class="inner">' + (id ? Read.experimentHtml(id, ctx) : Read.indexHtml()) + footHtml() + '</div>';
     V.page.classList.add('reading'); V.page.hidden = false; V.page.scrollTop = 0;
   }
   V.page.addEventListener('input', e => { const f = e.target.closest('[data-readfind]'); if (f) Read.filterIndex(V.page, f.value); if (e.target.matches('[data-cyear]')) copiesInput(e.target); if (e.target.matches('[data-forms] [data-fcode]')) formsInput(e.target); if (e.target.matches('[data-tune] [data-tin]')) tuneType(e.target); });   /* i18n-ok: selectors */
@@ -171,7 +189,7 @@ export function create() {
   /* machines from shared blocks (src/v2/machines.js): a need, its machine on the stage, its layers, an agent that
      assembles it, and its challenge in Do (sub: 'do' or a layer) */
   function showMachines(need, sub) {
-    V.page.innerHTML = '<div class="inner"><div data-machines></div></div>';
+    V.page.innerHTML = '<div class="inner"><div data-machines></div>' + footHtml() + '</div>';
     V.page.hidden = false; V.page.scrollTop = 0;
     /* the claims behind new matter link to their sources in facts.json: drawn at once, and again when the facts arrive */
     const draw = () => { const el = V.page.querySelector('[data-machines]'); if (el && V.partsOf(location.hash)[0] === 'machines') machinesView(el, { need, sub, FACT, go: (id, to) => { location.hash = '#/machines/' + id + (to ? '/' + to : ''); },
@@ -209,7 +227,7 @@ export function create() {
     V.page.innerHTML = '<div class="inner"><p class="muted">' + esc(t('world.loading')) + '</p></div>';
     V.page.classList.add('reading'); V.page.hidden = false; V.page.scrollTop = 0;
     const draw = P => { if (location.hash !== shown) return;
-      V.page.innerHTML = '<div class="inner">' + Worlds.worldHtml(id, P, { chip: V.S.chip, q: q ? +q[1] : null, island: islandOf(id), arrive: atStop ? arriveHtml(id, atStop) : null }) + '</div>';
+      V.page.innerHTML = '<div class="inner">' + Worlds.worldHtml(id, P, { chip: V.S.chip, q: q ? +q[1] : null, island: islandOf(id), arrive: atStop ? arriveHtml(id, atStop) : null }) + footHtml() + '</div>';
       swarmStart(V.page);
       const el = q && V.page.querySelector('#q' + q[1]); if (el) el.scrollIntoView({ block: 'center' }); };
     const go = () => Worlds.loadWorld(id).then(draw, () => { V.page.querySelector('.inner').innerHTML += '<p>' + esc(t('world.missing')) + '</p>'; });

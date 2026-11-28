@@ -215,8 +215,6 @@
  "hd.chm.done": "Hecho",
  "hd.chm.next": "El siguiente",
  "hd.nx.down": "Un peldaño más abajo",
- "hd.foot.mit": "Licencia MIT",
- "hd.foot.join": "Contribuir",
  "hd.step.back": "Atrás",
  "hd.place.lab": "El Laboratorio",
  "hd.place.studio": "Estudio de diseño",
@@ -427,5 +425,7 @@
  "hd.sk.block.m": "otras disposiciones",
  "hd.sk.chip.m": "el chip para la tarea",
  "hd.sk.machine.m": "tu máquina",
- "hd.step.in": "Entrar"
+ "hd.step.in": "Entrar",
+ "hd.rail.next": "Siguiente: {what}",
+ "hd.rail.all": "Los doce, hechos"
 }

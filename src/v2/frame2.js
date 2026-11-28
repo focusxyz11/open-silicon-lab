@@ -25,8 +25,8 @@ export function boot() {
   const page = document.getElementById('page'), loop = document.getElementById('loop');
   if (page && typeof MutationObserver === 'function') new MutationObserver(() => readPage(page)).observe(page, { childList: true, subtree: true });
   if (loop && typeof MutationObserver === 'function') new MutationObserver(() => bar(loop)).observe(loop, { childList: true });
-  /* a phone (#275): the bar's log beside the loop, the notices in the sheet */
-  const log = document.getElementById('logbtn'), fit = () => fitBar();
+  /* a phone (#275): the ways in beside the loop, the notices in the sheet */
+  const log = document.getElementById('ways') || document.getElementById('logbtn'), fit = () => fitBar();
   if (typeof MutationObserver === 'function') [loop, log].forEach(n => { if (n) new MutationObserver(fit).observe(n, { childList: true, subtree: true, attributes: true }); });
   addEventListener('resize', () => { fit(); notices(); }); fit();
   /* a sheet or a font that arrives later changes how wide the loop is: the bar is fitted again (#380) */
@@ -49,7 +49,7 @@ export const reading = (h = location.hash) => READING.includes(routeOf(h));
    opened from it or from the address, and the first page for the map itself, so it never names the page you are on */
 export const backOf = (h, from, fromLog) => (fromLog ? '#/log' : from || (LOGS.includes(routeOf(h)) ? '#/' : '#/log'));
 /* the name of where an address is: its level, else its place, else the map */
-export const nameOf = h => { const k = routeOf(h); if (!k || k === 'home' || k === 'hold') return t('frame2.backFirst'); if (k === 'log') return t('frame2.backMap');
+export const nameOf = h => { const k = routeOf(h); if (!k || k === 'home' || k === 'hold') return t('frame2.backFirst'); if (k === 'log') return t('frame2.backMap'); if (k === 'you' || k === 'challenges' || k === 'questions') return t('loop.log');
   let W = null; try { W = whereOf(h); } catch (e) { W = null; }
   return W && W.level && has('depth.' + W.level + '.name') ? t('depth.' + W.level + '.name') : W && W.place && has('map.' + W.place + '.t') ? t('map.' + W.place + '.t') : k === 'island' ? t('map.home') : k === 'log' ? t('loop.log') : t('frame2.backMap'); };
 /* a reading page: its head (kicker, title, the line under it), its picture and its words. Without a picture the
@@ -341,12 +341,13 @@ export function notices() {
     else if (n.parentNode !== to) to.appendChild(n);
   }
 }
-/* the bar on a phone: Your log never covers the loop's dots; where there is no room for its words it is a mark, and
-   where there is still none, Reading is a mark too */
+/* the bar on a phone: the ways in (the island, the Map, your stack) never cover the loop's dots; where there is no room
+   for their words they are marks, and where there is still none, Reading is a mark too */
 function fitBar() {
-  const b = document.querySelector('.bar'), log = document.getElementById('logbtn'), loop = document.getElementById('loop'); if (!b || !log || !loop) return;
-  b.classList.remove('f2logmark', 'f2tight'); if (!phone()) return;
+  const b = document.querySelector('.bar'), log = document.getElementById('ways') || document.getElementById('logbtn'), loop = document.getElementById('loop'); if (!b || !log || !loop) return;
+  b.classList.remove('f2logmark', 'f2tight', 'f2dots'); if (!phone()) return;
   const ol = loop.querySelector('ol'), full = () => (ol || loop).getBoundingClientRect().right > log.getBoundingClientRect().left - 2 || loop.scrollWidth > loop.clientWidth + 1;
   if (full()) b.classList.add('f2logmark');
   if (full()) b.classList.add('f2tight');
+  if (full()) b.classList.add('f2dots');
 }
