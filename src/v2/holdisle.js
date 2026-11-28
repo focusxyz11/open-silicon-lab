@@ -8,6 +8,7 @@
 import { w, h, S, K, fg, onChange, lab } from './holdkit.js';
 import { at, put, out, glyph } from './holdplates.js';
 import { RUNGS } from '../data/path.js';
+import { footLine } from './foot.js';
 
 /* where on this page each rung was met, and what the visitor did there that makes it theirs (the atom and the mind are
    not on this page: they are new) */
@@ -79,8 +80,7 @@ export const ISLAND = {
    join, the licence), since the picture is the camera here. It returns the page's last step, the way in: plain
    navigation to your stack */
 export function landing(end, sources) {
-  /* the footer's module comes after the page's own (it is not the first page's to carry) */
-  if (end) import('./foot.js').then(m => { const f = h('footer', '', m.footLine(true)); f.querySelector('[data-foot-src]').onclick = sources; end.appendChild(f); });
+  if (end) { const f = h('footer', '', footLine(true)); f.querySelector('[data-foot-src]').onclick = sources; end.appendChild(f); }
   return () => { fromHere(); location.hash = '#/stack'; };
 }
 

@@ -1443,6 +1443,8 @@ main.stage .f2try:hover, main.stage .f2try:focus-visible { background: color-mix
   .bar.f2dots .loop [aria-current] .ln { display: none; }
   .bar.f2dots .loop [aria-current] { padding: 7px; }
   header.bar.f2reading.f2dots .loop button { padding: 12px 3px; }
+  header.bar.f2dots { gap: 3px; }
+  .bar.f2dots .wy { padding: 7px 4px; }
   header.bar.f2reading.f2dots .loop { gap: 2px; }
   .bar.f2reading.f2tight .loop .f2ri { display: block; }
 }
