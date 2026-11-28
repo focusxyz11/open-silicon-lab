@@ -129,9 +129,9 @@ export default async function run() {
       return N.length >= 3 && N.every((a, i) => N.every((b, j) => i === j || !cross(a, b)) && K.every(k => !cross(a, k))); }, null, { timeout: 90000, polling: 1000 })
       .catch(() => problems.push(tag + ': on a phone, names on the gate cover each other or the frame'));
     await np.waitForFunction(() => { if (location.hash !== '#/w/fail') location.hash = '#/w/fail';
-      const bar = document.querySelector('.bar.f2reading'), ol = bar && bar.querySelector('.loop ol'), log = document.getElementById('logbtn'); if (!ol || !log) return false;
+      const bar = document.querySelector('.bar.f2reading'), ol = bar && bar.querySelector('.loop ol'), log = document.getElementById('ways'); if (!ol || !log) return false;
       const L = ol.getBoundingClientRect(), G = log.getBoundingClientRect(), loop = bar.querySelector('.loop'); return L.right <= G.left && loop.scrollWidth <= loop.clientWidth + 1; }, null, { timeout: 30000, polling: 1000 })
-      .catch(() => problems.push(tag + ': on a reading page, Your log covers the loop\'s dots'));
+      .catch(() => problems.push(tag + ': on a reading page, the ways in cover the loop\'s dots'));
     await np.close(); }
   /* the gate on a phone (#436): framed closer, so it spans most of the width, and its names stand above and below it,
      never on it. Each name's point is on its part at the plan's edge (gate3d.js narrow.anchors), so the points span the

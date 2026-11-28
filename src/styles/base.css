@@ -82,7 +82,7 @@ body.firstpage .bar .loop { visibility: hidden; }
 /* a press is felt (not on the 3D labels: their transform is their place on the screen) */
 .btn { transition: transform .15s ease, filter .2s; }
 .lvchips a:active, .btn:active:not([disabled]), .tapcode .op:active { transform: scale(.94); }
-@media (prefers-reduced-motion: reduce) { .hero.intro, .btn.pulse, .pin3.here::after, .logbtn.glow, .loop .bump, .burst { animation: none !important; } .burst { display: none; }
+@media (prefers-reduced-motion: reduce) { .hero.intro, .btn.pulse, .pin3.here::after, .ways .logbtn.glow, .loop .bump, .burst { animation: none !important; } .burst { display: none; }
 }
 
 /* no cuts: going between views is a view transition. The bar, the dock and the frame's ornaments stay where they
@@ -155,9 +155,17 @@ html[data-move=turn]::view-transition-new(root) { animation-name: vt-turn-in; }
 .loop .ld { display: grid; place-items: center; flex: none; width: 10px; height: 10px; border-radius: 50%; border: 2px solid currentColor; font: 800 8px var(--mono); }
 .loop .full .ld { width: 14px; height: 14px; border-color: var(--good); background: var(--good); color: #06101f; }
 .loop button[aria-current] { background: var(--ink); color: var(--bg); }
-.logbtn { display: flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); text-decoration: none; color: var(--ink); font: 600 14px var(--sans); white-space: nowrap; }
-.logbtn:hover, .logbtn[aria-current=page] { background: color-mix(in srgb, var(--ink) 10%, transparent); }
-.logbtn .lgm { display: inline-block; width: 11px; height: 11px; margin-right: 6px; vertical-align: -1px; background: linear-gradient(var(--ink) 0 0) 0 0 / 3px 3px no-repeat, linear-gradient(var(--ink) 0 0) 4px 0 / 3px 3px no-repeat, linear-gradient(var(--ink) 0 0) 8px 0 / 3px 3px no-repeat, linear-gradient(var(--ink) 0 0) 0 4px / 3px 7px no-repeat, linear-gradient(var(--accent) 0 0) 4px 4px / 3px 3px no-repeat, linear-gradient(var(--ink) 0 0) 8px 4px / 3px 7px no-repeat, linear-gradient(var(--ink) 0 0) 4px 8px / 3px 3px no-repeat; opacity: .85; }
+/* the three ways in beside the loop (app.js): the island, the Map, your stack. One pill, each its mark (one stroke of
+   it in the lab's blue) and its word, the page you are on tinted */
+.ways { display: flex; align-items: center; flex: none; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; }
+.wy { display: flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px; text-decoration: none; color: var(--ink); font: 600 14px var(--sans); white-space: nowrap; transition: background .2s; }
+.wy:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.wy[aria-current=page] { background: color-mix(in srgb, var(--ink) 15%, transparent); }
+.wym { flex: none; width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.wym .wy-w, .wym .wy-s, .wym .wy-t { stroke: var(--accent); }
+/* where the bar has less room, the island and the stack are their marks alone (their words kept for a screen reader) */
+.wy .lg { line-height: 1; }
+@media (max-width: 1240px) { .wy:not(.logbtn) { padding: 6px 9px; } .wy:not(.logbtn) .lg { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
 @media (max-width: 1080px) { .loop .ln { display: none; } .loop button { padding: 8px 9px; } .brand b { display: none; }
 }
 
@@ -166,7 +174,7 @@ html[data-move=turn]::view-transition-new(root) { animation-name: vt-turn-in; }
   .loop { margin: 0 auto; }
   .loop li:last-child::after { display: none; }
   .loop button { gap: 5px; font-size: 13px; }
-  .logbtn { font-size: 13px; }
+  .wy { font-size: 13px; }
   .bar .round { width: 34px; height: 34px; margin-left: 0; order: 0; }
   .langbtn { height: 34px; padding: 0 8px; font-size: 12px; } .langbtn::after { display: none; }
 }
@@ -196,8 +204,8 @@ html[data-move=turn]::view-transition-new(root) { animation-name: vt-turn-in; }
 /* on a phone it stays in the bar, never over what is under it, and the panel opens just below the bar; on the first
    page, whose bar also holds the small chip and the challenges, Your log is its mark alone to make room */
 @media (max-width: 560px) {
-  .bar:has(.hbar) .logbtn { padding: 7px 10px; font-size: 0; }
-  .bar:has(.hbar) .logbtn .lgm { margin-right: 0; }
+  .bar:has(.hbar) .wy { padding: 7px 8px; }
+  .bar:has(.hbar) .wy .lg { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .breakp { top: 64px; right: 10px; width: calc(100% - 20px); max-height: calc(100% - 76px); padding: 14px 16px 16px; }
   .breakp h2 { font-size: 23px; }
 }
@@ -222,7 +230,9 @@ html[data-move=turn]::view-transition-new(root) { animation-name: vt-turn-in; }
   .loop li + li::before { width: 3px; }
   .loop button { padding: 12px 5px; }
   .loop [aria-current] { padding: 7px 9px; }
-  .logbtn { padding: 7px 9px; }
+  .ways { padding: 0; gap: 0; border: 0; }
+  .wy { padding: 7px 5px; }
+  .wy[aria-current=page] { padding: 7px 8px; }
 }
 /* The frame (#271): one frame, three modes, and the thing you are working on always gets the stage. The site's only
    frame since #276 (the one before it is kept on the branch claude/before-frame2-2026-11); src/core/styles.js loads

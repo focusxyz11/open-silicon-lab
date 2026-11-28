@@ -30,7 +30,7 @@ let LANG = 'en', MSG = {}, EN = {};
    every stop.*, 'game.ch' only the challenges' names among game.*; the longest prefix that fits decides. A prefix is in
    one area only */
 export const AREAS = {
-  core: ['ui', 'loop', 'hero', 'break', 'report', 'sheet', 'nav.challenges', 'nav.ecosystem', 'jump', 'frame2', 'home', 'exp', 'stop', 'depth',
+  core: ['ui', 'loop', 'foot', 'hero', 'break', 'report', 'sheet', 'nav.challenges', 'nav.ecosystem', 'jump', 'frame2', 'home', 'exp', 'stop', 'depth',
     'map', 'game.ch', 'game.stepAria', 'design.proj', 'build.aiUse', 'build.need', 'ledger.sign',
     'machines.ui.kicker', 'field.perfect.q', 'frame.size', 'board.aria', 'chipx.aria', 'dive.aria', 'lens.aria',
     'place.aria',

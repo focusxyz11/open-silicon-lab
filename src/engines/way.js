@@ -30,8 +30,8 @@ export const nextPlace = place => {
   const s = stageOfPlace(place); return STAGE_PLACE[STAGES[(STAGES.indexOf(s) + 1) % STAGES.length]];
 };
 
-/* the pages of Your log, behind the bar's log button */
-export const LOG_PAGES = ['log', 'challenges', 'questions'];
+/* the Map (#/log) and Your log (#/you) */
+export const LOG_PAGES = ['log', 'you', 'challenges', 'questions'];
 /* the data centre is flown through: each stop of the flight shows one level */
 const FLIGHT = ['building', 'building', 'rack', 'rack', 'board', 'chip'];
 /* and so is a phone (src/v2/phone3d-flight.js DEPTH) */

@@ -131,8 +131,9 @@ export const LOOP = [['open', 'lab', 500, 150], ['design', 'studio', 850, 310], 
 
 /* ---- the page's chapters, in order: the rail at the left. [id, the element it leads to] ---- */
 export const PARTS = [['years', 'hd-years'], ['walls', 'hd-s-switch'], ['next', 'hd-s-next'], ['arch', 'hd-s-arch'], ['machine', 'hd-s-machine'], ['island', 'hd-s-island']];
-/* ---- the challenges on this page, in the order they are met: each counted on the rail once it is done ---- */
-export const CHALS = ['gate', 'fit', 'job', 'knee', 'bug', 'light', 'guess', 'walls', 'floor', 'eras', 'arr', 'keep'];
+/* ---- the challenges on this page, in the order they are met (the dial in the bar goes round in it): each counted on
+   the rail once it is done ---- */
+export const CHALS = ['gate', 'fit', 'job', 'bug', 'knee', 'guess', 'light', 'walls', 'floor', 'eras', 'arr', 'keep'];
 /* where each is played: a block, and for the fifty years the count it waits at; its address is #/hold/<id> */
 export const CH_AT = { gate: ['years', 2.4], fit: ['years', 6], job: ['years', D71 + .6], knee: ['years', dAt(2006)], bug: ['years', D94 + .6], light: ['years', GEN(3) + .3], guess: ['years', dAt(2012)], walls: ['leak'], floor: ['next'], eras: ['eras'], arr: ['arr'], keep: ['machine'] };
 /* what a visitor does on the page is kept in this browser under this key (src/v2/holdkit.js); the lab reads only the

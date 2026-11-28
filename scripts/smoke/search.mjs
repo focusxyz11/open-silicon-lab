@@ -27,15 +27,22 @@ export default async function run() {
     await sp.evaluate(() => { location.hash = '#/place/phones/0'; });
     await sp.waitForFunction(() => { const n = document.querySelector('#flyLabels.seeking [data-hl="cable"]'); if (n && !document.querySelector('#flyui .seek [data-seek="cable"].looked')) n.click(); return !!document.querySelector('#flyui .seek[data-seekat="handset"].found') && !!document.querySelector('#flyui .askline.seeklit'); }, null, { timeout: 120000, polling: 3000 })
       .catch(() => problems.push(tag + ': in the phone\'s flight, tapping the cable\'s name on the picture does not find where the energy comes in'));
+    /* Your log, at the foot of every page (src/v2/foot.js): its card there leads to it, and it keeps what you found */
     await sp.evaluate(() => { location.hash = '#/log'; });
-    await sp.waitForFunction(() => document.querySelectorAll('#page .seeklog .strand').length === 4, null, { timeout: 20000, polling: 1000 })
-      .catch(() => problems.push(tag + ': your log does not keep what you found'));
+    await sp.waitForFunction(() => { const a = document.querySelector('#page:not([hidden]) .labfoot a.lf-log[href="#/you"]'); if (a && location.hash !== '#/you') a.click();
+      return location.hash === '#/you' && document.querySelectorAll('#page .seeklog .strand').length === 4 && document.querySelectorAll('#page .ylog .yl-sum li').length === 3; }, null, { timeout: 20000, polling: 1000 })
+      .catch(() => problems.push(tag + ': the footer does not lead to your log, or your log does not keep what you found'));
+    await sp.evaluate(() => { location.hash = '#/log'; });
     /* the bar's Map: the chip world on one page, six stages across, every place and level a link, challenges as dots, the
        places you have been marked */
     await sp.waitForFunction(() => document.querySelectorAll('#page .cwmap .wm-col').length === 6 && document.querySelectorAll('#page .cwmap .wm-pl a.wm-pn[href^="#/place/"]').length >= 10 &&
-      document.querySelectorAll('#page .cwmap .wm-dots a[href^="#/"]').length >= 40 && document.querySelectorAll('#page .cwmap .been').length >= 1 && document.querySelectorAll('#page .cwmap .wm-every li').length === 4 && document.querySelectorAll('#page .wm-foot a[href^="https://github.com/focusxyz11/open-silicon-lab"]').length === 3 &&
+      document.querySelectorAll('#page .cwmap .wm-dots a[href^="#/"]').length >= 40 && document.querySelectorAll('#page .cwmap .been').length >= 1 && document.querySelectorAll('#page .cwmap .wm-every li').length === 4 && document.querySelectorAll('#page .labfoot a[href^="https://github.com/focusxyz11/open-silicon-lab"]').length === 5 && !document.querySelector('#page .ylog') && !!document.querySelector('#page .cwmap [data-jump]') &&
       document.querySelector('#page .cwmap').scrollWidth <= innerWidth, null, { timeout: 15000, polling: 500 })
-      .catch(() => problems.push(tag + ': the map of the chip world does not show every stage, place and challenge, or where you have been'));
+      .catch(() => problems.push(tag + ': the map of the chip world does not show every stage, place and challenge, where you have been, the jump and the footer (and nothing of your log)'));
+    /* the bar's three ways in: the island, the Map, your stack, each lit where you are */
+    await sp.waitForFunction(() => { const W = [...document.querySelectorAll('.bar #ways a.wy')];
+      return W.map(a => a.getAttribute('href')).join() === '#/island,#/log,#/stack' && W.every(a => a.title && a.querySelector('svg.wym') && a.querySelector('.lg').textContent.trim()) && document.getElementById('logbtn').getAttribute('aria-current') === 'page'; }, null, { timeout: 15000, polling: 500 })
+      .catch(() => problems.push(tag + ': the bar does not hold the island, the Map and your stack, with the Map lit on the Map'));
     await sp.close(); }
   /* the Map's second arrangement, the lattice (#411): kinds of matter across, layers up, every cell something; what the
      lab has is linked, what is real elsewhere has its source; a path lit numbers its cells, wires them, and is in the

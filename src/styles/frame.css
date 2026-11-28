@@ -1348,6 +1348,8 @@ header.bar.f2reading .loop { display: flex; align-items: center; gap: 12px; }
 .bar.f2reading .loop .f2rk.f2rplace .f2ri { width: 12px; height: 12px; border: 2px solid currentColor; border-radius: 3px; background: none; }
 .bar.f2reading .loop ol { opacity: .72; }
 .bar.f2reading .loop ol:hover, .bar.f2reading .loop ol:focus-within { opacity: 1; }
+/* with the ways in beside it, the bar has room for Reading and the stages' names only on a wide screen: below, the stages are their dots (each still named on hover and to a screen reader) */
+@media (max-width: 1440px) { .bar.f2reading .loop .ln { display: none; } header.bar.f2reading .loop button { padding: 8px 9px; } }
 /* the reading page: the picture at the left, the head and the column at the right */
 .f2read { --f2-rw: 36em; display: grid; grid-template-columns: minmax(0, 1fr) min(var(--f2-rw), 56%); grid-template-rows: auto 1fr; grid-template-areas: "pic head" "pic col"; column-gap: clamp(32px, 3.4vw, 72px); align-items: start; font-size: 18.25px; }
 .f2read.f2nopic { grid-template-columns: min(var(--f2-rw), 100%); grid-template-areas: "head" "col"; justify-content: center; }
@@ -1433,12 +1435,17 @@ main.stage .f2try:hover, main.stage .f2try:focus-visible { background: color-mix
   .f2side > .dockwrap.peek .dock > .qlcard > :not(.qlq) { display: none; }
   main.stage .f2 .dock > .askline.seeklit { margin-left: 0; }
   main.stage .f2 > .dockwrap > .toast { position: static; inset: auto; z-index: auto; transform: none; flex: none; align-self: stretch; max-width: none; margin: 2px 0 6px; padding: 9px 14px; border-radius: 14px; text-align: center; font: 700 15px/1.35 var(--sans); box-shadow: none; }
-  /* the bar: Your log as a mark, its words kept for a screen reader */
-  .bar.f2logmark .logbtn { padding: 8px 10px; }
-  .bar.f2logmark .logbtn .lg { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .bar.f2logmark .logbtn::before { content: ''; width: 16px; height: 13px; background: linear-gradient(currentColor 0 0) 0 0 / 100% 2px no-repeat, linear-gradient(currentColor 0 0) 0 50% / 100% 2px no-repeat, linear-gradient(currentColor 0 0) 0 100% / 62% 2px no-repeat; }
+  /* the bar: the ways in as their marks, their words kept for a screen reader */
+  .bar.f2logmark .wy .lg { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   /* and on a narrower phone, with Break it in the bar too, Reading is its mark alone (its word kept for a screen reader) */
   .bar.f2tight .loop .f2rk { padding: 7px 9px; gap: 0; font-size: 0; }
+  /* and where there is still no room, the stage lit is its dot alone too */
+  .bar.f2dots .loop [aria-current] .ln { display: none; }
+  .bar.f2dots .loop [aria-current] { padding: 7px; }
+  header.bar.f2reading.f2dots .loop button { padding: 12px 3px; }
+  header.bar.f2dots { gap: 3px; }
+  .bar.f2dots .wy { padding: 7px 4px; }
+  header.bar.f2reading.f2dots .loop { gap: 2px; }
   .bar.f2reading.f2tight .loop .f2ri { display: block; }
 }
 

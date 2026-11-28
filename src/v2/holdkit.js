@@ -93,15 +93,16 @@ export function setRoot(r) { ROOT = r; readInk();
   r.addEventListener('mouseout', e => { const b = e.target.closest('.src'); if (b) b._want = 0; if (b && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('.srcpop'))) setTimeout(() => { const p = ROOT.querySelector('.srcpop'); if (p && !p.matches(':hover')) hidePop(); }, 220); });
   addEventListener('keydown', e => { if (LIVE.on && e.key === 'Escape' && ROOT.querySelector('.sheet.on,.srcpop.on')) { sheet(false); hidePop(); } }); }
 
-/* ---- the page's part of the lab's bar: the small chip (its map), the chapter, and the twelve challenges as one count
-   with a tick for each, lit once done; a tap flies to the whole chip, where they are (src/v2/holdchals.js) ---- */
+/* ---- the page's part of the bar: the small chip, the chapter, and the twelve as a dial (lit once done, the next in
+   ink), the count inside, the next by name; a tap flies to the whole chip (src/v2/holdchals.js) ---- */
 export function mkTop(mid, onTap) {
   const bar = h('div', 'hbar');
   if (mid) bar.appendChild(mid);
   bar.appendChild(h('span', 'sp'));
-  const tl = h('div', 'tally mono'), c = h('button', 'tl-c', '<span class="tl-n"></span><span class="tl-x"></span><span class="sq">' + CHALS.map(id => '<i data-ch="' + id + '"></i>').join('') + '</span>'); c.type = 'button'; c.onclick = onTap; tl.appendChild(c);
-  const paintTally = () => { const n = Object.keys(S.done).length, s = w('rail.chals', { n, of: CHALS.length }); $('.tl-n', tl).innerHTML = s; $('.tl-x', tl).innerHTML = '<b>' + n + '</b>/' + CHALS.length; c.setAttribute('aria-label', s.replace(/<[^>]+>/g, ''));
-    $$('[data-ch]', tl).forEach(b => b.classList.toggle('on', !!S.done[b.dataset.ch])); };
+  const tl = h('div', 'tally mono'), c = h('button', 'tl-c', '<span class="tl-r">' + CHALS.map((id, i) => '<i data-ch="' + id + '" style="--i:' + i + '"></i>').join('') + '<b class="tl-x"></b></span><span class="tl-t"><span class="tl-k"></span><span class="tl-nm"></span></span>'); c.type = 'button'; c.onclick = onTap; tl.appendChild(c);
+  const paintTally = () => { const n = Object.keys(S.done).length, k = w('rail.chals', { n, of: CHALS.length }), next = CHALS.find(id => !S.done[id]), say = next ? w('rail.next', { what: w('ch.' + next) }) : w('rail.all');
+    $('.tl-x', tl).textContent = n; $('.tl-k', tl).innerHTML = k; $('.tl-nm', tl).textContent = say; c.setAttribute('aria-label', k.replace(/<[^>]+>/g, '') + ' · ' + say);
+    $$('[data-ch]', tl).forEach(b => { b.classList.toggle('on', !!S.done[b.dataset.ch]); b.classList.toggle('nx', b.dataset.ch === next); }); };
   onChange(paintTally); paintTally(); bar.appendChild(tl);
   return bar;
 }
@@ -112,8 +113,6 @@ export function rove(el, pick) { const L = () => [...el.querySelectorAll('button
   el.addEventListener('keydown', e => { const bs = L(), i = bs.indexOf(document.activeElement); if (i < 0) return; const j = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: bs.length - 1 }[e.key]; if (j == null) return;
     e.preventDefault(); last = bs[(j + bs.length) % bs.length]; bs.forEach(b => { b.tabIndex = b === last ? 0 : -1; }); last.focus(); });
   el.addEventListener('focusout', () => setTimeout(set)); set(); return set; }
-/* where each challenge is played: a plate, and for the fifty years the count it waits at (src/data/hold.js) */
-export { CH_AT };
 
 /* ---- the plates after the wall, in order, and the words that go with each ---- */
 export const ORDER = ['years', 'leak', 'distance', 'power', 'price', 'next', 'levels', 'eras', 'arr', 'machine', 'island'];

@@ -215,8 +215,6 @@
  "hd.chm.done": "Done",
  "hd.chm.next": "Next",
  "hd.nx.down": "Down a rung",
- "hd.foot.mit": "MIT licence",
- "hd.foot.join": "Contribute",
  "hd.step.back": "Back",
  "hd.place.lab": "The Lab",
  "hd.place.studio": "Design studio",
@@ -427,5 +425,7 @@
  "hd.sk.block.m": "other arrangements",
  "hd.sk.chip.m": "the chip for the job",
  "hd.sk.machine.m": "your machine",
- "hd.step.in": "Go inside"
+ "hd.step.in": "Go inside",
+ "hd.rail.next": "Next: {what}",
+ "hd.rail.all": "All twelve done"
 }

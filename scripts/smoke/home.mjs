@@ -149,7 +149,7 @@ export default async function run() {
       await play('the chapters at the left do not lead to a chapter', () => { if (window.__hold.state().cur !== 'next') document.querySelector('#hd-root .b-rail button[data-ch="next"]').click(); return window.__hold.state().cur === 'next'; });
     } else { await play('the small chip in the bar does not open the whole chip', () => { document.querySelector('.bar .hbar .d-map button[data-id="arr"]').click(); return window.__hold.state().chip && document.querySelector('#hd-root .d-world').classList.contains('far'); });
       /* on a phone the twelve squares are one count, large enough to tap */
-      if (!(await hp.evaluate(() => { const c = document.querySelector('.bar .hbar .tally .tl-c'), r = c.getBoundingClientRect(); return r.height >= 36 && r.width >= 36 && /\d+\s*\/\s*12/.test(c.textContent) && getComputedStyle(c.querySelector('.sq')).display === 'none'; }))) problems.push(tag + ': the count of challenges in the bar is not one count, large enough to tap'); }
+      if (!(await hp.evaluate(() => { const c = document.querySelector('.bar .hbar .tally .tl-c'), r = c.getBoundingClientRect(); return r.height >= 36 && r.width >= 36 && /^\d+$/.test(c.querySelector('.tl-x').textContent) && c.querySelectorAll('.tl-r [data-ch]').length === 12 && getComputedStyle(c.querySelector('.tl-t')).display === 'none'; }))) problems.push(tag + ': the count of challenges in the bar is not one count, large enough to tap'); }
     /* the count in the bar flies to the whole chip, where every block wears its challenges as marks (all twelve, lit
        once done, each chapter's ticks in the rail at the left on a desktop); a mark takes you to its challenge. No
        window of their own */
@@ -258,10 +258,11 @@ async function kept() {
   /* a new language keeps the block */
   await kp.goto(base + 'index.html?lang=fr#/hold/machine'); await open();
   if (!(await play('a new language, or opening a block\'s address, does not land on the block', () => document.documentElement.lang === 'fr' && window.__hold.state().cur === 'machine' && location.hash === '#/hold/machine', null, 20000))) problems.push(tag + ': it was at ' + (await where()));
-  /* the Map shows the first page's twelve challenges, the one done, counted with the lab's; its log lists them */
+  /* the Map shows the first page's twelve challenges, the one done, counted with the lab's; Your log lists them */
   await kp.evaluate(() => { location.hash = '#/log'; });
-  await play('the Map does not show the first page\'s challenges, with the one done', () => document.querySelectorAll('#page:not([hidden]) .wm-first .wm-dots a').length === 12 && document.querySelectorAll('#page .wm-first .wm-dots a.on[href="#/hold/eras"]').length === 1 &&
-    document.querySelectorAll('#page [data-first] .dochip').length === 12 && document.querySelectorAll('#page [data-first] .dochip.done').length === 1, null, 60000);
+  await play('the Map does not show the first page\'s challenges, with the one done', () => document.querySelectorAll('#page:not([hidden]) .wm-first .wm-dots a').length === 12 && document.querySelectorAll('#page .wm-first .wm-dots a.on[href="#/hold/eras"]').length === 1, null, 60000);
+  await kp.evaluate(() => { location.hash = '#/you'; });
+  await play('your log does not list the first page\'s challenges, with the one done', () => document.querySelectorAll('#page:not([hidden]) [data-first] .dochip').length === 12 && document.querySelectorAll('#page [data-first] .dochip.done').length === 1, null, 60000);
   /* #/ alone opens at the start */
   await kp.goto(base + 'index.html?lang=en#/'); await open();
   await play('#/ does not open at the start', () => window.__hold.state().d < .1 && !window.__hold.state().chip && document.getElementById('home').scrollTop < 5 && location.hash === '#/');
@@ -281,13 +282,13 @@ async function barFits() {
     for (const bw of [761, 800, 900, 1024, 1180, 1280]) {
       await bp.setViewportSize({ width: bw, height: 800 });
       const bad = await bp.waitForFunction(bw => { if (innerWidth !== bw) return null;
-        const els = [...document.querySelectorAll('.bar .brand, .bar .hbar .d-map, .bar .hbar .b-chap, .bar .hbar .tally .tl-c, #breakbtn, #logbtn, #langbtn, #theme')].filter(e => getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 0);
+        const els = [...document.querySelectorAll('.bar .brand, .bar .hbar .d-map, .bar .hbar .b-chap, .bar .hbar .tally .tl-c, #breakbtn, #islebtn, #logbtn, #stackbtn, #langbtn, #theme')].filter(e => getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 0);
         const R = els.map(e => [e.id || e.className, e.getBoundingClientRect()]), out = [];
         for (let i = 0; i < R.length; i++) for (let j = i + 1; j < R.length; j++) { const a = R[i][1], c = R[j][1]; if (a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1) out.push(R[i][0] + ' over ' + R[j][0]); }
         for (const [n, e] of R) if (e.right > innerWidth) out.push(n + ' off the window');
         const two = e => { const rg = document.createRange(); rg.selectNodeContents(e); const t = [...rg.getClientRects()].filter(r => r.width).map(r => r.top); return t.length > 1 && Math.max(...t) - Math.min(...t) > parseFloat(getComputedStyle(e).fontSize) * .8; };
-        for (const e of document.querySelectorAll('.bar .hbar .b-chap, .bar .hbar .tally .tl-n, #logbtn')) if (getComputedStyle(e).display !== 'none' && two(e)) out.push((e.id || e.className) + ' breaks onto two lines');
-        return out.length ? null : 'ok'; }, bw, { timeout: 5000 }).then(() => null, () => bp.evaluate(() => [...document.querySelectorAll('.bar .hbar > *, #breakbtn, #logbtn, #langbtn, #theme')].map(e => (e.id || e.className) + ':' + Math.round(e.getBoundingClientRect().left) + '-' + Math.round(e.getBoundingClientRect().right)).join(' ')));
+        for (const e of document.querySelectorAll('.bar .hbar .b-chap, .bar .hbar .tally .tl-nm, .bar .hbar .tally .tl-k, .bar .wy')) if (getComputedStyle(e).display !== 'none' && two(e)) out.push((e.id || e.className) + ' breaks onto two lines');
+        return out.length ? null : 'ok'; }, bw, { timeout: 5000 }).then(() => null, () => bp.evaluate(() => [...document.querySelectorAll('.bar .hbar > *, #breakbtn, #islebtn, #logbtn, #stackbtn, #langbtn, #theme')].map(e => (e.id || e.className) + ':' + Math.round(e.getBoundingClientRect().left) + '-' + Math.round(e.getBoundingClientRect().right)).join(' ')));
       if (bad) problems.push(tag + ' at ' + bw + ' px in ' + l + ': its buttons overlap or wrap (' + bad + ')');
     }
   }

@@ -8,6 +8,7 @@
 import { w, h, S, K, fg, onChange, lab } from './holdkit.js';
 import { at, put, out, glyph } from './holdplates.js';
 import { RUNGS } from '../data/path.js';
+import { footLine } from './foot.js';
 
 /* where on this page each rung was met, and what the visitor did there that makes it theirs (the atom and the mind are
    not on this page: they are new) */
@@ -75,12 +76,11 @@ export const ISLAND = {
   out: () => w('sk.out', { n: RUNGS.filter(mine).length, of: N })
 };
 
-/* the foot of the page: the less important things, one line (the sources, the lab's home, how to join, the licence).
-   It returns the page's last step, the way in: plain navigation to your stack */
-const REPO = 'https://github.com/focusxyz11/open-silicon-lab';
+/* the foot of the page: the lab's footer as one line (src/v2/foot.js: the sources, Your log, the lab's home, how to
+   join, the licence), since the picture is the camera here. It returns the page's last step, the way in: plain
+   navigation to your stack */
 export function landing(end, sources) {
-  if (end) { const f = h('footer', '', '<button type="button" class="bbtn mono">' + w('sources') + '</button><a href="' + REPO + '" target="_blank" rel="noopener">GitHub ↗</a><a href="' + REPO + '/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">' + w('foot.join') + ' ↗</a><a href="' + REPO + '/blob/main/LICENSE" target="_blank" rel="noopener">' + w('foot.mit') + '</a>');   // i18n-ok: GitHub is a name
-    f.firstChild.onclick = sources; end.appendChild(f); }
+  if (end) { const f = h('footer', '', footLine(true)); f.querySelector('[data-foot-src]').onclick = sources; end.appendChild(f); }
   return () => { fromHere(); location.hash = '#/stack'; };
 }
 

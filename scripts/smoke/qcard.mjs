@@ -129,7 +129,7 @@ export default async function run() {
       const kept = await qp.waitForFunction(() => { try { return !!JSON.parse(localStorage.getItem('osl-cards') || '{}').human && !document.querySelector('#qcard [data-qckept]').hidden; } catch (e) { return false; } }, null, { timeout: 10000 }).then(() => true, () => false);
       if (!kept) problems.push(tag + ': a design tapped on Only humans is not kept');
       else {
-        await qp.evaluate(() => { location.hash = '#/log'; });
+        await qp.evaluate(() => { location.hash = '#/you'; });
         await qp.waitForFunction(() => !!document.querySelector('#page:not([hidden]) .logpage a[href="#/q/human"]'), null, { timeout: 30000 }).catch(() => problems.push(tag + ': the design kept on Only humans is not in your log'));
         await qp.evaluate(() => { try { localStorage.removeItem('osl-cards'); } catch (e) { /* no storage */ } });
       }
