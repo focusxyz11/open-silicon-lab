@@ -3,31 +3,39 @@
 const INST = {};
 const disc = (c, x, y, r) => { c.beginPath(); c.arc(x, y, r, 0, TAU); };
 
-/* ---- Perfect fails: one drawing, many copies, each its own speed ---- */
+/* ---- Perfect fails: one drawing, one wafer of copies, and the spread of when each one's slowest signal arrives ---- */
 INST.perfect = {
   u0: 0.615,
   setup(S) {
-    const r = rng(7); S.cols = 18; S.rows = 8; S.d = [];
-    for (let j = 0; j < S.rows; j++) for (let i = 0; i < S.cols; i++) {
-      const x = (i + .5) / S.cols * 2 - 1, y = (j + .5) / S.rows * 2 - 1;
-      S.d.push(0.86 + 0.05 * gauss(r) + 0.045 * (0.7 * x * x + 0.3 * y * y));   /* a little slower toward the wafer's edge */
+    const r = rng(7), n = 14; S.n = n; S.d = [];
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      const x = (i + .5) / n * 2 - 1, y = (j + .5) / n * 2 - 1, rr = x * x + y * y; if (rr > 0.94) continue;
+      S.d.push({ i, j, d: 0.845 + 0.05 * gauss(r) + 0.07 * rr });   /* a little slower toward the wafer's edge */
     }
   },
   frame(g, S) {
-    const { c, P, box: B } = g, T = lerp(1.32, 0.8, g.u);
-    const s = Math.min(B.w / S.cols, B.h / S.rows), x0 = B.x + (B.w - s * S.cols) / 2, y0 = B.y + (B.h - s * S.rows) / 2;
+    const { c, P, box: B } = g, T = lerp(1.32, 0.8, g.u), wide = B.w > 520;
+    /* the wafer: every copy where it was made, darker the closer it comes to late */
+    const Wd = wide ? Math.min(B.h, B.w * .4) : Math.min(B.h * .42, B.w * .5), wx = wide ? B.x : B.x + (B.w - Wd) / 2, wy = wide ? B.y + (B.h - Wd) / 2 : B.y, cs = Wd / S.n;
+    c.strokeStyle = P.line; c.lineWidth = 1; disc(c, wx + Wd / 2, wy + Wd / 2, Wd / 2); c.stroke();
     let late = 0;
-    S.d.forEach((d, k) => {
-      const x = x0 + (k % S.cols) * s + s * .1, y = y0 + ((k / S.cols) | 0) * s + s * .1, w = s * .8, fail = d > T, p = clamp((d / T - .55) / .45, .04, 1);
-      if (fail) late++;
-      c.globalAlpha = 1; c.strokeStyle = fail ? P.red : P.line; c.lineWidth = fail ? 1.5 : 1; c.strokeRect(x + .5, y + .5, w - 1, w - 1);
-      c.fillStyle = fail ? P.red : P.ink; c.globalAlpha = fail ? 0.85 : 0.55;
-      c.fillRect(x + 3, y + 3, Math.max(0, (w - 6) * p), w - 6);
-    });
+    for (const k of S.d) { const fail = k.d > T; if (fail) late++;
+      c.globalAlpha = fail ? .9 : .15 + .7 * clamp((k.d / T - .6) / .4); c.fillStyle = fail ? P.red : P.ink; c.fillRect(wx + k.i * cs + 1.2, wy + k.j * cs + 1.2, cs - 2.4, cs - 2.4); }
     c.globalAlpha = 1;
+    /* the same copies, each a square set down at the moment its slowest signal arrives; the tick is a line across them */
+    const hx = wide ? wx + Wd + 34 : B.x + 4, hw = B.x + B.w - hx - 6, hy0 = wide ? B.y + 18 : wy + Wd + 26, base = B.y + B.h - 22, lo = 0.72, hi = 1.36, bw = 0.0125, X = v => hx + hw * (v - lo) / (hi - lo);
+    const q = Math.max(2.5, Math.min(hw * bw / (hi - lo) - 1, (base - hy0) / 22 - 1)), cnt = {};
+    for (const k of S.d) { const b = Math.floor((k.d - lo) / bw), m = cnt[b] = (cnt[b] || 0) + 1, fail = k.d > T;
+      c.globalAlpha = fail ? .9 : .6; c.fillStyle = fail ? P.red : P.ink; c.fillRect(X(lo + b * bw), base - m * (q + 1), q, q); }
+    c.globalAlpha = 1; c.strokeStyle = P.line; c.lineWidth = 1; c.beginPath(); c.moveTo(hx, base + .5); c.lineTo(hx + hw, base + .5); c.stroke();
+    c.fillStyle = P.red; c.globalAlpha = .07; c.fillRect(X(T), hy0, hx + hw - X(T), base - hy0); c.globalAlpha = 1;
+    c.strokeStyle = P.blue; c.lineWidth = 2.5; c.beginPath(); c.moveTo(X(T), hy0 - 4); c.lineTo(X(T), base + 5); c.stroke(); c.fillStyle = P.blue; c.fillRect(X(T) - 5, hy0 + (base - hy0) / 2 - 16, 10, 32);
+    g.lab(X(T), hy0 - 22, 'the tick', 'ink', 'c'); g.lab(hx, base + 5, 'arrives early'); g.lab(hx + hw, base + 5, 'arrives late', late ? 'bad' : '', 'r');
+    if (wide) g.lab(wx + Wd / 2, B.y - 18, 'one wafer', '', 'c');
     return { reads: [
       { v: late + ' of ' + S.d.length, k: 'copies that fail at this clock', tone: late ? 'bad' : 'good' },
-      { v: times(1 / T), k: 'the clock, against the one the design was signed for' }] };
+      { v: times(1 / T), k: 'the clock, against the one the design was signed for' },
+      { v: pct((Math.max(...S.d.map(k => k.d)) - Math.min(...S.d.map(k => k.d))) / 0.9, 0), k: 'between the fastest copy and the slowest' }] };
   }
 };
 
@@ -69,22 +77,30 @@ const choose = (n, k) => { let x = 1; for (let i = 1; i <= k; i++) x = x * (n - 
 function blockOk(p, n) { const r = 1 - p; if (n === 1) return r; let ok = 0; for (let k = Math.ceil((n + 1) / 2); k <= n; k++) ok += choose(n, k) * r ** k * p ** (n - k); return ok * (1 - VOTER_P); }
 INST.vn = {
   u0: 0.25, v0: 0.5, hstep: 4,
-  frame(g, S) {
-    const { c, P, box: B } = g, n = [1, 3, 5, 7, 9][Math.round(g.u * 4)], p = 0.01 * Math.pow(60, g.v);
-    const R = 10, rowH = Math.min(30, (B.h - 22) / R), q = rowH * .6, step = 0.6, k0 = Math.floor(g.t / step), fr = g.still ? 0 : (g.t / step) % 1;
-    const wParts = n * rowH, gap = Math.min(70, B.w * .12), total = wParts + gap * 2 + rowH * 1.3, x0 = B.x + (B.w - total) / 2, xv = x0 + wParts + gap, xw = xv + gap;
-    for (let r = 0; r <= R; r++) {
-      const k = k0 - r, y = B.y + 24 + (r - 1 + fr) * rowH + rowH / 2, a = r === 0 ? fr : r === R ? 1 - fr : 1; if (a <= 0.01) continue;
-      const rr = rng((k + 1000) * 7919 + 17); let bad = 0;
-      for (let i = 0; i < 9; i++) { const w = rr() < p; if (i >= n) continue; if (w) bad++;
-        c.globalAlpha = a * (w ? .95 : .4); c.fillStyle = w ? P.red : P.ink; c.fillRect(x0 + i * rowH + (rowH - q) / 2, y - q / 2, q, q); }
+  frame(g) {
+    const { c, P, box: B } = g, NS = [1, 3, 5, 7, 9], ni = Math.round(g.u * 4), n = NS[ni], p = 0.01 * Math.pow(60, g.v), wide = B.w > 520;
+    /* ten runs: what each part answered, and what their vote gave */
+    const R = 10, lw = wide ? B.w * .44 : B.w, lh = wide ? B.h : B.h * .46, rowH = Math.min(26, (lh - 22) / R), q = rowH * .6;
+    const wParts = n * rowH, gap = Math.min(54, lw * .1), total = wParts + gap * 2 + rowH * 1.1, x0 = B.x + Math.max(0, (lw - total) / 2), xv = x0 + wParts + gap, xw = xv + gap;
+    for (let r = 1; r <= R; r++) {
+      const y = B.y + 24 + (r - 1) * rowH + rowH / 2, rr = rng((1000 - r) * 7919 + 17); let bad = 0;
+      for (let i = 0; i < 9; i++) { const w = rr() < p; if (i >= n) continue; if (w) bad++; c.globalAlpha = w ? .95 : .4; c.fillStyle = w ? P.red : P.ink; c.fillRect(x0 + i * rowH + (rowH - q) / 2, y - q / 2, q, q); }
       const wrong = n === 1 ? bad > 0 : bad > n / 2 || rr() < VOTER_P;
-      c.globalAlpha = a * .5; c.strokeStyle = P.muted; c.lineWidth = 1; c.beginPath(); c.moveTo(x0 + wParts + 4, y); c.lineTo(xw - 4, y); c.stroke();
-      if (n > 1) { c.globalAlpha = a; c.fillStyle = P.solid; disc(c, xv, y, 5); c.fill(); c.strokeStyle = P.muted; c.stroke(); }
-      c.globalAlpha = a; c.fillStyle = wrong ? P.red : P.ink; const Q2 = rowH * .8; c.fillRect(xw, y - Q2 / 2, Q2, Q2);
+      c.globalAlpha = .5; c.strokeStyle = P.muted; c.lineWidth = 1; c.beginPath(); c.moveTo(x0 + wParts + 4, y); c.lineTo(xw - 4, y); c.stroke();
+      if (n > 1) { c.globalAlpha = 1; c.fillStyle = P.solid; disc(c, xv, y, 4.5); c.fill(); c.strokeStyle = P.muted; c.stroke(); }
+      c.globalAlpha = 1; c.fillStyle = wrong ? P.red : P.ink; const Q2 = rowH * .8; c.fillRect(xw, y - Q2 / 2, Q2, Q2);
     }
-    c.globalAlpha = 1;
-    g.lab(x0 + wParts / 2, B.y, n === 1 ? 'one part' : n + ' parts', '', 'c'); if (n > 1 && gap > 58) g.lab(xv, B.y, 'the vote', '', 'c'); g.lab(xw + rowH * .4, B.y, 'the whole', 'ink', 'c');
+    g.lab(x0 + wParts / 2, B.y, n === 1 ? 'one part' : n + ' parts', '', 'c'); g.lab(xw + rowH * .4, B.y, 'the whole', 'ink', 'c');
+    /* the whole law at once: for every number of copies and every kind of part, does the vote help or harm? */
+    const rows = 12, mx = wide ? B.x + lw + 70 : B.x + 62, my = wide ? B.y + 22 : B.y + lh + 30, mw = B.x + B.w - mx - 8, mh = B.y + B.h - my - 22, cw = mw / 5, chh = mh / rows;
+    for (let a = 0; a < 5; a++) for (let b = 0; b < rows; b++) {
+      const pp = 0.01 * Math.pow(60, 1 - b / (rows - 1)), ratio = (1 - blockOk(pp, NS[a])) / pp, gain = Math.log10(ratio), x = mx + a * cw, y = my + b * chh;
+      c.fillStyle = gain < -0.01 ? P.green : gain > 0.01 ? P.red : P.muted; c.globalAlpha = gain < -0.01 ? clamp(.14 + -gain * .2, 0, .9) : gain > 0.01 ? clamp(.3 + gain * 2.5, 0, .9) : .12;
+      c.fillRect(x + 1, y + 1, cw - 2, chh - 2);
+    }
+    c.globalAlpha = 1; const yb = my + (1 - g.v) * (rows - 1) * chh; c.strokeStyle = P.blue; c.lineWidth = 2.5; c.strokeRect(mx + ni * cw + 1, yb + 1, cw - 2, chh - 2);
+    NS.forEach((k, a) => g.lab(mx + (a + .5) * cw, my + mh + 4, String(k), a === ni ? 'ink' : '', 'c'));
+    g.lab(mx - 8, my, '60% wrong', '', 'r'); g.lab(mx - 8, my + mh - 14, '1% wrong', '', 'r'); g.lab(mx + mw / 2, my - 20, 'copies that vote', '', 'c');
     const whole = 1 - blockOk(p, n);
     return { reads: [
       { v: oneIn(whole), k: 'runs the whole gets wrong', tone: whole < p * 0.999 ? 'good' : n > 1 ? 'bad' : '' },
@@ -131,16 +147,23 @@ INST.trust = {
 INST.eff = {
   u0: 0.8, v0: 0.34,
   frame(g) {
-    const { c, P, box: B } = g, a = lerp(0.5, 1.75, g.u), e = Math.pow(8, -g.v), asked = Math.pow(e, -a), total = asked * e;
-    const R0 = Math.min(B.w, B.h) * 0.225, cx = B.x + B.w / 2, cy = B.y + B.h / 2, N = Math.min(1700, Math.round(40 * asked)), cc = R0 / Math.sqrt(40) * Math.sqrt(e), rd = Math.max(0.9, cc * 0.46), rot = g.t * 0.04, fl = Math.floor(g.t * 4);
-    c.fillStyle = P.ink;
-    for (let k = 0; k < N; k++) {
-      const r = cc * Math.sqrt(k + .5), th = k * 2.399963 + rot, x = cx + r * Math.cos(th), y = cy + r * Math.sin(th);
-      const spark = !g.still && ((k * 2654435761 + fl * 40503) >>> 0) % 37 === 0;
-      c.fillStyle = spark ? P.warm : P.ink; c.globalAlpha = spark ? 1 : .62; disc(c, x, y, spark ? rd * 1.25 : rd); c.fill();
-    }
+    const { c, P, box: B } = g, a = lerp(0.5, 1.75, g.u), e = Math.pow(8, -g.v), asked = Math.pow(e, -a), total = asked * e, wide = B.w > 520;
+    /* the answers themselves: each dot one answer, as big as the energy it takes */
+    const lw = wide ? B.w * .5 : B.w, lh = wide ? B.h : B.h * .52, R0 = Math.min(lw, lh) * 0.225, cx = B.x + lw / 2, cy = B.y + lh / 2, N = Math.min(1700, Math.round(40 * asked)), cc = R0 / Math.sqrt(40) * Math.sqrt(e), rd = Math.max(0.9, cc * 0.46);
+    c.fillStyle = P.ink; c.globalAlpha = .62;
+    for (let k = 0; k < N; k++) { const r = cc * Math.sqrt(k + .5), th = k * 2.399963; disc(c, cx + r * Math.cos(th), cy + r * Math.sin(th), rd); c.fill(); }
     c.globalAlpha = 1; c.strokeStyle = P.muted; c.lineWidth = 1.2; c.setLineDash([5, 5]); disc(c, cx, cy, R0); c.stroke(); c.setLineDash([]);
     g.lab(cx + R0 * 0.72 + 6, cy - R0 * 0.72 - 16, 'today');
+    /* where this leads: all the energy as answers get cheaper, for this much appetite */
+    const px = wide ? B.x + lw + 50 : B.x + 50, py = wide ? B.y + 16 : B.y + lh + 22, pw = B.x + B.w - px - 10, ph = B.y + B.h - py - 24;
+    const X = ch => px + pw * Math.log(ch) / Math.log(8), Y = t => py + ph * (1 - (Math.log(t) + Math.log(8)) / (Math.log(8) * 2));
+    c.fillStyle = P.red; c.globalAlpha = .06; c.fillRect(px, py, pw, Y(1) - py); c.fillStyle = P.green; c.fillRect(px, Y(1), pw, py + ph - Y(1)); c.globalAlpha = 1;
+    c.strokeStyle = P.muted; c.lineWidth = 1.2; c.setLineDash([5, 5]); c.beginPath(); c.moveTo(px, Y(1)); c.lineTo(px + pw, Y(1)); c.stroke(); c.setLineDash([]);
+    c.strokeStyle = P.line; c.lineWidth = 1; c.strokeRect(px + .5, py + .5, pw - 1, ph - 1);
+    c.strokeStyle = total > 1.02 ? P.red : total < .98 ? P.green : P.ink; c.lineWidth = 2.5; c.beginPath(); for (let k = 0; k <= 40; k++) { const ch = Math.pow(8, k / 40), y = clamp(Y(Math.pow(ch, a - 1)), py, py + ph); k ? c.lineTo(X(ch), y) : c.moveTo(X(ch), y); } c.stroke();
+    c.fillStyle = P.blue; disc(c, X(1 / e), clamp(Y(total), py, py + ph), 6); c.fill(); c.strokeStyle = P.solid; c.lineWidth = 2; c.stroke();
+    g.lab(px + pw, Y(1) - 18, 'today’s energy', '', 'r'); g.lab(px + 6, py + 6, 'more energy than today', 'bad'); g.lab(px + 6, py + ph - 20, 'less than today');
+    g.lab(px, py + ph + 5, 'today’s cost'); g.lab(px + pw, py + ph + 5, '8× cheaper', '', 'r');
     const f = x => (x >= 1 ? times(x) : '÷' + (1 / x >= 10 ? (1 / x).toFixed(1) : (1 / x).toFixed(2)));
     return { reads: [
       { v: f(e), k: 'energy for one answer' },
