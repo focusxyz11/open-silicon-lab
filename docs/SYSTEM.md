@@ -110,6 +110,25 @@ use*) only where the step shows one, and walking the line to the test house or t
 same level at another stage. The logic is `stepsOf`, `levelOfStep`, `levelsOfSteps`, `stepOfLevel`, `inOutOfStep`
 and `holds` in `src/engines/way.js`, tested in `tests/way.test.mjs`.
 
+### A face by its address
+
+A level's card can be reached with one of its faces open, by one address (#549): `#/on/<face>/<address>`, where
+`<address>` is any address of a level (`#/dive/gate`, `#/place/datacentre/4`, `#/bench/need`, `#/stack/gate`) and
+`<face>` is
+
+- a core question's id, `#/on/perfect/dive/gate`: the level with that lens on, as if its mark had been tapped;
+- two ids joined by `+`, `#/on/perfect+trust/stack/gate`: the two held together (the second where it lives there too);
+- `do`, `#/on/do/line/print`: the level's Do, its challenges.
+
+The shell routes the address under it (`unOn` in `src/engines/way.js`; `whereOf` reads the cell under it, with `on`
+set) and leaves the face wanted; the level's frame opens it once it is at a level where the lens lives, after the
+view's own choice of face (`src/v2/glue/frame.js`, `open` and `lives` on the frame in `src/v2/frame.js`). While the
+face stays as it was opened, the address keeps it, so a reload or a shared link comes back to the same face; changed by
+hand the address follows it, and put down (or the level left) it is the level's own address again. Everywhere else a
+mark tapped is as it always was, and the address does not change. The core question cards lead out through it
+(`src/v2/qcard.js`): a lit level with the card's lens on, a level's challenges, a question from the field at its home,
+and a pair held.
+
 ### Questions from the field, and the seams
 
 The deepest questions in the lab are the ones the field itself was stuck on (`src/data/questions.js`; the framework

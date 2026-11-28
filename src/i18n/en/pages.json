@@ -166,6 +166,13 @@
  "page.map.every": "Inside every chip, wherever it is used: four depths, each a finer grain",
  "page.map.hold": "The first page",
  "page.log.hold": "On the first page",
+ "page.log.cards": "On the question cards",
+ "page.log.card.human": "You kept design {n} of a thousand that all pass.",
+ "page.log.card.moore": {
+  "one": "Your line: a doubling every year.",
+  "other": "Your line: a doubling every {n} years."
+ },
+ "page.log.card.mooreNever": "Your line: it never doubles again.",
  "page.map.arrange": "Arrange by",
  "page.map.byLife": "a chip’s life",
  "page.map.byMatter": "matter and layers",

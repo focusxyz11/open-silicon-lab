@@ -29,10 +29,11 @@ import { WORLD_IDS } from '../../data/worlds.js';
 import { SEEK, foundAt } from '../../data/seek.js';
 import { readHtml } from '../frame2.js';
 import { V, $, esc, qColor, follow, followW } from '../shell.js';
-import { STAGES, stageOfPlace } from '../../engines/way.js';
+import { STAGES, stageOfPlace, unOn } from '../../engines/way.js';
 import { latticeHtml, drawWires } from '../lattice.js';
 import { pathOf } from '../../data/lattice.js';
 import { RUNGS } from '../../data/path.js';
+import { QUESTIONS } from '../../data/frame.js';
 
 export function create() {
   Object.assign(V, { showPage, showRead, showMachines, showWorld, showEcosystem, showWhatif, leaveWhatif, askStop });
@@ -42,9 +43,9 @@ export function create() {
   /* the map of the chip world: everything in the lab on one page. Across, a chip's life round the loop (Open, Design,
      Make, Test, Ship, Use); down, from each place through its levels; under them the four depths every chip shares.
      Each cell leads to its view; its dots are the challenges played there (filled once done); a cell you have
-     been to is marked (the addresses you opened, kept in this browser) */
+     been to is marked (the addresses you opened, kept in this browser; one opened with a face, #/on/…, as its level) */
   const BEEN_KEY = 'osl-been';
-  const beenSet = () => { try { return JSON.parse(localStorage.getItem(BEEN_KEY) || '{}'); } catch (e) { return {}; } };
+  const beenSet = () => { try { const B = JSON.parse(localStorage.getItem(BEEN_KEY) || '{}'); Object.keys(B).forEach(k => { B[unOn(k)] = 1; }); return B; } catch (e) { return {}; } };
   /* the Map has two arrangements (#411): by a chip's life (#/log), and by matter and layers, the lattice
      (#/log/lattice[/<path>], src/v2/lattice.js). A path lit and the matter shown on a phone change the page in place,
      and the address with them */
@@ -144,6 +145,9 @@ export function create() {
       const found = Object.keys(SEEK).filter(lv => foundAt(V.S.looked, lv));
       if (found.length) h += '<section class="stepsec"><h2>' + esc(t('seek.log')) + '</h2><div class="seeklog">' + found.map(lv => { const Q = SEEK[lv];
         return '<div class="strand" style="--qc:' + qColor(Q.ask) + '"><a class="kicker" href="' + esc(Q.at) + '">' + esc(V.seekWhere(lv)) + '</a><p class="small muted">' + esc(t('seek.' + lv + '.find')) + '</p><a class="q" href="' + esc(follow(Q.ask)) + '">' + esc(t('stop.' + Q.ask + '.q')) + '</a></div>'; }).join('') + '</div></section>';
+      /* what you did on a core question's card (#549): the design kept, the line drawn, each leading back to its card */
+      const cards = Game.cardsKept(localStorage), cw = c => (c.q === 'human' ? t('page.log.card.human', { n: c.n }) : isFinite(c.years) ? t('page.log.card.moore', { n: +c.years.toPrecision(2) }) : t('page.log.card.mooreNever'));
+      if (cards.length) h += '<section class="stepsec"><h2>' + esc(t('page.log.cards')) + '</h2><div class="seeklog">' + cards.map(c => '<div class="strand"><a class="q" href="' + esc(c.href) + '">' + esc(t(QUESTIONS.find(x => x.id === c.q).word)) + '</a><p class="small muted">' + esc(cw(c)) + '</p></div>').join('') + '</div></section>';
       const bk = Game.BEACON[Game.STATION[Game.chipAt(V.S)]];
       h += '<section class="stepsec"><h2>' + esc(t(strands.length ? 'page.questions.next' : 'page.questions.first')) + '</h2><p class="small muted">' + esc(t('page.questions.where')) + '</p><div class="qgrid">' +
         '<a class="qcard" href="' + esc(followW(bk)) + '" style="--qc:' + qColor(bk) + '"><span class="kicker">' + esc(t('map.' + Game.STATION[Game.chipAt(V.S)] + '.t')) + '</span><span class="q">' + esc(t('stop.' + bk + '.q')) + '</span><span class="small muted">' + esc(t('sheet.follow')) + '</span></a></div></section>';

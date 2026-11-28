@@ -41,6 +41,7 @@ import * as PU from './purpose.js';
 import { PIC, passedPic, makePen, glyph } from './pics.js';
 import * as FX from './faces.js';
 import * as GR from './grow.js';
+import { unOn } from '../../engines/way.js';
 
 const NR = RUNGS.length, KEY = 'osl-stack';
 const lerp = (a, b, u) => a + (b - a) * u, ease = u => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2), smooth = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
@@ -192,7 +193,7 @@ export function createStack(host, opts = {}) {
     if (u >= 1) { const d = anim.done; anim = null; stackAt = null; if (d) d(); ui(); }
   }
   /* the address says where you are: the field (and a niche on it), your stack, or one rung */
-  function address() { if (!on) return; const fp = face === 'use' ? '' : '/' + face, h = view.level === 'field' ? '#/stack/field' : view.level === 'rung' ? '#/stack' + fp + '/' + RUNGS[view.i] : '#/stack' + fp; if (location.hash !== h) { history.replaceState(null, '', h); if (opts.moved) opts.moved(); } }
+  function address() { if (!on) return; const fp = face === 'use' ? '' : '/' + face, h = view.level === 'field' ? '#/stack/field' : view.level === 'rung' ? '#/stack' + fp + '/' + RUNGS[view.i] : '#/stack' + fp; if (unOn(location.hash) !== h) { history.replaceState(null, '', h); if (opts.moved) opts.moved(); } }   /* a face opened by its address (#/on/…/stack/<rung>, #549) is kept while the rung is */
   /* the moves */
   function goField() { view.level = 'field'; view.i = -1; closeAll(); fly(poseField(), 1100); ui(); }
   function goNear(n, ri) { view.level = 'field'; view.i = -1; view.n = n; view.r = ri; closeAll(); fly(poseNear(n, ri), 900); ui(); }
