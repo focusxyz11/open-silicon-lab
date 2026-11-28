@@ -30,6 +30,7 @@ import { normalLevers, PUZZLES } from '../engines/ripple.js';
 import { normalAgent } from '../data/agent.js';
 import { CHALLENGES, challengeOf, isDone, OPENS, FRONT_ASK, KEY, CHECKED, readState } from './loop.js';
 import { CHALS as FIRST_CHALS, HOLD_KEY, heldDone } from '../data/hold.js';
+import { keptOf, doublingOf } from './qckept.js';
 export * from './loop.js';
 
 /* a circuit's starting description: the job's own, or one that is almost right (a fix-it job) */
@@ -117,6 +118,15 @@ export function normalState(s) {
    each with its address and whether it is done; the Map and your log count them with the lab's */
 export function firstPage(store) { let o = null; try { o = JSON.parse(store.getItem(HOLD_KEY) || 'null'); } catch (e) { o = null; }
   const d = heldDone(o); return FIRST_CHALS.map(id => ({ id, href: '#/hold/' + id, done: !!d[id] })); }
+/* what you did on a core question's card (#549, src/v2/qcard.js), for your log: the design kept on Only humans (n, which
+   of the thousand that pass, from 1) and the line drawn on The next Moore's law (years: a doubling every so many years,
+   Infinity for never), each with its card's address. No ledger entry yet */
+export function cardsKept(store) {
+  const K = keptOf(store), out = [];
+  if (K.human) out.push({ q: 'human', href: '#/q/human', n: K.human.k + 1 });
+  if (K.moore) out.push({ q: 'moore', href: '#/q/moore', years: doublingOf(K.moore.v) });
+  return out;
+}
 export function load(store) { try { return normalState(JSON.parse(store.getItem(KEY) || 'null')); } catch (e) { return fresh(); } }
 /* the state the shell read before the engines came (readState): what they check, checked now, in place */
 export function complete(s) { const n = normalState(s); CHECKED.forEach(k => { s[k] = n[k]; }); return s; }
