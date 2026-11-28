@@ -86,6 +86,25 @@ body:has(#qcard:not([hidden])) .bar .loop { visibility: hidden; }
 .qc-asks small { display: block; margin-top: 2px; font: 400 13px/1.3 var(--sans); font-style: normal; color: var(--muted); }
 .qc-counts { margin: 12px 0 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font: 400 13.5px/1.3 var(--sans); color: var(--muted); }
 .qc-counts b { font: 500 13px var(--mono); font-stretch: 85%; color: var(--ink); }
+/* the ways out (#549): lit by its challenges or experiments, a cell is outlined with a dot (filled green once all there
+   are done) or a ring, as on the Map; a level you have been to wears a folded corner; the field's questions and the
+   held pair lead on */
+.qc-foot .c.on.dim { fill: var(--panel-solid); stroke: var(--warm); stroke-width: 1.2; }
+.qc-foot .dot { fill: var(--warm); pointer-events: none; }
+.qc-foot .dot.done { fill: var(--good); }
+.qc-foot .ring { fill: none; stroke: var(--warm); stroke-width: 1.3; pointer-events: none; }
+.qc-foot .bn { fill: var(--ink); opacity: .55; pointer-events: none; }
+.qc-bys { margin: 6px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.qc-by { font: 400 13.5px/1.2 var(--sans); color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+.qc-by b { font: 500 13px var(--mono); font-stretch: 85%; color: var(--ink); }
+.qc-by:hover { border-color: var(--warm); color: var(--ink); }
+.qc-by[aria-pressed="true"] { border-color: var(--warm); background: var(--panel-solid); color: var(--ink); box-shadow: inset 0 0 0 1px var(--warm); }
+.qc-ask { color: inherit; text-decoration: underline; text-decoration-color: var(--line); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.qc-ask:hover, .qc-ask:focus-visible { color: var(--accent); text-decoration-color: currentColor; }
+.qc-join .qc-ways { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.qc-kept { margin: 2px 0 0; font: 400 13px/1.3 var(--sans); }
+.qc-kept a { color: var(--accent); text-decoration: none; }
+.qc-kept a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* narrower: the lab under the reading; a phone: one column, the picture, the reading, the lab */
 @media (max-width: 1080px) {

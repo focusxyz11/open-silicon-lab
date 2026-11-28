@@ -15,8 +15,10 @@ import { rungOfChallenge } from '../../engines/path.js';
 import { purposesOf } from '../../engines/ledger.js';
 import * as Arch from '../../engines/arch.js';
 import { keep, signHtml, signOf, slipHtml, slipClick, refusal, draftOf } from '../commons.js';
+import { unOn } from '../../engines/way.js';
 
-const here = () => /^#\/stack(\/|$)/.test(location.hash);
+/* the stack's address, also under a face opened by its address (#/on/<lens>+<lens>/stack/<rung>, #549) */
+const here = () => /^#\/stack(\/|$)/.test(unOn(location.hash));
 export function create() {
   let view = null, el = null;
   window.addEventListener('hashchange', () => { if (view && !here()) view.hide(); });
@@ -49,7 +51,7 @@ export function create() {
       /* the lab's one frame and card, worn by the stack (#447) */
       o.card = C.wear(V, el, view, { stones: o.stones });
     }
-    const p = location.hash.split('/').slice(2), face = /^(design|make|use)$/.test(p[0]) ? p.shift() : 'use';
+    const p = unOn(location.hash).split('/').slice(2), face = /^(design|make|use)$/.test(p[0]) ? p.shift() : 'use';
     view.show(p[0], face);
   });
 }

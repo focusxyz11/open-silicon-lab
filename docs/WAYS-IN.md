@@ -17,7 +17,7 @@ one obvious move; 4 or more is a tool.
 | A rung of the ladder | `#/stack/<rung>` | the stack flown to that rung, its controls in Do (`#/stack/chip`: Do 14, thirteen stepping stones) | the rung's controls, its stones (`#/do/<id>`), along its faces | 4 |
 | *the island* (quieter link) | `#/island` | the 3D map of places, the welcome card | a place (tap), the loop, the Map | 2 |
 | *the Map* (quieter link) | `#/log` | the cut through the ground: the loop as the ground line, each place a shaft of its levels, your log under it | any level or place by a tap, the lattice, jump by name | 3 |
-| A core question on a moment or a wall | `#/q/<id>` (since #517) | one question's card: the question, a still picture, why it matters, where it lives | a lit level (lands with the lens on), It meets | 1 |
+| A core question on a moment or a wall | `#/q/<id>` (since #517) | one question's card: the question, a still picture, why it matters, where it lives | a lit level (one address with the lens on, `#/on/<id>/<address>`), its challenges' levels (`#/on/do/…`), its experiments, a field question at its home, It meets and the pair held (since #549) | 1 |
 | A *Play it here* link on a block | the level's view (`#/dive/gate`, `#/line/print`, `#/bench/need`…) | that view, its frame and card | in · out, along, the card | 3 |
 
 ## From the bar (every page)
@@ -46,7 +46,8 @@ one obvious move; 4 or more is a tool.
 | A mark on the picture, or Ask | a lens on the level | the lens card: its form here, True here, what it repaints, Play it here, the core question at its foot (now a link to its card) | its card, Hold both, ↑ ↓ with the lens on | 2 |
 | A challenge (Do, `#/do/<id>`) | the level where it is played | its lab in the card, the picture behind | play, back to Look | 3 |
 | A stack's mark | the lens alone in the stack's card | as a lens card | its card | 2 |
-| A core question's card (`#/q/<id>`) | the card | three bands: see it, place it, read it | a lit level with its lens on, a rung of the stack, It meets | 1 |
+| A core question's card (`#/q/<id>`) | the card | three bands: see it, place it, read it | a lit level with its lens on, a rung of the stack, the levels holding its challenges (Do) or experiments, a field question at its home, It meets and the two held (#549) | 1 |
+| A level with a face open (`#/on/<face>/<address>`, #549) | the level, with that lens on, two held, or its Do | the level's view, its card on that face | as that level; the address keeps the face until it changes | 2 |
 | A shared link | the address it holds, whole | the view, as the sender saw it (the island behind a reading page) | that view's moves | as that view |
 
 ## Where a stage of the loop lands: every destination of `alongTo`

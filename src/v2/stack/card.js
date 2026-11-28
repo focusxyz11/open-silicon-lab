@@ -21,6 +21,7 @@ import { EXPERIMENTS, levelsOf } from '../../engines/experiments.js';
 import { askOf } from '../read.js';
 import { RUNG_LENS } from '../../data/frame.js';
 import { RUNGS, rungName } from './model.js';
+import { unOn } from '../../engines/way.js';
 
 const isRung = k => RUNGS.includes(k);
 const nameOf = k => (isRung(k) ? rungName(k) : k === 'field' ? t('sk.rail.field') : t('sk.title'));
@@ -139,7 +140,7 @@ export function wear(V, host, view, o = {}) {
   const parts = () => [host.querySelector('.sk-genes'), host.querySelector('.sk-dock')].filter(Boolean);
   const showWhole = on => { parts().forEach(p => { p.style.display = on ? '' : 'none'; }); again(); };
   el.addEventListener('click', e => { if (!e.target.closest('[data-skwhole]')) return; ladder = false; showWhole(true); look(); });
-  window.addEventListener('hashchange', () => { if (/^#\/stack(\/|$)/.test(location.hash)) return; if (first || ladder) { first = false; ladder = false; showWhole(true); file(); } });
+  window.addEventListener('hashchange', () => { if (/^#\/stack(\/|$)/.test(unOn(location.hash))) return; if (first || ladder) { first = false; ladder = false; showWhole(true); file(); } });
   /* Do at a rung is its controls, whichever way it is asked for: the tab, the caption's Do, a goal of the stack's */
   el.addEventListener('click', e => {
     const d = e.target.closest('.modes3 [data-mode="do"], .f2acts .f2do'); if (!d || !(isRung(key) || key === 'stack')) return;

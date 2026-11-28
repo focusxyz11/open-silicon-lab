@@ -9,15 +9,14 @@
    (#/log); the world around the island is the way out from it (#/ecosystem).
    Routes: #/ (Hold, the first page: src/v2/hold.js; #/hold/<block> and #/hold/years/<year> where its camera is), #/blueprint (the blueprint: src/v2/home.js), #/stations (the station map: src/v2/stations.js), #/island (the island), #/place/<id>, #/place/datacentre/<level>, #/chip/<row>/build (inside a chip, layer by layer: the dive's levels as made),
    #/board (one board, with a story that drives it), #/dive/<depth>[/<world>] (the dive), #/line/<step> (the factory),
-   #/studio/<level>, #/bench/<level>[/<challenge>] (the studio), #/do/<challenge>, #/ask/<thread>/<depth>, #/supply, #/log, #/build,
+   #/studio/<level>, #/bench/<level>[/<challenge>] (the studio), #/do/<challenge>, #/ask/<thread>/<depth>, #/on/<lens|do>/<address> (a face open), #/supply, #/log, #/build,
    #/ecosystem. Words are read with t(). */
 import { still, theme } from '../core/ui.js';
 import { t, needWords, needAllWords, lang, langName, LANGS } from '../core/i18n.js';
 import { needStyles } from '../core/styles.js';
 import { THREADS } from '../data/weave.js';
 import { NEEDS } from '../data/build.js';
-import * as Game from './loop.js';
-import { titleOf, goalOf } from './loop.js';
+import * as Game from './loop.js'; import { titleOf, goalOf } from './loop.js';
 import * as Way from '../engines/way.js';
 import { PLACES, CHIP_ROWS as ROWS, partName, shipOrPkg } from '../data/views3d.js';
 import { stopsAt } from '../data/places.js';
@@ -176,8 +175,8 @@ export function start() {
   const whereNow = () => { const k = partsOf(location.hash)[0], W0 = Way.whereOf(k === 'ask' || k === 'do' || k === 'supply' ? location.hash : liveHash()), W = W0.view === 'island' && V.cur && !sheet.hidden ? Way.whereOf('#/place/' + V.cur.place) : W0; if (V.alongCarry && V.alongCarry.at !== location.hash) V.alongCarry = null; return Way.carried(W, V.alongCarry); };
   /* the address always says where you are (so it can be shared, and a reload comes back here), and the loop in the
      bar follows: walking the line from the wires to the test house to the port, the stage lit moves with you */
-  const here = () => { const h = liveHash(), p = partsOf(location.hash), k = p[0];
-    if (h !== location.hash && (['dive', 'line', 'chip'].includes(k) || (k === 'bench' && !p[2]) || (k === 'place' && (!pui.hidden || !fui.hidden || !kui.hidden || !sui.hidden)))) { arrive(h, 'replace'); shownAt = h; }
+  const here = () => { const h = liveHash(), L = Way.unOn(location.hash), p = partsOf(L), k = p[0];
+    if (h !== L && (['dive', 'line', 'chip'].includes(k) || (k === 'bench' && !p[2]) || (k === 'place' && (!pui.hidden || !fui.hidden || !kui.hidden || !sui.hidden)))) { arrive(h, 'replace'); shownAt = h; }
     hud(); };
   let hudKey = '', logKey = '';   /* the bar is rewritten only when what it says (with the address) changes: each rewrite sets off frame2's watchers (#366) */
   function hud() {
@@ -428,7 +427,7 @@ export function start() {
   /* the places flown through, entered at one of their levels (#/place/datacentre/2) */
   const FLOWN_VIEW = { datacentre: 'dc', phones: 'fly', cars: 'carfly' };
   const flownOf = p => (p[0] === 'place' && /^\d+$/.test(p[2] || '') && FLOWN_VIEW[p[1]]) || null;
-  const viewOf = p => { const k = p[0]; if (!k || k === 'home' || k === 'hold' || k === 'stations' || k === 'blueprint' || k === 'q') return ['home', -1]; if (k === 'ask') return viewOf(partsOf(Game.viewOfDepth(p[2] || 'chip')));
+  const viewOf = p => { const k = p[0]; if (!k || k === 'home' || k === 'hold' || k === 'stations' || k === 'blueprint' || k === 'q') return ['home', -1]; if (k === 'ask') return viewOf(partsOf(Game.viewOfDepth(p[2] || 'chip'))); if (k === 'on') return viewOf(p.slice(2));
     if (k === 'do') { const h = doPlace(chOf(decodeURIComponent(p[1] || ''))); return h ? viewOf(partsOf(h)) : ['map', 0]; }
     if (k === 'dive') { const w = p[2] || Game.DIVE_WORLD[p[1]] || 'datacentre'; if (w === 'datacentre') return ['dive', 4]; const i = Math.max(0, ['phone', 'phoneboard', 'soc', 'car', 'ecu', 'mcu', 'scanner', 'wafer', 'die'].indexOf(p[1]) % 3); return ['dive:' + w, Game.DIVE_WORLD[p[1]] ? 1 + i : 4]; }
     if (k === 'supply') return ['supply', 0];
@@ -460,6 +459,7 @@ export function start() {
     const k = homeOf(parts), live = (n => () => n === V.routeN)(V.routeN);   /* what follows a view is done only while its route is the one now */
     /* a question at a level already in view: no need to make the view again, only the dock changes */
     if (k === 'ask' && parts[1] && parts[2]) { const at = Game.viewOfDepth(parts[2]); if (at === shownAt && !from) { V.askStop(parts[1], parts[2]); return Promise.resolve(); } return show(partsOf(at), from).then(() => live() && V.askStop(parts[1], parts[2])); }
+    if (k === 'on') { V.onWant = { on: parts[1], at: location.hash }; return show(parts.slice(2), from).then(() => live() && V.onLand && V.onLand()); }
     shownAt = '#/' + parts.join('/');
     if (k === 'home') return showHome();
     if (k === 'stations') return showStations();

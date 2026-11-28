@@ -18,7 +18,7 @@
    form here, what to play here, the question it meets, the way on), o.onLens(id | null, depth) → the view lights on
    its picture what the lens is about. Without lenses at a level, Ask lists the level's questions as before.
    o.levelName(depth) → a level's name, where the view's levels are not the dive's (the stack's rungs).
-   Returns { dock, level(depth), rail(at, fill, pos), steps(at), goal(html), mode(), look(), ask(q), stop(html), inwardAt(p) }: ask() opens one lens, as its mark does; stop() pins a
+   Returns { dock, level(depth), rail(at, fill, pos), steps(at), goal(html), mode(), look(), ask(q), open(mode, q, q2), lives(q), stop(html), inwardAt(p) }: ask() opens one lens, as its mark does; stop() pins a
    question you are following in the card, under Ask, until you choose a face again.
    The way in is on the picture, never only in the card: whatever way deeper the view writes in its card (an element
    with data-in) is shown again as one large button over the scene, by the frame, in every view the same. A view that
@@ -320,6 +320,10 @@ export function createFrame(host, o) {
     look() { mode = 'look'; pinned = false; fill(); },
     /* one lens opened alone under Ask, as a tap on its mark does (a view that draws its own marks: the stack) */
     ask(q) { lens = q; pair = null; mode = 'ask'; pinned = false; fill(); },
+    /* a face opened from an address (#/on/…, src/v2/glue/frame.js): Do, or Ask with a lens and, where it lives here
+       too, a second held with it; lives(q): whether a lens lives at the level in view */
+    open(m, q, q2) { mode = m; lens = q || null; pair = null; pinned = false; if (q2 && q2 !== lens && lenses().some(l => l.id === q2)) pair = q2; fill(); },
+    lives(q) { return lenses().some(l => l.id === q); },
     /* a challenge being played in the card: its face is Do, and it stays while the level changes beneath it */
     /* the height of the card at rest (on a phone, the peek): what the picture is framed above */
     restH() { return phone() && restH ? restH : wrap.offsetHeight; },

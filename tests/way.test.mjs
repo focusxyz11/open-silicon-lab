@@ -3,7 +3,7 @@
 import './ledger.setup.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { STAGES, STAGE_PLACE, stageOfPlace, nextPlace, whereOf, alongTo, holds, doHome, riseOf } from '../src/engines/way.js';
+import { STAGES, STAGE_PLACE, stageOfPlace, nextPlace, whereOf, alongTo, holds, doHome, riseOf, unOn } from '../src/engines/way.js';
 import { PLACES, CHALLENGES, DEPTH_ORDER, viewOfDepth, INSIDE } from '../src/v2/game.js';
 import { TWINS } from '../src/data/atlas.js';
 import { readWords } from '../scripts/words.mjs';
@@ -229,4 +229,17 @@ test('out and up from the dive\'s chip reaches your stack\'s machine, then its m
   /* nowhere else: below the chip, the chip as made, the stack itself, the island */
   for (const h of ['#/dive/block', '#/dive/atom', '#/dive/die/made', '#/dive/chip/made', '#/stack/chip', '#/place/datacentre', '#/']) assert.equal(riseOf(whereOf(h)), null, h);
   assert.equal(riseOf(null), null);
+});
+
+/* a level with a face of its card open (#549, docs/SYSTEM.md "A face by its address") */
+test('an address with a face open: #/on/<face>/<address> is the cell under it, with the face said', () => {
+  assert.equal(unOn('#/on/perfect/dive/gate'), '#/dive/gate');
+  assert.equal(unOn('#/on/perfect+trust/stack/gate'), '#/stack/gate');
+  assert.equal(unOn('#/dive/gate'), '#/dive/gate', 'an address with no face is itself');
+  for (const h of ['#/dive/gate', '#/place/datacentre/4', '#/bench/need', '#/line/print', '#/stack/gate', '#/dive/die/made']) {
+    for (const on of ['perfect', 'perfect+trust', 'do']) {
+      const W = whereOf('#/on/' + on + h.slice(1)), U = whereOf(h);
+      assert.equal(W.on, on); assert.deepEqual(Object.assign({}, W, { on: undefined }), Object.assign({}, U, { on: undefined }), on + h);
+    }
+  }
 });

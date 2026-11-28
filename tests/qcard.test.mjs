@@ -97,3 +97,114 @@ test('fixed or fluid: the fixed part is cheap for what it was built for, and tur
   assert.equal(mix.F + mix.L, N); assert.equal(mix.fDone + mix.lDone + mix.away, N);
   assert.ok(mix.energy < 1 && mix.energy > 1 / GAIN);
 });
+
+/* ---- the card's ways out (#549): every part of the right half leads somewhere ---- */
+/* a level's address as the shell writes it (src/v2/app.js levelHref): flown through where its place is, a phone's or a
+   car's or the made chip's own dive, a design step at the studio, else where its depth is shown */
+const { FLOWN, CHALLENGES, viewOfDepth } = await import('../src/v2/loop.js');
+const { levelOfStep, whereOf, unOn } = await import('../src/engines/way.js');
+const { MEETS, FILED } = await import('../src/data/frame.js');
+const levelHref = (place, l) => { if (place === 'studio' && l.world === 'design') { const lv = levelOfStep('bench', l.depth); return lv ? '#/studio/' + lv : '#/bench/' + l.depth; }
+  const f = place === 'datacentre' && l.depth === 'board' ? null : (FLOWN[place] || {})[l.depth]; if (f != null) return '#/place/' + place + '/' + f;
+  if (['phone', 'car', 'made'].includes(l.world)) return '#/dive/' + l.depth + '/' + l.world;
+  return viewOfDepth(l.depth); };
+/* the level an address opens at, as its frame names it (a flight's stop by the dive's level, a design step by its own) */
+const levelAt = h => whereOf(unOn(h)).level;
+const gos = h => [...h.matchAll(/data-go="([^"]+)"/g)].map(m => m[1].replace(/&amp;/g, '&'));
+const hrefs = (h, cls) => [...h.matchAll(new RegExp('class="' + cls + '" href="([^"]+)"', 'g'))].map(m => m[1]);
+
+test('a lit level is one address: that level with this lens on, where the lens lives', async () => {
+  const { cardHtml, risesOf } = await import('../src/v2/qcard.js');
+  for (const id of IDS) {
+    const G = gos(cardHtml(id, { levelHref }));
+    const lens = G.filter(g => !g.startsWith('#/stack/'));
+    assert.ok(lens.length, id + ': no level lit');
+    for (const g of lens) {
+      assert.ok(g.startsWith('#/on/' + id + '/'), id + ': a lit level leads to ' + g + ', not to the level with its lens on');
+      const lv = levelAt(g); assert.ok(MARKS[lv] && MARKS[lv][id], id + ': ' + g + ' opens at ' + lv + ', where its lens does not live');
+    }
+    assert.equal(G.length - lens.length, risesOf(id).length, id + ': its rungs are ways in, as before');
+  }
+});
+
+test('its challenges and experiments light the levels that hold one, each a way to them, never listed by name', async () => {
+  const { cardHtml, chsOf, expsOf } = await import('../src/v2/qcard.js');
+  const names = CHALLENGES.map(c => EN['game.ch.' + c.id + '.t']).filter(Boolean);
+  for (const id of IDS) {
+    const C = chsOf(id), X = expsOf(id);
+    assert.equal(C.length, Object.values(FILED.challenges).filter(v => v.includes(id)).length, id + ': every challenge filed under it is counted');
+    for (const show of ['ch', 'exp']) {
+      const h = cardHtml(id, { levelHref, show });
+      for (const n of names) assert.ok(!h.includes('>' + esc(n) + '<'), id + ': a challenge named on the card (' + n + ')');
+      const G = gos(h);
+      if (show === 'ch') for (const g of G) {
+        assert.ok(g.startsWith('#/on/do/'), id + ': a level holding a challenge leads to ' + g + ', not to its Do');
+        const lv = levelAt(g); assert.ok(C.some(c => c.at === lv), id + ': ' + g + ' opens at ' + lv + ', where none of its challenges is played');
+      } else for (const g of G) {
+        const m = /^#\/read\/(.+)$/.exec(g); assert.ok(m && X.some(x => x.id === m[1]), id + ': a level holding an experiment leads to ' + g);
+      }
+      if ((show === 'ch' ? C : X).some(c => c.at || c.stops)) assert.ok(G.length, id + ': no level lit by its ' + show);
+      assert.ok(!G.some(g => g.startsWith('#/stack/')), id + ': the rungs are lit by its marks only');
+      assert.ok(h.includes('data-qcshow="' + show + '" aria-pressed="true"'), id + ': what lights the cut says so');
+    }
+  }
+});
+
+test('each question from the field opens at its home, with a lens on that lives there', async () => {
+  const { cardHtml, fieldOf } = await import('../src/v2/qcard.js');
+  const { FIELD } = await import('../src/data/questions.js');
+  for (const id of IDS) {
+    const A = hrefs(cardHtml(id, { levelHref }), 'qc-ask'), F = fieldOf(id).slice(0, 3);
+    assert.equal(A.length, F.length || (CARDS[id].ask ? 1 : 0), id + ': every question from the field on the card leads somewhere');
+    for (const a of A) {
+      const k = (F.length ? F : [CARDS[id].ask])[A.indexOf(a)], home = FIELD.find(f => f.id === k).home;
+      if (home.place) { assert.equal(a, '#/place/' + home.place); continue; }
+      const m = /^#\/on\/([a-z]+)\//.exec(a); assert.ok(m, id + ': ' + k + ' leads to ' + a + ', not to a level with a lens on');
+      assert.equal(levelAt(a), home.level, id + ': ' + k + ' opens at ' + levelAt(a) + ', not at its home ' + home.level);
+      assert.ok(MARKS[home.level][m[1]], id + ': ' + k + ' opens with a lens that does not live at ' + home.level);
+      if (F.length) assert.equal(m[1], id, id + ': its own question opens with its own lens on');
+    }
+  }
+});
+
+test('It meets holds the two together, where a view can hold both', async () => {
+  const { pairHref, cardHtml, meetsOf } = await import('../src/v2/qcard.js');
+  for (const m of MEETS) for (const [a, b] of [[m.a, m.b], [m.b, m.a]]) {
+    const h = pairHref(a, b, levelHref);
+    assert.ok(h, a + ' and ' + b + ' are held nowhere');
+    assert.ok(h.startsWith('#/on/' + a + '+' + b + '/'), h);
+    const lv = levelAt(h); assert.ok(MARKS[lv][a] && MARKS[lv][b], h + ' opens at ' + lv + ', where the two do not both live');
+  }
+  /* the first meeting on each card has its way to hold the pair beside the way to the other card */
+  for (const id of IDS) { const M = meetsOf(id); if (M.length) assert.equal(hrefs(cardHtml(id, { levelHref }), 'qc-go qc-hold').length, 1, id); }
+});
+
+test('where you have been is marked, quietly, from the Map\'s own record (under a face too)', async () => {
+  const { cardHtml, beenSet } = await import('../src/v2/qcard.js');
+  const store = { v: JSON.stringify({ '#/on/perfect/dive/gate': 1, '#/board': 1, '#/stack/gate': 1 }), getItem() { return this.v; } };
+  const B = beenSet(store);
+  assert.ok(B.has('#/dive/gate') && B.has('#/board') && B.has('#/stack/gate'));
+  const h = cardHtml('perfect', { levelHref, been: B }), none = cardHtml('perfect', { levelHref });
+  assert.equal((h.match(/class="bn"/g) || []).length, 3, 'three levels marked: the gate, the board, the gate rung');
+  assert.equal((none.match(/class="bn"/g) || []).length, 0);
+  assert.ok(h.includes(esc(EN['qc.ui.beenKey'])), 'the key says what the mark means, only when one is shown');
+  assert.ok(!none.includes(esc(EN['qc.ui.beenKey'])));
+  assert.equal(beenSet({ getItem() { throw new Error('no storage'); } }).size, 0);
+});
+
+test('what you did on a card is kept for your log, whole or not at all', async () => {
+  const { keptOf, keepOn, doublingOf } = await import('../src/v2/qckept.js');
+  const { cardsKept } = await import('../src/v2/game.js');
+  const mem = () => ({ v: null, getItem() { return this.v; }, setItem(k, v) { this.v = v; } });
+  const s = mem();
+  assert.deepEqual(keptOf(s), {}); assert.deepEqual(cardsKept(s), []);
+  keepOn(s, 'human', { k: 411 }); keepOn(s, 'moore', { v: 0.4 });
+  assert.deepEqual(keptOf(s), { human: { k: 411 }, moore: { v: 0.4 } });
+  assert.deepEqual(cardsKept(s), [{ q: 'human', href: '#/q/human', n: 412 }, { q: 'moore', href: '#/q/moore', years: 2.5 }]);
+  keepOn(s, 'human', null); assert.deepEqual(Object.keys(keptOf(s)), ['moore'], 'a design let go is forgotten');
+  keepOn(s, 'human', { k: -1 }); keepOn(s, 'perfect', { k: 1 }); assert.deepEqual(Object.keys(keptOf(s)), ['moore'], 'nothing but what each card keeps');
+  s.v = '{"human":{"k":"x"},"moore":{"v":3}}'; assert.deepEqual(keptOf(s), {}, 'a value out of shape is not read');
+  s.v = 'not json'; assert.deepEqual(keptOf(s), {});
+  assert.equal(doublingOf(0), Infinity); assert.equal(doublingOf(0.5), 2);
+  for (const k of ['page.log.cards', 'page.log.card.human', 'page.log.card.moore', 'page.log.card.mooreNever']) assert.ok(EN[k], k);
+});
