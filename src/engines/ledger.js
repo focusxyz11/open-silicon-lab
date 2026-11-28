@@ -34,7 +34,8 @@
                what it is for, its trait weights and musts in WANT's form, and the season it was proposed in. Not too
                easy (no recipe built and no attempt kept beats today's computer at it yet), not too hard (some recipe
                of the 400 could, once polished), not the same as a need. The first attempt that wins it is credited,
-               and so is its proposer; the open purpose furthest from being won is the open need now.
+               and so is its proposer; the open purpose furthest from being won is the open need now. One still open
+               when its season closes carries into the next (src/data/field.js PAST); one won stays as history.
      question  a question with a home: a level, perhaps a part of it and the question it sits under.
      report    the lab itself broken, by anyone, at any time: where (the site's address, perhaps a part), what kind
                (wrong, confusing, does not work, could be better) and the words. Feedback is not a stage of a plan:
@@ -295,12 +296,21 @@ export function checkEntry(e, W) {
     return { ok: true, facts: { gene: e.gene, option: e.option, backed: e.fact != null } };
   }
   /* a proposed purpose (#481): in its season, complete, new, not too easy and not too hard against the attempts kept so
-     far, in plain words. A closed season's is kept as history, not judged again by today's engine */
+     far, in plain words. A closed season's is not judged again by today's engine: one the last closed season's record
+     holds as still open (src/data/field.js PAST, purposes; wonBy none) carries into the current season, a question
+     nobody has answered yet, open to be won and credited there; any other (won in its season, or not in a record) is
+     kept as history, with the attempt that won it */
   if (e.kind === 'purpose') {
     if (e.season != null && !(Number.isInteger(e.season) && e.season >= 1 && e.season <= W.version)) return no('season');
     if (!plain(e.name, 2, 40) || !plain(e.what, 10, 300) || !plain(e.words || '', 0, 300)) return no('words');
     const P = (W.purposes || []).concat(W.purposesPast || []).map(id => W.byId[id]);
-    if (Arch.seasonOf(e) < W.version) { if (typeof e.purpose !== 'string' || !Arch.PURPOSE_ID.test(e.purpose) || P.some(x => x.purpose === e.purpose)) return no('purpose'); return { ok: true, facts: null, past: true }; }
+    if (Arch.seasonOf(e) < W.version) {
+      if (typeof e.purpose !== 'string' || !Arch.PURPOSE_ID.test(e.purpose) || P.some(x => x.purpose === e.purpose)) return no('purpose');
+      const L = W.past, lv = String(W.version - 1), R = own(L, lv) && isObj(L[lv]) && isObj(L[lv].purposes) && own(L[lv].purposes, e.id) && isObj(L[lv].purposes[e.id]) ? L[lv].purposes[e.id] : null;
+      const won = R && typeof R.wonBy === 'string' ? R.wonBy : null;
+      if (R && !won) return { ok: true, facts: { potential: Arch.bestPotential(Arch.wantOf(e)), carried: true } };
+      return { ok: true, facts: won ? { wonBy: won } : null, past: true };
+    }
     const why = Arch.purposeWhy(e, { ids: P.map(x => x.purpose), wants: (W.purposes || []).map(id => Arch.wantKey(Arch.wantOf(W.byId[id]))), states: (W.arch || []).map(id => W.archState[id]).filter(Boolean) });
     if (why) return no(why);
     return { ok: true, facts: { potential: Arch.bestPotential(Arch.wantOf(e)) } };
@@ -379,7 +389,7 @@ export function settle(list, opts = {}) {
     else if (e.kind === 'try' && e.puzzle != null) { (W.puzzles[e.puzzle] = W.puzzles[e.puzzle] || []).push(e.id); e.state = 'front'; W.feed.push({ type: 'attempted', id: e.id }); }
     else if (e.kind === 'try') { W.byId[e.of].tries.push(e.id); e.state = 'stands'; W.feed.push({ type: 'tried', id: e.id }); }
     else if (e.kind === 'report') { e.state = 'open'; W.feed.push({ type: 'reported', id: e.id }); }
-    else if (e.kind === 'purpose') { if (r.past) { W.purposesPast.push(e.id); e.past = true; e.state = 'past'; } else { W.purposes.push(e.id); e.state = 'proposed'; e.wonBy = null; } W.feed.push({ type: 'proposed', id: e.id }); }
+    else if (e.kind === 'purpose') { if (r.past) { W.purposesPast.push(e.id); e.past = true; e.state = 'past'; e.wonBy = (e.facts && e.facts.wonBy) || null; } else { W.purposes.push(e.id); e.state = 'proposed'; e.wonBy = null; e.carried = !!(e.facts && e.facts.carried); } W.feed.push({ type: 'proposed', id: e.id }); }
     else if (e.kind === 'gene') { W.genome.push(e.id); e.state = e.fact != null ? 'backed' : 'guess'; W.feed.push({ type: 'proposed', id: e.id }); }
     else if (e.kind === 'fix') { const T = W.byId[e.of]; T.state = 'fixed'; T.fixedBy = e.id; e.state = 'stands'; W.feed.push({ type: 'fixed', id: e.id }); }
     else { e.state = 'stands'; W.feed.push({ type: 'asked', id: e.id }); }

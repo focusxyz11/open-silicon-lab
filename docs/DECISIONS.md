@@ -229,3 +229,7 @@ Recorded in the repository on the day (the first version of this file); kept wor
   prototype, designed the inside of a 3D station (Print and Etch in full) and wrote `docs/prototypes/studio-fab/GUIDE.md`;
   the nightly build follows the guide with no further Fable round (this replaces the round planned on 27 November). Why:
   one round that guides all future work well costs less than rounds during the build.
+- **Season 1 of the architecture field closed on 28 November, and season 2 opened, at the owner's decision.** Season 1's
+  attempts and champions stay as its history (`PAST` in `src/data/field.js`, written by `scripts/season.mjs`); season 2
+  scores the stacked shape with the tiers lab's numbers (#482) and counts Taalas HC1's recipe as built (#538). Why: the
+  field's standings move only through a new season, and both changes were waiting for one.

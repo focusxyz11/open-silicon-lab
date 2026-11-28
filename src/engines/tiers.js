@@ -101,11 +101,13 @@ export function whyNot(o) { const B = build(o); return !B.ok ? 'hot' : B.topsPer
 /* every setting the dials reach, for the tests and for a hint */
 export const ALL = TIERS.flatMap(tiers => [false, true].flatMap(memOn => [false, true].flatMap(cool => CHIPLETS.map(chiplets => ({ tiers, memOn, cool, chiplets })))));
 
-/* what this model says of the stacked shape of the architecture engine (src/engines/arch.js shape.stack, today a guess):
+/* what this model says of the stacked shape of the architecture engine (src/engines/arch.js EFFECT.shape.stack):
    a stack of SHAPE_AT (four tiers of logic on a tier of memory, cooled between) against one flat chip with its memory
    beside it: its energy as operations per watt against the flat chip's, and its ruggedness as the share of the flat
-   chip's temperature headroom it keeps (a hot stack has less margin for faults and harsh places). Not read by arch.js
-   yet: wiring it in changes the field's scores, so it waits for a new season (#480) */
+   chip's temperature headroom it keeps (a hot stack has less margin for faults and harsh places). The architecture
+   engine's numbers since season 2 (#480, #482; arch.js STACK_EFFECT, rounded to two places): ×1.63 and 0.18, where the
+   guesses before were 1.4 and 0.6. tests/arch.test.mjs pins them to this: a change here that moves them changes the
+   field's scores, so it opens a new season */
 export const SHAPE_AT = { tiers: 4, memOn: true, cool: true, chiplets: 1 };
 export function stackShape() {
   const flat = build(START), st = build(SHAPE_AT);

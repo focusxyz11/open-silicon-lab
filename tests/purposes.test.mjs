@@ -21,6 +21,9 @@ test('every purpose in the ledger is complete and new, and the lab\'s example sa
   const W = settled(), P = purposesOf(W);
   assert.ok(P.all.length >= 1, 'the ledger holds an example of the form');
   assert.ok(P.all.some(e => e.made === 'example' && /Claude/.test(e.ai)), 'one example by the lab, saying in its ai field how it was written');
+  /* the example was proposed in season 1 and nobody won it there: it carries into the current season (#480) */
+  const ex = P.all.find(e => e.made === 'example');
+  assert.ok(A.seasonOf(ex) === A.VERSION || (ex.carried && A.seasonOf(ex) < A.VERSION), 'proposed in this season, or carried from a closed one');
   assert.ok(!W.refused.some(e => /-purpose-/.test(e.id)), 'no purpose refused');
   const ids = new Set();
   for (const e of P.all) { assert.ok(!ids.has(e.purpose) && !A.NEEDS.includes(e.purpose), e.id); ids.add(e.purpose); assert.ok(['proposed', 'met'].includes(e.state)); assert.ok(EN['ledger.state.' + e.state]); }
@@ -68,9 +71,26 @@ test('the ledger checks a purpose in its season, in plain words, and every refus
   assert.equal(tryEntry(Object.assign({}, a, { gene: 'shape' })).reason, 'fields');
   for (const why of ['purpose', 'weights', 'musts', 'same', 'easy', 'hard', 'season']) assert.ok(EN['ledger.no.' + why], why);
   assert.match(fileOf(a).path, /^community\/ledger\/2026-11-28-purpose-/);
-  /* a closed season's purpose is kept as history, not judged again by today's engine */
-  const W = settle([at(Object.assign({}, good, { w: { energy: 2 }, must: {} }), 'old cheap', { season: 1 })], { version: 2, past: {} });
+  /* a closed season's purpose is not judged again by today's engine (#480): one no record holds is kept as history */
+  const cheap = at(Object.assign({}, good, { w: { energy: 2 }, must: {} }), 'old cheap', { season: 1 });
+  const W = settle([cheap], { version: 2, past: {} });
   assert.equal(W.entries[0].state, 'past'); assert.deepEqual(purposesOf(W).all, []); assert.equal(purposesOf(W).past.length, 1);
+  /* one its season's record holds as still open carries into the next season, a question nobody has answered yet, even
+     one today's engine would call too easy; one won in its season stays history, with the attempt that won it */
+  const won = at(Object.assign({}, good, { purpose: 'ice-shelf', w: { rugged: 1, energy: 1 } }), 'old won', { season: 1, by: 'Bo' });
+  const rec = { 1: { closed: day, facts: {}, champ: [], purposes: { [cheap.id]: { purpose: 'glacier', wonBy: null }, [won.id]: { purpose: 'ice-shelf', wonBy: '2026-11-27-try-x-0000' } } } };
+  const Wc = settle([cheap, won], { version: 2, past: rec });
+  assert.deepEqual(Wc.refused.map(e => e.reason), []);
+  assert.deepEqual(purposesOf(Wc).all.map(e => [e.id, e.state, e.carried, e.wonBy]), [[cheap.id, 'proposed', true, null]]);
+  assert.deepEqual(purposesOf(Wc).past.map(e => [e.id, e.state, e.wonBy]), [[won.id, 'past', '2026-11-27-try-x-0000']]);
+  assert.equal(purposesOf(Wc).open, cheap.id, 'a carried purpose can be the open need now');
+  /* it keeps its id: proposing the same id again in the new season is refused */
+  assert.deepEqual(settle([cheap, at(good, 'ada glacier two', { season: 2 })], { version: 2, past: rec }).refused.map(e => e.reason), ['purpose']);
+  /* the last closed season's record decides: still open after season 2, it carries on into season 3; won there, history */
+  const r3 = open => Object.assign({}, rec, { 2: { closed: day, facts: {}, champ: [], purposes: { [cheap.id]: { purpose: 'glacier', wonBy: open ? null : '2026-12-01-try-y-0000' } } } });
+  assert.equal(settle([cheap], { version: 3, past: r3(true) }).byId[cheap.id].state, 'proposed');
+  assert.equal(settle([cheap], { version: 3, past: r3(false) }).byId[cheap.id].wonBy, '2026-12-01-try-y-0000');
+  assert.equal(settle([cheap], { version: 3, past: { 1: rec[1] } }).byId[cheap.id].state, 'past', 'a season whose record does not hold it: history');
 });
 
 test('the first attempt that wins a purpose is credited, and so is its proposer; the open need now is the furthest from won', () => {
@@ -99,6 +119,13 @@ test('the first attempt that wins a purpose is credited, and so is its proposer;
   /* on the field: the winner's credit travels with its attempt */
   const atts = Pop.ledgerAttempts(archAttempts(W).all);
   assert.ok(atts.find(a => a.id === att.id).firstFor.includes('glacier'));
+  /* closing the season records every purpose with the attempt that won it, or none: still open, it carries on */
+  const R = Pop.seasonRecord(W, day);
+  assert.equal(R.purposes[p.id].wonBy, att.id); assert.equal(R.purposes[p.id].purpose, 'glacier');
+  for (const e of purposesOf(W).all) assert.equal(R.purposes[e.id].wonBy, e.wonBy || null);
+  /* a purpose carried from a closed season is won and credited in the current one like any other */
+  const p1 = Object.assign({}, p, { season: A.VERSION - 1 }), Wk = settle([p1, att], { version: A.VERSION, past: { [A.VERSION - 1]: { closed: day, facts: {}, champ: [], purposes: { [p1.id]: { purpose: 'glacier', wonBy: null } } } } });
+  assert.equal(Wk.byId[p1.id].carried, true); assert.equal(Wk.byId[p1.id].wonBy, att.id); assert.ok(Wk.byId[att.id].firstFor.includes('glacier'));
   /* a purpose proposed after an attempt that already wins it is refused as too easy */
   const W2 = settle(collect().concat([att, at(good, 'ada glacier late', {}, '2026-12-01')]).map(e => (e.kind === 'purpose' && /late/.test(e.id) ? Object.assign({}, e, { id: e.id.replace('2026-11-28', '2026-12-01') }) : e)));
   assert.equal(W2.refused.filter(e => e.kind === 'purpose').map(e => e.reason).join(), 'easy');
