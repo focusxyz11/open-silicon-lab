@@ -8,9 +8,12 @@
    its block's cards already, so they are not said again here.
    marks({ blks, rail, go }): blks, the chip's blocks by id; rail, the chapters' nav; go(id) flies to a challenge. */
 import { needStyles } from '../core/styles.js';
-import { w, h, S, PW, LINE, onChange } from './holdkit.js';
-import { CH_AT, MOMENTS } from '../data/hold.js';
+import { w, h, S, PW, ORDER, onChange } from './holdkit.js';
+import { CHALS, CH_AT, DWALL, MOMENTS } from '../data/hold.js';
 
+/* the twelve in the order the story meets them: through the fifty years by the count, then block by block */
+const along = id => { const [pid, d] = CH_AT[id]; return pid === 'years' ? d : DWALL + 1 + ORDER.indexOf(pid); };
+const LINE = CHALS.slice().sort((a, b) => along(a) - along(b));
 /* round: played on Moore's law (the years' challenges that are not a moment on the square) */
 const curve = id => CH_AT[id][0] === 'years' && !MOMENTS.some(m => m.id === id);
 

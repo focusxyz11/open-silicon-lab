@@ -129,6 +129,10 @@ test('the first page\'s addresses lead back where they were written, and what a 
   /* a moment's address (#/hold/<moment>) opens at a count inside that moment, so the address written there is the same */
   for (const m of MOMENTS) { const [b, d] = CH_AT[m.id]; assert.equal(b, 'years'); assert.ok(d >= m.at && d < m.at + m.span, m.id + ' opens outside its moment'); }
   for (const id of CHALS) assert.ok(CH_AT[id], id + ' has no place on the page');
+  /* the twelve are listed in the order the story meets them (the dial in the bar goes round in it): the fifty years' by
+     the count they wait at, then the blocks' */
+  const at = CHALS.map(id => (CH_AT[id][0] === 'years' ? CH_AT[id][1] : Infinity));
+  assert.deepEqual(at, at.slice().sort((a, b) => a - b), 'the challenges are not in the order the story meets them');
   /* a year's address (#/hold/years/<year>) opens at that year, the wall's included */
   for (let y = 1961; y <= 2026; y++) assert.equal(yearShown(Math.min(DWALL, dAt(y))), y, y + ' opens at another year');
   /* only the page's own challenges are read back, and the lab reads them with their addresses */

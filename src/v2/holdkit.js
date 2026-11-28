@@ -95,13 +95,12 @@ export function setRoot(r) { ROOT = r; readInk();
 
 /* ---- the page's part of the bar: the small chip, the chapter, and the twelve as a dial (lit once done, the next in
    ink), the count inside, the next by name; a tap flies to the whole chip (src/v2/holdchals.js) ---- */
-const along = id => { const [p, d] = CH_AT[id]; return p === 'years' ? d : DWALL + 1 + ORDER.indexOf(p); };
 export function mkTop(mid, onTap) {
   const bar = h('div', 'hbar');
   if (mid) bar.appendChild(mid);
   bar.appendChild(h('span', 'sp'));
-  const tl = h('div', 'tally mono'), c = h('button', 'tl-c', '<span class="tl-r">' + LINE.map((id, i) => '<i data-ch="' + id + '" style="--i:' + i + '"></i>').join('') + '<b class="tl-x"></b></span><span class="tl-t"><span class="tl-k"></span><span class="tl-nm"></span></span>'); c.type = 'button'; c.onclick = onTap; tl.appendChild(c);
-  const paintTally = () => { const n = Object.keys(S.done).length, k = w('rail.chals', { n, of: CHALS.length }), next = LINE.find(id => !S.done[id]), say = next ? w('rail.next', { what: w('ch.' + next) }) : w('rail.all');
+  const tl = h('div', 'tally mono'), c = h('button', 'tl-c', '<span class="tl-r">' + CHALS.map((id, i) => '<i data-ch="' + id + '" style="--i:' + i + '"></i>').join('') + '<b class="tl-x"></b></span><span class="tl-t"><span class="tl-k"></span><span class="tl-nm"></span></span>'); c.type = 'button'; c.onclick = onTap; tl.appendChild(c);
+  const paintTally = () => { const n = Object.keys(S.done).length, k = w('rail.chals', { n, of: CHALS.length }), next = CHALS.find(id => !S.done[id]), say = next ? w('rail.next', { what: w('ch.' + next) }) : w('rail.all');
     $('.tl-x', tl).textContent = n; $('.tl-k', tl).innerHTML = k; $('.tl-nm', tl).textContent = say; c.setAttribute('aria-label', k.replace(/<[^>]+>/g, '') + ' · ' + say);
     $$('[data-ch]', tl).forEach(b => { b.classList.toggle('on', !!S.done[b.dataset.ch]); b.classList.toggle('nx', b.dataset.ch === next); }); };
   onChange(paintTally); paintTally(); bar.appendChild(tl);
@@ -117,8 +116,6 @@ export function rove(el, pick) { const L = () => [...el.querySelectorAll('button
 
 /* ---- the plates after the wall, in order, and the words that go with each ---- */
 export const ORDER = ['years', 'leak', 'distance', 'power', 'price', 'next', 'levels', 'eras', 'arr', 'machine', 'island'];
-/* the twelve in the order the story meets them */
-export const LINE = CHALS.slice().sort((a, b) => along(a) - along(b));
 export const WALL_OF = { leak: 0, distance: 1, power: 2, price: 3 }, WID = ['switch', 'memory', 'power', 'cost'];
 export const PW = {
   years: { ch: 'years', name: () => w('tab.years') },
