@@ -233,3 +233,18 @@ Recorded in the repository on the day (the first version of this file); kept wor
   attempts and champions stay as its history (`PAST` in `src/data/field.js`, written by `scripts/season.mjs`); season 2
   scores the stacked shape with the tiers lab's numbers (#482) and counts Taalas HC1's recipe as built (#538). Why: the
   field's standings move only through a new season, and both changes were waiting for one.
+- **Two core questions added, making fifteen.** *Body and world* (`body`): "How much of intelligence comes from
+  computation inside, and how much from the body, its materials, its senses and its interaction with the world?"
+  *Emergence* (`emerge`): "Under what conditions do interacting parts give rise to capabilities that none of them has
+  alone, and what do scale, organization, information exchange and feedback each contribute?" The owner's own two
+  candidates, worded with Claude and confirmed by the owner; *Emergence* may be about emergence in general, not only of
+  intelligence. Why: they are the kind of question the owner is looking for; the candidates brainstormed before them
+  (*Rewind the tape*, *The commons*, *Which part to change*, *Prediction* and others) were turned down as not good enough
+  or not that kind. The build is planned as tasks: the frame, refiling, questions from the field, marks and meetings,
+  two cards, their own repaint, rises and labs.
+- **A question on time is held as a candidate, not added:** "How does time shape what a system can do and become: how
+  fast it can change, how long it can hold what it has, and what happens when the world around it changes at a
+  different pace?" An earlier wording, *the fast and the slow*, was turned down as not open: it assumed every system has
+  fast and slow modes. Why: the owner holds it for now.
+- **Whole beats parts stays its own question for now;** whether it folds into *Emergence* is decided once both cards
+  exist. Why: the overlap is easier to judge with the two cards side by side.
