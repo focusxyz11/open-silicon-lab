@@ -3,6 +3,13 @@
    matters, True, Still open). The lab's palette and type (base.css); reading text at 16 px in lines of about fifty
    characters; nothing moves by itself (no ambient animation; turning to another card is the view's own change). */
 .qcv { color: var(--ink); }
+/* by day the lab's amber, red and green are too pale on a light ground: the card's marks, lit cells, footprint and
+   measures take darker ones (the prototype's), the canvas reading them from the card (#548) */
+:root[data-theme=light] .qcv { --warm: #c0720a; --good: #1c9460; --bad: #d2433a; }
+@media (prefers-color-scheme: light) { :root:not([data-theme]) .qcv { --warm: #c0720a; --good: #1c9460; --bad: #d2433a; } }
+/* the loop in the bar lights no stage on a card, which reads as nowhere: hidden there, as on the first page, until
+   the ways in (#524) say what stands there */
+body:has(#qcard:not([hidden])) .bar .loop { visibility: hidden; }
 .qc-wrap { max-width: 1240px; margin: 0 auto; padding: 14px 20px 48px; }
 .qc-card { display: grid; grid-template-columns: minmax(0, 1fr) 344px; grid-template-areas: 'alone inlab' 'text text'; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); overflow: hidden; }
 .qc-alone { grid-area: alone; min-width: 0; display: flex; flex-direction: column; padding-bottom: 22px; }
@@ -13,8 +20,9 @@
 .qc-ring svg, .qc-mk svg { width: 17px; height: 17px; fill: none; stroke: var(--warm); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .qc-q { margin: 0; font: italic 400 clamp(23px, 2.5vw, 33px)/1.2 var(--serif); text-wrap: balance; max-width: 28em; }
 .qc-stand { margin: 0; font: 400 18px/1.45 var(--sans); max-width: 38em; text-wrap: pretty; }
-.qc-fig { margin: 14px 18px 0; }
-.qc-pic { position: relative; height: clamp(300px, 46vh, 440px); border-radius: 12px; overflow: hidden; background: var(--panel-solid); border: 1px solid var(--line); touch-action: pan-y; cursor: ew-resize; user-select: none; -webkit-user-select: none; }
+/* the picture grows to fill the left half when the right one is taller, so nothing stands empty under the controls */
+.qc-fig { margin: 14px 18px 0; flex: 1 1 auto; display: flex; flex-direction: column; }
+.qc-pic { position: relative; flex: 1 1 auto; min-height: clamp(300px, 46vh, 440px); max-height: 680px; border-radius: 12px; overflow: hidden; background: var(--panel-solid); border: 1px solid var(--line); touch-action: pan-y; cursor: ew-resize; user-select: none; -webkit-user-select: none; }
 .qc-pic.two { cursor: move; touch-action: none; }
 .qc-pic canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .qc-labels { position: absolute; inset: 0; pointer-events: none; }
@@ -93,7 +101,8 @@
   .qc-head { padding: 18px 16px 2px; }
   .qc-stand { font-size: 16.5px; }
   .qc-fig { margin: 12px 8px 0; }
-  .qc-pic { height: 280px; }
+  .qc-pic { min-height: 280px; }
+  .qc-pic.tall { min-height: 480px; }   /* the single case above the whole law */
   .qc-band { margin: 14px 16px 0; }
   .qc-reads { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .qc-read b { font-size: 17px; }

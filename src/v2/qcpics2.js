@@ -3,48 +3,15 @@
 import { t } from '../core/i18n.js';
 import { trend, upTo } from '../data/hold.js';
 import { share as fixedFluid, COLS, ROWS, GAIN } from '../engines/fixedfluid.js';
-import { lerp, rng, disc, big, times, pct, whole, dec } from './qckit.js';
+import { SRCH } from '../engines/nandsearch.js';
+import { lerp, disc, big, times, pct, whole, dec } from './qckit.js';
 
 const w = (id, k, v) => t('qc.' + id + '.' + k, v);
 export const PICS = {};
 
-/* ---- Compute beats cleverness: a blind search against a person's design (Sutton 2019). A real, light search, as
-   src/engines/search.js runs with the evolve engine: a circuit of NAND gates changed at random, four tries a round,
-   kept when it scores no worse. It runs only as far as the computing you give it, so the picture changes under the
-   hand alone ---- */
-export const SRCH = (() => {
-  const A = 0xF0, B = 0xCC, C = 0xAA, OUTS = [A ^ B ^ C, (A & B) | (B & C) | (A & C)], N = 16, FULL = 16;
-  const pop = x => { let n = 0; while (x) { n += x & 1; x >>= 1; } return n; };
-  /* a circuit: N NAND gates, each fed by two earlier things (0, 1, 2 are the inputs a, b, c), then which two are the outputs */
-  function evalG(g) {
-    const v = [A, B, C]; for (let i = 0; i < N; i++) v.push(~(v[g[2 * i]] & v[g[2 * i + 1]]) & 255);
-    let right = 0; const used = new Set(), stack = [];
-    for (let o = 0; o < 2; o++) { const k = g[2 * N + o]; right += 8 - pop(v[k] ^ OUTS[o]); stack.push(k); }
-    while (stack.length) { const k = stack.pop(); if (k < 3 || used.has(k)) continue; used.add(k); stack.push(g[2 * (k - 3)], g[2 * (k - 3) + 1]); }
-    return { right, gates: used.size, used, v };
-  }
-  function make(seed) {
-    const r = rng(seed), g = []; for (let i = 0; i < N; i++) g.push(Math.floor(r() * (3 + i)), Math.floor(r() * (3 + i))); for (let o = 0; o < 2; o++) g.push(Math.floor(r() * (3 + N)));
-    const f = evalG(g); return { r, best: g, fb: f, tried: 1, marks: [{ tried: 1, right: f.right, gates: f.gates, g }], first: null };
-  }
-  /* four changed copies a round; keep the best of them when it scores no worse (once right: no more gates) */
-  function step(s, until) {
-    const r = s.r;
-    while (s.tried < until) {
-      let ch = null, fc = null;
-      for (let k = 0; k < 4; k++) { const h = s.best.slice(), m = 1 + Math.floor(r() * 3);
-        for (let j = 0; j < m; j++) { const i = Math.floor(r() * h.length); h[i] = i < 2 * N ? Math.floor(r() * (3 + (i >> 1))) : Math.floor(r() * (3 + N)); }
-        const f = evalG(h); s.tried++; if (!fc || f.right > fc.right || (f.right === fc.right && f.gates <= fc.gates)) { ch = h; fc = f; } }
-      const fb = s.fb;
-      if (fc.right > fb.right || (fc.right === fb.right && (fb.right < FULL || fc.gates <= fb.gates))) {
-        if (fc.right > fb.right || (fc.right === FULL && fc.gates < fb.gates)) { s.marks.push({ tried: s.tried, right: fc.right, gates: fc.gates, g: ch }); if (fc.right === FULL && !s.first) s.first = s.tried; }
-        s.best = ch; s.fb = fc; }
-    }
-  }
-  /* the plain way: two half adders and an OR, written out in NAND gates (13) */
-  const PLAIN = [0, 1, 0, 3, 1, 3, 4, 5, 3, 3, 6, 2, 6, 8, 2, 8, 9, 10, 8, 8, 7, 7, 12, 12, 13, 14, 0, 0, 0, 0, 0, 0, 11, 15];
-  return { evalG, make, step, PLAIN, OUTS, N, FULL, MAX: 1e6 };
-})();
+/* ---- Compute beats cleverness: a blind search against a person's design (Sutton 2019; the search, src/engines/
+   nandsearch.js: a circuit of NAND gates changed at random, four tries a round, kept when it scores no worse). It runs
+   only as far as the computing you give it, so the picture changes under the hand alone ---- */
 function drawCircuit(g, G, x, y, wd, h, names) {
   const { c, P } = g, E = SRCH.evalG(G), N = SRCH.N, lv = [0, 0, 0], ids = [...E.used].sort((a, b) => a - b), pos = {};
   for (let k = 3; k < 3 + N; k++) lv[k] = E.used.has(k) ? 1 + Math.max(lv[G[2 * (k - 3)]], lv[G[2 * (k - 3) + 1]]) : 0;
@@ -117,7 +84,7 @@ PICS.moore = {
     const year = lerp(1971, 2040, g.u), fut = year > END, TR = trend('tr'), HZ = trend('hz');
     c.fillStyle = P.ink; c.globalAlpha = 0.045; c.fillRect(X(END), B.y, x1 - X(END), B.h); c.globalAlpha = 1;
     c.strokeStyle = P.line; c.lineWidth = 1;
-    [[3, 'thousand'], [6, 'million'], [9, 'billion'], [12, 'trillion']].forEach(([e, k]) => { c.beginPath(); c.moveTo(x0, Y(10 ** e) + 0.5); c.lineTo(x1, Y(10 ** e) + 0.5); c.stroke(); g.lab(x1 - 4, Y(10 ** e) - 14, t('qc.l.' + k), '', 'r'); });
+    [[3, 'thousand'], [6, 'million'], [9, 'billion'], [12, 'trillion']].forEach(([e, k]) => { c.beginPath(); c.moveTo(x0, Y(10 ** e) + 0.5); c.lineTo(x1, Y(10 ** e) + 0.5); c.stroke(); g.lab(x1 - 4, Y(10 ** e) - 14, t('qc.l.' + k), 'lo', 'r'); });
     [1980, 2000, 2020, 2040].forEach(y => { c.beginPath(); c.moveTo(X(y) + 0.5, B.y + B.h - 14); c.lineTo(X(y) + 0.5, B.y + B.h - 8); c.stroke(); g.lab(X(y), B.y + B.h - 8, String(y), '', y === 2040 ? 'r' : 'c'); });
     c.strokeStyle = P.muted; c.lineWidth = 1; for (const [y, v] of HZ) { disc(c, X(y), Y(v), 2.3); c.stroke(); }
     c.fillStyle = P.ink; for (const [y, v] of TR) { disc(c, X(y), Y(v), 2.4); c.fill(); }
@@ -163,8 +130,10 @@ PICS.line = {
     const ac = Math.max(1, Math.floor(qw / (2.9 * q)));
     for (let n = 0; n < away; n++) job(B.x + q * 1.6 + (n % ac) * 2.9 * q, cy + q * 1.6 + ((n / ac) | 0) * 2.9 * q, n < Math.max(0, known - fDone - lKnown), 'away');
     c.strokeStyle = P.blue; c.lineWidth = 2.5; c.beginPath(); c.moveTo(lx, cy - 6); c.lineTo(lx, cy + ch + 6); c.stroke(); c.fillStyle = P.blue; c.fillRect(lx - 5, cy + ch / 2 - 16, 10, 32);
+    /* the jobs turned away are named first, so where words meet on a phone the fixed part's name gives way; none turned
+       away is the lesser word, and gives way to it */
+    g.lab(B.x, B.y, away ? w('line', 'l.away', { n: away }) : w('line', 'l.none'), away ? 'bad' : 'lo');
     if (lx - cx > 60) g.lab((cx + lx) / 2, B.y, w('line', 'l.fixed', { n: F }), 'ink', 'c'); if (cx + cw - lx > 60) g.lab((lx + cx + cw) / 2, B.y, w('line', 'l.fluid', { n: L }), 'ink', 'c');
-    g.lab(B.x, B.y, away ? w('line', 'l.away', { n: away }) : w('line', 'l.none'), away ? 'bad' : '');
     return { reads: [
       { v: times(energy), k: w('line', 'r.energy'), tone: energy < 0.5 ? 'good' : '' },
       { v: pct(away / N), k: w('line', 'r.away'), tone: away ? 'bad' : '' },

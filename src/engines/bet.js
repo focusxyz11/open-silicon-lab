@@ -215,10 +215,14 @@ export const EFF = [1, 1 / 2, 1 / 4, 1 / 8, 1 / 16, 1 / 32]; // energy per answe
 export const CAP = [0.6, 0.8, 1, 1.5, 2, 4, Infinity];      // the power the island can connect, against what today's answers draw
 export const ASK = 1.5;                                      // how strongly the world asks more as the price falls
 export const TURBINES = 13;                                  // the island's turbines: what today's answers draw
-export function jevons(ei, ci) {
-  const e = EFF[ei], cap = CAP[ci], asked = e ** -ASK, answers = Math.min(asked, cap / e), energy = answers * e;
-  return { e, cap, asked, answers, energy, turbines: energy * TURBINES, waiting: asked - answers };
+/* any energy per answer e (against today's), any power the island can connect, and any appetite: ask, the elasticity
+   (the bet's 1.5 unless another is given; the core question's card frees it, src/v2/qcpics1.js) */
+export function rebound(e, cap = Infinity, ask = ASK) {
+  const asked = e ** -ask, answers = Math.min(asked, cap / e), energy = answers * e;
+  return { e, cap, ask, asked, answers, energy, turbines: energy * TURBINES, waiting: asked - answers };
 }
+/* the bet's own steps: EFF[ei] and CAP[ci] */
+export function jevons(ei, ci, ask = ASK) { return rebound(EFF[ei], CAP[ci], ask); }
 export const J_GOAL = { minAnswers: 8, maxEnergy: 0.9 };
 export const J_START = { eff: 0, cap: CAP.length - 1, guess: null };
 export const J_GUESSES = ['less', 'same', 'more'];
