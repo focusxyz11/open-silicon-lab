@@ -68,7 +68,7 @@ export function census(atts) {
     if (won) { wins++; beat.add(a.key); }
   }
   A.NEEDS.forEach((n, ni) => at[ni].forEach((e, key) => { const d = A.novelty(e.a.g), c = champ[ni][d]; if (!c || e.now > c.now) champ[ni][d] = { key, need: n, d, now: e.now, a: e.a }; }));
-  return { at, champ, tried: tried.size, wins, beat: beat.size };
+  return { at, champ, tried: tried.size, wins, beat: beat.size, triedKeys: tried, beatKeys: beat };
 }
 /* every niche's champion away from today's computer (today's own row has one recipe: nothing to hold) */
 export const champions = cen => cen.champ.flatMap(row => row.filter((c, d) => c && d > 0));
@@ -79,13 +79,17 @@ export const holderOf = a => (a.mine ? 'you' : a.id);
 export function snapOf(atts, cen, at) {
   const champ = {};
   cen.champ.forEach((row, ni) => row.forEach((c, d) => { if (c && d > 0 && !c.a.mine) champ[A.NEEDS[ni] + '.' + d] = holderOf(c.a); }));
-  return { at: at || null, ids: atts.filter(a => a.by === 'ledger' && !a.draft).map(a => a.id), champ };
+  return { at: at || null, season: A.VERSION, ids: atts.filter(a => a.by === 'ledger' && !a.draft).map(a => a.id), champ };
 }
 const isSnap = p => !!p && typeof p === 'object' && Array.isArray(p.ids) && p.ids.every(x => typeof x === 'string') && (p.champ == null || (typeof p.champ === 'object' && !Array.isArray(p.champ)));
-/* what changed since that visit; cen is the census without yours. A visit with nothing kept is the first */
+/* what changed since that visit; cen is the census without yours. A visit with nothing kept is the first. A visit kept
+   in an earlier season (none said: the first) saw that season's champions, now history: nobody deposed them, the season
+   closed (season: the season of that visit, for the words) */
 export function since(prev, atts, cen) {
   if (!isSnap(prev)) return { first: true, fresh: [], deposed: [] };
   const seen = new Set(prev.ids), fresh = atts.filter(a => a.by === 'ledger' && !a.draft && !seen.has(a.id)), deposed = [];
+  const was = Number.isInteger(prev.season) ? prev.season : 1;
+  if (was !== A.VERSION) return { first: false, at: typeof prev.at === 'string' ? prev.at : null, fresh, deposed, season: was };
   cen.champ.forEach((row, ni) => row.forEach((c, d) => {
     const k = A.NEEDS[ni] + '.' + d, was = prev.champ && Object.hasOwn(prev.champ, k) ? prev.champ[k] : null;
     if (c && d > 0 && !c.a.mine && typeof was === 'string' && was !== holderOf(c.a)) deposed.push({ need: A.NEEDS[ni], d, was, now: c.a });
@@ -93,9 +97,17 @@ export function since(prev, atts, cen) {
   return { first: false, at: typeof prev.at === 'string' ? prev.at : null, fresh, deposed };
 }
 
-/* the field in one line, for the first page (#480): how many of the recipes have been tried (built or attempted) and how
-   many beat today's computer in some niche, in the current season */
-export function summary(entries) { const c = census(population(entries)); return { tried: c.tried, beat: c.beat, of: A.RECIPES, season: A.VERSION }; }
+/* the field in one line, for the first page (#480): how many of the recipes have been tried so far (built or attempted)
+   and how many have beaten today's computer in some niche: the current season's field, and every closed season's
+   attempts as its record keeps them (src/data/field.js PAST), so the count never falls when a season closes */
+export function summary(entries, past = PAST) {
+  const c = census(population(entries)), tried = new Set(c.triedKeys), beat = new Set(c.beatKeys);
+  for (const R of Object.values(past || {})) for (const F of Object.values((R && R.facts) || {})) {
+    if (!F || typeof F.g !== 'string') continue;
+    tried.add(F.g); if (Array.isArray(F.wins) && F.wins.length && F.novelty > 0) beat.add(F.g);
+  }
+  return { tried: tried.size, beat: beat.size, of: A.RECIPES, season: A.VERSION };
+}
 
 /* the closed seasons' champions, as history (src/data/field.js PAST, written when each season closed): the season, the
    niche (a need at a distance from today's computer), the entry or built recipe that held it, how far it had come.
@@ -108,12 +120,15 @@ export function pastChampions(past = PAST) {
   }
   return out;
 }
-/* a closed season's record, as scripts/season.mjs writes it into PAST: every scored attempt's facts and credit, and
-   each niche's champion, from the settled ledger W at the season's end */
+/* a closed season's record, as scripts/season.mjs writes it into PAST: every scored attempt's facts and credit, each
+   niche's champion, and every purpose open in the season with the attempt that won it (wonBy, or null: still open when
+   the season closed, so it carries into the next, src/engines/ledger.js settle), from the settled ledger W at the
+   season's end */
 export function seasonRecord(W, closed) {
-  const L = (W.arch || []).map(id => W.byId[id]), facts = {};
+  const L = (W.arch || []).map(id => W.byId[id]), facts = {}, purposes = {};
   L.forEach(e => { facts[e.id] = Object.assign({}, e.facts, { state: e.state, firstTry: !!e.firstTry, firstIn: (e.firstIn || []).slice() }); });
+  (W.purposes || []).forEach(id => { const P = W.byId[id]; purposes[id] = { purpose: P.purpose, wonBy: P.wonBy || null }; });
   const cen = census(population(L));
   const champ = champions(cen).map(c => ({ need: c.need, d: c.d, id: c.a.id, built: !!c.a.built, who: c.a.built ? '' : c.a.who, now: Math.round(c.now * 1000) / 1000 }));
-  return { closed: closed || null, facts, champ };
+  return { closed: closed || null, facts, champ, purposes };
 }

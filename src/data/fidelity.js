@@ -21,7 +21,9 @@
               lenses' marks side by side;
      FRONTS   a front drawn beside a machine (src/v2/machines.js);
      GUESSES  figures a model leans on that no fact backs yet, each by its engine and where it is set: a guess until a
-              fact in src/data/facts.json replaces it.
+              fact in src/data/facts.json replaces it;
+     EFFECTS  the architecture engine's fork options (src/engines/arch.js EFFECT, by gene.option) whose trait effects
+              an engine computes; every other option's are a guess (arch.js effectFid).
    A machine's claims carry their mark beside their status (src/data/inventions.js, liquid.js, fabs.js): fid says how
    the lab knows, status whether anyone has built it, and a guess is never more than an idea drawn (STATUS_MAX). */
 
@@ -42,7 +44,8 @@ export const ENGINES = {
   corearch: 'src/engines/corearch.js', machine: 'src/engines/machine.js', budget: 'src/engines/budget.js', plan: 'src/data/partfacts.js',
   noise: 'src/engines/lens.js', lens: 'src/engines/lens.js',
   switch: 'src/engines/switch.js', strands: 'src/engines/strands.js',
-  timing: 'src/engines/timing.js', rules: 'src/engines/rules.js', arch: 'src/engines/arch.js', path: 'src/engines/path.js'
+  timing: 'src/engines/timing.js', rules: 'src/engines/rules.js', arch: 'src/engines/arch.js', path: 'src/engines/path.js',
+  floorplan: 'src/engines/floorplan.js', placer: 'src/engines/placer.js'
 };
 
 const C = by => ({ f: 'computed', by });
@@ -128,3 +131,8 @@ export const GUESSES = {
      much, is a maker's claim (facts.json in-chip-cooling) */
   'heat-limit': GUESS('path', 'HEAT_LIMIT')
 };
+
+/* a fork's trait effects computed by an engine, by gene.option (src/engines/arch.js EFFECT, effectFid): the stacked
+   shape's energy and ruggedness are the tiers lab's model (src/engines/tiers.js stackShape, #482), read since season 2;
+   every other option's are the architecture engine's own choices, a guess */
+export const EFFECTS = { 'shape.stack': C('tiers') };

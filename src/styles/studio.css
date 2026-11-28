@@ -1,4 +1,53 @@
-/* studio.css: the studio walked inside (src/v2/studio3d.js, src/v2/glue/studio.js), loaded with it (src/core/styles.js). */
-/* the studio walked inside (src/v2/studio3d.js, #267): while the camera settles on a corner's screen, the ways on the
-   picture step aside for it; the corners' names on the picture are the parts' own */
-#studioui[data-handoff] :is(.wayin, .wayon) { display: none; }
+/* studio.css: the studio, your chip as designed (src/v2/studio/, src/v2/glue/studio.js, #506), loaded with it
+   (src/core/styles.js). The die is drawn on the lab's ground in dashed accent blue (docs/prototypes/studio-fab/GUIDE.md
+   §6); its words are HTML over it: a name above its part's top left, an aside in italic, a part that stops the line red. */
+#studioCanvas { background: var(--bg); cursor: grab; touch-action: none; }
+#studioCanvas:active { cursor: grabbing; }
+#studioLabels { pointer-events: none; }
+#studioLabels .sdl { position: absolute; transform: translateY(-100%); white-space: nowrap; pointer-events: none;
+  font: 700 13px/1.2 var(--sans); color: var(--ink); text-shadow: 0 0 3px var(--bg), 0 0 6px var(--bg), 0 0 10px var(--bg); }
+#studioLabels .sdl.title { font: 700 20px/1.15 var(--serif); }
+#studioLabels .sdl.aside { font: italic 400 13.5px/1.25 var(--serif); color: var(--muted); transform: none; }
+#studioLabels .sdl.bad { color: var(--bad); }
+@media (max-width: 720px) {
+  #studioLabels .sdl { font-size: 12px; }
+  #studioLabels .sdl.title { font-size: 16px; }
+}
+/* the figures under the die, each with its mark (#507) */
+#studioLabels .sdl.figure { transform: none; font: 500 12.5px/1.3 var(--mono); }
+#studioLabels .sdl .fid { pointer-events: auto; margin-left: 4px; vertical-align: middle; }
+/* the controls of the level in view: one glass strip at the bottom centre, clear of the caption at the left and the ways
+   in and along at the right (GUIDE.md §4, §5); on a phone, above the card's peek, wrapping to two rows */
+#studioui .sdctl { position: fixed; left: 50%; transform: translateX(-50%); bottom: 18px; z-index: 6; max-width: min(1180px, calc(100vw - 32px)); padding: 10px 14px;
+  border: 1px solid var(--line); border-radius: 14px; background: var(--panel); backdrop-filter: blur(14px); box-shadow: var(--shadow); }
+#studioui .sdctl[hidden] { display: none; }
+#studioui .sdarr { display: flex; flex-wrap: wrap; gap: 10px 22px; }
+#studioui .sdopts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+#studioui .sdopts .chipb.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+/* on a phone the strip spans the width (not half of it, as a box set at the middle would) and stands above the ways in
+   and along, which stand above the card's peek: the picture's safe area keeps a band for both (src/v2/glue/studio.js) */
+@media (max-width: 720px) {
+  #studioui .sdctl { left: 10px; right: 10px; transform: none; max-width: none; bottom: calc(var(--dockh, 120px) + 128px); padding: 7px 10px 8px; }
+  /* two rows, one a setting: its options in one line that slides sideways under the finger where they are wider */
+  #studioui .sdarr { gap: 6px 16px; }
+  #studioui .sdgene { flex: 1 1 100%; min-width: 0; }
+  #studioui .sdopts { gap: 5px; margin-top: 3px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+  #studioui .sdopts::-webkit-scrollbar { display: none; }
+  #studioui .sdopts .chipb { flex: none; }
+  #studioui .sdopts .chipb { padding: 4px 8px; font-size: 12.5px; }
+  #studioui .sdctl .sdask { top: 4px; right: 8px; }
+  /* the card opened over the picture is read alone: the strip steps aside until it folds to its peek again */
+  #studioui:not(.peeked) > .sdctl { display: none; }
+  /* room under *Ask an agent* for the question's mark beside it, clear of the options */
+  #studioui .sdctl:has(> .sdask) .sdgene:first-child .sdopts { margin-top: 12px; }
+}
+/* a figure beside the die's neighbours wraps onto two lines rather than running over them (#509) */
+#studioLabels .sdl.wrap { white-space: normal; width: 210px; }
+/* an agent's proposal, above the card's line of words (#510): what it proposes, what it gains, Take it or Not now */
+#studioui .sdagent { margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--warm); border-radius: 12px; }
+#studioui .sdagent p:not(.kicker) { margin: 4px 0 8px; font: italic 400 15px/1.4 var(--serif); }
+#studioui .sdctl .sdask { position: absolute; top: 8px; right: 12px; font: 600 13px var(--sans); color: var(--accent); background: none; border: 0; cursor: pointer; padding: 2px 4px; }
+#studioui .sdnote { margin: 6px 0 0; font: italic 400 13px/1.35 var(--serif); color: var(--muted); }
+/* the questions' marks stand over the strip, so Only humans shows by the agent's button (#514) */
+#studioui .marks3 { z-index: 7; }

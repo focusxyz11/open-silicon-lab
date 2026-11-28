@@ -56,6 +56,7 @@
 import { NEEDS as MACHINE_NEEDS } from '../data/blocks.js';
 import { ACTIVITY } from '../data/inventions.js';
 import { MATTERS } from '../data/lattice.js';
+import { EFFECTS as EFFECT_FIDS } from '../data/fidelity.js';
 
 export const GENES = ['where', 'carrier', 'told', 'shape'];
 export const OPTIONS = {
@@ -67,7 +68,17 @@ export const OPTIONS = {
 export const TODAY = { where: 'far', carrier: 'charge', told: 'program', shape: 'few' };
 export const TRAITS = ['energy', 'flex', 'exact', 'rugged', 'adapt'];
 
-/* each option against today's computer: a factor per trait, above 1 better (missing: 1) */
+/* the stacked shape, as the tiers lab's model computes it (#482, src/engines/tiers.js stackShape): four tiers of logic on
+   a tier of memory, cooled between, against one flat chip with its memory beside it. Its energy is the operations per
+   watt it gains (×1.63); its ruggedness the share of the flat chip's temperature headroom it keeps (0.18: a hot stack
+   has less margin for faults and harsh places). Rounded to two places, so a season's print never hangs on a last digit.
+   Scored since season 2 (in season 1, the model's guesses: 1.4 and 0.6); its mark is the tiers engine's
+   (src/data/fidelity.js EFFECTS, effectFid). Written here rather than imported, so the tiers lab's engine stays its
+   lab's and is not loaded on every page with this one: tests/arch.test.mjs pins these to stackShape(), so a change to
+   that model fails the tests until the numbers here follow it, which changes the print and opens a new season */
+export const STACK_EFFECT = { energy: 1.63, rugged: 0.18 };
+/* each option against today's computer: a factor per trait, above 1 better (missing: 1). Every one is a choice of the
+   model, a guess, except where an engine computes it (effectFid) */
 export const EFFECT = {
   where: {
     far: {},
@@ -92,7 +103,7 @@ export const EFFECT = {
   shape: {
     few: {},
     grid: { energy: 1.3, flex: 0.85, rugged: 1.1 },
-    stack: { energy: 1.4, rugged: 0.6 },
+    stack: { energy: STACK_EFFECT.energy, rugged: STACK_EFFECT.rugged },
     swarm: { energy: 0.9, flex: 0.9, rugged: 3, adapt: 1.4 }
   }
 };
@@ -178,6 +189,11 @@ export function proposalWhy(p) {
 /* is this option a fork from today's computer, and is its contract still a guess (no fact backs it) */
 export const isFork = (gene, option) => TODAY[gene] !== option;
 export const forkFact = (gene, option) => (isFork(gene, option) && CARRY[gene] && CARRY[gene][option] ? CARRY[gene][option].fact || null : null);
+/* the mark of how true a fork's trait effects are (src/data/fidelity.js EFFECTS): computed where an engine's model gives
+   them (the stacked shape, the tiers lab's), a guess everywhere else; null for today's own option, which changes nothing.
+   Its contract's mark is forkFact's, apart: the stacked shape's units are still the model's choice */
+export const effectFid = (gene, option) => (!isFork(gene, option) || !OPTIONS[gene] || !OPTIONS[gene].includes(option) ? null
+  : Object.hasOwn(EFFECT_FIDS, gene + '.' + option) ? EFFECT_FIDS[gene + '.' + option] : { f: 'idea', by: 'arch', status: 'guess' });
 /* the energy factor a fork divides its rung's energy by: the option alone against today's computer, for a need (the
    idle gain of spikes and events counts where a need is rarely busy) */
 export const forkEnergy = (gene, option, need) => traitsOf(Object.assign({}, TODAY, { [gene]: option }), need).energy;
@@ -239,7 +255,9 @@ export const FOCUS_MAX = 2;
    opened. tests/arch.test.mjs fails when the tables change while VERSION stays: raise it, add the season here with the
    new print, close the old one (scripts/season.mjs) and say so in the pull request. A past season's print never
    changes. */
-export const SEASONS = [{ v: 1, print: '65fe208e', from: '2026-11-26' }];
+/* Season 1 closed on 28 November 2026 at the owner's decision (docs/DECISIONS.md): the stacked shape's numbers came from
+   the tiers lab's model (#482) and Taalas HC1's recipe joined the scores (LANDMARKS from: 2) */
+export const SEASONS = [{ v: 1, print: '65fe208e', from: '2026-11-26' }, { v: 2, print: '86784a8d', from: '2026-11-28' }];
 export const VERSION = SEASONS.length;
 
 /* the field's landmarks (#495): things someone has built, each with the recipe it makes, how far along it is (in

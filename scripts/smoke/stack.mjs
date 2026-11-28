@@ -133,12 +133,17 @@ export default async function run() {
     /* the field: out to its niche and every attempt, from the ledger, the address, then back */
     await sp.waitForFunction(() => { const v = window.__stack; if (!v.busy() && v.view.level !== 'field') { const b = document.querySelector('#stackv .sk-rail [data-go="field"]'); if (b) b.click(); } return v.view.level === 'field' && !v.busy() && location.hash === '#/stack/field' && document.querySelector('#stackv .sk-rail [data-go="field"]').classList.contains('on'); }, null, { timeout: 20000, polling: 500 })
       .catch(() => problems.push(tag + ': zooming out does not reach every attempt (#/stack/field)'));
-    /* every point is a built recipe or an attempt the ledger keeps (the lab runs no agent); each niche has its champion;
-       a first visit says where the points come from */
-    if (!(await sp.evaluate(() => { const F = window.__stack.field(), L = F.POP.filter(a => a.by === 'ledger'); return L.length >= 2 && F.POP.every(a => a.built || a.by === 'ledger') && L.some(a => a.first && a.who) && F.CEN.champ.flat().filter(c => c && c.d > 0).some(c => c.a.by === 'ledger'); })))
-      problems.push(tag + ': the field\'s points do not all come from the ledger, credited, with its attempts holding niches');
-    await sp.waitForFunction(() => { const el = document.querySelector('#stackv .sk-since'); return !!el && !el.hidden && /community's ledger/.test(el.textContent); }, null, { timeout: 20000, polling: 500 })
-      .catch(() => problems.push(tag + ': the field does not say what changed since your last visit (or, the first time, where its points come from)'));
+    /* every point is a built recipe or an attempt the ledger keeps in the current season (the lab runs no agent), each
+       credited; each niche's champion is a chip someone has built or one of the season's own attempts, never a closed
+       season's (#480); a first visit says where the points come from, or that the season has just opened, and a closed
+       season's champions are named as history */
+    if (!(await sp.evaluate(() => { const F = window.__stack.field(), L = F.POP.filter(a => a.by === 'ledger'), held = F.CEN.champ.flat().filter(c => c && c.d > 0);
+      return F.POP.every(a => a.built || a.by === 'ledger') && L.every(a => a.id && a.who) && (!L.length || L.some(a => a.first && a.who)) && held.length > 0 && held.every(c => c.a.built || c.a.mine || L.includes(c.a)); })))
+      problems.push(tag + ': the field\'s points do not all come from the ledger\'s current season or built chips, credited, holding its niches with yours');
+    await sp.waitForFunction(() => { const el = document.querySelector('#stackv .sk-since'), A = window.__stack.A, L = window.__stack.field().POP.filter(a => a.by === 'ledger' && !a.draft);
+      if (!el || el.hidden) return false; const x = el.textContent;
+      return (L.length ? /community's ledger/.test(x) : new RegExp('Season ' + A.VERSION + ' has just opened').test(x)) && (A.VERSION === 1 || /champions? of season 1/.test(x)); }, null, { timeout: 20000, polling: 500 })
+      .catch(() => problems.push(tag + ': the field does not say what changed since your last visit (or, the first time, where its points come from, or that its season has just opened), with the closed seasons\' champions'));
     /* agents explore through the open port, never from the lab */
     await sp.waitForFunction(() => { const v = window.__stack, c = document.querySelector('#stackv .sk-cards:not([hidden]) .sk-port'); if (!c) { const b = document.querySelector('#stackv .sk-explore'); if (innerWidth < 760 && !document.getElementById('stackv').classList.contains('more')) document.querySelector('#stackv .sk-more').click(); if (b && !v.busy()) b.click(); return false; } return /open port/.test(c.textContent) && !!c.querySelector('a[href$="docs/MCP.md"]'); }, null, { timeout: 30000, polling: 1000 })
       .catch(() => problems.push(tag + ': How agents explore does not show the open port'));
@@ -210,9 +215,23 @@ export default async function run() {
       const champ = {}; for (const n of ['any', 'model', 'hearing', 'wildfire', 'rover', 'radio']) for (const d of [1, 2, 3, 4]) champ[n + '.' + d] = 'nobody-before';
       localStorage.setItem('osl-stack-seen', JSON.stringify({ at: '2026-11-20', ids: [], champ })); } catch (e) { /* no storage */ } });
     await lp.goto(base + 'index.html#/stack/field');
-    await lp.waitForFunction(() => { const el = document.querySelector('#stackv .sk-since'); return !!window.__stack && !!el && !el.hidden && /since your last visit/i.test(el.textContent) && /new attempts/.test(el.textContent) && /deposed/.test(el.textContent); }, null, { timeout: 60000, polling: 500 })
-      .catch(() => problems.push(tag + ': a later visit does not say the attempts kept and the champions deposed since'));
+    /* kept before seasons were kept, so in the first: in a later season, it says the season closed and deposes nobody */
+    await lp.waitForFunction(() => { const el = document.querySelector('#stackv .sk-since'); if (!window.__stack || !el || el.hidden) return false; const x = el.textContent, v = window.__stack.A.VERSION;
+      return /since your last visit/i.test(x) && (v === 1 ? /new attempts/.test(x) && /deposed/.test(x) : new RegExp('season 1 has closed and season ' + v + ' has opened').test(x) && !/deposed/.test(x)); }, null, { timeout: 60000, polling: 500 })
+      .catch(() => problems.push(tag + ': a later visit does not say what changed since: the attempts kept and the champions deposed, or the season closed'));
+    const season = await lp.evaluate(() => (window.__stack ? window.__stack.A.VERSION : 1));
     await lp.close();
+    /* a visit kept in this season, every niche someone else's: the champions deposed since, and the attempts kept if any */
+    const lq = await browser3d.newPage({ viewport: { width: w, height: h }, colorScheme: scheme, reducedMotion: 'reduce' });
+    lq.on('pageerror', e => problems.push(tag + ' (later visit, same season): ' + e.message));
+    await lq.addInitScript(v => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-stack'); localStorage.removeItem('osl-lang');
+      const champ = {}; for (const n of ['any', 'model', 'hearing', 'wildfire', 'rover', 'radio']) for (const d of [1, 2, 3, 4]) champ[n + '.' + d] = 'nobody-before';
+      localStorage.setItem('osl-stack-seen', JSON.stringify({ at: '2026-11-20', season: v, ids: [], champ })); } catch (e) { /* no storage */ } }, season);
+    await lq.goto(base + 'index.html#/stack/field');
+    await lq.waitForFunction(() => { const el = document.querySelector('#stackv .sk-since'); if (!window.__stack || !el || el.hidden) return false; const x = el.textContent, L = window.__stack.field().POP.filter(a => a.by === 'ledger' && !a.draft);
+      return /since your last visit/i.test(x) && /deposed/.test(x) && (!L.length || /new attempt/.test(x)) && !/has closed/.test(x); }, null, { timeout: 60000, polling: 500 })
+      .catch(() => problems.push(tag + ': a later visit in the same season does not say the attempts kept and the champions deposed since'));
+    await lq.close();
     /* the 2026 landmarks (#495): each built point's outline is the evidence behind its numbers, read from its facts' kinds,
        and a maker's claim never draws as independent; the wafer and the LPU share one point, and opening it shows both,
        each with its status and its evidence; the model wired into a chip stands on the field */

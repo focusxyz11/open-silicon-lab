@@ -89,6 +89,14 @@ test('a landmark that makes a recipe newly built joins the scores when the next 
     assert.equal(p.waits, true); assert.deepEqual(p.st.start, A.start(h.g).start);
     assert.ok(EN['sk.land.waits']);
     assert.equal(A.goalOf(A.start(h.g), 'archniche').fresh, true, 'still new for the goals this season');
+  } else {
+    /* season 2 is open (#480): HC1's recipe counts as built, starts further along, and is no longer new for the goals;
+       its point no longer says it waits */
+    const p = F.builtAttempts().find(a => a.key === A.keyOf(h.g)), K = A.knownOf(h.g);
+    assert.ok(A.VERSION >= h.from && K && K.id === 'hc1' && K.status === 'product' && K.fact === 'taalas-hc1');
+    assert.equal(p.waits, false); assert.equal(p.by, 'product'); assert.equal(p.landmarks.find(x => x.id === 'hc1').from, h.from);
+    assert.equal(A.goalOf(A.start(h.g), 'archniche').fresh, false, 'a built recipe is not new for the goals');
+    assert.deepEqual(A.KNOWN.map(k => k.id).filter(id => id === 'hc1'), ['hc1'], 'in the scored tables, once');
   }
   /* a landmark joining a recipe already built counts at once (it changes no score) */
   assert.ok(A.scoredNow(lm('lpu')));

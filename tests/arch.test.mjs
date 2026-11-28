@@ -232,10 +232,34 @@ test('every option has a carry contract beside its traits, its energy only in EF
   assert.ok(A.CARRY.carrier.living.skips.length, 'living cells learn without gates');
 });
 
+/* the stacked shape (#482): its trait effects are the tiers lab's model's (src/engines/tiers.js stackShape), rounded to two
+   places, and so its mark is computed, not a guess; every other fork's effects are still the engine's own guess. Its
+   contract (units) is still the model's choice, a guess until a fact backs it */
+test('the stacked shape takes its numbers from the tiers lab\'s model, and its mark is computed', async () => {
+  const Z = await import('../src/engines/tiers.js'), F = await import('../src/data/fidelity.js');
+  const S = Z.stackShape(), r2 = x => Math.round(x * 100) / 100;
+  assert.deepEqual(A.STACK_EFFECT, { energy: r2(S.energy), rugged: r2(S.rugged) }, 'arch.js STACK_EFFECT follows tiers.js stackShape(): update it, and open a new season');
+  assert.deepEqual(A.EFFECT.shape.stack, A.STACK_EFFECT, 'the stacked shape\'s traits are those numbers, and nothing else');
+  assert.deepEqual(A.EFFECT.shape.stack, { energy: 1.63, rugged: 0.18 });
+  /* stacking saves energy and costs headroom against a few big cores, so it bears faults and harsh places worse */
+  assert.ok(A.EFFECT.shape.stack.energy > 1 && A.EFFECT.shape.stack.rugged < 1);
+  assert.deepEqual(A.effectFid('shape', 'stack'), { f: 'computed', by: 'tiers' });
+  assert.ok(Object.hasOwn(F.ENGINES, 'tiers'));
+  for (const [k, rec] of Object.entries(F.EFFECTS)) { const [g, o] = k.split('.'); assert.ok(A.isFork(g, o) && A.OPTIONS[g].includes(o), k + ' is a fork of the engine'); assert.ok(F.FIDS.includes(rec.f) && Object.hasOwn(F.ENGINES, rec.by), k); }
+  for (const g of A.GENES) for (const o of A.OPTIONS[g]) {
+    if (!A.isFork(g, o)) assert.equal(A.effectFid(g, o), null, g + ' ' + o + ' is today\'s');
+    else if (!Object.hasOwn(F.EFFECTS, g + '.' + o)) assert.deepEqual(A.effectFid(g, o), { f: 'idea', by: 'arch', status: 'guess' }, g + ' ' + o + ' is still a guess');
+  }
+  assert.equal(A.effectFid('shape', 'blob'), null);
+  assert.equal(A.forkFact('shape', 'stack'), null, 'its contract is still the model\'s choice');
+  /* it counts from season 2: season 1 scored the guesses, and its record keeps that */
+  assert.ok(A.VERSION >= 2 && A.SEASONS[1].from === '2026-11-28');
+});
+
 /* seasons (#480): a season's print is kept here once its season is open. Changing the engine's tables changes the
    print: raise VERSION, add the new season to SEASONS with its print (after closing the old one with
    scripts/season.mjs), and add its print here. A past season's print never changes */
-const PRINTS = ['65fe208e'];
+const PRINTS = ['65fe208e', '86784a8d'];
 test('the engine\'s tables are fingerprinted: changing them without raising VERSION fails here', () => {
   assert.equal(A.VERSION, A.SEASONS.length);
   A.SEASONS.forEach((s, i) => { assert.equal(s.v, i + 1); assert.equal(s.print, PRINTS[i], 'season ' + s.v + '\'s print never changes'); assert.match(s.from, /^\d{4}-\d{2}-\d{2}$/); });

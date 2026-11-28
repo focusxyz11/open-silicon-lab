@@ -114,7 +114,9 @@ export function createStack(host, opts = {}) {
   const mineAtt = () => ({ key: mineKey(), g: S.g, st: S.A, by: 'you', mine: true });
   const recount = () => { CEN = census(POP, mineAtt()); };
   /* what changed on the field since your last visit (the census without yours), kept in this browser */
-  const SINCE = (() => { const c0 = census(POP); return [sinceLine(sinceVisit(POP, { champ: c0.champ }, new Date().toISOString().slice(0, 10)), POP, { champ: c0.champ }), seasonLine(opts.over ? opts.over() : 0)].filter(Boolean).join(' '); })();
+  /* and the closed seasons' champions, as history: named on a desktop, counted on a phone (#480) */
+  const SINCES = (() => { const c0 = census(POP), s = sinceLine(sinceVisit(POP, { champ: c0.champ }, new Date().toISOString().slice(0, 10)), POP, { champ: c0.champ }), o = opts.over ? opts.over() : 0;
+    return [false, true].map(short => [s, seasonLine(o, short)].filter(Boolean).join(' ')); })(), SINCE = SINCES[0];
   const yoursAt = r => FINE_OF[r].some(k => String(S.F[k]) !== String(EXAMPLE[k])) || !!R().rungs[r].fork;
   /* who chose a rung, for Only humans (#449): an agent whose fork you took, you, or the lab's example */
   /* two lenses held (#449): where the fork's line splits the plates, the option asked for each gene, the second need of
@@ -732,7 +734,7 @@ export function createStack(host, opts = {}) {
     else if (portOn && !proposals) { cs.dataset.k = ''; cs.innerHTML = portCard(POP); }
     else if (proposals) (cs.dataset.k = '', cs.innerHTML = proposals.length ? '<p>' + esc(t('ar.ag.how')) + ' <button type="button" class="lnk" data-fork="x">' + esc(t('sk.agent.dismiss')) + '</button></p><div class="sk-hand">' + proposals.map((p, k) => '<div class="sk-prop"><span class="k">' + esc(t('sk.agent.proposes')) + '</span><b>' + esc(optName(p.gene, p.option)) + '</b><span>' + esc(t('ar.gene.' + p.gene).toLowerCase()) + '</span><span class="n">' + esc(t('ar.ag.could', { n: p.could })) + '</span><span class="' + (p.lost.length ? 'lose' : '') + '">' + esc(p.lost.length ? t('ar.ag.lost', { dirs: dirList(p.lost) }) : t('ar.ag.keeps')) + '</span><button type="button" class="btn primary" data-fork="' + k + '">' + esc(t('ar.ag.take')) + '</button></div>').join('') + '</div>' : '<div class="sk-prop none"><span>' + esc(t('ar.ag.none')) + '</span><button type="button" class="btn" data-fork="x">' + esc(t('sk.agent.dismiss')) + '</button></div>');
     const cards = !!proposals || portOn || purposeOn; cs.hidden = !cards; root.classList.toggle('cards', cards); root.classList.toggle('proposing', purposeOn && !proposals);
-    const si = $('.sk-since'); si.hidden = lvl !== 'field' || cards; if (si.textContent !== SINCE) si.textContent = SINCE; if (!si.hidden) sinceH = si.getBoundingClientRect().height + 8;
+    const si = $('.sk-since'), sx = SINCES[phone() ? 1 : 0]; si.hidden = lvl !== 'field' || cards; if (si.textContent !== sx) si.textContent = sx; if (!si.hidden) sinceH = si.getBoundingClientRect().height + 8;
     const ck = cards + '|' + purposeOn; if (ck !== lastCards) { lastCards = ck; const wasAll = lastRl === 'field'; requestAnimationFrame(() => { measure(); if (anim) return; if (view.level === 'stack') fly(poseStack(view.n, view.r), 450); else if (view.level === 'rung') fly(poseRung(view.n, view.r, view.i), 450); else if (wasAll) fly(poseField(), 450); }); }
     /* how true: the field is the architecture engine's idea drawn; a rung its own mark */
     const fb = $('.sk-fid'), fr = lvl === 'field' ? { f: 'idea', by: 'arch' } : lvl === 'rung' ? (face === 'use' ? sh.Y.V.fid[RUNGS[view.i]] : (fx => (fx.none || fx.fork ? null : FX.fidOf(sh.Y.R, RUNGS[view.i], face)))(FX.faceAt(sh.Y.R, RUNGS[view.i], face))) : null, fk = fr ? JSON.stringify(fr) : '';

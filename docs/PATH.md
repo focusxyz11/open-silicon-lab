@@ -76,9 +76,11 @@ changes heat (a stack of tiers runs about three times hotter than a few big core
 moving data run high and directions hold. The gate's wire share, the block's trip and the heat a cold plate takes
 (`HEAT_LIMIT`, 150 W a cm²) are guesses (`GUESSES` in `src/data/fidelity.js`); coolant inside the silicon takes up to
 three times as much (`in-chip-cooling`, a maker's claim). Memory built on the logic (`memory-on-logic`, bonds a few
-microns apart, `hybrid-bond-pitch`) is the *near* option's direction; its own heat on the logic is not counted yet. The
-tiers lab's own season-2 wiring into the architecture engine's scores (#482) is the owner's decision, so the scored tables
-do not move. *Geometry* repaints the stack from these numbers.
+microns apart, `hybrid-bond-pitch`) is the *near* option's direction; its own heat on the logic is not counted yet. Since
+season 2 (opened 28 November 2026) the stacked shape's trait effects in the architecture engine are the tiers lab's model's
+(`stackShape()`: energy ×1.63, ruggedness 0.18, where the guesses were 1.4 and 0.6; `STACK_EFFECT` in `src/engines/arch.js`,
+pinned to the model by `tests/arch.test.mjs`), so their mark is computed (`EFFECTS` in `src/data/fidelity.js`); the
+shape's contract, its units, is still a guess (#482). *Geometry* repaints the stack from these numbers.
 
 Every rung opens on the lab's example and becomes *yours* when changed. Any rung can be entered: a spine, not a
 corridor. Every figure carries the lab's mark of how true it is (`src/data/fidelity.js`): the switch is computed by its

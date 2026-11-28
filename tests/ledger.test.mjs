@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import './ledger.setup.mjs';
 import { collect, FOLDER } from '../scripts/ledger.mjs';
-import { ledger, settle, settled, checkEntry, tryEntry, draft, fileOf, proposeUrl, frontier, runCase, standing, questionsAt, reportsAt, labCurve, machineAttemptsAt, archAttempts, KINDS, MADE, DIR } from '../src/engines/ledger.js';
+import { ledger, settle, settled, checkEntry, tryEntry, draft, fileOf, proposeUrl, frontier, runCase, standing, questionsAt, reportsAt, labCurve, machineAttemptsAt, archAttempts, ARCH_AGENTS, KINDS, MADE, DIR } from '../src/engines/ledger.js';
 import * as Arch from '../src/engines/arch.js';
 import { machine } from '../src/engines/machine.js';
 import { plan } from '../src/engines/build.js';
@@ -353,7 +353,8 @@ test('an attempt at an architecture is a try with its history: the replay keeps 
   let s = Arch.start(Arch.recipeOf(hist.start));
   while (!Arch.winsOf(s).length && s.year < 25) { const F = s.year < 10 ? ['people', Arch.suggest(s, 'archniche').dirs[0]] : Arch.suggest(s, 'archniche').dirs; hist.years.push(F); s = Arch.year(s, F); }
   const won = Arch.winsOf(s); assert.ok(won.length >= 1, 'the recipe wins a need');
-  const at = (arch, name, o = {}) => draft(Object.assign({ kind: 'try', arch, by: 'Ada', made: 'person', words: '' }, o), name, day);
+  /* written as the lab, the port and the agent write one: in the current season (none would mean the first, #480) */
+  const at = (arch, name, o = {}) => draft(Object.assign({ kind: 'try', arch, season: Arch.VERSION, by: 'Ada', made: 'person', words: '' }, o), name, day);
   const a = at(Arch.histClaim(hist, won), 'ada true');
   assert.deepEqual(tryEntry(a).ok, true);
   /* the same replay the lab runs: the state it ends in is the one the game reached */
@@ -397,10 +398,14 @@ test('an attempt at an architecture is a try with its history: the replay keeps 
   const { useTexts } = await import('../src/core/i18n.js'); useTexts(EN, 'en');
   assert.match(Game.entryWords(W.byId[a.id], Game.fresh()), new RegExp(EN['ar.need.' + won[0]]));
   assert.ok(fileOf(a).text.includes('"arch": {'));
-  /* the examples in the ledger: one by the lab, played by hand, one by an agent through the port; each first in a niche */
-  const E = archAttempts(settled());
-  assert.ok(E.people.length >= 1 && E.agents.length >= 1, 'the map is not empty: people\'s and agents\' attempts');
-  assert.ok(Object.keys(E.first).length >= 2 && Object.values(E.first).every(id => settled().byId[id].state === 'first'));
+  /* the examples in the ledger: one by the lab, played by hand, one by an agent through the port; each first in a niche
+     in its season. Season 1 is closed (#480): they stand as its history, their credit as the season's record keeps it,
+     and take no first in the current season */
+  const E = archAttempts(settled()), ofSeason = (L, v) => L.filter(e => Arch.seasonOf(e) === v);
+  const firstOne = ofSeason(E.past, 1);
+  assert.ok(firstOne.some(e => !ARCH_AGENTS.includes(e.made)) && firstOne.some(e => ARCH_AGENTS.includes(e.made)), 'season 1 holds people\'s and agents\' attempts');
+  assert.ok(firstOne.filter(e => e.state === 'first' && e.firstIn.length).length >= 2, 'each first in a niche of season 1, as its record keeps it');
+  assert.ok(E.all.every(e => Arch.seasonOf(e) === Arch.VERSION) && Object.values(E.first).every(id => Arch.seasonOf(settled().byId[id]) === Arch.VERSION), 'the current season\'s standings hold its own attempts only');
 });
 
 test('seasons (#480): every attempt is scored in its own season, and a closed season stays as history', async () => {

@@ -59,8 +59,11 @@ export function sinceVisit(POP, cen, today) {
 }
 export function sinceLine(info, POP, cen) {
   const kept = POP.filter(a => a.by === 'ledger' && !a.draft).length;
-  if (info.first) return t('sk.since.first', { n: kept, c: F.champions(cen).length });
+  /* a season with no attempt kept yet: what holds the niches, and what is open (#480) */
+  if (info.first) return kept ? t('sk.since.first', { n: kept, c: F.champions(cen).length }) : t('sk.since.empty', { season: A.VERSION });
   const parts = [];
+  /* a visit kept in an earlier season: that season closed, its champions kept as history */
+  if (info.season != null) parts.push(t('sk.since.season', { was: info.season, season: A.VERSION }));
   if (info.fresh.length) parts.push(t('sk.since.fresh', { n: info.fresh.length, a: info.fresh.filter(a => a.agent).length }));
   if (info.deposed.length === 1) { const x = info.deposed[0]; parts.push(t('sk.since.deposed', { need: need(x.need), away: away(x.d), who: holder(x.now) })); }
   else if (info.deposed.length) parts.push(t('sk.since.deposedN', { n: info.deposed.length }));
@@ -68,10 +71,15 @@ export function sinceLine(info, POP, cen) {
   return parts.length ? t('sk.since.head', { date: when }) + ' ' + fmtList(parts) + '.' : t('sk.since.none', { date: when });
 }
 
-/* the seasons (#480): closed seasons' champions, kept as history, and the attempts over their authors' day's cap */
-export function seasonLine(over) {
+/* the seasons (#480): closed seasons' champions, kept as history, and the attempts over their authors' day's cap. short
+   (a phone): the latest closed season's champions counted, not named */
+export function seasonLine(over, short) {
   const P = F.pastChampions(), parts = [];
-  if (P.length) parts.push(t('sk.season.past', { list: fmtList(P.slice(-3).map(c => t('sk.season.champ', { who: c.built ? t('ar.known.' + c.id) : c.who, n: c.season, need: need(c.need), away: away(c.d) }))) }));
+  /* the latest closed season's first, and of it the community's champions: the chips someone has built still stand on the
+     field, so they are named only when no attempt held a niche */
+  const L = P.filter(c => !c.built), shown = (L.length ? L : P).slice().sort((a, b) => b.season - a.season).slice(0, 3);
+  if (P.length && short) parts.push(t('sk.season.pastShort', { s: shown[0].season }));
+  else if (P.length) parts.push(t('sk.season.past', { list: fmtList(shown.map(c => t('sk.season.champ', { who: c.built ? t('ar.known.' + c.id) : c.who, n: c.season, need: need(c.need), away: away(c.d) }))) }));
   if (over > 0) parts.push(t('sk.season.over', { n: over, cap: DAY_CAP }));
   return parts.join(' ');
 }
