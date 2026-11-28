@@ -153,6 +153,10 @@ export const FILED = {
   'bridge': ['physics', 'dig', 'nat'], 'dnawta': ['physics', 'dig'],
   /* new ways to compute: reversible logic at the switch, dataflow at the chip (#323) */
   'reversible': ['physics', 'nat'], 'dataflow': ['geo', 'eff'],
+  /* build up, not out: tiers stacked until the heat stops you, chiplets against the dust (#482) */
+  'tiers': ['geo', 'physics', 'eff'],
+  /* trust it or not: an agent's adder that may hide a trigger, checked within a budget (#497) */
+  'trigger': ['trust', 'dig', 'human'],
   /* spiking neurons and light, new ways to compute (#322) */
   'spikes': ['physics', 'copy'], 'light': ['physics', 'geo']
   }
@@ -288,3 +292,19 @@ export const RISES = [
   { rung: 'mind', q: 'copy', w: 6, when: { more: 'mind.lam', over: 0.5 }, say: 'copyErr' },
   { rung: 'mind', q: 'copy', w: 3, when: { fine: 'bits', max: 2 }, say: 'copyBits' }
 ];
+
+/* the marks on the studio's and the line's own parts (#514, docs/prototypes/studio-fab/GUIDE.md §2, §3): at each level of
+   the studio and each station inside the line, the questions that bite there, in order (at most three show), each by the
+   part of the picture it sits by (the part a label names, src/v2/studio/draw.js and station.js): Geometry by the hot
+   spot, Only humans by the agent, Compute beats cleverness by the placer's wire, Perfect fails on the longest path and
+   at Etch, Trust without inspection by the coverage map, the next Moore's law at Print, Efficiency fuels use at Test,
+   Geometry by the package's cooling (#500) */
+export const STUDIO_MARKS = {
+  chip: [['geo', 'hottest'], ['human', 'agent']],
+  block: [['sutton', 'wire'], ['perfect', 'path'], ['trust', 'cover']],
+  gate: [['perfect', 'path']],
+  print: [['moore', 'figure']],
+  etch: [['perfect', 'figure']],
+  test: [['eff', 'figure']],
+  pkg: [['geo', 'cooling']]
+};

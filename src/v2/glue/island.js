@@ -166,7 +166,8 @@ export function create() {
            (the next round the loop first) */
         const one1 = id !== 'lab' && id !== 'village' && id !== 'idea' && dos.length === 1 ? dos[0] : null;
         const doB = one1 ? '<a class="btn f2do" href="' + esc(V.doHref(one1)) + '">' + esc(t('frame2.doOne', { what: titleOf(one1) })) + '</a>' : nDo ? '<button type="button" class="btn f2do" data-door="do">' + esc(t('frame2.doN', { n: nDo })) + '</button>' : '';
-        h += '<p class="line">' + esc(one) + '</p>' + mine + '<div class="f2acts">' + goIn + '<button type="button" class="btn" data-more="1">' + esc(t('frame2.more')) + '</button>' + doB + '</div>' + around;
+        const stackB = id === 'lab' ? '<a class="btn labstack" href="#/stack">' + esc(t('lab.stack.t')) + '</a>' : '';
+        h += '<p class="line">' + esc(one) + '</p>' + mine + '<div class="f2acts">' + goIn + stackB + '<button type="button" class="btn" data-more="1">' + esc(t('frame2.more')) + '</button>' + doB + '</div>' + around;
         V.sheet.innerHTML = h + '</div>'; V.sheet.hidden = false; V.sheet.scrollTop = 0; V.sheet.classList.remove('inside', 'part'); return;
       }
       h += '<p class="line">' + esc(words) + '</p><div class="f2acts"><button type="button" class="btn" data-more="0">' + esc(t('frame2.less')) + '</button></div>' + mine +
@@ -176,6 +177,9 @@ export function create() {
         /* where the loop starts there are two ways in: what someone needs, and what has just become possible */
         /* the sandbank: a stake for every question nobody can try yet, the first few as cards */
         (id === 'idea' ? (() => { const W = Exp.EXPERIMENTS.filter(x => Exp.stateOf(x) === 'wanted'); return W.length ? '<p class="kicker">' + esc(t('map.idea.staked', { n: W.length })) + '</p><div class="qcards">' + W.slice(0, 4).map(x => Read.card(x)).join('') + '</div>' + (W.length > 4 ? '<a class="more" href="#/read">' + esc(t('map.idea.all')) + '</a>' : '') : ''; })() : '') +
+        /* the stack stands at the Lab (#450, docs/PATH.md "How it joins the lab"): your computer from the atom to the mind,
+           the spine of the lab; out of it, the field of every attempt */
+        (id === 'lab' ? '<a class="look labstack" href="#/stack"><b>' + esc(t('lab.stack.t')) + '</b><span class="small">' + esc(t('lab.stack.d')) + '</span></a>' : '') +
         (id === 'lab' ? '<div class="ways2"><button type="button" class="look" data-door="do"><b>' + esc(t('lab.pull.t')) + '</b><span class="small">' + esc(t('lab.pull.d', { n: C.jobs.length + C.engines.length })) + '</span></button><button type="button" class="look" data-door="ask"><b>' + esc(t('lab.push.t')) + '</b><span class="small">' + esc(t('lab.push.d', { n: WAYS.length })) + '</span></button></div>' : '') + insideHtml(id);
     } else {
       /* at the Lab, what has just become possible comes first: it is one of the two ways the loop starts */
@@ -211,7 +215,7 @@ export function create() {
       const reps = Game.frontierOf(V.S).filter(f => f.kind === 'report');
       if (reps.length) P.open += '<h2>' + esc(t('lab.reports')) + '</h2><p class="small muted">' + esc(t('lab.reportsD')) + '</p><div class="grid">' + reps.map(f => { const e = W.byId[f.of]; return '<a class="chcard report' + (e.draft ? ' draft' : '') + '" href="' + esc(e.at) + '"><span class="st">⚑</span><span><span class="kicker">' + esc(t('report.say.' + e.say)) + ' · ' + esc(e.at) + '</span><b>' + esc(e.words) + '</b><span class="small muted">' + byLine(e) + '</span></span></a>'; }).join('') + '</div>';
       /* the record: every entry, the newest first, each with who made it and where it stands now */
-      const line = e => { const T = e.kind === 'break' ? W.byId[e.of] : null, T2 = e.kind === 'try' && !e.puzzle && !e.machine && !e.chef && !e.arch ? W.byId[e.of] : null, what = e.kind === 'design' ? t('ledger.rec.design', { title: e.title, piece: t('build.need.' + e.piece + '.t') }) : e.kind === 'break' ? t('ledger.rec.break', { title: T.title }) : T2 ? t('ledger.rec.try', { title: T2.title, n: e.facts.cases }) : e.kind === 'report' || e.kind === 'fix' || e.kind === 'gene' || e.puzzle || e.machine || e.chef || e.arch ? Game.entryWords(e, V.S) : e.q,
+      const line = e => { const T = e.kind === 'break' ? W.byId[e.of] : null, T2 = e.kind === 'try' && !e.puzzle && !e.machine && !e.chef && !e.arch ? W.byId[e.of] : null, what = e.kind === 'design' ? t('ledger.rec.design', { title: e.title, piece: t('build.need.' + e.piece + '.t') }) : e.kind === 'break' ? t('ledger.rec.break', { title: T.title }) : T2 ? t('ledger.rec.try', { title: T2.title, n: e.facts.cases }) : e.kind === 'report' || e.kind === 'fix' || e.kind === 'gene' || e.kind === 'purpose' || e.puzzle || e.machine || e.chef || e.arch ? Game.entryWords(e, V.S) : e.q,
           links = (e.from ? ' · ' + esc(t('ledger.rec.from', { who: W.byId[e.from].by })) + ' ' + esc(W.byId[e.from].title) : '') + (e.tries && e.tries.length ? ' · ' + esc(t('ledger.tries', { n: e.tries.length })) : '') + (e.about ? ' · ' + esc(t('ledger.rec.about', { q: Game.aboutWords(e.about, W) })) : '');
         return '<li class="rec ' + e.kind + (e.draft ? ' draft' : '') + ' ' + e.state + '"><span class="made ' + esc(e.made) + '"></span><span><b>' + esc(what) + '</b><span class="small muted"> · ' + byLine(e) + ' · ' + esc(e.id.slice(0, 10)) + ' · ' + esc(t('ledger.state.' + (e.draft ? 'draft' : e.state))) + (e.brokenBy ? ' · ' + esc(t('ledger.brokenBy', { who: W.byId[e.brokenBy].by })) : '') + links + '</span>' + (e.draft ? slipHtml(V.S, e.id) : '') + '</span></li>'; };
       P.record = '<h2>' + esc(t('page.build.record')) + '</h2><p class="small muted">' + esc(t('page.build.recordD')) + '</p><ol class="record">' + W.entries.slice().reverse().map(line).join('') + '</ol>';

@@ -51,10 +51,54 @@ built.
 | --- | --- |
 | Atom → switch | the material: gap, electron and hole mobility, traps |
 | Switch → gate | lowest clean voltage, threshold, swing, spread of the copies, on-current, both carriers or not, survives the line |
-| Gate → block | delay and energy per gate at your voltage, the chance a copy fails, switches per gate |
+| Gate → block | delay and energy per gate at your voltage, the chance a copy fails, switches per gate, the area a gate takes against a gate of fins (a stacked pair about half, #499) |
 | Block → chip | ALU delay, energy an operation, wrong operations; register read delay, energy, wire share |
 | Chip → machine | clock, cycles an instruction, energy an instruction, wrong instructions |
 | Machine → mind | instructions a second, energy an instruction with memory, power, share spent moving data |
+| Every rung | **moving**, the share of its energy spent moving bits, and **heat**, its power over its own area (W a cm², #494) |
+
+**Moving bits and heat** (#494, decided 27 November 2026). What each rung means by them (`carry` in
+`src/engines/path.js`):
+
+| Rung | Moving | Heat |
+| --- | --- | --- |
+| Atom, switch | nothing: a switch makes a bit and moves none (0) | nothing switches yet (0) |
+| Gate | the wire to the next gates: a guessed share of today's gate (`GATE_WIRE`), longer as the gate takes more room | at full speed, a quarter of its switches every twelve of its delays, over its switches at the line's density: always more than a chip can shed, which is why most of a chip waits |
+| Block | its gates' wires, and the trip between the memory and the sums: a guessed share of a register read (`TRIP`), shorter as *where* moves memory near, almost none computing in it | at its own pace, over its gates |
+| Chip | the same split over an instruction's energy | at its clock, over its logic's area |
+| Machine | memory far or near (the carry's fetches) on top of its chips' own | through one footprint: its chips busy as much as memory lets them, as many tiers on one another as its *shape* stacks (four for *layers stacked*, the tiers lab's, `src/engines/tiers.js`) |
+| Mind | its thinking's share as the chip's, and its weights fetched | the machine's |
+
+So the *where* gene changes moving (far to near shrinks it at the block, the chip and the machine) and the *shape* gene
+changes heat (a stack of tiers runs about three times hotter than a few big cores, past what a cold plate takes);
+`tests/path.test.mjs` pins both. The energies on and off the chip are those the carry already uses (the 45 nm table of
+`energy-moving-data`, with `hbm2-energy` and `optics-power` beside them in `src/engines/bits.js`), so absolute shares of
+moving data run high and directions hold. The gate's wire share, the block's trip and the heat a cold plate takes
+(`HEAT_LIMIT`, 150 W a cm²) are guesses (`GUESSES` in `src/data/fidelity.js`); coolant inside the silicon takes up to
+three times as much (`in-chip-cooling`, a maker's claim). Memory built on the logic (`memory-on-logic`, bonds a few
+microns apart, `hybrid-bond-pitch`) is the *near* option's direction; its own heat on the logic is not counted yet. Since
+season 2 (opened 28 November 2026) the stacked shape's trait effects in the architecture engine are the tiers lab's model's
+(`stackShape()`: energy ×1.63, ruggedness 0.18, where the guesses were 1.4 and 0.6; `STACK_EFFECT` in `src/engines/arch.js`,
+pinned to the model by `tests/arch.test.mjs`), so their mark is computed (`EFFECTS` in `src/data/fidelity.js`); the
+shape's contract, its units, is still a guess (#482). *Geometry* repaints the stack from these numbers.
+
+**The package** (#500, 28 November 2026). The line's eighth station, *Package* (`#/fab/pkg`; `pkg` in
+`src/engines/stations.js`), bonds your die to the tiers your shape stacks and cools them, with the tiers model
+(`src/engines/tiers.js`). Its two settings are fine settings of the machine rung (`pitch`, `sink` in `src/data/path.js`),
+set at the station and kept in your stack:
+
+| Setting | Options | What it feeds |
+| --- | --- | --- |
+| The bonds between tiers | microbumps at 20 µm (`imec-interposer-kit`); hybrid bonds at 9 (the example), 6 and 4.5 µm (`hybrid-bond-pitch`) | links: a bond every pitch squared over a tier's footprint; each carries `BOND_RATE` bits a second (a guess), and the signals between tiers need enough of them at the job's pace (*linked*, the share they carry) |
+| The cooling | a cold plate (the example); coolant etched into the silicon (`in-chip-cooling`, a maker's claim of up to three times) | the heat a tier may carry under the junction limit (`most`), and the heat a footprint may shed against one die under a cold plate (*shed*): coolant in the silicon flows through every tier |
+
+The machine's heat stays what it makes at full pace; its package sheds `HEAT_LIMIT` × *shed*, and it runs at the lower of
+*linked* and what it sheds over what it makes (*pace*, never above one): its instructions a second, its power and the
+mind's answers a second follow (`carry().rungs.machine.more.pack`). Four tiers under a cold plate shed less than one
+die, so a stacked machine computing near memory runs at about 40% of its pace; coolant in the silicon lets it run at
+full pace, and then microbumps hold it to 75% (its tiers wait on their links) where hybrid bonds do not. Today's one die
+has no tiers to bond and sheds all it makes: neither setting changes it. The stacked shape's season-2 numbers assume
+coolant between its tiers (`SHAPE_AT`) and the package's defaults leave them where they are (`tests/arch.test.mjs`).
 
 Every rung opens on the lab's example and becomes *yours* when changed. Any rung can be entered: a spine, not a
 corridor. Every figure carries the lab's mark of how true it is (`src/data/fidelity.js`): the switch is computed by its
@@ -161,6 +205,10 @@ stack does not move: along turns every plate at once (owner, 27 November 2026; g
   gate's rules and checks; *Fight or use physics* at Print; *The next Moore's law* in the line's care; *Only humans* in
   Arrange; *Efficiency fuels use* in yield and cost.
 
+All of it shares **one record of your chip** (`docs/CHIP.md`): the design, the chip after each step of the line, and
+the carry, read and written by every part; the studio's drafted die and the line's stations are designed in
+`docs/prototypes/studio-fab/` (27 November 2026).
+
 ## Building it
 
 Each line is meant to become one task issue, in order.
@@ -193,8 +241,30 @@ Each line is meant to become one task issue, in order.
    changed since your last visit, kept in this browser. The browser's own agents are gone: agents sweep from their
    own machines, through the port (`architecture_field`, `submit_architecture`) or `scripts/agent.mjs --arch`.)
 7. **Lenses repaint the stack**, one at a time, starting with *Perfect fails*; then two lenses as a chain, fork, front.
+   (Built, #449: *Perfect fails*, *Geometry*, *Fixed or fluid* and *Only humans* repaint every plate from the carry,
+   `src/engines/stacklens.js`. Two held: a *chain* numbers the rungs the pair's measure climbs and lights each step
+   past its line, the carry's wires between lit steps lit too (*Fight or use physics* × *Digital meets physical*: copies
+   going wrong, lit from the switch up as the voltage falls); a *fork* splits every plate by a line you drag, your stack
+   left of it and the same stack with the pair's gene forked right of it, each side drawn from its own carry (the option
+   chosen in the card); a *front* is the field for two needs, drawn in the card: every attempt by its figure for your
+   need across and a second up, the best compromises as a line, the corner nobody has reached shaded, your stack a dot.
+   A pair climbs or splits by one measure: a lens of the pair that repaints, else heat for *The next Moore's law*,
+   *Efficiency fuels use* and *Fight or use physics*, copies going wrong for *Digital meets physical*, *Whole beats parts*,
+   *Trust without inspection* and *Compute beats cleverness*.)
 8. **The ways in:** from the Lab, Hold's last block and the dive's chip; the lattice as an arrangement of the ladder;
    *Grow an architecture*'s race and map retired into the stack.
+   (Built in part, #450: *Grow an architecture*'s own race and map of 400 retired, kept on the branch
+   `claude/before-stack-2026-11`; its two challenges, the family tree, the curve and keeping an attempt in the ledger
+   are played in the stack's Do for the whole stack (`src/v2/stack/grow.js`), a goal met there won like any other
+   challenge, and the challenge's own page is a door showing its goal as it stands on your stack and leading into that
+   Do (`src/v2/labs/arch.js`); its smoke checks moved to `scripts/smoke/stack.mjs`. The island's Lab offers *Your stack*
+   beside *Go inside*; Hold's last block lands on the ladder (#524); every layer of the lattice opens its rung, and
+   silicon, the spine, opens it from each of its cells. Then the rest of #450: the dive's chip, at rest, offers *Up your
+   stack: machine, then mind* (on the picture beside the way in, and in the card; `riseOf` in `src/engines/way.js`), and
+   the stack opens framed on its chip's rung, where the dive was, and rises to the machine with its card on Look; its
+   own way up reaches the mind. The lattice is drawn as the ladder itself: its layers are the stack's plates up one
+   spine at the left, each a way onto its rung; silicon stands beside them as the spine, each cell joined to its rung,
+   the other matters its forks; every cell opens the rung of its row (`src/v2/lattice.js`).)
 9. **Challenges as stepping stones** on their rungs, inking the plate's edge. (Built: a challenge's rung is the rung of the layer the lattice places
    it in, `rungOfChallenge`; a won one inks a square under its plate and shows in the rung's card.)
 10. **The open genome's form** (after the first forks carry): a GitHub form and port tool to propose a gene option

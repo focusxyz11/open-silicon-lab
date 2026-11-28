@@ -77,8 +77,8 @@ export function create() {
        step shows, if any (src/engines/way.js, steps and levels) */
     if (rowsOf(V.flatKind)) { const lv = Way.levelOfStep(V.flatKind, id), R = Way.levelsOfSteps(V.flatKind); V.diveFrame.steps(id); V.diveFrame.rail(lv, lv ? R.indexOf(lv) / (R.length - 1) : 0); }
     else V.diveFrame.rail(id, L.indexOf(id) / (L.length - 1));
-    /* the bench's way up goes back to its corner of the studio, out of its screen */
-    if (V.flatKind === 'bench') { const up = V.vui.querySelector('.homebtn'), n = Way.stepsOf('bench').indexOf(id) + 1; if (up && n > 0) up.setAttribute('href', '#/place/studio/' + n); }
+    /* the bench's way up goes back to the die as designed, at the level the step shows (#506) */
+    if (V.flatKind === 'bench') { const up = V.vui.querySelector('.homebtn'); if (up) up.setAttribute('href', '#/studio/' + (Way.levelOfStep('bench', id) || 'chip')); }
     V.diveFrame.level(id); diveNotes(); V.here();
     if (V.diveFrame.mode() === 'look' && !V.benchCh) drawDive();
   }
@@ -192,10 +192,18 @@ export function create() {
     ringRaf = 0; if (V.vui.hidden || !V.dive || !V.diveFrame) return;
     ringRaf = requestAnimationFrame(diveRing);
     if (V.flatKind !== 'dive') return;   /* the line rings its own machine (lineRing) */
+    if (riseEl) { const on = !!riseTo() && !dip && !V.benchCh && V.diveFrame.mode() === 'look' && Math.abs(V.dive.z - V.WE.IDS.indexOf('chip')) < 0.04; if (riseEl.hidden === on) riseEl.hidden = !on; }
     if (dip) return V.diveFrame.inwardAt(null);
     const a = l3Active(), p = a ? a.obj.portal() : undefined;   /* undefined: the level has no door of its own */
     V.diveFrame.inwardAt(p === undefined ? V.dive.portal : p);
   }
+  /* out and up from the dive's chip onto your stack (#450, docs/PATH.md): the machine the chip is part of, then the mind
+     it runs. On the picture while the chip is at rest, and in the card; the stack opens on its chip's rung and rises to
+     the machine (src/v2/stack/view.js, osl-stack-rise), so the ladder goes on where the dive's rail stops */
+  let riseEl = null;
+  const riseTo = () => V.flatKind === 'dive' && Way.riseOf({ view: 'dive', level: V.diveId(), stage: V.DIVES[V.diveWorld].face === 'made' ? 'make' : 'use' });
+  const riseHtml = () => '<a class="riseup" data-rise hidden href="' + esc(Way.riseOf({ view: 'dive', level: 'chip', stage: 'use' })) + '" aria-label="' + esc(t('dive.rise.aria')) + '"><span class="ru-ic" aria-hidden="true"><i></i><i></i><i></i></span><span class="ru-w"><span class="ru-k">' + esc(t('dive.rise.k')) + '</span><b>' + esc(t('dive.rise.t')) + '</b></span></a>';
+  const rose = () => { try { sessionStorage.setItem('osl-stack-rise', 'chip'); } catch (e) { /* the stack opens on the machine all the same */ } V.nextMove = 'out'; };
   function drawDive() {
     const F = FL(V.flatKind), L = levelsOf(V.flatKind), id = V.diveId(), i = L.indexOf(id), last = i === L.length - 1;
     const key = V.diveThread && DiveData.STOPS[V.diveThread + '.' + id] ? V.diveThread + '.' + id : stopsAt(id)[0];
@@ -221,7 +229,7 @@ export function create() {
     const hereHtml = sk ? V.seekHtml(sk, divePart) : pk.length ? '<div class="herebox"><p class="kicker">' + esc(t('place.here')) + '</p><ul class="here2">' + pk.map(k => { const w = DiveData.partWord(id, k); return '<li><button type="button" data-pick="' + esc(k) + '"' + (k === divePart ? ' class="on"' : '') + '><b>' + esc(t('part.' + w)) + '</b><span>' + esc(t('what.' + w)) + '</span></button></li>'; }).join('') + '</ul></div>' : '';
     V.diveFrame.dock.innerHTML = V.lineHtml(t('around.view.' + V.flatKind) + ' · ' + t('depth.' + id + '.name'), t('depth.' + id + '.see'), key, V.aroundRow(
       i ? '<button type="button" class="chipb" data-key="back" data-divego="' + (V.diveD - 1) + '">' + ar0 + esc(nm(L[i - 1])) + '</button>' : V.flatKind === 'dive' && V.diveWorld === 'datacentre' ? '<button type="button" class="chipb" data-key="back" data-divego="' + (V.diveD - 1) + '">' + esc(t('dive.up')) + '</button>' : '',
-      last ? end : '<button type="button" class="chipb" data-key="next"' + (V.flatKind === 'dive' ? ' data-in' : al) + ' data-divego="' + (V.diveD + 1) + '">' + ar1 + esc(nm(L[i + 1])) + '</button>', inHtml || benchIn(id, 1), benchIn(id, -1)));
+      last ? end : '<button type="button" class="chipb" data-key="next"' + (V.flatKind === 'dive' ? ' data-in' : al) + ' data-divego="' + (V.diveD + 1) + '">' + ar1 + esc(nm(L[i + 1])) + '</button>', inHtml || benchIn(id, 1), benchIn(id, -1), riseTo() ? '<a class="chipb" data-rise href="' + esc(riseTo()) + '">↑ ' + esc(t('dive.rise.chip')) + '</a>' : ''));
     /* the studio's step: what is true, the practice and its open tools, what the engines say of your design, what people try */
     const studioHtml = V.flatKind === 'bench' && V.DS ? studioLook(id, V.DS.designNow(), key) : '';
     V.diveFrame.dock.innerHTML = (sk ? V.seekLit(V.diveFrame.dock.innerHTML, sk) : V.diveFrame.dock.innerHTML).replace('<div class="nav">', studioHtml + yours + (hereHtml.startsWith('<div class="seek') ? '' : '<p class="small muted hintline">' + esc(V.flatKind === 'bench' ? t('bench.do.' + id) : t(F.hint)) + '</p>') + hereHtml + '<div class="nav">');
@@ -235,7 +243,9 @@ export function create() {
     return '<button type="button" class="chipb" ' + (dir > 0 ? 'data-in data-inname="' + esc(t('depth.' + lv + '.name') + ' · ' + name) + '"' : 'data-out') + ' data-divego="' + V.WE.IDS.indexOf(to) + '">' + (dir > 0 ? '↓ ' : '↑ ') + esc(name) + '</button>'; };
   /* the way into a station of the line (src/data/weave.js DIVES): the machine that prints with light, or what the step makes */
   const cap1 = w => w.charAt(0).toUpperCase() + w.slice(1);
-  const lineIn = id => { const dv = DiveData && (DiveData.DIVES[id] || [])[0]; return dv ? '#/dive/' + dv[1] + '/' + dv[0] : null; };
+  /* a station of your chip's line goes inside its machine, to your wafer and down to a switch (#512); others to their dive */
+  const FAB = ['crystal', 'deposit', 'print', 'etch', 'implant', 'wires', 'test'];
+  const lineIn = id => { if (FAB.includes(id)) return '#/fab/' + id; const dv = DiveData && (DiveData.DIVES[id] || [])[0]; return dv ? '#/dive/' + dv[1] + '/' + dv[0] : null; };
   /* while the line is shown, the frame rings the machine the way in starts from, wherever the camera has it now */
   let lineRingT = 0;
   const lineRing = () => {
@@ -295,12 +305,25 @@ export function create() {
     if (levelsOf('bench').includes(id)) V.Bench.step(id);
     V.Bench.slide(Math.abs(z - d) < 0.002 ? 0 : z - d);
   }
+  /* the record of your chip drawn on your wafer, station by station (src/v2/studio/wafer.js); what the checks read is
+     said on the line's panel: the step each station shows and how many dies Test failed */
+  function madeOnLine() {
+    Promise.all([import('../studio/now.js'), import('../studio/wafer.js'), import('../studio/kit.js'), import('../../app/journey3d.js')]).then(([Now, Wf, Dr, J3]) => {
+      const rec = Now.recordNow(V.S), seen = {};
+      V.vui.dataset.madeBroken = rec.designed.broken || '';
+      J3.setMade((id, col) => { const cv = document.createElement('canvas'), C = Object.assign(Dr.paletteOf(document.documentElement), { wafer: col && col.dark ? '#8fa6d8' : '#c9d7ff' }), info = Wf.drawWafer(cv, rec, id, C);
+        if (info.step) { seen[id] = info.step + (info.failed ? ':' + info.failed : ''); V.vui.dataset.made = Object.entries(seen).map(([k, v]) => k + '=' + v).join(' '); }
+        return info.step ? cv : null; });
+    }).catch(() => { /* the line shows its generic wafer */ });
+  }
   function showFlat(kind, depth, chId, world) {
     V.hideAll(); document.body.classList.add('immersive'); V.flatKind = kind; V.vui.dataset.flat = kind; V.benchCh = null; if (kind === 'dive') V.diveWorld = V.DIVES[world] ? world : 'datacentre';
     $('diveCanvas').hidden = false; V.vui.hidden = false; $('flatLabels').hidden = false;
     V.loading(true); V.lastPlace = kind === 'dive' ? V.DIVES[V.diveWorld].place : { line: 'fab', bench: 'studio' }[kind]; const rn = V.routeN;
     /* made while the visitor moved on (#365): the picture is not started, and its frame not drawn */
     return Promise.all([V.withFrame(), ensureDive(), kind === 'bench' ? import('../bench.js') : null]).then(([, w, BkM]) => { if (rn !== V.routeN) { if (V.vui.hidden) { w.stop(); hide3d(); } return; }
+      /* the line: your design on your wafer at every station, from the record of your chip (#511) */
+      if (kind === 'line') madeOnLine();
       const F = FL(kind); V.WE.setWorld(F.world); w.setMap(null); V.diveFrame && V.diveFrame.dock.classList.remove('supdock'); if (kind !== 'line') hide3d(); V.DS.setBandCaption(false);
       /* the bench: your design, live, on a surface over the studio's picture (src/v2/bench.js); a first visit opens on
          the lab's working example for the first piece, the half adder */
@@ -334,7 +357,8 @@ export function create() {
       V.Listen = null; const fr = V.diveFrame;
       if (kind === 'dive') import('../listen.js').then(m => { if (V.flatKind !== 'dive' || V.vui.hidden || V.diveFrame !== fr || rn !== V.routeN) return;
         V.Listen = m.createListen(V.vui, { where: lensWhere, joule: () => { if (V.Joule && V.S.joule.on) V.Joule.on(false); }, changed: () => requestAnimationFrame(diveInset) }); V.Listen.level(V.diveId()); });
-      V.vui.onclick = e => { const b = e.target.closest('[data-divego]'); if (b) w.flyTo(+b.dataset.divego); const sk = e.target.closest('[data-seek]'); if (sk) return pickPart(sk.dataset.seek); const pk = e.target.closest('[data-pick]'); if (pk) { pickPart(pk.dataset.pick === divePart ? null : pk.dataset.pick); V.vui.querySelectorAll('[data-pick]').forEach(x => x.classList.toggle('on', x.dataset.pick === divePart)); } };
+      riseEl = null; if (kind === 'dive') { V.vui.insertAdjacentHTML('beforeend', riseHtml()); riseEl = V.vui.querySelector(':scope > .riseup'); }
+      V.vui.onclick = e => { if (e.target.closest('[data-rise]')) rose(); const b = e.target.closest('[data-divego]'); if (b) w.flyTo(+b.dataset.divego); const sk = e.target.closest('[data-seek]'); if (sk) return pickPart(sk.dataset.seek); const pk = e.target.closest('[data-pick]'); if (pk) { pickPart(pk.dataset.pick === divePart ? null : pk.dataset.pick); V.vui.querySelectorAll('[data-pick]').forEach(x => x.classList.toggle('on', x.dataset.pick === divePart)); } };
       const d = V.WE.IDS.indexOf(L.includes(depth) ? depth : L[0]);
       V.loading(false); w.start(); w.setZ(d); if (!ringRaf) ringRaf = requestAnimationFrame(diveRing); if (V.arriving && kind === 'line') w.arrive(V.lineArrive && V.lineArrive.id === V.WE.IDS[d] ? V.lineArrive : null); V.arriving = false; V.lineArrive = null; V.diveD = -1; diveAt(d); $('diveCanvas').focus({ preventScroll: true });
       lineRing();

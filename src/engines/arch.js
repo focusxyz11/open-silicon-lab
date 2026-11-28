@@ -12,8 +12,8 @@
    it, computing in the memory itself, or values flowing through a mesh laid out once), what carries a value (charge,
    light, spikes, reversible charge, living cells), how it is told what to do (a program step by step, a graph laid out
    once, acting on events, learning from examples, wired for one job) and its shape (a few big cores, a grid of small
-   tiles, layers stacked, a swarm of small parts). 4 x 5 x 5 x 4 = 400 recipes; a few have been built (KNOWN, each
-   resting on an entry of src/data/facts.json), the rest are open.
+   tiles, layers stacked, a swarm of small parts). 4 x 5 x 5 x 4 = 400 recipes; a few have been built (KNOWN, the
+   field's landmarks standing on them, LANDMARKS, each resting on an entry of src/data/facts.json), the rest are open.
 
    What a recipe could become (potentialOf): each option changes five traits against today's computer (EFFECT: energy
    per answer, how many jobs it can take, whether answers are exact, how it bears faults and radiation, how fast it
@@ -56,6 +56,7 @@
 import { NEEDS as MACHINE_NEEDS } from '../data/blocks.js';
 import { ACTIVITY } from '../data/inventions.js';
 import { MATTERS } from '../data/lattice.js';
+import { EFFECTS as EFFECT_FIDS } from '../data/fidelity.js';
 
 export const GENES = ['where', 'carrier', 'told', 'shape'];
 export const OPTIONS = {
@@ -67,7 +68,17 @@ export const OPTIONS = {
 export const TODAY = { where: 'far', carrier: 'charge', told: 'program', shape: 'few' };
 export const TRAITS = ['energy', 'flex', 'exact', 'rugged', 'adapt'];
 
-/* each option against today's computer: a factor per trait, above 1 better (missing: 1) */
+/* the stacked shape, as the tiers lab's model computes it (#482, src/engines/tiers.js stackShape): four tiers of logic on
+   a tier of memory, cooled between, against one flat chip with its memory beside it. Its energy is the operations per
+   watt it gains (×1.63); its ruggedness the share of the flat chip's temperature headroom it keeps (0.18: a hot stack
+   has less margin for faults and harsh places). Rounded to two places, so a season's print never hangs on a last digit.
+   Scored since season 2 (in season 1, the model's guesses: 1.4 and 0.6); its mark is the tiers engine's
+   (src/data/fidelity.js EFFECTS, effectFid). Written here rather than imported, so the tiers lab's engine stays its
+   lab's and is not loaded on every page with this one: tests/arch.test.mjs pins these to stackShape(), so a change to
+   that model fails the tests until the numbers here follow it, which changes the print and opens a new season */
+export const STACK_EFFECT = { energy: 1.63, rugged: 0.18 };
+/* each option against today's computer: a factor per trait, above 1 better (missing: 1). Every one is a choice of the
+   model, a guess, except where an engine computes it (effectFid) */
 export const EFFECT = {
   where: {
     far: {},
@@ -92,7 +103,7 @@ export const EFFECT = {
   shape: {
     few: {},
     grid: { energy: 1.3, flex: 0.85, rugged: 1.1 },
-    stack: { energy: 1.4, rugged: 0.6 },
+    stack: { energy: STACK_EFFECT.energy, rugged: STACK_EFFECT.rugged },
     swarm: { energy: 0.9, flex: 0.9, rugged: 3, adapt: 1.4 }
   }
 };
@@ -178,6 +189,11 @@ export function proposalWhy(p) {
 /* is this option a fork from today's computer, and is its contract still a guess (no fact backs it) */
 export const isFork = (gene, option) => TODAY[gene] !== option;
 export const forkFact = (gene, option) => (isFork(gene, option) && CARRY[gene] && CARRY[gene][option] ? CARRY[gene][option].fact || null : null);
+/* the mark of how true a fork's trait effects are (src/data/fidelity.js EFFECTS): computed where an engine's model gives
+   them (the stacked shape, the tiers lab's), a guess everywhere else; null for today's own option, which changes nothing.
+   Its contract's mark is forkFact's, apart: the stacked shape's units are still the model's choice */
+export const effectFid = (gene, option) => (!isFork(gene, option) || !OPTIONS[gene] || !OPTIONS[gene].includes(option) ? null
+  : Object.hasOwn(EFFECT_FIDS, gene + '.' + option) ? EFFECT_FIDS[gene + '.' + option] : { f: 'idea', by: 'arch', status: 'guess' });
 /* the energy factor a fork divides its rung's energy by: the option alone against today's computer, for a need (the
    idle gain of spikes and events counts where a need is rarely busy) */
 export const forkEnergy = (gene, option, need) => traitsOf(Object.assign({}, TODAY, { [gene]: option }), need).energy;
@@ -228,21 +244,101 @@ export const TODAY_GAIN = 1.03;
 export const GOALS = { archniche: { needs: 1, years: 25 }, archspread: { needs: 3, years: 40 } };
 export const FOCUS_MAX = 2;
 
-/* the recipes someone has built, each with how far along it is and the fact it rests on */
-export const KNOWN = [
+/* ---- seasons (#480) ----
+   Every attempt in the ledger is grown again by this engine, so retuning it (a trait's effect, a need's weights, a
+   growth constant) would silently score every old attempt again and move champions without anyone doing anything. So
+   the engine has a season: VERSION, raised whenever its tables change, and every attempt records the season it was
+   grown in (the ledger's field season; an attempt kept before seasons existed was grown in the first). The ledger
+   scores each attempt in its own season (src/engines/ledger.js settle): the field shows the current one, and a closed
+   season's standings stay as history (src/data/field.js PAST), never deleted.
+   tablesPrint is a fingerprint of every table the scores read; SEASONS keeps each season's print and the day it
+   opened. tests/arch.test.mjs fails when the tables change while VERSION stays: raise it, add the season here with the
+   new print, close the old one (scripts/season.mjs) and say so in the pull request. A past season's print never
+   changes. */
+/* Season 1 closed on 28 November 2026 at the owner's decision (docs/DECISIONS.md): the stacked shape's numbers came from
+   the tiers lab's model (#482) and Taalas HC1's recipe joined the scores (LANDMARKS from: 2) */
+export const SEASONS = [{ v: 1, print: '65fe208e', from: '2026-11-26' }, { v: 2, print: '86784a8d', from: '2026-11-28' }];
+export const VERSION = SEASONS.length;
+
+/* the field's landmarks (#495): things someone has built, each with the recipe it makes, how far along it is (in
+   products, or shown in a lab) and the fact it rests on (src/data/facts.json). Several may stand on one recipe: the four
+   genes are coarse, and two very different chips can make the same four choices, the fine settings deciding the rest.
+   Groq's LPU and Cerebras's wafer both keep their memory beside the compute on the chip (SRAM, near), carry values in
+   charge, lay a model's graph out once and are grids of small tiles; one point on the field opens both.
+   Taalas HC1 wires one model (Llama 3.1 8B) into the chip as mask ROM: wired for one job (fixed). Its where is in, not
+   near: its weights are not a memory beside the compute that a core reads from, they are the circuit itself, each
+   weight's multiply done by the transistors that store it (the maker's description), so nothing is fetched. Its exact
+   trait (in: 0.5) is the model's guess for that too: the weights are packed into a few bits each, and its answers differ
+   a little from the model run in full. A grid: the model's layers laid out in tiles across one die.
+   from: the season from which a landmark counts in the scores (none: the first). A landmark that makes a recipe newly
+   built changes how that recipe is scored (it starts further along, and is no longer new for the goals), which would
+   move a season's standings without anyone doing anything (seasons, above). So it stands on the field at once, with its
+   status and its evidence, and its recipe joins the scores (KNOWN) when the next season opens: raising VERSION to its
+   from then changes the print, as it should. A landmark joining a recipe already built changes no score, and counts at
+   once. */
+export const LANDMARKS = [
   { id: 'cpu', g: TODAY, status: 'product', fact: null },
   { id: 'gpu', g: { where: 'far', carrier: 'charge', told: 'program', shape: 'grid' }, status: 'product', fact: 'alexnet-gpu' },
   { id: 'asic', g: { where: 'far', carrier: 'charge', told: 'fixed', shape: 'few' }, status: 'product', fact: 'asic-vs-cpu' },
   { id: 'tpu', g: { where: 'flow', carrier: 'charge', told: 'graph', shape: 'grid' }, status: 'product', fact: 'tpu-ironwood' },
   { id: 'wafer', g: { where: 'near', carrier: 'charge', told: 'graph', shape: 'grid' }, status: 'product', fact: 'cerebras-cs4' },
+  { id: 'lpu', g: { where: 'near', carrier: 'charge', told: 'graph', shape: 'grid' }, status: 'product', fact: 'groq3-lpu' },
+  { id: 'hc1', g: { where: 'in', carrier: 'charge', told: 'fixed', shape: 'grid' }, status: 'product', fact: 'taalas-hc1', from: 2 },
   { id: 'photonic', g: { where: 'flow', carrier: 'light', told: 'graph', shape: 'grid' }, status: 'product', fact: 'qant-photonic' },
   { id: 'neuro', g: { where: 'near', carrier: 'spikes', told: 'events', shape: 'grid' }, status: 'lab', fact: 'hala-point' },
   { id: 'cim', g: { where: 'in', carrier: 'charge', told: 'learns', shape: 'grid' }, status: 'lab', fact: null },
   { id: 'living', g: { where: 'near', carrier: 'living', told: 'learns', shape: 'swarm' }, status: 'product', fact: 'cortical-cl1' },
   { id: 'reversible', g: { where: 'far', carrier: 'reversible', told: 'fixed', shape: 'few' }, status: 'lab', fact: 'vaire-ice-river' }
 ];
+const keyOfG = g => GENES.map(x => g[x]).join('/');
+/* does a landmark count in this season's scores */
+export const scoredNow = k => (k.from || 1) <= VERSION;
+/* the recipes someone has built, as the scores read them: one each, in the order their first counting landmark is
+   listed, named by it (id, fact), with the furthest along of their counting landmarks as status, and every landmark on
+   the recipe (landmarks, a list: those waiting for a season too, as the field shows them) */
+export const KNOWN = [...new Set(LANDMARKS.filter(scoredNow).map(k => keyOfG(k.g)))].map(key => {
+  const L = LANDMARKS.filter(k => keyOfG(k.g) === key), C = L.filter(scoredNow);
+  return { id: C[0].id, g: C[0].g, status: C.some(k => k.status === 'product') ? 'product' : 'lab', fact: C[0].fact, landmarks: L };
+});
+/* the recipes on the field, one point each, in the order their first landmark is listed: every landmark standing on it,
+   and whether the scores count it as built this season (built: its KNOWN entry, or null while all its landmarks wait) */
+export const FIELD_LANDMARKS = [...new Set(LANDMARKS.map(k => keyOfG(k.g)))].map(key => ({ key, g: LANDMARKS.find(k => keyOfG(k.g) === key).g, landmarks: LANDMARKS.filter(k => keyOfG(k.g) === key), built: KNOWN.find(k => keyOfG(k.g) === key) || null }));
+/* the evidence behind a landmark's numbers (#495), read from its fact's kind (src/data/facts.json kinds), weakest
+   first: a maker's claim, an independent test or report, peer-reviewed. What no one but the maker has measured (a
+   claim, an estimate, a projection) is a claim, and so is a fact of an unknown kind, or one not read yet: evidence never
+   looks stronger than it is. A landmark with no fact has none (null), and is drawn as weak as a claim. Drawn as the
+   landmark's outline on the field (src/v2/stack/view.js), never as a new legend or a fourth truth mark */
+export const EVIDENCE = ['claim', 'independent', 'peer'];
+export const EVIDENCE_OF = { claim: 'claim', estimate: 'claim', projection: 'claim', reported: 'independent', peer: 'peer' };
+export const evidenceOf = fact => (fact && typeof fact.kind === 'string' && Object.hasOwn(EVIDENCE_OF, fact.kind) ? EVIDENCE_OF[fact.kind] : 'claim');
+/* a landmark's evidence: its fact's (factOf(id) gives a fact by its id, or nothing while facts.json is on its way), or
+   null with no fact */
+export const landmarkEvidence = (k, factOf) => (k && k.fact ? evidenceOf(factOf ? factOf(k.fact) : null) : null);
+/* a point shared by several landmarks is drawn with the weakest evidence among them: a claim beside an independent test
+   still draws as a claim; a point whose landmarks have no fact draws as a claim too (null only for no landmark) */
+export function pointEvidence(landmarks, factOf) {
+  const L = landmarks || []; if (!L.length) return null;
+  return EVIDENCE[Math.min(...L.map(k => EVIDENCE.indexOf(landmarkEvidence(k, factOf) || 'claim')))];
+}
+/* the tables the scores read, by name: changing any of them changes the print. Of the landmarks the scores read which
+   recipes count as built and how far along, each named by its first counting landmark: a landmark joining a recipe
+   already built, its fact, its evidence or a landmark waiting for the next season moves no season */
+export const tables = () => ({ OPTIONS, TODAY, TRAITS, EFFECT, CARRY, IDLE, FIXED_CAP, NEEDS, WANT, DIRS, NEED_DIRS, LINK, START_MAIN, START_SIDE, UNBUILT, GROWN, GROWTH, A0,
+  BUILT_BOOST, ATTEMPTS, PEOPLE_START, PER_PERSON, JOIN, TODAY_GAIN, GOALS, FOCUS_MAX, KNOWN: KNOWN.map(k => [k.id, keyOf(k.g), k.status]), STONES, STONE, STONE_PEOPLE,
+  ACTIVITY, MACHINE: MACHINE_NEEDS.map(n => [n.id, n.activity || 'steady']), PURPOSE_W, PURPOSE_MUST, PURPOSE_DIRS });
+/* a plain value written the same way whatever order its keys were added in */
+const canon = x => (Array.isArray(x) ? '[' + x.map(canon).join(',') + ']' : x !== null && typeof x === 'object' ? '{' + Object.keys(x).sort().map(k => JSON.stringify(k) + ':' + canon(x[k])).join(',') + '}' : JSON.stringify(x));
+/* FNV-1a, 32 bits, as eight hex digits: enough to notice a change, not a seal */
+export function tablesPrint() { const s = canon(tables()); let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); }
+/* the season an entry was grown in: its own field, or the first for an attempt kept before seasons existed */
+export const seasonOf = e => (e && Number.isInteger(e.season) ? e.season : 1);
+export const seasonOk = v => v == null || (Number.isInteger(v) && v >= 1 && v <= VERSION);
+
 export const keyOf = g => GENES.map(k => g[k]).join('/');
+/* the built recipe g makes as this season's scores read it, or null: every landmark on it is its list (landmarks) */
 export const knownOf = g => KNOWN.find(k => keyOf(k.g) === keyOf(g)) || null;
+/* every landmark standing on g's recipe, those waiting for a season too (none: an empty list) */
+export const landmarksOf = g => LANDMARKS.filter(k => keyOf(k.g) === keyOf(g));
 export const RECIPES = OPTIONS.where.length * OPTIONS.carrier.length * OPTIONS.told.length * OPTIONS.shape.length;
 export const normal = g => Object.fromEntries(GENES.map(k => [k, OPTIONS[k].includes((g || {})[k]) ? g[k] : TODAY[k]]));
 /* how many genes differ from today's computer */
@@ -319,6 +415,56 @@ export function scoreOf(st) {
   return out;
 }
 export const winsOf = st => NEEDS.filter(n => scoreOf(st)[n].wins);
+
+/* ---- purposes: the needs grow too (#481) ----
+   The needs above are fixed, so once a recipe wins one nothing new asks for more and the search settles. A purpose is a
+   need anyone proposes as an entry of the community's ledger (kind purpose, src/engines/ledger.js): a want in WANT's
+   form (w: the power each trait is raised to; must: the traits it requires), so it is data, not code, and joins the
+   field at once as a proposed column. Problems grow with their solutions, as in POET (Wang, Lehman, Clune and Stanley,
+   2019): a proposal must sit just past what any recipe does, so a win at one need can be the stepping stone to it.
+   A purpose is judged as a steady need (its idle gain 1) and depends on the five directions of improvement evenly;
+   both are choices of the model, written down so they can be argued with.
+   purposeWhy(p, ctx) says what a proposal lacks, or null:
+     purpose  its id: lowercase, 2 to 24, not one of the needs, nor one proposed before (ctx.ids)
+     w        at least one trait, each power from PURPOSE_W[0] to PURPOSE_W[1], nothing but traits
+     must     traits only, each from PURPOSE_MUST[0] to PURPOSE_MUST[1] (may be empty)
+     same     the same want as a need's or a purpose's before it (ctx.wants)
+     easy     not too easy: some recipe beats today's computer at it now, as it starts (built or not: heavy weights
+              can make a fresh recipe's potential outweigh its lack of polish), or an attempt already kept does
+              (ctx.states)
+     hard     not too hard: no recipe of the 400 could ever beat today's computer at it, however polished (its potential
+              is at most 1)
+   The words a proposer can act on are the ledger's (ledger.no.<why>). */
+export const PURPOSE_ID = /^[a-z][a-z0-9-]{1,23}$/, PURPOSE_W = [0.05, 3], PURPOSE_MUST = [0.01, 10];
+export const PURPOSE_DIRS = Object.fromEntries(DIRS.map(d => [d, 1 / DIRS.length]));
+/* the want of a purpose, in WANT's form */
+export const wantOf = p => ({ w: Object.assign({}, p.w), must: Object.assign({}, p.must || {}) });
+export const wantKey = W => JSON.stringify([TRAITS.map(k => W.w[k] || 0), TRAITS.map(k => (W.must || {})[k] || 0)]);
+export function missesFor(g, want) { const T = traitsOf(g, null); return Object.keys(want.must || {}).filter(k => T[k] < want.must[k]); }
+export function potentialFor(g, want) {
+  if (missesFor(g, want).length) return 0;
+  const T = traitsOf(g, null);
+  return Object.keys(want.w).reduce((p, k) => p * Math.pow(T[k], want.w[k]), 1);
+}
+/* against today's computer at a purpose, as scoreOf at a need */
+export function scoreFor(st, want) {
+  if (!novelty(st.g)) return { now: 1, could: 1, can: true, wins: false };
+  const p = potentialFor(st.g, want), mat = maturityOf(st), bar = todayAt(st.year), m = Object.entries(PURPOSE_DIRS).reduce((a, [d, w]) => a * Math.pow(mat[d], w), 1), now = p * m / bar;
+  return { now, could: p / bar, can: p > 0, wins: now >= 1 };
+}
+/* the best any recipe could become at a purpose, away from today's computer: what makes it too hard, or not */
+export const bestPotential = want => allRecipes().reduce((b, g) => (novelty(g) ? Math.max(b, potentialFor(g, want)) : b), 0);
+export function purposeWhy(p, ctx = {}) {
+  const isRec = x => x !== null && typeof x === 'object' && !Array.isArray(x), inR = (v, [a, b]) => typeof v === 'number' && Number.isFinite(v) && v >= a && v <= b;
+  if (!isRec(p) || typeof p.purpose !== 'string' || !PURPOSE_ID.test(p.purpose) || NEEDS.includes(p.purpose) || (ctx.ids || []).includes(p.purpose)) return 'purpose';
+  if (!isRec(p.w) || !Object.keys(p.w).length || !Object.entries(p.w).every(([k, v]) => TRAITS.includes(k) && inR(v, PURPOSE_W))) return 'weights';
+  if (p.must != null && !(isRec(p.must) && Object.entries(p.must).every(([k, v]) => TRAITS.includes(k) && inR(v, PURPOSE_MUST)))) return 'musts';
+  const want = wantOf(p), key = wantKey(want);
+  if (NEEDS.some(n => wantKey(WANT[n]) === key) || (ctx.wants || []).includes(key)) return 'same';
+  if (allRecipes().some(g => novelty(g) && scoreFor(start(g), want).wins) || (ctx.states || []).some(st => scoreFor(st, want).wins)) return 'easy';
+  if (bestPotential(want) <= 1) return 'hard';
+  return null;
+}
 
 /* ---- a game ---- */
 export function start(g, stones) {

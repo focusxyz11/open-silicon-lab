@@ -19,13 +19,14 @@ export default async function run() {
     if (!goSeen) problems.push(tag + ': pointing at the factory on the island does not invite you in');
     await wp.mouse.move(5, 790);
     await wp.evaluate(() => { location.hash = '#/line/print'; });
-    await wp.waitForFunction(() => !!document.querySelector('#diveui .wayon:not([hidden]) .wogo') && !!document.querySelector('#diveui .wayin:not([hidden]) .wigo') && !!document.querySelector('#diveui .dock [data-in][href="#/dive/scanner/made"]'), null, { timeout: 90000, polling: 1000 })
-      .catch(() => problems.push(tag + ': at print, the line shows no way along and no way into the printing machine on the picture'));
+    await wp.waitForFunction(() => !!document.querySelector('#diveui .wayon:not([hidden]) .wogo') && !!document.querySelector('#diveui .wayin:not([hidden]) .wigo') && !!document.querySelector('#diveui .dock [data-in][href="#/fab/print"]'), null, { timeout: 90000, polling: 1000 })
+      .catch(() => problems.push(tag + ': at print, the line shows no way along and no way into the printing station on the picture'));
     await wp.waitForFunction(() => !!document.querySelector('#diveui .wayin.at'), null, { timeout: 30000, polling: 1000 }).catch(() => problems.push(tag + ': at print, the way in does not stand beside the machine with a ring on it'));
     await wp.waitForFunction(() => { const b = document.querySelector('#diveui .wayon:not([hidden]) .wogo'); if (b && location.hash === '#/line/print') b.click(); return location.hash === '#/line/etch'; }, null, { timeout: 60000, polling: 3000 })
       .catch(() => problems.push(tag + ': the way along on the picture does not go to the next station'));
-    await wp.waitForFunction(() => { const b = document.querySelector('#diveui .wayin:not([hidden]) .wigo'); if (b && location.hash === '#/line/etch' && /switch/.test(b.getAttribute('href') || '')) b.click(); return location.hash.startsWith('#/dive/switch'); }, null, { timeout: 60000, polling: 3000 })
-      .catch(() => problems.push(tag + ': the way in on the line does not go inside what the station makes'));
+    /* inside a station of your chip's line (#512): the machine at work and your wafer, then your die down to a switch */
+    await wp.waitForFunction(() => { const b = document.querySelector('#diveui .wayin:not([hidden]) .wigo'); if (b && location.hash === '#/line/etch' && /#\/fab\/etch/.test(b.getAttribute('href') || '')) b.click(); return location.hash.startsWith('#/fab/etch') && !document.getElementById('studioui').hidden; }, null, { timeout: 60000, polling: 3000 })
+      .catch(() => problems.push(tag + ': the way in on the line does not go inside the station, to its machine and your wafer'));
     await wp.close(); }
   /* steps are along, levels are in · out (#266): on the line and in the studio the steps are one line from left to right,
      walked with → and Next; the rail at the side holds only the level a step shows, and is absent where it shows none.
@@ -94,16 +95,16 @@ export default async function run() {
     await sp.close(); }
   /* along keeps the level round the loop (#368): → from the dive's gate (Use) wraps round to the Lab (Open), where there
      is no gate, and says what comes next (the bar underlines Design, the card offers the gate as designed); the next →
-     picks the gate up again in the studio. And → at the end of the line and of the studio goes where Next says */
+     picks the gate up again in the studio, on the die as designed (#506). And → at the end of the line and of the studio goes where Next says */
   S.at = 'ways round'; { const tag = 'ways round', rp = await browser3d.newPage({ viewport: { width: 1280, height: 800 } }), wait = { timeout: 90000, polling: 2000 };
     rp.on('pageerror', e => problems.push(tag + ': ' + e.message));
     await rp.goto(base + 'index.html#/dive/gate');
     await rp.waitForFunction(() => { if (location.hash === '#/dive/gate' && document.querySelector('#diveui .rail2 [aria-current][data-rail="gate"]')) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
-      return location.hash === '#/place/lab' && !!document.querySelector('#loop [data-stage="design"].holds') && !!document.querySelector('#sheet:not([hidden]) .around [data-key="next"][href="#/bench/gates"]'); }, null, wait)
+      return location.hash === '#/place/lab' && !!document.querySelector('#loop [data-stage="design"].holds') && !!document.querySelector('#sheet:not([hidden]) .around [data-key="next"][href="#/studio/gate"]'); }, null, wait)
       .catch(() => problems.push(tag + ': → from the dive\'s gate does not wrap round to the Lab with the gate as designed offered next'));
     await rp.waitForFunction(() => { if (location.hash === '#/place/lab' && document.querySelector('#sheet:not([hidden]) .around [data-key="next"]')) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
-      return location.hash === '#/bench/gates'; }, null, wait)
-      .catch(() => problems.push(tag + ': → → from the dive\'s gate does not reach the gates as designed (#/bench/gates)'));
+      return location.hash === '#/studio/gate'; }, null, wait)
+      .catch(() => problems.push(tag + ': → → from the dive\'s gate does not reach the gate as designed (#/studio/gate)'));
     for (const [from, to] of [['#/line/ship', '#/place/port'], ['#/bench/masks', '#/line/print']]) {
       await rp.goto('about:blank'); await rp.goto(base + 'index.html' + from);
       await rp.waitForFunction(([f, d]) => { const a = document.querySelector('#diveui .dock [data-key="next"]'); if (location.hash === f && a && a.getAttribute('href') === d) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));

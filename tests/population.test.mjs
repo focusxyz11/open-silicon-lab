@@ -7,15 +7,24 @@ import * as A from '../src/engines/arch.js';
 import * as F from '../src/engines/population.js';
 import { useLedger, settle, settled, draft, archAttempts } from '../src/engines/ledger.js';
 import { collect } from '../scripts/ledger.mjs';
+import { PAST } from '../src/data/field.js';
 
 useLedger(collect());
 const day = '2026-11-27';
-const at = (h, name, extra) => draft(Object.assign({ kind: 'try', arch: A.histClaim(h, A.replay(Object.assign({ wins: [] }, h)).wins), by: 'Ada', made: 'person', words: 'An attempt.' }, extra || {}), name, day);
+/* an attempt written as the lab, the port and the agent write one: in the current season (none would mean the first, #480) */
+const at = (h, name, extra) => draft(Object.assign({ kind: 'try', arch: A.histClaim(h, A.replay(Object.assign({ wins: [] }, h)).wins), season: A.VERSION, by: 'Ada', made: 'person', words: 'An attempt.' }, extra || {}), name, day);
 const kept = W => (W.arch || []).map(id => W.byId[id]);
+/* the ledger with season 1's examples grown again in the current season, as their authors could keep them again: the
+   same history in another season is another attempt (#480), so the current season has attempts of its own to read */
+const again = () => { const ex = archAttempts(settled()).past.filter(e => A.seasonOf(e) === 1);
+  return settle(collect().concat(ex.map(e => draft({ kind: 'try', arch: e.arch, season: A.VERSION, by: e.by, made: e.made, ai: e.ai || '', words: '' }, 'again ' + e.id, day)))); };
 
 test('every point on the field is a built recipe or an attempt the ledger keeps, grown again by the engine', () => {
   const W = settled(), P = F.population(kept(W));
-  assert.equal(P.filter(a => a.built).length, A.KNOWN.length);
+  /* one point per recipe someone has built, however many landmarks stand on it (#495) */
+  assert.equal(P.filter(a => a.built).length, A.FIELD_LANDMARKS.length);
+  assert.equal(new Set(P.filter(a => a.built).map(a => a.key)).size, A.FIELD_LANDMARKS.length);
+  assert.equal(P.filter(a => a.built).reduce((n, a) => n + a.landmarks.length, 0), A.LANDMARKS.length, 'every landmark on the field');
   const L = P.filter(a => a.by === 'ledger');
   assert.equal(L.length, W.arch.length, 'one point per attempt kept');
   for (const a of L) {
@@ -57,13 +66,17 @@ test('the first attempt at a recipe nobody has built is credited, read from the 
   const P = F.population(kept(W));
   assert.equal(P.find(x => x.id === a.id).first, !was);
   assert.equal(P.find(x => x.id === b.id).agent, true);
-  /* the attempts already kept: each recipe's first try is the earliest attempt at it */
+  /* the attempts already kept: each recipe's first try is the earliest attempt at it, in the current season */
   for (const e of kept(settled())) if (!e.facts.built) assert.equal(e.firstTry, settled().archTried[e.facts.g] === e.id);
-  assert.ok(kept(settled()).some(e => e.firstTry), 'the ledger credits a first try');
+  const W2 = again();
+  for (const e of kept(W2)) if (!e.facts.built) assert.equal(e.firstTry, W2.archTried[e.facts.g] === e.id);
+  assert.ok(kept(W2).some(e => e.firstTry), 'the ledger credits a first try');
+  /* and a closed season keeps the first tries its record credited, as history */
+  assert.ok(archAttempts(settled()).past.some(e => e.firstTry), 'season 1\'s record credits its first tries');
 });
 
 test('what changed since your last visit: the attempts kept since, and the champions deposed', () => {
-  const W = settled(), P = F.population(kept(W)), C = F.census(P);
+  const W = again(), P = F.population(kept(W)), C = F.census(P);
   assert.equal(F.since(null, P, C).first, true, 'nothing kept: a first visit');
   assert.equal(F.since({ ids: 'x' }, P, C).first, true, 'a broken keep is a first visit, never thrown on');
   const now = F.snapOf(P, C, day);
@@ -73,10 +86,23 @@ test('what changed since your last visit: the attempts kept since, and the champ
   /* an attempt kept since, and a champion that was someone else's */
   const lc = F.champions(C).find(c => c.a.by === 'ledger');
   assert.ok(lc, 'an attempt in the ledger holds a niche');
-  const k = lc.need + '.' + lc.d, prev = { at: '2026-11-20', ids: now.ids.filter(id => id !== lc.a.id), champ: Object.assign({}, now.champ, { [k]: 'cpu' }) };
+  const k = lc.need + '.' + lc.d, prev = { at: '2026-11-20', season: now.season, ids: now.ids.filter(id => id !== lc.a.id), champ: Object.assign({}, now.champ, { [k]: 'cpu' }) };
   const S = F.since(prev, P, C);
   assert.deepEqual(S.fresh.map(a => a.id), [lc.a.id]);
   assert.ok(S.deposed.some(x => x.need === lc.need && x.d === lc.d && x.was === 'cpu' && x.now === lc.a));
+  /* a visit kept in an earlier season saw its champions, now history: nobody deposed them, the season closed */
+  const older = Object.assign({}, prev, { season: A.VERSION - 1 }), S0 = F.since(older, P, C);
+  assert.equal(S0.season, A.VERSION - 1); assert.deepEqual(S0.deposed, []); assert.deepEqual(S0.fresh.map(a => a.id), [lc.a.id]);
+  const { season: _s, ...noSeason } = prev; if (A.VERSION > 1) assert.equal(F.since(noSeason, P, C).season, 1, 'a visit kept before seasons were kept was in the first');
+  assert.equal(now.season, A.VERSION); assert.equal(S.season, undefined, 'a visit in this season');
+  /* the first page's line counts every season so far: a recipe tried, or one that beat today's computer, in a closed
+     season still counts, so the line never falls when a season closes */
+  const sm = F.summary(kept(settled())), sm0 = F.summary(kept(settled()), {});
+  assert.equal(sm.season, A.VERSION); assert.equal(sm.of, A.RECIPES);
+  const pastG = Object.values(PAST).flatMap(R => Object.values(R.facts || {}));
+  assert.equal(sm.tried, new Set(F.population(kept(settled())).map(a => a.key).concat(pastG.map(f => f.g))).size);
+  assert.ok(sm.tried >= sm0.tried && sm.beat >= sm0.beat && sm.beat <= sm.tried);
+  assert.ok(pastG.filter(f => f.wins.length && f.novelty > 0).every(f => sm.beat >= sm0.beat + (F.census(F.population(kept(settled()))).beatKeys.has(f.g) ? 0 : 1)), 'a recipe that beat today\'s computer in a closed season counts');
   /* your own attempt is never kept as a holder */
   const C2 = F.census(P.concat([{ key: A.keyOf(lc.a.g), g: lc.a.g, st: A.year(lc.a.st, ['tools']), by: 'you', mine: true }]));
   assert.ok(!Object.values(F.snapOf(P, C2, day).champ).includes('you'));

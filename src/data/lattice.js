@@ -4,7 +4,8 @@
    only, no words: the words are page.lat.* in src/i18n/en/pages.json; the view is src/v2/lattice.js, drawn by the
    Map (src/v2/glue/pages.js); tests in tests/lattice.test.mjs.
 
-   MATTERS: the columns, left to right; the last is open, for a matter nobody has put in the lab yet.
+   MATTERS: the columns, left to right: silicon first, the spine of Your stack beside its rungs, then the other matters,
+     its forks; the last is open, for a matter nobody has put in the lab yet.
    LAYERS: the rows, from the bottom up.
    PLACED: what the lab already has, one line per thing: [what, matter, layer]. What is 'ch:<challenge>' (src/v2/loop.js
      CHALLENGES), 'lv:<place>/<depth>' (a level, src/data/places.js INSIDE) or 'go:<page>' (PAGES below). Nothing is
@@ -18,7 +19,7 @@
    PATHS: the six ways through it from the owner's discussion, lit one at a time: strands of cells in order (a path
      may climb in more than one matter at once), and marks, the things of the lab it passes, lit in their cells. */
 
-export const MATTERS = ['everyday', 'silicon', 'light', 'molecules', 'cells', 'neurons', 'yours'];
+export const MATTERS = ['silicon', 'everyday', 'light', 'molecules', 'cells', 'neurons', 'yours'];
 export const LAYERS = ['physics', 'switch', 'logic', 'sums', 'processor', 'machine', 'intelligence'];
 
 export const PAGES = {
@@ -39,10 +40,10 @@ export const PLACED = [
   ['ch:vote', 'silicon', 'logic'], ['ch:prove', 'silicon', 'logic'], ['ch:evolve', 'silicon', 'logic'], ['ch:flaky', 'silicon', 'logic'],
   ['ch:search', 'silicon', 'logic'], ['ch:maskof', 'silicon', 'logic'], ['ch:vias', 'silicon', 'logic'],
   ['lv:datacentre/gate', 'silicon', 'logic'], ['lv:studio/logic', 'silicon', 'logic'], ['lv:studio/gates', 'silicon', 'logic'], ['lv:fab/print', 'silicon', 'logic'],
-  ['ch:half', 'silicon', 'sums'], ['ch:full', 'silicon', 'sums'], ['ch:counter', 'silicon', 'sums'], ['ch:cim', 'silicon', 'sums'],
+  ['ch:half', 'silicon', 'sums'], ['ch:trigger', 'silicon', 'sums'], ['ch:full', 'silicon', 'sums'], ['ch:counter', 'silicon', 'sums'], ['ch:cim', 'silicon', 'sums'],
   ['ch:power-curve', 'silicon', 'sums'], ['ch:chef', 'silicon', 'sums'], ['ch:ear', 'silicon', 'sums'], ['ch:floor', 'silicon', 'sums'],
   ['lv:datacentre/block', 'silicon', 'sums'], ['lv:studio/layout', 'silicon', 'sums'], ['lv:fab/wires', 'silicon', 'sums'],
-  ['ch:rvrun', 'silicon', 'processor'], ['ch:corearch', 'silicon', 'processor'], ['ch:halt', 'silicon', 'processor'], ['ch:dataflow', 'silicon', 'processor'],
+  ['ch:rvrun', 'silicon', 'processor'], ['ch:corearch', 'silicon', 'processor'], ['ch:halt', 'silicon', 'processor'], ['ch:dataflow', 'silicon', 'processor'], ['ch:tiers', 'silicon', 'processor'],
   ['ch:fast', 'silicon', 'processor'], ['ch:oxen', 'silicon', 'processor'], ['ch:cores', 'silicon', 'processor'], ['ch:spot', 'silicon', 'processor'],
   ['ch:dieread', 'silicon', 'processor'], ['ch:months', 'silicon', 'processor'], ['ch:quick', 'silicon', 'processor'], ['ch:cheaper', 'silicon', 'processor'],
   ['ch:onebad', 'silicon', 'processor'],

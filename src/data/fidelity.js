@@ -19,7 +19,11 @@
      LENSES   each lens's measure (src/engines/lens.js MODELS), and PAIRS for two lenses held whose instrument is one
               model of its own (a front, a chain, the fork of memory that computes); any other pair shows its two
               lenses' marks side by side;
-     FRONTS   a front drawn beside a machine (src/v2/machines.js).
+     FRONTS   a front drawn beside a machine (src/v2/machines.js);
+     GUESSES  figures a model leans on that no fact backs yet, each by its engine and where it is set: a guess until a
+              fact in src/data/facts.json replaces it;
+     EFFECTS  the architecture engine's fork options (src/engines/arch.js EFFECT, by gene.option) whose trait effects
+              an engine computes; every other option's are a guess (arch.js effectFid).
    A machine's claims carry their mark beside their status (src/data/inventions.js, liquid.js, fabs.js): fid says how
    the lab knows, status whether anyone has built it, and a guess is never more than an idea drawn (STATUS_MAX). */
 
@@ -33,14 +37,15 @@ export const ENGINES = {
   design: 'src/engines/design.js', bet: 'src/engines/bet.js', chip: 'src/engines/chip.js', life: 'src/engines/life.js',
   agent: 'src/data/agent.js', aichip: 'src/engines/aichip.js', analog: 'src/engines/analog.js', bench: 'src/engines/bench.js',
   evolve: 'src/engines/evolve.js', crystal: 'src/engines/crystal.js', dope: 'src/engines/dope.js', fabline: 'src/engines/fabline.js',
-  etch: 'src/engines/etch.js', litho: 'src/engines/litho.js', paradigms: 'src/engines/paradigms.js', grover: 'src/engines/grover.js',
+  etch: 'src/engines/etch.js', litho: 'src/engines/litho.js', paradigms: 'src/engines/paradigms.js', grover: 'src/engines/grover.js', tiers: 'src/engines/tiers.js', trigger: 'src/engines/trigger.js',
   aibuild: 'src/engines/aibuild.js', clockpower: 'src/engines/clockpower.js', aiserve: 'src/engines/aiserve.js', bits: 'src/engines/bits.js',
   redundancy: 'src/engines/redundancy.js', mortal: 'src/engines/mortal.js', errors: 'src/engines/errors.js', riscv: 'src/engines/riscv.js',
   halt: 'src/engines/halt.js', thousand: 'src/engines/thousand.js', search: 'src/engines/search.js', listen: 'src/engines/listen.js',
   corearch: 'src/engines/corearch.js', machine: 'src/engines/machine.js', budget: 'src/engines/budget.js', plan: 'src/data/partfacts.js',
   noise: 'src/engines/lens.js', lens: 'src/engines/lens.js',
   switch: 'src/engines/switch.js', strands: 'src/engines/strands.js',
-  timing: 'src/engines/timing.js', rules: 'src/engines/rules.js', arch: 'src/engines/arch.js', path: 'src/engines/path.js'
+  timing: 'src/engines/timing.js', rules: 'src/engines/rules.js', arch: 'src/engines/arch.js', path: 'src/engines/path.js',
+  floorplan: 'src/engines/floorplan.js', placer: 'src/engines/placer.js'
 };
 
 const C = by => ({ f: 'computed', by });
@@ -76,7 +81,7 @@ export const LABS = {
      its parts carry their own marks in the lab (material values shaped by real numbers, the traps an idea) */
   transistor: C('switch'),
   /* new ways to compute (#323): an adder of Toffoli gates ramped slowly, a model's layers laid across tiles */
-  reversible: C('paradigms'), dataflow: C('paradigms'),
+  reversible: C('paradigms'), dataflow: C('paradigms'), tiers: C('tiers'), trigger: C('trigger'),
   spikes: C('paradigms'), light: C('paradigms'),
   /* grow an architecture: a toy model of how architectures win, whose lesson is a shape (worse at first, one need, then
      more); its numbers are its own choices, so it is an idea drawn even though an engine runs it (src/engines/arch.js) */
@@ -114,3 +119,23 @@ export const PAIRS = { 'eff.geo': C('lens'), 'dig.physics': C('lens'), 'copy.phy
 
 /* a front beside a machine: the machine engine scores every offer and yours, both measures from one model */
 export const FRONTS = { machines: C('machine') };
+
+/* figures a model leans on that no fact backs yet (#494: the carry's moving bits and heat, src/engines/path.js) */
+const GUESS = (by, at) => ({ f: 'idea', status: 'guess', by, at });
+export const GUESSES = {
+  /* the share of today's gate's energy that charges the wire to the next gates (path.js GATE_WIRE) */
+  'gate-wire': GUESS('path', 'GATE_WIRE'),
+  /* the share of a register read spent on the wires between the memory and the sums, by where it computes (path.js TRIP) */
+  'block-trip': GUESS('path', 'TRIP'),
+  /* about what a cold plate takes off a chip, W a cm² (path.js HEAT_LIMIT); coolant in the silicon, up to three times as
+     much, is a maker's claim (facts.json in-chip-cooling) */
+  'heat-limit': GUESS('path', 'HEAT_LIMIT'),
+  /* the bits a second one bond between stacked tiers carries (tiers.js BOND_RATE, #500): what the links between tiers
+     carry at the Package station */
+  'bond-rate': GUESS('tiers', 'BOND_RATE')
+};
+
+/* a fork's trait effects computed by an engine, by gene.option (src/engines/arch.js EFFECT, effectFid): the stacked
+   shape's energy and ruggedness are the tiers lab's model (src/engines/tiers.js stackShape, #482), read since season 2;
+   every other option's are the architecture engine's own choices, a guess */
+export const EFFECTS = { 'shape.stack': C('tiers') };

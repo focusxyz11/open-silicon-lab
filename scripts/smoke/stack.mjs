@@ -74,11 +74,12 @@ export default async function run() {
     await sp.waitForFunction(() => { const v = window.__stack; if (v.face() !== 'use') { const b = document.querySelector('#loop [data-stage="use"]'); if (b) b.click(); }
       return v.face() === 'use' && location.hash === '#/stack/switch' && v.view.level === 'rung' && v.view.i === 1; }, null, { timeout: 20000, polling: 500 })
       .catch(() => problems.push(tag + ': Use in the loop does not turn the switch back to as used (#/stack/switch)'));
-    await sp.evaluate(() => { location.hash = '#/stack'; });
-    await sp.waitForFunction(() => window.__stack.view.level === 'stack' && !window.__stack.busy(), null, { timeout: 20000 }).catch(() => {});
+    /* each move is redone on every poll (#489): on a slow renderer the camera may still be on its way when the address is
+       set, and the stack writes the address of where it is while it flies, so an address set once can be overwritten */
+    await sp.waitForFunction(() => { const v = window.__stack; if (v.view.level !== 'stack' && location.hash !== '#/stack') location.hash = '#/stack'; return v.view.level === 'stack' && !v.busy(); }, null, { timeout: 30000, polling: 500 }).catch(() => {});
     /* a rung by its address, the controls under it */
-    await sp.evaluate(() => { location.hash = '#/stack/switch'; });
-    await sp.waitForFunction(() => { const v = window.__stack; return v.view.level === 'rung' && v.view.i === 1 && !!document.querySelector('#stackv .sk-ctl:not([hidden]) [data-k="mat"], #stackv .sk-ctl:not([hidden]) #sk-volt'); }, null, { timeout: 20000 })
+    await sp.waitForFunction(() => { const v = window.__stack; if (!(v.view.level === 'rung' && v.view.i === 1) && location.hash !== '#/stack/switch') location.hash = '#/stack/switch';
+      return v.view.level === 'rung' && v.view.i === 1 && !!document.querySelector('#stackv .sk-ctl:not([hidden]) [data-k="mat"], #stackv .sk-ctl:not([hidden]) #sk-volt'); }, null, { timeout: 30000, polling: 500 })
       .catch(() => problems.push(tag + ': #/stack/switch does not open the switch with its controls'));
     /* Do is the rung's challenge on its plate, its controls the card's Do face (the side panel on a desktop); Look and back */
     {
@@ -132,21 +133,66 @@ export default async function run() {
     /* the field: out to its niche and every attempt, from the ledger, the address, then back */
     await sp.waitForFunction(() => { const v = window.__stack; if (!v.busy() && v.view.level !== 'field') { const b = document.querySelector('#stackv .sk-rail [data-go="field"]'); if (b) b.click(); } return v.view.level === 'field' && !v.busy() && location.hash === '#/stack/field' && document.querySelector('#stackv .sk-rail [data-go="field"]').classList.contains('on'); }, null, { timeout: 20000, polling: 500 })
       .catch(() => problems.push(tag + ': zooming out does not reach every attempt (#/stack/field)'));
-    /* every point is a built recipe or an attempt the ledger keeps (the lab runs no agent); each niche has its champion;
-       a first visit says where the points come from */
-    if (!(await sp.evaluate(() => { const F = window.__stack.field(), L = F.POP.filter(a => a.by === 'ledger'); return L.length >= 2 && F.POP.every(a => a.built || a.by === 'ledger') && L.some(a => a.first && a.who) && F.CEN.champ.flat().filter(c => c && c.d > 0).some(c => c.a.by === 'ledger'); })))
-      problems.push(tag + ': the field\'s points do not all come from the ledger, credited, with its attempts holding niches');
-    await sp.waitForFunction(() => { const el = document.querySelector('#stackv .sk-since'); return !!el && !el.hidden && /community's ledger/.test(el.textContent); }, null, { timeout: 20000, polling: 500 })
-      .catch(() => problems.push(tag + ': the field does not say what changed since your last visit (or, the first time, where its points come from)'));
+    /* every point is a built recipe or an attempt the ledger keeps in the current season (the lab runs no agent), each
+       credited; each niche's champion is a chip someone has built or one of the season's own attempts, never a closed
+       season's (#480); a first visit says where the points come from, or that the season has just opened, and a closed
+       season's champions are named as history */
+    if (!(await sp.evaluate(() => { const F = window.__stack.field(), L = F.POP.filter(a => a.by === 'ledger'), held = F.CEN.champ.flat().filter(c => c && c.d > 0);
+      return F.POP.every(a => a.built || a.by === 'ledger') && L.every(a => a.id && a.who) && (!L.length || L.some(a => a.first && a.who)) && held.length > 0 && held.every(c => c.a.built || c.a.mine || L.includes(c.a)); })))
+      problems.push(tag + ': the field\'s points do not all come from the ledger\'s current season or built chips, credited, holding its niches with yours');
+    await sp.waitForFunction(() => { const el = document.querySelector('#stackv .sk-since'), A = window.__stack.A, L = window.__stack.field().POP.filter(a => a.by === 'ledger' && !a.draft);
+      if (!el || el.hidden) return false; const x = el.textContent;
+      return (L.length ? /community's ledger/.test(x) : new RegExp('Season ' + A.VERSION + ' has just opened').test(x)) && (A.VERSION === 1 || /champions? of season 1/.test(x)); }, null, { timeout: 20000, polling: 500 })
+      .catch(() => problems.push(tag + ': the field does not say what changed since your last visit (or, the first time, where its points come from, or that its season has just opened), with the closed seasons\' champions'));
     /* agents explore through the open port, never from the lab */
     await sp.waitForFunction(() => { const v = window.__stack, c = document.querySelector('#stackv .sk-cards:not([hidden]) .sk-port'); if (!c) { const b = document.querySelector('#stackv .sk-explore'); if (innerWidth < 760 && !document.getElementById('stackv').classList.contains('more')) document.querySelector('#stackv .sk-more').click(); if (b && !v.busy()) b.click(); return false; } return /open port/.test(c.textContent) && !!c.querySelector('a[href$="docs/MCP.md"]'); }, null, { timeout: 30000, polling: 1000 })
       .catch(() => problems.push(tag + ': How agents explore does not show the open port'));
     await sp.waitForFunction(() => { const x = document.querySelector('#stackv .sk-cards:not([hidden]) [data-port]'); if (x) x.click(); return document.querySelector('#stackv .sk-cards').hidden; }, null, { timeout: 20000, polling: 500 })
       .catch(() => problems.push(tag + ': the open port\'s card does not close'));
+    /* the needs grow too (#481): a proposed purpose stands as a column past the six needs; Propose what it is for opens
+       its dials, the engine's word on it follows them, and a purpose just past what any recipe does can be kept */
+    if (!(await sp.evaluate(() => { const c = window.__stack.purpose().col; return !!c && !!c.e && c.e.kind === 'purpose' && c.best instanceof Map; })))
+      problems.push(tag + ': no proposed purpose stands as a column on the field');
+    await sp.waitForFunction(() => { const v = window.__stack, c = document.querySelector('#stackv .sk-cards:not([hidden]) .sk-purpose'); if (!c) { const b = document.querySelector('#stackv .sk-propose'); if (innerWidth < 760 && !document.getElementById('stackv').classList.contains('more')) document.querySelector('#stackv .sk-more').click(); if (b && !v.busy()) b.click(); return false; } return c.querySelectorAll('input[type="range"]').length === 10; }, null, { timeout: 30000, polling: 1000 })
+      .catch(() => problems.push(tag + ': Propose what it is for does not open its dials'));
+    await sp.waitForFunction(() => { const set = (sel, v) => { const el = document.querySelector('#stackv ' + sel); if (el && el.value !== v) { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); } };
+      set('[data-pf="purpose"]', 'glacier'); set('[data-pf="name"]', 'A glacier logger'); set('[data-pf="what"]', 'A logger frozen into the ice for twenty years, reading exactly.');
+      set('[data-pd="w:rugged"]', '1.5'); set('[data-pd="w:energy"]', '0.5'); set('[data-pd="must:rugged"]', '3'); set('[data-pd="must:exact"]', '0.9');
+      const pv = document.querySelector('#stackv .sk-pv'), k = document.querySelector('#stackv [data-pkeep]'); return !!pv && pv.classList.contains('ok') && !!k && !k.disabled; }, null, { timeout: 20000, polling: 500 })
+      .catch(() => problems.push(tag + ': the engine does not find a purpose just past what any recipe does ready to keep'));
+    await sp.waitForFunction(() => { const el = document.querySelector('#stackv [data-pd="w:energy"]'); if (el && el.value !== '3') { el.value = '3'; el.dispatchEvent(new Event('input', { bubbles: true })); }
+      const pv = document.querySelector('#stackv .sk-pv'), k = document.querySelector('#stackv [data-pkeep]'); return !!pv && !pv.classList.contains('ok') && /easy/i.test(pv.textContent) && k.disabled; }, null, { timeout: 20000, polling: 500 })
+      .catch(() => problems.push(tag + ': a purpose made too easy is not refused with the reason as the dial moves'));
+    await sp.waitForFunction(() => { const x = document.querySelector('#stackv .sk-cards:not([hidden]) [data-pclose]'); if (x) x.click(); return document.querySelector('#stackv .sk-cards').hidden; }, null, { timeout: 20000, polling: 500 })
+      .catch(() => problems.push(tag + ': the purpose\'s card does not close'));
     await sp.waitForFunction(() => { const v = window.__stack; if (!v.busy() && v.view.level === 'field') { const b = document.querySelector('#stackv .sk-rail [data-go="niche"]'); if (b && !b.classList.contains('on')) b.click(); } return document.querySelector('#stackv .sk-rail [data-go="niche"]').classList.contains('on'); }, null, { timeout: 20000, polling: 500 })
       .catch(() => problems.push(tag + ': the rail does not reach your niche'));
     await sp.waitForFunction(() => { const v = window.__stack; if (!v.busy() && v.view.level !== 'stack') { const b = document.querySelector('#stackv .sk-rail [data-go="stack"]'); if (b) b.click(); } return v.view.level === 'stack' && !v.busy() && location.hash === '#/stack'; }, null, { timeout: 20000, polling: 500 })
       .catch(() => problems.push(tag + ': the rail does not bring the camera back to your stack (#/stack)'));
+    /* a lens repaints the whole stack (#449): Perfect fails paints every plate from the carry, with the gate's own chance
+       of a wrong copy, and the plates above it at least as painted; closed again, the stack is plain */
+    await sp.waitForFunction(() => { const v = window.__stack; if (v.busy()) return false; v.setLens({ rung: 'gate', id: 'perfect' });
+      const P = v.paintNow(), R = v.carry().R, g = R.rungs.gate.hands; if (!P || Object.keys(P).length !== 7) return false;
+      /* the numbers are the carry's own: the gate's chance as a power of ten, and the plates above at least as painted */
+      if (!g) return P.gate.v === null; const k = Math.log10(g.fail);
+      return (k <= -40 ? P.gate.say === 'rarer' : k >= -3 ? P.gate.say === 'pct' : P.gate.n === Math.round(-k)) && (P.chip.v == null || P.chip.v >= P.gate.v - 1e-9); }, null, { timeout: 20000, polling: 500 })
+      .catch(() => problems.push(tag + ': Perfect fails does not repaint every plate from the carry'));
+    await sp.waitForFunction(() => { const v = window.__stack; v.setLens(null); return v.paintNow() === null; }, null, { timeout: 20000, polling: 500 })
+      .catch(() => problems.push(tag + ': closing the lens does not leave the stack plain'));
+    /* two lenses held (#449): a chain numbers the rungs it climbs; a fork splits the plates by a line with its handle,
+       the other side its own carry; the front is the field for two needs in the card. Then put down */
+    await sp.waitForFunction(() => { const v = window.__stack; if (v.busy()) return false; v.setLens({ rung: 'gate', id: 'dig', pair: 'physics' }); const P = v.pair();
+      return !!P && P.shape === 'chain' && P.chain.steps.length >= 5 && P.chain.steps.every((s, i) => s.k === i + 1); }, null, { timeout: 20000, polling: 500 })
+      .catch(() => problems.push(tag + ': two lenses held as a chain do not number the rungs they climb'));
+    await sp.waitForFunction(() => { const v = window.__stack; if (v.busy()) return false; v.setLens({ rung: 'block', id: 'geo', pair: 'line' }); const P = v.pair(), h = document.querySelector('#stackv .sk-split');
+      if (!P || P.shape !== 'fork' || !h || h.hidden) return false; v.setSplit(0.3); return P.gene === 'where' && P.option !== v.S.g.where && P.right.block.v !== P.left.block.v && h.getAttribute('aria-valuenow') === '30'; }, null, { timeout: 20000, polling: 500 })
+      .catch(() => problems.push(tag + ': a fork held does not split the plates by a line with its handle, each side its own carry'));
+    await sp.waitForFunction(() => { const v = window.__stack, o = v.A.OPTIONS.where.find(x => x !== v.S.g.where && x !== v.A.TODAY.where); v.setForkOpt('where', o); v.setLens({ rung: 'block', id: 'geo', pair: 'line' }); const P = v.pair(); return !!P && P.option === o; }, null, { timeout: 20000, polling: 500 })
+      .catch(() => problems.push(tag + ': the fork\'s other option cannot be chosen'));
+    await sp.waitForFunction(() => { const v = window.__stack; v.setLens({ rung: 'machine', id: 'geo', pair: 'eff' }); const P = v.pair(); return !!P && P.shape === 'front' && P.front.front.length >= 1 && P.front.na !== P.front.nb; }, null, { timeout: 20000, polling: 500 })
+      .catch(() => problems.push(tag + ': a front held is not the field for two needs'));
+    await sp.waitForFunction(() => { const v = window.__stack; v.setLens(null); return v.pair() === null && document.querySelector('#stackv .sk-split').hidden; }, null, { timeout: 20000, polling: 500 })
+      .catch(() => problems.push(tag + ': putting two lenses down does not leave the stack plain'));
     /* the keyboard: the mirror's plots move under the arrows and Enter opens one */
     await sp.evaluate(() => { window.__stack.goField(); });
     await sp.waitForFunction(() => !window.__stack.busy() && window.__stack.view.level === 'field', null, { timeout: 20000 }).catch(() => {});
@@ -169,8 +215,113 @@ export default async function run() {
       const champ = {}; for (const n of ['any', 'model', 'hearing', 'wildfire', 'rover', 'radio']) for (const d of [1, 2, 3, 4]) champ[n + '.' + d] = 'nobody-before';
       localStorage.setItem('osl-stack-seen', JSON.stringify({ at: '2026-11-20', ids: [], champ })); } catch (e) { /* no storage */ } });
     await lp.goto(base + 'index.html#/stack/field');
-    await lp.waitForFunction(() => { const el = document.querySelector('#stackv .sk-since'); return !!window.__stack && !!el && !el.hidden && /since your last visit/i.test(el.textContent) && /new attempts/.test(el.textContent) && /deposed/.test(el.textContent); }, null, { timeout: 60000, polling: 500 })
-      .catch(() => problems.push(tag + ': a later visit does not say the attempts kept and the champions deposed since'));
+    /* kept before seasons were kept, so in the first: in a later season, it says the season closed and deposes nobody */
+    await lp.waitForFunction(() => { const el = document.querySelector('#stackv .sk-since'); if (!window.__stack || !el || el.hidden) return false; const x = el.textContent, v = window.__stack.A.VERSION;
+      return /since your last visit/i.test(x) && (v === 1 ? /new attempts/.test(x) && /deposed/.test(x) : new RegExp('season 1 has closed and season ' + v + ' has opened').test(x) && !/deposed/.test(x)); }, null, { timeout: 60000, polling: 500 })
+      .catch(() => problems.push(tag + ': a later visit does not say what changed since: the attempts kept and the champions deposed, or the season closed'));
+    const season = await lp.evaluate(() => (window.__stack ? window.__stack.A.VERSION : 1));
     await lp.close();
+    /* a visit kept in this season, every niche someone else's: the champions deposed since, and the attempts kept if any */
+    const lq = await browser3d.newPage({ viewport: { width: w, height: h }, colorScheme: scheme, reducedMotion: 'reduce' });
+    lq.on('pageerror', e => problems.push(tag + ' (later visit, same season): ' + e.message));
+    await lq.addInitScript(v => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-stack'); localStorage.removeItem('osl-lang');
+      const champ = {}; for (const n of ['any', 'model', 'hearing', 'wildfire', 'rover', 'radio']) for (const d of [1, 2, 3, 4]) champ[n + '.' + d] = 'nobody-before';
+      localStorage.setItem('osl-stack-seen', JSON.stringify({ at: '2026-11-20', season: v, ids: [], champ })); } catch (e) { /* no storage */ } }, season);
+    await lq.goto(base + 'index.html#/stack/field');
+    await lq.waitForFunction(() => { const el = document.querySelector('#stackv .sk-since'); if (!window.__stack || !el || el.hidden) return false; const x = el.textContent, L = window.__stack.field().POP.filter(a => a.by === 'ledger' && !a.draft);
+      return /since your last visit/i.test(x) && /deposed/.test(x) && (!L.length || /new attempt/.test(x)) && !/has closed/.test(x); }, null, { timeout: 60000, polling: 500 })
+      .catch(() => problems.push(tag + ': a later visit in the same season does not say the attempts kept and the champions deposed since'));
+    await lq.close();
+    /* the 2026 landmarks (#495): each built point's outline is the evidence behind its numbers, read from its facts' kinds,
+       and a maker's claim never draws as independent; the wafer and the LPU share one point, and opening it shows both,
+       each with its status and its evidence; the model wired into a chip stands on the field */
+    {
+      const mp = await browser3d.newPage({ viewport: { width: w, height: h }, colorScheme: scheme, reducedMotion: 'reduce' });
+      mp.on('pageerror', e => problems.push(tag + ' (landmarks): ' + e.message));
+      await mp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-stack'); localStorage.removeItem('osl-stack-seen'); localStorage.removeItem('osl-lang'); } catch (e) { /* no storage */ } });
+      await mp.goto(base + 'index.html#/stack/field');
+      /* the facts' kinds, as facts.json says them */
+      await mp.evaluate(() => fetch('src/data/facts.json').then(r => r.json()).then(j => { window.__mfacts = Object.fromEntries(j.facts.map(f => [f.id, f.kind])); })).catch(() => {});
+      const drawn = await mp.waitForFunction(() => {
+        const v = window.__stack, K = window.__mfacts; if (!v || !K || v.busy() || v.view.level !== 'field') return null;
+        const L = v.landmarks(), O = v.outlines(), wafer = L.find(p => p.ids.includes('wafer') && p.ids.includes('lpu')), hc1 = L.find(p => p.ids.includes('hc1'));
+        /* the model wired into a chip stands on the field; its plot is drawn only in the needs it can serve, which a phone
+           may have panned away from */
+        if (!wafer || !hc1 || !O[wafer.key]) return null;
+        const ids = { wafer: 'cerebras-cs4', lpu: 'groq3-lpu', hc1: 'taalas-hc1' };
+        const bad = L.filter(p => O[p.key] && p.ids.some(id => K[ids[id]] === 'claim') && O[p.key] === 'independent').map(p => p.key);
+        return { bad, wafer: O[wafer.key], hc1: O[hc1.key] || 'claim', key: wafer.key };
+      }, null, { timeout: 60000, polling: 500 }).then(x => x.jsonValue(), () => null);
+      if (!drawn) problems.push(tag + ': the field does not draw the 2026 landmarks (the wafer and the LPU on one point, the model wired into a chip) with their outlines');
+      else {
+        if (drawn.bad.length || drawn.wafer !== 'claim' || drawn.hc1 !== 'claim') problems.push(tag + ': a maker\'s claim is drawn as stronger evidence on the field: ' + JSON.stringify(drawn));
+        const card = await mp.waitForFunction(key => { const v = window.__stack; if (v.busy()) return null;
+          if (v.view.level === 'field') { const p = v.plotOf(key); v.goStack(p.n, p.ri, 0); return null; }
+          const c = v.card(); return /wafer-scale/i.test(c) && /language processing unit/i.test(c) && (c.match(/maker's claim/g) || []).length >= 2 ? c : null; }, drawn.key, { timeout: 30000, polling: 500 }).then(x => x.jsonValue(), () => null);
+        if (!card) problems.push(tag + ': opening the wafer\'s point does not show both the wafer and the LPU, each with its status and evidence');
+      }
+      await mp.close();
+    }
+    /* Grow an architecture, played in the stack's Do (#450; moved here from the architecture lab's own checks): its two
+       goals in the card, a recipe nobody has built grown to win one need (the challenge won), two forks making a family
+       tree of three, the curve of attempts, a node tapped starting again from it, and the attempt kept in the ledger */
+    if (w === 1280) {
+      const gp = await browser3d.newPage({ viewport: { width: w, height: h }, colorScheme: scheme, reducedMotion: 'reduce' });
+      gp.on('pageerror', e => problems.push(tag + ' (grow): ' + e.message));
+      await gp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-stack'); localStorage.removeItem('osl-lang'); } catch (e) { /* no storage */ } });
+      await gp.goto(base + 'index.html#/stack');
+      const G = '#stackv .skframe .sk-growd ';
+      await gp.waitForFunction(G => { const v = window.__stack; if (!v || v.busy() || v.view.level !== 'stack') return false;
+        if (!document.querySelector(G)) { const d = document.querySelector('#stackv .skframe .modes3 [data-mode="do"]'); if (d) d.click(); return false; }
+        return !!document.querySelector(G + '[data-sk-goal="archniche"]') && !!document.querySelector(G + '[data-sk-goal="archspread"]'); }, G, { timeout: 60000, polling: 1000 })
+        .catch(() => problems.push(tag + ': the stack\'s Do does not hold Grow an architecture\'s two goals'));
+      await gp.waitForFunction(G => { const v = window.__stack, A = v.A, st = v.S.A;
+        if (document.querySelector(G + '[data-sk-goal="archniche"][data-won]')) return true;
+        if (st.g.where !== 'in' || st.g.told !== 'graph' || st.g.shape !== 'stack') { v.setGene('where', 'in'); v.setGene('told', 'graph'); v.setGene('shape', 'stack'); return false; }
+        if (st.year >= 25) { v.setGene('shape', 'few'); v.setGene('shape', 'stack'); return false; }
+        const sug = A.suggest(st, 'archniche').dirs; v.S.focus = (st.year < 10 ? ['people'] : []).concat(sug).slice(0, 2); v.grow(5);
+        return false; }, G, { timeout: 60000, polling: 1000 })
+        .catch(() => problems.push(tag + ': a recipe nobody has built, grown on the stack, does not win An architecture nobody has built'));
+      const n0 = await gp.evaluate(G => document.querySelectorAll(G + '.sk-tree [data-sk-node]').length, G);
+      await gp.waitForFunction(([G, n0]) => { const v = window.__stack, n = document.querySelectorAll(G + '.sk-tree [data-sk-node]').length;
+        if (n >= n0 + 2) return true; if (n === n0) v.setGene('shape', 'grid'); else v.setGene('carrier', 'light'); return false; }, [G, n0], { timeout: 30000, polling: 1000 })
+        .catch(() => problems.push(tag + ': two forks on the stack do not grow its family tree by two'));
+      await gp.waitForFunction(G => !!document.querySelector(G + '.sk-curve svg .cv'), G, { timeout: 20000, polling: 1000 })
+        .catch(() => problems.push(tag + ': the curve of attempts is not drawn in the stack\'s Do'));
+      await gp.waitForFunction(G => { const cur = document.querySelector(G + '.sk-keep, ' + G + '.sk-kept'); if (!cur) { window.__stack.grow(1); return false; }
+        if (document.querySelector(G + '.sk-kept .slip')) return true; const n = document.querySelector(G + '.sk-keep [data-sign]'); if (n && !n.value) n.value = 'Smoke';
+        const b = document.querySelector(G + '[data-sk-keep]'); if (b) b.click(); return false; }, G, { timeout: 30000, polling: 1000 })
+        .catch(async () => problems.push(tag + ': an attempt grown on the stack cannot be kept in the ledger: ' + await gp.evaluate(G => (document.querySelector(G + '.sk-keep .bad') || {}).textContent || 'no keep', G)));
+      await gp.waitForFunction(G => { const ns = document.querySelectorAll(G + '.sk-tree [data-sk-node]'), cur = document.querySelector(G + '.sk-tree [data-sk-node].cur');
+        if (!window.__n0) { window.__n0 = ns.length; const a = document.querySelector(G + '.sk-tree [data-sk-node="0"]'); if (a) a.dispatchEvent(new MouseEvent('click', { bubbles: true })); return false; }
+        return ns.length === window.__n0 + 1 && !!cur && +cur.dataset.skNode === window.__n0 && window.__stack.S.A.year === 0; }, G, { timeout: 20000, polling: 1000 })
+        .catch(() => problems.push(tag + ': a node of the stack\'s family tree does not start again from it'));
+      await gp.close();
+    }
+    /* out and up from the dive's chip (#450, docs/PATH.md "How it joins the lab"): the dive's chip at rest offers the way up
+       your stack; taken, the stack opens on its chip's rung and rises to the machine, as used, its card on Look with the
+       rung's controls out of the picture; the stack's own way up then reaches the mind */
+    {
+      const rp = await browser3d.newPage({ viewport: { width: w, height: h }, colorScheme: scheme, reducedMotion: 'reduce' });
+      rp.on('pageerror', e => problems.push(tag + ' (rise): ' + e.message));
+      await rp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-stack'); localStorage.removeItem('osl-lang'); } catch (e) { /* no storage */ } });
+      await rp.goto(base + 'index.html#/dive/chip');
+      const up = await rp.waitForFunction(() => { const a = document.querySelector('#diveui > .riseup'); return !!a && !a.hidden && a.getAttribute('href') === '#/stack/machine' && a.getBoundingClientRect().width > 0; }, null, { timeout: 60000, polling: 500 }).then(() => true, () => false);
+      if (!up) problems.push(tag + ': the dive\'s chip does not offer the way out and up your stack');
+      else {
+        await rp.waitForFunction(() => { const v = window.__stack;
+          if (/^#\/dive\//.test(location.hash)) { const a = document.querySelector('#diveui > .riseup:not([hidden])'); if (a) a.click(); return false; }
+          const ctl = document.querySelector('#stackv .sk-ctl');
+          return !!v && location.hash === '#/stack/machine' && v.view.level === 'rung' && v.view.i === 5 && !v.busy() && !document.getElementById('stackv').hidden &&
+            !!document.querySelector('#stackv .skframe .modes3 [data-mode="look"][aria-selected="true"]') && (!ctl || !!ctl.closest('.dockwrap')); }, null, { timeout: 60000, polling: 1000 })
+          .catch(async () => problems.push(tag + ': out and up from the dive\'s chip does not land on your stack\'s machine with its card on Look: ' + await rp.evaluate(() => location.hash + ' ' + JSON.stringify(window.__stack && window.__stack.view))));
+        await rp.waitForFunction(() => { const v = window.__stack; if (!v) return false;
+          if (location.hash === '#/stack/mind' && v.view.i === 6) return true;
+          if (!v.busy() && v.view.i === 5) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, cancelable: true }));
+          return false; }, null, { timeout: 30000, polling: 1000 })
+          .catch(() => problems.push(tag + ': from the machine the dive rose to, the way up does not reach the mind'));
+      }
+      await rp.close();
+    }
   }
 }
