@@ -24,6 +24,7 @@
      implant  { ion, anneal, xjNm, activePct }           implant  (dope.js, implant)
      wiring   { vias, p, failed }                        wires    (fabline.js, overlay, VIA)
      test     { area, dies, yield, cost, good [WAFER_DIES], strays }  test (chip.js, dieOf)
+     pack     { pitch, sink, tiers, links, need, linked, tierW, shed }  pkg (tiers.js: links, most, shedOf; #500)
      done     the steps done so far; stopped: null, 'design' or 'switch' (the line makes nothing from Print on)
 
    A report: { step, adds (the fields it added), wrong ([{ what, n }]), cost (what the step costs, where an engine
@@ -32,8 +33,8 @@
    built yet) }. */
 
 /* the line's stations, in the atlas's order (the journey's depths in src/data/weave.js, without slicing, cleaning
-   and shipping), each with the engine behind it and the question the guide marks on it. Package waits for its engine
-   (#500): it keeps its place in the line, and its function is added when it is built. */
+   and shipping), each with the engine behind it and the question the guide marks on it. Package (#500) bonds your die
+   to the tiers your shape stacks and cools them, with the tiers model. */
 export const STATIONS = [
   { id: 'crystal', by: 'crystal' },
   { id: 'deposit', by: 'fabline' },
@@ -42,7 +43,7 @@ export const STATIONS = [
   { id: 'implant', by: 'dope' },
   { id: 'wires', by: 'fabline' },
   { id: 'test', by: 'chip', mark: 'eff' },
-  { id: 'pkg', by: null, waits: 500 }
+  { id: 'pkg', by: 'tiers' }
 ];
 export const STEPS = STATIONS.map(s => s.id);
 export const stationOf = id => STATIONS.find(s => s.id === id) || null;

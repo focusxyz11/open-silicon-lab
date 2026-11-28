@@ -29,6 +29,7 @@
    the memory tier always at the bottom, power independent of temperature (no leakage feedback), every number below
    that is not a fact a choice of the model. */
 import { CLEAN, JOIN, LOGIC, LINK } from './bet.js';
+import { CHOICES, EXAMPLE } from '../data/path.js';
 
 export const JOB_OPS = 1e15;                         // operations a second: a large model served at a steady pace
 export const E_OP = 0.25, E_WIRE1 = 0.25;            // pJ an operation: switching, and wires on one tier
@@ -39,7 +40,12 @@ export const PUMP = 0.05;                            // pumping coolant between 
 export const T_COOL = 35, T_MAX = 110;               // °C: the coolant, and the hottest a tier may run (junction-limit)
 export const R_SINK = 50, R_BOND = 8, R_BOARD = 400, R_IC = 160;  // K·mm²/W: cold plate, a bond layer, to the board, coolant between tiers
 export const TIERS = [1, 2, 3, 4, 5, 6, 8], CHIPLETS = [1, 2, 4, 8];
-export const FACTS = { limit: 'junction-limit', pitch: 'hybrid-bond-pitch', link: 'ucie-pjbit', bond: 'hybrid-bond-pjbit', beside: 'hbm-pjbit' };
+export const FACTS = { limit: 'junction-limit', pitch: 'hybrid-bond-pitch', link: 'ucie-pjbit', bond: 'hybrid-bond-pjbit', beside: 'hbm-pjbit', bump: 'imec-interposer-kit', cooling: 'in-chip-cooling', memory: 'memory-on-logic' };
+/* the package's choices (#500): the bonds' pitch in µm and the cooling, kept as fine settings of your stack */
+export const PITCHES = CHOICES.pitch, SINKS = CHOICES.sink;
+export const IN_SILICON = 3;                         // coolant in the silicon against a cold plate (in-chip-cooling, up to)
+export const BOND_RATE = 1e9;                        // bits a second one bond carries: a guess (src/data/fidelity.js GUESSES)
+export const PACK0 = { pitch: EXAMPLE.pitch, sink: EXAMPLE.sink };   // the lab's example: hybrid bonds at 9 µm, a cold plate
 
 const DEFECTS = CLEAN[2];                            // specks per cm²: the split bet's middle line
 export const START = { tiers: 1, memOn: false, cool: false, chiplets: 1 };
@@ -49,6 +55,20 @@ export function normal(o) {
   return { tiers: TIERS.includes(x.tiers) ? x.tiers : START.tiers, memOn: !!x.memOn, cool: !!x.cool, chiplets: CHIPLETS.includes(x.chiplets) ? x.chiplets : START.chiplets };
 }
 
+/* the package's choices, read safely */
+export function packOf(o) {
+  const x = o || {};
+  return { pitch: PITCHES.find(p => String(p) === String(x.pitch)) ?? PACK0.pitch, sink: SINKS.includes(x.sink) ? x.sink : PACK0.sink };
+}
+const footprintOf = s => LOGIC / s.tiers + (s.chiplets > 1 ? s.chiplets * LINK : 0);
+/* the links between tiers: bonds a mm² at the pitch, those a tier's footprint offers, those the busiest pair of
+   neighbouring tiers needs at the job's pace, and the share of its signals they carry (1 with no tiers to join) */
+export function links(o) {
+  const s = normal(o), k = packOf(o), perMm2 = 1e6 / (k.pitch * k.pitch), have = footprintOf(s) * perMm2;
+  const joins = s.tiers - 1 + (s.memOn ? 1 : 0), need = joins ? (s.tiers > 1 ? LINK_BITS : MEM_BITS) * JOB_OPS / BOND_RATE : 0;
+  return { pitch: k.pitch, perMm2, have, need, joins, share: joins ? Math.min(1, have / need) : 1 };
+}
+
 /* energy of one operation, part by part, in pJ */
 export function energy(o) {
   const s = normal(o), wire = E_WIRE1 / Math.sqrt(s.tiers), mem = MEM_BITS * (s.memOn ? MEM_CORE + BOND_PJ : MEM_BESIDE), link = LINK_BITS * (1 - 1 / s.chiplets) * LINK_PJ;
@@ -56,8 +76,8 @@ export function energy(o) {
 }
 
 /* the steady temperature of every tier, bottom first: heat in each tier, conductances between them, solved exactly */
-export function heat(powers, footprint, cool) {
-  const m = powers.length, gb = footprint / R_BOND, gs = footprint / R_SINK, gd = footprint / R_BOARD, gc = cool ? footprint / R_IC : 0;
+export function heat(powers, footprint, cool, sink) {
+  const m = powers.length, gb = footprint / R_BOND, gs = footprint / (sink === 'silicon' ? R_SINK / IN_SILICON : R_SINK), gd = footprint / R_BOARD, gc = cool ? footprint / R_IC : 0;
   /* the system: for tier i, (sum of its conductances) T_i - g T_{i-1} - g T_{i+1} = P_i + (its paths to the coolant) T_COOL */
   const a = new Array(m).fill(0), b = new Array(m).fill(0), c = new Array(m).fill(0), d = new Array(m).fill(0);
   for (let i = 0; i < m; i++) {
@@ -81,16 +101,34 @@ export function yieldOf(o) {
 
 /* one setting, whole: its energy, power, tiers and their temperatures, footprint, wires, operations per watt, good chips */
 export function build(o) {
-  const s = normal(o), E = energy(s), logicW = JOB_OPS * E.chip * 1e-12, memW = JOB_OPS * E.mem * 1e-12;
+  const s = normal(o), k = packOf(o), E = energy(s), logicW = JOB_OPS * E.chip * 1e-12, memW = JOB_OPS * E.mem * 1e-12;
   /* the footprint: the logic split over its tiers, each chiplet with its links; the memory tier, when on logic, as wide */
-  const footprint = LOGIC / s.tiers + (s.chiplets > 1 ? s.chiplets * LINK : 0);
+  const footprint = footprintOf(s);
   const powers = (s.memOn ? [memW] : []).concat(new Array(s.tiers).fill(logicW / s.tiers));
-  const T = heat(powers, footprint, s.cool), hot = Math.max(...T), heatW = logicW + (s.memOn ? memW : 0), pumpW = s.cool ? PUMP * heatW : 0;
+  const T = heat(powers, footprint, s.cool, k.sink), hot = Math.max(...T), heatW = logicW + (s.memOn ? memW : 0), pumpW = s.cool ? PUMP * heatW : 0;
   /* memory beside the chip is its own package, cooled on its own: its power counts, its heat is not in the tiers */
   const watts = logicW + memW + pumpW, Y = yieldOf(s);
   return { s, E, watts, logicW, memW, pumpW, footprint, density: heatW / footprint, T, hot, hotAt: T.indexOf(hot), memTier: s.memOn,
-    wire: 1 / Math.sqrt(s.tiers), topsPerW: JOB_OPS / watts / 1e12, good: Y.good, Y, ok: hot <= T_MAX };
+    wire: 1 / Math.sqrt(s.tiers), topsPerW: JOB_OPS / watts / 1e12, good: Y.good, Y, ok: hot <= T_MAX, pack: k, links: links(o) };
 }
+
+/* the heat a tier may carry under the limit (#500): every tier's power scaled at once until the hottest reaches T_MAX
+   (the temperatures above the coolant are linear in the powers); W a logic tier, and W a mm² of the footprint */
+export function most(o) {
+  const B = build(o), f = (T_MAX - T_COOL) / (B.hot - T_COOL), heatW = B.logicW + (B.memTier ? B.memW : 0);
+  return { tierW: f * B.logicW / B.s.tiers, perMm2: f * heatW / B.footprint, hot: B.hot, scale: f };
+}
+/* n tiers packaged (#500): the stacked shape's setting (SHAPE_AT: logic on a tier of memory) with n tiers, or one die
+   (START); coolant in the silicon flows through every tier, so it is the model's coolant between tiers too (cool), and a
+   cold plate alone has none. The setting the package's figures are read at */
+export const packSetting = (n, pitch, sink) => {
+  const k = packOf({ pitch, sink });
+  return Object.assign({}, n > 1 ? SHAPE_AT : START, n > 1 ? { tiers: TIERS.includes(n) ? n : SHAPE_AT.tiers, cool: k.sink === 'silicon' } : {}, k);
+};
+/* the heat a footprint of n tiers may shed with this cooling, against one die under a cold plate */
+export const shedOf = (n, sink) => most(packSetting(n, PACK0.pitch, sink)).perMm2 / most(START).perMm2;
+/* the links of n tiers at a pitch */
+export const linksOf = (n, pitch) => links(packSetting(n, pitch, PACK0.sink));
 
 /* the challenge: operations per watt for the large model, under the temperature limit, with at least half the silicon in
    working chips */

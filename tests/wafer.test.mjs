@@ -12,7 +12,7 @@ test('every station of the journey shows a made step of the record, in the line\
   const journey = WORLDS.find(w => w.id === 'journey').depths;
   let last = -1;
   for (const id of journey) { const s = madeStepOf(id); assert.ok(s, id + ' shows a made step'); const k = MADE_STEPS.indexOf(s); assert.ok(k >= last, id + ' never shows an earlier step than the station before it'); last = k; }
-  assert.deepEqual(MADE_STEPS, STEPS.filter(s => s !== 'pkg'), 'the made steps are the record\'s stations, Package waiting');
+  assert.deepEqual(MADE_STEPS, STEPS, 'the made steps are the record\'s stations, Package the last (#500)');
   assert.equal(DIES.length, WAFER_DIES, 'the wafer\'s dies are the ones Test finds');
   assert.deepEqual(DIES[CENTRE], [0, 0], 'the centre die is yours to follow');
 });

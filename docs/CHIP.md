@@ -52,7 +52,7 @@ chip**, which every part reads and writes and none keeps a copy of.
 | Implant | `implant` (`src/engines/dope.js`) | a station function |
 | Wires | `overlay`, `VIA` (`src/engines/fabline.js`) | a station function |
 | Test, yield, cost | `dieOf`, `defectsOf` (`src/engines/chip.js`) | a station function |
-| Package | not yet (#500) | the eighth station |
+| Package | `links`, `most`, `shedOf` (`src/engines/tiers.js`, #500) | the eighth station: the bonds' pitch and the cooling, read by the carry |
 | The line's care | `CARE`, `lineOf` (`src/engines/path.js`, `chip.js`) | an input every station reads |
 | The carry | `carry` (`src/engines/path.js`) | as used, reading as made |
 
@@ -64,7 +64,9 @@ The first task builds the record and turns the existing engines into station fun
 `runLine`, `fabOf`: what the line hands up); the record is `src/engines/chiprecord.js` (`recordOf(stack, design,
 care)`, `designedOf`, `madeAt(record, step)`, `keepOf` and `fromKept` for `osl-chip`), and the carry reads the made
 part (`carryWith(stack, made)` in `src/engines/path.js`; `carry(stack)` runs the same line when there is no record).
-Every cell's copy strays by a seed of its id (`hashOf`), the same at every station. Package keeps its place as the
-eighth station with no function until #500; the design's timing (the guide's Late state) is not read yet. The studio and the line then draw it (the tasks named *Studio* and *Fab*). They follow
+Every cell's copy strays by a seed of its id (`hashOf`), the same at every station. Package, the eighth station (#500),
+bonds your die to the tiers your shape stacks at the pitch your stack sets and cools them (a cold plate, or coolant in the
+silicon): the links between tiers and the heat they may shed come up the carry as the machine's pace (`docs/PATH.md`,
+"The package"). The studio and the line then draw it (the tasks named *Studio* and *Fab*). They follow
 the design guide `docs/prototypes/studio-fab/GUIDE.md`, written by Claude Fable 5.2 as the last design round for the
 studio and the fab: no further Fable round is planned.

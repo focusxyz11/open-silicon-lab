@@ -142,4 +142,28 @@ export default async function run() {
       return !u.hidden && u.dataset.broken === 'design' && c.dataset.level === 'block' && !!document.querySelector('#studioLabels .sdl.bad'); }, null, { timeout: 60000 }).then(() => true, () => false);
     if (!said) problems.push(tag + ': a design that does not do its job is not said on the die');
     await page.close(); }
+  /* Package (#500): the package cut open over your one die, its figures from the record; coolant in the silicon kept in
+     your stack lets a stacked machine run faster, and a finer pitch raises the links between tiers */
+  { const tag = 'studio: the package'; S.at = tag;
+    const page = await browser3d.newPage({ viewport: { width: 1280, height: 820 }, reducedMotion: 'reduce' });
+    page.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await page.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } });
+    await page.goto(base + 'index.html#/fab/pkg');
+    const opened = await page.waitForFunction(() => { const c = document.getElementById('studioCanvas'), u = document.getElementById('studioui');
+      return !u.hidden && u.dataset.fab === 'pkg' && c.dataset.level === 'station' && !!document.querySelector('#studioLabels [data-part="machine"]') && !!document.querySelector('#studioLabels [data-part="shed"] .fid') && !!document.querySelector('#studioui .sdctl [data-pack="sink"]'); }, null, { timeout: 60000 }).then(() => true, () => false);
+    if (!opened) problems.push(tag + ': #/fab/pkg does not open the package with its marked figures and its settings');
+    /* the stacked shape, set in the studio's Arrange and kept in your stack, then the cooling set at Package */
+    await page.evaluate(async () => { const k = await import('./src/v2/stack/keep.js'); k.keepGene(localStorage, 'shape', 'stack'); k.keepGene(localStorage, 'where', 'near'); k.keepFine(localStorage, 'sink', 'plate'); k.keepFine(localStorage, 'pitch', 9); });
+    await page.reload();
+    const slow = await page.waitForFunction(() => { const u = document.getElementById('studioui'); return u.dataset.fab === 'pkg' && u.dataset.sink === 'plate' && +u.dataset.pace > 0 && +u.dataset.pace < 1 && !!document.querySelector('#studioLabels [data-part="pace"].bad'); }, null, { timeout: 60000, polling: 500 }).then(() => true, () => false);
+    if (!slow) problems.push(tag + ': a stack under a cold plate does not say it runs below its pace');
+    const wet = await page.waitForFunction(() => { const u = document.getElementById('studioui'), b = document.querySelector('#studioui .sdctl [data-pack="sink"][data-opt="silicon"]');
+      if (b && u.dataset.sink !== 'silicon') b.click(); const k = JSON.parse(localStorage.getItem('osl-stack') || 'null');
+      return u.dataset.sink === 'silicon' && u.dataset.pace === '1.000' && !!k && k.F.sink === 'silicon' && !document.querySelector('#studioLabels [data-part="pace"].bad'); }, null, { timeout: 30000, polling: 500 }).then(() => true, () => false);
+    if (!wet) problems.push(tag + ': coolant in the silicon is not kept in your stack, or the machine does not run at full pace with it');
+    const bumps = await page.waitForFunction(() => { const u = document.getElementById('studioui'), b = document.querySelector('#studioui .sdctl [data-pack="pitch"][data-opt="20"]');
+      if (b && u.dataset.pitch !== '20') b.click(); const f = document.querySelector('#studioLabels [data-part="figure"]');
+      return u.dataset.pitch === '20' && +u.dataset.pace < 1 && !!f && /2,500/.test(f.textContent); }, null, { timeout: 30000, polling: 500 }).then(() => true, () => false);
+    if (!bumps) problems.push(tag + ': microbumps do not cut the links between tiers, or the machine does not wait on them');
+    await page.close(); }
 }

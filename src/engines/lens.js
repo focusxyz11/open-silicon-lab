@@ -65,11 +65,18 @@ export function brainCopy(F, share = 0) {
 /* ---- Digital meets physical: one wire's voltage, read against the line where 1 begins (half the swing). Control: the
    noise on the wire, as a share of the swing. Measure: bits read wrong, of every bit sent. */
 export const NOISE = [0, 0.05, 0.1, 0.15, 0.2, 0.3, 0.4];
-const erfc = x => { const t = 1 / (1 + 0.5 * Math.abs(x)), y = t * Math.exp(-x * x - 1.26551223 + t * (1.00002368 + t * (0.37409196 + t * (0.09678418 + t * (-0.18628806 + t * (0.27886807 + t * (-1.13520398 + t * (1.48851587 + t * (-0.82215223 + t * 0.17087277))))))))); return x >= 0 ? y : 2 - y; };
+/* the complementary error function (Numerical Recipes' fit): the tail of the noise past a line */
+export const erfc = x => { const t = 1 / (1 + 0.5 * Math.abs(x)), y = t * Math.exp(-x * x - 1.26551223 + t * (1.00002368 + t * (0.37409196 + t * (0.09678418 + t * (-0.18628806 + t * (0.27886807 + t * (-1.13520398 + t * (1.48851587 + t * (-0.82215223 + t * 0.17087277))))))))); return x >= 0 ? y : 2 - y; };
+/* the share of bits read wrong when the noise on a wire (as a share of its swing) carries a level over the line where
+   1 begins, half the swing */
+export const misread = noise => (noise > 0 ? 0.5 * erfc(0.5 / (noise * Math.SQRT2)) : 0);
+/* one wire: its noise (in volts, against today's swing of 1) and the swing asked for; the bits read wrong, and the
+   energy to send one bit, which goes with the square of the swing (the card Digital meets physical, src/v2/qcpics1.js) */
+export function wire(sigma, swing = 1) { const noise = sigma / swing; return { noise, wrong: misread(noise), energy: swing * swing }; }
 export const BITS = [1, 0, 1, 1, 0, 1, 0, 0, 1, 1, 0, 1, 0, 1, 1, 0];
 export function digital(F, noise = 0) {
   /* each bit's level plus noise, read at its middle; wrong where the noise carried it over the line */
-  const r = rng(11), wrong = noise > 0 ? 0.5 * erfc(0.5 / (noise * Math.SQRT2)) : 0;
+  const r = rng(11), wrong = misread(noise);
   const reads = BITS.map(b => { const v = b + noise * gauss(r); return { bit: b, v, read: v >= 0.5 ? 1 : 0 }; });
   const wires = parts(F, 'wire').flatMap(p => p.paths), wire = wires.slice().sort((a, b) => pathLen(b) - pathLen(a))[0] || null;
   return { noise, reads, wire, measures: { wrong } };
@@ -112,6 +119,41 @@ export function humans(F, drawn = 1, design = 'full') {
 export function perfect(F, clock = 1) {
   const m = chipModel(Object.assign({}, CHIP, { clock }));
   return { clock, path: m.path, tick: m.tick, measures: { late: m.late } };
+}
+
+/* ---- the core question cards' pictures (src/v2/qcpics1.js to 3, #550): small pure models beside the lenses', each
+   moved by the card's own controls. Round numbers, a model, not industry figures. ---- */
+
+/* Perfect fails: one wafer of copies of one drawing (n across, the disc of the wafer only), each with the time its
+   slowest signal takes against the tick the design was signed for (1): a little slower toward the wafer's edge, and
+   spread at random (r, a seeded random source). lateAt: how many arrive after a tick, and the spread between the
+   fastest copy and the slowest, against a typical copy's time */
+export const WAFER = { mean: 0.845, spread: 0.05, edge: 0.07, typical: 0.9, rim: 0.94 };
+export function wafer(r, n = 14) {
+  const out = [];
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const x = (i + 0.5) / n * 2 - 1, y = (j + 0.5) / n * 2 - 1, rr = x * x + y * y; if (rr > WAFER.rim) continue;
+    out.push({ i, j, d: WAFER.mean + WAFER.spread * gauss(r) + WAFER.edge * rr });
+  }
+  return out;
+}
+export function lateAt(copies, tick) {
+  const d = copies.map(k => k.d), late = d.filter(v => v > tick).length;
+  return { late, of: d.length, spread: (Math.max(...d) - Math.min(...d)) / WAFER.typical };
+}
+
+/* Fight or use physics: the same sum kept exact or left to physical law, under noise sigma (a share of a bit's swing).
+   Exact: each bit flips when the noise crosses half its swing (misread), so it is right until suddenly very wrong.
+   Physics: the whole answer drifts with the noise, on average by its mean size, sigma times the root of 2 over pi */
+export function sumsTwoWays(sigma) { return { flip: misread(sigma), drift: sigma * Math.sqrt(2 / Math.PI) }; }
+
+/* Geometry: a sheet of n parts wired to each other at a spacing (against today's sheet of 330 parts at 0.98): a trip
+   grows with the sheet's width, the spacing times the root of n; the heat at the centre with the parts per area under
+   it, the root of n over the spacing */
+export const SHEET = { n: 330, spacing: 0.98 };
+export function sheet(spacing, n) {
+  const w = Math.sqrt(n / SHEET.n);
+  return { trip: spacing / SHEET.spacing * w, heat: SHEET.spacing / spacing * w };
 }
 
 /* each lens's model, its control (the values it takes, and where it starts) and its measures, by the core question */
@@ -169,9 +211,8 @@ export function memoryFork(F = defaultFacts(), celsius = 25) {
 export const SWING = [1, 1.25, 1.5, 1.75, 2];
 const CHAIN_LIT = { heat: 25, shake: 0.05, misread: 1e-15, kept: 1e-12 };
 export function cleanOne(F = defaultFacts(), celsius = 25, swing = 1) {
-  const T = celsius + 273.15, noise = CIM_ERR * Math.sqrt(ni(T) / ni(298.15)) / swing;
-  const misread = 0.5 * erfc(0.5 / (noise * Math.SQRT2)), q = 1 - misread;
-  const kept = Math.max(0, 1 - Math.pow(q, 72) - 72 * misread * Math.pow(q, 71));
-  const steps = [['heat', celsius > CHAIN_LIT.heat], ['shake', noise > CHAIN_LIT.shake], ['misread', misread > CHAIN_LIT.misread], ['kept', kept > CHAIN_LIT.kept]].map(([id, lit]) => ({ id, lit }));
-  return { celsius, swing, noise, steps, measures: { noise, misread, kept, energy: swing * swing } };
+  const T = celsius + 273.15, W = wire(CIM_ERR * Math.sqrt(ni(T) / ni(298.15)), swing), noise = W.noise, wrong = W.wrong, q = 1 - wrong;
+  const kept = Math.max(0, 1 - Math.pow(q, 72) - 72 * wrong * Math.pow(q, 71));
+  const steps = [['heat', celsius > CHAIN_LIT.heat], ['shake', noise > CHAIN_LIT.shake], ['misread', wrong > CHAIN_LIT.misread], ['kept', kept > CHAIN_LIT.kept]].map(([id, lit]) => ({ id, lit }));
+  return { celsius, swing, noise, steps, measures: { noise, misread: wrong, kept, energy: W.energy } };
 }

@@ -1,5 +1,6 @@
 /* What the core question cards' pictures share (src/v2/qcard.js, src/v2/qcpics1.js to 3): seeded numbers, a little
-   drawing, and numbers said in words (qc.n.*, src/i18n/en/cards.json). */
+   drawing, and numbers said in words (qc.n.*, src/i18n/en/cards.json). No model here: the pictures' measures come from
+   engines (src/engines/lens.js, bet.js, redundancy.js, nandsearch.js, thousand.js and others, #550). */
 import { t, fmtNum } from '../core/i18n.js';
 
 export const TAU = Math.PI * 2;
@@ -7,9 +8,7 @@ export const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 export const lerp = (a, b, k) => a + (b - a) * k;
 export function rng(seed) { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
 export function gauss(r) { let u = 0; while (u < 1e-9) u = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(TAU * r()); }
-/* the complementary error function (Numerical Recipes' fit): the tail of the noise past a line */
-export function erfc(x) { const z = Math.abs(x), k = 1 / (1 + 0.5 * z); const y = k * Math.exp(-z * z - 1.26551223 + k * (1.00002368 + k * (0.37409196 + k * (0.09678418 + k * (-0.18628806 + k * (0.27886807 + k * (-1.13520398 + k * (1.48851587 + k * (-0.82215223 + k * 0.17087277))))))))); return x >= 0 ? y : 2 - y; }
-export const disc = (c, x, y, r) => { c.beginPath(); c.arc(x, y, r, 0, TAU); };
+export const disc = (c, x, y, r) => { c.beginPath(); c.arc(x, y, Math.max(0, r), 0, TAU); };   /* a radius never below 0 */
 
 const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹⁻';
 const sup = n => String(n).split('').map(d => (d === '-' ? SUP[10] : SUP[+d])).join('');

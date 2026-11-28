@@ -53,7 +53,8 @@ function footSvg(id, levelHref) {
       (on ? ' tabindex="0" role="link" aria-label="' + esc(t('qc.ui.cell', { level: name, place })) + '" data-name="' + esc(name) + '" data-place="' + esc(place) + '" data-go="' + esc(href) + '"' : '') + '/>';
     if (on) n++; };
   RUNGS.forEach((r, i) => cell(X0 + 4, gy - 5 - (i + 1) * 11, C0 - 12, rises.includes(r), rungName(r), t('qc.ui.rungAt'), '#/stack/' + r, 9));
-  h += '<text x="' + (X0 + C0 - 2) + '" y="' + (gy - 85) + '" text-anchor="end">' + esc(t('qc.ui.stack')) + '</text>';
+  /* its name beside the tower, level with the top rung, over the Lab's empty column */
+  h += '<text x="' + (X0 + C0 - 4) + '" y="' + (gy - 75) + '">' + esc(t('qc.ui.stack')) + '</text>';
   h += '<line class="g" x1="0" y1="' + gy + '" x2="' + FW + '" y2="' + gy + '"/>';
   /* the loop's stages, written on the ground under the places that stand at them */
   const span = { open: [0, 0], design: [1, 1], make: [2, 3], test: [4, 4], ship: [5, 5], use: [6, 8] };
@@ -82,7 +83,7 @@ export function cardHtml(id, { levelHref = () => '#/' } = {}) {
   return '<article class="qc-card" data-q="' + esc(id) + '">' +
     '<div class="qc-alone"><header class="qc-head"><p class="qc-kick"><span class="qc-ring">' + icon(id) + '</span><span>' + esc(t('frame.q.' + id)) + '</span></p>' +
     '<h1 class="qc-q">' + esc(t(Q(id).word)) + '</h1><p class="qc-stand">' + esc(w(id, 'stand')) + '</p></header>' +
-    '<figure class="qc-fig"><div class="qc-pic' + (C.two ? ' two' : '') + '" data-qcpic><canvas role="img" aria-label="' + esc(t('qc.ui.picAria')) + '"></canvas><div class="qc-labels" aria-hidden="true"></div></div>' +
+    '<figure class="qc-fig"><div class="qc-pic' + (C.two ? ' two' : '') + (C.tall ? ' tall' : '') + '" data-qcpic><canvas role="img" aria-label="' + esc(t('qc.ui.picAria')) + '"></canvas><div class="qc-labels" aria-hidden="true"></div></div>' +
     '<figcaption class="qc-cap" data-qccap>' + esc(w(id, 'cap')) + '</figcaption></figure>' +
     '<div class="qc-band"><div class="qc-ctl"><p class="qc-hint">' + esc(t('qc.ui.drag')) + '</p>' + slider('h', '↔', w(id, 'h')) + (C.two ? slider('v', '↕', w(id, 'v')) : '') + '</div>' +
     '<div class="qc-reads" data-qcreads aria-live="polite"></div></div></div>' +
@@ -120,8 +121,9 @@ export function createQCard(stage, { levelHref = () => '#/', still = () => false
   const watch = new MutationObserver(() => palette()), dark = matchMedia('(prefers-color-scheme: dark)');
   const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => resize()) : null;
 
+  /* the card's own palette (src/styles/qcard.css: the lab's, with a darker amber by day) */
   function palette() {
-    const s = getComputedStyle(document.documentElement), g = k => s.getPropertyValue(k).trim();
+    const s = getComputedStyle(el), g = k => s.getPropertyValue(k).trim();
     const was = JSON.stringify(P);
     P = { bg: g('--bg'), solid: g('--panel-solid'), line: g('--line'), ink: g('--ink'), muted: g('--muted'), blue: g('--accent'), warm: g('--warm'), red: g('--bad'), green: g('--good') };
     if (JSON.stringify(P) !== was) redraw();
@@ -136,15 +138,29 @@ export function createQCard(stage, { levelHref = () => '#/', still = () => false
   const redraw = () => { dirty = true; if (!raf && !el.hidden) raf = requestAnimationFrame(frame); };
   /* words over the picture are HTML, never drawn into it */
   function frame() {
-    raf = 0; if (!pic || !dirty || !ctx || el.hidden) return; dirty = false; frames++;
+    raf = 0; if (!pic || !dirty || !ctx || el.hidden) return;
+    if (size.W < 40 || size.H < 40) return;   /* never drawn before the picture has its size: resize() draws it then */
+    dirty = false; frames++;
     const want = [];
     const g = { c: ctx, W: size.W, H: size.H, box: { x: 14, y: 30, w: size.W - 28, h: size.H - 44 }, u: st.u, v: st.v, P,
       again: redraw, lab: (x, y, text, c = '', a = '') => want.push({ x: Math.round(x), y: Math.round(y), text, c, a }) };
     ctx.clearRect(0, 0, size.W, size.H);
     const out = pic.frame(g, st) || {};
-    $('.qc-labels').innerHTML = want.map(l => '<span class="qc-lbl ' + esc(l.c) + '" style="transform:translate(' + l.x + 'px,' + l.y + 'px)' + (l.a === 'r' ? ' translateX(-100%)' : l.a === 'c' ? ' translateX(-50%)' : '') + '">' + esc(l.text) + '</span>').join('');
+    const labels = $('.qc-labels');
+    labels.innerHTML = want.map(l => '<span class="qc-lbl ' + esc(l.c) + '" style="transform:translate(' + l.x + 'px,' + l.y + 'px)' + (l.a === 'r' ? ' translateX(-100%)' : l.a === 'c' ? ' translateX(-50%)' : '') + '">' + esc(l.text) + '</span>').join('');
+    apart(labels);
     $('[data-qcreads]').innerHTML = (out.reads || []).map(r => '<div class="qc-read"><b class="' + esc(r.tone || '') + '">' + esc(r.v) + '</b><span>' + esc(r.k) + '</span></div>').join('');
     const cap = out.cap || w(cur, 'cap'), ce = $('[data-qccap]'); if (ce.textContent !== cap) ce.textContent = cap;
+  }
+  /* no two words on the picture run into each other: where two meet, the lesser goes (class lo, or else the later) */
+  function apart(labels) {
+    const L = [...labels.children].map(e => ({ e, r: e.getBoundingClientRect(), lo: e.classList.contains('lo') })), gone = new Set();
+    const meet = (a, b) => a.left < b.right + 2 && b.left < a.right + 2 && a.top < b.bottom && b.top < a.bottom;
+    for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
+      if (gone.has(i) || gone.has(j) || !meet(L[i].r, L[j].r)) continue;
+      gone.add(L[i].lo && !L[j].lo ? i : j);
+    }
+    gone.forEach(k => L[k].e.remove());
   }
   /* the two controls: a drag across the picture, or the sliders */
   function setUV(u, v, from) {

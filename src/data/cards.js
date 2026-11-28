@@ -13,22 +13,24 @@
      (tests/qcard.test.mjs). src: a source that is the lab's own model rather than a fact (its words: qc.<id>.src)
    - open: where its Still open is already written, when it is (nothing is written twice); ask: a question from the
      field to show under It also asks when none is filed under it first
-   - engine: what computes the picture (for the build's notes and the tests): an engine of the lab, or 'here' where
-     the prototype's stand-in still runs in the picture's module */
+   - tall: the picture shows the single case and the whole law side by side, so on a phone, where the two stack, it
+     is drawn taller
+   - engine: what computes the picture's measures (for the build's notes and the tests): an engine of the lab, or a
+     plain series of its data; none is computed in the picture's module (#550) */
 export const CARDS = {
-  perfect: { pic: 1, facts: ['sdc-rate'], engine: 'here' },
-  dig: { pic: 1, facts: [], src: 'model', engine: 'here', open: 'frame.meet.dig.physics.open', ask: 'secret' },
-  vn: { pic: 1, two: true, facts: ['vn-1956'], engine: 'here' },
-  sutton: { pic: 2, facts: ['sutton-2019'], engine: 'here' },
+  perfect: { pic: 1, tall: true, facts: ['sdc-rate'], engine: 'engines/lens.js' },
+  dig: { pic: 1, facts: [], src: 'model', engine: 'engines/lens.js', open: 'frame.meet.dig.physics.open', ask: 'secret' },
+  vn: { pic: 1, two: true, tall: true, facts: ['vn-1956'], engine: 'engines/redundancy.js' },
+  sutton: { pic: 2, facts: ['sutton-2019'], engine: 'engines/nandsearch.js' },
   moore: { pic: 2, two: true, facts: ['transistor-trend', 'clock-stall'], engine: 'data/hold.js' },
   line: { pic: 2, two: true, facts: ['asic-vs-cpu'], engine: 'engines/fixedfluid.js' },
   trust: { pic: 1, facts: ['fdiv-rate'], engine: 'engines/floor.js' },
-  physics: { pic: 3, facts: ['landauer-measured'], engine: 'here' },
-  eff: { pic: 1, two: true, facts: ['dc-electricity'], engine: 'here' },
+  physics: { pic: 3, facts: ['landauer-measured'], engine: 'engines/lens.js' },
+  eff: { pic: 1, two: true, tall: true, facts: ['dc-electricity'], engine: 'engines/bet.js' },
   nat: { pic: 3, facts: ['rule110-cook'], engine: 'engines/automaton.js' },
-  geo: { pic: 3, two: true, facts: ['energy-moving-data'], engine: 'here' },
+  geo: { pic: 3, two: true, facts: ['energy-moving-data'], engine: 'engines/lens.js' },
   copy: { pic: 3, facts: ['brain-power'], engine: 'engines/mortal.js' },
-  human: { pic: 3, facts: ['agentic-eda'], engine: 'here' }
+  human: { pic: 3, facts: ['agentic-eda'], engine: 'engines/thousand.js' }
 };
 /* the three parts of Why it matters, the same for every question: what the lab asks of a core question */
 export const WHY = ['chip', 'ai', 'beyond'];

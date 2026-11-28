@@ -16,7 +16,10 @@
    - wires: the vias your routing drew, each landing with the scanner's overlay (fabline.js, overlay, VIA);
    - test: the dies of the wafer (chip.js, dieOf): how many fit, how many no speck hits, what a good one costs, and
      which of the frame's dies fail, each by its own seed.
-   Package waits for its engine (#500): it keeps its place in STATIONS and has no function yet.
+   - pkg: the package (#500; tiers.js): your die bonded to the tiers your shape stacks, at the bonds' pitch, and cooled
+     by a cold plate or by coolant in the silicon: the links between tiers and the share of their signals they carry,
+     the heat a tier may carry and the heat its footprint may shed against one die under a cold plate (packageOf, which
+     the carry reads when it has no record).
    A design whose path misses its clock (the record's late, #508) is made anyway, and Test fails every die for speed. */
 import { pullRun } from './crystal.js';
 import { depoRun, isoLimit, overlay, OVERLAY_DEFAULTS } from './fabline.js';
@@ -24,6 +27,7 @@ import { euv } from './litho.js';
 import { etchRun } from './etch.js';
 import { implant } from './dope.js';
 import { dieOf, defectsOf, START as CHIP_START } from './chip.js';
+import { linksOf, shedOf, most, packOf, packSetting, PACK0, PITCHES, FACTS } from './tiers.js';
 import { CARE, CHOICES, EXAMPLE, DENSITY } from '../data/path.js';
 import { STATIONS, SETTINGS, WAFER_DIES, WIDTH, STRAY } from '../data/chiprecord.js';
 
@@ -50,9 +54,10 @@ const JUNCTION = once(() => implant(SETTINGS.implant)), LANDING = once(() => ove
 
 /* ---- the chip before the line: a bare wafer to be, carrying what the design asks the line to make ---- */
 /* plan: { area (cm², the die your stack makes; none for the line alone), cells ([{ id, type }]), masks ({ drawn,
-   total } or null), vias, broken (null, 'empty', 'design' or 'switch') } */
+   total } or null), vias, broken (null, 'empty', 'design' or 'switch'), late, pack ({ pitch, sink, tiers }: the
+   package your stack sets, #500) } */
 export function bareChip(plan) {
-  const p = Object.assign({ area: null, cells: [], masks: null, vias: 0, broken: null, late: false }, plan || {});
+  const p = Object.assign({ area: null, cells: [], masks: null, vias: 0, broken: null, late: false, pack: null }, plan || {});
   return { plan: p, done: [], stopped: null };
 }
 
@@ -113,8 +118,29 @@ function test(chip) {
       figures: { good: good.filter(Boolean).length, yield: d.yield, cost: d.cost }, fid: { area: IDEA('bet'), dies: C('chip'), yield: C('chip'), cost: C('chip'), good: C('chip') } }) };
 }
 
-/* every station that has a function, by its id; Package (#500) is added here when it is built */
-export const STATION_FNS = { crystal, deposit, print, etch, implant: implantSt, wires, test };
+/* the package of n tiers (#500): the links its bonds offer between tiers, the share of their signals they carry, the heat
+   a tier may carry under the limit and the heat its footprint may shed against one die under a cold plate, from the
+   tiers model with your shape's tiers (the stacked shape's setting, or one die) */
+const PACKS = new Map();
+export function packageOf(pack) {
+  const k = packOf(pack), tiers = Math.max(1, Math.round((pack && pack.tiers) || 1)), key = k.pitch + ' ' + k.sink + ' ' + tiers;
+  if (!PACKS.has(key)) {
+    const L = linksOf(tiers, k.pitch), M = most(packSetting(tiers, k.pitch, k.sink));
+    PACKS.set(key, { pitch: k.pitch, sink: k.sink, tiers, links: L.perMm2, need: L.need, linked: L.share, tierW: M.tierW, shed: shedOf(tiers, k.sink) });
+  }
+  return Object.assign({}, PACKS.get(key));
+}
+function pkg(chip) {
+  if (chip.stopped) return { chip: step(chip, 'pkg', { pack: null }), report: report('pkg', { wrong: [{ what: chip.stopped }] }) };
+  const p = packageOf(chip.plan.pack || Object.assign({ tiers: 1 }, PACK0));
+  return { chip: step(chip, 'pkg', { pack: p }),
+    report: report('pkg', { adds: ['pack'], wrong: p.linked < 1 ? [{ what: 'links', n: Math.round((1 - p.linked) * 100) }] : [],
+      figures: { pitch: p.pitch, links: p.links, linked: p.linked, shed: p.shed, tierW: p.tierW },
+      fid: { pitch: { f: 'figures', fact: p.pitch === PITCHES[0] ? FACTS.bump : FACTS.pitch }, links: C('tiers'), linked: { f: 'idea', by: 'tiers', status: 'guess' }, shed: C('tiers'), tierW: C('tiers') } }) };
+}
+
+/* every station that has a function, by its id */
+export const STATION_FNS = { crystal, deposit, print, etch, implant: implantSt, wires, test, pkg };
 
 /* the line run on a chip with a care: every station with a function, in order, up to and including upTo; one
    { step, chip, report } per station */
@@ -134,13 +160,14 @@ export function runLine(chip, care, upTo) {
 
 /* what the line hands up the stack, read from the made part: the care, the print's dose, noise, spread, wafers an
    hour and pace, the air and its specks, each with the engine behind it and its mark, and the die Test found (if
-   the line reached it). The stack's carry reads this (src/engines/path.js), never the engines behind it. */
+   the line reached it), and the package (if it reached Package, #500). The stack's carry reads this (src/engines/path.js),
+   never the engines behind it. */
 export function fabOf(made, care) {
-  const at = id => (made.find(m => m.step === id) || {}).chip || {}, P = at('print'), D = at('deposit'), T = at('test');
+  const at = id => (made.find(m => m.step === id) || {}).chip || {}, P = at('print'), D = at('deposit'), T = at('test'), K = at('pkg');
   const fab = {
     care: careOf(care), dose: P.print.dose, noise: P.print.noisePct, spread: P.spread, wph: P.print.wph, pace: P.pace,
     iso: D.air.iso, air: D.air.perM3, defects: D.specks,
     fid: { spread: C('litho'), pace: C('litho'), defects: C('fabline'), density: { f: 'figures', fact: DENSITY.fact }, area: IDEA('bet'), yield: C('chip'), cost: C('chip') }
   };
-  return { fab, die: T.test || null };
+  return { fab, die: T.test || null, pack: K.pack || null };
 }

@@ -81,3 +81,45 @@ test('the model says what it simplifies, and what it would make of the stacked s
   assert.ok(S.energy > 1, 'a stack spends less energy an operation than one flat chip with its memory beside it');
   assert.ok(S.rugged >= 0 && S.rugged < 1, 'and keeps less temperature headroom');
 });
+
+/* ---- the package (#500): the bonds' pitch and the cooling feed the model, never moving a setting that does not name them ---- */
+test('a finer bond pitch raises the links between tiers; too few and the tiers wait on them', () => {
+  let last = null;
+  for (const pitch of Z.PITCHES.slice().sort((a, b) => b - a)) {
+    const L = Z.links(Object.assign({}, Z.SHAPE_AT, { pitch }));
+    if (last) assert.ok(L.perMm2 > last.perMm2 && L.have > last.have && L.share >= last.share, pitch + ' µm: more links than ' + last.pitch);
+    last = L;
+  }
+  assert.ok(Math.abs(Z.links({ tiers: 2, pitch: 9 }).perMm2 - 1e6 / 81) < 1e-9, 'a bond every pitch squared');
+  /* microbumps fall short for four tiers of logic; hybrid bonds carry every setting the lab's dials reach */
+  assert.ok(Z.linksOf(4, 20).share < 1, 'microbumps: four tiers wait on their links');
+  assert.ok(Z.linksOf(2, 20).share === 1, 'two tiers have room enough even at 20 µm');
+  for (const o of Z.ALL) assert.equal(Z.build(o).links.share, 1, JSON.stringify(o) + ': the default pitch never holds the lab back');
+  assert.equal(Z.links({}).share, 1, 'one die has no tiers to join');
+});
+
+test('coolant in the silicon raises the heat a tier may carry, and the default cooling changes nothing', () => {
+  for (const tiers of Z.TIERS) for (const memOn of [false, true]) {
+    const o = { tiers, memOn }, plate = Z.most(o), si = Z.most(Object.assign({ sink: 'silicon' }, o));
+    assert.ok(si.tierW > plate.tierW && si.perMm2 > plate.perMm2, tiers + ' tiers: more heat a tier may carry');
+    assert.ok(Z.build(Object.assign({ sink: 'silicon' }, o)).hot < Z.build(o).hot, tiers + ' tiers: cooler');
+  }
+  /* the limit is the hottest tier at T_MAX: every tier's power scaled so, solved again, it stands there */
+  const M = Z.most({ tiers: 4 }), B = Z.build({ tiers: 4 }), T = Z.heat(new Array(4).fill(M.tierW), B.footprint, false);
+  assert.ok(Math.abs(Math.max(...T) - Z.T_MAX) < 1e-9);
+  assert.ok(Math.abs(Z.shedOf(1, 'plate') - 1) < 1e-12, 'one die under a cold plate is the measure');
+  assert.ok(Z.shedOf(1, 'silicon') > 2 && Z.shedOf(1, 'silicon') <= Z.IN_SILICON, 'one die: up to the claimed three times');
+  assert.ok(Z.shedOf(4, 'plate') < 1 && Z.shedOf(4, 'silicon') > 2, 'four tiers under a plate shed less than one die; cooled through the silicon, more than twice');
+  /* the package's defaults are the model's own: the stacked shape's numbers (season 2) do not move */
+  assert.deepEqual(Z.build(Object.assign({}, Z.SHAPE_AT, Z.PACK0)).T, Z.build(Z.SHAPE_AT).T);
+  assert.deepEqual(Z.packOf({ pitch: '4.5', sink: 'ice' }), { pitch: 4.5, sink: Z.PACK0.sink });
+});
+
+test('the package\'s figures are facts with their sources, or marked guesses', async () => {
+  const val = id => facts.find(x => x.id === id);
+  for (const k of ['bump', 'cooling', 'memory']) assert.ok(val(Z.FACTS[k]), k);
+  for (const p of Z.PITCHES) assert.match(val(p === 20 ? Z.FACTS.bump : Z.FACTS.pitch).value, new RegExp(String(p) + ' µm'), p + ' µm is the fact\'s');
+  assert.match(val(Z.FACTS.cooling).value, new RegExp(Z.IN_SILICON + '×'));
+  const { GUESSES } = await import('../src/data/fidelity.js');
+  assert.equal(GUESSES['bond-rate'].at, 'BOND_RATE');
+});

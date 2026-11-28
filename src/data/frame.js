@@ -297,12 +297,14 @@ export const RISES = [
    the studio and each station inside the line, the questions that bite there, in order (at most three show), each by the
    part of the picture it sits by (the part a label names, src/v2/studio/draw.js and station.js): Geometry by the hot
    spot, Only humans by the agent, Compute beats cleverness by the placer's wire, Perfect fails on the longest path and
-   at Etch, Trust without inspection by the coverage map, the next Moore's law at Print, Efficiency fuels use at Test */
+   at Etch, Trust without inspection by the coverage map, the next Moore's law at Print, Efficiency fuels use at Test,
+   Geometry by the package's cooling (#500) */
 export const STUDIO_MARKS = {
   chip: [['geo', 'hottest'], ['human', 'agent']],
   block: [['sutton', 'wire'], ['perfect', 'path'], ['trust', 'cover']],
   gate: [['perfect', 'path']],
   print: [['moore', 'figure']],
   etch: [['perfect', 'figure']],
-  test: [['eff', 'figure']]
+  test: [['eff', 'figure']],
+  pkg: [['geo', 'cooling']]
 };

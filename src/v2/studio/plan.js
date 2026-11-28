@@ -21,9 +21,10 @@ const LEVELS0 = LEVELS;
 /* the wafer's dies: rows of 3, 5, 5, 5, 3 (the guide's 21), the centre one yours; their index is the Test station's */
 export const DIES = (() => { const rows = [3, 5, 5, 5, 3], out = []; rows.forEach((n, j) => { for (let i = 0; i < n; i++) out.push([i - (n - 1) / 2, j - 2]); }); return out; })();
 export const MADE_LEVELS = ['station', 'chip', 'block', 'gate', 'switch'];
-const MADE_STEPS = ['crystal', 'deposit', 'print', 'etch', 'implant', 'wires', 'test'];
+const MADE_STEPS = ['crystal', 'deposit', 'print', 'etch', 'implant', 'wires', 'test', 'pkg'];
 /* made: a step of the line (#512): the plan of your die as made after it, inside its station: the wafer around your die
-   (the centre die), the machine cut open at the wafer's left, and one more level above the chip, the station */
+   (the centre die), the machine cut open at the wafer's left, and one more level above the chip, the station. At
+   Package (#500) there is no wafer: one good die, and over it the package cut open, wider than tall */
 export function planOf(record, made) {
   const D = record && record.designed, g = (D && D.recipe) || A.TODAY, F = (D && D.fine) || {};
   /* the floorplan is the record's, laid out by its engine (src/engines/floorplan.js, #507) */
@@ -93,9 +94,14 @@ export function planOf(record, made) {
   let station = null;
   if (made && MADE_STEPS.includes(made) && record) {
     const m = record.made.find(x => x.step === made), pitch = DIE / 0.86, r = pitch * 2.75, cx = DIE / 2, cy = DIE / 2;
-    const machine = { x: cx - r - 3600, y: cy - r * 0.95, w: 3000, h: r * 1.9 };
-    station = { step: made, f: MADE_STEPS.indexOf(made), chip: m ? m.chip : null, report: m ? m.report : null, wafer: { cx, cy, r, pitch }, machine };
-    targets.station = { x: machine.x - 200, y: cy - r - 300, w: cx + r + 300 - (machine.x - 200), h: 2 * r + 600 };
+    /* at Package the package stands over your die, its figures between them: the view at the station is narrow */
+    const one = made === 'pkg', machine = one ? { x: cx - 1600, y: -3100, w: 3200, h: 1900 } : { x: cx - r - 3600, y: cy - r * 0.95, w: 3000, h: r * 1.9 };
+    /* what your machine does with this package, read from the record's carry (its pace, and what holds it back) */
+    const used = one && record.used && record.used.rungs && record.used.rungs.machine, run = used && used.more && used.more.pack ? { pace: used.more.pack.pace, by: used.more.pack.by, fid: used.fid } : null;
+    /* on a phone, closer, with room kept above for the package's name (pixels) */
+    if (one) narrow.station = { x: machine.x - 100, y: machine.y - 100, w: machine.w + 200, h: DIE + 100 - machine.y, padT: 30 };
+    station = { step: made, f: MADE_STEPS.indexOf(made), chip: m ? m.chip : null, report: m ? m.report : null, wafer: one ? { cx, cy, r: DIE * 0.7, pitch, none: true } : { cx, cy, r, pitch }, machine, run };
+    targets.station = one ? { x: machine.x - 200, y: machine.y - 300, w: machine.w + 400, h: DIE - machine.y + 400, padB: 30 } : { x: machine.x - 200, y: cy - r - 300, w: cx + r + 300 - (machine.x - 200), h: 2 * r + 600 };
   }
   return { station, levels: station ? MADE_LEVELS : LEVELS, sheets, road, shuttle, masks: (D && D.masks) || null, rules: (D && D.rules) || [], ruleCells, narrow, shape, where, n, layers: fp.layers, heat: (D && D.heat) || null, timing: T || null, late: !!(D && D.late), wire: (D && D.wire) || null, fid: (D && D.fid) || {}, units, mem, memKind: M.kind, block, regs, ctl, cells, wires, pins, trips, pads: padsAt, targets, empty: !cells.length, broken: (D && D.broken) || null };
 }

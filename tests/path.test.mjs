@@ -102,11 +102,14 @@ test('below the lowest clean voltage, wrong answers rise at the gate, the block,
 });
 
 test('each rung is made of the rungs below: a rung\'s fine setting changes nothing beneath it', () => {
-  const other = { mat: 'ge', shape: 'gaa', mech: 'nc', V: 0.55, care: 0, lib: 'rich', adder: 'look', vote: 1, regs: 8, stages: 5, ui: 2, bits: 2 };
+  const other = { mat: 'ge', shape: 'gaa', mech: 'nc', V: 0.55, care: 0, lib: 'rich', adder: 'look', vote: 1, regs: 8, stages: 5, ui: 2, bits: 2, pitch: 20, sink: 'silicon' };
+  /* the package's two (#500) bite where tiers are bonded and heat is shed: on the stacked shape, computing near its
+     memory, the bonds once the heat is shed (on today's one die they change nothing, a test below) */
+  const STACKED = { pitch: { sink: 'silicon' }, sink: {} }, gOf = k => (STACKED[k] ? Object.assign({}, A.TODAY, { shape: 'stack', where: 'near' }) : A.TODAY);
   for (const r of D.RUNGS) for (const k of D.FINE_OF[r]) {
-    const R = ex({ [k]: other[k] });
-    for (const below of D.RUNGS.slice(0, D.RUNGS.indexOf(r))) assert.deepEqual(H(R, below), H(P.X0, below), k + ' (at ' + r + ') changed ' + below);
-    assert.notDeepEqual(D.RUNGS.slice(D.RUNGS.indexOf(r)).map(x => H(R, x)), D.RUNGS.slice(D.RUNGS.indexOf(r)).map(x => H(P.X0, x)), k + ' changes its rung or one above');
+    const g = gOf(k), base = STACKED[k] || {}, R = ex(Object.assign({}, base, { [k]: other[k] }), g), R0 = ex(base, g);
+    for (const below of D.RUNGS.slice(0, D.RUNGS.indexOf(r))) assert.deepEqual(H(R, below), H(R0, below), k + ' (at ' + r + ') changed ' + below);
+    assert.notDeepEqual(D.RUNGS.slice(D.RUNGS.indexOf(r)).map(x => H(R, x)), D.RUNGS.slice(D.RUNGS.indexOf(r)).map(x => H(R0, x)), k + ' changes its rung or one above');
   }
 });
 
@@ -424,4 +427,23 @@ test('heat rises with stacked shapes: tiers on one footprint add their heat', ()
   assert.equal(P.TIERS.stack, SHAPE_AT.tiers, 'the stack shape has the tiers lab\'s tiers');
   /* a gate at full speed burns more than any chip can shed; the chip at its clock and a quarter of its gates does not */
   assert.ok(H(P.X0, 'gate').heat > 10 * P.HEAT_LIMIT && H(P.X0, 'chip').heat < P.HEAT_LIMIT);
+});
+
+/* ---- the package (#500): its bonds and its cooling show up the carry ---- */
+test('the package: a stack under a cold plate slows to what it sheds, coolant in the silicon lets it run, and its bonds hold it then', () => {
+  const g = Object.assign({}, A.TODAY, { shape: 'stack', where: 'near' }), M = f => ex(f, g).rungs.machine;
+  const plate = M({}), wet = M({ sink: 'silicon' }), bumps = M({ sink: 'silicon', pitch: 20 }), fine = M({ sink: 'silicon', pitch: 4.5 });
+  assert.ok(plate.hands.heat > P.HEAT_LIMIT * plate.more.pack.shed, 'four tiers make more heat than a cold plate sheds off their footprint');
+  assert.ok(plate.more.pack.pace < 1 && plate.more.pack.by === 'heat', 'so the machine runs below its pace');
+  assert.ok(Math.abs(plate.hands.ips - plate.more.pack.full * plate.more.pack.pace) < 1e-6 * plate.hands.ips);
+  assert.ok(wet.more.pack.shed > plate.more.pack.shed && wet.more.pack.pace === 1 && wet.hands.ips > plate.hands.ips, 'coolant in the silicon: full pace');
+  assert.ok(wet.hands.power > plate.hands.power && wet.hands.energy === plate.hands.energy, 'more power, the same energy an instruction');
+  assert.equal(wet.hands.heat, plate.hands.heat, 'its heat is what it makes at full pace');
+  assert.ok(bumps.more.pack.links < wet.more.pack.links && bumps.more.pack.by === 'links' && bumps.hands.ips < wet.hands.ips, 'microbumps: the tiers wait on their links');
+  assert.ok(fine.more.pack.links > wet.more.pack.links && fine.hands.ips === wet.hands.ips, 'a finer pitch: more links, nothing more to carry');
+  assert.ok(ex({ sink: 'silicon' }, g).rungs.mind.hands.aps > ex({}, g).rungs.mind.hands.aps, 'the mind answers faster with it');
+  /* today's one die: no tiers to bond, all its heat shed; neither setting changes it */
+  for (const f of [{ pitch: 20 }, { sink: 'silicon' }]) assert.deepEqual(ex(f).rungs.machine.hands, H(P.X0, 'machine'), JSON.stringify(f));
+  assert.equal(P.X0.rungs.machine.more.pack.pace, 1);
+  assert.ok(GUESSES['bond-rate'] && GUESSES['heat-limit'], 'the guesses behind it are marked');
 });
