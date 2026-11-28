@@ -74,6 +74,13 @@
      and its weights fetched; it runs on the machine's heat. A forked rung hands up today's, its heat less by its
      energy's factor and its slowness. HEAT_LIMIT, about what a cold plate takes off a chip, is a guess too; coolant
      inside the silicon takes up to three times as much (facts.json in-chip-cooling).
+   - The package (#500): the line's Package station (src/engines/stations.js packageOf, the tiers model of
+     src/engines/tiers.js) bonds the machine's tiers at your pitch and cools them by a cold plate or by coolant in the
+     silicon: two fine settings of the machine (pitch, sink). The machine's heat is what it makes at full pace; its
+     package sheds HEAT_LIMIT times what the tiers model says that footprint sheds against one die under a cold plate
+     (shed), and its tiers' bonds carry a share of the signals between them (linked). It runs at the lower of the two
+     (pace, never above one): its instructions a second and its power follow, and the mind's answers a second with
+     them. One die has no tiers to join, and today's machine sheds all it makes: neither setting changes it.
    - Against today's computer: one number, the architecture engine's (arch.js scoreOf): what the recipe could become for
      the need once as polished as today's computer (could), and, given a state grown in it, where it stands now (now).
      The stack computes no second one.
@@ -83,7 +90,7 @@
 import * as A from './arch.js';
 import * as SW from './switch.js';
 import { E16 } from './paradigms.js';
-import { runLine, bareChip, fabOf, dieAt } from './stations.js';
+import { runLine, bareChip, fabOf, dieAt, packageOf } from './stations.js';
 import { AREA_FIXED } from './bet.js';
 import { RUNGS, HANDS, BY, FID, FORK_BY, GENE_RUNGS, FINE_OF, CHOICES, V_RANGE, EXAMPLE, AIM, FACES, FACE_OF, FACE_STAGE, CARE, DENSITY, LAYER } from '../data/path.js';
 import { PLACED } from '../data/lattice.js';
@@ -253,10 +260,15 @@ function carryOf(g, F, aim, ref, made) {
 
   /* the machine: units of that chip, and memory near or far */
   const units = A.CARRY.shape[g.shape].units[F.ui], lat = A.CARRY.where[g.where].latency, fq = K.clock;
-  const stall = MISS * lat * fq, ips = units * fq / (K.cpi + stall), Ef = 2 * E16.dram * 1e-12;
-  const think = K.energy / eS, move = MISS * Ef / (eW * eS), Emi = think + move;
+  const stall = MISS * lat * fq, full = units * fq / (K.cpi + stall), Ef = 2 * E16.dram * 1e-12;
+  const think = K.energy / eS, move = MISS * Ef / (eW * eS), Emi = think + move, tiers = TIERS[g.shape] || 1;
+  /* the package (#500): the line's Package station, or (with no record) the same function for your stack's settings. Its
+     tiers run as fast as their links carry their signals and their cooling sheds their heat, the lower of the two */
+  const heat = K.heat * K.cpi / (K.cpi + stall) / eS * tiers, pk = (L.pack && L.pack.tiers === tiers) ? L.pack : packageOf({ pitch: F.pitch, sink: F.sink, tiers });
+  const limit = HEAT_LIMIT * pk.shed, pace = Math.min(1, pk.linked, limit / heat), ips = full * pace;
   const Mh = put('machine', { ips, energy: Emi, power: ips * Emi, moveShare: move / Emi, fetch: Ef * 0.25 / (eW * eS), wrong: K.wrong,
-    moving: (move + think * K.moving) / Emi, heat: K.heat * K.cpi / (K.cpi + stall) / eS * (TIERS[g.shape] || 1) }, { units, latency: lat, think, move, tiers: TIERS[g.shape] || 1 });
+    moving: (move + think * K.moving) / Emi, heat }, { units, latency: lat, think, move, tiers,
+    pack: { pitch: pk.pitch, sink: pk.sink, links: pk.links, linked: pk.linked, shed: pk.shed, limit, pace, full, by: pace >= 1 ? null : pk.linked <= limit / heat ? 'links' : 'heat' } });
 
   /* the mind: a small network on that machine */
   const bits = F.bits, instr = MACS * IPM[bits] + 200, fetches = Math.ceil(MACS * bits / 32);
