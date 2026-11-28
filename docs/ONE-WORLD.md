@@ -1,0 +1,251 @@
+# One world: one state, one language, one thread
+
+How Hold, the dive, the stack, the island, the studio, the fab and the question cards become one scientific world
+instead of separate pages that share a look. This document is three things: the world state every view shares, the
+design system that says how a picture explains, and the main thread. Read it with `docs/SYSTEM.md`. Where the two
+disagree, this document is the newer.
+
+Status: discussed with the owner on 28 November 2026 and reviewed by Claude Fable 5.2. The owner kept the suggested
+answers to the four decisions on the board *Open Silicon Lab · One world, one interaction language* (in the Open
+Silicon Lab artifacts folder). Its test is the prototype *One square, one wreck* (`docs/prototypes/one-world/`). The big
+build waits for that test (§7).
+
+## The problem
+
+The owner's diagnosis: the lab was designed and coded view by view, with no system at the start. Immersion comes from
+continuity of objects, states and interactions more than from elaborate animation. So a move should keep the object,
+the design state, the scale and the question whenever it can.
+
+The code shows the same thing. *Where you are* is said five ways, each added when its view was built: the loop's stages
+in the bar, places on the island, faces on the stack, steps in the studio and on the line, and years on Hold.
+`docs/WAYS-IN.md` measures the cost: the same *Design* button lands on five kinds of place, depending on where you stand.
+The documents also name three spines: the loop (`WORLD.md`), the path (`PATH.md`) and the core questions (thirteen until 28 November, fifteen since).
+
+Most parts of a system already exist: one record of your chip (`CHIP.md`), *along keeps the level*, the four marks of
+how true (`SYSTEM.md` §4b), the lenses (`FRAME13.md`), the carry and its conditions (`PATH.md`, `RISES`). What was
+missing is one idea of where you are that every view shares, and one rule for how a picture says what it is, why it
+behaves and how sure we are.
+
+## 1. The world state: one focus
+
+Every screen is a view of one state, kept in one object and written to the address.
+
+| Part of `focus` | Means | What a visitor feels | The move that changes it |
+| --- | --- | --- | --- |
+| `thing` | the thing in hand: your chip, a gate, a machine, a station | **yes**: the protagonist | tap |
+| `rung` | how close: world, mind, machine, chip, block, gate, switch, atom | **yes** | in · out |
+| `stage` | when in the chip's life: open, design, make, test, ship, use | **yes**: as a material (§4) | along |
+| `time` | the field's time: Hold's fifty years, the stack's fifty years of polish, one scrubber | as a scrubber, where there is one | drag the scrubber |
+| `version` | which machine: yours, today's, another attempt | as ghosts beside yours | set a dial (yours); pick an attempt (the field) |
+| `question` | the question picked up, if any | as a lens over the world | ask (a question's mark) |
+| `sure` | how sure the picture is | as grain and touch (§4), never a place | none: it is a layer |
+
+Visitors feel three things: the thing in hand, how close, and which stage. Time, the version, the question and how sure
+are present but quieter. Time is one scrubber, the same on Hold and in Growth. Other versions are ghosts, like a racing
+game's ghost car: today's computer stands faintly beside yours. The question and how sure are layers over the world, not
+places in it. (Fable's review: five coordinates felt at once would turn the world into an address scheme, and history
+is time, not a version.)
+
+**Rules.**
+1. Every view reads the whole `focus` and writes only its own part of it.
+2. The address always holds the whole `focus`. A shared link opens exactly what the sender saw. In the prototype:
+   `#at=gate&stage=make&V=0.320&care=2&q=perfect`.
+3. **Every route is declared and flown through visibly.** Most moves change one part (in · out, along, a dial). Some
+   good moves change two: Hold's last block to the stack, a station's *Go inside*, a question card's lit level. Each of
+   these is written down as a route, and the camera flies it. Nothing jumps. A test fails on an undeclared route.
+
+## 2. Every view is a camera
+
+A view is a camera on the one world, not a page. There are three kinds:
+
+| Kind | Holds | Lays out | Views |
+| --- | --- | --- | --- |
+| **Close-up** | every part of `focus` | nothing | a rung of the stack, a level of the dive, a station, Hold's square |
+| **Spread** | all but one | one part, across the screen | the dive and the stack (how close: one rung at a time, or all at once); the studio and the line (stage: the steps inside design, inside make); Hold (time: 1971 to the wall) |
+| **Atlas** | the rest | two parts at once | the Map (how close × stage, with your trail); the field (need × distance from today); a question card (where one question lives, across rungs and stages) |
+
+The island is the world at its own scale. It lays out the chip's life as geography, and the islands across the sea
+(phones, cars, materials, power) as places it depends on. It is the one view whose layout is a place more than an axis,
+and it is reached by pulling back far enough.
+
+A close-up and a spread meet like this: going from a close-up to a spread, you stay where you are and the rest unfolds
+around you; going from a spread to a close-up, you fly into what you picked.
+
+## 3. One interaction language
+
+Six moves, the same in every view, each bound to things on the picture rather than to buttons beside it.
+
+| Move | What it does | Mouse and touch | Keys |
+| --- | --- | --- | --- |
+| **Tap** | picks the thing; the camera frames it | tap, click | Tab, Enter |
+| **In · out** | how close | scroll, pinch | ↓ ↑, Escape goes out |
+| **Along** | the chip's life, keeping the thing and its rung | the strip under the picture | ← → |
+| **Set** | a dial on the thing itself; your setting stays, and enters your record | drag the dial | arrow keys on the dial |
+| **Hold** | carries: picks up your chip or a question so it comes with you into the next move | press and hold | Space |
+| **Ask** | picks up a question by its mark; the world drains to grey and what it asks about rises | tap the mark | Enter on the mark |
+
+*Set* replaces the proposal's *Turn*, which is already the atlas's word for along the faces (`TWINS`). *Ask* replaces
+*Mark*, which already means both the truth pill and a lens's mark.
+
+**Hold means carry, everywhere.** On Hold, holding carries the square through the fifty years. Everywhere else it
+carries your chip or a question into the next move, and dropping it on a place asks what that place would do with it.
+This answers the owner's feedback of 27 November (holding was used too much): holding keeps Hold's gesture, with one
+meaning.
+
+**Weight.** A move must feel like a game, not a spreadsheet. A dial has resistance near a limit. A break has a sound.
+What you change shows its consequence where it lands (§5), in the same frame as the move.
+
+**The continuity contract.** Every move keeps it:
+1. A move changes only what its route declares. The rest stays.
+2. The thing you hold never leaves the screen during a move. It is the camera's anchor.
+3. If the thing does not exist at the destination (an atom *as designed*), the camera steps visibly to the nearest rung
+   where it does, and says why in one line (`FACE_OF`'s `none`). It never jumps to a generic place.
+4. Your record and the question you hold come with you everywhere.
+5. No cuts: the camera flies, materials turn, and nothing is swapped or faded in.
+
+## 4. The design system: how a picture explains
+
+Every core visual system answers four things, and may show them at once or one at a time:
+
+| Layer | Answers | Drawn as |
+| --- | --- | --- |
+| **Form** | what it is | shapes, names on the parts, containment by rung |
+| **Flow** | why it behaves as it does | what moves: charge, bits, heat, errors; limits drawn as walls you can hit |
+| **Lever** | what changes when you intervene | dials on the thing; the consequence travels and lands where it is felt; what moved most says so |
+| **Ground** | how we know | grain and touch on every element; the model horizon |
+
+**One meaning per channel.** Outside a lens, each visual channel carries one meaning, everywhere:
+
+| Channel | Means | Notes |
+| --- | --- | --- |
+| Position and zoom | how close | the rung |
+| Material | the stage | designed: **drawn line**; made: **solid matter**; in use: **lit and flowing**. Open is a ghost, tested is probed, shipped is sealed |
+| Hue | what it is about | red: a signal (a break, a wall, now); warm: heat; the lab's blue: yours (a dial you set) and a way in |
+| Motion | only what really moves | a carrier on a rail, bits on a wire, a pulse up the carry; nothing moves for decoration |
+| Grey-out | the question you hold | the world drains, what the question is about rises (the lenses) |
+| Grain | how sure | an idea drawn is grainy, computed faint, real numbers clean |
+| Touch | what kind of number | a pin, a dial or a guess (below) |
+| Sound | the vital sign | only from engines: the beat's pitch is the clock, grain is errors, silence is the wreck; off until asked for |
+
+A lens borrows channels while it is on, because grey-out already says a lens is on. *Fixed or fluid* outlines fluid
+rungs and *Only humans* tints rungs by who chose them. Outside a lens, outline and tint mean nothing else. The proposal
+gave line style to how sure, which collided with the drawn line of a designed thing and the dashed ring that already
+means a guess. Grain takes that job instead (Fable's review).
+
+**Pins, dials and guesses: sureness you can touch.**
+
+| Kind | Drawn | Touch | Example |
+| --- | --- | --- | --- |
+| A measured figure | a pin | does not move; a tap gives its source | silicon's gap, 1.12 eV (`mat-si`) |
+| Your setting | a solid dial | moves, stays where you leave it, enters your record | your voltage, the print's care |
+| A model's output | crisp, with its spread as a band | moves when a dial moves | the lowest clean voltage, the copies wrong |
+| A guess the model leans on | a dotted dial | moves as a what-if, springs back when you let go, never enters your record or the ledger | what a cold plate takes off a chip (`HEAT_LIMIT`, `GUESSES`) |
+
+People learn what is known by what will not move. A guess is a what-if, never a setting. Otherwise the field of
+attempts would stop being comparable (Fable's review). The port gives each engine its guesses as parameters (§7), so a
+what-if is still the engine's own answer.
+
+**The model horizon.** Where an engine stops, the picture visibly changes register at a line. Today it lies between the
+switch (computed by the switch engine) and the gate (the path model, an idea drawn). Diving below the switch, or forking
+to a new carrier, you cross it and see it.
+
+**Levels of simulation.** The four marks stay: idea drawn, real numbers, computed, checked (`SYSTEM.md` §4b). The pill
+on a picture shows the weakest element its lesson rests on. Grain shows the same levels on every element inside the
+picture. The Map can be tinted by level: a map of where the lab computes and where it only draws. Its gaps are honest,
+and they are open jobs for the community (an engine to write). The rule for choosing a level stays: a model is as true
+as the surprise its question needs.
+
+## 5. The main thread: a chain of consequences
+
+A document has an author's order. A challenge world needs something that generates order, and the lab already has it:
+the carry. **The thread is the state of your machine.** You change something, it breaks somewhere else (higher up the
+ladder, or later in the chip's life), a question rises there, you fix it, and the fix changes your machine. Every link is
+computed by an engine, so nothing is made up.
+
+- **A protagonist.** Hold's square is the thing you carry everywhere: drawn in the studio, solid on the line, lit in
+  use, a dot on the field.
+- **A vital sign.** The mind's three figures (answers a second, energy an answer, how often right) beat as a heart.
+  Answers a second set the pace, how often right sets the shape, and today's computer beats faintly beside it. It is
+  seen from every rung: when the mind is out of view, its beat stands where the carry's spine leaves the screen.
+- **Breaks travel.** A wrong copy climbs the carry as a visible pulse; heat rises from a machine too hot. At most three
+  breaks are open at once, as cracks on the rungs they hit.
+- **What moved most.** After any change, the engine's two carries are compared and the world says what moved most,
+  beside the rung where it moved. Sometimes what matters is what did not move: from 0.70 V to 0.40 V the chip's energy an
+  instruction falls by 67%, but the mind's energy an answer by 2%, because 96% of it goes to moving numbers.
+- **The core questions stay hidden.** A question rises when your chain makes it real, by the carry conditions (`RISES`), at
+  most three at a time.
+
+**Three acts.**
+1. **Hold: how we got here.** The world's own chain of breaks and fixes, from 1971 to the wall. The twelve challenges are
+   its beats, set on the curve where history broke something and fixed it, not in a guide in the bar.
+2. **Your stack: make it yours.** From the wall on, the chain is yours. Every rung opens on the lab's example and
+   becomes yours when changed.
+3. **The field: beyond the wall.** Change the carrier: worse at first, improved by attempts, and one point among
+   everyone's.
+
+**The lab's ghost run.** One default chain is written as data (`THREAD`), for a newcomer to follow or ignore and as a
+test fixture. Every link is checked against the engines in a test. It is never the default path or a guide. The first
+links, as the engines compute them on today's recipe:
+
+| Link | What you do | What the engines say | What rises |
+| --- | --- | --- | --- |
+| 1 | set the switch's voltage from 0.70 V to 0.40 V | the clock falls from 731 to 93 MHz, answers a second from 425,000 to 80,000; the chip's energy an instruction falls 67%, the mind's energy an answer 2% | speed breaks first; *Geometry*, already at the machine, now shows why: 96% of an answer's energy moves numbers |
+| 2 | go below 0.44 V | within 0.1 V of the lowest clean voltage | *Fight or use physics* at the switch |
+| 3 | go below about 0.35 V | copies of a gate start to fail (more than 1 in 10¹²) | *Perfect fails* at the gate |
+| 4 | 0.32 V | instructions go wrong; the mind is right 24% of the time | *Brain or copy* at the mind |
+| 5 | along to the gate as made; set the print's care to careful | the copies' spread narrows; at the same 0.32 V the mind is right 75% of the time | the chain crosses the chip's life |
+| 6 | set the voltage to 1 V instead | 253 W/cm², more than the guess of what a cold plate takes (150); the machine runs at 59% of its pace | *Geometry*: packing close to talk, spreading out to stay cool |
+
+The first draft of this chain had four links the carry does not compute. Fable's review caught them. Moving memory near
+does not make heat; stacking tiers does (`shape`, `PATH.md`). *Whole beats parts* rises at the gate when the block
+votes, not at the block. *Efficiency fuels use* lives at the machine and the field, not the mind. Lowering the voltage
+breaks speed before it breaks correctness. The table above is rebuilt from what the engines return.
+
+**The Map is the world pulled back.** One zoom-out from anywhere, not a widget in the bar. It shows what you found, with
+your trail and *more here* on cells you have not finished, like a ship's log in a game of discovery. This replaces the
+proposal's compass in the bar, which would have been a small window again (Fable's review).
+
+**The first sixty seconds.** The square, one press, one wreck, one recovery. **Community traces.** Worn stones where many
+people won, other people's runs as ghosts on the field, the ledger's first-attempt flags.
+
+## 6. What changes, and what stays
+
+| Part of the lab | Becomes |
+| --- | --- |
+| The loop in the bar | the stage, changed by *along*, which keeps the thing and its rung; where *along* lands is shown before you take it (answers #524 with a rule, not a menu) |
+| The faces of the stack | the stages that have a full ladder (design, make, use); one name, one axis |
+| The Map behind the bar | the world pulled back, with your trail |
+| Hold | *hold* keeps one meaning, carry; its twelve challenges become beats on the curve |
+| The studio, the line, the dive | one material per stage: drawn, solid, lit |
+| The truth marks | stay as the picture's pill; grain carries them on every element |
+| Guesses (`GUESSES`) | dotted dials that spring back; engine parameters |
+| The island | stays: the world at its own scale |
+| The lenses | stay; a lens may borrow outline and tint while it is on |
+| One record of your chip (`CHIP.md`) | becomes the `version` part of `focus`; views still only draw |
+
+## 7. The test, and the build
+
+**The test** (Fable's). Three newcomers, with the hints hidden, should each be able to say after 90 seconds where they
+are, what they broke and why. If they need words to answer, the model is only an address scheme. The prototype runs
+it: open `docs/prototypes/one-world/index.html` with `?words=0`.
+
+**The build, after the test**, one task issue each:
+1. `focus` in the address: one module that reads and writes it, the routes declared, a test that fails on an undeclared
+   route.
+2. The engines take their guesses as parameters (`HEAT_LIMIT`, `GATE_WIRE`, `TRIP`), so a what-if is the engine's own
+   answer.
+3. One helper for the stage's material (drawn, solid, lit), used by the stack, the studio, the line and the dive.
+4. Grain for how sure, on every element, beside the pill.
+5. The vital sign and the carry's spine in the stack, the beat seen from every rung.
+6. `THREAD`, the ghost run, as data with its engine checks.
+7. What moved most, after every change of a dial.
+8. The Map as the world pulled back.
+9. Hold: *hold* means carry; the challenges as beats on the curve.
+
+## Open
+
+- **Lit and yours share the lab's blue.** In the prototype, what is lit in use and the dial you set are both blue. One of
+  them needs another way to show (light and motion for lit, perhaps).
+- **The phone.** The prototype on a phone is the desktop made small, not a phone design.
+- **Sound.** Whether the beat is on by default once a visitor has pressed anything.
+- **Which lenses may borrow which channels**, written down as a table.
