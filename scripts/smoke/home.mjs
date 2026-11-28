@@ -339,8 +339,9 @@ async function fitted() {
     /* the whole chip fits the window */
     await play('the whole chip does not fit the window', () => { const e = document.getElementById('home'), y = window.__hold.at('pull'); if (Math.abs(e.scrollTop - y) > 4) e.scrollTop = y;
       const bs = [...document.querySelectorAll('#hd-root .dblk')].map(b => b.getBoundingClientRect()); return window.__hold.state().chip && Math.min(...bs.map(r => r.left)) >= 0 && Math.min(...bs.map(r => r.top)) >= 0 && Math.max(...bs.map(r => r.right)) <= innerWidth && Math.max(...bs.map(r => r.bottom)) <= innerHeight; });
-    /* a turn, and back, keeps the place: in the fifty years and on a block */
-    for (const [k, a, ok] of [['set', 17.3, 'Math.abs(window.__hold.state().d - 17.3) < .05'], ['go', 'machine', "window.__hold.state().cur === 'machine'"]]) {
+    /* a turn, and back, keeps the place: in the fifty years and on a block (once the page is laid out for the window it
+       was turned to: until then the place it had is still true, and the check would pass before the turn was made) */
+    for (const [k, a, ok] of [['set', 17.3, 'window.__hold.state().laid && Math.abs(window.__hold.state().d - 17.3) < .05'], ['go', 'machine', "window.__hold.state().laid && window.__hold.state().cur === 'machine'"]]) {
       await fp.evaluate(([k, a]) => window.__hold[k](a), [k, a]);
       for (const [vw, vh] of [[fh, fw], [fw, fh]]) { await fp.setViewportSize({ width: vw, height: vh });
         /* where it was instead, said with the problem */
