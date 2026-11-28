@@ -20,8 +20,8 @@ in which order.
 | [atom.svg](atom.svg), [moves.svg](moves.svg) | The experiment and its seven sides; how a visitor and a contributor move |
 
 The two HTML files open in any browser, straight from disk, in dark and light. They are also published with
-the site, at [/framework/map.html](https://focusxyz11.github.io/open-silicon-lab/framework/map.html) and
-[/framework/forms.html](https://focusxyz11.github.io/open-silicon-lab/framework/forms.html); no page of the
+the site, at [/framework/map.html](https://opensilicon.cc/framework/map.html) and
+[/framework/forms.html](https://opensilicon.cc/framework/forms.html); no page of the
 site links to them.
 
 ## The two-minute summary

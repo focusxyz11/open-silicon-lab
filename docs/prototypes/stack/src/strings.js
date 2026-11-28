@@ -129,7 +129,7 @@ export const STR = {
     core: [['Keep the numbers on the chip', '#/do/dataflow'], ['Change your core', '#/do/corearch']], machine: [['A detector made of spikes', '#/do/spikes'], ['Grow an architecture', '#/do/archniche']],
     mind: [['DNA winner-take-all', '#/do/dnawta'], ['Learn on one chip', '#/do/mortal']]
   },
-  site: 'https://focusxyz11.github.io/open-silicon-lab/',
+  site: 'https://opensilicon.cc/',
   aria: { world: 'Your computer, drawn as eight plates from matter up to mind, standing on its plot in a field of every recipe', zoomIn: 'Closer', zoomOut: 'Further out' }
 };
 export const t = (s, v) => (v ? String(s).replace(/\{(\w+)\}/g, (_, k) => (v[k] != null ? v[k] : '')) : s);
