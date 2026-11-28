@@ -57,19 +57,26 @@ Three bands, read from the top.
 
 | Question | The picture | You drag | Behind it |
 | --- | --- | --- | --- |
-| Perfect fails | 144 copies of one drawing, a bar each for how close its slowest signal comes to the tick | the clock | `perfect()` in `lens.js`; here a stand-in spread |
+| Perfect fails | one wafer of copies of one drawing, and the same copies as squares set down when their slowest signal arrives, the tick a line across them | the clock | `perfect()` in `lens.js`; here a stand-in spread |
 | Digital meets physical | one wire under noise, a line where a 1 begins, the bits as read | the swing | `digital()`, `cleanOne()` in `lens.js`; same formulas |
-| Whole beats parts | ten runs in rows: the parts' answers, a vote, the whole's answer | copies; how often a part is wrong | `blockOk()` in `redundancy.js`; same formula |
+| Whole beats parts | ten runs in rows (the parts' answers, a vote, the whole's answer), beside a grid of every number of copies against every kind of part: green where the vote helps, red where it harms | copies; how often a part is wrong | `blockOk()` in `redundancy.js`; same formula |
 | Compute beats cleverness | a plain full adder beside the best circuit a blind search has found, with its 16 answers | computing given to the search | `search.js`; here a real, lighter search |
 | The next Moore's law | fifty years of microprocessors as dots, the clock beside them, and an empty field past 2021 | the year; how fast your line doubles | `trend()` in `data/hold.js`; same data |
 | Fixed or fluid | a chip of sixty places cut by a line, holding sixty jobs | where the line falls; how far the work has moved on | new small engine |
 | Trust without inspection | a square of every case an adder can be given; lit, a day of testing | how wide the numbers are | `exhaust()` in `floor.js`; exact |
 | Fight or use physics | ninety sums done two ways: exact bits, and currents joining | heat, as noise | `physics()` in `lens.js`, `paradigms.js`; here a stand-in |
-| Efficiency fuels use | a cloud of answers, each as big as its energy, against a ring for today | what an answer costs; how eagerly the world asks | `jevons()` in `bet.js`, its elasticity freed |
+| Efficiency fuels use | a cloud of answers, each as big as its energy, against a ring for today, beside the line of all the energy as answers get cheaper | what an answer costs; how eagerly the world asks | `jevons()` in `bet.js`, its elasticity freed |
 | Beyond computation | one row of cells redrawn by one rule of eight bits | the rule | new small engine (elementary automaton); the lab's way in is `halt.js` |
 | Geometry | a sheet of parts wired to each other, heat at the centre | spacing; how many parts | `geometry()`, `geoEffFront()` in `lens.js`; here a toy sheet |
 | Brain or copy | one mind on its chip, and on four other chips | where the mind is kept | `evaluate()` in `mortal.js`; exact |
 | Only humans | a field of designs that all pass, each leaning five ways; tap one to keep it | designs the machine makes | `thousand.js`; here stand-in designs |
+
+## Round two (28 November 2026)
+
+After the cards were built into the site (#517, PR #540), a review found three pictures plain beside the others. They
+were redrawn here so that each shows the single case and the whole law together: *Perfect fails* (a wafer and the
+spread of its copies), *Whole beats parts* (ten runs and the map of when a vote helps or harms) and *Efficiency fuels
+use* (the answers and where their total leads). The site's cards are ported from this version by their own task.
 
 ## Checked
 
