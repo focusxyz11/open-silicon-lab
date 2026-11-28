@@ -4,12 +4,12 @@ import { alpha } from './kit.js';
 
 /* ---- your die as made (#511, GUIDE.md §3, "What each step does to your design"): the same plan, drawn with the rules of
    every step of the line up to the one it has passed. o.made: { f (0 crystal, 1 deposit, 2 print, 3 etch, 4 implant,
-   5 wires, 6 test), stopped (the line made nothing from Print on), failed (this die failed Test), cells (the made
+   5 wires, 6 test, 7 package: as after Wires, the good die), stopped (the line made nothing from Print on), failed (this die failed Test), cells (the made
    chip's cells: each copy's width and whether it strays) }. Before Print the die waits for it: a dotted outline;
    Deposit tints it; Print leaves it in the resist, accent filled 16%; from Etch it is solid, a copy that strays red;
    Implant fills the silicon blue; Wires thickens the rails and makes the wires solid; Test fills a failed die red.
    Drawn small (a wafer's dies) only the outline and the units show, as in the studio. Returns no words ---- */
-export const MADE_STEPS = ['crystal', 'deposit', 'print', 'etch', 'implant', 'wires', 'test'];
+export const MADE_STEPS = ['crystal', 'deposit', 'print', 'etch', 'implant', 'wires', 'test', 'pkg'];
 export function madeDie(ctx, P, cam, o) {
   const { C } = o, M = o.made, s = cam.s, X = x => cam.ox + x * s, Y = y => cam.oy + y * s, dieW = DIE * s, f = M.f;
   const bare = f < 2 || M.stopped, solid = !bare && f >= 3, rect = r => ctx.rect(X(r.x), Y(r.y), r.w * s, r.h * s);

@@ -129,7 +129,10 @@ export const GUESSES = {
   'block-trip': GUESS('path', 'TRIP'),
   /* about what a cold plate takes off a chip, W a cm² (path.js HEAT_LIMIT); coolant in the silicon, up to three times as
      much, is a maker's claim (facts.json in-chip-cooling) */
-  'heat-limit': GUESS('path', 'HEAT_LIMIT')
+  'heat-limit': GUESS('path', 'HEAT_LIMIT'),
+  /* the bits a second one bond between stacked tiers carries (tiers.js BOND_RATE, #500): what the links between tiers
+     carry at the Package station */
+  'bond-rate': GUESS('tiers', 'BOND_RATE')
 };
 
 /* a fork's trait effects computed by an engine, by gene.option (src/engines/arch.js EFFECT, effectFid): the stacked

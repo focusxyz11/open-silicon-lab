@@ -30,10 +30,10 @@ export const LAB_ALSO = {
   teardown: ['explore-phone']
 };
 /* the labs' own engines, imported by these labs alone (the crystal and the etch are stations of your chip's record,
-   src/engines/stations.js, #505: core) */
+   src/engines/stations.js, #505, and the tiers model its Package station, #500: core) */
 const LAB_ENGINES = { analog: ['analog'], corearch: ['corearch'], dies: ['dies'],
   evolve: ['evolve'], fabsteps: ['overlay', 'implant', 'semiconductor'], grover: ['grover'], halt: ['halt'],
-  redundancy: ['vote'], rvpuzzles: ['rv'], search: ['search'], strands: ['bridge'], tiers: ['tiers'], trigger: ['trigger'] };
+  redundancy: ['vote'], rvpuzzles: ['rv'], search: ['search'], strands: ['bridge'], trigger: ['trigger'] };
 const labSections = labs => ['labs', ...new Set(labs.flatMap(l => LAB_ALSO[l] || []))];
 
 /* a view's or a lab's files → the sections that open them */

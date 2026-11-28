@@ -16,7 +16,7 @@ import { build, normalDesign } from './design.js';
 import { maskSet, checkRules } from './rules.js';
 import { floorplanOf, heatOf } from './floorplan.js';
 import { handOf, normalPlace, timeLayout, clocksOf, wireOf, CLOCKS, CLOCK_EXAMPLE } from './placer.js';
-import { stackOf, recipeOf, fineOf, aimOf, carry, carryWith, areaOf } from './path.js';
+import { stackOf, recipeOf, fineOf, aimOf, carry, carryWith, areaOf, TIERS } from './path.js';
 import { STATION_FNS, runLine, bareChip, careOf } from './stations.js';
 import { KIND, VERSION, STEPS } from '../data/chiprecord.js';
 
@@ -82,7 +82,9 @@ export function designedOf(stack, design) {
 /* ---- the record ---- */
 export function recordOf(stack, design, care) {
   const st = care == null ? (stack || stackOf()) : withCare(stack, care), c = fineOf(st).care, D = designedOf(st, design);
-  const plan = { area: D.die ? D.die.area : null, cells: D.cells.map(x => ({ id: x.id, type: x.type })), masks: D.masks ? { drawn: D.masks.drawn, total: D.masks.total } : null, vias: D.vias, broken: D.broken, late: D.late };
+  /* the package your stack sets (#500): the bonds' pitch and the cooling, for the tiers your shape stacks */
+  const pack = { pitch: D.fine.pitch, sink: D.fine.sink, tiers: TIERS[D.recipe.shape] || 1 };
+  const plan = { area: D.die ? D.die.area : null, cells: D.cells.map(x => ({ id: x.id, type: x.type })), masks: D.masks ? { drawn: D.masks.drawn, total: D.masks.total } : null, vias: D.vias, broken: D.broken, late: D.late, pack };
   const made = runLine(bareChip(plan), c);
   return { kind: KIND, v: VERSION, care: c, designed: D, made, used: carryWith(st, made) };
 }

@@ -24,7 +24,7 @@ import { V, $, showStage, esc } from '../shell.js';
 
 export const STUDIO_LEVELS = ['chip', 'block', 'gate', 'switch'];
 /* inside a station of the line (#512): the station (its machine and your wafer), then your die as made, down to a switch */
-export const FAB_LEVELS = ['station', 'chip', 'block', 'gate', 'switch'], FAB_STEPS = ['crystal', 'deposit', 'print', 'etch', 'implant', 'wires', 'test'];
+export const FAB_LEVELS = ['station', 'chip', 'block', 'gate', 'switch'], FAB_STEPS = ['crystal', 'deposit', 'print', 'etch', 'implant', 'wires', 'test', 'pkg'];
 /* Arrange (#507): the recipe's shape and where it computes, four options each, set here and kept in your stack */
 export const ARRANGE = ['shape', 'where'];
 /* the record of your chip now, shared with the line (src/v2/studio/now.js) */
@@ -40,14 +40,18 @@ function inset() {
   if (dw && innerWidth >= 1100) { const r = dw.getBoundingClientRect(); if (r.left < innerWidth / 2 && r.bottom > innerHeight - 60) I.l = Math.max(I.l, Math.round(r.right + 28)); I.r = Math.max(I.r, 190); I.b = Math.max(I.b, 40); }
   /* a band kept for the strip of controls, the same at every level, so the framing never moves under the camera as the
      strip changes: the strip is never over the part in focus or its figures */
-  /* on a phone the strip stands above the ways in and along, which stand above the card (studio.css) */
-  I.b = innerWidth >= 1100 ? Math.max(I.b, 160) : innerWidth > 720 ? I.b + 150 : I.b + (stripless ? 106 : 234);
+  /* on a phone the strip stands above the ways in and along, which stand above the card (studio.css); the package's
+     strip has two rows of settings */
+  I.b = innerWidth >= 1100 ? Math.max(I.b, 160) : innerWidth > 720 ? I.b + 150 : I.b + (stripless ? 106 : tallStrip ? 290 : 234);
   return I;
 }
 /* the stations where the line's care is set (#513); one with none has no strip at any level, and on a phone its band
    keeps room for the ways only */
 const CARE_AT = ['print', 'deposit'];
-let stripless = false;
+/* the package's two settings (#500), set at Package: the bonds' pitch and the cooling, fine settings of your stack's
+   machine (src/data/path.js CHOICES), each read by the tiers model (src/engines/tiers.js) */
+const PACK = ['pitch', 'sink'];
+let stripless = false, tallStrip = false;
 /* the frame's own things the words on the picture keep clear of (src/v2/studio/view.js): the bar, the way out and the
    path, the rail, the strip, the ways in and along, the card */
 function busy() {
@@ -109,7 +113,7 @@ export function create() {
       D.broken === 'empty' || D.broken === 'design' ? '<a class="chipb" href="#/bench/logic">' + esc(t('sd.toBench')) + '</a>' : ''));
   }
   function showStudio(level, from) {
-    fab = null; stripless = false;
+    fab = null; stripless = false; tallStrip = false;
     V.hideAll();
     $('studioCanvas').hidden = $('studioLabels').hidden = false; V.sui.hidden = false; showStage(true); document.body.classList.add('immersive');
     V.loading(true); V.lastPlace = 'studio';
@@ -142,16 +146,17 @@ export function create() {
     V.hideAll();
     $('studioCanvas').hidden = $('studioLabels').hidden = false; V.sui.hidden = false; showStage(true); document.body.classList.add('immersive');
     V.loading(true); V.lastPlace = 'fab';
-    const rn = V.routeN; fab = FAB_STEPS.includes(step) ? step : 'print'; lv = FAB_LEVELS.includes(level) ? level : 'station'; stripless = !CARE_AT.includes(fab);
+    const rn = V.routeN; fab = FAB_STEPS.includes(step) ? step : 'print'; lv = FAB_LEVELS.includes(level) ? level : 'station'; stripless = !CARE_AT.includes(fab) && fab !== 'pkg'; tallStrip = fab === 'pkg';
     return Promise.all([V.withFrame(), ensure()]).then(([, d]) => { if (rn !== V.routeN) return;
       rec = recordNow(); proposal = null; cover = null; settled = null;
       V.swFrame = V.frameOf(V.sui, { up: { href: '#/line/' + fab, label: t('sd.fab.back') }, path: [{ href: '#/island', label: t('place.back') }, { href: '#/place/fab', label: t('map.fab.t') }, { href: '#/line/' + fab, label: t('depth.' + fab + '.name') }, { label: t('sd.fab.inside') }],
         rail: { label: t('sd.fab.rail'), items: FAB_LEVELS.map(k => ({ id: k, label: k === 'station' ? t('sd.fab.station') : t('depth.' + k + '.name'), size: k === 'station' ? 0.3 : sizeOf(k) })) },
         onRail: k => go(k), onLook: drawFabCard, scroll: true, caption: true, marksAt: d => (FAB_STEPS.includes(d) ? studioMarks(d) : []) });
       V.sui.onclick = e => { const g = e.target.closest('[data-sdgo]'); if (g) { e.preventDefault(); go(g.dataset.sdgo); }
-        const c = e.target.closest('[data-careset]'); if (c) { e.preventDefault(); careTo(+c.dataset.careset); } };
+        const c = e.target.closest('[data-careset]'); if (c) { e.preventDefault(); careTo(+c.dataset.careset); }
+        const k = e.target.closest('[data-pack]'); if (k) { e.preventDefault(); packTo(k.dataset.pack, k.dataset.opt); } };
       V.loading(false); careStrip();
-      V.sui.dataset.fab = fab; V.sui.dataset.care = String(rec.care); V.sui.dataset.broken = rec.designed.broken || '';
+      V.sui.dataset.fab = fab; V.sui.dataset.care = String(rec.care); V.sui.dataset.broken = rec.designed.broken || ''; tellPack();
       /* along from the station before (at the same level) the camera holds its depth: it opens there, framed */
       d.show(rec, lv, true, { made: fab }); watchInset();
       V.swFrame.rail(lv, null, FAB_LEVELS.indexOf(lv)); V.swFrame.level(lv === 'station' ? fab : lv); drawFabCard(); reframe(); V.here();
@@ -162,6 +167,7 @@ export function create() {
      (CARE in src/data/path.js) sets both for now; each station shows the part it sets. A change remakes the record, and
      the gates' edges, the stray copies, the failed dies and the stack follow at once */
   function careStrip() {
+    if (fab === 'pkg') { packStrip(); return; }
     if (!fab || !CARE_AT.includes(fab)) { controls(''); return; }
     const c = rec.care;
     controls('<div class="sdarr"><div class="sdgene"><p class="kicker">' + esc(t(fab === 'print' ? 'sd.care.dose' : 'sd.care.clean')) + '</p><div class="sdopts">' +
@@ -172,6 +178,21 @@ export function create() {
     keepFine(localStorage, 'care', k); rec = recordNow(); if (view) view.update(rec, { made: fab });
     V.sui.dataset.care = String(rec.care); careStrip(); drawFabCard(); V.hud();
   }
+  /* the package's strip (#500): the bonds between tiers, four pitches, and the cooling, two; a change is kept in your
+     stack, the record made again, and the package, its figures and your stack's machine follow at once */
+  function packStrip() {
+    const F = rec.designed.fine, v = { pitch: p => p + ' µm', sink: () => '' };
+    controls('<div class="sdarr">' + PACK.map(k => '<div class="sdgene" role="group" aria-label="' + esc(t('sd.pack.' + k)) + '"><p class="kicker">' + esc(t('sd.pack.' + k)) + '</p><div class="sdopts">' +
+      CHOICES[k].map(o => '<button type="button" class="chipb' + (String(F[k]) === String(o) ? ' on' : '') + '" data-pack="' + k + '" data-opt="' + o + '" aria-pressed="' + (String(F[k]) === String(o)) + '" title="' + esc(t('sd.pack.' + k + '.' + String(o).replace('.', '_') + '.d')) + '">' + esc(t('sd.pack.' + k + '.' + String(o).replace('.', '_'), { v: v[k](o) })) + '</button>').join('') +
+      '</div></div>').join('') + '</div><p class="sdnote">' + esc(t('sd.pack.note')) + '</p>');
+  }
+  function packTo(k, o) {
+    if (!PACK.includes(k) || !CHOICES[k].some(x => String(x) === o)) return;
+    keepFine(localStorage, k, CHOICES[k].find(x => String(x) === o)); rec = recordNow(); if (view) view.update(rec, { made: fab });
+    tellPack(); packStrip(); drawFabCard(); V.hud();
+  }
+  /* what the checks read: the package's settings and the pace your machine runs at with them */
+  function tellPack() { const m = rec && rec.used && rec.used.rungs.machine, pk = m && m.more.pack; V.sui.dataset.pitch = pk ? String(pk.pitch) : ''; V.sui.dataset.sink = pk ? pk.sink : ''; V.sui.dataset.pace = pk ? pk.pace.toFixed(3) : ''; }
   function drawFabCard() {
     if (!V.swFrame || !rec || !fab) return;
     const i = FAB_LEVELS.indexOf(lv), k = FAB_STEPS.indexOf(fab), nm = l => (l === 'station' ? t('sd.fab.station') : t('depth.' + l + '.name')), st = s => t('depth.' + s + '.name');
@@ -181,7 +202,8 @@ export function create() {
       i > 0 ? '<button type="button" class="chipb" data-out data-sdgo="' + FAB_LEVELS[i - 1] + '">↑ ' + esc(nm(FAB_LEVELS[i - 1])) + '</button>' : '',
       i < FAB_LEVELS.length - 1 ? '<button type="button" class="chipb" data-in data-inname="' + esc(nm(FAB_LEVELS[i + 1])) + '" data-sdgo="' + FAB_LEVELS[i + 1] + '">↓ ' + esc(nm(FAB_LEVELS[i + 1])) + '</button>' : '',
       prev ? '<a class="chipb" data-key="back" href="#/fab/' + prev + '/' + lv + '">← ' + esc(st(prev)) + '</a>' : '',
-      next ? '<a class="chipb" data-key="next" data-along data-alongname="' + esc(st(next)) + '" href="#/fab/' + next + '/' + lv + '">→ ' + esc(st(next)) + '</a>' : '<a class="chipb" data-key="next" data-along href="#/line/test">→ ' + esc(t('sd.fab.toLine')) + '</a>',
+      next ? '<a class="chipb" data-key="next" data-along data-alongname="' + esc(st(next)) + '" href="#/fab/' + next + '/' + lv + '">→ ' + esc(st(next)) + '</a>' : '<a class="chipb" data-key="next" data-along href="#/line/' + fab + '">→ ' + esc(t('sd.fab.toLine')) + '</a>',
+      fab === 'pkg' ? '<a class="chipb" href="#/stack/use/machine">' + esc(t('sd.fab.toStack')) + '</a>' : '',
       lv !== 'station' ? '<a class="chipb" href="#/studio/' + esc(lv) + '">' + esc(t('sd.fab.toStudio', { level: nm(lv) })) + '</a>' : ''));
   }
   /* the strip of controls over the picture, made with the frame and filled for the level in view */

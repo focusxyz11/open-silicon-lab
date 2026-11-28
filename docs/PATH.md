@@ -82,6 +82,24 @@ season 2 (opened 28 November 2026) the stacked shape's trait effects in the arch
 pinned to the model by `tests/arch.test.mjs`), so their mark is computed (`EFFECTS` in `src/data/fidelity.js`); the
 shape's contract, its units, is still a guess (#482). *Geometry* repaints the stack from these numbers.
 
+**The package** (#500, 28 November 2026). The line's eighth station, *Package* (`#/fab/pkg`; `pkg` in
+`src/engines/stations.js`), bonds your die to the tiers your shape stacks and cools them, with the tiers model
+(`src/engines/tiers.js`). Its two settings are fine settings of the machine rung (`pitch`, `sink` in `src/data/path.js`),
+set at the station and kept in your stack:
+
+| Setting | Options | What it feeds |
+| --- | --- | --- |
+| The bonds between tiers | microbumps at 20 µm (`imec-interposer-kit`); hybrid bonds at 9 (the example), 6 and 4.5 µm (`hybrid-bond-pitch`) | links: a bond every pitch squared over a tier's footprint; each carries `BOND_RATE` bits a second (a guess), and the signals between tiers need enough of them at the job's pace (*linked*, the share they carry) |
+| The cooling | a cold plate (the example); coolant etched into the silicon (`in-chip-cooling`, a maker's claim of up to three times) | the heat a tier may carry under the junction limit (`most`), and the heat a footprint may shed against one die under a cold plate (*shed*): coolant in the silicon flows through every tier |
+
+The machine's heat stays what it makes at full pace; its package sheds `HEAT_LIMIT` × *shed*, and it runs at the lower of
+*linked* and what it sheds over what it makes (*pace*, never above one): its instructions a second, its power and the
+mind's answers a second follow (`carry().rungs.machine.more.pack`). Four tiers under a cold plate shed less than one
+die, so a stacked machine computing near memory runs at about 40% of its pace; coolant in the silicon lets it run at
+full pace, and then microbumps hold it to 75% (its tiers wait on their links) where hybrid bonds do not. Today's one die
+has no tiers to bond and sheds all it makes: neither setting changes it. The stacked shape's season-2 numbers assume
+coolant between its tiers (`SHAPE_AT`) and the package's defaults leave them where they are (`tests/arch.test.mjs`).
+
 Every rung opens on the lab's example and becomes *yours* when changed. Any rung can be entered: a spine, not a
 corridor. Every figure carries the lab's mark of how true it is (`src/data/fidelity.js`): the switch is computed by its
 engine; the rungs above are an idea drawn; forks are guesses until evidence.

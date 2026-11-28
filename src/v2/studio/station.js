@@ -16,7 +16,8 @@ export function madeView(ctx, P, cam, o) {
   ctx.save();
   /* the machine, cut open: its walls, the wafer edge-on on its stage, your die a short mark, the moving part */
   const Mc = S.machine;
-  if (Mc.w * s > 30) {
+  if (S.step === 'pkg') { if (Mc.w * s > 30 && packageCut(ctx, S, X, Y, s, C, labels, words, t, o.time == null)) moving = true; }
+  else if (Mc.w * s > 30) {
     const mx = X(Mc.x), my = Y(Mc.y), mw = Mc.w * s, mh = Mc.h * s, ink = alpha(C.ink, 0.85);
     ctx.setLineDash([]); ctx.lineWidth = 1.3; ctx.strokeStyle = ink; ctx.beginPath(); ctx.moveTo(mx, my + mh * 0.08); ctx.lineTo(mx, my + mh); ctx.lineTo(mx + mw, my + mh); ctx.lineTo(mx + mw, my + mh * 0.08); ctx.lineTo(mx + mw * 0.75, my); ctx.lineTo(mx + mw * 0.25, my); ctx.closePath(); ctx.stroke();
     const sy = my + mh * 0.82, wx0 = mx + mw * 0.25, wx1 = mx + mw * 0.75;
@@ -47,9 +48,10 @@ export function madeView(ctx, P, cam, o) {
   }
   /* the wafer from above: a disc, its 21 dies, yours at the centre */
   const pitch = Wf.pitch, d = DIE;
-  ctx.setLineDash([]); ctx.lineWidth = Math.max(1.5, Math.min(4, Wf.r * s / 60)); ctx.strokeStyle = alpha(C.ink, 0.85); ctx.fillStyle = alpha(C.accent, f >= 1 ? 0.1 : 0.05);
-  ctx.beginPath(); ctx.arc(X(Wf.cx), Y(Wf.cy), Wf.r * s, 0, 6.2832); ctx.fill(); ctx.stroke();
-  DIES21.forEach(([i, j], k) => {
+  /* at Package there is no wafer: one good die (GUIDE.md §3) */
+  if (!Wf.none) { ctx.setLineDash([]); ctx.lineWidth = Math.max(1.5, Math.min(4, Wf.r * s / 60)); ctx.strokeStyle = alpha(C.ink, 0.85); ctx.fillStyle = alpha(C.accent, f >= 1 ? 0.1 : 0.05);
+    ctx.beginPath(); ctx.arc(X(Wf.cx), Y(Wf.cy), Wf.r * s, 0, 6.2832); ctx.fill(); ctx.stroke(); }
+  if (!Wf.none) DIES21.forEach(([i, j], k) => {
     const x0 = Wf.cx + i * pitch - d / 2, y0 = Wf.cy + j * pitch - d / 2, c = { ox: X(x0), oy: Y(y0), s };
     if (i === 0 && j === 0) return;
     if (c.ox > o.W + 10 || c.ox + d * s < -10 || c.oy > o.H + 10 || c.oy + d * s < -10) return;
@@ -64,11 +66,12 @@ export function madeView(ctx, P, cam, o) {
   const mc = new Map((chip.cells || []).map(c => [c.id, c]));
   if (f >= 3 && !chip.stopped) P.cells.forEach(c => { const m = mc.get(c.id); if (m && m.stray && c.w * s > 110) labels.push({ x: X(c.x), y: Y(c.y + c.h) + 8, text: words('sd.fab.strays'), kind: 'aside', part: 'stray:' + c.id, bad: true }); });
   const c0 = P.cells[0];
-  if (c0 && c0.h * s > 150 && !chip.stopped) section(ctx, c0, mc.get(c0.id), f, X, Y, s, C, labels, words);
+  if (c0 && c0.h * s > 150 && !chip.stopped && S.step !== 'pkg') section(ctx, c0, mc.get(c0.id), f, X, Y, s, C, labels, words);
   /* the step's figures, from the record, under the wafer (on a phone too, where the wafer stands about 110 px across:
      the figure is what the line's care changes, GUIDE.md §3) */
   const R = S.report;
-  if (R && Wf.r * s > 90 && Wf.r * s < 4000) {
+  if (R && S.step === 'pkg') packageFigures(S, X, Y, s, labels, words);
+  else if (R && Wf.r * s > 90 && Wf.r * s < 4000) {
     const key = { print: 'print', etch: 'etch', implant: 'specks', wires: 'specks', test: 'test' }[S.step];
     if (key) { const F = R.figures, fig = key === 'print' ? { x: F.spread.toFixed(2) } : key === 'etch' ? { x: F.spread.toFixed(2), n: F.strays } : key === 'specks' ? { x: F.specks.toFixed(2) } : { g: F.good, y: Math.round(F.yield * 100) };
       const fid = key === 'print' || key === 'etch' ? R.fid.spread : key === 'specks' ? R.fid.specks : R.fid.yield;
@@ -91,4 +94,66 @@ function section(ctx, c, m, f, X, Y, s, C, labels, words) {
   if (f >= 4) { ctx.fillStyle = alpha(C.accent, 0.55); ctx.fillRect(x + w * 0.12, y0, w * 0.26, u * 1.2); ctx.fillRect(x + w * 0.62, y0, w * 0.26, u * 1.2); }
   if (f >= 5) { ctx.fillStyle = ink; ctx.fillRect(x + w * 0.22, y0 - u * 2.6, w * 0.05, u * 2.6); ctx.fillRect(x + w * 0.73, y0 - u * 2.6, w * 0.05, u * 2.6); ctx.fillRect(x + w * 0.1, y0 - u * 3.1, w * 0.8, u * 0.5); }
   labels.push({ x, y: y0 - u * 3.4 - 8, text: words('sd.fab.section'), kind: 'aside', part: 'section' });
+}
+
+/* ---- the package cut open (#500, GUIDE.md §3): your die on its board, on solder balls; the tiers your shape stacks on
+   it (a tier of memory under the logic), bonded at the pitch you set, a bond a dot, the finer the denser; and the
+   cooling: a cold plate with its fins on the top tier, or coolant etched into the silicon, channels through every
+   tier. The one moving part is the coolant. A tier whose heat holds your machine back is tinted red (the record's
+   carry says so). Drawn from the bottom of its rectangle up; its words above it and under it. Returns whether it
+   moves ---- */
+function packageCut(ctx, S, X, Y, s, C, labels, words, t, still) {
+  const M = S.machine, p = (S.chip && S.chip.pack) || null, mx = X(M.x), my = Y(M.y), w = M.w * s, h = M.h * s, ink = alpha(C.ink, 0.85);
+  if (!p) return false;
+  const silicon = p.sink === 'silicon', layers = p.tiers > 1 ? p.tiers + 1 : 1, hot = S.run && S.run.by === 'heat';
+  ctx.setLineDash([]); ctx.lineWidth = 1.3; ctx.strokeStyle = ink;
+  /* the board, its solder balls under it, and the bumps the stack stands on */
+  const bx = mx + w * 0.06, bw = w * 0.88, bh = h * 0.06, by = my + h * 0.86 - bh;
+  ctx.fillStyle = alpha(C.ink, 0.12); ctx.fillRect(bx, by, bw, bh); ctx.strokeRect(bx, by, bw, bh);
+  ctx.fillStyle = alpha(C.ink, 0.55); for (let k = 0; k < 14; k++) { ctx.beginPath(); ctx.arc(bx + bw * (k + 0.5) / 14, by + bh + h * 0.028, Math.max(1.2, h * 0.022), 0, 6.2832); ctx.fill(); }
+  const sx = mx + w * 0.18, sw = w * 0.64, base = by - h * 0.03, gap = layers > 1 ? h * 0.026 : 0;
+  ctx.fillStyle = alpha(C.ink, 0.5); for (let k = 0; k < 18; k++) { ctx.beginPath(); ctx.arc(sx + sw * (k + 0.5) / 18, base + h * 0.015, Math.max(1, h * 0.011), 0, 6.2832); ctx.fill(); }
+  /* the tiers, from the bottom up: memory first when there are tiers to stack */
+  const lh = layers > 1 ? Math.min(h * 0.1, (h * 0.5 - gap * (layers - 1)) / layers) : h * 0.16, L = [];
+  for (let i = 0; i < layers; i++) L.push({ y: base - (i + 1) * lh - i * gap, mem: layers > 1 && i === 0 });
+  L.forEach(l => { ctx.fillStyle = l.mem ? alpha(C.accent, 0.14) : hot ? alpha(C.bad, 0.3) : C.panel; ctx.fillRect(sx, l.y, sw, lh); ctx.strokeStyle = ink; ctx.strokeRect(sx, l.y, sw, lh); });
+  /* the bonds between tiers: a dot a bond, spaced as the pitch (20 µm: 8 across, 4.5 µm: 36) */
+  const n = Math.max(2, Math.round(160 / p.pitch)), r = Math.max(0.8, Math.min(gap * 0.4, sw / n * 0.28));
+  ctx.fillStyle = C.accent; for (let i = 1; i < layers; i++) { const yy = L[i].y + lh + gap / 2; for (let k = 0; k < n; k++) { ctx.beginPath(); ctx.arc(sx + sw * (k + 0.5) / n, yy, r, 0, 6.2832); ctx.fill(); } }
+  /* the cooling, and the coolant moving through it */
+  const u = still ? 0 : t, flow = (k, m) => ((k / m + u * 0.25) % 1), yTop = L[layers - 1].y;
+  let top;
+  if (!silicon) {
+    const ph = h * 0.07, py = yTop - ph - h * 0.01, fy = py - h * 0.1; ctx.strokeStyle = ink;
+    ctx.fillStyle = alpha(C.ink, 0.2); ctx.fillRect(sx - w * 0.03, py, sw + w * 0.06, ph); ctx.strokeRect(sx - w * 0.03, py, sw + w * 0.06, ph);
+    ctx.beginPath(); for (let k = 0; k <= 16; k++) { const fx = sx - w * 0.02 + (sw + w * 0.04) * k / 16; ctx.moveTo(fx, py); ctx.lineTo(fx, fy); } ctx.stroke();
+    ctx.fillStyle = C.accent; for (let k = 0; k < 10; k++) ctx.fillRect(sx - w * 0.02 + (sw + w * 0.04) * flow(k, 10) - 2, py + ph * 0.5 - 2, 4, 4);
+    top = fy;
+  } else {
+    /* channels etched in every tier, fed at the left and drained at the right */
+    const ix = mx + w * 0.1, ox = mx + w * 0.9;
+    ctx.strokeStyle = alpha(C.accent, 0.9); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(ix, L[0].y + lh / 2); ctx.lineTo(ix, yTop - h * 0.04); ctx.moveTo(ox, L[0].y + lh / 2); ctx.lineTo(ox, yTop - h * 0.04); ctx.stroke();
+    L.forEach(l => { const cy = l.y + lh * 0.5, ch = Math.max(1.5, lh * 0.24);
+      ctx.strokeStyle = alpha(C.accent, 0.9); ctx.beginPath(); ctx.moveTo(ix, cy); ctx.lineTo(sx, cy); ctx.moveTo(sx + sw, cy); ctx.lineTo(ox, cy); ctx.stroke();
+      ctx.fillStyle = alpha(C.accent, 0.2); ctx.fillRect(sx, cy - ch / 2, sw, ch);
+      ctx.fillStyle = C.accent; for (let k = 0; k < 9; k++) ctx.fillRect(sx + sw * flow(k, 9) - 2, cy - 1.5, 4, 3); });
+    top = yTop - h * 0.04;
+  }
+  if (w > 120) labels.push({ x: mx, y: top - (w > 180 ? 50 : 28), text: words('sd.fab.machine.pkg'), kind: 'name', part: 'machine' });
+  if (w > 180) {
+    labels.push({ x: sx - w * 0.03, y: top - 24, text: words(silicon ? 'sd.fab.coolSi' : 'sd.fab.plate'), kind: 'aside', part: 'cooling' });
+    labels.push({ x: bx, y: by + bh + h * 0.07, text: layers > 1 ? words('sd.fab.tiers', { n: p.tiers }) : words('sd.fab.oneDie'), kind: 'aside', part: 'tiers' });
+  }
+  return !still;
+}
+/* the package's figures, from the record, between it and your die: the links its bonds offer, the heat it may shed,
+   and what your machine does with them (the record's carry), each with its mark */
+function packageFigures(S, X, Y, s, labels, words) {
+  const M = S.machine, R = S.report, F = R.figures, p = S.chip && S.chip.pack;
+  if (!p || M.w * s < 160 || M.w * s > 9000) return;
+  const x = X(M.x + M.w * 0.06), y = Y(M.y + M.h) + 6;
+  labels.push({ x, y, text: words('sd.fab.fig.links', { p: F.pitch, n: Math.round(F.links).toLocaleString('en') }), kind: 'figure', part: 'figure', fid: R.fid.links });
+  labels.push({ x, y: y + 26, text: words('sd.fab.fig.shed', { x: F.shed.toFixed(2) }), kind: 'figure', part: 'shed', fid: R.fid.shed });
+  const run = S.run;
+  if (run) labels.push({ x, y: y + 52, text: words(run.by === 'heat' ? 'sd.fab.fig.paceHeat' : run.by === 'links' ? 'sd.fab.fig.paceLinks' : 'sd.fab.fig.paceFull', { p: Math.round(run.pace * 100) }), kind: 'figure', part: 'pace', fid: run.fid, bad: run.pace < 1 });
 }

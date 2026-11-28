@@ -24,12 +24,13 @@ test('the record has three parts: as designed, as made station by station, as us
   const r = rec();
   assert.equal(r.kind, D.KIND); assert.equal(r.v, D.VERSION); assert.equal(r.care, EXAMPLE.care);
   assert.ok(r.designed && Array.isArray(r.made) && r.used && r.used.rungs, 'designed, made, used');
-  /* one state and one report per station that has a function, in the line's order; Package keeps its place */
+  /* one state and one report per station, in the line's order; Package is the eighth (#500) */
   const withFn = D.STEPS.filter(s => S.STATION_FNS[s]);
   assert.deepEqual(r.made.map(m => m.step), withFn);
   assert.deepEqual(R.stepsOf(r), withFn);
-  assert.deepEqual(withFn, ['crystal', 'deposit', 'print', 'etch', 'implant', 'wires', 'test']);
-  assert.equal(D.stationOf('pkg').waits, 500, 'Package waits for its engine (#500)');
+  assert.deepEqual(withFn, ['crystal', 'deposit', 'print', 'etch', 'implant', 'wires', 'test', 'pkg']);
+  assert.deepEqual(withFn, D.STEPS, 'every station has its function');
+  assert.equal(D.stationOf('pkg').by, 'tiers', 'Package runs the tiers model (#500)');
   assert.equal(D.STEPS[D.STEPS.length - 1], 'pkg', 'and is the eighth station');
   assert.equal(R.stationFns, S.STATION_FNS);
   for (const m of r.made) {
@@ -37,7 +38,7 @@ test('the record has three parts: as designed, as made station by station, as us
     assert.deepEqual(m.chip.done, withFn.slice(0, withFn.indexOf(m.step) + 1), m.step + ': the chip keeps what every step before it did');
     for (const k of m.report.adds) assert.ok(k in m.chip, m.step + ' adds ' + k);
   }
-  assert.equal(R.madeAt(r, 'pkg'), null, 'a step the line has not reached');
+  assert.equal(R.madeAt(r, 'ship'), null, 'a step the line does not have');
 });
 
 test('the line\'s order is the atlas\'s', () => {
@@ -170,4 +171,27 @@ test('the record is pure data and round-trips as osl-chip', () => {
   /* a care on the record is the stack's care, so the line and the carry run with the same */
   const r = rec(ok('half'), 2);
   assert.equal(r.care, 2); assert.equal(r.designed.fine.care, 2); assert.equal(r.used.fab.care, 2);
+});
+
+/* ---- Package (#500): the eighth station bonds your die to the tiers your shape stacks and cools them ---- */
+test('Package bonds and cools your die: its figures are the tiers model\'s, and the carry reads them from the record', async () => {
+  const Z = await import('../src/engines/tiers.js'), A = await import('../src/engines/arch.js');
+  const stacked = f => P.stackOf(Object.assign({}, A.TODAY, { shape: 'stack', where: 'near' }), f);
+  const r = R.recordOf(stacked({}), ok('full')), m = R.madeAt(r, 'pkg'), K = m.chip.pack;
+  assert.deepEqual(m.chip.done, D.STEPS, 'Package comes last and keeps what every step did');
+  assert.equal(K.tiers, P.TIERS.stack, 'the tiers your shape stacks');
+  assert.equal(K.pitch, EXAMPLE.pitch); assert.equal(K.sink, EXAMPLE.sink);
+  assert.equal(K.links, Z.linksOf(K.tiers, K.pitch).perMm2); assert.equal(K.shed, Z.shedOf(K.tiers, K.sink));
+  /* the carry reads the record's package: the same numbers as with no record */
+  assert.deepEqual(r.used.rungs.machine, P.carry(stacked({})).rungs.machine);
+  /* a finer pitch raises the links, coolant in the silicon the heat the package sheds; both reach the carry */
+  const fine = R.madeAt(R.recordOf(stacked({ pitch: 4.5 }), ok('full')), 'pkg').chip.pack, wet = R.recordOf(stacked({ sink: 'silicon' }), ok('full'));
+  assert.ok(fine.links > K.links, 'more links at 4.5 µm');
+  assert.ok(R.madeAt(wet, 'pkg').chip.pack.shed > K.shed, 'more heat shed through the silicon');
+  assert.ok(wet.used.rungs.machine.hands.ips > r.used.rungs.machine.hands.ips, 'and the machine runs faster');
+  const bumps = R.recordOf(stacked({ pitch: 20, sink: 'silicon' }), ok('full'));
+  assert.ok(R.madeAt(bumps, 'pkg').report.wrong.some(w => w.what === 'links'), 'microbumps: the report says the tiers wait on their links');
+  assert.ok(bumps.used.rungs.machine.hands.ips < wet.used.rungs.machine.hands.ips && bumps.used.rungs.machine.more.pack.by === 'links');
+  /* a design that stops the line leaves nothing to package */
+  assert.equal(R.madeAt(R.recordOf(null, null), 'pkg').chip.pack, null);
 });
