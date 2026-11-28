@@ -642,7 +642,7 @@
  "game.ch.dclife.why": "In a fleet this big, something that happens to one chip once in a lifetime happens every day, and a wrong answer nobody notices is worse than a crash.",
  "game.ch.fed.t": "Feed the cores",
  "game.ch.fed.why": "A chip computes fast, then waits for numbers to arrive from memory. Moving data costs more time and energy than computing with it.",
- "game.ch.fast.t": "Half as fast again",
+ "game.ch.fast.t": "One and a half times as fast",
  "game.ch.fast.why": "For decades chips got much faster every generation. Now a generation buys about an eighth more speed, and the slowest signal and the heat set the limit.",
  "map.home": "Chip island",
  "chipx.aria": "A cut through a chip, layer by layer: scroll or drag to move through the layers",
