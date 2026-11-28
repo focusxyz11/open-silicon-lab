@@ -1,13 +1,15 @@
 /* A core question's card (#/q/<id>, src/v2/qcard.js, #517, #548): all thirteen cards open, each from a fresh load, with
    its one question, its picture, its controls and measures, where it lives, why it matters and True with its source,
    drawn again by day and by night with no error, and (on a phone) no two words on its picture running into each other;
-   one is dragged and its measures change; a slider moves it from the keyboard; It meets turns to another card; a lit
-   level on the card lands on that level with the lens on, and the line at the foot of that lens card opens the card
-   again; #/q alone is the first page. Desktop at night, phone by day, no sideways scrolling and no row of the thirteen;
+   one is dragged and its measures change; a slider moves it from the keyboard; It meets turns to another card; its ways
+   out (#549): a lit level is one address, that level with the lens on, kept by a reload, and the line at the foot of
+   that lens card opens the card again, which then marks the level you have been to; its challenges light the levels
+   that hold one and a tap opens that level's Do; a question from the field opens at its home with the lens on; It
+   meets holds the two together; a design kept on Only humans goes to your log; #/q alone is the first page. Desktop at night, phone by day, no sideways scrolling and no row of the thirteen;
    the loop in the bar is hidden on a card */
 import { S } from './shared.mjs';
 
-export const about = 'the core question cards (#/q/<id>): all thirteen from a fresh load, day and night, no words overlapping on a phone, a drag and a slider, It meets, a lit level landing with its lens on and the lens card leading back, #/q alone, desktop and phone';
+export const about = 'the core question cards (#/q/<id>): all thirteen from a fresh load, day and night, no words overlapping on a phone, a drag and a slider, It meets, a lit level as one address with its lens on (kept by a reload) and the lens card leading back, the levels you have been to, the Do of its challenges, a field question at its home, the pair held, a kept design in your log, #/q alone, desktop and phone';
 const IDS = ['perfect', 'dig', 'vn', 'sutton', 'moore', 'line', 'trust', 'physics', 'eff', 'nat', 'geo', 'copy', 'human'];
 
 export default async function run() {
@@ -70,17 +72,66 @@ export default async function run() {
     /* It meets turns to another card */
     await qp.waitForFunction(() => { const go = document.querySelector('#qcard .qc-go'); if (go && location.hash === '#/q/line') go.click(); const c = window.__qcard.state(); return c.q && c.q !== 'line' && location.hash === '#/q/' + c.q; }, null, { timeout: 20000 })
       .catch(() => problems.push(tag + ': It meets does not turn to another card'));
-    /* a lit level of Perfect fails lands on that level with the lens on, and the lens card leads back to the card */
+    /* a lit level of Perfect fails is one address, that level with the lens on (#549): no waiting, a reload keeps it,
+       and the question at the foot of the lens card opens the card again */
+    S.at = '#/q/perfect';
     await qp.goto(base + 'index.html#/q/perfect');
-    await qp.waitForFunction(() => window.__qcard && window.__qcard.state().q === 'perfect' && !!document.querySelector('#qcard .qc-foot [data-go^="#/dive/"]'), null, { timeout: 30000 }).catch(() => {});
-    const go = await qp.evaluate(() => { const c = document.querySelector('#qcard .qc-foot [data-go^="#/dive/"]'); if (!c) return null; c.dispatchEvent(new MouseEvent('click', { bubbles: true })); return c.dataset.go; });
-    if (!go) problems.push(tag + ': Perfect fails lights no level of the dive');
+    await qp.waitForFunction(() => window.__qcard && window.__qcard.state().q === 'perfect' && !!document.querySelector('#qcard .qc-foot [data-go^="#/on/perfect/dive/"]'), null, { timeout: 30000 }).catch(() => {});
+    const go = await qp.evaluate(() => { const c = document.querySelector('#qcard .qc-foot [data-go^="#/on/perfect/dive/"]'); if (!c) return null; c.dispatchEvent(new MouseEvent('click', { bubbles: true })); return c.dataset.go; });
+    const lensOn = (q, at) => qp.waitForFunction(([q, at]) => location.hash === at && [...document.querySelectorAll('.qlcard .qlq a[href="#/q/' + q + '"]')].some(a => !a.closest('[hidden]') && a.getClientRects().length), [q, at], { timeout: 30000 }).then(() => true, () => false);
+    if (!go) problems.push(tag + ': Perfect fails lights no level of the dive as a level with its lens on (#/on/perfect/dive/…)');
     else {
-      const on = await qp.waitForFunction(() => [...document.querySelectorAll('.qlcard .qlq a[href="#/q/perfect"]')].some(a => !a.closest('[hidden]') && a.getClientRects().length), null, { timeout: 45000 }).then(() => true, () => false);
-      if (!on) problems.push(tag + ': a lit level (' + go + ') does not land with the lens of Perfect fails on');
+      S.at = go;
+      if (!await lensOn('perfect', go)) problems.push(tag + ': a lit level (' + go + ') does not land with the lens of Perfect fails on, at its own address');
       else {
-        await qp.waitForFunction(() => { const a = [...document.querySelectorAll('.qlcard .qlq a[href="#/q/perfect"]')].find(x => x.getClientRects().length); if (a && location.hash !== '#/q/perfect') a.click(); return location.hash === '#/q/perfect' && window.__qcard.state().q === 'perfect' && !document.getElementById('qcard').hidden; }, null, { timeout: 20000 })
+        await qp.reload();
+        if (!await lensOn('perfect', go)) problems.push(tag + ': ' + go + ' does not come back with its lens on after a reload');
+        await qp.waitForFunction(() => { const a = [...document.querySelectorAll('.qlcard .qlq a[href="#/q/perfect"]')].find(x => x.getClientRects().length); if (a && location.hash !== '#/q/perfect') a.click(); return location.hash === '#/q/perfect' && !!window.__qcard && window.__qcard.state().q === 'perfect' && !document.getElementById('qcard').hidden; }, null, { timeout: 20000 })
           .catch(() => problems.push(tag + ': the question at the foot of a lens card does not open its card'));
+        /* the level you have just been to is marked on the card, quietly */
+        await qp.waitForFunction(() => document.querySelectorAll('#qcard .qc-foot .bn').length > 0, null, { timeout: 10000 }).catch(() => problems.push(tag + ': the card does not mark the level you have been to'));
+      }
+    }
+    /* its challenges light the levels that hold one, and a tap opens that level's Do; its first question from the field
+       opens with the lens on; It meets holds the two together */
+    {
+      S.at = '#/q/perfect challenges';
+      await qp.goto('about:blank'); await qp.goto(base + 'index.html#/q/perfect');
+      const ch = await qp.waitForFunction(() => { const b = document.querySelector('#qcard [data-qcshow="ch"]'); if (!b) return null; if (window.__qcard.state().show !== 'ch') b.click();
+        const c = document.querySelector('#qcard .qc-foot [data-go^="#/on/do/"]'); return c && !document.querySelector('#qcard .qc-foot [data-go^="#/on/perfect/"]') ? c.dataset.go : null; }, null, { timeout: 30000 }).then(x => x.jsonValue(), () => null);
+      if (!ch) problems.push(tag + ': its challenges do not light the levels that hold one (#/on/do/…)');
+      else {
+        await qp.evaluate(go => { const c = document.querySelector('#qcard .qc-foot [data-go="' + go + '"]'); c.dispatchEvent(new MouseEvent('click', { bubbles: true })); }, ch);
+        S.at = ch;
+        await qp.waitForFunction(at => location.hash === at && [...document.querySelectorAll('.dockwrap [data-mode="do"][aria-selected="true"]')].some(b => b.getClientRects().length), ch, { timeout: 30000 })
+          .catch(() => problems.push(tag + ': a level lit by its challenges (' + ch + ') does not open on its Do'));
+      }
+      await qp.goto('about:blank'); await qp.goto(base + 'index.html#/q/perfect');
+      const ask = await qp.waitForFunction(() => { const a = document.querySelector('#qcard .qc-ask[href^="#/on/perfect/"]'); return a ? a.getAttribute('href') : null; }, null, { timeout: 30000 }).then(x => x.jsonValue(), () => null);
+      if (!ask) problems.push(tag + ': a question from the field on Perfect fails leads nowhere');
+      else { S.at = ask; await qp.evaluate(h => document.querySelector('#qcard .qc-ask[href="' + h + '"]').click(), ask); if (!await lensOn('perfect', ask)) problems.push(tag + ': a question from the field (' + ask + ') does not open at its home with the lens on'); }
+      await qp.goto('about:blank'); await qp.goto(base + 'index.html#/q/perfect');
+      const hold = await qp.waitForFunction(() => { const a = document.querySelector('#qcard .qc-hold'); return a ? a.getAttribute('href') : null; }, null, { timeout: 30000 }).then(x => x.jsonValue(), () => null);
+      if (!hold) problems.push(tag + ': It meets offers no way to hold the two together');
+      else {
+        S.at = hold; await qp.evaluate(() => document.querySelector('#qcard .qc-hold').click());
+        await qp.waitForFunction(at => location.hash === at && [...document.querySelectorAll('.qlpair')].some(x => !x.closest('[hidden]') && x.getClientRects().length), hold, { timeout: 30000 })
+          .catch(() => problems.push(tag + ': ' + hold + ' does not open with the two held together'));
+      }
+    }
+    /* a design kept on Only humans goes to your log */
+    {
+      S.at = '#/q/human';
+      await qp.goto('about:blank'); await qp.goto(base + 'index.html#/q/human');
+      await qp.waitForFunction(() => window.__qcard && window.__qcard.state().q === 'human' && window.__qcard.state().frames > 0, null, { timeout: 30000 }).catch(() => {});
+      const box = await qp.locator('#qcard [data-qcpic]').boundingBox();
+      if (box) await qp.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+      const kept = await qp.waitForFunction(() => { try { return !!JSON.parse(localStorage.getItem('osl-cards') || '{}').human && !document.querySelector('#qcard [data-qckept]').hidden; } catch (e) { return false; } }, null, { timeout: 10000 }).then(() => true, () => false);
+      if (!kept) problems.push(tag + ': a design tapped on Only humans is not kept');
+      else {
+        await qp.evaluate(() => { location.hash = '#/log'; });
+        await qp.waitForFunction(() => !!document.querySelector('#page:not([hidden]) .logpage a[href="#/q/human"]'), null, { timeout: 30000 }).catch(() => problems.push(tag + ': the design kept on Only humans is not in your log'));
+        await qp.evaluate(() => { try { localStorage.removeItem('osl-cards'); } catch (e) { /* no storage */ } });
       }
     }
     /* #/q alone is the first page */

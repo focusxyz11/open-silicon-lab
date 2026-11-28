@@ -13,16 +13,29 @@
    facts, Still open). Data: src/data/cards.js; words: src/i18n/en/cards.json (qc.*); pictures: src/v2/qcpics1.js to 3.
    Built by Claude Opus 5.5 in the nightly build of 28 November 2026, from the prototype by Claude Fable 5.2.
 
-   createQCard(stage, { levelHref, still }) → { show(id), hide() }; cardHtml(id) is the card's words and structure
-   alone (no picture drawn), for the tests. */
+   Its ways out (#549): every part of the right half leads somewhere. A lit level is one address, that level with this
+   lens on (#/on/<id>/<address>, src/engines/way.js unOn, opened by src/v2/glue/frame.js); its challenges and its
+   experiments, counted, each light instead the levels that hold one (a dot on the cell, as on the Map), a tap opening
+   that level's Do (#/on/do/<address>) or the experiment's reading page; each question from the field opens at its home
+   level with this lens on; It meets holds the two together where a view can (your stack's rung, else a level where both
+   live: #/on/<id>+<other>/<address>); the levels you have been to are marked quietly (the Map's own record); and what
+   you did on a card (the design kept on Only humans, the line drawn on The next Moore's law) is kept for your log.
+
+   createQCard(stage, { levelHref, still }) → { show(id), hide() }; cardHtml(id, { levelHref, show, been, done }) is
+   the card's words and structure alone (no picture drawn), for the tests; the ways out are wayOf, fieldHref and
+   pairHref. */
 import { t, has, fmtNum } from '../core/i18n.js';
 import { esc } from '../core/esc.js';
 import { facts } from '../core/facts.js';
 import { QUESTIONS, FILED, MARKS, MEETS, RISES } from '../data/frame.js';
 import { INSIDE, ABOVE } from '../data/places.js';
-import { stageOfPlace, STAGES } from '../engines/way.js';
+import { FIELD } from '../data/questions.js';
+import { EXPERIMENTS } from '../data/experiments/index.js';
+import { stageOfPlace, STAGES, unOn } from '../engines/way.js';
+import { CHALLENGES, viewOfDepth, stored } from './loop.js';
 import { CARDS, WHY, SHARED_DEPTHS, CUT } from '../data/cards.js';
 import { clamp } from './qckit.js';
+import { keptOf, keepOn } from './qckept.js';
 
 export const IDS = QUESTIONS.map(q => q.id);
 const Q = id => QUESTIONS.find(q => q.id === id);
@@ -32,75 +45,136 @@ const RUNGS = ['atom', 'switch', 'gate', 'block', 'chip', 'machine', 'mind'];
 const rungName = r => (r === 'machine' ? t('qc.ui.machine') : t('depth.' + r + '.name'));
 
 /* ---- what a card shows of the lab, read from its data ---- */
-/* the Map's cut: each place in the loop's order with its levels, lit where the question has its mark */
+/* the Map's cut: each place in the loop's order with its levels, lit where the question has its mark; with each level,
+   the challenges filed under the question that are played there (a challenge standing at a place, at that place's
+   level; at a depth every chip shares, wherever it stands) and the experiments that run through it */
+const placeOfCh = c => (c.kind === 'break' ? 'village' : c.need ? 'lab' : c.place);
+const levelsOfX = x => [...new Set((x.stops || []).map(k => k.split('.')[1]).concat(x.at || []))];
+export const chsOf = id => CHALLENGES.filter(c => (FILED.challenges[c.id] || []).includes(id));
+export const expsOf = id => EXPERIMENTS.filter(x => (FILED.experiments[x.id] || []).includes(id));
 export function footOf(id) {
-  return CUT.map(p => ({ p, stage: stageOfPlace(p), levels: (ABOVE[p] || []).concat(INSIDE[p] || []).map(l => ({ l, d: l.depth, on: !!(MARKS[l.depth] && MARKS[l.depth][id]) })) }));
+  const C = chsOf(id), X = expsOf(id);
+  return CUT.map(p => ({ p, stage: stageOfPlace(p), levels: (ABOVE[p] || []).concat(INSIDE[p] || []).map(l => ({ l, d: l.depth, on: !!(MARKS[l.depth] && MARKS[l.depth][id]),
+    ch: C.filter(c => c.at === l.depth && (SHARED_DEPTHS.includes(l.depth) || placeOfCh(c) === p)).map(c => c.id), xs: X.filter(x => levelsOfX(x).includes(l.depth)).map(x => x.id) })) }));
 }
+/* the ways out of a level on the card. An address with a face open: #/on/<lens>[+<lens>]/<address>, #/on/do/<address> */
+export const onHref = (on, h) => '#/on/' + on + '/' + String(h).replace(/^#\/?/, '');
+/* a step of the studio is opened with a face on the bench, where the step is the level its lenses and challenges live at
+   (#/bench/<step>; its room, #/studio/<level>, is at the level the step shows) */
+const benchOr = (h, l) => (l.world === 'design' ? '#/bench/' + l.depth : h);
+/* what a tap on a level leads to, as the cut is lit: with the lens on, its challenges (Do), its first experiment */
+export function wayOf(id, p, L, levelHref, show = 'lens') {
+  const h = levelHref(p, L.l);
+  if (show === 'ch') return L.ch.length ? onHref('do', benchOr(h, L.l)) : null;
+  if (show === 'exp') return L.xs.length ? '#/read/' + L.xs[0] : null;
+  return L.on ? onHref(id, benchOr(h, L.l)) : null;
+}
+/* a question from the field opens at its home: its level with this lens on (the question it leads there; a question the
+   card borrows, filed under another, with the lens it is filed under first), or its place */
+export function fieldHref(id, k, levelHref) {
+  const F = FIELD.find(f => f.id === k), home = F && F.home; if (!home) return null;
+  if (home.place) return '#/place/' + home.place;
+  const at = footOf(id).flatMap(x => x.levels.map(L => ({ p: x.p, L }))).filter(y => y.L.d === home.level), y = at.find(z => z.p === 'datacentre') || at[0];
+  const lens = MARKS[home.level] && MARKS[home.level][id] ? id : (FILED.field[k] || [])[0] || id;
+  return onHref(lens, y ? benchOr(levelHref(y.p, y.L.l), y.L.l) : viewOfDepth(home.level));
+}
+/* two questions held together, where a view can hold them: a rung of your stack both live at (it draws the pair's shape
+   on your stack, #449), else the first level of the cut where both live; null where they share none */
+const HOLD_RUNGS = ['chip', 'block', 'gate', 'switch', 'atom'];
+export function pairHref(a, b, levelHref) {
+  const both = d => !!(MARKS[d] && MARKS[d][a] && MARKS[d][b]), r = HOLD_RUNGS.find(both);
+  if (r) return onHref(a + '+' + b, '#/stack/' + r);
+  for (const x of footOf(a)) { const L = x.levels.find(y => both(y.d)); if (L) return onHref(a + '+' + b, benchOr(levelHref(x.p, L.l), L.l)); }
+  return null;
+}
+/* the addresses you have arrived at (the Map's record, src/v2/shell.js been), each as the level under its face */
+export function beenSet(store) { try { return new Set(Object.keys(JSON.parse(store.getItem('osl-been') || '{}')).map(unOn)); } catch (e) { return new Set(); } }
 export const risesOf = id => [...new Set(RISES.filter(r => r.q === id).map(r => r.rung))];
 export const meetsOf = id => MEETS.filter(m => m.a === id || m.b === id).map(m => ({ id: m.a === id ? m.b : m.a, key: m.a + '.' + m.b }));
 export const fieldOf = id => Object.entries(FILED.field).filter(([, v]) => v[0] === id).map(([k]) => k);
-const count = (o, id) => Object.values(o || {}).filter(v => v.includes(id)).length;
 
 /* where it lives, drawn: your stack standing at the Lab (seven rungs, lit where the question rises), the loop's
    stages written on the ground, each place a shaft of its levels, and the four depths every chip shares under the
-   three places that hold one. A lit cell is a way there: data-go its address, data-name what it is */
-function footSvg(id, levelHref) {
-  const foot = footOf(id), rises = risesOf(id);
+   three places that hold one. A lit cell is a way there: data-go its address, data-name what it is, data-say what a tap
+   does. show: what lights the levels, the question's marks ('lens'), its challenges ('ch', a dot on each cell that holds
+   one, filled once all there are done) or its experiments ('exp', a ring); been: the addresses you have arrived at, each
+   such level marked quietly by a folded corner; done: the challenges you have done */
+function footSvg(id, levelHref, show = 'lens', been = new Set(), done = {}) {
+  const foot = footOf(id), rises = risesOf(id), lens = show === 'lens';
   const CW = 31, C0 = 40, CS = 13, GP = 3, X0 = 5, gy = 86, top = gy + 18, colL = i => (i ? X0 + C0 + (i - 1) * CW : X0), colX = i => colL(i) + (CW - CS) / 2, FW = X0 * 2 + C0 + 8 * CW;
-  let h = '', n = 0;
-  const cell = (x, y, wd, on, name, place, href, hh = CS) => {
-    h += '<rect class="c' + (on ? ' on' : '') + '" x="' + x + '" y="' + y + '" width="' + wd + '" height="' + hh + '" rx="2"' +
-      (on ? ' tabindex="0" role="link" aria-label="' + esc(t('qc.ui.cell', { level: name, place })) + '" data-name="' + esc(name) + '" data-place="' + esc(place) + '" data-go="' + esc(href) + '"' : '') + '/>';
+  let h = '', n = 0, nb = 0;
+  const say = t(show === 'ch' ? 'qc.ui.goCh' : show === 'exp' ? 'qc.ui.goExp' : 'qc.ui.go');
+  const cell = (x, y, wd, href, name, place, at, L, hh = CS) => {
+    const on = !!href, bn = !!at && been.has(at);
+    h += '<rect class="c' + (on ? ' on' : '') + (on && !lens ? ' dim' : '') + '" x="' + x + '" y="' + y + '" width="' + wd + '" height="' + hh + '" rx="2"' +
+      (on ? ' tabindex="0" role="link" aria-label="' + esc(t('qc.ui.cell', { level: name, place }) + (bn ? ' · ' + t('qc.ui.beenAria') : '')) + '" data-name="' + esc(name) + '" data-place="' + esc(place) + '" data-say="' + esc(say) + '" data-go="' + esc(href) + '"' : '') + '/>';
+    /* the challenges or experiments there, as on the Map: a dot (filled once all are done), or a ring */
+    if (on && L && show === 'ch') h += '<circle class="dot' + (L.ch.every(c => done[c]) ? ' done' : '') + '" cx="' + (x + wd / 2) + '" cy="' + (y + hh / 2) + '" r="2.6"/>';
+    if (on && L && show === 'exp') h += '<circle class="ring" cx="' + (x + wd / 2) + '" cy="' + (y + hh / 2) + '" r="2.6"/>';
+    if (bn) { nb++; h += '<path class="bn" d="M' + (x + wd - 5) + ' ' + y + 'h3a2 2 0 0 1 2 2v3z"/>'; }
     if (on) n++; };
-  RUNGS.forEach((r, i) => cell(X0 + 4, gy - 5 - (i + 1) * 11, C0 - 12, rises.includes(r), rungName(r), t('qc.ui.rungAt'), '#/stack/' + r, 9));
+  RUNGS.forEach((r, i) => cell(X0 + 4, gy - 5 - (i + 1) * 11, C0 - 12, lens && rises.includes(r) ? '#/stack/' + r : null, rungName(r), t('qc.ui.rungAt'), '#/stack/' + r, null, 9));
   /* its name beside the tower, level with the top rung, over the Lab's empty column */
   h += '<text x="' + (X0 + C0 - 4) + '" y="' + (gy - 75) + '">' + esc(t('qc.ui.stack')) + '</text>';
   h += '<line class="g" x1="0" y1="' + gy + '" x2="' + FW + '" y2="' + gy + '"/>';
   /* the loop's stages, written on the ground under the places that stand at them */
   const span = { open: [0, 0], design: [1, 1], make: [2, 3], test: [4, 4], ship: [5, 5], use: [6, 8] };
   for (const s of STAGES) { const [a, b] = span[s]; h += '<text class="st" text-anchor="middle" x="' + ((colL(a) + colL(b) + (b ? CW : C0)) / 2) + '" y="' + (gy + 11) + '">' + esc(t('loop.stage.' + s)) + '</text>'; }
+  const go = (p, L) => wayOf(id, p, L, levelHref, show), at = (p, L) => { const h = levelHref(p, L.l), b = benchOr(h, L.l); return been.has(b) ? b : h; };
   foot.forEach((p, i) => {
     const x = colX(i + 1), own = p.levels.filter(l => !SHARED_DEPTHS.includes(l.d) && l.d !== 'mind'), mind = p.levels.find(l => l.d === 'mind'), pname = t('map.' + p.p + '.t');
-    if (mind) cell(x, gy - 5 - CS, CS, mind.on, t('depth.mind.name'), t('qc.ui.above', { place: pname }), levelHref(p.p, mind.l));
-    own.forEach((l, k) => cell(x, top + k * (CS + GP), CS, l.on, t('depth.' + l.d + '.name'), pname, levelHref(p.p, l.l)));
+    if (mind) cell(x, gy - 5 - CS, CS, go(p.p, mind), t('depth.mind.name'), t('qc.ui.above', { place: pname }), at(p.p, mind), mind);
+    own.forEach((l, k) => cell(x, top + k * (CS + GP), CS, go(p.p, l), t('depth.' + l.d + '.name'), pname, at(p.p, l), l));
     if (p.stage === 'use' && own.length < 4) h += '<line class="sh" x1="' + (x + CS / 2) + '" y1="' + (top + own.length * (CS + GP) - GP + 1) + '" x2="' + (x + CS / 2) + '" y2="' + (top + 4 * (CS + GP) - 1) + '"/>';
   });
   const dc = foot.find(p => p.p === 'datacentre');
-  dc.levels.filter(l => SHARED_DEPTHS.includes(l.d)).forEach((l, k) => cell(colX(6), top + (4 + k) * (CS + GP), 2 * CW + CS, l.on, t('depth.' + l.d + '.name'), t('qc.ui.inside'), levelHref('datacentre', l.l)));
+  dc.levels.filter(l => SHARED_DEPTHS.includes(l.d)).forEach((l, k) => cell(colX(6), top + (4 + k) * (CS + GP), 2 * CW + CS, go('datacentre', l), t('depth.' + l.d + '.name'), t('qc.ui.inside'), at('datacentre', l), l));
   const H = top + 9 * (CS + GP) + 2;
-  return { svg: '<svg viewBox="0 0 ' + FW + ' ' + H + '" role="group" aria-label="' + esc(t('qc.ui.whereAria')) + '">' + h + '</svg>', n,
+  return { svg: '<svg viewBox="0 0 ' + FW + ' ' + H + '" role="group" aria-label="' + esc(t('qc.ui.whereAria')) + '">' + h + '</svg>', n, been: nb,
     levels: new Set(foot.flatMap(p => p.levels.filter(l => l.on).map(l => l.d))).size, rungs: rises.length };
+}
+/* the band Where it lives: the cut, what lights it (its marks, or its challenges or experiments, counted), and the line
+   under it that says what is lit, or what the cell under the hand is */
+function footHtml(id, levelHref, show, been, done) {
+  const F = footSvg(id, levelHref, show, been, done), nC = chsOf(id).length, nX = expsOf(id).length;
+  const lit = (show === 'ch' ? t('qc.ui.litCh', { n: F.n }) : show === 'exp' ? t('qc.ui.litExp', { n: F.n }) : t('qc.ui.lit', { n: F.levels }) + (F.rungs ? ' ' + t('qc.ui.litRungs', { n: F.rungs }) : '')) + (F.been ? ' ' + t('qc.ui.beenKey') : '');
+  const by = (k, n) => '<button type="button" class="qc-by" data-qcshow="' + k + '" aria-pressed="' + (show === k) + '"><b>' + fmtNum(n) + '</b> ' + esc(t('qc.ui.' + k, { n })) + '</button>';
+  return '<h2>' + esc(t('qc.ui.where')) + '</h2>' + F.svg +
+    '<p class="qc-where" data-qcwhere data-base="' + esc(lit) + '">' + esc(lit) + '</p>' +
+    (nC || nX ? '<p class="qc-bys" role="group" aria-label="' + esc(t('qc.ui.byAria')) + '">' + (nC ? by('ch', nC) : '') + (nX ? by('exp', nX) : '') + '</p>' : '');
 }
 
 /* the card's words and structure (the picture is drawn into .qc-pic once it is in the page) */
-export function cardHtml(id, { levelHref = () => '#/' } = {}) {
-  const C = CARDS[id], F = footSvg(id, levelHref), M = meetsOf(id), field = fieldOf(id);
+export function cardHtml(id, { levelHref = () => '#/', show = 'lens', been = new Set(), done = {} } = {}) {
+  const C = CARDS[id], M = meetsOf(id), field = fieldOf(id);
   const ends = (k, i) => '<div class="qc-ends"><span>' + esc(w(id, k + '0')) + '</span><span>' + esc(w(id, k + '1')) + '</span></div>';
   const slider = (k, ar, name) => '<div class="qc-hs"><label for="qc-' + k + '"><span class="qc-ar" aria-hidden="true">' + ar + '</span><span>' + esc(name) + '</span></label><input type="range" id="qc-' + k + '" data-qc="' + k + '" min="0" max="1000" value="500">' + ends(k) + '</div>';
-  const lit = t('qc.ui.lit', { n: F.levels }) + (F.rungs ? ' ' + t('qc.ui.litRungs', { n: F.rungs }) : '');
-  const cnt = (n, k) => '<span><b>' + fmtNum(n) + '</b> ' + esc(t('qc.ui.' + k, { n })) + '</span>';
-  const asks = field.slice(0, 3).map(k => '<li>' + esc(t('field.' + k + '.q')) + (has('field.' + k + '.who') ? '<small>' + esc(t('field.' + k + '.who')) + '</small>' : '') + '</li>').join('') || (C.ask ? '<li>' + esc(t('field.' + C.ask + '.q')) + '</li>' : '');
+  /* each question from the field, a way to where it is asked */
+  const ask = k => { const g = fieldHref(id, k, levelHref); return '<li>' + (g ? '<a class="qc-ask" href="' + esc(g) + '">' + esc(t('field.' + k + '.q')) + '</a>' : esc(t('field.' + k + '.q'))) + (has('field.' + k + '.who') ? '<small>' + esc(t('field.' + k + '.who')) + '</small>' : '') + '</li>'; };
+  const asks = field.slice(0, 3).map(ask).join('') || (C.ask ? ask(C.ask) : '');
   return '<article class="qc-card" data-q="' + esc(id) + '">' +
     '<div class="qc-alone"><header class="qc-head"><p class="qc-kick"><span class="qc-ring">' + icon(id) + '</span><span>' + esc(t('frame.q.' + id)) + '</span></p>' +
     '<h1 class="qc-q">' + esc(t(Q(id).word)) + '</h1><p class="qc-stand">' + esc(w(id, 'stand')) + '</p></header>' +
     '<figure class="qc-fig"><div class="qc-pic' + (C.two ? ' two' : '') + (C.tall ? ' tall' : '') + '" data-qcpic><canvas role="img" aria-label="' + esc(t('qc.ui.picAria')) + '"></canvas><div class="qc-labels" aria-hidden="true"></div></div>' +
     '<figcaption class="qc-cap" data-qccap>' + esc(w(id, 'cap')) + '</figcaption></figure>' +
-    '<div class="qc-band"><div class="qc-ctl"><p class="qc-hint">' + esc(t('qc.ui.drag')) + '</p>' + slider('h', '↔', w(id, 'h')) + (C.two ? slider('v', '↕', w(id, 'v')) : '') + '</div>' +
+    '<div class="qc-band"><div class="qc-ctl"><p class="qc-hint">' + esc(t('qc.ui.drag')) + '</p>' + slider('h', '↔', w(id, 'h')) + (C.two ? slider('v', '↕', w(id, 'v')) : '') + '<p class="qc-kept" data-qckept hidden><a href="#/log">' + esc(t('qc.ui.kept')) + '</a></p></div>' +
     '<div class="qc-reads" data-qcreads aria-live="polite"></div></div></div>' +
     '<aside class="qc-inlab" aria-label="' + esc(t('qc.ui.inlab')) + '">' +
-    '<section class="qc-foot"><h2>' + esc(t('qc.ui.where')) + '</h2>' + F.svg + '<p class="qc-where" data-qcwhere data-base="' + esc(lit) + '">' + esc(lit) + '</p></section>' +
-    (M.length ? '<section><h2>' + esc(t('qc.ui.meets')) + '</h2><div class="qc-mks">' + M.map((m, i) => '<button type="button" class="qc-mk" data-meet="' + esc(m.id) + '" aria-pressed="' + (i === 0) + '" aria-label="' + esc(t('qc.ui.meetAria', { q: t('frame.q.' + m.id) })) + '" title="' + esc(t('frame.q.' + m.id)) + '">' + icon(m.id) + '</button>').join('') + '</div><div class="qc-join" data-qcjoin>' + joinHtml(id, M[0]) + '</div></section>' : '') +
-    (asks ? '<section><h2>' + esc(t('qc.ui.asks')) + '</h2><ul class="qc-asks">' + asks + '</ul><p class="qc-counts">' + cnt(count(FILED.challenges, id), 'ch') + cnt(count(FILED.experiments, id), 'exp') + cnt(field.length, 'field') + '</p></section>' : '') +
+    '<section class="qc-foot">' + footHtml(id, levelHref, show, been, done) + '</section>' +
+    (M.length ? '<section><h2>' + esc(t('qc.ui.meets')) + '</h2><div class="qc-mks">' + M.map((m, i) => '<button type="button" class="qc-mk" data-meet="' + esc(m.id) + '" aria-pressed="' + (i === 0) + '" aria-label="' + esc(t('qc.ui.meetAria', { q: t('frame.q.' + m.id) })) + '" title="' + esc(t('frame.q.' + m.id)) + '">' + icon(m.id) + '</button>').join('') + '</div><div class="qc-join" data-qcjoin>' + joinHtml(id, M[0], levelHref) + '</div></section>' : '') +
+    (asks ? '<section><h2>' + esc(t('qc.ui.asks')) + '</h2><ul class="qc-asks">' + asks + '</ul>' + (field.length > 3 ? '<p class="qc-counts"><span><b>' + fmtNum(field.length) + '</b> ' + esc(t('qc.ui.field', { n: field.length })) + '</span></p>' : '') + '</section>' : '') +
     '</aside>' +
     '<div class="qc-text"><section class="qc-why"><h2>' + esc(t('qc.ui.why')) + '</h2><div class="qc-cols">' + WHY.map(k => '<div><h3>' + esc(t('qc.ui.why.' + k)) + '</h3><p>' + esc(w(id, 'why.' + k)) + '</p></div>').join('') + '</div></section>' +
     '<div class="qc-say"><p class="qc-true"><b>' + esc(t('qc.ui.true')) + '</b>' + esc(w(id, 'true')) + '<span class="qc-src" data-qcsrc>' + srcHtml(id, null) + '</span></p>' +
     '<p class="qc-open"><b>' + esc(t('qc.ui.open')) + '</b><i>' + esc(C.open ? t(C.open) : w(id, 'open')) + '</i></p></div></div></article>';
 }
-/* what joins two questions, the pair's own question, and the way to the other card */
-function joinHtml(id, m) {
+/* what joins two questions, the pair's own question, the way to the other card, and the two held together where a
+   view can hold them */
+function joinHtml(id, m, levelHref = () => '#/') {
+  const hold = pairHref(id, m.id, levelHref);
   return '<p><b>' + esc(t('frame.q.' + m.id)) + '</b><br>' + esc(t('qc.ui.joins', { join: t('frame.meet.' + m.key) })) + '</p>' +
     (has('frame.meet.' + m.key + '.q') ? '<p class="qc-pairq">' + esc(t('frame.meet.' + m.key + '.q')) + '</p>' : '') +
-    '<a class="qc-go" href="#/q/' + esc(m.id) + '">' + esc(t('qc.ui.turn')) + '</a>';
+    '<p class="qc-ways"><a class="qc-go" href="#/q/' + esc(m.id) + '">' + esc(t('qc.ui.turn')) + '</a>' + (hold ? '<a class="qc-go qc-hold" href="' + esc(hold) + '">' + esc(t('qc.ui.hold')) + '</a>' : '') + '</p>';
 }
 /* the True line's sources: its facts with their kind (src/data/facts.json, once loaded), or the lab's own model */
 function srcHtml(id, FACT) {
@@ -116,7 +190,7 @@ const PIC_MODULES = { 1: () => import('./qcpics1.js'), 2: () => import('./qcpics
 export function createQCard(stage, { levelHref = () => '#/', still = () => false } = {}) {
   const el = document.createElement('section'); el.className = 'home qcv'; el.id = 'qcard'; el.hidden = true; el.setAttribute('aria-label', t('qc.ui.aria'));
   stage.insertBefore(el, document.getElementById('page'));
-  let cur = null, pic = null, st = null, P = {}, size = { W: 0, H: 0 }, dirty = false, raf = 0, drag = null, cv = null, ctx = null, box = null, n = 0, frames = 0;
+  let cur = null, show = 'lens', pic = null, st = null, P = {}, size = { W: 0, H: 0 }, dirty = false, raf = 0, drag = null, cv = null, ctx = null, box = null, n = 0, frames = 0;
   const $ = s => el.querySelector(s);
   const watch = new MutationObserver(() => palette()), dark = matchMedia('(prefers-color-scheme: dark)');
   const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => resize()) : null;
@@ -172,9 +246,19 @@ export function createQCard(stage, { levelHref = () => '#/', still = () => false
     redraw();
   }
 
+  /* what the card reads of you: where you have been (the Map's record) and the challenges you have done */
+  const yours = () => ({ been: beenSet(localStorage), done: (stored(localStorage) || {}).done || {} });
+  /* Where it lives drawn again: as it is lit now, with where you have been since */
+  const refoot = () => { const f = $('.qc-foot'), Y = yours(); if (f) f.innerHTML = footHtml(cur, levelHref, show, Y.been, Y.done); };
+  /* what you did here, kept for your log (src/v2/qckept.js): the design kept on Only humans, the line drawn on
+     The next Moore's law; put back when the card opens again */
+  const KEEPS = { human: { get: S => (S.keep >= 0 ? { k: S.keep } : null), put: (S, o) => { S.keep = o.k; } }, moore: { get: S => ({ v: S.v }), put: (S, o) => { S.v = o.v; } } };
+  const keptNote = () => { const k = $('[data-qckept]'); if (k) k.hidden = !keptOf(localStorage)[cur]; };
+  const keep = () => { const K = KEEPS[cur]; if (K && pic && st) { keepOn(localStorage, cur, K.get(st)); keptNote(); } };
+
   function draw(id) {
-    cur = id; pic = null; drag = null;
-    el.innerHTML = '<div class="qc-wrap">' + cardHtml(id, { levelHref }) + '</div>';
+    cur = id; show = 'lens'; pic = null; drag = null;
+    el.innerHTML = '<div class="qc-wrap">' + cardHtml(id, Object.assign({ levelHref, show }, yours())) + '</div>';
     el.scrollTop = 0;
     box = $('[data-qcpic]'); cv = box.querySelector('canvas'); ctx = cv.getContext('2d'); size = { W: 0, H: 0 };
     if (ro) { ro.disconnect(); ro.observe(box); }
@@ -182,6 +266,7 @@ export function createQCard(stage, { levelHref = () => '#/', still = () => false
     facts().then(F => { if (m === n) { const s = $('[data-qcsrc]'); if (s) s.innerHTML = srcHtml(id, F); } });
     PIC_MODULES[CARDS[id].pic]().then(mod => { if (m !== n) return;
       pic = mod.PICS[id]; st = { u: pic.u0, v: pic.v0 == null ? 0.5 : pic.v0 }; if (pic.setup) pic.setup(st);
+      const was = keptOf(localStorage)[id]; if (was && KEEPS[id]) KEEPS[id].put(st, was); keptNote();
       const hu = $('[data-qc="h"]'), vv = $('[data-qc="v"]'); hu.max = pic.hstep || 1000; if (vv) vv.max = pic.vstep || 1000;
       setUV(st.u, st.v); palette(); resize(); redraw(); });
   }
@@ -194,52 +279,41 @@ export function createQCard(stage, { levelHref = () => '#/', still = () => false
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 5) drag.moved = true;
     if (drag.moved) setUV(drag.u + dx / (size.W * 0.8), drag.v - dy / (size.H * 0.8));
   });
-  el.addEventListener('pointerup', () => { if (!drag) return; if (!drag.moved && pic && pic.tap) { pic.tap(drag.px, drag.py, st); redraw(); } drag = null; });
+  el.addEventListener('pointerup', () => { if (!drag) return; const d = drag; drag = null;
+    if (!d.moved && pic && pic.tap) { const k = st.keep; pic.tap(d.px, d.py, st); redraw(); if (cur === 'human' && st.keep !== k) keep(); }
+    else if (d.moved && cur === 'moore' && st.v !== d.v) keep(); });
+  /* a slider let go (or stepped by a key): the line drawn on The next Moore's law is kept */
+  el.addEventListener('change', e => { if (e.target.dataset && e.target.dataset.qc === 'v' && cur === 'moore') keep(); });
   el.addEventListener('pointercancel', () => { drag = null; });
   el.addEventListener('pointerout', e => { if (pic && pic.hover && e.target.closest('[data-qcpic]') && !e.relatedTarget?.closest?.('[data-qcpic]')) { pic.hover(-1, -1, st); redraw(); } });
   el.addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.qc; if (!k || !pic) return; if (k === 'h') setUV(e.target.value / e.target.max, st.v, 'h'); else setUV(st.u, e.target.value / e.target.max, 'v'); });
-  /* it meets: one opened at a time */
+  /* it meets: one opened at a time. What lights where it lives: its marks, or its challenges or experiments (tapped
+     again, its marks). A lit cell: its address, one move (a level with this lens on, a level's Do, a reading page) */
   el.addEventListener('click', e => {
     const mk = e.target.closest('[data-meet]');
-    if (mk) { el.querySelectorAll('[data-meet]').forEach(b => b.setAttribute('aria-pressed', String(b === mk))); const m = meetsOf(cur).find(x => x.id === mk.dataset.meet); if (m) $('[data-qcjoin]').innerHTML = joinHtml(cur, m); return; }
-    const c = e.target.closest('[data-go]'); if (c) goLens(c.dataset.go, cur);
+    if (mk) { el.querySelectorAll('[data-meet]').forEach(b => b.setAttribute('aria-pressed', String(b === mk))); const m = meetsOf(cur).find(x => x.id === mk.dataset.meet); if (m) $('[data-qcjoin]').innerHTML = joinHtml(cur, m, levelHref); return; }
+    const by = e.target.closest('[data-qcshow]');
+    if (by) { show = show === by.dataset.qcshow ? 'lens' : by.dataset.qcshow; refoot(); const b = $('[data-qcshow="' + by.dataset.qcshow + '"]'); if (b) b.focus({ preventScroll: true }); return; }
+    const c = e.target.closest('[data-go]'); if (c) location.hash = c.dataset.go;
   });
-  el.addEventListener('keydown', e => { const c = e.target.closest && e.target.closest('[data-go]'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); goLens(c.dataset.go, cur); } });
+  el.addEventListener('keydown', e => { const c = e.target.closest && e.target.closest('[data-go]'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); location.hash = c.dataset.go; } });
   /* where it lives: what a lit cell is, said under the cut while the hand or the focus is on it */
-  const say = c => { const p = $('[data-qcwhere]'); if (!p) return; p.innerHTML = c ? '<b>' + esc(c.dataset.name) + '</b>, ' + esc(c.dataset.place) + '. ' + esc(t('qc.ui.go')) : esc(p.dataset.base); };
+  const say = c => { const p = $('[data-qcwhere]'); if (!p) return; p.innerHTML = c ? '<b>' + esc(c.dataset.name) + '</b>, ' + esc(c.dataset.place) + '. ' + esc(c.dataset.say) : esc(p.dataset.base); };
   el.addEventListener('pointerover', e => { if (e.target.closest('.qc-foot')) say(e.target.closest('[data-go]')); });
   el.addEventListener('focusin', e => { const c = e.target.closest('[data-go]'); if (c) say(c); });
   el.addEventListener('focusout', e => { if (e.target.closest('[data-go]')) say(null); });
 
-  /* a lit level tapped: that level opens, and the lens is put on there (its mark, or the lens under Ask) once the
-     level's frame is drawn; given up if the address changes first or nothing offers it in time */
-  function goLens(href, q) {
-    location.hash = href;
-    const t0 = performance.now(); let asked = false, tries = 0, lastTry = 0;
-    const open = x => !x.parentElement || !x.parentElement.closest('[hidden]');
-    const poll = () => {
-      if (location.hash !== href || performance.now() - t0 > 20000) return;
-      const on = [...document.querySelectorAll('.qlcard .qlq a[href="#/q/' + q + '"]')].some(open);
-      if (on) return;
-      const m = [...document.querySelectorAll('[data-lens="' + q + '"]')].find(open);
-      if (m && performance.now() - lastTry > 1500 && tries < 4) { tries++; lastTry = performance.now(); m.click(); }
-      else if (!m && !asked) { const a = [...document.querySelectorAll('[data-mode="ask"]')].find(x => open(x) && x.getClientRects().length); if (a) { asked = true; a.click(); } }
-      requestAnimationFrame(poll);
-    };
-    requestAnimationFrame(poll);
-  }
-
-    const api = {
+  const api = {
     show(id) {
       if (!CARDS[id]) { location.replace('#/'); return; }
       el.hidden = false; n++;
       watch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); dark.addEventListener('change', palette);
-      if (id !== cur || !el.firstChild) draw(id); else { if (ro) ro.observe(box); palette(); resize(); }
+      if (id !== cur || !el.firstChild) draw(id); else { if (ro) ro.observe(box); palette(); resize(); refoot(); }
       el.classList.toggle('still', still());
     },
     hide() { if (el.hidden) return; el.hidden = true; n++; watch.disconnect(); dark.removeEventListener('change', palette); if (ro) ro.disconnect(); if (raf) cancelAnimationFrame(raf); raf = 0; },
     /* for checks: the card open, and its controls (0..1) */
-    state: () => ({ q: el.hidden ? null : cur, u: st ? st.u : null, v: st ? st.v : null, drawn: !!pic, frames }),
+    state: () => ({ q: el.hidden ? null : cur, u: st ? st.u : null, v: st ? st.v : null, drawn: !!pic, frames, show }),
     set: (u, v) => setUV(u, v == null ? st.v : v)
   };
   window.__qcard = api;

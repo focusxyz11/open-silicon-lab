@@ -30,15 +30,43 @@ export function create() {
   const openAt = d => { const C = Game.community(V.S); return (d === 'check' ? C.breaks.map(b => V.chOf('break:' + b.of)) : []).filter(Boolean); };
   /* the pieces nobody has built yet are played at the Lab, not here: at the job, one way there that says so */
   const labWay = d => { if (d !== 'need') return []; const n = Game.community(V.S).jobs.length; return n ? [{ id: 'lab-pieces', title: t('bench.labPieces', { n }), where: t('bench.labWhere'), href: '#/build', open: true }] : []; };
-  const frameOf = (host, o) => FrameM.createFrame(host, Object.assign({ follow, askAt: d => stopsAt(d), fieldAt: d => fieldAtLevel(d).map(q => q.id),
+  const frameOf = (host, o, H = {}) => onFace(FrameM.createFrame(host, onLens(Object.assign({ follow, askAt: d => stopsAt(d), fieldAt: d => fieldAtLevel(d).map(q => q.id),
     /* the marks on the picture: every lens that lives here, strongest first, with the part it is about by its one name */
     marksAt: d => { const D = LENS_AT[d] || d, M = MARKS[D] || {}; return Lenses.lensesAt(D).map(id => ({ id, label: t('frame.q.' + id), icon: frameQ(id).icon, word: M[id] ? partWord(D, M[id]) : null })); },
     lensesAt: d => Lenses.lensesAt(LENS_AT[d] || d).map(id => ({ id, label: t('frame.q.' + id), hint: t('frame.q.' + id + '.hint'), icon: frameQ(id).icon })),
     lensCard: (q, d) => lensCard(q, LENS_AT[d] || d), onLens: (q, d, q2) => lightLens(q, LENS_AT[d] || d, q2), pairCard: (a, b, d) => pairCard(a, b, LENS_AT[d] || d),
     askedAt: d => { const A = Game.askedAtLevel(d, V.S); return A.length ? '<p class="kicker">' + esc(t('page.questions.asked')) + '</p>' + A.map(askedHtml).join('') : ''; },
     doAt: d => Game.CHALLENGES.filter(c => c.at === d).map(c => ({ id: c.id, title: titleOf(c), where: V.whereOf(c), href: V.doHref(c) }))
-      .concat(openAt(d).map(c => ({ id: c.id, title: titleOf(c), where: V.whereOf(c), href: '#/do/' + encodeURIComponent(c.id), open: true })), labWay(d)) }, o));
+      .concat(openAt(d).map(c => ({ id: c.id, title: titleOf(c), where: V.whereOf(c), href: '#/do/' + encodeURIComponent(c.id), open: true })), labWay(d)) }, o), H)), H);
   let FrameM = null;
+  /* ---- a level with a face of its card open, by its address (#549, Way.unOn): #/on/<lens>/<address> lands with that
+     lens on, #/on/<lens>+<lens>/<address> with the two held (where the second lives there too), #/on/do/<address> on
+     the level's Do. The shell routes the address under it and leaves the face wanted (V.onWant); the frame of the
+     level opens it once it is at a level where the lens lives, as soon as its view has drawn (after the view's own
+     choice of face), or when the view has landed (V.onLand). While a face opened so stays as it was, the address keeps
+     it, so a reload or a shared link comes back to it; changed by hand, the address follows, and put down, it is the
+     level's own again. Elsewhere a mark tapped is as it always was: the address does not change ---- */
+  const wanted = () => (V.onWant && V.onWant.at === location.hash ? V.onWant : null);
+  const onTry = fr => { const w = wanted(); if (!w || !fr || !fr.dock.isConnected || fr.dock.closest('[hidden]')) return;
+    const [a, b] = w.on.split('+');
+    if (a === 'do') { V.onWant = null; return fr.open('do'); }
+    if (!fr.lives(a)) return;
+    V.onWant = null; fr.open('ask', a, b); };
+  let lastFr = null;
+  function onFace(fr, H) {
+    const level = fr.level; H.fr = fr; fr.level = d => { level(d); lastFr = fr; if (wanted()) Promise.resolve().then(() => onTry(fr)); };
+    return fr;
+  }
+  /* a face changed on a level reached by its address: the address follows it */
+  function onLens(O, H) {
+    const was = O.onLens;
+    O.onLens = (q, d, q2) => { const r = was ? was(q, d, q2) : undefined, m = /^#\/on\/([^/]+)/.exec(location.hash);
+      if (m && !wanted() && H.fr && H.fr === lastFr) { const now = q ? (q2 ? q + '+' + q2 : q) : H.fr.mode() === 'do' ? 'do' : null;
+        if (now !== m[1]) history.replaceState(null, '', now ? '#/on/' + now + Way.unOn(location.hash).slice(1) : Way.unOn(location.hash)); }
+      return r; };
+    return O;
+  }
+  V.onLand = () => onTry(lastFr);
   /* ---- the thirteen as lenses (src/data/frame.js, src/engines/frame.js): under Ask, the core questions that live at
      the level in view, one at a time, each lighting on the picture what it is about ---- */
   const Lenses = createLenses({ experiments: Exp.EXPERIMENTS, stops: STOPS, challenges: Game.CHALLENGES, doHome: Way.doHome });

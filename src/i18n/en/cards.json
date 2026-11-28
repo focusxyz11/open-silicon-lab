@@ -9,6 +9,8 @@
  "qc.ui.meetAria": "It meets: {q}",
  "qc.ui.joins": "What joins them: {join}.",
  "qc.ui.turn": "Turn to that question →",
+ "qc.ui.hold": "Hold the two together →",
+ "qc.ui.kept": "Kept in your log →",
  "qc.ui.asks": "It also asks",
  "qc.ui.ch": {
   "one": "challenge",
@@ -32,6 +34,19 @@
  },
  "qc.ui.cell": "{level}, {place}",
  "qc.ui.go": "Tap to go there, looking through this question.",
+ "qc.ui.goCh": "Tap to open the challenges played there.",
+ "qc.ui.goExp": "Tap to read the experiment that runs there.",
+ "qc.ui.litCh": {
+  "one": "Lit: where a challenge of this question is played, {n} level. Tap it to play there.",
+  "other": "Lit: where a challenge of this question is played, {n} levels. Tap one to play there."
+ },
+ "qc.ui.litExp": {
+  "one": "Lit: where an experiment of this question runs, {n} level. Tap it to read it.",
+  "other": "Lit: where an experiment of this question runs, {n} levels. Tap one to read it."
+ },
+ "qc.ui.byAria": "Light where it lives by its challenges or its experiments",
+ "qc.ui.beenAria": "you have been here",
+ "qc.ui.beenKey": "A folded corner: where you have been.",
  "qc.ui.stack": "your stack",
  "qc.ui.rungAt": "a rung of your stack",
  "qc.ui.machine": "Machine",

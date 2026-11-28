@@ -60,8 +60,11 @@ export function doHome(ch) {
 const FACE = /^(design|make|use)$/;
 /* the levels the studio draws (#506) */
 export const STUDIO_LEVELS = ['chip', 'block', 'gate', 'switch'];
+/* a level with a face of its card open, #/on/<face>/<address> (docs/SYSTEM.md, "A face by its address"); unOn: the address */
+export const unOn = h => String(h || '').replace(/^#\/on\/[^/]+/, '#');
 export function whereOf(hash) {
   const p = parts(hash), k = p[0] || 'island';
+  if (k === 'on') return Object.assign(whereOf('#/' + p.slice(2).join('/')), { on: p[1] || null });
   if (k === 'ask') return Object.assign(whereOf(viewOfDepth(p[2] || 'chip')), { ask: p[1] || null });
   if (k === 'do') { const ch = challengeOf(decodeURIComponent(p[1] || '')), h = doHome(ch); return h ? whereOf(h) : ch ? cell('island', ch.place) : cell('island'); }
   if (k === 'dive') { const world = p[2] || DIVE_WORLD[p[1]] || 'datacentre'; return cell('dive', DIVE_PLACE[world] || 'datacentre', p[1] || 'chip', world === 'made' ? 'make' : 'use', { world }); }
@@ -84,11 +87,7 @@ export function whereOf(hash) {
   return cell(k === 'ecosystem' || k === 'whatif' ? 'out' : [...LOG_PAGES, 'read', 'w', 'machines'].includes(k) ? 'log' : 'island');
 }
 
-/* Steps and levels (docs/SYSTEM.md). In the studio and on the factory's line things follow each other in time: steps,
-   walked along (← →, Next →) left to right. A step may show a level of the chip (the job the whole chip, layout its
-   blocks, gates its gates; the line prints the gates, etches the switches, wires the blocks, packs the chip): only
-   those are levels, on the rail at the side, moved through in · out (↑ ↓). Describe, check, masks, and the line's
-   slicing, cleaning, depositing, testing and shipping show none: no rail, and in · out leads nowhere in the view. */
+/* Steps and levels: steps follow each other in time, a step may show a level (docs/SYSTEM.md, "Steps and levels, drawn") */
 const STEP_WORLD = { bench: 'design', line: 'journey' };
 const DESIGN_STAGE = { bench: 'designed', line: 'made' };
 /* the steps of a view, in order (the depths of its world in the weave), or [] for a view that is not a row of steps */
