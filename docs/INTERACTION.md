@@ -1,5 +1,7 @@
 # Interaction: one world, one camera, one card
 
+> **28 November 2026:** the moves (tap, in · out, along, set, hold, ask), the continuity contract and *hold means carry* are now in `docs/ONE-WORLD.md` §3. Where the two disagree, `ONE-WORLD.md` is the newer.
+
 What the lab feels like to move through, and the rules every view keeps. Written in November 2026 after the owner's
 review: going into a building meant pressing a button in a window, and coming back dropped you on the island with
 a jump; the factory was far behind the rest; the first page should already be a rich, playable surface; and nothing
