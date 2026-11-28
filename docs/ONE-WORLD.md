@@ -7,8 +7,8 @@ disagree, this document is the newer.
 
 Status: discussed with the owner on 28 November 2026 and reviewed by Claude Fable 5.2. The owner kept the suggested
 answers to the four decisions on the board *Open Silicon Lab · One world, one interaction language* (in the Open
-Silicon Lab artifacts folder). Its test is the prototype *One square, one wreck* (`docs/prototypes/one-world/`). The big
-build waits for that test (§7).
+Silicon Lab artifacts folder). Its test is the prototype *One square, one wreck* (`docs/prototypes/one-world/`). The
+build is nine tasks, #571 to #579, planned for one night (28 to 29 November), with the test run beside it (§7).
 
 ## The problem
 
@@ -229,18 +229,14 @@ people won, other people's runs as ghosts on the field, the ledger's first-attem
 are, what they broke and why. If they need words to answer, the model is only an address scheme. The prototype runs
 it: open `docs/prototypes/one-world/index.html` with `?words=0`.
 
-**The build, after the test**, one task issue each:
-1. `focus` in the address: one module that reads and writes it, the routes declared, a test that fails on an undeclared
-   route.
-2. The engines take their guesses as parameters (`HEAT_LIMIT`, `GATE_WIRE`, `TRIP`), so a what-if is the engine's own
-   answer.
-3. One helper for the stage's material (drawn, solid, lit), used by the stack, the studio, the line and the dive.
-4. Grain for how sure, on every element, beside the pill.
-5. The vital sign and the carry's spine in the stack, the beat seen from every rung.
-6. `THREAD`, the ghost run, as data with its engine checks.
-7. What moved most, after every change of a dial.
-8. The Map as the world pulled back.
-9. Hold: *hold* means carry; the challenges as beats on the curve.
+**The build, in one night** (the owner, 28 November: the test runs beside it, not before), one task issue each, in
+three waves:
+
+| Wave | Tasks |
+| --- | --- |
+| 1 | #573 the stage as a material → #574 grain and the model horizon → #575 the heartbeat and the spine; #572 the engines take their guesses as parameters → #577 the ghost run (`THREAD`) |
+| 2 | #571 `focus` in the address, every route declared → #578 the Map as the world pulled back; #576 what moved most |
+| 3 | #579 *hold* means carry: Hold's square carried into the stack, which takes `focus` |
 
 ## Open
 
