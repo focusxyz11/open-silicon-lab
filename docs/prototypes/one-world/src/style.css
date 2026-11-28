@@ -1,0 +1,124 @@
+/* One square, one wreck. The lab's ground and ink, night or day (base.css); Hold's square, red and display face for the
+   wall; Besley for names and questions, Atkinson for words, Martian Mono drawn narrow for figures, as in Your stack.
+   Red is the signal (a break, the wall); the lab's blue is yours (a dial you set, a way in); warm is heat. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#dfe8f2,#0b1120);--solid:light-dark(#fff,#111a2b);--panel:light-dark(rgba(255,255,255,.86),rgba(16,23,38,.86));
+ --line:light-dark(rgba(40,60,90,.2),rgba(160,180,210,.22));--ink:light-dark(#16202e,#eef2f8);--muted:light-dark(#5b6a80,#9aa8bd);
+ --accent:light-dark(#2f7de1,#5aa9ff);--on-accent:light-dark(#fff,#06101f);--sig:light-dark(#e5401a,#ff6a45);--warm:light-dark(#b86f0c,#ffb347);
+ --sans:"Atkinson Hyperlegible Next",system-ui,sans-serif;--serif:"Besley",Georgia,serif;--mono:"Martian Mono",ui-monospace,Menlo,monospace;--display:"Anton",Impact,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:15px/1.4 var(--sans);-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+#world{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+/* the picture fades under the corner and the foot, so words there stay clear */
+body::before,body::after{content:"";position:fixed;left:0;right:0;z-index:5;pointer-events:none}
+body::before{top:0;height:64px;background:linear-gradient(var(--bg) 30%,transparent)}
+body::after{bottom:0;height:150px;background:linear-gradient(transparent,var(--bg) 58%)}
+.tag.vital{font-size:11.5px;color:var(--ink)}.tag.vital b{font-weight:600}.tag.vital.sig b{color:var(--sig)}.tag.vital.acc b{color:var(--accent)}
+
+/* the corner: who made it, and four quiet tools. No bar, no map, no menu. */
+#top{position:fixed;z-index:20;top:0;left:0;right:0;height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;pointer-events:none}
+#top>*{pointer-events:auto}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.brand span{display:flex;flex-direction:column;line-height:1.1}
+.brand b{font:700 15px/1.1 var(--serif)}.brand i{font:400 10.5px/1.3 var(--mono);font-style:normal;font-stretch:80%;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.logo{width:24px;height:24px;flex:none}.logo .fr{fill:none;stroke:var(--ink);stroke-width:5}.logo .cut{fill:none;stroke:var(--ink);stroke-width:4}.logo .cell{fill:var(--sig)}
+.tools{display:flex;align-items:center;gap:10px}
+.lnk{background:none;border:0;padding:6px 4px;font:500 13px/1 var(--sans);color:var(--accent);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--accent) 40%,transparent);text-underline-offset:3px}
+.round{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:none;display:grid;place-items:center;color:var(--muted)}
+.round:hover{border-color:var(--muted);color:var(--ink)}.round[aria-pressed=true]{color:var(--ink);border-color:var(--muted)}
+#sound .on{opacity:0}#sound[aria-pressed=true] .on{opacity:1}
+
+/* the wall: Hold's last square, before it is carried */
+.wall{position:fixed;z-index:4;pointer-events:none;text-align:left;transition:opacity .35s}
+.wall p{margin:0}
+.kick{font:400 12px/1.3 var(--mono);font-stretch:80%;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.count{font:400 clamp(30px,4vw,54px)/1 var(--display);color:var(--sig);margin:6px 0 10px!important;letter-spacing:.01em}
+.wline{font:400 16px/1.45 var(--sans);max-width:320px}
+.holdw{position:fixed;z-index:6;display:flex;align-items:center;gap:16px;transition:opacity .35s}
+.holdb{width:96px;height:96px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:400 26px/1 var(--display);letter-spacing:.02em;text-transform:uppercase;position:relative;box-shadow:0 0 0 10px color-mix(in srgb,var(--ink) 9%,transparent);touch-action:none;user-select:none;-webkit-user-select:none}
+.holdb::after{content:"";position:absolute;inset:-10px;border-radius:50%;background:conic-gradient(var(--sig) calc(var(--p,0)*360deg),transparent 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px))}
+.holdw p{margin:0;font:500 11.5px/1.5 var(--mono);font-stretch:80%;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);max-width:200px}
+.holdw p b{color:var(--ink);font-weight:600}
+
+/* words on things: each plate's name, how true it is, and its figures, standing on the plate's front corner */
+#labels,#ctl,#marks{position:fixed;inset:0;pointer-events:none;z-index:8}
+.plab{position:absolute;transform:translate(-100%,-50%);text-align:right;white-space:nowrap;transition:opacity .25s}
+.plab.in{transform:translateY(-100%);text-align:left;padding:0 0 4px 2px}
+.plab h3{margin:0;font:700 16px/1.15 var(--serif);display:flex;align-items:baseline;justify-content:flex-end;gap:8px;flex-direction:row-reverse}
+.plab.in h3{justify-content:flex-start;flex-direction:row}
+.fid{display:inline-flex;align-items:center;gap:5px;font:400 10.5px/1 var(--mono);font-stretch:78%;color:var(--muted);background:none;border:0;padding:0;pointer-events:auto}
+.g{display:inline-flex;align-items:flex-end;gap:1.5px;height:10px}.g u{width:2.5px;border:1px solid currentColor;opacity:.45}.g u:nth-child(1){height:3.5px}.g u:nth-child(2){height:5.5px}.g u:nth-child(3){height:7.5px}.g u:nth-child(4){height:10px}
+.g1 u:nth-child(-n+1),.g2 u:nth-child(-n+2),.g3 u:nth-child(-n+3){background:currentColor;opacity:1}
+.figs{margin-top:3px;display:grid;grid-template-columns:auto auto;justify-content:end;gap:0 9px;font:400 11.5px/1.45 var(--mono);font-stretch:82%;color:var(--muted)}
+.figs b{font-weight:500;color:var(--ink);text-align:right}.figs .bad,.figs .bad+span{color:var(--sig)}
+.none{margin-top:3px;font:italic 400 12.5px/1.35 var(--serif);color:var(--muted);white-space:normal;max-width:240px}
+.ptl{position:absolute;transform:translateY(-100%);padding-bottom:2px;font:400 10px/1.2 var(--mono);font-stretch:78%;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);white-space:nowrap;transition:opacity .25s}
+.tag{position:absolute;transform:translate(-50%,-100%);font:500 10.5px/1.2 var(--mono);font-stretch:80%;white-space:nowrap;padding-bottom:2px;transition:opacity .25s}
+.tag.sig{color:var(--sig)}.tag.acc{color:var(--accent)}.tag.mut{color:var(--muted)}.tag.warm{color:var(--warm)}
+.pin{position:absolute;transform:translate(0,-50%);display:flex;align-items:center;gap:6px;font:500 12px/1 var(--mono);font-stretch:82%;color:var(--ink);background:none;border:0;padding:0;pointer-events:auto}
+.pin::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2px var(--bg),0 3px 0 -1px var(--ink)}
+.diff{position:absolute;transform:translate(-100%,-50%);display:flex;gap:6px;align-items:baseline;font:500 11.5px/1 var(--mono);font-stretch:82%;color:var(--ink);white-space:nowrap;animation:diffIn .3s ease-out both;padding-bottom:8px}
+.diff b{color:var(--accent);font-weight:600}.diff i{font-style:normal;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.05em}
+@keyframes diffIn{from{opacity:0}}
+.diff.ph{transform:translateY(-100%)}
+.diff{transition:opacity .6s}
+.horiz{position:absolute;transform:translateY(-50%);font:400 10px/1.25 var(--mono);font-stretch:78%;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);white-space:nowrap;background:none;border:0;padding:0;pointer-events:auto;text-align:left}
+
+/* dials on the things they change: yours are solid, a guess is dotted and springs back, a measurement is a pin */
+.dial{position:absolute;pointer-events:none;opacity:0;transition:opacity .25s}
+.dial input{-webkit-appearance:none;appearance:none;width:100%;height:24px;margin:0;background:transparent;cursor:ew-resize;display:block}
+.dial input::-webkit-slider-runnable-track{height:2px;background:color-mix(in srgb,var(--accent) 35%,transparent);border-radius:1px}
+.dial.guess input::-webkit-slider-runnable-track{background:repeating-linear-gradient(90deg,var(--muted) 0 2px,transparent 2px 6px);opacity:.6}
+.dial input::-moz-range-track{height:2px;background:color-mix(in srgb,var(--accent) 35%,transparent)}
+.dial input::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-8px;background:var(--accent);border:2px solid var(--bg);transform:rotate(45deg);border-radius:2px;box-shadow:0 0 0 1px var(--accent)}
+.dial input::-moz-range-thumb{width:13px;height:13px;background:var(--accent);border:2px solid var(--bg);transform:rotate(45deg);border-radius:2px}
+.dial.guess input::-webkit-slider-thumb{background:var(--bg);border:2px dotted var(--ink);box-shadow:none;border-radius:50%;transform:none;width:18px;height:18px;margin-top:-9px}
+.dial.guess input::-moz-range-thumb{background:var(--bg);border:2px dotted var(--ink);border-radius:50%;transform:none}
+.dial label{position:absolute;top:22px;left:0;font:500 10.5px/1.25 var(--mono);font-stretch:80%;color:var(--accent);white-space:nowrap;text-transform:uppercase;letter-spacing:.05em}
+.dial.guess label{color:var(--muted)}
+.dial .ticks{position:absolute;top:22px;left:0;right:0;display:flex;justify-content:space-between;font:400 10.5px/1.2 var(--mono);font-stretch:80%;color:var(--muted)}
+.dial .ticks span.on{color:var(--accent);font-weight:600}
+
+/* the questions, risen where what you built makes them real; never listed, at most three */
+.mark{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:7px;background:none;border:0;padding:0;pointer-events:auto;animation:rise .9s cubic-bezier(.2,.8,.2,1) both}
+.mark i{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--ink);background:var(--bg);display:grid;place-items:center;font:700 12px/1 var(--serif);font-style:normal;position:relative}
+.mark i::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:1px solid var(--ink);opacity:0;animation:ring 2.4s ease-out infinite}
+.mark span{font:500 11px/1 var(--mono);font-stretch:80%;text-transform:uppercase;letter-spacing:.06em;color:var(--ink);background:color-mix(in srgb,var(--bg) 70%,transparent);padding:2px 3px;border-radius:3px}
+.mark.new i{border-color:var(--sig);color:var(--sig)}.mark.new i::after{border-color:var(--sig)}
+@keyframes rise{from{opacity:0;transform:translate(-50%,10px)}}
+@keyframes ring{0%{opacity:.6;transform:scale(.8)}70%,100%{opacity:0;transform:scale(1.5)}}
+.card{position:fixed;z-index:30;width:min(400px,calc(100vw - 28px));background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:12px;padding:16px 18px 14px;box-shadow:0 18px 50px light-dark(rgba(30,50,80,.18),rgba(0,0,0,.5))}
+.card .k{font:500 10.5px/1.2 var(--mono);font-stretch:80%;text-transform:uppercase;letter-spacing:.07em;color:var(--sig);margin:0 0 7px}
+.card h2{margin:0 0 10px;font:600 19px/1.3 var(--serif);text-wrap:balance}
+.card p{margin:0 0 10px;font:400 14.5px/1.5 var(--sans)}
+.card .rest{display:flex;align-items:center;gap:7px;font:400 11px/1.3 var(--mono);font-stretch:80%;color:var(--muted);margin:2px 0 12px}
+.card button{background:none;border:1px solid var(--line);border-radius:6px;padding:7px 12px;font:600 13px/1 var(--sans)}
+.card button:hover{border-color:var(--muted)}
+
+/* the foot: one line of words, and the chip's life, the one control under the picture */
+#foot{position:fixed;z-index:12;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 16px 18px;pointer-events:none}
+#say{margin:0;max-width:660px;text-align:center;font:400 15px/1.45 var(--sans);color:var(--ink);text-wrap:balance;min-height:22px;transition:opacity .3s}
+body.nowords #say{opacity:0}
+.life{display:flex;align-items:center;gap:4px;background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:12px;padding:5px;pointer-events:auto;transition:opacity .35s}
+.life button{display:flex;align-items:center;gap:9px;border:0;background:none;border-radius:8px;padding:8px 14px 8px 11px;font:600 13.5px/1 var(--sans);color:var(--muted)}
+.life button:hover{color:var(--ink)}
+.life button[aria-pressed=true]{background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--ink)}
+.life .arr{padding:8px 9px;font:600 15px/1 var(--sans)}
+.life .sw{width:16px;height:16px;border-radius:2px;flex:none}
+.sw.design{border:1.5px solid var(--accent)}
+.sw.make{background:color-mix(in srgb,var(--ink) 55%,var(--bg))}
+.sw.use{background:var(--accent);box-shadow:0 0 9px var(--accent)}
+.life.off{opacity:0;pointer-events:none}
+
+@media (max-width:700px){
+ #top{height:52px;padding:0 12px}.brand i{display:none}.lnk{display:none}
+ .figs .x{display:none}.plab h3{font-size:13.5px}.figs{font-size:10.5px}
+ .life button{padding:8px 9px;font-size:12.5px;gap:6px}.life .arr{display:none}
+ #say{font-size:13.5px}.mark span{font-size:9.5px}.mark i{width:18px;height:18px;font-size:10px}.holdb{width:80px;height:80px;font-size:22px}
+ .wline{font-size:14px;max-width:260px}
+}
+@media (prefers-reduced-motion:reduce){.mark,.mark i::after,.diff{animation:none}}

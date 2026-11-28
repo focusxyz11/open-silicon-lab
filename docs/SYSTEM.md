@@ -1,5 +1,7 @@
 # The system
 
+> **28 November 2026:** the world state every view shares (`focus`), the interaction language, the design system (materials, grain, pins, dials and guesses) and the main thread are in `docs/ONE-WORLD.md`. Where the two disagree, `ONE-WORLD.md` is the newer.
+
 How every view of the lab shows content and how a visitor moves. Read this before adding a view, a part, a
 question, a challenge or a story. `docs/WORLD.md` says what the chip world holds; this says how it is shown.
 

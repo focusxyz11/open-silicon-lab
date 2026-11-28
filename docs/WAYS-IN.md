@@ -1,5 +1,7 @@
 # The ways in
 
+> **28 November 2026:** `docs/ONE-WORLD.md` answers #524 with a rule rather than a menu: *along* changes the stage and keeps the thing in hand and its rung, where it lands is shown before you take it, and the Map becomes the world pulled back.
+
 Every way into the lab, where it lands, what is on the screen then, the moves from there, and how deep it is: how many
 things a newcomer must understand before the first useful tap. Written for #524 (the owner, 27 November 2026: "without
 the whole view, it leads to some place in the island; entering the island too deep is still unsolved"), by Claude Opus

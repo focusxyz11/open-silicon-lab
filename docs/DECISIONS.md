@@ -248,3 +248,18 @@ Recorded in the repository on the day (the first version of this file); kept wor
   fast and slow modes. Why: the owner holds it for now.
 - **Whole beats parts stays its own question for now;** whether it folds into *Emergence* is decided once both cards
   exist. Why: the overlap is easier to judge with the two cards side by side.
+- **One world: one state, one language, one thread** (`docs/ONE-WORLD.md`). Discussed with the owner and reviewed by
+  Claude Fable 5.2. The owner kept the suggested answers to the four decisions on the board *One world, one interaction
+  language*. (1) One `focus` object in the address, with the thing, the rung, the stage, time, the version, the
+  question and how sure. Visitors feel three of these: the thing in hand, how close and which stage. History is time,
+  one scrubber, not a version, and other versions are ghosts. Every route is declared and flown through visibly. (2) The
+  stage is a material (designed drawn, made solid, in use lit and flowing). How sure is shown by grain, not by line
+  style. Measurements are pins, your settings are dials, and guesses are dotted dials that spring back and never enter
+  your record. (3) The main thread is a chain of consequences computed by the carry, with a protagonist (Hold's square),
+  a vital sign (the mind's heartbeat) and what moved most after each change. The default chain is the lab's ghost run and
+  a test fixture (`THREAD`), rebuilt from what the engines compute, never the default path. (4) A prototype comes before
+  the big build: *One square, one wreck* (`docs/prototypes/one-world/`), with Fable's test (three newcomers, hints
+  hidden, 90 seconds: where are they, what did they break, why). Why: the owner sees the lab's views as separate pages
+  sharing a style, and immersion as continuity of objects, states and interactions. The code says *where you are* five
+  ways, and the documents name three spines. Hold keeps press-and-hold with one meaning, carry, which answers the
+  feedback of 27 November.
