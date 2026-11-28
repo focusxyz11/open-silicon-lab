@@ -263,3 +263,11 @@ Recorded in the repository on the day (the first version of this file); kept wor
   sharing a style, and immersion as continuity of objects, states and interactions. The code says *where you are* five
   ways, and the documents name three spines. Hold keeps press-and-hold with one meaning, carry, which answers the
   feedback of 27 November.
+- **The one-world build starts now, all nine tasks in one night** (#571 to #579, filed from `docs/ONE-WORLD.md` §7),
+  and the 90-second test with three newcomers runs beside it instead of before it. This changes the fourth point of
+  the one-world decision above (a prototype before the big build). The nine are labelled `priority` and planned in
+  three waves: #573, #574, #575 (the stack's look) and #572, #577 (the engines and the ghost run) first; then #571,
+  #578 (`focus` and the Map) and #576 (what moved most); then #579 (Hold's square carried into the stack). The new Map
+  replaces the old one tonight, kept first on a named branch, and the owner reviews it on the live site. Why: the
+  owner's call after the prototype was merged ("go ahead", "let's plan to run all in one night").
+
