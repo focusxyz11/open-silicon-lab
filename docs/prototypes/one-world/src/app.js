@@ -26,7 +26,7 @@ let curves = { mine: M.failCurve(S.care), today: M.failCurve(M.EXAMPLE.care) };
 function writeHash() {
   const f = { at: S.at === 'wall' ? 'wall' : S.focus != null ? RUNGS[S.focus] : 'stack', stage: S.stage, V: S.V.toFixed(3), care: S.care };
   if (S.q) f.q = S.q;
-  history.replaceState(null, '', '#' + new URLSearchParams(f).toString());
+  try { history.replaceState(null, '', '#' + new URLSearchParams(f).toString()); } catch (e) { /* a sandboxed frame may refuse; the state still lives in S */ }
 }
 function readHash() {
   const h = new URLSearchParams(location.hash.slice(1)), at = h.get('at');
