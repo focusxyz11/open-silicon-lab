@@ -2,43 +2,51 @@
    Digital meets physical, Whole beats parts, Trust without inspection, Efficiency fuels use. Each is
    { u0, v0?, hstep?, setup?(S), frame(g, S) → { reads, cap? } }; g: c (the canvas), W, H, box, u, v, P (the palette),
    lab(x, y, words, class, align). Nothing moves by itself: a picture is drawn again only when its controls change.
-   Words: qc.<id>.l.* (on the picture, as HTML) and qc.<id>.r.* (its measures), src/i18n/en/cards.json. */
+   Words: qc.<id>.l.* (on the picture, as HTML) and qc.<id>.r.* (its measures), src/i18n/en/cards.json. Every measure
+   comes from an engine (#550); Perfect fails, Whole beats parts and Efficiency fuels use show the single case and the
+   whole law side by side, stacked on a phone (#551, the prototype's round two). */
 import { t } from '../core/i18n.js';
 import { exhaust } from '../engines/floor.js';
-import { clamp, lerp, rng, gauss, erfc, disc, big, times, pct, oneIn, howLong, whole } from './qckit.js';
+import { wafer, lateAt, wire } from '../engines/lens.js';
+import { blockOk, VOTER } from '../engines/redundancy.js';
+import { rebound } from '../engines/bet.js';
+import { clamp, lerp, rng, gauss, disc, big, times, pct, oneIn, howLong, whole } from './qckit.js';
 
 const w = (id, k, v) => t('qc.' + id + '.' + k, v);
 export const PICS = {};
 
-/* ---- Perfect fails: one drawing, many copies, each its own speed (a stand-in spread for perfect() of lens.js) ---- */
+/* ---- Perfect fails: one drawing, one wafer of copies, and the spread of when each one's slowest signal arrives
+   (wafer() and lateAt() of src/engines/lens.js) ---- */
 PICS.perfect = {
   u0: 0.615,
-  setup(S) {
-    const r = rng(7); S.cols = 18; S.rows = 8; S.d = [];
-    for (let j = 0; j < S.rows; j++) for (let i = 0; i < S.cols; i++) {
-      const x = (i + 0.5) / S.cols * 2 - 1, y = (j + 0.5) / S.rows * 2 - 1;
-      S.d.push(0.86 + 0.05 * gauss(r) + 0.045 * (0.7 * x * x + 0.3 * y * y));   /* a little slower toward the wafer's edge */
-    }
-  },
+  setup(S) { S.n = 14; S.d = wafer(rng(7), S.n); },
   frame(g, S) {
-    const { c, P, box: B } = g, T = lerp(1.32, 0.8, g.u);
-    const s = Math.min(B.w / S.cols, B.h / S.rows), x0 = B.x + (B.w - s * S.cols) / 2, y0 = B.y + (B.h - s * S.rows) / 2;
-    let late = 0;
-    S.d.forEach((d, k) => {
-      const x = x0 + (k % S.cols) * s + s * 0.1, y = y0 + ((k / S.cols) | 0) * s + s * 0.1, wd = s * 0.8, fail = d > T, p = clamp((d / T - 0.55) / 0.45, 0.04, 1);
-      if (fail) late++;
-      c.globalAlpha = 1; c.strokeStyle = fail ? P.red : P.line; c.lineWidth = fail ? 1.5 : 1; c.strokeRect(x + 0.5, y + 0.5, wd - 1, wd - 1);
-      c.fillStyle = fail ? P.red : P.ink; c.globalAlpha = fail ? 0.85 : 0.55;
-      c.fillRect(x + 3, y + 3, Math.max(0, (wd - 6) * p), wd - 6);
-    });
+    const { c, P, box: B } = g, T = lerp(1.32, 0.8, g.u), wide = B.w > 520, M = lateAt(S.d, T);
+    /* the wafer: every copy where it was made, darker the closer it comes to late */
+    const Wd = wide ? Math.min(B.h, B.w * 0.4) : Math.min(B.h * 0.42, B.w * 0.5), wx = wide ? B.x : B.x + (B.w - Wd) / 2, wy = wide ? B.y + (B.h - Wd) / 2 : B.y, cs = Wd / S.n;
+    c.strokeStyle = P.line; c.lineWidth = 1; disc(c, wx + Wd / 2, wy + Wd / 2, Wd / 2); c.stroke();
+    for (const k of S.d) { const fail = k.d > T;
+      c.globalAlpha = fail ? 0.9 : 0.15 + 0.7 * clamp((k.d / T - 0.6) / 0.4); c.fillStyle = fail ? P.red : P.ink; c.fillRect(wx + k.i * cs + 1.2, wy + k.j * cs + 1.2, Math.max(0, cs - 2.4), Math.max(0, cs - 2.4)); }
     c.globalAlpha = 1;
+    /* the same copies, each a square set down at the moment its slowest signal arrives; the tick is a line across them */
+    const hx = wide ? wx + Wd + 34 : B.x + 4, hw = B.x + B.w - hx - 6, hy0 = wide ? B.y + 18 : wy + Wd + 26, base = B.y + B.h - 22, lo = 0.72, hi = 1.36, bw = 0.0125, X = v => hx + hw * (v - lo) / (hi - lo);
+    const q = Math.max(2.5, Math.min(hw * bw / (hi - lo) - 1, (base - hy0) / 22 - 1)), cnt = {};
+    for (const k of S.d) { const b = Math.floor((k.d - lo) / bw), m = cnt[b] = (cnt[b] || 0) + 1, fail = k.d > T;
+      c.globalAlpha = fail ? 0.9 : 0.6; c.fillStyle = fail ? P.red : P.ink; c.fillRect(X(lo + b * bw), base - m * (q + 1), q, q); }
+    c.globalAlpha = 1; c.strokeStyle = P.line; c.lineWidth = 1; c.beginPath(); c.moveTo(hx, base + 0.5); c.lineTo(hx + hw, base + 0.5); c.stroke();
+    c.fillStyle = P.red; c.globalAlpha = 0.07; c.fillRect(X(T), hy0, hx + hw - X(T), base - hy0); c.globalAlpha = 1;
+    c.strokeStyle = P.blue; c.lineWidth = 2.5; c.beginPath(); c.moveTo(X(T), hy0 - 4); c.lineTo(X(T), base + 5); c.stroke(); c.fillStyle = P.blue; c.fillRect(X(T) - 5, hy0 + (base - hy0) / 2 - 16, 10, 32);
+    g.lab(X(T), hy0 - 22, w('perfect', 'l.tick'), 'ink', 'c'); g.lab(hx, base + 5, w('perfect', 'l.early')); g.lab(hx + hw, base + 5, w('perfect', 'l.late'), M.late ? 'bad' : '', 'r');
+    if (wide) g.lab(wx + Wd / 2, wy - 20, w('perfect', 'l.wafer'), '', 'c');
     return { reads: [
-      { v: t('qc.n.of', { a: whole(late), b: whole(S.d.length) }), k: w('perfect', 'r.fail'), tone: late ? 'bad' : 'good' },
-      { v: times(1 / T), k: w('perfect', 'r.clock') }] };
+      { v: t('qc.n.of', { a: whole(M.late), b: whole(M.of) }), k: w('perfect', 'r.fail'), tone: M.late ? 'bad' : 'good' },
+      { v: times(1 / T), k: w('perfect', 'r.clock') },
+      { v: pct(M.spread), k: w('perfect', 'r.spread') }] };
   }
 };
 
-/* ---- Digital meets physical: one wire, a line, and what is read (the formulas of digital() and cleanOne(), lens.js) ---- */
+/* ---- Digital meets physical: one wire, a line, and what is read (wire() of src/engines/lens.js, the formula of its
+   digital() and cleanOne()) ---- */
 PICS.dig = {
   u0: 0.42,
   setup(S) { const r = rng(21); S.bits = Array.from({ length: 400 }, () => (r() < 0.5 ? 1 : 0)); S.nz = Array.from({ length: 4000 }, () => gauss(r)); },
@@ -63,35 +71,43 @@ PICS.dig = {
     }
     g.lab(12, B.y, w('dig', 'l.one')); g.lab(12, B.y + bandH - 12, w('dig', 'l.zero'));
     g.lab(W - 12, B.y, w('dig', 'l.wire'), '', 'r'); g.lab(W - 12, sqY - 26, w('dig', 'l.bits'), '', 'r');
-    const wrong = 0.5 * erfc((s / 2) / (sig * Math.SQRT2));
+    const { wrong, energy } = wire(sig, s);
     return { reads: [
       { v: oneIn(wrong), k: w('dig', 'r.wrong'), tone: wrong > 1e-3 ? 'bad' : '' },
-      { v: times(s * s), k: w('dig', 'r.energy') }] };
+      { v: times(energy), k: w('dig', 'r.energy') }] };
   }
 };
 
-/* ---- Whole beats parts: copies that vote (von Neumann 1956; the formula of blockOk in src/engines/redundancy.js,
-   the vote lab's own engine, written again here: a view's file may not import another view's) ---- */
-const VOTER_P = 0.003;
-const choose = (n, k) => { let x = 1; for (let i = 1; i <= k; i++) x = x * (n - k + i) / i; return x; };
-export function blockOk(p, n) { const r = 1 - p; if (n === 1) return r; let ok = 0; for (let k = Math.ceil((n + 1) / 2); k <= n; k++) ok += choose(n, k) * r ** k * p ** (n - k); return ok * (1 - VOTER_P); }
+/* ---- Whole beats parts: copies that vote (von Neumann 1956; blockOk() and the voter of src/engines/redundancy.js,
+   the vote lab's own engine): ten runs, beside the whole law at once ---- */
+const NS = [1, 3, 5, 7, 9];
 PICS.vn = {
   u0: 0.25, v0: 0.5, hstep: 4,
   frame(g) {
-    const { c, P, box: B } = g, n = [1, 3, 5, 7, 9][Math.round(g.u * 4)], p = 0.01 * Math.pow(60, g.v);
-    const R = 10, rowH = Math.min(30, (B.h - 22) / R), q = rowH * 0.6;
-    const wParts = n * rowH, gap = Math.min(70, B.w * 0.12), total = wParts + gap * 2 + rowH * 1.3, x0 = B.x + (B.w - total) / 2, xv = x0 + wParts + gap, xw = xv + gap;
+    const { c, P, box: B } = g, ni = Math.round(g.u * 4), n = NS[ni], p = 0.01 * Math.pow(60, g.v), wide = B.w > 520;
+    /* ten runs: what each part answered, and what their vote gave */
+    const R = 10, lw = wide ? B.w * 0.44 : B.w, lh = wide ? B.h : B.h * 0.46, rowH = Math.min(26, (lh - 22) / R), q = rowH * 0.6;
+    const wParts = n * rowH, gap = Math.min(54, lw * 0.1), total = wParts + gap * 2 + rowH * 1.1, x0 = B.x + Math.max(0, (lw - total) / 2), xv = x0 + wParts + gap, xw = xv + gap;
     for (let r = 1; r <= R; r++) {
-      const y = B.y + 24 + (r - 1) * rowH + rowH / 2, rr = rng((r + 1000) * 7919 + 17); let bad = 0;
+      const y = B.y + 24 + (r - 1) * rowH + rowH / 2, rr = rng((1000 - r) * 7919 + 17); let bad = 0;
       for (let i = 0; i < 9; i++) { const wr = rr() < p; if (i >= n) continue; if (wr) bad++;
         c.globalAlpha = wr ? 0.95 : 0.4; c.fillStyle = wr ? P.red : P.ink; c.fillRect(x0 + i * rowH + (rowH - q) / 2, y - q / 2, q, q); }
-      const wrong = n === 1 ? bad > 0 : bad > n / 2 || rr() < VOTER_P;
+      const wrong = n === 1 ? bad > 0 : bad > n / 2 || rr() < VOTER.p;
       c.globalAlpha = 0.5; c.strokeStyle = P.muted; c.lineWidth = 1; c.beginPath(); c.moveTo(x0 + wParts + 4, y); c.lineTo(xw - 4, y); c.stroke();
-      if (n > 1) { c.globalAlpha = 1; c.fillStyle = P.solid; disc(c, xv, y, 5); c.fill(); c.strokeStyle = P.muted; c.stroke(); }
+      if (n > 1) { c.globalAlpha = 1; c.fillStyle = P.solid; disc(c, xv, y, 4.5); c.fill(); c.strokeStyle = P.muted; c.stroke(); }
       c.globalAlpha = 1; c.fillStyle = wrong ? P.red : P.ink; const Q2 = rowH * 0.8; c.fillRect(xw, y - Q2 / 2, Q2, Q2);
     }
-    c.globalAlpha = 1;
-    g.lab(x0 + wParts / 2, B.y, n === 1 ? w('vn', 'l.one') : w('vn', 'l.parts', { n }), '', 'c'); if (n > 1 && gap > 58) g.lab(xv, B.y, w('vn', 'l.vote'), '', 'c'); g.lab(xw + rowH * 0.4, B.y, w('vn', 'l.whole'), 'ink', 'c');
+    g.lab(x0 + wParts / 2, B.y, n === 1 ? w('vn', 'l.one') : w('vn', 'l.parts', { n }), '', 'c'); g.lab(xw + rowH * 0.4, B.y, w('vn', 'l.whole'), 'ink', 'c');
+    /* the whole law at once: for every number of copies and every kind of part, does the vote help or harm? */
+    const rows = 12, mx = wide ? B.x + lw + 70 : B.x + 62, my = wide ? B.y + 22 : B.y + lh + 30, mw = B.x + B.w - mx - 8, mh = B.y + B.h - my - 22, cw = mw / 5, chh = mh / rows;
+    for (let a = 0; a < 5; a++) for (let b = 0; b < rows; b++) {
+      const pp = 0.01 * Math.pow(60, 1 - b / (rows - 1)), gain = Math.log10((1 - blockOk(pp, NS[a])) / pp), x = mx + a * cw, y = my + b * chh;
+      c.fillStyle = gain < -0.01 ? P.green : gain > 0.01 ? P.red : P.muted; c.globalAlpha = gain < -0.01 ? clamp(0.14 + -gain * 0.2, 0, 0.9) : gain > 0.01 ? clamp(0.3 + gain * 2.5, 0, 0.9) : 0.12;
+      c.fillRect(x + 1, y + 1, Math.max(0, cw - 2), Math.max(0, chh - 2));
+    }
+    c.globalAlpha = 1; const yb = my + (1 - g.v) * (rows - 1) * chh; c.strokeStyle = P.blue; c.lineWidth = 2.5; c.strokeRect(mx + ni * cw + 1, yb + 1, Math.max(0, cw - 2), Math.max(0, chh - 2));
+    NS.forEach((k, a) => g.lab(mx + (a + 0.5) * cw, my + mh + 4, whole(k), a === ni ? 'ink' : '', 'c'));
+    g.lab(mx - 8, my, w('vn', 'l.wrong', { p: pct(0.6) }), '', 'r'); g.lab(mx - 8, my + mh - 14, w('vn', 'l.wrong', { p: pct(0.01) }), '', 'r'); g.lab(mx + mw / 2, my - 20, w('vn', 'l.copies'), '', 'c');
     const whole1 = 1 - blockOk(p, n);
     return { reads: [
       { v: oneIn(whole1), k: w('vn', 'r.whole'), tone: whole1 < p * 0.999 ? 'good' : n > 1 ? 'bad' : '' },
@@ -124,16 +140,31 @@ PICS.trust = {
   }
 };
 
-/* ---- Efficiency fuels use: cheaper answers, more of them (jevons() of src/engines/bet.js, its elasticity freed) ---- */
+/* ---- Efficiency fuels use: cheaper answers, more of them (rebound() of src/engines/bet.js, the formula of Jevons' bet,
+   its elasticity freed): the answers themselves, beside where their total leads ---- */
+const CHEAPEST = 8;   /* the second control's far end: answers eight times cheaper than today's (qc.eff.v1) */
 PICS.eff = {
   u0: 0.8, v0: 0.34,
   frame(g) {
-    const { c, P, box: B } = g, a = lerp(0.5, 1.75, g.u), e = Math.pow(8, -g.v), asked = Math.pow(e, -a), total = asked * e;
-    const R0 = Math.min(B.w, B.h) * 0.225, cx = B.x + B.w / 2, cy = B.y + B.h / 2, N = Math.min(1700, Math.round(40 * asked)), cc = R0 / Math.sqrt(40) * Math.sqrt(e), rd = Math.max(0.9, cc * 0.46);
+    const { c, P, box: B } = g, a = lerp(0.5, 1.75, g.u), J = rebound(Math.pow(CHEAPEST, -g.v), Infinity, a), e = J.e, asked = J.asked, total = J.energy, wide = B.w > 520;
+    /* the answers themselves: each dot one answer, as big as the energy it takes */
+    const lw = wide ? B.w * 0.5 : B.w, lh = wide ? B.h : B.h * 0.52, R0 = Math.min(lw, lh) * 0.225, cx = B.x + lw / 2, cy = B.y + lh / 2, N = Math.min(1700, Math.round(40 * asked)), cc = R0 / Math.sqrt(40) * Math.sqrt(e), rd = Math.max(0.9, cc * 0.46);
     c.fillStyle = P.ink; c.globalAlpha = 0.62;
     for (let k = 0; k < N; k++) { const r = cc * Math.sqrt(k + 0.5), th = k * 2.399963; disc(c, cx + r * Math.cos(th), cy + r * Math.sin(th), rd); c.fill(); }
     c.globalAlpha = 1; c.strokeStyle = P.muted; c.lineWidth = 1.2; c.setLineDash([5, 5]); disc(c, cx, cy, R0); c.stroke(); c.setLineDash([]);
     g.lab(cx + R0 * 0.72 + 6, cy - R0 * 0.72 - 16, w('eff', 'l.today'));
+    /* where this leads: all the energy as answers get cheaper, for this much appetite */
+    const px = wide ? B.x + lw + 50 : B.x + 50, py = wide ? B.y + 16 : B.y + lh + 22, pw = B.x + B.w - px - 10, ph = B.y + B.h - py - 24, L8 = Math.log(CHEAPEST);
+    const X = ch => px + pw * Math.log(ch) / L8, Y = v => py + ph * (1 - (Math.log(v) + L8) / (L8 * 2));
+    c.fillStyle = P.red; c.globalAlpha = 0.06; c.fillRect(px, py, pw, Y(1) - py); c.fillStyle = P.green; c.fillRect(px, Y(1), pw, py + ph - Y(1)); c.globalAlpha = 1;
+    c.strokeStyle = P.muted; c.lineWidth = 1.2; c.setLineDash([5, 5]); c.beginPath(); c.moveTo(px, Y(1)); c.lineTo(px + pw, Y(1)); c.stroke(); c.setLineDash([]);
+    c.strokeStyle = P.line; c.lineWidth = 1; c.strokeRect(px + 0.5, py + 0.5, pw - 1, ph - 1);
+    c.strokeStyle = total > 1.02 ? P.red : total < 0.98 ? P.green : P.ink; c.lineWidth = 2.5; c.beginPath();
+    for (let k = 0; k <= 40; k++) { const ch = Math.pow(CHEAPEST, k / 40), y = clamp(Y(rebound(1 / ch, Infinity, a).energy), py, py + ph); if (k) c.lineTo(X(ch), y); else c.moveTo(X(ch), y); }
+    c.stroke();
+    c.fillStyle = P.blue; disc(c, X(1 / e), clamp(Y(total), py, py + ph), 6); c.fill(); c.strokeStyle = P.solid; c.lineWidth = 2; c.stroke();
+    g.lab(px + pw, Y(1) - 18, w('eff', 'l.energy'), '', 'r'); g.lab(px + 6, py + 6, w('eff', 'l.more'), 'bad'); g.lab(px + 6, py + ph - 20, w('eff', 'l.less'));
+    g.lab(px, py + ph + 5, w('eff', 'v0')); g.lab(px + pw, py + ph + 5, w('eff', 'v1'), '', 'r');
     const f = x => (x >= 1 ? times(x) : '÷' + times(1 / x).slice(1));
     return { reads: [
       { v: f(e), k: w('eff', 'r.each') },

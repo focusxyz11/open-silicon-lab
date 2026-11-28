@@ -3,18 +3,20 @@
 import { t } from '../core/i18n.js';
 import { run as runRule, start as ruleStart, bit } from '../engines/automaton.js';
 import { evaluate as mortal } from '../engines/mortal.js';
-import { clamp, lerp, rng, gauss, erfc, disc, times, pct, whole, dec, TAU } from './qckit.js';
+import { sumsTwoWays, sheet } from '../engines/lens.js';
+import { thousand, PEOPLE } from '../engines/thousand.js';
+import { clamp, lerp, rng, gauss, disc, times, pct, whole, dec, TAU } from './qckit.js';
 
 const w = (id, k, v) => t('qc.' + id + '.' + k, v);
 export const PICS = {};
 
-/* ---- Fight or use physics: the same sum kept exact, or left to physical law (a stand-in for physics() of lens.js;
-   the energy per sum, 1 against 0.13, is the round figure of src/engines/mortal.js) ---- */
+/* ---- Fight or use physics: the same sum kept exact, or left to physical law (sumsTwoWays() of src/engines/lens.js,
+   beside the lens's physics()) ---- */
 PICS.physics = {
   u0: 0.34,
   setup(S) { const r = rng(5); S.sm = Array.from({ length: 90 }, () => ({ tv: Math.round(r() * 255), u: Array.from({ length: 8 }, () => r()), z: gauss(r) })); },
   frame(g, S) {
-    const { c, P, box: B } = g, sig = lerp(0.02, 0.5, g.u), pf = 0.5 * erfc(0.5 / (sig * Math.SQRT2));
+    const { c, P, box: B } = g, sig = lerp(0.02, 0.5, g.u), M = sumsTwoWays(sig), pf = M.flip;
     /* exact logic: a bit flips when the noise crosses half its swing. Physics: the whole answer drifts with the noise */
     const sm = S.sm.map(s => { let dv = s.tv, flips = 0; s.u.forEach((u, k) => { if (u < pf) { dv ^= 1 << k; flips |= 1 << k; } }); return { tv: s.tv, dv, flips, d: (dv - s.tv) / 255, a: sig * s.z }; });
     const gw = Math.min(150, B.w * 0.26), sx = B.x + gw + 14, sw = B.w - gw - 18, rowH = B.h / 2, cur = sm[sm.length - 1], stepX = sw / 89;
@@ -34,7 +36,7 @@ PICS.physics = {
     c.globalAlpha = 1; c.lineWidth = 2 + val * 9; c.lineCap = 'round'; c.beginPath(); c.moveTo(jx, my); c.lineTo(B.x + gw - 4, my); c.stroke(); c.lineCap = 'butt';
     g.lab(B.x, B.y - 18, w('physics', 'l.exact'), 'ink'); g.lab(B.x, B.y + rowH - 18, w('physics', 'l.phys'), 'ink');
     if (B.w > 520) g.lab(sx + sw, B.y - 18, w('physics', 'l.ninety'), '', 'r');
-    const eD = pf, eA = sig * Math.sqrt(2 / Math.PI);
+    const eD = M.flip, eA = M.drift;
     return { reads: [
       { v: eD < 1e-7 ? w('physics', 'v.right') : w('physics', 'v.off', { n: eD < 0.001 ? pct(eD, 3) : pct(eD, 1) }), k: w('physics', 'r.exact'), tone: eD < 1e-7 ? 'good' : '' },
       { v: w('physics', 'v.off', { n: pct(eA, 1) }), k: w('physics', 'r.phys') }] };
@@ -66,16 +68,16 @@ PICS.nat = {
   }
 };
 
-/* ---- Geometry: close to talk, apart to stay cool (a toy sheet; in the lab, geometry() and geoEffFront() of lens.js) ---- */
+/* ---- Geometry: close to talk, apart to stay cool (sheet() of src/engines/lens.js, a toy sheet beside the lens's
+   geometry() and geoEffFront()) ---- */
 PICS.geo = {
   u0: 0.4, v0: 0.4,
   setup(S) { const r = rng(12); S.lf = Array.from({ length: 600 }, () => r()); },
   frame(g, S) {
-    const { c, P, box: B } = g, N = Math.round(lerp(150, 600, g.v)), s = lerp(0.7, 1.4, g.u), N0 = 330, s0 = 0.98;
-    const Rm = Math.min(B.w, B.h) / 2 - 4, R = Rm * (s / 1.4) * Math.sqrt(N / 600), cx = B.x + B.w / 2, cy = B.y + B.h / 2;
-    const trip = s * Math.sqrt(N) / (s0 * Math.sqrt(N0)), heat = Math.sqrt(N) / s / (Math.sqrt(N0) / s0);
+    const { c, P, box: B } = g, N = Math.round(lerp(150, 600, g.v)), s = lerp(0.7, 1.4, g.u), { trip, heat } = sheet(s, N);
+    const Rm = Math.max(0, Math.min(B.w, B.h) / 2 - 4), R = Rm * (s / 1.4) * Math.sqrt(N / 600), cx = B.x + B.w / 2, cy = B.y + B.h / 2;
     const pt = k => { const rr = R * Math.sqrt((k + 0.5) / N), th = k * 2.399963; return [cx + rr * Math.cos(th), cy + rr * Math.sin(th), rr]; };
-    const hot = clamp((heat - 0.55) / 1.9); if (hot > 0) { const G = c.createRadialGradient(cx, cy, 0, cx, cy, R * 1.25); G.addColorStop(0, P.red); G.addColorStop(1, 'transparent'); c.globalAlpha = hot * 0.75; c.fillStyle = G; disc(c, cx, cy, R * 1.25); c.fill(); c.globalAlpha = 1; }
+    const hot = clamp((heat - 0.55) / 1.9); if (hot > 0) { const G = c.createRadialGradient(cx, cy, 0, cx, cy, Math.max(0, R * 1.25)); G.addColorStop(0, P.red); G.addColorStop(1, 'transparent'); c.globalAlpha = hot * 0.75; c.fillStyle = G; disc(c, cx, cy, R * 1.25); c.fill(); c.globalAlpha = 1; }
     c.strokeStyle = P.ink; c.lineWidth = 1; c.globalAlpha = 0.1; c.beginPath();
     for (let k = 0; k < N; k += 2) { const a = pt(k), b = pt(Math.floor(S.lf[k] * N)); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); } c.stroke();
     const rd = clamp(R / Math.sqrt(N) * 0.5, 1.1, 4.2);
@@ -117,29 +119,36 @@ PICS.copy = {
   }
 };
 
-/* ---- Only humans: a thousand designs that all pass (a stand-in for src/engines/thousand.js: seeded designs, each
-   leaning toward five things no check measures, that engine's people) ---- */
-const SIDES = ['users', 'repair', 'pay', 'planet', 'limits'];
+/* ---- Only humans: a thousand designs that all pass (thousand() of src/engines/thousand.js, the lab's own: each a
+   design of the AI chip model that meets every requirement of the phone's need, its score on the need's goal, and how
+   its four unscored choices lean toward or away from five people no check measures) ---- */
+const NEED = 'phone', NEAR = 0.1;
 PICS.human = {
   u0: 0.55,
-  setup(S) { const r = rng(2026); S.d = Array.from({ length: 1000 }, () => ({ L: [r(), r(), r(), r(), r()], s: 100 - Math.abs(gauss(r)) * 1.1 })); S.keep = -1; S.hov = -1; S.lay = null; },
+  setup(S) {
+    const D = thousand(NEED), best = Math.max(...D.map(d => d.m.goal));
+    /* each design's five points, from its lean toward each person (-2 to 2), and its score against the best of all */
+    S.d = D.map(d => ({ L: PEOPLE.map(p => (d.lean[p] + 2) / 4), s: 100 * d.m.goal / best, lean: d.lean })); S.keep = -1; S.hov = -1; S.lay = null;
+  },
   at(x, y, S) { const l = S.lay; if (!l || x < l.x0 || y < l.y0) return -1; const i = Math.floor((x - l.x0) / l.cell), j = Math.floor((y - l.y0) / l.cell), k = j * l.cols + i; return i < l.cols && k < l.N ? k : -1; },
   hover(x, y, S) { S.hov = this.at(x, y, S); },
   tap(x, y, S) { const k = this.at(x, y, S); if (k >= 0) S.keep = S.keep === k ? -1 : k; },
   frame(g, S) {
-    const { c, P, box: B } = g, N = Math.max(1, Math.round(Math.pow(10, 3 * g.u))), cols = Math.ceil(Math.sqrt(N * B.w / B.h)), rows = Math.ceil(N / cols), cell = Math.min(B.w / cols, B.h / rows, 190);
+    const { c, P, box: B } = g, N = Math.min(S.d.length, Math.max(1, Math.round(Math.pow(10, 3 * g.u)))), cols = Math.ceil(Math.sqrt(N * B.w / B.h)), rows = Math.ceil(N / cols), cell = Math.min(B.w / cols, B.h / rows, 190);
     const x0 = B.x + (B.w - cell * cols) / 2, y0 = B.y + (B.h - cell * rows) / 2; S.lay = { x0, y0, cell, cols, N };
+    /* within a tenth of the best of those shown: their scores sit close, and none of them says which to make */
     let best = 0; for (let k = 0; k < N; k++) best = Math.max(best, S.d[k].s); let near = 0;
-    for (let k = 0; k < N; k++) { const d = S.d[k], cx = x0 + (k % cols + 0.5) * cell, cy = y0 + ((k / cols | 0) + 0.5) * cell, R = cell * 0.44, kept = k === S.keep, hov = k === S.hov; if (d.s >= best - 1) near++;
+    for (let k = 0; k < N; k++) { const d = S.d[k], cx = x0 + (k % cols + 0.5) * cell, cy = y0 + ((k / cols | 0) + 0.5) * cell, R = cell * 0.44, kept = k === S.keep, hov = k === S.hov; if (d.s >= best * (1 - NEAR)) near++;
       c.beginPath(); for (let j = 0; j < 5; j++) { const a = -Math.PI / 2 + j * TAU / 5, rr = R * (0.28 + 0.72 * d.L[j]); if (j) c.lineTo(cx + rr * Math.cos(a), cy + rr * Math.sin(a)); else c.moveTo(cx + rr * Math.cos(a), cy + rr * Math.sin(a)); } c.closePath();
       c.globalAlpha = kept ? 0.4 : 0.08; c.fillStyle = kept ? P.warm : P.ink; c.fill();
       c.globalAlpha = kept || hov ? 1 : cell < 14 ? 0.5 : 0.7; c.strokeStyle = kept ? P.warm : hov ? P.blue : P.ink; c.lineWidth = kept || hov ? 2 : cell < 14 ? 0.7 : 1.1; c.stroke(); }
     c.globalAlpha = 1;
-    const lean = k => { const L = S.d[k].L; let hi = 0, lo = 0; L.forEach((v, j) => { if (v > L[hi]) hi = j; if (v < L[lo]) lo = j; }); return w('human', 'lean', { hi: w('human', 'side.' + SIDES[hi]), lo: w('human', 'side.' + SIDES[lo]) }); };
+    /* the person it treats best and worst (the first, if equal) */
+    const lean = k => { const L = S.d[k].lean; let hi = PEOPLE[0], lo = PEOPLE[0]; PEOPLE.forEach(p => { if (L[p] > L[hi]) hi = p; if (L[p] < L[lo]) lo = p; }); return w('human', 'lean', { hi: w('human', 'side.' + hi), lo: w('human', 'side.' + lo) }); };
     const kept = S.keep >= 0 && S.keep < N, show = S.hov >= 0 && S.hov < N ? S.hov : -1;
     return { reads: [
       { v: whole(N), k: w('human', 'r.n', { n: N }) },
-      { v: whole(near), k: w('human', 'r.near') },
+      { v: whole(near), k: w('human', 'r.near', { p: pct(NEAR) }) },
       { v: kept ? w('human', 'v.kept', { n: S.keep + 1 }) : w('human', 'v.none'), k: w('human', 'r.kept'), tone: kept ? 'good' : '' }],
       cap: kept ? w('human', 'capKept', { n: S.keep + 1, lean: lean(S.keep) })
         : show >= 0 ? w('human', 'capHover', { n: show + 1, s: dec(S.d[show].s, 1), lean: lean(show) }) : null };

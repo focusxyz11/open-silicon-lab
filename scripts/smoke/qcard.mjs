@@ -1,25 +1,30 @@
-/* A core question's card (#/q/<id>, src/v2/qcard.js, #517): three cards open, each with its one question, its picture,
-   its controls and measures, where it lives, why it matters and True with its source; one is dragged and its measures
-   change; a slider moves it from the keyboard; It meets turns to another card; a lit level on the card lands on that
-   level with the lens on, and the line at the foot of that lens card opens the card again; #/q alone is the first
-   page. Desktop at night, phone by day, no sideways scrolling and no row of the thirteen */
+/* A core question's card (#/q/<id>, src/v2/qcard.js, #517, #548): all thirteen cards open, each from a fresh load, with
+   its one question, its picture, its controls and measures, where it lives, why it matters and True with its source,
+   drawn again by day and by night with no error, and (on a phone) no two words on its picture running into each other;
+   one is dragged and its measures change; a slider moves it from the keyboard; It meets turns to another card; a lit
+   level on the card lands on that level with the lens on, and the line at the foot of that lens card opens the card
+   again; #/q alone is the first page. Desktop at night, phone by day, no sideways scrolling and no row of the thirteen;
+   the loop in the bar is hidden on a card */
 import { S } from './shared.mjs';
 
-export const about = 'the core question cards (#/q/<id>): three cards, a drag and a slider, It meets, a lit level landing with its lens on and the lens card leading back, #/q alone, desktop and phone';
+export const about = 'the core question cards (#/q/<id>): all thirteen from a fresh load, day and night, no words overlapping on a phone, a drag and a slider, It meets, a lit level landing with its lens on and the lens card leading back, #/q alone, desktop and phone';
+const IDS = ['perfect', 'dig', 'vn', 'sutton', 'moore', 'line', 'trust', 'physics', 'eff', 'nat', 'geo', 'copy', 'human'];
 
 export default async function run() {
   const { browser3d, base, problems } = S;
-  for (const [w, h, scheme] of [[1280, 820, 'dark'], [390, 844, 'light']]) {
+  for (const [w, h, scheme] of [[1280, 900, 'dark'], [390, 844, 'light']]) {
     const tag = 'qcard ' + w, qp = await browser3d.newPage({ viewport: { width: w, height: h }, colorScheme: scheme, reducedMotion: 'reduce' });
-    qp.on('pageerror', e => problems.push(tag + ': ' + e.message));
-    qp.on('console', m => { if (m.type() === 'error' && !/fonts\.g|net::ERR|WebGL|GPU/.test(m.text())) problems.push(tag + ': console: ' + m.text()); });
+    qp.on('pageerror', e => problems.push(tag + ' ' + S.at + ': ' + e.message));
+    qp.on('console', m => { if (m.type() === 'error' && !/fonts\.g|net::ERR|WebGL|GPU/.test(m.text())) problems.push(tag + ' ' + S.at + ': console: ' + m.text()); });
     await qp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-lang'); } catch (e) { /* no storage */ } });
-    /* three cards, each whole: one question, a picture drawn with its measures, the words of every band, a source */
-    for (const id of ['perfect', 'nat', 'line']) {
-      S.at = tag + ' #/q/' + id;
+    /* all thirteen cards, each from a fresh load (a picture drawn before it has its size once threw), each whole: one
+       question, a picture drawn with its measures, the words of every band, a source */
+    for (const id of IDS) {
+      S.at = '#/q/' + id;
+      await qp.goto('about:blank');
       await qp.goto(base + 'index.html#/q/' + id);
       const ok = await qp.waitForFunction(id => { const c = window.__qcard, el = document.getElementById('qcard');
-        return !!c && c.state().q === id && c.state().drawn && !el.hidden && el.querySelectorAll('h1').length === 1 && el.querySelectorAll('[data-qcreads] .qc-read').length >= 2 &&
+        return !!c && c.state().q === id && c.state().drawn && c.state().frames > 0 && !el.hidden && el.querySelectorAll('h1').length === 1 && el.querySelectorAll('[data-qcreads] .qc-read').length >= 2 &&
           el.querySelectorAll('.qc-why .qc-cols > div').length === 3 && !!el.querySelector('.qc-open i') && el.querySelectorAll('.qc-foot .c.on').length > 0 && !!el.querySelector('[data-qcsrc]').textContent.trim(); }, id, { timeout: 30000 }).then(() => true, () => false);
       if (!ok) { problems.push(tag + ': #/q/' + id + ' does not open its card whole (one question, a picture with its measures, where it lives, why it matters, True with its source)'); continue; }
       const bad = await qp.evaluate(() => { const el = document.getElementById('qcard'), out = [];
@@ -27,11 +32,27 @@ export default async function run() {
         if (!document.getElementById('mapCanvas').hidden) out.push('the island is drawn behind it');
         if (el.querySelectorAll('[data-meet]').length >= 12) out.push('it shows a row of the thirteen');
         if (/\bqc\.|undefined|NaN/.test(el.textContent)) out.push('a word or a number is missing');
+        const loop = document.querySelector('.bar .loop'); if (loop && getComputedStyle(loop).visibility !== 'hidden') out.push('the loop shows in the bar');
         return out; });
       bad.forEach(b => problems.push(tag + ': #/q/' + id + ' ' + b));
+      /* on a phone, no two words on the picture run into each other */
+      if (w < 600) {
+        const meet = await qp.evaluate(() => { const L = [...document.querySelectorAll('#qcard .qc-lbl')].map(e => ({ t: e.textContent, r: e.getBoundingClientRect() })), o = [];
+          for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const a = L[i].r, b = L[j].r; if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) o.push('"' + L[i].t + '" and "' + L[j].t + '"'); }
+          return o; });
+        meet.forEach(m => problems.push(tag + ': #/q/' + id + ' words run into each other on the picture: ' + m));
+      }
+      /* the other of day and night: the picture is drawn again in its palette, with no error (logged above) */
+      const other = scheme === 'dark' ? 'light' : 'dark';
+      await qp.waitForFunction(other => { const c = window.__qcard.state(); if (document.documentElement.dataset.theme !== other) { window.__qcardF = c.frames; document.documentElement.dataset.theme = other; } return c.frames > window.__qcardF; }, other, { timeout: 10000 })
+        .catch(() => problems.push(tag + ': #/q/' + id + ' is not drawn again in the ' + other));
     }
     /* a drag across the picture changes it, and the measures with it; a slider from the keyboard too */
     {
+      S.at = '#/q/line';
+      await qp.goto('about:blank');
+      await qp.goto(base + 'index.html#/q/line');
+      await qp.waitForFunction(() => window.__qcard && window.__qcard.state().q === 'line' && window.__qcard.state().frames > 0, null, { timeout: 30000 }).catch(() => problems.push(tag + ': #/q/line does not open'));
       const before = await qp.evaluate(() => ({ u: window.__qcard.state().u, reads: document.querySelector('#qcard [data-qcreads]').textContent }));
       const box = await qp.locator('#qcard [data-qcpic]').boundingBox();
       if (box) { await qp.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.5); await qp.mouse.down(); await qp.mouse.move(box.x + box.width * 0.15, box.y + box.height * 0.5, { steps: 6 }); await qp.mouse.up(); }
