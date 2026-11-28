@@ -75,6 +75,10 @@ export function planOf(record, made) {
     gate: { x: cx0 - span.w * 1.2, y: cy0 - span.h * 2.2, w: span.w * 5.2, h: span.h * 6.4 },
     switch: { x: cx0 - span.w * 1.9, y: cy0 - span.h * 0.8, w: span.w * 3.2, h: span.h * 2.6 }
   };
+  /* on a phone the chip level opens on the die (GUIDE.md §5): the die and the memory beside it, the masks beyond the
+     view's right edge, with room kept, in screen pixels, above the die for its name and below it for its figures (the
+     units, the hot spot and the trip), so the die stays wide enough to draw its heat and nothing stands under the strip */
+  const narrow = { chip: { x: -20, y: -10, w: right0 + 40, h: DIE + 20, padT: 34, padB: 96 } };
   /* each level at most half as wide as the one above it, shrunk about the first cell (a design of two cells has wide
      cells: its gate level would otherwise frame more than its block) */
   const ax = cx0 + span.w / 2, ay = cy0 + span.h / 2;
@@ -93,7 +97,7 @@ export function planOf(record, made) {
     station = { step: made, f: MADE_STEPS.indexOf(made), chip: m ? m.chip : null, report: m ? m.report : null, wafer: { cx, cy, r, pitch }, machine };
     targets.station = { x: machine.x - 200, y: cy - r - 300, w: cx + r + 300 - (machine.x - 200), h: 2 * r + 600 };
   }
-  return { station, levels: station ? MADE_LEVELS : LEVELS, sheets, road, shuttle, masks: (D && D.masks) || null, rules: (D && D.rules) || [], ruleCells, shape, where, n, layers: fp.layers, heat: (D && D.heat) || null, timing: T || null, late: !!(D && D.late), wire: (D && D.wire) || null, fid: (D && D.fid) || {}, units, mem, memKind: M.kind, block, regs, ctl, cells, wires, pins, trips, pads: padsAt, targets, empty: !cells.length, broken: (D && D.broken) || null };
+  return { station, levels: station ? MADE_LEVELS : LEVELS, sheets, road, shuttle, masks: (D && D.masks) || null, rules: (D && D.rules) || [], ruleCells, narrow, shape, where, n, layers: fp.layers, heat: (D && D.heat) || null, timing: T || null, late: !!(D && D.late), wire: (D && D.wire) || null, fid: (D && D.fid) || {}, units, mem, memKind: M.kind, block, regs, ctl, cells, wires, pins, trips, pads: padsAt, targets, empty: !cells.length, broken: (D && D.broken) || null };
 }
 
 /* the level a scale stands at, and how far along the levels it is (0 = chip, 3 = switch), continuously: from the scale

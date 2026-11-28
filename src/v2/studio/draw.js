@@ -36,13 +36,14 @@ export function drawDie(ctx, P, cam, o) {
     ctx.restore(); return labels;
   }
   /* the heat under it all (src/engines/floorplan.js, #507): red where it is hot, while the die is large and the block not
-     yet; its two figures under the die, each with its mark */
+     yet; its two figures under the die, each with its mark (on a phone a little further apart, so the hot spot's
+     question mark, which stands after it there, is not over the trip) */
   if (P.heat && dieW >= SHOW.heat && P.block.w * s < SHOW.heatBlock) {
     const N = Math.round(Math.sqrt(P.heat.grid.length)), c = DIE / N;
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = Math.min(0.5, (P.heat.grid[j * N + i] - 0.12) * 0.55); if (a <= 0.01) continue;
       const x0 = Math.round(X(i * c)), y0 = Math.round(Y(j * c)); ctx.fillStyle = alpha(C.bad, a); ctx.fillRect(x0, y0, Math.round(X((i + 1) * c)) - x0, Math.round(Y((j + 1) * c)) - y0); }
     labels.push({ x: X(0), y: Y(DIE) + 34, text: words('sd.fig.hot', { t: Math.round(P.heat.hottest) }), kind: 'figure', part: 'hottest', fid: P.heat.fid.hottest, bad: P.heat.hottest > 105 });
-    labels.push({ x: X(0), y: Y(DIE) + 58, text: words('sd.fig.trip', { d: P.heat.trip < 10 ? P.heat.trip.toFixed(1) : Math.round(P.heat.trip) }), kind: 'figure', part: 'trip', fid: P.heat.fid.trip });
+    labels.push({ x: X(0), y: Y(DIE) + (W <= 720 ? 66 : 58), text: words('sd.fig.trip', { d: P.heat.trip < 10 ? P.heat.trip.toFixed(1) : Math.round(P.heat.trip) }), kind: 'figure', part: 'trip', fid: P.heat.fid.trip });
   }
   /* the memory: off the chip (dashed further out), a band, a piece inside every unit, or columns between them */
   drafted(0.8, 1.2); ctx.beginPath(); P.mem.forEach(m => { if (on(m)) rect(m); }); ctx.stroke();

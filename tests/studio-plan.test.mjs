@@ -26,6 +26,16 @@ test('the die holds its units, the first unit your block, the block your cells',
   for (const a of P.cells) for (const b of P.cells) if (a !== b && a.y === b.y) assert.ok(a.x + a.w <= b.x + 1e-9 || b.x + b.w <= a.x + 1e-9, a.id + ' and ' + b.id + ' overlap');
 });
 
+test('on a phone the chip level opens on the die, with its memory, the masks beyond it (GUIDE.md §5)', () => {
+  for (const where of ['far', 'near', 'in', 'flow']) {
+    const P = plan(ok('alu'), Object.assign({}, A.TODAY, { where })), N = P.narrow.chip;
+    assert.ok(inside({ x: 0, y: 0, w: DIE, h: DIE }, N), where + ': the die framed');
+    for (const m of P.mem) assert.ok(inside(m, N), where + ': its memory framed');
+    assert.ok(N.w < P.targets.chip.w && N.x + N.w <= P.sheets[0].x, where + ': the masks stand beyond the phone\'s framing');
+    assert.ok(N.padT > 0 && N.padB > 0, where + ': room kept for the die\'s name above it and its figures below it');
+  }
+});
+
 test('each level frames the next one closer: chip, block, gate, switch', () => {
   for (const p of ['half', 'full', 'seg']) { const T = plan(ok(p)).targets; for (let i = 1; i < LEVELS.length; i++) assert.ok(T[LEVELS[i]].w <= T[LEVELS[i - 1]].w * 0.5 + 1e-9, p + ': ' + LEVELS[i] + ' at most half of ' + LEVELS[i - 1]); }
   const P = plan(), T = P.targets;

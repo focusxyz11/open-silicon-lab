@@ -40,8 +40,20 @@ function inset() {
   if (dw && innerWidth >= 1100) { const r = dw.getBoundingClientRect(); if (r.left < innerWidth / 2 && r.bottom > innerHeight - 60) I.l = Math.max(I.l, Math.round(r.right + 28)); I.r = Math.max(I.r, 190); I.b = Math.max(I.b, 40); }
   /* a band kept for the strip of controls, the same at every level, so the framing never moves under the camera as the
      strip changes: the strip is never over the part in focus or its figures */
-  I.b = innerWidth >= 1100 ? Math.max(I.b, 160) : I.b + 150;
+  /* on a phone the strip stands above the ways in and along, which stand above the card (studio.css) */
+  I.b = innerWidth >= 1100 ? Math.max(I.b, 160) : innerWidth > 720 ? I.b + 150 : I.b + (stripless ? 106 : 234);
   return I;
+}
+/* the stations where the line's care is set (#513); one with none has no strip at any level, and on a phone its band
+   keeps room for the ways only */
+const CARE_AT = ['print', 'deposit'];
+let stripless = false;
+/* the frame's own things the words on the picture keep clear of (src/v2/studio/view.js): the bar, the way out and the
+   path, the rail, the strip, the ways in and along, the card */
+function busy() {
+  const u = V.sui; if (!u) return [];
+  return [document.querySelector('header.bar'), ...u.querySelectorAll(':scope > .homebtn, :scope > .crumbs2 > *, :scope > .rail2, :scope > .sdctl:not([hidden]), :scope > .dockwrap, .wibox, .wobox')]
+    .filter(Boolean).map(el => el.getBoundingClientRect()).filter(r => r.width > 0 && r.height > 0);
 }
 export function create() {
   let view = null, viewP = null, rec = null, lv = 'chip', fab = null;
@@ -51,12 +63,22 @@ export function create() {
   let proposal = null;
   const extra = () => ({ cover, settled });
   const ensure = () => viewP || (viewP = import('../studio/view.js').then(m => {
-    view = m.createStudio($('studioCanvas'), $('studioLabels'), { words: t, mark, still, inset,
+    view = m.createStudio($('studioCanvas'), $('studioLabels'), { words: t, mark, still, inset, busy,
       level: (l, pos) => { if (V.swFrame) { V.swFrame.rail(l, null, pos); if (l !== lv) { lv = l; V.swFrame.level(l === 'station' ? fab : l); history.replaceState(null, '', fab ? '#/fab/' + fab + '/' + l : '#/studio/' + l); V.here(); if (V.swFrame.mode() === 'look') (fab ? drawFabCard : drawCard)(); } } },
       tap: l => go(l), swap: (a, b) => fab ? null : placeTo(PL.swapOf(B(), placeNow(), +a.slice(1), +b.slice(1))) });
     return view;
   }));
   const go = l => { if (!view || !(fab ? FAB_LEVELS : STUDIO_LEVELS).includes(l)) return; view.go(l); };
+  /* on a phone the safe area follows the card's height at rest, known only once the card has drawn: the camera resting
+     at a level is framed again whenever the safe area changes (the die opened under an empty card stood too small) */
+  let insetRo = null, insetKey = '';
+  function watchInset() {
+    if (insetRo) insetRo.disconnect(); insetRo = null;
+    const wrap = V.swFrame && V.swFrame.dock.parentNode; if (!wrap || innerWidth > 720) return;
+    insetKey = JSON.stringify(inset());
+    insetRo = new ResizeObserver(reframe); insetRo.observe(wrap);
+  }
+  function reframe() { if (!insetRo) return; const k = JSON.stringify(inset()); if (k === insetKey || !view || view.at().flying) return; insetKey = k; view.resize(true); }
   /* the card: where you are in one line, then in, out and along */
   function drawCard() {
     if (!V.swFrame || !rec) return;
@@ -87,7 +109,7 @@ export function create() {
       D.broken === 'empty' || D.broken === 'design' ? '<a class="chipb" href="#/bench/logic">' + esc(t('sd.toBench')) + '</a>' : ''));
   }
   function showStudio(level, from) {
-    fab = null;
+    fab = null; stripless = false;
     V.hideAll();
     $('studioCanvas').hidden = $('studioLabels').hidden = false; V.sui.hidden = false; showStage(true); document.body.classList.add('immersive');
     V.loading(true); V.lastPlace = 'studio';
@@ -109,8 +131,8 @@ export function create() {
       V.sui.dataset.broken = rec.designed.broken || ''; V.sui.dataset.recipe = A.keyOf(rec.designed.recipe);
       /* from the island the camera comes down onto the die; otherwise it opens at the level the address says */
       const start = fromIsland && lv !== 'chip' ? 'chip' : lv;
-      d.show(rec, start, true, extra()); if (start !== lv) d.go(lv); tellBlock();
-      V.swFrame.rail(lv, null, STUDIO_LEVELS.indexOf(lv)); V.swFrame.level(lv); drawCard(); V.here();
+      d.show(rec, start, true, extra()); watchInset(); if (start !== lv) d.go(lv); tellBlock();
+      V.swFrame.rail(lv, null, STUDIO_LEVELS.indexOf(lv)); V.swFrame.level(lv); drawCard(); reframe(); V.here();
       $('studioCanvas').focus({ preventScroll: true });
     });
   }
@@ -120,7 +142,7 @@ export function create() {
     V.hideAll();
     $('studioCanvas').hidden = $('studioLabels').hidden = false; V.sui.hidden = false; showStage(true); document.body.classList.add('immersive');
     V.loading(true); V.lastPlace = 'fab';
-    const rn = V.routeN; fab = FAB_STEPS.includes(step) ? step : 'print'; lv = FAB_LEVELS.includes(level) ? level : 'station';
+    const rn = V.routeN; fab = FAB_STEPS.includes(step) ? step : 'print'; lv = FAB_LEVELS.includes(level) ? level : 'station'; stripless = !CARE_AT.includes(fab);
     return Promise.all([V.withFrame(), ensure()]).then(([, d]) => { if (rn !== V.routeN) return;
       rec = recordNow(); proposal = null; cover = null; settled = null;
       V.swFrame = V.frameOf(V.sui, { up: { href: '#/line/' + fab, label: t('sd.fab.back') }, path: [{ href: '#/island', label: t('place.back') }, { href: '#/place/fab', label: t('map.fab.t') }, { href: '#/line/' + fab, label: t('depth.' + fab + '.name') }, { label: t('sd.fab.inside') }],
@@ -131,8 +153,8 @@ export function create() {
       V.loading(false); careStrip();
       V.sui.dataset.fab = fab; V.sui.dataset.care = String(rec.care); V.sui.dataset.broken = rec.designed.broken || '';
       /* along from the station before (at the same level) the camera holds its depth: it opens there, framed */
-      d.show(rec, lv, true, { made: fab });
-      V.swFrame.rail(lv, null, FAB_LEVELS.indexOf(lv)); V.swFrame.level(lv === 'station' ? fab : lv); drawFabCard(); V.here();
+      d.show(rec, lv, true, { made: fab }); watchInset();
+      V.swFrame.rail(lv, null, FAB_LEVELS.indexOf(lv)); V.swFrame.level(lv === 'station' ? fab : lv); drawFabCard(); reframe(); V.here();
       $('studioCanvas').focus({ preventScroll: true });
     });
   }
@@ -140,7 +162,7 @@ export function create() {
      (CARE in src/data/path.js) sets both for now; each station shows the part it sets. A change remakes the record, and
      the gates' edges, the stray copies, the failed dies and the stack follow at once */
   function careStrip() {
-    if (!fab || (fab !== 'print' && fab !== 'deposit')) { controls(''); return; }
+    if (!fab || !CARE_AT.includes(fab)) { controls(''); return; }
     const c = rec.care;
     controls('<div class="sdarr"><div class="sdgene"><p class="kicker">' + esc(t(fab === 'print' ? 'sd.care.dose' : 'sd.care.clean')) + '</p><div class="sdopts">' +
       CHOICES.care.map(k => '<button type="button" class="chipb' + (c === k ? ' on' : '') + '" data-careset="' + k + '" aria-pressed="' + (c === k) + '">' + esc(t('sd.care.' + k, fab === 'print' ? { v: CARE.dose[k] + ' mJ/cm²' } : { v: 'ISO ' + CARE.clean[k] })) + '</button>').join('') +

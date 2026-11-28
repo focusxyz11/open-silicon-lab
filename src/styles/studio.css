@@ -25,7 +25,23 @@
 #studioui .sdopts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
 #studioui .sdopts .chipb.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 
-@media (max-width: 720px) { #studioui .sdctl { bottom: calc(var(--dockh, 120px) + 12px); padding: 8px 10px; } #studioui .sdopts .chipb { padding: 5px 9px; font-size: 13px; } }
+/* on a phone the strip spans the width (not half of it, as a box set at the middle would) and stands above the ways in
+   and along, which stand above the card's peek: the picture's safe area keeps a band for both (src/v2/glue/studio.js) */
+@media (max-width: 720px) {
+  #studioui .sdctl { left: 10px; right: 10px; transform: none; max-width: none; bottom: calc(var(--dockh, 120px) + 128px); padding: 7px 10px 8px; }
+  /* two rows, one a setting: its options in one line that slides sideways under the finger where they are wider */
+  #studioui .sdarr { gap: 6px 16px; }
+  #studioui .sdgene { flex: 1 1 100%; min-width: 0; }
+  #studioui .sdopts { gap: 5px; margin-top: 3px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+  #studioui .sdopts::-webkit-scrollbar { display: none; }
+  #studioui .sdopts .chipb { flex: none; }
+  #studioui .sdopts .chipb { padding: 4px 8px; font-size: 12.5px; }
+  #studioui .sdctl .sdask { top: 4px; right: 8px; }
+  /* the card opened over the picture is read alone: the strip steps aside until it folds to its peek again */
+  #studioui:not(.peeked) > .sdctl { display: none; }
+  /* room under *Ask an agent* for the question's mark beside it, clear of the options */
+  #studioui .sdctl:has(> .sdask) .sdgene:first-child .sdopts { margin-top: 12px; }
+}
 /* a figure beside the die's neighbours wraps onto two lines rather than running over them (#509) */
 #studioLabels .sdl.wrap { white-space: normal; width: 210px; }
 /* an agent's proposal, above the card's line of words (#510): what it proposes, what it gains, Take it or Not now */

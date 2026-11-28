@@ -65,9 +65,10 @@ export function madeView(ctx, P, cam, o) {
   if (f >= 3 && !chip.stopped) P.cells.forEach(c => { const m = mc.get(c.id); if (m && m.stray && c.w * s > 110) labels.push({ x: X(c.x), y: Y(c.y + c.h) + 8, text: words('sd.fab.strays'), kind: 'aside', part: 'stray:' + c.id, bad: true }); });
   const c0 = P.cells[0];
   if (c0 && c0.h * s > 150 && !chip.stopped) section(ctx, c0, mc.get(c0.id), f, X, Y, s, C, labels, words);
-  /* the step's figures, from the record, under the wafer */
+  /* the step's figures, from the record, under the wafer (on a phone too, where the wafer stands about 110 px across:
+     the figure is what the line's care changes, GUIDE.md §3) */
   const R = S.report;
-  if (R && Wf.r * s > 120 && Wf.r * s < 4000) {
+  if (R && Wf.r * s > 90 && Wf.r * s < 4000) {
     const key = { print: 'print', etch: 'etch', implant: 'specks', wires: 'specks', test: 'test' }[S.step];
     if (key) { const F = R.figures, fig = key === 'print' ? { x: F.spread.toFixed(2) } : key === 'etch' ? { x: F.spread.toFixed(2), n: F.strays } : key === 'specks' ? { x: F.specks.toFixed(2) } : { g: F.good, y: Math.round(F.yield * 100) };
       const fid = key === 'print' || key === 'etch' ? R.fid.spread : key === 'specks' ? R.fid.specks : R.fid.yield;
