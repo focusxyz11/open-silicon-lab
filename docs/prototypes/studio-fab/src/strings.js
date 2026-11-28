@@ -24,6 +24,6 @@ export const STR = {
     human: ['Only humans', 'When AI makes generating options free and tools spread to everyone, what can only humans bring, alone and together?', 'An agent can try every arrangement. Which one this computer should be is yours to say.'],
     moore: ['The next Moore\'s law', 'What will be the next Moore\'s law?', 'Finer print makes copies stray more. The line\'s care is what the next generation is paid for in.'],
     eff: ['Efficiency fuels use', 'Why does efficiency fuel consumption?', 'A better yield makes each chip cheaper, and cheaper chips are made in far greater numbers.'], down: 'Put it down' },
-  site: 'https://focusxyz11.github.io/open-silicon-lab/#/stack', sketched: 'sketched only'
+  site: 'https://opensilicon.cc/#/stack', sketched: 'sketched only'
 };
 export const t = (s, v) => (v ? String(s).replace(/\{(\w+)\}/g, (_, k) => (v[k] != null ? v[k] : '')) : s);
