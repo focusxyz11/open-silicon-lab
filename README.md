@@ -2,7 +2,7 @@
 
 An open-source lab for chips. Follow one chip through its life, from the thing someone needs to the place it is used, and go down through it from a data centre, a phone or a car to the silicon atoms every chip shares. Open questions run through all of it. The lab gives no answers. It gives you something true to notice, and what people are trying.
 
-**Try it: <https://focusxyz11.github.io/open-silicon-lab/>**
+**Try it: <https://opensilicon.cc/>**
 
 It is for people new to chips who know a little about hardware, and for engineers. Every term is explained the first time it appears. It covers every kind of chip, not only AI chips, and gives extra weight to RISC-V (an open instruction set), open hardware and how AI is changing chip design.
 
