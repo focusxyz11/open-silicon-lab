@@ -356,3 +356,53 @@ export function alongTo(rung, stage) {
    inks its plate's edge; one of arch.js STONES also raises its direction once (broughtOf), never winning a need alone */
 const RUNG_OF_LAYER = Object.fromEntries(Object.entries(LAYER).map(([r, l]) => [l, r]));
 export const rungOfChallenge = id => { const p = PLACED.find(x => x[0] === 'ch:' + id); return (p && RUNG_OF_LAYER[p[2]]) || null; };
+
+/* ---- what moved most (#576, docs/ONE-WORLD.md §5): the thread is a diff ----
+   After a change, the figures of two carries compared. MOVED is the figures the stack shows on its rungs, each once: a
+   chance is named where it starts (a gate's copies wrong; above it, how often the mind is right says what it did), and
+   each figure is { rung, field, ratio, from, to, score }. How far a figure moved is its ratio on a log scale (decades);
+   a chance by its decades over six (CHANCE_SCALE), held between one in 10^18 (the stack's "never") and one, so a chance
+   that stays below never has not moved. movedMost(Ra, Rb, n) ranks them: first the one that moved most (the cause),
+   then the mind's that moved most if it moved at all (where every change lands, the vital sign), then the rest by how
+   far, one a rung. Never more than n (two on the stack). stillOf(Ra, Rb): a figure a visitor would expect to follow
+   another and that barely moved (STILL, a short table of such pairs), with why, or null. Pure: ids and numbers only. */
+export const MOVED = [['gate', 'delay'], ['gate', 'energy'], ['gate', 'fail', 'p'], ['chip', 'clock'], ['chip', 'energy'],
+  ['machine', 'ips'], ['machine', 'power'], ['mind', 'right'], ['mind', 'energy'], ['mind', 'aps']];
+export const NEVER = 1e-18, CHANCE_SCALE = 6, MOVED_MIN = 0.004;
+const figOf = (R, rung, f) => { const h = R && R.rungs && R.rungs[rung] && R.rungs[rung].hands; return h && Number.isFinite(h[f]) ? h[f] : null; };
+const decades = (a, b, p) => (p ? Math.log10(clamp(b, NEVER, 1)) - Math.log10(clamp(a, NEVER, 1)) : Math.log10(b / a));
+export function movesOf(Ra, Rb) {
+  const out = [];
+  for (const [rung, field, p] of MOVED) {
+    const a = figOf(Ra, rung, field), b = figOf(Rb, rung, field);
+    if (!(a > 0) || !(b > 0)) continue;
+    const d = decades(a, b, p), score = Math.abs(d) / (p ? CHANCE_SCALE : 1);
+    out.push({ rung, field, chance: !!p, ratio: b / a, from: a, to: b, score });
+  }
+  return out.sort((x, y) => y.score - x.score);
+}
+export function movedMost(Ra, Rb, n = 2) {
+  const all = movesOf(Ra, Rb).filter(m => m.score >= MOVED_MIN), out = [];
+  if (!all.length || n < 1) return out;
+  out.push(all[0]);
+  const mind = all[0].rung === 'mind' ? null : all.find(m => m.rung === 'mind');
+  if (mind && out.length < n) out.push(mind);
+  for (const m of all) { if (out.length >= n) break; if (!out.some(o => o.rung === m.rung)) out.push(m); }
+  return out;
+}
+/* the pairs: when the first falls or rises by at least a share (moved) and the second by less than another (still);
+   why, an id the view words, with the share of the second's energy that goes to moving numbers (the machine's). A pair
+   is named only on a calm change: no chance moved and the mind as often right (within RIGHT_CALM), or a break, which
+   matters more, is what moved most */
+export const STILL = [{ moved: ['chip', 'energy'], still: ['mind', 'energy'], over: 0.3, under: 0.1, why: 'moving', share: ['machine', 'moveShare'] }];
+export const RIGHT_CALM = 0.01;
+export function stillOf(Ra, Rb) {
+  const all = movesOf(Ra, Rb), at = ([r, f]) => all.find(m => m.rung === r && m.field === f), right = at(['mind', 'right']);
+  if (all.some(m => m.chance && m.score >= MOVED_MIN) || !right || Math.abs(right.ratio - 1) >= RIGHT_CALM) return null;
+  for (const s of STILL) {
+    const a = at(s.moved), b = at(s.still);
+    if (!a || !b || Math.abs(a.ratio - 1) < s.over || Math.abs(b.ratio - 1) >= s.under) continue;
+    return { moved: a, still: b, why: s.why, share: figOf(Rb, ...s.share) };
+  }
+  return null;
+}

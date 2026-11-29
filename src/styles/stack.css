@@ -373,3 +373,22 @@
 .sk-beat canvas { display: none; }
 .sk-beat.head { display: inline-flex; align-items: center; gap: 6px; }
 .sk-beat.head canvas { display: block; width: 96px; height: 20px; }
+
+/* what moved most (#576, src/v2/stack/diffs.js): two figures beside their rungs after a dial is let go, then they fade;
+   still (reduced motion), no fade, the rule above */
+.stackv .sk-diffs { position: absolute; inset: 0; z-index: 9; pointer-events: none; opacity: 0; transition: opacity .6s; }
+.stackv .sk-diffs.on { opacity: 1; }
+.stackv .sk-diffs.away { visibility: hidden; }
+.stackv .sk-diff { position: absolute; transform: translate(-100%, -50%); display: flex; gap: 7px; align-items: baseline; white-space: nowrap; padding: 4px 9px; border-radius: 6px; background: color-mix(in srgb, var(--bg) 88%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent); font: 400 12px/1.25 var(--sans); color: var(--ink); }
+.stackv .sk-diff i { font-style: normal; color: var(--muted); }
+.stackv .sk-diff b { font: 600 13px/1.25 var(--mono); color: var(--accent); }
+.stackv .sk-diff small { font-size: 11.5px; color: var(--muted); }
+.stackv .sk-diff em { font: 500 10px/1.25 var(--mono); font-style: normal; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.stackv .sk-diff.still { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--warm) 55%, transparent); }
+.stackv .sk-diff.still b { color: var(--warm); }
+.stackv .sk-diff[data-off=up] i::before { content: '↑ '; }
+.stackv .sk-diff[data-off=down] i::before { content: '↓ '; }
+.stackv .sk-diff.ph { transform: translate(-100%, -100%); gap: 5px; padding: 3px 7px; font-size: 11px; }
+.stackv .sk-diff.ph b { font-size: 12px; }
+.stackv .sk-diff.ph small, .stackv .sk-diff.ph em { display: none; }
+.stackv .sk-diff.at { transform: translate(0, -50%); }

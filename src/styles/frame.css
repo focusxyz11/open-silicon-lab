@@ -242,6 +242,8 @@ button.link { padding: 0; margin: 2px 14px 8px 0; border: 0; background: none; c
 .mark3:hover, .mark3:focus-visible { z-index: 1; box-shadow: 0 0 0 3px color-mix(in srgb, var(--warm) 35%, transparent), 0 4px 14px rgba(0, 0, 0, .22); }
 .mark3 .tip { position: absolute; right: 42px; top: 50%; transform: translateY(-50%); white-space: nowrap; padding: 5px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel-solid); font: 500 13px/1.3 var(--sans); color: var(--ink); opacity: 0; pointer-events: none; transition: opacity .2s; }
 .mark3:hover .tip, .mark3:focus-visible .tip { opacity: 1; }
+/* on a touch screen a mark's name never shows on its own (a tap opens the lens, which names it): beside a mark at the screen's edge it ran off it */
+@media (hover: none) and (max-width: 720px) { .mark3 .tip { display: none; } }
 .mark3.on { background: var(--warm); }
 .mark3.on svg { stroke: #1d1406; }
 .mark3.on::after { animation: none; }
