@@ -347,6 +347,8 @@ export default async function run() {
       return { title: h ? h.textContent.trim() : '', left: Math.round(r.left), right: Math.round(r.right), bottom: Math.round(r.bottom), width: Math.round(r.width),
         holds: ['[data-door="do"]', '[data-door="ask"]', '[data-deeper]', '[data-more="1"]', '.dials [data-dial]', '.around [data-key="next"]'].filter(q => s.querySelector(q)).join(' ') }; };
     const settled = (hash, f) => cp.waitForFunction(([hash, f]) => { const c = new Function('return (' + f + ')()')(); if (location.hash !== hash || !c) return false;
+      /* the card rises 16 px as it opens (dockrise): read it only once nothing on the page is still moving (#623) */
+      if (document.getAnimations().some(a => a.playState === 'running' && a.effect && a.effect.getComputedTiming().iterations !== Infinity)) return false;
       const k = JSON.stringify(c); if (window.oslCard !== k) { window.oslCard = k; return false; } return k; }, [hash, f], { timeout: 90000, polling: 1000 }).then(r => r.jsonValue()).then(JSON.parse);
     let tapped = null, along = null;
     try {

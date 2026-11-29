@@ -36,7 +36,7 @@ test('every smoke section runs in exactly one of CI\'s groups', () => {
   const block = ci.match(/^(\s*)CI_GROUPS: \|\n((?:\1  .*\n)+)/m);
   assert.ok(block, 'ci.yml holds the groups in the plan\'s CI_GROUPS');
   const groups = block[2].trim().split('\n').map(l => l.split(':')[1].trim().split(','));
-  assert.equal(groups.length, 4);
+  assert.equal(groups.length, 5);
   for (const s of SECTIONS) assert.equal(groups.filter(g => g.includes(s)).length, s in NOT_IN_CI ? 0 : 1, s + (s in NOT_IN_CI ? ' is in a group: take it out of NOT_IN_CI' : ' should be in exactly one group of ci.yml'));
   assert.deepEqual(groups.flat().filter(s => !SECTIONS.includes(s)), [], 'groups name sections that are not there');
 });
