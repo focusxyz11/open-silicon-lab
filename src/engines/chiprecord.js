@@ -11,7 +11,10 @@
      that carries what the design asks, src/engines/stations.js) and as used (the carry reading the made part,
      path.js carryWith). A care, if given, is set on the stack first, so the line and the carry run with the same.
    - madeAt(record, step): your chip after a step of the line, with that step's report.
-   - keepOf(record) and fromKept(kept): the record kept as its inputs and made again from them. */
+   - keepOf(record) and fromKept(kept): the record kept as its inputs and made again from them.
+   - A what-if is never kept (#572, docs/ONE-WORLD.md §4): a carry run with a guess assumed (path.js carry(stack,
+     { assume }), its R.assumed set) is the engine's answer to a question, not your chip. recordOf refuses to be built on
+     one (null), keepOf refuses a record that holds one (null), and fromKept refuses a kept record that names one. */
 import { build, normalDesign } from './design.js';
 import { maskSet, checkRules } from './rules.js';
 import { floorplanOf, heatOf } from './floorplan.js';
@@ -79,8 +82,12 @@ export function designedOf(stack, design) {
   };
 }
 
+/* the guesses a carry, a record or a kept record assumes, or null: a what-if is never kept */
+export const assumedOf = x => !x || typeof x !== 'object' ? null : x.assumed || x.assume || (x.used && x.used.assumed) || null;
+
 /* ---- the record ---- */
-export function recordOf(stack, design, care) {
+export function recordOf(stack, design, care, opts) {
+  if ((opts && opts.assume != null) || assumedOf(stack)) return null;
   const st = care == null ? (stack || stackOf()) : withCare(stack, care), c = fineOf(st).care, D = designedOf(st, design);
   /* the package your stack sets (#500): the bonds' pitch and the cooling, for the tiers your shape stacks */
   const pack = { pitch: D.fine.pitch, sink: D.fine.sink, tiers: TIERS[D.recipe.shape] || 1 };
@@ -95,8 +102,8 @@ export const madeAt = (record, step) => (record && record.made.find(m => m.step 
 export const stepsOf = record => STEPS.filter(s => !!madeAt(record, s));
 
 /* ---- kept as data ---- */
-export const keepOf = record => ({ kind: KIND, v: VERSION, recipe: record.designed.recipe, fine: record.designed.fine, aim: record.designed.aim, design: record.designed.design, care: record.care });
+export const keepOf = record => (assumedOf(record) ? null : { kind: KIND, v: VERSION, recipe: record.designed.recipe, fine: record.designed.fine, aim: record.designed.aim, design: record.designed.design, care: record.care });
 export function fromKept(kept) {
-  if (!kept || kept.kind !== KIND || kept.v !== VERSION) return null;
+  if (!kept || kept.kind !== KIND || kept.v !== VERSION || assumedOf(kept)) return null;
   return recordOf(stackOf(kept.recipe, kept.fine, kept.aim), kept.design, kept.care);
 }

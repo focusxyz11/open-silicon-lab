@@ -120,19 +120,24 @@ export const PAIRS = { 'eff.geo': C('lens'), 'dig.physics': C('lens'), 'copy.phy
 /* a front beside a machine: the machine engine scores every offer and yours, both measures from one model */
 export const FRONTS = { machines: C('machine') };
 
-/* figures a model leans on that no fact backs yet (#494: the carry's moving bits and heat, src/engines/path.js) */
-const GUESS = (by, at) => ({ f: 'idea', status: 'guess', by, at });
+/* figures a model leans on that no fact backs yet (#494: the carry's moving bits and heat, src/engines/path.js). Each
+   has its range (#572, docs/ONE-WORLD.md §4): the values a what-if may give it, so a dotted dial knows its limits. The
+   carry takes those it leans on as parameters (path.js ASSUMES, carry(stack, { assume })); a value outside the range
+   is held to it. The value itself stays where the engine sets it (at) */
+const GUESS = (by, at, range) => ({ f: 'idea', status: 'guess', by, at, range });
 export const GUESSES = {
-  /* the share of today's gate's energy that charges the wire to the next gates (path.js GATE_WIRE) */
-  'gate-wire': GUESS('path', 'GATE_WIRE'),
-  /* the share of a register read spent on the wires between the memory and the sums, by where it computes (path.js TRIP) */
-  'block-trip': GUESS('path', 'TRIP'),
-  /* about what a cold plate takes off a chip, W a cm² (path.js HEAT_LIMIT); coolant in the silicon, up to three times as
-     much, is a maker's claim (facts.json in-chip-cooling) */
-  'heat-limit': GUESS('path', 'HEAT_LIMIT'),
-  /* the bits a second one bond between stacked tiers carries (tiers.js BOND_RATE, #500): what the links between tiers
-     carry at the Package station */
-  'bond-rate': GUESS('tiers', 'BOND_RATE')
+  /* the share of today's gate's energy that charges the wire to the next gates (path.js GATE_WIRE, 0.3): from a gate
+     whose wire hardly counts to one where the wire takes most */
+  'gate-wire': GUESS('path', 'GATE_WIRE', [0.05, 0.7]),
+  /* the share of a register read spent on the wires between the memory and the sums, by where it computes (path.js TRIP,
+     0.08 computing in memory to 0.6 far): from almost none to nearly all of it */
+  'block-trip': GUESS('path', 'TRIP', [0, 0.9]),
+  /* about what a cold plate takes off a chip, W a cm² (path.js HEAT_LIMIT, 150); coolant in the silicon, up to three times
+     as much, is a maker's claim (facts.json in-chip-cooling): from a third of a cold plate to that */
+  'heat-limit': GUESS('path', 'HEAT_LIMIT', [50, 450]),
+  /* the bits a second one bond between stacked tiers carries (tiers.js BOND_RATE, 1e9, #500): what the links between tiers
+     carry at the Package station. Ranged, not yet a parameter: the Package station (src/engines/stations.js) sets it */
+  'bond-rate': GUESS('tiers', 'BOND_RATE', [1e8, 1e10])
 };
 
 /* a fork's trait effects computed by an engine, by gene.option (src/engines/arch.js EFFECT, effectFid): the stacked

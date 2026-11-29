@@ -1,7 +1,6 @@
 {
  "page.preview": "实验室一处一处地生长：有些层级还是平面图，等着被做成 3D。",
  "page.map.k": "芯片世界",
- "page.map.lead": "把实验室画成地面的一个剖面：芯片的一生沿着地表展开，每个地方向下挖进它的各个层级，而每颗芯片之下都是同样的四层深度。",
  "page.map.keyHere": "你来的地方",
  "page.map.keyBeen": "你来过这里",
  "page.map.keyTodo": "待玩的挑战",
@@ -83,5 +82,14 @@
  "page.lat.q.cells.machine": "一个为某个需求而感知、决策和行动的细菌：你会让它做什么？",
  "page.lat.q.cells.intelligence": "一群细胞能从发生在自己身上的事情中学习吗？",
  "page.lat.q.yours": "这里还有什么能计算？每一列都始于某个人的奇怪想法。",
- "invent.status.guess": "猜测"
+ "invent.status.guess": "猜测",
+ "page.map.pulled": "拉远看实验室：横向是芯片的一生，向下是远近，从岛一直到原子。你所在的地方亮着，你的足迹穿过你去过的格子，还有更多可看的格子会告诉你。",
+ "page.map.down": "越往下越近 ↓",
+ "page.map.isle": "岛",
+ "page.map.machine": "机器",
+ "page.map.backIn": "↓ 回到里面",
+ "page.map.more": "这里还有 {n} 个：要玩的挑战和还没遇到的问题",
+ "page.map.moreK": "这里还有",
+ "page.map.sure": "有多确定",
+ "page.map.sureK": "实验室在每个格子里做到的最多程度："
 }

@@ -39,7 +39,7 @@ const PHONE_FLIGHT = ['phone', 'phone', 'phoneboard', 'soc'];
 /* and a car (src/v2/car3d-flight.js DEPTH) */
 const CAR_FLIGHT = ['car', 'car', 'ecu', 'mcu'];
 const DIVE_PLACE = { datacentre: 'datacentre', phone: 'phones', car: 'cars', made: 'fab' };
-const parts = h => String(h || '').replace(/^#\/?/, '').split('/').filter(Boolean);
+const parts = h => String(h || '').replace(/^#\/?/, '').split('?')[0].split('/').filter(Boolean);
 const cell = (view, place, level, stage, more) => Object.assign({ view, place: place || null, level: level || null, stage: stage || (place ? stageOfPlace(place) : null) }, more);
 
 /* where a challenge is played: in the view that shows its level, with the picture behind it. A design is written

@@ -1,12 +1,13 @@
-# The thirteen as lenses
+# The fifteen as lenses
 
-The lab is framed by thirteen core questions. They are not a page and never a list: they are the way everything else
+The lab is framed by fifteen core questions (thirteen until 28 November 2026, when the owner added *Body and world* and
+*Emergence*, `docs/DECISIONS.md`; the file keeps its name so links hold). They are not a page and never a list: they are the way everything else
 is filed and the way it is seen. Each one is a **lens**. A core question is met on the picture, where it lives, one
 at a time: at any level of any view, each question that lives there has a mark beside the part it is about, and the
 one tapped is shown alone. There is no row of their names anywhere. Opening one changes the picture to show what that
 question is about there.
 
-## The thirteen
+## The fifteen
 
 | id | short name (`frame.q.<id>`) | the question (its word key) |
 |---|---|---|
@@ -23,8 +24,16 @@ question is about there.
 | geo | Geometry | `home.q.geo` |
 | copy | Brain or copy | `home.q.copy` |
 | human | Only humans | `home.q.human` |
+| body | Body and world | `home.q.body` |
+| emerge | Emergence | `home.q.emerge` |
 
 This table is for people building the lab. The site never shows it.
+
+The last two are the owner's own wording, settled: *Body and world* asks "How much of intelligence comes from
+computation inside, and how much from the body, its materials, its senses and its interaction with the world?", and
+*Emergence* "Under what conditions do interacting parts give rise to capabilities that none of them has alone, and what
+do scale, organization, information exchange and feedback each contribute?" (emergence in general, not only of
+intelligence). Their cards (`#/q/<id>`) wait for #566: until then the address behaves as for an id it does not know.
 
 ## How a question lives at a level
 
@@ -42,6 +51,16 @@ fails if anything is left out, filed twice, or filed under a question that does 
 - **Where two meet** (`MEETS`): the pairs of questions that share content, each named for what joins them (words
   `frame.meet.<a>.<b>`), with a shape and a question of its own (see *Holding two lenses*). A *seam* is something else: the
   line between two cells of the grid where a field question rises (`src/engines/way.js`).
+
+**The two added on 28 November** (#563) were filed by what each item asks, never by the thread it came from. *Emergence*
+is home to the think world's question wherever it is asked (where does the understanding live, when no block, rack or
+electron has it), to the board's simple sums side by side, the gate's wiring that makes its logic, the tube of strands
+that picks a winner no threshold could, the lab that organizes itself, and the 7 told from a 1 by adding; it joins the
+loop that remembers, the full adder chained and the p-bits that lean on their neighbours. *Body and world* is home to the
+eye (much of the seeing happens before the signal leaves it) and to the control unit's split between the small chip that
+decides and the power parts that act; it joins the heartbeat and the bearing a chip senses, and the camera tuned by eye.
+They live at the rack, the board, the gate, the atom and the need (*Emergence*) and at the phone, the car and the control
+unit (*Body and world*), each with its mark.
 
 `src/engines/frame.js` weighs it (`createLenses`): a question lives at a level through the field questions whose home
 is there (its home ones weigh 3, a join 1), the stops there (home 2, join 1), the challenges played there, and the
@@ -172,14 +191,22 @@ Each pair in `MEETS` (`src/data/frame.js`) has a shape, the same grammar as the 
 The picture is drawn from the two lenses' own paint layers and the shape's layer over them (`src/v2/lenspaint.js`):
 a fork clips one way to each side of its line, a chain adds its steps as pins over the picture (HTML, never words in
 the picture), a front adds the memory moved into the rows. So a pair at a new level needs data, not new drawing code.
-The block's other pairs (*Brain or copy* with *Geometry*, *Efficiency fuels use* and *Digital meets physical*, and
+The two added on 28 November meet three questions each (#565), all forks or chains, since no engine computes both
+measures of any of them yet: *Body and world* with *Brain or copy*, "where a mind's knowledge sits" (a fork, held at the
+phone), with *Fight or use physics*, "the shape does the work" (a fork, at the car), and with *Digital meets physical*,
+"where the world becomes bits" (a chain, at the control unit); *Emergence* with *Whole beats parts*, "reliability no part
+has alone" (a fork, at the gate), with *Compute beats cleverness*, "what scale buys" (a chain, at the need), and with
+*Geometry*, "what exchange between parts costs" (a fork, at the rack and the board). Until their lenses paint, each is
+held as its card: where they meet, its shape, its own question and what is still open. The block's other pairs (*Brain or copy* with *Geometry*, *Efficiency fuels use* and *Digital meets physical*, and
 *Efficiency fuels use* with *Fight or use physics*) are forks that show each lens on its side. A test checks every pair
 has a shape and its question, and that every front names an engine function that gives both its measures. Attempts at a
 front kept in the ledger, each a point on its chart, are a task of their own.
 
 ## On the map
 
-The first page (`src/data/home.js`) draws the thirteen as threads through its stations, one at a time.
+The map of stations (`#/stations`, `src/data/home.js`) draws the questions as threads through its stations, one at a
+time. *Emergence* starts at the gate and climbs to the rack; *Body and world* waits (`THREAD_WAITS`), because it fits
+best where a chip senses the world, in a phone or a car, and the map has no station for either yet.
 
 ## Next
 
@@ -189,4 +216,4 @@ The first page (`src/data/home.js`) draws the thirteen as threads through its st
   *Beyond computation*, *Compute beats cleverness*, *Efficiency fuels use*, *Fight or use physics*, *Only humans*, *Trust without
   inspection*.
 - Lenses in the factory line's and the studio's own pictures, and on the island.
-- The worlds made from the documents in `content/` (`#/w/<id>`), filed the old way, refiled under the thirteen. Since #305 they are reading pages only: a lens whose form at a level is one of a world's stops offers *Read more* there, and nothing lists the eleven.
+- The worlds made from the documents in `content/` (`#/w/<id>`), filed the old way, refiled under the core questions. Since #305 they are reading pages only: a lens whose form at a level is one of a world's stops offers *Read more* there, and nothing lists the eleven.

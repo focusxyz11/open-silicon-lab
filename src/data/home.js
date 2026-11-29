@@ -13,8 +13,9 @@
      (where its name sits: l, r, rc, b), href (its view), name and see (word keys), also (more views whose challenges
      belong here), places (island places whose challenges with no view of their own belong here), pages (other
      things to try there: [href, word key]) and links (stations it is joined to across the map).
-   - THREADS: the thirteen core questions (words home.q.<id>), each starting at one station (home) and running through
-     a few others (path). Only one is shown at a time, never a list of them (CLAUDE.md).
+   - THREADS: the core questions (words home.q.<id>), each starting at one station (home) and running through a few
+     others (path). Only one is shown at a time, never a list of them (CLAUDE.md). THREAD_WAITS: the ones that wait for
+     a station where they fit.
    - WAYS: five ways in, each lighting the lines and stations it is about.
    - PATHS: six ways through the lab by subject, each a few stops in order; NEW: what was added lately; INDEX: every
      part of the lab by kind, so the first page leads to all of it, not only to the map. */
@@ -75,7 +76,7 @@ export const ARROWS = [[D, 68, 'down', 'design'], [D, 535, 'down', 'design'], [3
 export const LOOP_PATH = 'M' + D + ' 40 V590 H' + M + ' V40 Z';
 export const SCALE_PATH = 'M' + S + ' 100 V520';
 
-/* the thirteen core questions, each a thread through the map. One at a time. Words home.q.<id>, or the question's
+/* the core questions, each a thread through the map. One at a time. Words home.q.<id>, or the question's
    own home where it already has one (word); world: its page (#/w/<world>, src/data/worlds.js), where it has one */
 export const THREADS = [
   { id: 'perfect', world: 'fail', word: 'field.perfect.q', home: 'layout', path: ['layout', 'etch', 'test', 'use'] },
@@ -90,8 +91,14 @@ export const THREADS = [
   { id: 'copy', world: 'life', home: 'arch', path: ['arch', 'block', 'pkg', 'lab'] },
   { id: 'nat', world: 'limit', home: 'atom', path: ['atom', 'crystal', 'lab'] },
   { id: 'human', world: 'know', home: 'lab', path: ['lab', 'need', 'arch', 'ship'] },
-  { id: 'physics', world: 'strange', home: 'block', path: ['block', 'gate', 'switch', 'atom'] }
+  { id: 'physics', world: 'strange', home: 'block', path: ['block', 'gate', 'switch', 'atom'] },
+  /* gates make a chip, chips a board, boards a rack: at each step up, something none of the parts could do */
+  { id: 'emerge', home: 'gate', path: ['gate', 'chip', 'board', 'rack'] }
 ].map(x => Object.assign({ word: 'home.q.' + x.id }, x));
+/* Body and world fits best where a chip senses the world, in a phone or a car; the map has no station for either yet
+   (their levels are reached through the data centre's and the port's stations, where other questions start), so its
+   thread waits */
+export const THREAD_WAITS = ['body'];
 
 /* five ways in, each a route on the map */
 export const WAYS = [

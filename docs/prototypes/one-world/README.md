@@ -9,7 +9,10 @@ but every number on it is the lab's own. They come from `carry()` (`src/engines/
 voltage and your line's care, with the switch engine and the line's stations under it. The questions rise by the lab's
 carry conditions (`RISES`, read by `whenOf` in `src/engines/frame.js`), and what they say is the stack's own words
 (`sk.here.*`). The one exception is named in `src/model.js`: dragging the heat limit, a guess, uses the engine's pace
-rule with another limit, and the answer never enters your chip.
+rule with another limit, and the answer never enters your chip. Since #572 the engine takes that guess itself
+(`carry(stack, { assume: { 'heat-limit': … } })` in `src/engines/path.js`), and `tests/path.test.mjs` checks the
+prototype's rule gives the same pace; the lab's views use the engine, and this prototype keeps its copy only because it
+is built as one file.
 
 ## What happens
 

@@ -54,6 +54,11 @@ is time, not a version.)
    good moves change two: Hold's last block to the stack, a station's *Go inside*, a question card's lit level. Each of
    these is written down as a route, and the camera flies it. Nothing jumps. A test fails on an undeclared route.
 
+Built (#571): `src/engines/focus.js` reads and writes `focus` (`focusOf`, `addressOf`) and declares every route
+(`ROUTES`, `routeFor`); the parts a path cannot say follow it as `?thing=…&time=…&version=…&q=…`. The router logs each
+move with its route (`src/v2/shell.js`, `window.__focus`), the dive and the line write the part picked and the thread or
+lens held into the address (`src/v2/glue/flat.js`), and `tests/focus.test.mjs` runs every address of `docs/WAYS-IN.md`.
+
 ## 2. Every view is a camera
 
 A view is a camera on the one world, not a page. There are three kinds:
@@ -142,8 +147,12 @@ means a guess. Grain takes that job instead (Fable's review).
 | A guess the model leans on | a dotted dial | moves as a what-if, springs back when you let go, never enters your record or the ledger | what a cold plate takes off a chip (`HEAT_LIMIT`, `GUESSES`) |
 
 People learn what is known by what will not move. A guess is a what-if, never a setting. Otherwise the field of
-attempts would stop being comparable (Fable's review). The port gives each engine its guesses as parameters (§7), so a
-what-if is still the engine's own answer.
+attempts would stop being comparable (Fable's review). The engine takes its guesses as parameters (#572):
+`carry(stack, { assume })` sets any guess of `GUESSES` it leans on by its id (`heat-limit`, `gate-wire`, `block-trip`),
+each held to the range written beside it, so a what-if is still the engine's own answer. The answer says so
+(`assumed`); the record and the ledger refuse it, and the port asks it read-only (`what_if`). The prototype's one
+exception, a heat limit swapped outside the engine, is gone from the engine's side: its rule is the engine's, and a test
+checks they agree.
 
 **The model horizon.** Where an engine stops, the picture visibly changes register at a line. Today it lies between the
 switch (computed by the switch engine) and the gate (the path model, an idea drawn). Diving below the switch, or forking
@@ -183,27 +192,27 @@ computed by an engine, so nothing is made up.
 3. **The field: beyond the wall.** Change the carrier: worse at first, improved by attempts, and one point among
    everyone's.
 
-**The lab's ghost run.** One default chain is written as data (`THREAD`), for a newcomer to follow or ignore and as a
-test fixture. Every link is checked against the engines in a test. It is never the default path or a guide. The first
-links, as the engines compute them on today's recipe:
-
-| Link | What you do | What the engines say | What rises |
-| --- | --- | --- | --- |
-| 1 | set the switch's voltage from 0.70 V to 0.40 V | the clock falls from 731 to 93 MHz, answers a second from 425,000 to 80,000; the chip's energy an instruction falls 67%, the mind's energy an answer 2% | speed breaks first; *Geometry*, already at the machine, now shows why: 96% of an answer's energy moves numbers |
-| 2 | go below 0.44 V | within 0.1 V of the lowest clean voltage | *Fight or use physics* at the switch |
-| 3 | go below about 0.35 V | copies of a gate start to fail (more than 1 in 10¹²) | *Perfect fails* at the gate |
-| 4 | 0.32 V | instructions go wrong; the mind is right 24% of the time | *Brain or copy* at the mind |
-| 5 | along to the gate as made; set the print's care to careful | the copies' spread narrows; at the same 0.32 V the mind is right 75% of the time | the chain crosses the chip's life |
-| 6 | set the voltage to 1 V instead | 253 W/cm², more than the guess of what a cold plate takes (150); the machine runs at 59% of its pace | *Geometry*: packing close to talk, spreading out to stay cool |
+**The lab's ghost run.** One default chain is written as data: `THREAD` in `src/data/thread.js` (#577), for a newcomer
+to follow or ignore and as a test fixture. It is never the default path or a guide; the stack will show it later as a
+ghost beside yours. Every link says what it changes, what the engines answer (each number within a tolerance, so a small
+change of the model keeps it and a change of direction breaks it) and which questions rise by `RISES`, and
+`tests/thread.test.mjs` plays the links on the lab's example through `carry()` and `whenOf` and fails if any of it does
+not hold. The file holds the chain and what each link says; this document no longer repeats it.
 
 The first draft of this chain had four links the carry does not compute. Fable's review caught them. Moving memory near
 does not make heat; stacking tiers does (`shape`, `PATH.md`). *Whole beats parts* rises at the gate when the block
 votes, not at the block. *Efficiency fuels use* lives at the machine and the field, not the mind. Lowering the voltage
-breaks speed before it breaks correctness. The table above is rebuilt from what the engines return.
+breaks speed before it breaks correctness. Writing the chain as data and checking it found two more (29 November):
+0.40 V is already within 0.1 V of the lowest clean voltage (0.34 V), so *Fight or use physics* rises at the switch in
+the first link, not in a second one below 0.44 V; and nothing yet raises a question for heat over the limit at 1 V
+(*Geometry* stands at the machine from the start, by its moving share), so that link holds it rather than raises it. A
+carry condition for heat would be a row of `RISES`.
 
 **The Map is the world pulled back.** One zoom-out from anywhere, not a widget in the bar. It shows what you found, with
 your trail and *more here* on cells you have not finished, like a ship's log in a game of discovery. This replaces the
 proposal's compass in the bar, which would have been a small window again (Fable's review).
+Built (#578): `src/v2/glue/pages.js` and `src/styles/pages.css`; the bar's *Map* opens it at `#/log/from/<address>`, and
+the bar's stages name where *along* lands (`previewOf` in `src/engines/focus.js`, said by `landsWords` in `src/v2/shell.js`).
 
 **The first sixty seconds.** The square, one press, one wreck, one recovery. **Community traces.** Worn stones where many
 people won, other people's runs as ghosts on the field, the ledger's first-attempt flags.

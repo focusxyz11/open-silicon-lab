@@ -97,4 +97,22 @@ export default async function run() {
       return document.documentElement.lang === 'zh' && !!L && L.querySelectorAll('.lat-mh').length === 7 && !!h && /[一-鿿]/.test(h.textContent) && !/[A-Za-z]{6}/.test(L.querySelector('.lat-mh').textContent); }, null, { timeout: 20000, polling: 500 })
       .catch(() => problems.push(tag + ': the Map arranged by matter and layers does not read in Chinese'));
     await mp.close(); }
+  /* the Map is the world pulled back (#578): from a level, the bar's Map pulls back to the grid with you lit where you
+     were and your trail through the cells you went to; a stage of the bar pointed at lights where along would land;
+     Back in returns you there. Each move done again inside its poll */
+  { const tag = 'map pulled back', bp = await browser.newPage({ viewport: { width: 1280, height: 800 } }); bp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await bp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'flat'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } });
+    await bp.goto(base + 'index.html#/line/print');
+    await bp.waitForFunction(() => !document.getElementById('diveui').hidden && !!document.querySelector('#diveui .steps2 [aria-current]'), null, { timeout: 90000, polling: 1000 }).catch(() => problems.push(tag + ': the line did not open'));
+    await bp.evaluate(() => { location.hash = '#/dive/gate'; });
+    await bp.waitForFunction(() => { const r = document.querySelector('#diveui .rail2 [aria-current]'); if (location.hash === '#/dive/gate' && !document.getElementById('diveui').hidden && document.getElementById('diveui').dataset.flat === 'dive' && r && r.dataset.rail === 'gate') document.getElementById('logbtn').click();
+      const c = document.querySelector('#page:not([hidden]) .cwmap .wm-cell.here'); return location.hash === '#/log/from/dive/gate' && !!c && c.dataset.cell === 'gate.use' && !!c.querySelector('[data-backin][href="#/dive/gate"]') &&
+        document.querySelectorAll('#page .cwmap .wm-cell.here').length === 1 && !!document.querySelector('#page .cwmap .wm-trail polyline') && document.querySelectorAll('#page .cwmap .wm-col').length === 6 && document.querySelector('#page .cwmap').scrollWidth <= innerWidth; }, null, { timeout: 60000, polling: 1000 })
+      .catch(async () => problems.push(tag + ': the bar\'s Map from the dive\'s gate does not pull back to the grid with you lit at the gate in use and your trail (' + await bp.evaluate(() => location.hash).catch(() => '?') + ')'));
+    await bp.waitForFunction(() => { const s = document.querySelector('#loop [data-stage="design"]'); if (s) s.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+      const c = document.querySelector('#page .cwmap .wm-cell.pv'); return !!c && c.dataset.cell === 'gate.design' && !!s && s.title.length > 10; }, null, { timeout: 20000, polling: 1000 })
+      .catch(() => problems.push(tag + ': pointing at Design in the bar does not light on the Map where along would land (the gate as designed)'));
+    await bp.waitForFunction(() => { const a = document.querySelector('#page .cwmap [data-backin]'); if (a && location.hash.startsWith('#/log')) a.click(); return location.hash === '#/dive/gate' && !document.getElementById('diveui').hidden; }, null, { timeout: 60000, polling: 1500 })
+      .catch(() => problems.push(tag + ': Back in on the Map does not return to the gate'));
+    await bp.close(); }
 }
