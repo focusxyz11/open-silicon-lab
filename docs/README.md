@@ -1,7 +1,5 @@
 # Documents
 
-New here? Start with [CONCEPT.md](CONCEPT.md): the concept and the framework, with pictures, from every side.
-
 Each document has one job. Plans live only in the roadmap; the others link to it. Starting a session? Read [STATUS.md](STATUS.md) first, then [SYSTEM.md](SYSTEM.md) before adding anything.
 
 ## Where things stand
@@ -18,6 +16,7 @@ Each document has one job. Plans live only in the roadmap; the others link to it
 
 | Read this | When you want |
 | --- | --- |
+| [CONCEPT.md](CONCEPT.md) | The concept and the framework in one place, with pictures |
 | [SYSTEM.md](SYSTEM.md) | The grid, the atlas, the six kinds of view, the frame and the two moves: how every view shows content |
 | [ONE-WORLD.md](ONE-WORLD.md) | One world: the `focus` every view shares, the six moves, how a picture explains (materials, grain, pins, dials and guesses) and the main thread as a chain of consequences ([prototype](prototypes/one-world/)) |
 | [PATH.md](PATH.md) | The spine: from matter to mind, seven rungs shared with the dive and the lattice, *Your stack* as the second core visual system, architectures as forks ([prototype](prototypes/stack/)); the studio and the fab as its faces ([prototype](prototypes/faces/)) |
