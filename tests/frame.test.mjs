@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import * as FrameData from '../src/data/frame.js';
 import { FIELD } from '../src/data/questions.js';
 import { partsOf } from '../src/app/scenes.js';
+import { NOT_A_SIZE } from '../src/data/atlas.js';
 const { QUESTIONS, FILED, MEETS, MARKS, RUNG_LENS, RISES } = FrameData;
 import { IDS, MAX_AT, createLenses, meetOf, pairOf, questionOf, stackLenses, stackMarks, whenOf } from '../src/engines/frame.js';
 import * as Path from '../src/engines/path.js';
@@ -89,8 +90,11 @@ test('the field questions lead: at their home level, a lens gives its home ones 
   }
 });
 
+/* the levels with a picture: the mind, the stack's top rung, has none of its own (NOT_A_SIZE), and its marks are the
+   stack's (stackMarks) */
+const PICTURED = d => !NOT_A_SIZE.includes(d);
 test('every lens that lives at a level has its mark there, on a part the level names', () => {
-  const levels = [...new Set(DEPTHS.concat(FIELD.filter(f => f.home.level).map(f => f.home.level)))];
+  const levels = [...new Set(DEPTHS.concat(FIELD.filter(f => f.home.level).map(f => f.home.level)))].filter(PICTURED);
   for (const d of levels) {
     const here = L.lensesAt(d); if (!here.length) continue;
     const parts = Object.keys(partsOf(d) || {});
@@ -108,7 +112,7 @@ test('Body and world and Emergence live at three levels or more, each with its m
   for (const q of ['body', 'emerge']) {
     const at = levels.filter(d => L.lensesAt(d).includes(q));
     assert.ok(at.length >= 3, q + ' lives at ' + at.join(', '));
-    for (const d of at) assert.ok(MARKS[d][q], q + ' has no mark at ' + d);
+    for (const d of at.filter(PICTURED)) assert.ok(MARKS[d][q], q + ' has no mark at ' + d);
   }
   /* the think world's question, where does the understanding live, is Emergence's at every depth it is asked */
   for (const k of ['think.rack', 'think.chip', 'think.atom']) assert.equal(FILED.stops[k][0], 'emerge', k);

@@ -62,7 +62,12 @@ export const FIELD = [
   { id: 'neon', shape: 'bet', prims: ['matter', 'chance', 'agents'], home: { place: 'materials' }, src: 'https://www.theregister.com/2022/03/11/ukraine_neon_supplies/' },
   { id: 'station', shape: 'bet', prims: ['energy', 'time', 'value'], home: { place: 'power' }, src: 'https://www.iea.org/reports/energy-and-ai/executive-summary' },
   { id: 'jevons', shape: 'bet', prims: ['energy', 'value', 'agents'], home: { place: 'power' }, src: 'https://www.sigarch.org/the-jevons-paradox-why-efficiency-alone-wont-solve-our-data-center-carbon-challenge/' },
-  { id: 'dollar', shape: 'bet', prims: ['time', 'chance', 'value'], home: { level: 'car' }, src: 'https://sgp.fas.org/crs/misc/IF12000.pdf' }
+  { id: 'dollar', shape: 'bet', prims: ['time', 'chance', 'value'], home: { level: 'car' }, src: 'https://sgp.fas.org/crs/misc/IF12000.pdf' },
+  /* Body and world and Emergence (#564, chosen by the owner on 28 November 2026): a body doing the work at the car, the
+     whole mind; the parts and the whole at the atom. Moravec's leak has no seam: it rises at no one line of the grid */
+  { id: 'moravec', shape: 'leak', prims: ['info', 'matter'], home: { level: 'car' }, src: 'https://www.hup.harvard.edu/books/9780674576186' },
+  { id: 'brooks', shape: 'bet', prims: ['info', 'matter', 'time'], home: { level: 'mind' }, src: 'https://doi.org/10.1016/0004-3702(91)90053-M' },
+  { id: 'anderson', shape: 'limit', prims: ['info'], home: { level: 'atom' }, src: 'https://doi.org/10.1126/science.177.4047.393' }
 ];
 
 const BY = Object.fromEntries(FIELD.map(q => [q.id, q]));

@@ -50,7 +50,10 @@ export const FILED = {
   purity: ['perfect', 'physics'], mask: ['physics', 'dig'], oxide: ['moore', 'physics'], batch: ['eff', 'line'], oxen: ['sutton', 'geo'],
   fabless: ['human', 'line'], printer: ['human', 'trust'], anyone: ['human', 'line'], cheaper: ['moore'], general: ['line'],
   lottery: ['sutton', 'line'], scale: ['sutton'], top: ['moore', 'sutton'], prove: ['trust'], onebad: ['perfect', 'geo'],
-  quartz: ['human', 'trust'], neon: ['human', 'trust'], station: ['eff', 'geo'], jevons: ['eff'], dollar: ['line', 'human']
+  quartz: ['human', 'trust'], neon: ['human', 'trust'], station: ['eff', 'geo'], jevons: ['eff'], dollar: ['line', 'human'],
+  /* #564: a robot of simple layers is a whole none of them is. Walking is also where the digital meets the physical,
+     but filed there it would push Fight or use physics out of the car, the one level where Body and world meets it */
+  moravec: ['body'], brooks: ['body', 'emerge'], anderson: ['emerge']
   },
   stops: {
   'think.rack': ['emerge', 'dig'], 'think.board': ['emerge', 'line', 'eff'], 'think.chip': ['emerge', 'dig'], 'think.block': ['copy', 'dig', 'emerge'],
@@ -171,7 +174,8 @@ export const FILED = {
    level's scene names, src/app/scenes.js, from the lens's strongest stop there; Emergence by the parts that do together
    what none does alone, Body and world by the senses and the parts that act on the world). Its mark stands beside that part's name
    (src/v2/frame.js); two lenses may share a part where a level names fewer parts than lenses. A test checks every lens
-   that lives at a level has its mark there, on a part that exists */
+   that lives at a level has its mark there, on a part that exists. The mind has no picture of its own: its marks are the
+   stack's (stackMarks, src/engines/frame.js) */
 export const MARKS = {
   rack: { dig: 'servers', line: 'switch', nat: 'power', eff: 'switch', geo: 'power', emerge: 'servers' },
   board: { geo: 'bigchip', line: 'memory', emerge: 'bigchip', eff: 'connectors', perfect: 'bigchip', copy: 'memory' },
