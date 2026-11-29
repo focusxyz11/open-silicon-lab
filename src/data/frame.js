@@ -252,7 +252,17 @@ export const MEETS = [
   { a: 'perfect', b: 'physics', shape: 'chain' },
   { a: 'dig', b: 'vn', shape: 'fork' },
   { a: 'copy', b: 'vn', shape: 'fork' },
-  { a: 'copy', b: 'nat', shape: 'fork' }
+  { a: 'copy', b: 'nat', shape: 'fork' },
+  /* the two added on 28 November (#565): Body and world where a mind's knowledge sits, where a shape or a material does
+     the work, and where the world becomes bits; Emergence where reliability is an ability no part has alone, where
+     scale buys new abilities, and where exchange between parts has its cost. No engine computes both measures of any of
+     them yet, so none is a front */
+  { a: 'body', b: 'copy', shape: 'fork' },
+  { a: 'body', b: 'physics', shape: 'fork' },
+  { a: 'body', b: 'dig', shape: 'chain' },
+  { a: 'emerge', b: 'vn', shape: 'fork' },
+  { a: 'emerge', b: 'sutton', shape: 'chain' },
+  { a: 'emerge', b: 'geo', shape: 'fork' }
 ];
 
 /* Your stack (docs/PATH.md, "The thirteen questions in the stack"; src/v2/stack/): the questions are met there as they

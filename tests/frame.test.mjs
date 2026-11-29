@@ -137,6 +137,18 @@ test('where two lenses meet: every pair named, with its shape and its question; 
   assert.ok(!Object.keys(EN).some(k => k.startsWith('frame.seam.')));
 });
 
+/* the meetings of the two added on 28 November (#565): six pairs, each lived in together somewhere, where both can be held */
+test('Body and world and Emergence meet three questions each, at a level where both live', () => {
+  const levels = [...new Set(DEPTHS.concat(FIELD.filter(f => f.home.level).map(f => f.home.level)))];
+  for (const [q, others] of [['body', ['copy', 'physics', 'dig']], ['emerge', ['vn', 'sutton', 'geo']]]) {
+    assert.deepEqual(MEETS.filter(m => m.a === q || m.b === q).map(m => (m.a === q ? m.b : m.a)).sort(), others.slice().sort(), q);
+    for (const o of others) {
+      const P = pairOf(q, o); assert.ok(P && P.shape !== 'front', q + ' and ' + o + ': a fork or a chain, no front without its engine');
+      assert.ok(levels.some(d => L.lensesAt(d).includes(q) && L.lensesAt(d).includes(o)), q + ' and ' + o + ' live together nowhere');
+    }
+  }
+});
+
 test('every level with questions offers a handful of lenses, each holding what it says', () => {
   for (const d of DEPTHS) {
     const here = L.lensesAt(d);
