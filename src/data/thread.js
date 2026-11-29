@@ -7,7 +7,8 @@
    recipe, src/engines/arch.js TODAY, with the fine settings of EXAMPLE in src/data/path.js) through the carry
    (src/engines/path.js carry) and fails if any expectation or rising question does not hold.
 
-   START: where the ghost begins, the lab's example carried, and the questions already risen there.
+   START: where the ghost begins, the lab's example carried, and the questions already risen there (since #568 also
+   Emergence at the gate, memory from loops of gates, and at the machine, a network answering far above a guess).
    THREAD: the links, in order. Each is
      id       its name
      from     the link it branches from ('start', the lab's example), if not the link before it
@@ -40,7 +41,8 @@
      wreck    0.32 V: instructions go wrong; the mind is right 24% of the time: Brain or copy rises at the mind, and
               Perfect fails at the block, its sums wrong more than once in 10^9
      careful  along to the gate as made: the print's care set to careful narrows the copies' spread, and at the same
-              0.32 V the mind is right 75% of the time; the chain crosses the chip's life, and nothing new rises
+              0.32 V the mind is right 75% of the time; the chain crosses the chip's life, and the network's ability
+              comes back: Emergence rises again at the machine (#568), its answers far above a guess
      hot      a branch from the start: 1 V instead. The machine makes 253 W a cm², more than the guess of what a cold
               plate takes (150), so it runs at 59% of its pace; what if a cold plate took 300, it would run at full
               pace. Geometry stands at the machine from the start (its moving share), and no carry condition yet raises
@@ -53,7 +55,7 @@ const Q = (q, at) => ({ q, at });
 
 export const START = {
   recipe: 'today', fine: {},
-  holds: [Q('dig', 'atom'), Q('geo', 'block'), Q('trust', 'chip'), Q('geo', 'machine')]
+  holds: [Q('dig', 'atom'), Q('geo', 'block'), Q('trust', 'chip'), Q('geo', 'machine'), Q('emerge', 'gate'), Q('emerge', 'machine')]
 };
 
 export const THREAD = [
@@ -76,7 +78,7 @@ export const THREAD = [
     rises: [Q('copy', 'mind'), Q('perfect', 'block')], holds: [Q('perfect', 'gate'), Q('physics', 'switch')] },
   { id: 'careful', do: { fine: 'care', value: 2 }, at: { rung: 'gate', stage: 'make' },
     expect: [{ hand: 'switch.sigma', fell: 0.21 }, { hand: 'gate.fail', fell: 0.84 }, { hand: 'mind.right', near: 0.75 }, { fine: 'V', is: 0.32 }],
-    rises: [], holds: [Q('perfect', 'gate'), Q('copy', 'mind')] },
+    rises: [Q('emerge', 'machine')], holds: [Q('perfect', 'gate'), Q('copy', 'mind')] },
   { id: 'hot', from: 'start', do: { fine: 'V', value: 1 }, at: { rung: 'machine' },
     expect: [{ hand: 'machine.heat', near: 253 }, { more: 'machine.pack.limit', near: 150 }, { more: 'machine.pack.by', is: 'heat' },
       { more: 'machine.pack.pace', near: 0.59 }, { hand: 'gate.fail', under: 1e-12 }],

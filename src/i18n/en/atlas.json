@@ -1753,5 +1753,7 @@
  "lp.emerge.close": "Close the memory’s loops",
  "lp.emerge.key.chain": "adders joined by their carry: together they add numbers one cannot",
  "lp.emerge.key.loop": "two gates feeding each other: a loop that remembers",
- "lp.emerge.key.open": "the same gates, the loop open: they forget"
+ "lp.emerge.key.open": "the same gates, the loop open: they forget",
+ "fid.by.latch": "the latch engine: two NOR gates, turn by turn",
+ "fid.by.sensor": "the sensor engine: the 45 nm energy table, with round guesses for the rest"
 }

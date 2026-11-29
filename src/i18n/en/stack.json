@@ -436,5 +436,8 @@
  "sk.pair.short.emerge.mind": "{n}%",
  "sk.pair.short.emerge.none": "—",
  "sk.pair.measure.body": "energy carrying data in and out",
- "sk.pair.measure.emerge": "what parts do together"
+ "sk.pair.measure.emerge": "what parts do together",
+ "sk.here.emergeLoop": "Every register bit above is two gates wired into each other. Neither gate remembers anything; the loop does.",
+ "sk.here.emergeIn": "Your sums happen inside the memory, in cells that are each a loop of gates. What a cell holds and what it computes are no longer apart.",
+ "sk.here.emergeMind": "Each chip here only adds and multiplies. Run together as a network, they read handwritten digits: an ability no part of them has."
 }
