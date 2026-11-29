@@ -79,6 +79,7 @@
  "depth.rack.name": "Rack",
  "depth.board.name": "Placa",
  "depth.chip.name": "Chip",
+ "depth.machine.name": "Máquina",
  "depth.block.name": "Bloque",
  "depth.gate.name": "Puerta lógica",
  "depth.switch.name": "Interruptor",
