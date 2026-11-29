@@ -27,7 +27,8 @@ export default async function run() {
        stand beyond the edge of the view */
     /* the questions' marks on the die (#514): Geometry by the hot spot, at most three */
     if (!(await page.waitForFunction(() => { const m = [...document.querySelectorAll('#studioui .mark3')]; return m.length >= 1 && m.length <= 3 && m.some(x => x.dataset.lens === 'geo' && x.dataset.mword === 'hottest' && !x.hidden); }, null, { timeout: 20000 }).then(() => true, () => false))) problems.push(tag + ': the die does not carry Geometry by its hot spot');
-    if (w > 700 && !(await page.evaluate(() => { const m = document.querySelector('#studioLabels [data-part="masks"]'); return !!m && !!m.querySelector('.fid') && !!document.querySelector('#studioLabels [data-part="toprint"]') && !!document.querySelector('#studioLabels [data-part="shuttle"] .fid'); })))
+    /* polled: on CI's software renderer the labels beside the die come a few frames after it opens (#623) */
+    if (w > 700 && !(await page.waitForFunction(() => { const m = document.querySelector('#studioLabels [data-part="masks"]'); return !!m && !!m.querySelector('.fid') && !!document.querySelector('#studioLabels [data-part="toprint"]') && !!document.querySelector('#studioLabels [data-part="shuttle"] .fid'); }, null, { timeout: 20000, polling: 500 }).then(() => true, () => false)))
       problems.push(tag + ': the masks, their road to Print and the shared shuttle are not beside the die, marked');
     if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) problems.push(tag + ': the studio scrolls sideways');
     if (!(await page.evaluate(() => { const r = document.querySelector('#studioui .rail2 [aria-current]'); return document.querySelectorAll('#studioui .rail2 [data-rail]').length === 4 && (!r || r.dataset.rail === 'chip'); })))
