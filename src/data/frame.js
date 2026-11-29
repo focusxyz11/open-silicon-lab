@@ -1,4 +1,5 @@
-/* The thirteen core questions: the frame behind everything the lab shows (docs/FRAME13.md).
+/* The fifteen core questions: the frame behind everything the lab shows (docs/FRAME13.md; thirteen until 28 November
+   2026, when the owner added Body and world and Emergence).
 
    They are never listed or shown together on the site. Each one is a lens: at any level of any view, the questions
    that live there are offered by their short names, and the one chosen is shown alone, with its form at that level,
@@ -33,7 +34,11 @@ export const QUESTIONS = [
   { id: 'nat', word: 'home.q.nat', icon: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18' },
   { id: 'geo', word: 'home.q.geo', icon: 'M4 4h16v16H4zM9 9h6v6H9z' },
   { id: 'copy', word: 'home.q.copy', icon: 'M8 8h12v12H8zM4 16V4h12' },
-  { id: 'human', word: 'home.q.human', icon: 'M7 11V6a1.5 1.5 0 0 1 3 0v5M10 10V4a1.5 1.5 0 0 1 3 0v6M13 10V5a1.5 1.5 0 0 1 3 0v8c0 4-3 7-6.5 7S5 17 5 14v-2a1.5 1.5 0 0 1 3 0' }
+  { id: 'human', word: 'home.q.human', icon: 'M7 11V6a1.5 1.5 0 0 1 3 0v5M10 10V4a1.5 1.5 0 0 1 3 0v6M13 10V5a1.5 1.5 0 0 1 3 0v8c0 4-3 7-6.5 7S5 17 5 14v-2a1.5 1.5 0 0 1 3 0' },
+  /* added 28 November 2026 (docs/DECISIONS.md): a figure standing on the ground, sensing it; three parts joined into a
+     whole none of them is */
+  { id: 'body', word: 'home.q.body', icon: 'M12 3a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5M12 8v6M7 11l5-2 5 2M9 20l3-6 3 6M2 20h20' },
+  { id: 'emerge', word: 'home.q.emerge', icon: 'M5 19l0 0M19 19l0 0M12 5l0 0M12 14l0 0M5 19L12 5l7 14zM5 19l7-5 7 5M12 5v9' }
 ];
 
 export const FILED = {

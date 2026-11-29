@@ -20,13 +20,13 @@ Each document has one job. Plans live only in the roadmap; the others link to it
 | [SYSTEM.md](SYSTEM.md) | The grid, the atlas, the six kinds of view, the frame and the two moves: how every view shows content |
 | [ONE-WORLD.md](ONE-WORLD.md) | One world: the `focus` every view shares, the six moves, how a picture explains (materials, grain, pins, dials and guesses) and the main thread as a chain of consequences ([prototype](prototypes/one-world/)) |
 | [PATH.md](PATH.md) | The spine: from matter to mind, seven rungs shared with the dive and the lattice, *Your stack* as the second core visual system, architectures as forks ([prototype](prototypes/stack/)); the studio and the fab as its faces ([prototype](prototypes/faces/)) |
-| [FRAME13.md](FRAME13.md) | The thirteen core questions, the hidden framework: everything is filed under them, and under Ask they are lenses, one at a time |
+| [FRAME13.md](FRAME13.md) | The fifteen core questions, the hidden framework: everything is filed under them, and under Ask they are lenses, one at a time |
 | [WORLD.md](WORLD.md) | The chip world: a chip's life round the loop, every place's inside, the card's three faces, the island that grows |
 | [INTERACTION.md](INTERACTION.md) | What moving through the lab feels like: one world, one camera, one card |
 | [FRAME.md](FRAME.md) | The dive's data model: depths, portals, threads and stops (the eleven threads are the earlier framework) |
 | [framework/](framework/README.md) | History (15 November 2026): the lab as experiments and the layers they share; its experiments and world documents are built, its framing of eleven worlds gave way to the thirteen |
 | [MACHINES.md](MACHINES.md) | Machines from shared blocks: the definition, what is built, what is open |
-| [../content/](../content/README.md) | The lab written from first principles under the earlier eleven questions, being refiled under the thirteen; and the puzzles |
+| [../content/](../content/README.md) | The lab written from first principles under the earlier eleven questions, being refiled under the fifteen core questions; and the puzzles |
 
 ## Building it
 

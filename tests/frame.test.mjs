@@ -1,4 +1,4 @@
-// The thirteen as lenses (src/data/frame.js, src/engines/frame.js): every experiment and challenge is filed under real
+// The fifteen as lenses (src/data/frame.js, src/engines/frame.js): every experiment and challenge is filed under real
 // questions, every word a lens shows exists, every level with questions offers a handful of lenses, and each lens holds
 // what it says (its own stops, challenges played at that level, a question it meets that also lives there or by a seam).
 import { test } from 'node:test';
@@ -23,9 +23,9 @@ const EN = readWords();
 const L = createLenses({ experiments: EXPERIMENTS, stops: STOPS, challenges: CHALLENGES, doHome });
 const DEPTHS = [...new Set(Object.keys(STOPS).map(k => k.split('.')[1]))];
 
-test('thirteen questions, each with its words and an icon', () => {
-  assert.equal(QUESTIONS.length, 13);
-  assert.equal(new Set(IDS).size, 13);
+test('fifteen questions, each with its words and an icon', () => {
+  assert.equal(QUESTIONS.length, 15);
+  assert.equal(new Set(IDS).size, 15);
   for (const q of QUESTIONS) {
     assert.ok(q.word in EN, q.word);
     assert.ok(('frame.q.' + q.id) in EN, 'frame.q.' + q.id);
@@ -51,7 +51,8 @@ test('every experiment and challenge is filed once, under real questions', () =>
   for (const id of Object.keys(FILED.challenges)) assert.ok(CHALLENGES.some(c => c.id === id), 'filed but gone: ' + id);
   /* every question has something filed under it as its home */
   const homes = new Set([...Object.values(FILED.experiments), ...Object.values(FILED.challenges)].map(f => f[0]));
-  for (const q of IDS) assert.ok(homes.has(q), q + ' is home to nothing');
+  /* the two added on 28 November are filed under in #563 */
+  for (const q of IDS.filter(x => !['body', 'emerge'].includes(x))) assert.ok(homes.has(q), q + ' is home to nothing');
 });
 
 /* a filing: a home question, then one or two it joins, all real and none twice */

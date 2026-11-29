@@ -1,10 +1,11 @@
 // The station map, the first page until 22 November 2026 (src/data/home.js, src/engines/home.js, src/v2/stations.js): every station is an address of the
-// chip world with words that exist, every challenge is at one station, the thirteen questions are threads through real
+// chip world with words that exist, every challenge is at one station, the core questions are threads through real
 // stations (one starting at each station at most), and the toys behave as they say.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { STATIONS, THREADS, WAYS, STARTS, TOYS, LINES, PATHS, NEW, INDEX } from '../src/data/home.js';
+import { STATIONS, THREADS, THREAD_WAITS, WAYS, STARTS, TOYS, LINES, PATHS, NEW, INDEX } from '../src/data/home.js';
+import { QUESTIONS } from '../src/data/frame.js';
 import { WORLDS } from '../src/data/worlds.js';
 import * as H from '../src/engines/home.js';
 import { CHALLENGES, viewOfDepth } from '../src/v2/game.js';
@@ -33,8 +34,12 @@ test('every challenge is at exactly one station', () => {
   assert.deepEqual(missing, [], 'these challenges are on no station of the map (give their view or place to one): ' + missing.join(', '));
 });
 
-test('the thirteen questions are threads through the map, one starting at a station at most', () => {
-  assert.equal(THREADS.length, 13);
+test('the fifteen questions are threads through the map, one starting at a station at most', () => {
+  /* every core question is a thread, but the ones waiting for a station where they fit */
+  const ids = QUESTIONS.map(q => q.id);
+  assert.equal(ids.length, 15);
+  assert.deepEqual(THREADS.map(x => x.id).concat(THREAD_WAITS).sort(), ids.slice().sort());
+  assert.equal(THREADS.length + THREAD_WAITS.length, 15);
   const homes = THREADS.map(x => x.home);
   assert.equal(new Set(homes).size, homes.length, 'two questions start at one station');
   for (const T of THREADS) {
