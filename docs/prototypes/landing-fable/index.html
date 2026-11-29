@@ -1,0 +1,829 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Open Silicon Lab · the first view, three landings on the one chip (prototype)</title>
+<!-- A prototype of the first view of Hold (src/v2/hold.js): three landings, each a camera state over the page's one chip.
+     One file, no build. Its plates are a port of src/v2/holdplates.js (the die, the wall, the ladder) and sketches of the
+     rest; its plan and camera follow src/v2/hold.js (fit, F, O); its look follows src/styles/hold.css and base.css.
+     Read README.md beside it. Designed with Claude Fable 5.2, 29 November 2026. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Atkinson+Hyperlegible+Next:wght@400;500;700&family=Martian+Mono:wdth,wght@75..112.5,400..600&display=swap">
+<style>
+/* ---- the lab's palette and type (base.css), night and day ---- */
+:root{--bg:#0b1120;--panel:rgba(16,23,38,.78);--panel-solid:#111a2b;--line:rgba(160,180,210,.18);--ink:#eef2f8;--muted:#9aa8bd;--accent:#5aa9ff;--accent-ink:#06101f;--shadow:0 18px 50px rgba(0,0,0,.45);
+  --red:#e5401a;--hair:rgba(160,180,210,.24);--soft:rgba(238,242,248,.06);--plate:#101a2d;--card:rgba(15,23,40,.8);--cshadow:0 14px 40px rgba(0,0,0,.22);
+  --sans:"Atkinson Hyperlegible Next",system-ui,sans-serif;--serif:Georgia,"Times New Roman",serif;--mono:"Martian Mono",ui-monospace,monospace;color-scheme:dark}
+:root[data-theme=light]{--bg:#dfe8f2;--panel:rgba(255,255,255,.82);--panel-solid:#fff;--line:rgba(40,60,90,.14);--ink:#16202e;--muted:#5b6a80;--accent:#2f7de1;--accent-ink:#fff;--shadow:0 18px 50px rgba(30,50,80,.18);
+  --red:#d63a14;--hair:rgba(40,60,90,.2);--soft:rgba(22,32,46,.05);--plate:#ecf1f7;--card:rgba(244,247,251,.86);--cshadow:0 14px 40px rgba(30,50,80,.14);color-scheme:light}
+@media (prefers-color-scheme:light){:root:not([data-theme]){--bg:#dfe8f2;--panel:rgba(255,255,255,.82);--panel-solid:#fff;--line:rgba(40,60,90,.14);--ink:#16202e;--muted:#5b6a80;--accent:#2f7de1;--accent-ink:#fff;--shadow:0 18px 50px rgba(30,50,80,.18);
+  --red:#d63a14;--hair:rgba(40,60,90,.2);--soft:rgba(22,32,46,.05);--plate:#ecf1f7;--card:rgba(244,247,251,.86);--cshadow:0 14px 40px rgba(30,50,80,.14);color-scheme:light}}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);overflow:hidden;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+a{color:inherit}button{font:inherit;color:inherit}
+/* ---- the lab's bar (base.css), with the first page's part of it (.hbar, hold.css) ---- */
+.bar{position:fixed;z-index:20;top:14px;left:14px;right:14px;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 16px;background:var(--panel);border:1px solid var(--line);border-radius:999px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:var(--shadow)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;white-space:nowrap}
+.brand b{font:700 16px var(--serif);letter-spacing:.01em}
+.mark{width:24px;height:24px;flex:none;display:block;overflow:visible}.mark .mk-fr{fill:none;stroke:var(--ink);stroke-width:10}.mark .mk-cell{fill:#e5401a}
+.round{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:17px;flex:none;display:grid;place-items:center;color:var(--ink);text-decoration:none}
+.round:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.ways{display:flex;align-items:center;flex:none;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px}
+.wy{display:flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;text-decoration:none;color:var(--ink);font:600 14px var(--sans);white-space:nowrap;transition:background .2s}
+.wy:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.wym{flex:none;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}.wym .wy-w,.wym .wy-s,.wym .wy-t{stroke:var(--accent)}
+.ghbtn svg{width:18px;height:18px;fill:currentColor}
+.langbtn{display:flex;align-items:center;gap:4px;height:38px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:700 13px var(--sans);letter-spacing:.04em;flex:none}
+.langbtn::after{content:'▾';font-size:10px;color:var(--muted)}
+.hbar{--u:1px;--mid:var(--muted);flex:1;min-width:0;display:flex;align-items:center;gap:18px;padding:0 6px 0 10px;font-variation-settings:"wdth" 75}
+.hbar button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.mono{font-family:var(--mono);font-size:max(11px,calc(var(--u)*10.5));letter-spacing:.07em;text-transform:uppercase}
+.hbar .sp{flex:1}.hbar>*{flex:none}
+.hbar .d-mid{display:flex;align-items:center;gap:calc(var(--u)*14)}
+.hbar .d-map{display:grid;grid-template-columns:repeat(4,calc(var(--u)*14));grid-auto-rows:calc(var(--u)*10);gap:2px;padding:3px;border:1px solid var(--hair);background:var(--bg)}
+.hbar .d-map button{box-shadow:inset 0 0 0 1px var(--muted);transition:background .15s}
+.hbar .d-map button.viol{box-shadow:inset 0 0 0 1px var(--red)}.hbar .d-map button.t{box-shadow:none;background:var(--hair)}
+.hbar .d-map button:hover{background:var(--ink)}.hbar .d-map button.on{background:var(--red);box-shadow:none}
+.hbar .b-chap{color:var(--muted);white-space:nowrap}.hbar .b-chap b{color:var(--ink);font-weight:700;margin-left:.7em}
+.hbar .tally .tl-c{display:inline-flex;align-items:center;gap:9px;height:38px;padding:0 15px 0 5px;border:1px solid var(--line);border-radius:999px;color:var(--muted);letter-spacing:inherit;text-transform:inherit;transition:color .2s,border-color .2s}
+.hbar .tally .tl-c:hover{color:var(--ink);border-color:var(--ink)}.hbar .tally b{color:var(--ink);font-weight:700}
+.hbar .tl-r{position:relative;flex:none;display:grid;place-items:center;width:30px;height:30px}
+.hbar .tl-r i{position:absolute;left:13.5px;top:0;width:3px;height:7px;border-radius:1px;background:var(--line);transform-origin:1.5px 15px;transform:rotate(calc(var(--i)*30deg))}
+.hbar .tl-r i.nx{background:var(--ink)}
+.hbar .tally .tl-x{font-size:11px;letter-spacing:0;line-height:1}
+.hbar .tl-t{display:grid;gap:1px;text-align:left;line-height:1.15}
+.hbar .tl-k{font-size:11px;color:var(--muted)}.hbar .tl-k b{color:var(--muted);font-weight:600}
+.hbar .tl-nm{max-width:32ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink);font-weight:600}
+@media (max-width:1240px){.wy:not(.logbtn) .lg{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.wy:not(.logbtn){padding:6px 9px}}
+.hbar.f1 .b-chap b,.hbar.f2 .tl-nm,.hbar.f3 .tl-t,.hbar.f5 .b-chap{display:none}.hbar.f3 .tally .tl-c{padding-right:5px}
+@media (max-width:760px){.bar{gap:6px;padding:6px 6px 6px 10px}.brand b,.ghbtn,.hbar .b-chap,.hbar .tl-t{display:none}.wy .lg{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.ways{padding:0;gap:0;border:0}.wy,.wy:not(.logbtn){padding:7px 5px}
+  .hbar{gap:6px;padding:0 2px 0 4px}.hbar .tally .tl-c{padding:0 5px}.hbar .d-map{grid-template-columns:repeat(4,9px);grid-auto-rows:7px;gap:1px;padding:3px;border-radius:4px}.mark{width:26px;height:26px}}
+/* ---- Hold (hold.css): the lab's ground and ink, drafted plates, Anton, one red, the lab's blue as a way in ---- */
+.hold{--paper:var(--bg);--mid:var(--muted);--go:var(--accent);--u:1px;position:fixed;inset:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:calc(var(--u)*15.5);line-height:1.42;font-variation-settings:"wdth" 75;overflow:hidden;transition:background .5s,color .5s}
+.hold button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+.hold p{margin:0}
+.hold .anton{font-family:Anton,'Archivo Black',Impact,sans-serif;text-transform:uppercase;font-weight:400;line-height:.92;letter-spacing:.005em}
+.hold .anton em,.hold .red{color:var(--red);font-style:normal}
+.hold .src{position:relative;display:inline-block;font-family:var(--mono);font-size:.72em;line-height:1;color:var(--mid);vertical-align:.25em;margin-left:.2em;width:1.25em;height:1.25em;border:1px solid var(--hair);border-radius:50%;text-align:center;transition:color .15s,border-color .15s,background .15s}
+.hold .src:hover{color:var(--paper);background:var(--red);border-color:var(--red)}.hold .src::after{content:'';position:absolute;inset:calc(50% - 12px)}
+.hold .b-stage{position:absolute;inset:0;z-index:1;overflow:hidden}
+.hold .d-world{position:absolute;left:0;top:0;transform-origin:0 0;--rev:0;--dim:1;--words:0}
+.hold .dx{opacity:calc(var(--rev)*(1 - .8*var(--dim)))}
+.hold .d-edge{position:absolute;border:calc(var(--S)*.005) solid var(--ink);pointer-events:none}
+.hold .d-reg{position:absolute;border:calc(var(--S)*.004) dashed var(--red);pointer-events:none}
+.hold .dblk{position:absolute;opacity:calc(var(--rev)*(1 - .74*var(--dim)))}
+.hold .dblk.cur{opacity:1}
+.hold .plate{position:absolute;inset:0;background:var(--plate);box-shadow:0 0 0 1.5px var(--ink);--p:.6px;user-select:none;-webkit-user-select:none;touch-action:pan-y;pointer-events:none}
+.hold .dblk.cur .plate{pointer-events:auto}
+.hold .plate>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hold .pl-ui{position:absolute;inset:0;font-size:max(11px,calc(var(--p)*23))}.hold .pl-ui>*{position:absolute}
+.hold .pl-ui .layer{inset:0;opacity:0;pointer-events:none;transition:opacity .3s}.hold .pl-ui .layer.on{opacity:1}.hold .pl-ui .layer>*{position:absolute}
+.hold .dblk.cur .pl-ui .layer.on>*:not(.lb):not(.big){pointer-events:auto}
+.hold .pl-fr{position:absolute;left:0;right:0;bottom:calc(100% + 7px);display:flex;justify-content:space-between;gap:12px;color:var(--mid);white-space:nowrap;pointer-events:none;font-size:max(11px,calc(var(--u)*11))}
+.hold .pl-fr span{overflow:hidden;text-overflow:ellipsis}
+.hold .pl-fr span:first-child::before{content:"+";margin-right:.8em;color:var(--ink)}.hold .pl-fr span:last-child::after{content:"+";margin-left:.8em;color:var(--ink)}
+.hold .dblk:not(.cur) .pl-ui,.hold .dblk:not(.cur) .pl-fr{opacity:var(--words)}
+.hold .lb{font-family:var(--mono);font-size:max(11px,calc(var(--p)*19));letter-spacing:.025em;text-transform:uppercase;white-space:nowrap;line-height:1.15;pointer-events:none}
+.hold .lb.c{transform:translate(-50%,-50%);text-align:center}.hold .lb.r{transform:translate(-100%,0);text-align:right}
+.hold .lb b{font-family:var(--sans);font-weight:700;text-transform:none;letter-spacing:0;font-size:1.18em;display:block}
+.hold .lb.hot{color:var(--red)}.hold .lb.wrap{white-space:normal;max-width:44%}.hold .lb.wide{white-space:normal;max-width:82%}
+.hold .lb.wrap.side{max-width:17%}.hold .lb.up{transform:translate(0,-100%)}.hold .lb.r.up{transform:translate(-100%,-100%)}
+.hold .big{font-family:Anton,Impact,sans-serif;color:var(--red);font-size:calc(var(--p)*92);line-height:.95;white-space:nowrap;text-transform:uppercase;pointer-events:none}
+.hold .big small{display:block;font-family:var(--mono);font-size:max(11px,calc(var(--p)*19));letter-spacing:.025em;color:var(--mid);margin-top:.35em;white-space:normal;line-height:1.2}
+.hold .seg{display:flex;border:1.5px solid var(--ink);background:var(--plate)}
+.hold .seg span{flex:1 1 0;padding:.5em .3em .45em;text-align:center;line-height:1.12;border-left:1.5px solid var(--ink);font-weight:500;min-width:0}
+.hold .seg span:first-child{border-left:0}.hold .seg span.on{background:var(--ink);color:var(--paper)}.hold .seg.wrap{flex-wrap:wrap}
+.hold .pbtn{background:var(--ink);color:var(--paper);padding:.6em .9em .52em;font-weight:600;white-space:nowrap;text-align:center;border:1.5px solid var(--ink);transition:background .15s,color .15s,border-color .15s;line-height:1.15}
+.hold .pbtn:hover{background:var(--red);border-color:var(--red);color:#fff}.hold .pbtn.ghost{background:var(--plate);color:var(--ink)}
+.hold .pbtn[disabled]{opacity:.35;pointer-events:none}
+.hold .pbtn.invite::after{content:"";position:absolute;inset:-9px;border:1.5px dashed var(--red);border-radius:999px;animation:h-tap 1.6s infinite;pointer-events:none}
+@keyframes h-tap{0%,100%{box-shadow:0 0 0 0 rgba(229,64,26,.35)}50%{box-shadow:0 0 0 8px rgba(229,64,26,0)}}
+.hold .goin{background:var(--go);color:var(--accent-ink);border-radius:999px;padding:.5em 1.1em;font-weight:700;white-space:nowrap;transform:translate(-50%,0)}
+/* the chip's own first cell, the names over the blocks, the walls, the pads, the check */
+.hold .dk{position:absolute;left:0;bottom:calc(100% + var(--u)*26);font-size:calc(var(--S)*.074);white-space:nowrap;line-height:1;opacity:var(--words)}
+.hold .dk b{font-family:var(--mono);font-weight:400;font-size:.4em;letter-spacing:.1em;color:var(--mid);margin-right:.8em;vertical-align:.5em}
+.hold .dblk.viol.found .dk b{color:var(--red)}.hold .dblk.yrs .dk{color:var(--go)}
+.hold .dv{position:absolute;inset:0;background:repeating-linear-gradient(-45deg,rgba(229,64,26,.34) 0 calc(var(--S)*.006),transparent calc(var(--S)*.006) calc(var(--S)*.03));box-shadow:inset 0 0 0 calc(var(--S)*.009) var(--red);opacity:0;pointer-events:none;transition:opacity .25s}
+.hold .dblk.found .dv{opacity:calc(1 - var(--dim))}
+.hold .dgo{position:absolute;inset:-3%;display:none;cursor:zoom-in}.hold .d-world.far .dgo{display:block}
+.hold .dgo:hover{box-shadow:0 0 0 calc(var(--S)*.012) var(--red)}
+.hold .d-title{position:absolute;display:flex;flex-direction:column;justify-content:space-between;opacity:calc(var(--rev)*var(--words))}
+.hold .d-title h2{font-size:calc(var(--S)*.152);margin:0}.hold.quiet .d-title h2{font-size:calc(var(--S)*.29)}.hold.quiet .d-title .lg,.hold.quiet .d-title .st{display:none}.hold.quiet .d-title p{font-size:calc(var(--S)*.047)}
+.hold .d-title p{font-size:calc(var(--S)*.043);line-height:1.38;margin-top:.7em}
+.hold .d-title .lg{display:grid;gap:.45em;color:var(--mid);font-size:calc(var(--S)*.029)}
+.hold .d-title .lg span{display:flex;align-items:center;gap:.8em}
+.hold .d-title .lg i{width:1.1em;height:1.1em;display:inline-block;border:1.5px solid var(--ink);flex:none}
+.hold .d-title .lg i.v{border-color:var(--red);background:repeating-linear-gradient(-45deg,rgba(229,64,26,.5) 0 2px,transparent 2px 5px)}.hold .d-title .lg i.p{background:var(--ink)}
+.hold .d-title .st{color:var(--mid);font-size:calc(var(--S)*.027);border-top:1px solid var(--hair);padding-top:.7em;margin-top:1em;line-height:1.5}.hold .d-title .st b{color:var(--red);font-weight:400}
+.hold .d-yrs{display:inline-block;margin-top:.8em;color:var(--go);font-size:calc(var(--S)*.05);text-decoration:none;border-bottom:2px solid;cursor:pointer}
+.hold .d-world:not(.far) .d-title,.hold .d-world:not(.far) .d-pad{pointer-events:none}
+.hold .d-pad{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:.7em;font-size:calc(var(--S)*.05);white-space:nowrap;color:var(--mid);opacity:calc(var(--rev)*var(--words))}
+.hold .d-pad i{width:1.5em;height:1.5em;background:var(--ink);display:block;flex:none}.hold .d-pad b{color:var(--ink)}.hold .d-pad.v{writing-mode:vertical-rl}
+.hold .d-scan{position:absolute;top:0;bottom:0;left:0;width:calc(var(--S)*.008);background:var(--red);opacity:0;pointer-events:none}
+/* a block's challenges, on its lower edge while the camera sees the whole chip (holdnotes.css) */
+.hold .h-chm{position:absolute;left:50%;top:100%;z-index:2;transform:translate(-50%,-24%);display:flex;align-items:center;gap:.5em;max-width:calc(var(--S)*.94);width:max-content;padding:.4em .85em .4em .5em;font:500 calc(12px / var(--ok,1))/1.2 var(--sans);background:var(--card);border:.09em solid var(--hair);border-radius:1.4em;box-shadow:0 .3em 1.2em rgba(0,0,0,.18);opacity:var(--words);pointer-events:none;transition:opacity .25s}
+.hold .h-chm i{flex:none;width:1.15em;height:1.15em;border:.13em solid var(--ink);background:var(--paper)}.hold .h-chm i.cv{border-radius:50%}
+.hold .h-chm i.nx{box-shadow:0 0 0 .18em var(--card),0 0 0 .32em var(--red)}
+.hold .h-chm.many{transform:translate(-50%,-62%);display:grid;grid-template-columns:repeat(7,auto);justify-content:center;gap:.55em .6em;padding:.6em .9em .55em;border-radius:.9em}
+.hold .h-chm.many span{grid-row:2;grid-column:1/-1;text-align:center;white-space:nowrap}.hold .h-chm.many i{width:1.35em;height:1.35em}
+/* option three: the chip is quiet until a block is pointed at (a prototype of a quieter whole chip) */
+.hold.quiet .h-chm{opacity:0}.hold.quiet .dblk:hover .h-chm{opacity:var(--words)}
+.hold.quiet .d-world.far .dblk:not(.viol):not(.yrs){opacity:.42}.hold.quiet .d-world.far .dblk:not(.viol):hover{opacity:1}
+.hold.quiet .dblk{transition:opacity .3s}
+/* ---- beside the square: the count (on the ground, never in a card), the hold, Moore's law ---- */
+.hold .b-hud{position:absolute;z-index:3;right:calc(100% - var(--cxs) + var(--S)/2 + var(--u)*30);top:var(--top);width:var(--cw);height:var(--S);display:flex;flex-direction:column;gap:calc(var(--u)*12);transition:opacity .4s;container-type:inline-size}
+.hold .b-hud.off{opacity:0;pointer-events:none}
+.hold .w-k{color:var(--mid);display:flex;align-items:center;gap:.8em;text-wrap:balance}.hold .w-k.viol{color:var(--red)}
+.hold .w-k i{width:.75em;height:.75em;background:var(--red);display:inline-block}
+.hold .count{font-family:Anton,Impact,sans-serif;font-size:min(calc(var(--u)*112),37cqw);line-height:.9;white-space:nowrap;letter-spacing:.005em;transition:font-size .7s cubic-bezier(.6,0,.2,1)}
+.hold .count small{display:block;font-size:.27em;letter-spacing:.03em;margin-top:.3em;text-transform:uppercase}.hold .count small em{color:var(--red);font-style:normal}
+.hold .count.long{font-size:min(calc(var(--u)*84),27cqw)}
+.hold .b-hud.lands .count{font-size:min(calc(var(--u)*168),56cqw)}.hold .b-hud.lands .count small{font-size:.2em}
+.hold .stats{display:grid;grid-template-columns:1fr 1fr;justify-content:space-between;gap:calc(var(--u)*7) calc(var(--u)*14);border-top:1px solid var(--hair);padding:calc(var(--u)*9) 0 calc(var(--u)*8);transition:opacity .5s,max-height .5s,padding .5s;max-height:9em;overflow:hidden}
+.hold .stats span{display:block;color:var(--mid);font-size:calc(var(--u)*10)}.hold .stats b{font-family:var(--mono);font-weight:600;font-size:calc(var(--u)*13.5);white-space:nowrap}
+.hold .b-hud.quiet .stats{opacity:0;max-height:0;padding-block:0;border-color:transparent}
+.hold .say{font-size:calc(var(--u)*16.5);line-height:1.38;min-height:4.2em}.hold .say b{font-weight:700}
+.hold .b-hud.lands .say{font-size:calc(var(--u)*19);min-height:0}
+.hold .lnk{font-weight:700;text-decoration:none;border-bottom:1.5px solid var(--go);padding-bottom:1px;display:inline-block;font-size:calc(var(--u)*15);cursor:pointer;align-self:flex-start;color:var(--ink)}
+.hold .lnk::after{content:" →";color:var(--go)}.hold .lnk:hover{color:var(--go)}
+.hold .lnk.way{color:var(--go);border-bottom-width:2px;font-size:calc(var(--u)*16.5)}
+.hold .b-hold{position:absolute;z-index:6;left:calc(var(--cxs) + var(--S)/2 + var(--u)*30);width:var(--cw);bottom:var(--hb);display:flex;align-items:center;gap:calc(var(--u)*16);padding-left:calc(var(--u)*7);pointer-events:none;transition:opacity .4s}
+.hold .b-hold>*{pointer-events:auto}.hold .b-hold.off{opacity:0}.hold .b-hold.off>*{pointer-events:none}
+.hold .holdbtn{width:calc(var(--u)*78);height:calc(var(--u)*78);border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font-family:Anton,sans-serif;font-size:calc(var(--u)*19);letter-spacing:.06em;text-transform:uppercase;box-shadow:0 0 0 calc(var(--u)*5) var(--paper);position:relative;transition:transform .15s,background .15s,width .5s,height .5s,font-size .5s;touch-action:none;user-select:none;-webkit-user-select:none;flex:none}
+.hold .holdbtn::before{content:"";position:absolute;inset:calc(var(--u)*-7.5);border-radius:50%;background:conic-gradient(var(--red) calc(var(--pr,0)*1turn),var(--hair) 0);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - var(--u)*2.5),#000 calc(100% - var(--u)*2));mask:radial-gradient(closest-side,transparent calc(100% - var(--u)*2.5),#000 calc(100% - var(--u)*2));pointer-events:none}
+.hold .holdbtn:hover{transform:scale(1.05)}.hold.holding .holdbtn{background:var(--red);transform:scale(.94)}
+.hold .b-hold.lands .holdbtn{width:calc(var(--u)*96);height:calc(var(--u)*96);font-size:calc(var(--u)*23)}
+.hold .hint{color:var(--mid);font-size:calc(var(--u)*10.5);line-height:1.5;background:color-mix(in srgb,var(--paper) 90%,transparent);padding:.35em .6em;border-radius:6px}.hold .hint b{display:block;color:var(--ink)}
+.hold .b-band{position:absolute;left:0;right:0;bottom:0;height:var(--band);display:grid;grid-template-columns:var(--cw) minmax(0,1fr);gap:calc(var(--u)*30);padding:calc(var(--u)*12) calc(var(--u)*30) 0 calc(var(--cxs) - var(--S)/2 - var(--u)*30 - var(--cw));background:var(--paper);border-top:1.5px solid var(--ink);transition:transform .6s cubic-bezier(.6,0,.2,1);z-index:5}
+.hold .b-band.off{transform:translateY(102%)}
+.hold .b-band .cq{color:var(--mid);font-size:calc(var(--u)*13.5);line-height:1.4}.hold .b-band .cq .mono{color:var(--red);display:block;margin-bottom:.4em}
+.hold .chart{position:relative;height:100%;touch-action:none;cursor:ew-resize}.hold .chart canvas{position:absolute;inset:0;width:100%;height:100%}
+/* the chapters, at the left */
+.hold .b-railbg{position:absolute;z-index:4;left:0;top:0;bottom:0;width:var(--rw);background:var(--paper);border-right:1px solid var(--hair);pointer-events:none}
+.hold .b-rail{position:absolute;z-index:8;left:calc(var(--u)*16);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:calc(var(--u)*13)}
+.hold .b-rail::before{content:"";position:absolute;left:calc(var(--u)*5);top:6px;bottom:6px;width:1px;background:var(--hair)}
+.hold .b-rail button{display:flex;align-items:center;gap:calc(var(--u)*10);color:var(--mid);font-family:Anton,sans-serif;text-transform:uppercase;font-size:calc(var(--u)*13.5);letter-spacing:.04em;white-space:nowrap;position:relative}
+.hold .b-rail button i{width:calc(var(--u)*11);height:calc(var(--u)*11);border:1.5px solid var(--mid);background:var(--paper);flex:none;transition:background .2s,border-color .2s,transform .2s}
+.hold .b-rail button span{opacity:0;transform:translateX(-4px);transition:opacity .2s,transform .2s;background:var(--paper);padding:2px 8px 1px 0;pointer-events:none}
+.hold .b-rail:hover button span{opacity:1;transform:none}.hold .b-rail button:hover{color:var(--ink)}
+.hold .b-rail button.on i{background:var(--red);border-color:var(--red);transform:scale(1.2)}
+/* the cards: the lab's glass, for every word over the picture */
+.hold .card{position:absolute;z-index:5;width:var(--cw);background:var(--card);border:1px solid var(--hair);border-radius:calc(var(--u)*14);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:var(--cshadow);padding:calc(var(--u)*18) calc(var(--u)*20) calc(var(--u)*17);display:flex;flex-direction:column;gap:calc(var(--u)*11);container-type:inline-size;
+  opacity:0;pointer-events:none;transform:translateY(calc(var(--u)*46));transition:opacity .45s,transform .7s cubic-bezier(.2,.7,.2,1),left .9s cubic-bezier(.6,0,.2,1),top .9s cubic-bezier(.6,0,.2,1),background .6s,border-color .6s,box-shadow .6s,padding .6s}
+.hold .card.on{opacity:1;pointer-events:auto;transform:none}
+.hold .card.l{left:calc(var(--cxs) - var(--S)/2 - var(--cw) + var(--ov));top:17vh}
+.hold .card.r{left:calc(var(--cxs) + var(--S)/2 - var(--ov));top:21vh}
+.hold .card.wall{top:var(--top)}
+.hold .card .n{position:absolute;top:calc(var(--u)*-11);width:calc(var(--u)*22);height:calc(var(--u)*22);border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:700;letter-spacing:0;transition:opacity .4s}
+.hold .card.l .n{right:calc(var(--u)*-11)}.hold .card.r .n{left:calc(var(--u)*-11)}
+.hold .w-h{margin:0;font-size:min(calc(var(--u)*70),22cqw);transition:font-size .9s cubic-bezier(.6,0,.2,1)}
+.hold .card.wall .w-h{font-size:min(calc(var(--u)*56),17cqw)}
+.hold .w-d{font-size:calc(var(--u)*15.5);line-height:1.4}
+.hold .w-try .w-k{color:var(--red)}.hold .w-try .w-p{font-weight:700;font-size:calc(var(--u)*16.5);margin:.35em 0 .5em;line-height:1.3}
+.hold .w-out{font-size:calc(var(--u)*14.5);line-height:1.4}.hold .w-out>b:first-child{display:block;font-family:Anton,sans-serif;font-weight:400;color:var(--red);font-size:1.75em;letter-spacing:.02em;text-transform:uppercase;line-height:1.05;margin-bottom:.15em}
+/* a landing's words stand on the ground, as the count does: the same card, before it is glass */
+.hold .card.bare{background:transparent;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding-left:0;padding-right:0;left:var(--bx);top:var(--by);width:var(--bw)}
+.hold .card.bare .n{opacity:0}.hold .card.bare .w-h{font-size:min(calc(var(--u)*124),34cqw)}
+.hold .card .w-d.long{display:none}.hold .card.bare .w-d.short{font-size:calc(var(--u)*19)}
+.hold .card:not(.bare) .w-d.short,.hold .card:not(.bare) .lnk.way{display:none}.hold .card:not(.bare) .w-d.long{display:block}
+/* after the wall the page steps: back, and the next part by its name (holdnotes.css) */
+.hold .b-step{position:absolute;z-index:6;left:var(--cxs);bottom:calc(var(--u)*16);transform:translateX(-50%);display:flex;align-items:center;gap:calc(var(--u)*8);transition:opacity .4s}
+.hold .b-step.off{opacity:0;pointer-events:none}
+.hold .b-step button{height:calc(var(--u)*42);border-radius:999px;border:1px solid var(--hair);background:var(--card);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--ink);font-weight:700;font-size:calc(var(--u)*14.5);display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*10);white-space:nowrap;transition:border-color .15s,transform .15s}
+.hold .b-step button:hover{border-color:var(--ink)}.hold .b-step button:active{transform:scale(.97)}
+.hold .b-step .sp{width:calc(var(--u)*42);color:var(--mid)}.hold .b-step .sn{padding:0 calc(var(--u)*8) 0 calc(var(--u)*18)}
+.hold .b-step .sn span::first-letter{text-transform:uppercase}.hold .b-step .sn span{display:inline-block}
+.hold .b-step .sn i{display:grid;place-items:center;width:calc(var(--u)*27);height:calc(var(--u)*27);border-radius:50%;background:var(--ink);color:var(--paper);font-style:normal}
+.hold .note{position:absolute;z-index:9;left:50%;bottom:calc(var(--u)*70);transform:translate(-50%,10px);max-width:min(92vw,560px);background:var(--ink);color:var(--paper);padding:10px 14px;border-radius:10px;font-size:13.5px;line-height:1.4;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+.hold .note.on{opacity:1;transform:translate(-50%,0)}.hold .note b{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.07em;text-transform:uppercase;font-weight:500;opacity:.7}
+.hold .p-under{display:none}
+/* ---- the prototype's own switch: not part of the page ---- */
+.pbar{position:fixed;z-index:30;left:calc(var(--prl,60px));bottom:14px;display:flex;align-items:center;gap:2px;padding:4px;background:var(--panel-solid);border:1px dashed var(--muted);border-radius:999px;font:500 12.5px var(--sans);box-shadow:var(--shadow)}
+.pbar .pk{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:0 8px 0 10px;font-variation-settings:"wdth" 75}
+.pbar a,.pbar button{height:28px;padding:0 11px;border-radius:999px;border:0;background:none;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
+.pbar a b{font-family:var(--mono);font-weight:500;font-size:10.5px;color:var(--muted)}
+.pbar a:hover,.pbar button:hover{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+.pbar a.on{background:var(--ink);color:var(--bg)}.pbar a.on b{color:inherit;opacity:.7}
+.pbar .sep{width:1px;height:18px;background:var(--line);margin:0 3px}
+.pbar a:not(.on) span{display:none}
+@media (max-width:1100px){.pbar .pk,.pbar a span{display:none}}
+/* ---- a phone: a simpler page on purpose (docs/PHONE.md): the picture above, a few words under it ---- */
+@media (max-width:760px),(max-width:1099px) and (max-aspect-ratio:23/20){
+  .hold .b-stage{inset:var(--barH) 0 auto 0;height:var(--stageH);border-bottom:1.5px solid var(--ink);transition:height .45s cubic-bezier(.6,0,.2,1);z-index:4;background:var(--paper)}
+  .hold .b-rail,.hold .b-railbg,.hold .b-band,.hold .hint{display:none}
+  .hold .b-hud{position:absolute;z-index:5;left:calc(50% - var(--S)/2);right:calc(50% - var(--S)/2);top:calc(var(--barH) + 6px);width:auto;height:34px;flex-direction:row;align-items:baseline;gap:10px}
+  .hold .b-hud .w-k,.hold .b-hud .say,.hold .b-hud .lnk{display:none}.hold .b-hud.lands{display:none}
+  .hold .b-hud .count,.hold .b-hud.lands .count{font-size:30px;display:flex;align-items:baseline;gap:8px}.hold .b-hud .count small,.hold .b-hud.lands .count small{font-size:13px;margin:0}
+  .hold .b-hud .stats{display:block;margin-left:auto;border:0;padding:0;max-height:none;opacity:1}.hold .b-hud .stats>:not(:first-child),.hold .b-hud .stats span{display:none}
+  .hold .b-hold{left:auto;right:14px;width:auto;bottom:14px;padding:0}
+  .hold .holdbtn,.hold .b-hold.lands .holdbtn{width:68px;height:68px;font-size:16px}
+  .hold .card{display:none}
+  .hold .p-under{display:block;position:absolute;z-index:3;left:14px;right:14px;top:calc(var(--barH) + var(--stageH) + 12px);bottom:62px;overflow:hidden auto;scrollbar-width:none}
+  .hold .p-under .pc{background:var(--paper);border:1px solid var(--hair);border-radius:14px;padding:14px 16px 14px;display:flex;flex-direction:column;gap:9px}
+  .hold .p-under .pc.bare{border-color:transparent;padding:4px 2px}
+  .hold .p-under .w-h{font-size:46px}.hold .p-under .pc.bare .w-h{font-size:36px}.hold .p-under .pc.bare.lead .w-h{font-size:clamp(46px,14.6vw,64px)}
+  .hold .p-under .w-d{font-size:16.5px}.hold .p-under .count{font-size:clamp(72px,25vw,104px)}.hold .p-under .count small{font-size:.24em}
+  .hold .p-under .lnk.way{font-size:16.5px;margin-right:84px}
+  .hold .b-step{left:14px;right:14px;transform:none}.hold .b-step .sn{flex:1;justify-content:space-between;min-width:0}.hold .b-step .sn span{overflow:hidden;text-overflow:ellipsis}
+  .hold .pl-fr{letter-spacing:.02em;gap:8px}.hold .pl-fr span:first-child::before,.hold .pl-fr span:last-child::after{display:none}
+  .hold .d-world.far .dk{font-size:calc(var(--S)*.11);white-space:normal;width:100%;line-height:1}
+  .hold .h-chm,.hold .h-chm.many{display:none}.hold .d-title{display:none}
+  .pbar{left:10px;bottom:14px;padding:3px}.pbar a,.pbar button{padding:0 9px}
+  .hold .b-step{bottom:58px}.hold .b-step.ld{display:none}.hold.steps[data-mode=land] .p-under{bottom:62px}.hold.steps .p-under{bottom:108px}
+}
+@media (prefers-reduced-motion:reduce){.hold *{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="#one" id="brand" title="Back to the landing"><svg class="mark" viewBox="0 0 60 60" aria-hidden="true"><path class="mk-fr" d="M30 5H5v50h50V30"/><rect class="mk-cell" x="40" width="20" height="20"/></svg><b>Open Silicon Lab</b></a>
+  <div class="hbar"><div class="d-mid"><div class="d-map" id="dmap"></div><div class="b-chap mono" id="chap"></div></div><span class="sp"></span>
+    <div class="tally mono"><button type="button" class="tl-c" id="tally" title="The whole chip"><span class="tl-r" id="ring"><b class="tl-x">0</b></span><span class="tl-t"><span class="tl-k">Challenges <b>0</b> of 12</span><span class="tl-nm">Next: Make the gate answer 0</span></span></button></div></div>
+  <button type="button" class="round" aria-label="Break it" title="Break it (not in this prototype)"><span aria-hidden="true">⚑</span></button>
+  <nav class="ways" aria-label="Ways in"><a class="wy" href="../../../index.html#/island"><svg class="wym" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.6 9.6c0-3.1 2.4-5.4 5.6-5.4 3 0 5.2 1.8 5.2 4.3 0 2.5-2.4 3.4-5.3 3.4-3.1 0-5.5-.4-5.5-2.3z"/><path d="M1 14h14" class="wy-w"/></svg><span class="lg">Island</span></a><a class="wy logbtn" href="../../../index.html#/log"><svg class="wym" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 3.5h14"/><path d="M3.5 3.5v10M8 3.5v6M12.5 3.5v8" class="wy-s"/></svg><span class="lg">Map</span></a><a class="wy" href="../../../index.html#/stack"><svg class="wym" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="11" width="12" height="3"/><rect x="3.5" y="6.5" width="9" height="3"/><rect x="5" y="2" width="6" height="3" class="wy-t"/></svg><span class="lg">Stack</span></a></nav>
+  <a class="round ghbtn" href="https://github.com/focusxyz11/open-silicon-lab" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
+  <span class="langbtn" aria-hidden="true">EN</span>
+  <button type="button" class="round" id="theme" aria-label="Day or night" title="Day or night"><span aria-hidden="true">◐</span></button>
+</header>
+<main class="hold" id="root">
+  <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Fifty years of computing, under one finger</h1>
+  <div class="b-stage" id="stage"><div class="d-world" id="world"></div></div>
+  <div class="b-hud off" id="hud"><div class="w-k mono"></div><div class="count"></div><div class="stats"></div><div class="say"></div><a class="lnk way" id="hudYrs"></a></div>
+  <div class="b-band off" id="band"><div class="cq"><span class="mono">■ Moore's law, live</span>Your count's own line, and real chips as you reach them. Drag it to any year.</div><div class="chart" id="chart"><canvas></canvas></div></div>
+  <div class="b-railbg"></div><nav class="b-rail" id="rail" aria-label="Chapters"></nav>
+  <div class="card l" id="cardL"></div><div class="card r" id="cardR"></div>
+  <div class="b-hold off" id="holdBox"><button type="button" class="holdbtn" id="hb">Hold</button><div class="hint mono" id="hint"></div></div>
+  <div class="b-step off" id="step"><button type="button" class="sp" aria-label="Back">←</button><button type="button" class="sn"><span></span><i>→</i></button></div>
+  <div class="p-under" id="under"></div>
+  <div class="note" id="note" role="status"></div>
+</main>
+<nav class="pbar" aria-label="Prototype: pick a landing">
+  <span class="pk">Prototype · first view</span>
+  <a href="#one" data-o="one"><b>1</b><span>One more doubling</span></a><a href="#two" data-o="two"><b>2</b><span>More room ahead</span></a><a href="#three" data-o="three"><b>3</b><span>Four checks fail</span></a>
+  <i class="sep"></i><button type="button" id="again" title="Back to this landing, at rest">↺</button>
+</nav>
+<script type="module">
+/* ============ small tools (src/v2/holdkit.js) ============ */
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const h = (t, c, html) => { const e = document.createElement(t); if (c) e.className = c; if (html != null) e.innerHTML = html; return e; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, f) => a + (b - a) * f, ss = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
+const mix = (a, b) => { let v = (a ^ Math.imul(b + 1, 0x9e3779b1)) >>> 0; v ^= v >>> 16; v = Math.imul(v, 0x85ebca6b); v ^= v >>> 13; v = Math.imul(v, 0xc2b2ae35); v ^= v >>> 16; return v >>> 0; };
+const rnd = v => (mix(v, 0x1234567) & 0xffffff) / 0x1000000;
+const nf = n => Math.round(n).toLocaleString('en'), sig = (n, d = 2) => new Intl.NumberFormat('en', { notation: 'compact', compactDisplay: 'long', maximumSignificantDigits: d }).format(n);
+const PHONE = () => matchMedia('(max-width:760px),(max-width:1099px) and (max-aspect-ratio:23/20)').matches;
+const STILL = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const put = (e, html) => { if (e._h !== html) { e._h = html; e.innerHTML = html; } };
+
+/* ============ the page's numbers (src/data/hold.js; every one has a fact in src/data/facts.json) ============ */
+const D71 = Math.log2(2300), DWALL = Math.log2(336e9), D2011 = D71 + 20, DGAR = Math.log2(1200), RISE = 3.4;
+const yearAt = d => (d < D71 ? 1971 - (D71 - d) : 1971 + 2 * (d - D71)), yearShown = d => (d >= DWALL - 1e-4 ? 2026 : Math.round(yearAt(d))), dAt = y => (y < 1971 ? D71 - (1971 - y) : D71 + (y - 1971) / 2);
+const NODES = [[1968, '20 µm'], [1971, '10 µm'], [1974, '6 µm'], [1977, '3 µm'], [1981, '1.5 µm'], [1984, '1 µm'], [1987, '800 nm'], [1990, '600 nm'], [1993, '350 nm'], [1996, '250 nm'], [1999, '180 nm'], [2001, '130 nm'], [2003, '90 nm'], [2005, '65 nm'], [2007, '45 nm'], [2009, '32 nm'], [2010, '28 nm'], [2012, '22 nm'], [2014, '14 nm'], [2016, '10 nm'], [2018, '7 nm'], [2020, '5 nm'], [2022, '3 nm'], [2025, '2 nm']];
+const nodeAt = y => { let n = null; for (const r of NODES) if (r[0] <= y) n = r[1]; return n; };
+const CHIPS = [[1971, 2300, 'Intel 4004'], [1982, 134e3, '80286'], [1985, 275e3, '80386'], [1989, 1.2e6, '80486'], [1993, 3.1e6, 'Pentium'], [2000, 42e6, 'Pentium 4'], [2007, 410e6, 'Core 2 Duo'], [2023, 22e9, 'IBM NorthPole'], [2026, 336e9, 'NVIDIA Rubin']];
+const formAt = d => { const g = i => D2011 + (DWALL - D2011) * i / 6; return d < g(1) ? 'planar' : d < g(5) ? 'fin' : 'gaa'; };
+/* the next fifty: energy per bit, from a bit fetched off another chip to the floor (energy-moving-data, landauer-measured) */
+const BEHIND = 336e9 / 2300;
+const RUNGS = [['far', 640e-12 / 16], ['near', 9.5e-12 / 16], ['inside', .18e-12 / 16], ['new', null], ['floor', 1.380649e-23 * 300 * Math.LN2]];
+RUNGS[3][1] = Math.sqrt(RUNGS[2][1] * RUNGS[4][1]);
+const AHEAD = RUNGS[0][1] / RUNGS[4][1], NX0 = Math.log10(RUNGS[0][1]), NX1 = Math.log10(RUNGS[4][1]), RP = RUNGS.map(r => (NX0 - Math.log10(r[1])) / (NX0 - NX1));
+const fmtE = j => { const u = [['pJ', 1e-12], ['fJ', 1e-15], ['aJ', 1e-18], ['zJ', 1e-21]].find(q => j >= q[1] * .99) || ['zJ', 1e-21]; const v = j / u[1]; return (v >= 10 ? Math.round(v) : v.toFixed(1)) + ' ' + u[0]; };
+const ORDER = ['years', 'leak', 'distance', 'power', 'price', 'next', 'levels', 'eras', 'arr', 'machine', 'island'], WALLS = ['leak', 'distance', 'power', 'price'];
+const CHAPS = ['years', 'walls', 'next', 'arch', 'machine', 'island'], NUM = { years: '01', walls: '02', next: '03', arch: '04', machine: '05', island: '06' };
+const FACTS = { 'rubin-gpu': ['NVIDIA Rubin GPU', '336 billion transistors, TSMC 3 nm, on two dies in one package. A maker\'s claim (VRLA Tech).'], 'node-n2': ['What one new generation gives', 'About 1.15× the transistors in the same area: TSMC N2 against N3E (Tom\'s Hardware, TSMC).'], 'design-cost-2nm': ['Cost to design a 2 nm chip', 'About $725 million (CSIS).'],
+  'energy-moving-data': ['Moving data vs computing (45 nm)', 'Reading 16 bits from DRAM costs 640 pJ; a 16-bit add costs 0.18 pJ (Pedram et al., arXiv 1602.04183).'], 'landauer-measured': ['Landauer\'s limit, measured', 'Erasing one bit released heat close to kT ln 2, about 3 zJ at room temperature (Bérut et al., Nature, 2012).'],
+  'transistor-trend': ['Fifty years of microprocessors', 'From 2,300 transistors (1971), doubling about every two years (Karl Rupp, CC BY 4.0).'] };
+const src = (...ids) => ids.map(id => '<button type="button" class="src" data-f="' + id + '" aria-label="Source">↗</button>').join('');
+
+/* ============ the words: the page's own (src/i18n/en/hold.json, hd.*), and the few a landing adds (marked NEW) ============ */
+const W = {
+  'hero.k': 'Fifty years of computing, under one finger', 'btn': 'Hold', 'land.years': 'Fifty years under one finger',
+  'land.title': 'One chip, <em>twelve challenges</em>', 'land.line': 'Fifty years of computing as one chip. Tap any block: each wears its challenges on its lower edge.',
+  'unit.one': 'transistor', 'unit.many': 'transistors', 'bit.0': 'no current: 0', 'bit.1': 'current: 1', 'pl.one': 'One transistor', 'die.same': 'The same piece of silicon', 'dens': '{n} per side',
+  't.source': 'source', 't.gate': 'gate', 't.drain': 'drain', 'g.now': 'now', 'g.gets': 'what a generation gives: ×1.15', 'g.twice': 'twice',
+  'form.planar': 'gate on top', 'form.fin': 'gate on three sides', 'form.gaa': 'gate all round',
+  'hint.gate': '<b>Press and hold, or scroll.</b>Anywhere, or the space bar.', 'hint.run': '<b>Keep holding, scroll, or drag the curve.</b>Every beat doubles them.', 'hint.coast': '<b>The easy years.</b>Let go for a moment: it rolls on by itself.',
+  'hint.pay': '<b>Heavier now.</b>Every generation costs more than the last.', 'hint.wall': '<b>Hold.</b>As hard as you like.',
+  'm.one': 'A transistor: a switch with no moving parts. Current wants to cross from the source to the drain, and the gate decides. No current is 0; current is 1. Everything a computer does, it does with these.',
+  'm.on': '<b>1.</b> Charge on the gate opens a channel under it, and current crosses. Let go and it falls back to 0: that is one bit. Now keep holding.',
+  'm.not': '<b>2 transistors,</b> one above the other: the simplest gate. Put 1 in and 0 comes out; put 0 in and 1 comes out. It is called NOT.',
+  'm.double': 'Every beat, twice as many, in the same space.', 'm.garage': '<b>1,200 transistors:</b> a chip one person made in a garage, in 2021.',
+  'm.rule': 'Twice as many about every two years, because the lines a chip is drawn with kept getting finer.',
+  'm.coast': 'The easy years. A smaller transistor was also a cheaper one, and until about 2004 a faster one: the clock, the number of steps a chip takes each second, kept rising almost by itself.',
+  'm.cores': '<b>The clock stopped rising</b> around 2004: any faster and a chip ran hotter than it could be cooled. The extra transistors became more cores instead.',
+  'm.invisible': 'They are too small to see now. The magnifying glass shows what is there.', 'm.pay': 'Now every generation has to be paid for.',
+  'm.push': '<b>336 billion transistors</b> in one graphics processor of 2026, on two dies in one package. One more doubling: hold.',
+  'm.wall.h': 'Holding stopped working.', 'm.wall.p': 'The newest generation of factory fits about 1.15 times as many transistors in the same space, not twice, and designing one chip for it costs about $725 million.', 'm.wall.go': 'Meet the four walls', 'rail.wall': 'The wall',
+  'st.year': 'Year', 'st.node': 'Line width',
+  'tab.years': 'Fifty years', 'tab.walls': 'Four walls', 'tab.next': 'The next fifty', 'tab.arch': 'How a computer works', 'tab.machine': 'Your machine', 'tab.island': 'Your stack', 'a.chip': 'The whole chip',
+  'a.legend.viol': 'fails a check: a wall', 'a.legend.pad': 'a stage of a chip’s life', 'a.status': 'OSL-1 · rev 2026-11 · 11 blocks · checks: 0 of 4 walls tried · signed off for making: <b>not yet</b>',
+  'name.leak': 'the leak', 'name.distance': 'the distance', 'name.power': 'the power', 'name.price': 'the price', 'name.levels': 'From the transistor up', 'name.eras': 'How the machine grew', 'name.arr': 'Other arrangements',
+  'pl.leak': 'One transistor, switched off', 'pl.distance': 'A number’s trip', 'pl.power': 'Electricity used by data centres', 'pl.price': 'The price of one design', 'pl.next': 'Energy to handle one bit', 'pl.levels': 'From the transistor up', 'pl.eras': 'How the machine grew', 'pl.arr': 'Other arrangements', 'pl.machine': 'Your machine', 'pl.island': 'Your stack, rung by rung',
+  'next.n': 'The next fifty years', 'next.h': 'More room <em>ahead</em>', 'next.d': 'Fifty years of shrinking put about 146 million times more transistors on a chip. The room left now is in energy, not size. Moving one bit from memory on another chip costs about 40 picojoules on a 45 nm chip; the least physics allows for a bit is about 3 zeptojoules, some 14 billion times less.',
+  'next.q': 'Go down the ladder, a rung at a time, toward the floor.', 'next.abit': 'a bit', 'nx.unit': 'less energy per bit', 'nx.zone': 'no one has a number here yet', 'nx.behind': 'behind', 'nx.ahead': 'ahead', 'nx.down': 'Down a rung', 'try.k': 'Try it',
+  'rung.far.t': 'From another chip', 'rung.far.d': 'Where an AI chip spends most of its energy: every number fetched from memory on another chip, 640 pJ for 16 bits on a 45 nm chip.',
+  'rung.near.t': 'Memory beside the sum', 'rung.near.d': 'Memory on the same chip: about 8–11 pJ for 16 bits, some 70 times less. Memory stacked right beside the chip in one package, made in volume since 2026, sits between the two.',
+  'rung.inside.t': 'Compute where it is stored', 'rung.inside.d': 'Do the sum inside the memory and the trip is gone. What is left is the sum itself, 0.18 pJ for 16 bits: 3,500 times less than where you began.',
+  'rung.new.t': 'Where the bets aim', 'rung.new.d': 'Below the sum no one has a number yet. Switches that turn on more sharply, chips that compute only when something changes, light in place of wires: each is trying to go further down.',
+  'rung.floor.t': 'The floor', 'rung.floor.d': 'Erasing one bit costs at least kT ln 2 (k is Boltzmann\'s constant, T the temperature), about 3 zeptojoules at room temperature, and it has been measured. Computing that never erases a bit, reversible logic, could go below even this.',
+  'ch.gate': 'Make the gate answer 0', 'ch.walls': 'Try all four walls', 'ch.floor': 'Go down to the floor', 'ch.eras': 'See every era of the machine', 'ch.arr': 'Find where a number never travels', 'ch.keep': 'Keep a machine of your own',
+  /* NEW: the words a landing adds to hd.* (README.md lists them) */
+  'l1.say': 'On one chip, in 2026. One more doubling: hold.',
+  'l2.say': 'The room left is in energy, not size. Most of the way down, no one has a number yet.',
+  'l3.title': 'Four<br>checks<br><em>fail</em>', 'l3.title.p': 'Four checks <em>fail</em>', 'l3.line': 'Fifty years of computing as one chip. Four of its blocks no longer pass: the four walls. Tap one.'
+};
+const w = (k, o) => { let s = W[k]; if (s == null) { console.error('no word: ' + k); return k; } if (o) for (const q in o) s = s.replace('{' + q + '}', o[q]); return s; };
+/* a block's cards, from the page's words */
+const BLK = {
+  leak: { ch: 'walls', viol: 1, k: 'Wall 1 of 4', hd: 'The <em>leak</em>', d: 'A transistor never turns off cleanly: even at 0, a little current leaks through. At room temperature it takes about 60 millivolts more on its gate to let ten times more current through. That is why chip voltages stopped falling.', q: 'Lower the point where the transistor turns on, so it still switches at a lower voltage. How low do you dare?' },
+  distance: { ch: 'walls', viol: 2, k: 'Wall 2 of 4', hd: 'The <em>distance</em>', d: 'Most of the energy goes on moving numbers, not on computing with them. Fetching 16 bits from memory on another chip costs about 3,500 times the energy of adding two 16-bit numbers.', q: 'Where do you keep the numbers?' },
+  power: { ch: 'walls', viol: 3, k: 'Wall 3 of 4', hd: 'The <em>power</em>', d: 'Every answer keeps getting cheaper to compute, and the world asks for far more of them.', q: 'Each answer a computer gives takes less energy every year. How much electricity will data centres use in 2030? Drag to your guess.' },
+  price: { ch: 'walls', viol: 4, k: 'Wall 4 of 4', hd: 'The <em>price</em>', d: 'Designing one leading chip went from about $51 million at 28 nm to about $725 million at 2 nm. Fewer and fewer can afford a try.', q: 'You have $725 million. How do you spend it?' },
+  next: { ch: 'next', k: w('next.n'), hd: w('next.h'), d: w('next.d'), q: w('next.q') },
+  levels: { ch: 'arch', k: 'How a computer is arranged', hd: 'Now <em>rearrange</em> it', d: 'A computer is transistors arranged into gates, gates into blocks, blocks into a machine. The walls are problems of that arrangement, so people are trying other ones.', q: 'Rise from the transistor you started with. Drag, or tap the square.' },
+  eras: { ch: 'arch', k: 'How the machine grew', hd: 'Four ways it <em>grew</em>', d: 'The fifty years were not one way of building a computer. Each time a wall came close, the extra transistors were spent differently.', q: 'The fifty years were not one way of building a computer. Pick an era.' },
+  arr: { ch: 'arch', k: 'What people are trying against it', hd: 'Five ways <em>out</em>', d: 'Logic in one place, memory in another, and every number makes the trip between them. That is the second wall, so people are moving the parts.', q: 'Find the arrangements where a number never travels at all.' },
+  machine: { ch: 'machine', k: 'Or no fixed arrangement at all', hd: 'A machine of <em>your own</em>', d: 'Fifty years of doubling gave everyone the same computer, better every two years. The lab is betting that next there will be no standard computer: each need gets a machine put together from blocks everyone shares.', q: 'Pick a need, then tap its blocks to change their form.' },
+  island: { ch: 'island', k: 'The way in', hd: 'Build it <em>from the atom up</em>', d: 'Everything on this chip stands on one ladder of seven rungs, each made of the one below: switches make gates, gates make blocks, blocks make a chip, chips make a machine, and a machine runs a mind, a small network that answers. The lab is that ladder, and it is yours to rebuild.', q: 'Tap a rung to open it, or start at the bottom and climb.' }
+};
+const nameOf = id => (id === 'years' ? w('tab.years') : id === 'next' ? w('tab.next') : id === 'machine' ? w('tab.machine') : id === 'island' ? w('tab.island') : w('name.' + id));
+const chapOf = id => (id === 'years' ? 'years' : BLK[id].ch);
+
+/* ============ the state ============ */
+const S = { opt: 'one', mode: 'land', cur: 'years', d: DWALL - .004, press: 0, holding: false, v: 0, wallPush: 0, wallOpen: 0, gen: 0, wallSeen: false, holdT: 0, rv: 0, band: false, dAnim: null,
+  next: { pos: 0, at: 0, goal: 0 }, found: false, scan: null, T: 0, used: false, rev: 0 };
+const root = $('#root'), world = $('#world'), stage = $('#stage'), hud = $('#hud'), band = $('#band'), holdBox = $('#holdBox'), hb = $('#hb'), hint = $('#hint'), stepE = $('#step'), cardL = $('#cardL'), cardR = $('#cardR'), under = $('#under'), noteE = $('#note');
+const K = {}, RGB = {}; let NIGHT = true;
+const fg = a => 'rgba(' + RGB.ink + ',' + a + ')', rd = a => 'rgba(' + RGB.red + ',' + a + ')';
+const hex = s => { s = s.trim().replace('#', ''); if (s.length === 3) s = [...s].map(c => c + c).join(''); return [0, 2, 4].map(i => parseInt(s.slice(i, i + 2), 16)); };
+function readTheme() { const cs = getComputedStyle(root), g = k => cs.getPropertyValue(k).trim(); K.ink = g('--ink'); K.paper = g('--bg'); K.plate = g('--plate'); K.red = g('--red'); K.mid = g('--muted'); K.go = g('--accent');
+  RGB.ink = hex(K.ink).join(','); RGB.red = hex(K.red).join(','); const p = hex(K.paper); NIGHT = p[0] + p[1] + p[2] < 384; for (const k in floors) delete floors[k]; dirtyAll(); }
+
+/* ============ the plates (a port of src/v2/holdplates.js: each one square of 1000 units, its words HTML over it) ============ */
+const hatch = (c, x, y, ww, hh, step, col, lw) => { c.save(); c.beginPath(); c.rect(x, y, ww, hh); c.clip(); c.strokeStyle = col; c.lineWidth = lw || 1.5; c.beginPath(); for (let q = -hh; q < ww; q += step) { c.moveTo(x + q, y + hh); c.lineTo(x + q + hh, y); } c.stroke(); c.restore(); };
+const path = (c, pts, col, lw, dash) => { c.strokeStyle = col; c.lineWidth = lw; c.setLineDash(dash || []); c.beginPath(); pts.forEach((q, i) => (i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]))); c.stroke(); c.setLineDash([]); };
+function along(pts, f) { let tot = 0; const L = []; for (let i = 1; i < pts.length; i++) { const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); L.push(l); tot += l; }
+  let u = ((f % 1) + 1) % 1 * tot; for (let i = 0; i < L.length; i++) { if (u <= L[i]) return [lerp(pts[i][0], pts[i + 1][0], u / L[i]), lerp(pts[i][1], pts[i + 1][1], u / L[i])]; u -= L[i]; } return pts[pts.length - 1]; }
+const train = (c, pts, T, n, speed, s) => { c.fillStyle = K.red; for (let i = 0; i < n; i++) { const p = along(pts, T * speed + i / n); c.fillRect(p[0] - s / 2, p[1] - s / 2, s, s); } };
+/* the transistor, seen from the side: no current is 0, current is 1 */
+function bigT(c, a, T, on, o = {}) {
+  if (a <= .01) return;
+  const cx = 500, cy = 560, ww = 640, x0 = cx - ww / 2, bh = 190, wl = ww * .27, wh = 78, gw = ww * .38, gh = 115, ox = 13, top = cy - 270, lw = 4.2, sx = x0 + ww * .15, dx = x0 + ww * .85;
+  c.save(); c.globalAlpha = a; c.lineJoin = 'round'; c.lineCap = 'round';
+  hatch(c, x0, cy, ww, bh, 16, fg(.16), 2);
+  c.strokeStyle = K.ink; c.lineWidth = lw; c.strokeRect(x0, cy, ww, bh);
+  c.fillStyle = K.ink; for (const wx of [x0 + ww * .02, x0 + ww * .98 - wl]) { c.beginPath(); c.roundRect(wx, cy, wl, wh, [0, 0, wh * .5, wh * .5]); c.fill(); }
+  const cl = x0 + ww * .02 + wl, cr = x0 + ww * .98 - wl;
+  if (on > .01) { c.fillStyle = K.red; c.globalAlpha = a * on; c.fillRect(cl - 2, cy, cr - cl + 4, wh * .34); c.globalAlpha = a; }
+  c.strokeStyle = K.ink; c.lineWidth = lw * .6; c.beginPath(); c.moveTo(cx - gw / 2 - 4, cy - ox * .5); c.lineTo(cx + gw / 2 + 4, cy - ox * .5); c.stroke();
+  c.fillStyle = K.plate; c.fillRect(cx - gw / 2, cy - ox - gh, gw, gh);
+  c.fillStyle = K.red; c.globalAlpha = a * Math.max(on, (o.idle || 0) * .22); c.fillRect(cx - gw / 2, cy - ox - gh, gw, gh); c.globalAlpha = a;
+  if (o.volt != null) { c.fillStyle = fg(.82); c.fillRect(cx - gw / 2, cy - ox - gh * o.volt, gw, gh * o.volt); }
+  c.strokeStyle = on > .5 ? K.red : K.ink; c.lineWidth = lw * 1.25; c.strokeRect(cx - gw / 2, cy - ox - gh, gw, gh);
+  c.strokeStyle = K.ink; c.lineWidth = lw; c.beginPath(); c.moveTo(sx, cy); c.lineTo(sx, top); c.moveTo(dx, cy); c.lineTo(dx, top); c.stroke();
+  c.strokeStyle = on > .5 ? K.red : K.ink; c.beginPath(); c.moveTo(cx, cy - ox - gh); c.lineTo(cx, top - 50); c.stroke();
+  for (const [px, py, r] of [[sx, top, 0], [dx, top, 0], [cx, top - 50, 1]]) { c.fillStyle = r && on > .5 ? K.red : K.plate; c.strokeStyle = r && on > .5 ? K.red : K.ink; c.beginPath(); c.arc(px, py, 11, 0, 7); c.fill(); c.stroke(); }
+  const pathI = [[sx, top], [sx, cy + wh * .2], [dx, cy + wh * .2], [dx, top]];
+  if (on > .05) { c.fillStyle = '#fff'; c.globalAlpha = a * on; for (let i = 0; i < 7; i++) { const px = cx - gw / 2 + gw * (i + .5) / 7, py = cy - ox - gh * .28; c.fillRect(px - 7, py - 1, 14, 2); c.fillRect(px - 1, py - 7, 2, 14); }
+    c.fillStyle = K.red; for (let i = 0; i < 16; i++) { const p = along(pathI, T * .55 + i / 16); c.beginPath(); c.arc(p[0], p[1], 7.5, 0, 7); c.fill(); } }
+  if (o.leak) { c.fillStyle = K.red; c.globalAlpha = a; const n = Math.round(1 + o.leak * 5); for (let i = 0; i < n; i++) { const f = (T * (.1 + .012 * o.leak) + i / n) % 1, px = lerp(cl - 30, cr + 30, f), py = cy + wh * .16 + 6 * Math.sin(i * 2.4 + T * 3); c.beginPath(); c.arc(px, py, 4.2 + .5 * o.leak, 0, 7); c.fill(); } }
+  c.restore();
+}
+/* and small: its three forms, as the years made them */
+function glyph(c, cx, cy, g, on, a, lw, form, leak) {
+  if (a <= .01 || g < 1.2) return;
+  c.globalAlpha = a; c.lineWidth = lw; c.strokeStyle = K.ink; const hot = on > .6;
+  if (form === 'fin') { const y0 = cy + .8 * g;
+    c.beginPath(); c.moveTo(cx - 1.5 * g, y0); c.lineTo(cx + 1.5 * g, y0); c.stroke();
+    c.fillStyle = K.ink; c.fillRect(cx - .17 * g, y0 - 1.3 * g, .34 * g, 1.3 * g);
+    c.strokeStyle = hot ? K.red : K.ink; c.lineWidth = Math.max(lw, .3 * g); c.beginPath(); c.moveTo(cx - .6 * g, y0 - lw); c.lineTo(cx - .6 * g, y0 - 1.72 * g); c.lineTo(cx + .6 * g, y0 - 1.72 * g); c.lineTo(cx + .6 * g, y0 - lw); c.stroke();
+  } else if (form === 'gaa') {
+    c.fillStyle = hot ? K.red : K.plate; c.fillRect(cx - .85 * g, cy - g, 1.7 * g, 2 * g); c.strokeStyle = hot ? K.red : K.ink; c.lineWidth = Math.max(lw, .14 * g); c.strokeRect(cx - .85 * g, cy - g, 1.7 * g, 2 * g);
+    for (let i = 0; i < 3; i++) { c.fillStyle = hot ? K.plate : K.ink; c.fillRect(cx - .55 * g, cy - .7 * g + i * .56 * g, 1.1 * g, .28 * g); }
+  } else { const y0 = cy + .42 * g;
+    c.beginPath(); c.moveTo(cx - 1.6 * g, y0); c.lineTo(cx + 1.6 * g, y0); c.stroke();
+    c.fillStyle = K.ink; c.fillRect(cx - 1.5 * g, y0, .9 * g, .34 * g); c.fillRect(cx + .6 * g, y0, .9 * g, .34 * g);
+    if (hot) { c.fillStyle = K.red; c.fillRect(cx - .6 * g, y0, 1.2 * g, .17 * g); }
+    else if (leak) { c.fillStyle = K.red; c.globalAlpha = a * leak; c.fillRect(cx - .6 * g, y0, 1.2 * g, .17 * g); c.globalAlpha = a; }
+    c.fillStyle = hot ? K.red : K.plate; c.fillRect(cx - .62 * g, y0 - .8 * g, 1.24 * g, .64 * g); c.strokeStyle = hot ? K.red : K.ink; c.strokeRect(cx - .62 * g, y0 - .8 * g, 1.24 * g, .64 * g);
+    c.beginPath(); c.moveTo(cx, y0 - .8 * g); c.lineTo(cx, y0 - 1.25 * g); c.stroke(); }
+  c.globalAlpha = 1;
+}
+/* the die: one square, split again at every doubling */
+const TYPES = ['core', 'memory', 'core', 'io', 'memory', 'ctrl', 'clock', 'core'], LMAX = 13;
+function walk(L, onSplit, onLeaf) {
+  (function rec(x, y, ww, hh, hash, depth, type, idx) {
+    if (depth === 3) { type = TYPES[idx]; if (type === 'core') hash = 0xC0DE5; }
+    const vert = depth < 3 ? depth !== 1 : type === 'core' ? depth % 2 === 0 : ww >= hh, r = type === 'memory' ? .5 : .4 + .2 * rnd(hash);
+    const end = type === 'clock' ? 3 : type === 'io' ? Math.max(3, L - 5) : L;
+    if (depth >= end || depth === L) { onLeaf(x, y, ww, hh, hash, vert, r, type, idx); return; }
+    onSplit(x, y, ww, hh, vert, r, depth, type);
+    const i1 = depth < 3 ? idx * 2 : idx, i2 = depth < 3 ? idx * 2 + 1 : idx;
+    if (vert) { rec(x, y, ww * r, hh, mix(hash, 1), depth + 1, type, i1); rec(x + ww * r, y, ww * (1 - r), hh, mix(hash, 2), depth + 1, type, i2); }
+    else { rec(x, y, ww, hh * r, mix(hash, 1), depth + 1, type, i1); rec(x, y + hh * r, ww, hh * (1 - r), mix(hash, 2), depth + 1, type, i2); }
+  })(0, 0, 1000, 1000, 0x51ab5, 0, null, 0);
+}
+function htree(c, x, y, ww, hh, n, min) {
+  if (n <= 0 || Math.min(ww, hh) < min) return;
+  c.moveTo(x + ww / 4, y + hh / 2); c.lineTo(x + 3 * ww / 4, y + hh / 2); c.moveTo(x + ww / 4, y + hh / 4); c.lineTo(x + ww / 4, y + 3 * hh / 4); c.moveTo(x + 3 * ww / 4, y + hh / 4); c.lineTo(x + 3 * ww / 4, y + 3 * hh / 4);
+  for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) htree(c, x + a * ww / 2, y + b * hh / 2, ww / 2, hh / 2, n - 1, min);
+}
+/* what fifty years of splitting leaves behind: every region its own texture, as on a real die */
+const floors = {};
+function floorFor(P) {
+  const key = P + (NIGHT ? 'n' : 'd'); if (floors[key]) return floors[key];
+  const f = document.createElement('canvas'); f.width = f.height = P; const c = f.getContext('2d'), u = 1000 / P; c.setTransform(P / 1000, 0, 0, P / 1000, 0, 0);
+  c.fillStyle = NIGHT ? '#0a1220' : '#dde5ee'; c.fillRect(0, 0, 1000, 1000);
+  const TONE = { core: 30, ctrl: 20, memory: 50, io: 15, clock: 11 };
+  walk(P < 260 ? 7 : 9, () => {}, (x, y, ww, hh, hash, vert, r, type) => {
+    const k = rnd(hash), g = Math.round(type === 'memory' ? 44 + 12 * ((Math.round(x / 15.6) + Math.round(y / 15.6)) % 2) : TONE[type] * (.45 + k * k * 1.35));
+    c.fillStyle = NIGHT ? 'rgb(' + Math.round(g * .78 + 8) + ',' + Math.round(g * .95 + 14) + ',' + Math.round(g * 1.3 + 26) + ')' : 'rgb(' + Math.round(236 - g * 1.3) + ',' + Math.round(241 - g * 1.2) + ',' + Math.round(247 - g * 1.05) + ')'; c.fillRect(x, y, ww + u, hh + u);
+    if (type === 'memory') { c.fillStyle = fg(.1); for (let i = 0; i < hh; i += 4 * u) c.fillRect(x, y + i, ww, u); }
+    else if (type === 'io') { const m = 8; c.strokeStyle = fg(.55); c.lineWidth = 1.6; c.strokeRect(x + m, y + m, ww - 2 * m, hh - 2 * m); c.fillStyle = fg(.12); c.fillRect(x + m * 2.2, y + m * 2.2, ww - m * 4.4, hh - m * 4.4); }
+    else if (type === 'clock') { c.strokeStyle = fg(.5); c.lineWidth = 1.6; c.beginPath(); htree(c, x, y, ww, hh, 5, 5); c.stroke(); }
+    else if (rnd(hash >>> 3) > .8) { c.fillStyle = NIGHT ? 'rgba(2,6,14,.4)' : 'rgba(22,32,46,.1)'; c.fillRect(x, y, ww + u, hh + u); } });
+  for (const [L, a, lw] of [[3, .55, 2.5], [5, .2, 1.6]]) { c.strokeStyle = fg(a); c.lineWidth = lw; c.beginPath(); walk(L, (x, y, ww, hh, vert, r) => { if (vert) { c.moveTo(x + ww * r, y); c.lineTo(x + ww * r, y + hh); } else { c.moveTo(x, y + hh * r); c.lineTo(x + ww, y + hh * r); } }, () => {}); c.stroke(); }
+  floors[key] = f; return f;
+}
+const isOn = (hash, T, type) => (type === 'memory' ? rnd(hash ^ 0x77aa) < .5 : rnd(mix(hash, Math.floor(T * (.5 + rnd(hash >>> 5)) + rnd(hash >>> 9) * 9))) < .34);
+function drawField(c, L, f, T, form) {
+  const thin = new Path2D(), thick = new Path2D(), fresh = new Path2D(), tree = new Path2D(), leaves = [], lw = 2.2;
+  walk(L, (x, y, ww, hh, vert, r, depth, type) => { const p = depth < 3 || depth < L - 9 ? thick : thin;
+    if (vert) { p.moveTo(x + ww * r, y); p.lineTo(x + ww * r, y + hh); } else { p.moveTo(x, y + hh * r); p.lineTo(x + ww, y + hh * r); }
+    if (depth === 3 && type === 'memory' && L > 5) { c.fillStyle = fg(.06); c.fillRect(x, y, ww, hh); } },
+  (x, y, ww, hh, hash, vert, r, type) => {
+    if (type === 'clock') { htree(tree, x, y, ww, hh, 1 + Math.floor(L / 2), 7); return; }
+    const splits = !(type === 'io' && L - 5 < 3);
+    if (f > 0 && splits) { const e = f * .5;
+      if (vert) { const u = x + ww * r; fresh.moveTo(u, y); fresh.lineTo(u, y + hh * e); fresh.moveTo(u, y + hh); fresh.lineTo(u, y + hh - hh * e); }
+      else { const u = y + hh * r; fresh.moveTo(x, u); fresh.lineTo(x + ww * e, u); fresh.moveTo(x + ww, u); fresh.lineTo(x + ww - ww * e, u); } }
+    if (Math.min(ww, hh) >= 8) leaves.push([x, y, ww, hh, hash, vert, r, type, splits]); });
+  c.strokeStyle = K.ink; c.lineWidth = lw; c.stroke(thin); c.lineWidth = lw * 2; c.stroke(thick); c.lineWidth = lw * 1.2; c.stroke(tree);
+  if (f > 0) { c.strokeStyle = S.holding ? K.red : K.ink; c.lineWidth = lw * (S.holding ? 1.6 : 1); c.stroke(fresh); }
+  const gs = m => Math.min(m * .2, 150);
+  for (const [x, y, ww, hh, hash, vert, r, type, splits] of leaves) {
+    const a0 = splits ? 1 - ss(.2, .62, f) : 1, g0 = gs(Math.min(ww, hh));
+    if (L === 0) bigT(c, a0, T, S.press, { idle: S.d < .01 ? .5 + .5 * Math.sin(T * 3) : 0 }); else glyph(c, x + ww / 2, y + hh / 2, g0, isOn(hash, T, type) ? 1 : 0, a0, Math.max(lw * 1.15, g0 * .03), form);
+    if (f > .4 && splits) { const a1 = ss(.5, 1, f), kids = vert ? [[x, y, ww * r, hh, 1], [x + ww * r, y, ww * (1 - r), hh, 2]] : [[x, y, ww, hh * r, 1], [x, y + hh * r, ww, hh * (1 - r), 2]];
+      for (const k of kids) { const g1 = gs(Math.min(k[2], k[3])); glyph(c, k[0] + k[2] / 2, k[1] + k[3] / 2, g1, isOn(mix(hash, k[4]), T, type) ? 1 : 0, a1, Math.max(lw * 1.15, g1 * .03), form); } }
+  }
+}
+/* two transistors, a NOT gate: every wire red while it carries 1 */
+const wire = (c, pts, v, lw) => { c.strokeStyle = v ? K.red : K.ink; c.lineWidth = lw * (v ? 1.6 : 1); c.beginPath(); pts.forEach((q, i) => (i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]))); c.stroke(); };
+const fet = (c, x, y, on, a) => { c.save(); c.translate(x, y); c.rotate(-Math.PI / 2); glyph(c, 0, 0, 46, on ? 1 : 0, a, 4, 'planar'); c.restore(); c.globalAlpha = a; };
+const bit = (c, x, y, v, al) => { c.fillStyle = v ? K.red : K.ink; c.font = '400 92px Anton, Impact, sans-serif'; c.textAlign = al || 'center'; c.textBaseline = 'middle'; c.fillText(v ? '1' : '0', x, y); };
+const GT = 46 * 1.5, GX = 46 * .83, GD = 46 * .45;
+function drawNot(c, A, a) {
+  const x = 520, yp = 330, yn = 670, out = A ? 0 : 1; c.globalAlpha = a; c.lineCap = 'square';
+  wire(c, [[380, 180], [660, 180]], 1, 4); wire(c, [[380, 820], [660, 820]], 0, 4);
+  wire(c, [[x + GD, 180], [x + GD, yp - GT]], 1, 4); wire(c, [[x + GD, yp + GT], [x + GD, yn - GT]], out, 4); wire(c, [[x + GD, 500], [810, 500]], out, 4); wire(c, [[x + GD, yn + GT], [x + GD, 820]], 0, 4);
+  wire(c, [[190, 500], [330, 500]], A, 4); wire(c, [[330, yp], [330, yn]], A, 4); wire(c, [[330, yp], [x - GX, yp]], A, 4); wire(c, [[330, yn], [x - GX, yn]], A, 4);
+  fet(c, x, yp, !A, a); fet(c, x, yn, A, a);
+  bit(c, 340, 180, 1, 'right'); bit(c, 340, 820, 0, 'right'); bit(c, 150, 500, A); bit(c, 860, 500, out); c.lineCap = 'butt';
+}
+function paintDie(c, T, d, pl, glassK) {
+  const L = Math.min(Math.floor(d), LMAX), f = d >= LMAX ? 0 : d - Math.floor(d), aF = ss(10, 13, d);
+  if (aF < 1) drawField(c, L, f, T, 'planar');
+  if (aF > 0) { c.globalAlpha = aF; c.drawImage(floorFor(c.canvas.width), 0, 0, 1000, 1000); c.globalAlpha = 1;
+    c.fillStyle = K.red; for (let i = 0; i < 46; i++) { const hh = mix(i * 7919, Math.floor(T * 11)); c.globalAlpha = aF * (.35 + .65 * rnd(hh >>> 2)); const s = 2 + 2.6 * rnd(hh >>> 7); c.fillRect(rnd(hh) * 1000, rnd(hh ^ 0xabc) * 1000, s, s); } c.globalAlpha = 1; }
+  const kNot = ss(.85, 1, d) * (1 - ss(1.45, 1.65, d)); if (kNot > .01) { c.globalAlpha = kNot; c.fillStyle = K.plate; c.fillRect(0, 0, 1000, 1000); drawNot(c, Math.floor(T / 1.1) % 2, kNot); c.globalAlpha = 1; }
+  /* the glass: you can no longer see them, so it shows what is there, in the form the years gave the transistor */
+  const G = pl.gl, gr = 148, aG = Math.max(ss(14, 16, d), G.a * ss(9.5, 11, d)) * glassK; G.aG = aG;
+  if (aG > .01) { const gx = G.x, gy = G.y, form = formAt(d); c.save(); c.globalAlpha = aG; c.beginPath(); c.arc(gx, gy, gr, 0, 7); c.fillStyle = K.plate; c.fill(); c.clip();
+    c.strokeStyle = K.ink; c.lineWidth = 2; c.beginPath(); for (let i = -2; i <= 2; i++) { c.moveTo(gx + i * 74 - 37, gy - gr); c.lineTo(gx + i * 74 - 37, gy + gr); c.moveTo(gx - gr, gy + i * 74 - 37); c.lineTo(gx + gr, gy + i * 74 - 37); } c.stroke();
+    for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) glyph(c, gx + i * 74, gy + j * 74, 17, isOn(mix(i * 31 + j + Math.round(gx / 37) * 977 + Math.round(gy / 37) * 131, 77), T, 'core') ? 1 : 0, aG, 2.6, form);
+    c.restore(); c.globalAlpha = aG; c.strokeStyle = K.ink; c.lineWidth = 5; c.beginPath(); c.arc(gx, gy, gr, 0, 7); c.stroke(); c.globalAlpha = 1; }
+}
+const PL = {}, lbl = (host, html, l, tp, cls) => { const e = h('span', 'lb ' + (cls || ''), html); e.style.left = l + '%'; e.style.top = tp + '%'; host.appendChild(e); return e; };
+const at = (e, l, tp, wd, ht) => { e.style.left = l + '%'; e.style.top = tp + '%'; if (wd != null) e.style.width = wd + '%'; if (ht != null) e.style.height = ht + '%'; return e; };
+const seg = (host, labels, on, pos, cls) => { const s = h('div', 'seg ' + (cls || ''), labels.map((l, i) => '<span' + (i === on ? ' class="on"' : '') + '>' + l + '</span>').join('')); at(s, ...pos); host.appendChild(s); return s; };
+const pbtn = (host, html, pos, cls) => { const b = h('button', 'pbtn ' + (cls || ''), html); b.type = 'button'; at(b, ...pos); host.appendChild(b); return b; };
+const bigE = (host, html, l, tp) => { const e = h('div', 'big', html); at(e, l, tp); host.appendChild(e); return e; };
+
+/* the fifty years: one square. The wall is the same square: the next doubling drawn dashed, what a generation gives in red */
+PL.years = {
+  frame: () => (S.d < .5 ? [w('pl.one'), S.press > .5 ? w('bit.1') : w('bit.0')] : [w('die.same'), w('dens', { n: sig(Math.sqrt(Math.pow(2, Math.min(S.d, DWALL))), 2) })]),
+  paint(c, T, dt, pl) { const G = pl.gl, k = Math.min(1, (dt || .016) * 12); G.x += (G.tx - G.x) * k; G.y += (G.ty - G.y) * k; G.a += ((G.on ? 1 : 0) - G.a) * Math.min(1, (dt || .016) * (G.on ? 8 : 2));
+    const wo = S.wallOpen, e = wo * wo * (3 - 2 * wo), j = S.wallPush * 5 * Math.sin(T * 60);
+    c.save(); c.translate(j, 0); paintDie(c, T, Math.min(S.d, DWALL), pl, 1 - e);
+    if (e > .002) { const cx = 500, cy = 510; c.save(); c.translate(cx, cy); c.scale(e, e); c.translate(-cx, -cy);
+      c.fillStyle = K.plate; c.globalAlpha = .92; c.fillRect(250, 260, 500, 500); c.globalAlpha = 1;
+      hatch(c, cx - 110, cy - 110, 220, 220, 14, fg(.3), 2); c.strokeStyle = K.ink; c.lineWidth = 4; c.strokeRect(cx - 110, cy - 110, 220, 220);
+      const s2 = 220 * Math.SQRT2; c.strokeStyle = K.ink; c.lineWidth = 2.5; c.setLineDash([10, 9]); c.strokeRect(cx - 110, cy + 110 - s2, s2, s2); c.setLineDash([]);
+      const s1 = lerp(220, 220 * Math.sqrt(1.15), S.gen); c.strokeStyle = K.red; c.lineWidth = 4 + 3 * S.wallPush; c.strokeRect(cx - 110, cy + 110 - s1, s1, s1); c.restore(); }
+    c.restore();
+    /* the wall itself, at the square's edge: there from the last doubling on */
+    const ww = 28 * ss(DWALL - .7, DWALL - .03, S.d); if (ww > .2) { c.fillStyle = K.red; c.fillRect(1000 - ww, 0, ww, 1000); }
+    if (S.wallPush > .02) { c.globalAlpha = S.wallPush * .3; c.fillStyle = K.red; c.fillRect(0, 0, 1000, 1000); c.globalAlpha = 1; } },
+  ui(host, pl) {
+    const L = {}; for (const v of ['one', 'die', 'wall']) { L[v] = h('div', 'layer'); host.appendChild(L[v]); }
+    lbl(L.one, w('t.source'), 26.5, 23, 'c'); lbl(L.one, w('t.gate'), 50, 18, 'c'); lbl(L.one, w('t.drain'), 73.5, 23, 'c'); const bitE = bigE(L.one, '', 8, 80);
+    const glass = lbl(L.die, '', 70.5, 46.5, 'c');
+    const G = pl.gl = { x: 705, y: 300, tx: 705, ty: 300, a: 0, on: false, aG: 0 };
+    const aim = e => { const r = pl.el.getBoundingClientRect(); if (!r.width) return; G.tx = clamp((e.clientX - r.left) / r.width * 1000, 156, 844); G.ty = clamp((e.clientY - r.top) / r.height * 1000, 156, 844); G.on = true; };
+    pl.el.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons) aim(e); }); pl.el.addEventListener('pointerdown', aim);
+    pl.el.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') G.on = false; });
+    lbl(L.wall, w('g.now'), 39.5, 62.5, 'hot'); const gets = lbl(L.wall, w('g.gets'), 39.5, 66.8, 'hot wrap'); gets.style.maxWidth = '36%'; lbl(L.wall, w('g.twice'), 62, 30.2, 'up');
+    const go = pbtn(L.wall, w('m.wall.go') + ' →', [27, 82, 46]); go.onclick = () => goChip();
+    pl.sync = () => { const v = S.wallOpen > .75 ? 'wall' : S.d < .5 ? 'one' : 'die'; for (const k in L) L[k].classList.toggle('on', k === v);
+      put(bitE, (S.press > .5 ? '1' : '0') + '<small>' + (S.press > .5 ? w('bit.1') : w('bit.0')) + '</small>'); bitE.style.color = S.press > .5 ? '' : K.ink;
+      glass.style.opacity = G.aG > .5 ? 1 : 0; glass.style.left = G.x / 10 + '%'; glass.style.top = (G.y + 172) / 10 + '%'; put(glass, w('form.' + formAt(S.d)));
+      gets.style.opacity = S.gen > .9 ? 1 : 0; go.style.opacity = S.wallSeen ? 1 : 0; go.style.pointerEvents = S.wallSeen ? '' : 'none'; };
+  }
+};
+/* the next fifty years: down the ladder of energy per bit, to the floor */
+PL.next = {
+  frame: () => [w('pl.next'), fmtE(Math.pow(10, lerp(NX0, NX1, S.next.pos))) + ' ' + w('next.abit')],
+  paint(c) { const y0 = 240, hh = 640, Y = p => y0 + p * hh, ax = 470, pos = S.next.pos;
+    /* behind, and ahead: fifty years of shrinking against the room left in energy, on the same scale of tens */
+    const bh = Math.log10(BEHIND) / Math.log10(AHEAD) * hh; c.fillStyle = K.ink; c.fillRect(110, Y(1) - bh, 70, bh);
+    c.strokeStyle = K.ink; c.lineWidth = 3; c.strokeRect(215, y0, 70, hh); c.fillStyle = K.red; c.fillRect(215, y0, 70, hh * pos);
+    path(c, [[ax, y0], [ax, Y(1)]], K.ink, 3); hatch(c, ax - 26, Y(RP[2]) + 24, 52, Y(1) - Y(RP[2]) - 48, 12, fg(.5), 2);
+    RUNGS.forEach((r, i) => { if (i === 3) return; const y = Y(RP[i]), hit = S.next.at >= i; c.fillStyle = i === 4 ? K.red : hit ? K.red : K.ink; c.fillRect(ax - 34, y - (i === 4 ? 5 : 2.5), i === 4 ? 440 : 68, i === 4 ? 10 : 5); });
+    const my = Y(pos); c.fillStyle = K.red; c.fillRect(ax - 17, my - 17, 34, 34); if (S.next.goal > S.next.at) { c.globalAlpha = .4; c.fillRect(ax - 3, my - 60, 6, 44); c.globalAlpha = 1; } },
+  ui(host, pl) { const Y = p => 24 + p * 64;
+    const ls = RUNGS.map((r, i) => lbl(host, '<b>' + w('rung.' + r[0] + '.t') + '</b>' + (i === 3 ? w('nx.zone') : fmtE(r[1]) + ' ' + w('next.abit')), 53, Y(RP[i]) - (i === 4 ? 6.6 : 1.6), 'wrap'));
+    lbl(host, w('nx.behind') + '<b>×' + sig(BEHIND, 3) + '</b>', 18.2, 35.5, 'r up wrap side'); lbl(host, w('nx.ahead') + '<b>×' + sig(AHEAD, 2) + '</b>', 21.5, 23, 'up wrap');
+    const b = bigE(host, '', 53, 3.5), hbn = pbtn(host, '↓ ' + w('nx.down'), [73, 53.5, 23]); hbn.onclick = () => rungDown();
+    let ph = '', uk = '';
+    const unstack = () => { const H = host.clientHeight, k = H + '|' + (document.fonts ? document.fonts.status : ''); if (!H || k === uk) return; uk = k;
+      const hs = ls.map(e => e.offsetHeight), want = RUNGS.map((r, i) => i === 4 ? Y(RP[i]) / 100 * H - hs[i] - 4 : (Y(RP[i]) - 1.6) / 100 * H), top = want.slice(), g = 3;
+      for (let i = 1; i < ls.length - 1; i++) top[i] = Math.max(want[i], top[i - 1] + hs[i - 1] + g);
+      top[4] = Math.max(want[4], Y(1) / 100 * H - hs[4] - 2); for (let i = 3; i > 0; i--) top[i] = Math.min(top[i], top[i + 1] - hs[i] - g);
+      ls.forEach((e, i) => { e.style.top = top[i] / H * 100 + '%'; }); };
+    pl.sync = () => { const x = Math.pow(10, (NX0 - NX1) * S.next.pos), p = PHONE() ? 'p' : 'd'; if (ph !== p) { ph = p; at(hbn, ...(p === 'p' ? [3, 2, 36] : [73, 53.5, 23])); }
+      put(b, (x < 1.5 ? '×1' : '×' + (x < 1e4 ? nf(x) : sig(x, 2))) + '<small>' + w('nx.unit') + '</small>');
+      ls.forEach((e, i) => e.classList.toggle('hot', S.next.at === i)); unstack(); hbn.disabled = S.next.at >= RUNGS.length - 1;
+      /* the first thing to do on this landing: one tap, on the picture */
+      hbn.classList.toggle('invite', S.mode === 'land' && S.opt === 'two' && !S.used); };
+  }
+};
+/* the other blocks: sketches of the page's plates, enough to stand on the chip (the real ones: src/v2/holdplates.js) */
+const grid = (c, x, y, s, n, fill, gap = .28) => { const cw = s / n; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { c.fillStyle = fill(i, j); c.fillRect(x + i * cw + cw * gap / 2, y + j * cw + cw * gap / 2, cw * (1 - gap), cw * (1 - gap)); } c.strokeStyle = K.ink; c.lineWidth = 3; c.strokeRect(x - 12, y - 12, s + 24, s + 24); };
+PL.leak = { frame: () => [w('pl.leak'), ''], paint(c, T) { bigT(c, 1, T, 0, { leak: 1, volt: .0 }); c.fillStyle = K.ink; c.fillRect(110, 118, 790, 3); c.fillStyle = K.red; c.fillRect(92, 100, 38, 38); for (let i = 0; i < 14; i++) glyph(c, 112 + i * 60, 884, 15, 0, 1, 2.4, 'planar', .5 + .5 * Math.sin(T * 2 + i)); },
+  ui(host) { lbl(host, 'as it is', 9, 14.5); lbl(host, 'turns on 300 mV lower', 91, 14.5, 'r'); bigE(host, '×1<small>the leak</small>', 9, 22); lbl(host, w('t.gate'), 50, 21.5, 'c'); lbl(host, 'every transistor that is at 0', 9, 93); } };
+PL.distance = { frame: () => [w('pl.distance'), '640 pJ'], paint(c, T) { grid(c, 150, 300, 250, 7, (i, j) => fg(.25 + .3 * rnd(i * 7 + j))); grid(c, 570, 480, 250, 4, (i, j) => fg(.18 + .5 * rnd(i * 5 + j * 3)), .2); const p = [[412, 425], [695, 425], [695, 468]]; path(c, p, K.ink, 3); train(c, p, T, 4, .25, 15); c.fillStyle = K.red; c.fillRect(110, 876, 780, 8); },
+  ui(host) { seg(host, ['On another chip', 'On the same chip', 'Inside the sum'], 0, [6, 4, 88]); lbl(host, 'memory', 14, 24.5); lbl(host, 'logic', 83.5, 43, 'r'); lbl(host, '640 pJ a fetch · 0.18 pJ a sum', 11, 82.5); } };
+PL.power = { frame: () => [w('pl.power'), 'TWh'], paint(c) { for (const y of [300, 480, 660]) path(c, [[110, y], [890, y]], fg(.14), 2); path(c, [[110, 840], [890, 840]], K.ink, 3); c.fillStyle = K.ink; c.fillRect(190, 600, 130, 240); hatch(c, 380, 560, 130, 280, 13, K.ink, 2.4); c.strokeStyle = K.ink; c.lineWidth = 3; c.strokeRect(380, 560, 130, 280); c.fillStyle = K.red; c.fillRect(360, 540, 170, 30); c.setLineDash([9, 8]); c.strokeStyle = fg(.6); c.strokeRect(570, 380, 130, 460); c.setLineDash([]); },
+  ui(host) { pbtn(host, 'Show me', [70, 6, 22]); lbl(host, 'now', 25.5, 86, 'c'); lbl(host, 'your guess', 44.5, 86, 'c'); lbl(host, '2030', 63.5, 86, 'c'); } };
+const COST = [['28 nm', 51], ['16 nm', 106], ['7 nm', 257], ['5 nm', 479], ['3 nm', 585], ['2 nm', 725]];
+PL.price = { frame: () => [w('pl.price'), 'to scale'], paint(c) { const x0 = 100, y1 = 905; COST.slice().reverse().forEach(([n, v], i) => { const s = 730 * Math.sqrt(v / 725); if (i === 0) hatch(c, x0, y1 - s, s, s, 22, rd(.25), 2); c.strokeStyle = i === 0 ? K.red : K.ink; c.lineWidth = i === 0 ? 4 : 2.5; c.strokeRect(x0, y1 - s, s, s); }); },
+  ui(host) { seg(host, ['One design at 2 nm', 'Open runs at $7,000 each'], 0, [6, 4, 88]); COST.forEach(([n, v]) => { const s = 73 * Math.sqrt(v / 725); if (v > 200) lbl(host, n + '<b>$' + v + ' million</b>', 10 + s - 1, 90.5 - s + 1, 'r' + (v === 725 ? ' hot' : '')); }); } };
+PL.levels = { frame: () => [w('pl.levels'), 'transistor'], paint(c, T) { bigT(c, 1, T, 1); }, ui(host) { seg(host, ['Transistor', 'Gate', 'Block', 'Machine'], 0, [6, 88, 88]); } };
+PL.eras = { frame: () => [w('pl.eras'), '1971'], paint(c) { const pts = []; for (let i = 0; i < 18; i++) { const x = 110 + i * 44; pts.push([x, 330], [x, 280], [x + 22, 280], [x + 22, 330]); } path(c, pts, K.ink, 3); grid(c, 320, 440, 360, 6, (i, j) => rd(.25 + .6 * rnd(i * 9 + j * 4))); },
+  ui(host) { bigE(host, '1971<small>one core, faster and faster</small>', 8, 5); seg(host, ['Faster clock', 'More cores', 'Special chips', 'Chiplets'], 0, [6, 88, 88]); } };
+PL.arr = { frame: () => [w('pl.arr'), 'centimetres'], paint(c, T) { grid(c, 150, 330, 280, 6, (i, j) => fg(.22 + .3 * rnd(i * 3 + j * 11))); grid(c, 570, 330, 280, 9, (i, j) => fg(.3 + .25 * rnd(i + j * 13)), .34); const p = [[290, 622], [290, 720], [710, 720], [710, 622]]; path(c, p, K.ink, 3); train(c, p, T, 3, .2, 15); },
+  ui(host) { lbl(host, 'A number’s trip:<b>centimetres, across the board in copper: costly per metre</b>', 9, 9, 'wide'); seg(host, ['As it is', 'Memory stacked beside', 'Memory inside', 'Light between chips', 'Spikes'], 0, [6, 85, 88]); } };
+PL.machine = { frame: () => [w('pl.machine'), 'hearing aid'], paint(c) { const B = [[130, 330, 150], [560, 330, 150], [360, 470, 150], [740, 470, 150]]; path(c, [[280, 405], [560, 405]], K.ink, 3); path(c, [[435, 405], [435, 470]], K.ink, 3); path(c, [[710, 405], [815, 405], [815, 470]], K.ink, 3);
+    B.forEach(([x, y, s], i) => { c.fillStyle = K.plate; c.fillRect(x, y, s, s); if (i % 2) hatch(c, x, y, s, s, 12, fg(.35), 2); else for (let a = 0; a < 6; a++) for (let b = 0; b < 6; b++) { c.fillStyle = fg(.4); c.fillRect(x + 14 + a * 22, y + 14 + b * 22, 5, 5); } c.strokeStyle = K.ink; c.lineWidth = 3; c.strokeRect(x, y, s, s); });
+    c.strokeStyle = K.ink; c.lineWidth = 2.5; for (let i = 0; i < 3; i++) c.strokeRect(80 + i * 285, 720, 270, 210); },
+  ui(host) { seg(host, ['Hearing aid', 'Wildfire sensor', 'Mars rover'], 0, [6, 4, 88]); lbl(host, 'Microphone', 20.5, 49.5, 'c'); lbl(host, 'Filter', 43.5, 63.5, 'c'); lbl(host, 'Memory', 63.5, 49.5, 'c'); lbl(host, 'Core', 81.5, 63.5, 'c'); lbl(host, 'Generate · AI', 10, 73.5); lbl(host, 'Check · engines', 38.5, 73.5); lbl(host, 'Decide · you', 67, 73.5); pbtn(host, 'Ask an agent', [10, 85, 23], 'ghost'); pbtn(host, 'Keep this machine', [67, 85, 23]); } };
+const RUNG7 = ['Mind', 'Machine', 'Chip', 'Block', 'Gate', 'Switch', 'Atom'];
+PL.island = { frame: () => [w('pl.island'), '7 rungs'], paint(c) { RUNG7.forEach((n, i) => { const y = 70 + i * 104; if (i >= 2 && i <= 5) { c.fillStyle = fg(.05); c.fillRect(80, y, 840, 84); } c.strokeStyle = K.ink; c.lineWidth = i >= 2 && i <= 5 ? 3.5 : 2; c.strokeRect(80, y, 840, 84); c.strokeRect(100, y + 20, 44, 44); if (i === 5) { c.fillStyle = K.red; c.fillRect(100, y + 20, 44, 44); } c.strokeStyle = K.go; c.lineWidth = 2.5; c.beginPath(); c.arc(876, y + 42, 17, 0, 7); c.stroke(); }); },
+  ui(host) { RUNG7.forEach((n, i) => lbl(host, '<b>' + n + '</b>', 17, 9.6 + i * 10.4)); const g = h('span', 'goin', 'Build your stack'); at(g, 50, 85.5); host.appendChild(g); } };
+
+const plates = {}, blks = {};
+function mkPlate(id) {
+  const def = PL[id], el = h('div', 'plate'), cv = h('canvas'), c = cv.getContext('2d'); el.appendChild(cv); cv.setAttribute('role', 'img');
+  const pl = { id, el, cv, c, P: 0, dirty: true, key: '' }; pl.ui = h('div', 'pl-ui'); el.appendChild(pl.ui); pl.fr = h('div', 'pl-fr mono', '<span></span><span></span>'); el.appendChild(pl.fr); def.ui(pl.ui, pl);
+  pl.fit = () => { const dpr = Math.min(2, devicePixelRatio || 1), P = Math.round(S1 * dpr * (id === 'years' || id === 'next' ? 1.25 : 1)); if (cv.width !== P) cv.width = cv.height = P; pl.P = P; el.style.setProperty('--p', S1 / 1000 + 'px'); pl.dirty = true; };
+  pl.paint = (T, dt) => { if (!pl.P) return; c.setTransform(pl.P / 1000, 0, 0, pl.P / 1000, 0, 0); c.globalAlpha = 1; c.fillStyle = K.plate; c.fillRect(0, 0, 1000, 1000); c.lineCap = 'butt'; c.lineJoin = 'miter'; c.setLineDash([]);
+    def.paint(c, T, dt || 0, pl); c.globalAlpha = 1; c.setLineDash([]); if (pl.sync) pl.sync(); pl.dirty = false;
+    const f = def.frame(); if (pl.key !== f[0] + '|' + f[1]) { pl.key = f[0] + '|' + f[1]; pl.fr.children[0].textContent = f[0]; pl.fr.children[1].textContent = f[1]; cv.setAttribute('aria-label', f.filter(Boolean).join(', ')); } };
+  return pl;
+}
+function fitBar() { const top = $('.hbar'), n = innerWidth > 760 ? 6 : 1; for (let k = 0; k < n; k++) { for (let i = 1; i < 6; i++) top.classList.toggle('f' + i, i <= k); if (top.scrollWidth <= top.clientWidth + 1) break; } }
+const dirtyAll = () => { for (const id in plates) plates[id].dirty = true; };
+
+/* ============ the chip: twelve cells laid out once, the path through them a snake (src/v2/hold.js) ============ */
+const edge = h('div', 'd-edge dx'), reg = h('div', 'd-reg dx'), scanE = h('div', 'd-scan'), title = h('div', 'd-title'); world.append(edge, reg, title);
+const CELLS = ['title', ...ORDER].map(id => [id, 0, 0]), POS = {}, dmap = $('#dmap');
+const CHM = { years: ['many', '<i class="nx"></i><i class="cv"></i><i></i><i></i><i class="cv"></i><i class="cv"></i><i></i><span>' + w('ch.gate') + '</span>'], leak: ['', '<i></i><span>' + w('ch.walls') + '</span>'], next: ['', '<i></i><span>' + w('ch.floor') + '</span>'], eras: ['', '<i></i><span>' + w('ch.eras') + '</span>'], arr: ['', '<i></i><span>' + w('ch.arr') + '</span>'], machine: ['', '<i></i><span>' + w('ch.keep') + '</span>'] };
+ORDER.forEach(id => { const viol = BLK[id] && BLK[id].viol, b = h('div', 'dblk' + (viol ? ' viol' : '') + (id === 'years' ? ' yrs' : '')), pl = mkPlate(id); plates[id] = pl; blks[id] = b; b.dataset.id = id;
+  const k = h('div', 'dk anton', '<b>' + (viol ? '✕ 0' + viol : NUM[chapOf(id)]) + '</b>' + nameOf(id)), go = h('button', 'dgo'); go.type = 'button'; go.setAttribute('aria-label', nameOf(id)); go.onclick = () => goBlock(id);
+  b.append(k, pl.el, h('div', 'dv')); if (CHM[id]) b.appendChild(h('div', 'h-chm ' + CHM[id][0], CHM[id][1])); b.appendChild(go); world.appendChild(b); });
+const PADS = [['Open', 'The Lab'], ['Design', 'Design studio'], ['Make', 'The factory'], ['Test', 'Test house'], ['Ship', 'The port'], ['Use', 'Data centre']].map(([a, b], i) => { const e = h('div', 'd-pad mono' + (i === 0 || i === 3 ? '' : ' v'), '<i></i><span>' + a + ' · <b>' + b + '</b></span>'); world.appendChild(e); return e; });
+world.appendChild(scanE);
+CELLS.forEach(([id]) => { const b = h('button', id === 'title' ? 't' : BLK[id] && BLK[id].viol ? 'viol' : ''); b.type = 'button'; b.dataset.id = id; b.title = id === 'title' ? w('a.chip') : nameOf(id); b.setAttribute('aria-label', b.title); b.onclick = () => (id === 'title' ? goChip() : goBlock(id)); dmap.appendChild(b); });
+{ const ring = $('#ring'); for (let i = 0; i < 12; i++) { const t = h('i', i === 0 ? 'nx' : ''); t.style.setProperty('--i', i); ring.insertBefore(t, ring.firstChild); } }
+const rail = $('#rail'); CHAPS.forEach(ch => { const b = h('button', '', '<i></i><span>' + w('tab.' + ch) + '</span>'); b.type = 'button'; b.dataset.ch = ch; b.onclick = () => goBlock(ORDER.find(id => chapOf(id) === ch)); rail.appendChild(b); });
+function setTitle() { const t3 = S.opt === 'three'; put(title, '<div><h2 class="anton">' + w(t3 ? 'l3.title' : 'land.title') + '</h2><p>' + w(t3 ? 'l3.line' : 'land.line') + '</p><a class="d-yrs" data-go="years">' + w('land.years') + ' →</a></div><div><div class="lg mono"><span><i class="v"></i>' + w('a.legend.viol') + '</span><span><i class="p"></i>' + w('a.legend.pad') + '</span></div><div class="st mono">' + w('a.status') + '</div></div>'); }
+
+/* sizes, the chip's plan, and the camera's frames: as fit() in src/v2/hold.js */
+let W_ = 1280, H_ = 800, u = 1, S1 = 500, Sy = 500, top1 = 0, topY = 0, cxs = 640, barH = 72, rw = 44, cw = 300, bandH = 180, WW = 1, WH = 1, O = { x: 0, y: 0, k: .2, sx: 0, sy: 0 }, F = {}, ph = false, SH = 0, sized = false;
+const px = (e, x, y, ww, hh) => { e.style.left = x + 'px'; e.style.top = y + 'px'; if (ww != null) { e.style.width = ww + 'px'; e.style.height = hh + 'px'; } };
+function fit() {
+  W_ = innerWidth; H_ = innerHeight; ph = PHONE(); const R = root.style, small = W_ <= 760;
+  u = ph ? (W_ <= 760 ? 1 : clamp(W_ / 700, 1.05, 1.3)) : clamp(Math.min(W_ / 1280, H_ / 790), .86, 2.2);
+  const ub = ph || u <= 1 ? 1 : Math.min(1.3, 1 + (u - 1) * .5); barH = small ? 62 : Math.round(42 + 30 * ub); $('.hbar').style.setProperty('--u', ub + 'px'); R.setProperty('--u', u + 'px'); R.setProperty('--barH', barH + 'px'); document.documentElement.style.setProperty('--barH', barH + 'px');
+  let uw, uh, ot, ob;
+  if (ph) { rw = 0; S1 = Sy = Math.min(W_ - 28, Math.round(H_ * (W_ <= 760 ? .45 : .48))); top1 = topY = 66; SH = top1 + S1 + 12; cxs = W_ / 2; cw = W_ - 28; bandH = 0; ot = 6; ob = 6; uw = W_ - 12; uh = SH - 12; R.setProperty('--stageH', SH + 'px'); }
+  else { const wide = W_ >= 1600; rw = (wide ? 170 : 44) * u; const Wc = W_ - rw; S1 = Math.floor(Math.min(H_ - barH - 84 * u, Wc * .44)); cw = Math.min((Wc - S1) / 2 - (wide ? 56 : 70) * u, 400 * u);
+    bandH = Math.max(150 * u, H_ * .2) + 30 * u; Sy = Math.floor(Math.min(H_ - barH - bandH - 64 * u, Wc * .44)); top1 = barH + (H_ - barH - S1) / 2 + 8 * u; topY = barH + (H_ - barH - bandH - Sy) / 2 + 8 * u; SH = H_; cxs = W_ / 2 + rw / 2;
+    ot = barH + 4 * u; ob = 62 * u; uw = W_ - rw - 40 * u; uh = SH - ot - ob; }
+  R.setProperty('--rw', rw + 'px'); R.setProperty('--cw', cw + 'px'); R.setProperty('--cxs', cxs + 'px'); R.setProperty('--ov', S1 * .05 + 'px'); R.setProperty('--band', bandH + 'px'); R.setProperty('--S1', S1 + 'px'); world.style.setProperty('--S', S1 + 'px');
+  document.documentElement.style.setProperty('--prl', (rw + 16) + 'px');
+  const asp = uw / uh, cols = ph && asp < .9 ? 3 : asp >= 1.8 ? 6 : 4, rows = 12 / cols, M = S1 * .3;
+  let pX = S1 * 1.17, pY = S1 * 1.3; const a0 = (2 * M + cols * pX) / (2 * M + rows * pY); if (asp > a0) pX = Math.min(pX * 1.35, ((2 * M + rows * pY) * asp - 2 * M) / cols); else pY = Math.min(pY * 1.35, ((2 * M + cols * pX) / asp - 2 * M) / rows);
+  CELLS.forEach((c, i) => { const r = Math.floor(i / cols), k = i % cols; c[1] = r % 2 ? cols - 1 - k : k; c[2] = r; dmap.children[i].style.order = r * cols + c[1]; }); dmap.style.gridTemplateColumns = 'repeat(' + cols + ',' + (small ? '9px' : 14 * Math.min(u, ub) + 'px') + ')';
+  WW = 2 * M + cols * pX; WH = 2 * M + rows * pY; px(world, 0, 0, WW, WH); px(edge, M * .42, M * .42, WW - M * .84, WH - M * .84);
+  CELLS.forEach(([id, c, r]) => { const x = M + c * pX + (pX - S1) / 2, y = M + r * pY + S1 * .225; POS[id] = [x, y]; if (id === 'title') px(title, x, y - S1 * .1, S1, S1 * 1.1); else { px(blks[id], x, y, S1, S1); plates[id].fit(); } });
+  { const xs = WALLS.map(k => POS[k][0]), ys = WALLS.map(k => POS[k][1]), x0 = Math.min(...xs), y0 = Math.min(...ys); px(reg, x0 - S1 * .06, y0 - S1 * .2, Math.max(...xs) - x0 + S1 * 1.12, Math.max(...ys) - y0 + S1 * 1.25); reg.style.display = ph ? 'none' : ''; }
+  const pm = M * .21, PP = [[WW / 2, pm], [WW - pm, WH * .3], [WW - pm, WH * .7], [WW / 2, WH - pm], [pm, WH * .7], [pm, WH * .3]]; PADS.forEach((e, i) => px(e, ...PP[i]));
+  F = {}; ORDER.forEach(id => { F[id] = { x: POS[id][0] + S1 / 2, y: POS[id][1] + S1 / 2, k: 1, sx: cxs, sy: top1 + S1 / 2 }; });
+  O = { x: WW / 2, y: WH / 2, k: Math.min(uw / WW, uh / WH), sx: cxs, sy: ot + uh / 2 }; world.style.setProperty('--ok', O.k);
+  /* a landing's words on the ground (option two): beside its plate, as the count stands beside the square */
+  { const f = L2(), left = f.sx - S1 * f.k / 2, bx = rw + 46 * u, bw = Math.max(200, left - bx - 34 * u); R.setProperty('--bx', bx + 'px'); R.setProperty('--bw', bw + 'px'); R.setProperty('--by', (f.sy - S1 * f.k / 2 + 6 * u) + 'px'); }
+  sized = true; fitChart(); fitBar(); flight = null; setCam(frameNow()); sync(); for (const id in plates) plates[id].paint(S.T, 0);
+}
+/* the fifty years' frame: the square alone (rv 0), or a little smaller above Moore's law (rv 1) */
+const Fy = () => { const k = ph ? 1 : lerp(1, Sy / S1, S.rv), t = ph ? top1 : lerp(top1, topY, S.rv); return { x: POS.years[0] + S1 / 2, y: POS.years[1] + S1 / 2, k, sx: cxs, sy: t + S1 * k / 2 }; };
+/* option two's landing: the same block, a little nearer and off centre, its headline beside it on the ground */
+const L2 = () => { if (ph) return F.next; const k = Math.min(1.14, (H_ - barH - 104 * u) / S1), side = S1 * k, sx = Math.min(cxs + cw * .42, W_ - side / 2 - 150 * u); return { x: F.next.x, y: F.next.y, k, sx, sy: barH + (H_ - barH - side) / 2 + 10 * u + side / 2 }; };
+const frameNow = () => (S.mode === 'chip' ? O : S.mode === 'block' ? F[S.cur] : S.mode === 'years' ? Fy() : S.opt === 'one' ? Fy() : S.opt === 'two' ? L2() : O);
+
+/* ============ the camera: one transform over the one chip; a move is a flight, never a cut ============ */
+const cam = { x: 0, y: 0, k: 1, sx: 0, sy: 0 }; let flight = null;
+function applyCam() { world.style.transform = 'translate(' + (cam.sx - cam.x * cam.k) + 'px,' + (cam.sy - cam.y * cam.k) + 'px) scale(' + cam.k + ')';
+  const near = ss(O.k * 1.25, .8, cam.k); world.style.setProperty('--dim', near.toFixed(3)); world.style.setProperty('--words', (1 - ss(O.k * 1.08, O.k * 1.9, cam.k)).toFixed(3)); world.classList.toggle('far', cam.k < O.k * 1.5); }
+function setCam(f) { cam.x = f.x; cam.y = f.y; cam.k = f.k; cam.sx = f.sx; cam.sy = f.sy; applyCam(); }
+function fly(to, ms, done) { const from = { ...cam }, dist = Math.hypot(to.x - from.x, to.y - from.y), same = Math.abs(Math.log(to.k / from.k)) < .3;
+  if (ms == null) ms = clamp(1300 + dist / S1 * 520, 1300, 3600); if (STILL) { setCam(to); flight = null; if (done) done(); return; }
+  flight = { from, to, t0: performance.now(), ms, rise: same ? clamp(dist / (S1 * 3.2), 0, 1) * .5 : 0, done }; }
+function stepFlight(now) { const f = flight, t = clamp((now - f.t0) / f.ms, 0, 1), e = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  cam.x = lerp(f.from.x, f.to.x, e); cam.y = lerp(f.from.y, f.to.y, e); cam.sx = lerp(f.from.sx, f.to.sx, e); cam.sy = lerp(f.from.sy, f.to.sy, e);
+  cam.k = Math.exp(lerp(Math.log(f.from.k), Math.log(f.to.k), e)) * (1 - f.rise * Math.sin(Math.PI * e)); applyCam(); if (t >= 1) { flight = null; if (f.done) f.done(); sync(); } }
+const onScreen = id => { const x = cam.sx + (POS[id][0] - cam.x) * cam.k, y = cam.sy + (POS[id][1] - cam.y) * cam.k, s = S1 * cam.k; return x < W_ && x + s > 0 && y < H_ && y + s > 0; };
+
+/* ============ where you are: the moves ============ */
+const use = () => { S.used = true; };
+const revWant = () => (S.mode === 'land' && S.opt !== 'three' ? (S.wallSeen && S.opt === 'one' ? 1 : 0) : S.mode === 'years' && !flight ? ss(DWALL - 3, DWALL - .4, S.d) : 1);
+function goLand() { flight = null; S.mode = 'land'; S.used = false; S.next = { pos: 0, at: 0, goal: 0 }; S.wallPush = 0; S.holdT = 0; S.rv = 0; S.band = false; S.dAnim = null; S.found = false; S.scan = null; S.v = 0; S.press = 0; setHolding(false);
+  for (const id of WALLS) blks[id].classList.remove('found'); scanE.style.opacity = 0; root.classList.toggle('quiet', S.opt === 'three');
+  if (S.opt === 'one') { S.cur = 'years'; S.d = DWALL - .004; S.wallOpen = 0; S.gen = 0; S.wallSeen = false; }
+  else { S.cur = S.opt === 'two' ? 'next' : null; S.d = DWALL; S.wallOpen = 1; S.gen = 1; S.wallSeen = true; }
+  setTitle(); dirtyAll(); S.rev = revWant(); if (sized) { setCam(frameNow()); sync(); if (S.opt === 'three') startScan(STILL ? 0 : 900); } }
+/* the camera pulls back until the square is one block of twelve; a check sweeps across and four blocks fail it */
+function goChip(ms) { use(); setHolding(false); S.mode = 'chip'; S.cur = null; S.dAnim = null; if (S.d >= DWALL - .05) { S.d = DWALL; S.wallSeen = true; } fly(O, ms == null ? 2300 : ms, () => { if (!S.found) startScan(150); }); sync(); }
+function startScan(delay) { if (S.found) return; S.scan = { t0: performance.now() + delay, ms: STILL ? 1 : 1500 }; }
+function goBlock(id) { if (id === 'years') return goYears(0); use(); setHolding(false); const was = S.mode; S.mode = 'block'; S.cur = id; S.dAnim = null; if (S.d >= DWALL - .05) { S.d = DWALL; S.wallSeen = true; }
+  if (was === 'chip' && !S.found) { S.scan = null; scanE.style.opacity = 0; S.found = true; for (const k of WALLS) blks[k].classList.add('found'); } fly(F[id]); sync(); }
+/* into the fifty years. From the wall it is the same square run back to one transistor; from anywhere else the camera flies to the square */
+function goYears(d0, wall) { use(); setHolding(false); const onSq = S.cur === 'years' && (S.mode === 'land' || S.mode === 'years'); S.mode = 'years'; S.cur = 'years'; S.v = 0;
+  if (wall) { S.d = DWALL; S.wallOpen = 1; S.gen = 1; S.wallSeen = true; S.dAnim = null; S.band = !ph; S.rv = ph ? 0 : 1; fly(Fy(), 2300); sync(); return; }
+  S.wallSeen = false; S.band = false;
+  if (onSq && !STILL) { S.dAnim = { from: S.d, to: d0, t0: performance.now(), ms: clamp(Math.abs(S.d - d0) * 80, 700, 2900) }; sync(); }
+  else { S.d = d0; S.wallOpen = 0; S.gen = 0; S.dAnim = null; S.rv = 0; fly(Fy()); sync(); } }
+function rungDown() { const N = S.next; if (N.goal > N.at || N.at >= RUNGS.length - 1) return; N.goal = N.at + 1; if (S.mode === 'land') { use(); S.mode = 'block'; S.cur = 'next'; S.keepL = true; fly(F.next, 1500, () => { S.keepL = false; }); } sync(); }
+const SEQ = ['chip', ...ORDER.slice(1)];
+function forward() { if (flight || S.dAnim) return;
+  if (S.mode === 'land') return S.opt === 'one' ? goChip() : S.opt === 'two' ? rungDown() : goBlock('leak');
+  if (S.mode === 'years') return S.d >= DWALL - 1e-4 ? goChip() : (S.kick = Math.min(DWALL, S.d + 2));
+  if (S.mode === 'chip') return goBlock('leak');
+  if (S.cur === 'next' && S.opt === 'two' && S.next.at < RUNGS.length - 1) return rungDown();
+  stepOn(); }
+function stepOn() { if (flight || S.dAnim) return; if (S.mode !== 'block') return forward(); const i = SEQ.indexOf(S.cur); if (i < SEQ.length - 1) goBlock(SEQ[i + 1]); }
+function back() { if (flight || S.dAnim) return;
+  if (S.mode === 'land') return S.opt === 'one' ? goYears(0) : goYears(0, true);
+  if (S.mode === 'years') return S.d <= .01 ? null : (S.kick = Math.max(0, S.d - 2));
+  if (S.mode === 'chip') return goYears(0, true);
+  const i = SEQ.indexOf(S.cur); if (i <= 1) goChip(1900); else goBlock(SEQ[i - 1]); }
+
+/* ============ what stands beside the picture, for where you are ============ */
+function countHTML(d) { const n = d >= DWALL - .01 ? 336e9 : Math.pow(2, d); if (n < 1e6) return nf(n) + '<small>' + w(Math.round(n) === 1 ? 'unit.one' : 'unit.many') + '</small>';
+  const big = n >= 1e9, v = n / (big ? 1e9 : 1e6); return (v >= 100 ? Math.round(v) : v >= 10 ? v.toFixed(1) : v.toFixed(2)) + '<small><em>' + (big ? 'billion' : 'million') + '</em> ' + w('unit.many') + '</small>'; }
+function sayAt(d) { if (d < .5) return S.press > .5 ? w('m.on') : w('m.one'); if (d < 1.7) return w('m.not'); if (d < DGAR - .4) return w('m.double'); if (d < DGAR + 1) return w('m.garage'); if (d < 14) return w('m.rule') + ' ' + src('transistor-trend'); if (d < 17) return w('m.invisible');
+  if (d < dAt(2004)) return w('m.coast'); if (d < D2011) return w('m.cores'); if (d < DWALL - .6) return w('m.pay'); return w('m.push') + ' ' + src('rubin-gpu'); }
+function hintAt(d) { return d >= DWALL - 1e-4 ? w('hint.wall') : d < .5 ? w('hint.gate') : d < 17 ? w('hint.run') : d < D2011 ? w('hint.coast') : w('hint.pay'); }
+const tryCard = () => { const i = S.next.at, r = RUNGS[i][0]; return '<span class="n mono">2</span><div class="w-try"><div class="w-k mono"><i></i>' + w('try.k') + '</div><p class="w-p">' + w('next.q') + '</p><div class="w-out"><b>' + w('rung.' + r + '.t') + '</b>' + w('rung.' + r + '.d') + ' ' + src(i === 4 ? 'landauer-measured' : 'energy-moving-data') + '</div></div>'; };
+const headCard = (id, bare) => { const b = BLK[id]; return '<span class="n mono">1</span><div class="w-k mono' + (b.viol ? ' viol' : '') + '">' + (b.viol ? '✕ 0' + b.viol + ' · ' : '') + b.k + '</div><h2 class="w-h anton">' + b.hd + '</h2>' + (bare ? '<p class="w-d short">' + w('l2.say') + ' ' + src('energy-moving-data', 'landauer-measured') + '</p><a class="lnk way" data-go="years">' + w('land.years') + '</a>' : '') + '<p class="w-d long">' + b.d + (id === 'next' ? ' ' + src('energy-moving-data', 'landauer-measured') : '') + '</p>'; };
+const wallCard = () => '<div class="w-k mono viol">2026 · ' + w('rail.wall') + '</div><h2 class="w-h anton">' + w('m.wall.h') + '</h2><p class="w-d">' + w('m.wall.p') + ' ' + src('node-n2', 'design-cost-2nm') + '</p>';
+function sync() {
+  const m = S.mode, o = S.opt, onYears = S.cur === 'years' && (m === 'years' || (m === 'land' && o === 'one')), land = m === 'land', atWall = onYears && S.d >= DWALL - 1e-4;
+  root.dataset.mode = m; root.classList.toggle('chipm', m === 'chip' || (land && o === 'three'));
+  for (const id of ORDER) blks[id].classList.toggle('cur', S.cur === id);
+  /* the bar: where you are on the small chip, and by name */
+  const ch = S.cur ? chapOf(S.cur) : null; $$('button', dmap).forEach(b => b.classList.toggle('on', b.dataset.id === S.cur)); $$('button', rail).forEach(b => b.classList.toggle('on', b.dataset.ch === ch));
+  { const ce = $('#chap'), html = ch ? 'Chapter ' + (CHAPS.indexOf(ch) + 1) + ' of 6<b>' + w('tab.' + ch) + '</b>' : '<b style="margin:0">' + w('a.chip') + '</b>'; if (ce._h !== html) { put(ce, html); fitBar(); } }
+  /* the count, on the ground beside the square */
+  hud.classList.toggle('off', !onYears || !!flight && m !== 'years' && !land); hud.classList.toggle('lands', land && o === 'one');
+  holdBox.classList.toggle('off', !onYears); holdBox.classList.toggle('lands', land && o === 'one');
+  $('#hudYrs').style.display = land && o === 'one' ? '' : 'none'; put($('#hudYrs'), w('land.years')); $('#hudYrs').dataset.go = 'years';
+  /* the cards */
+  const showWall = atWall && S.wallSeen && !flight && m !== 'chip';
+  let L = '', R = '', bare = false;
+  if (land && o === 'two') { L = headCard('next', true); bare = true; }
+  else if (m === 'block') { L = headCard(S.cur, S.cur === 'next'); R = S.cur === 'next' ? tryCard() : '<span class="n mono">2</span><div class="w-try"><div class="w-k mono"><i></i>' + w('try.k') + '</div><p class="w-p">' + BLK[S.cur].q + '</p></div>'; }
+  else if (showWall) R = wallCard();
+  if (L) put(cardL, L); if (R) put(cardR, R);
+  cardL.classList.toggle('bare', bare); cardL.classList.toggle('on', !!L && (bare || !flight || !!S.keepL)); cardR.classList.toggle('on', !!R && !flight); cardR.classList.toggle('wall', showWall);
+  /* the steps under the picture, after the wall */
+  const steps = m === 'chip' || m === 'block' || (land && o === 'three'); stepE.classList.toggle('off', !steps || !!flight); root.classList.toggle('steps', steps); stepE.classList.toggle('ld', land);
+  if (steps) { const i = m === 'block' ? SEQ.indexOf(S.cur) : 0, nx = SEQ[i + 1]; $('.sn', stepE).style.display = nx ? '' : 'none'; if (nx) put($('.sn span', stepE), nameOf(nx)); }
+  /* a phone: a few words under the picture */
+  if (ph) { let U = '';
+    if (showWall) U = '<div class="pc">' + wallCard() + '</div>';
+    else if (land && o === 'one') U = '<div class="pc bare lead"><div class="w-k mono">' + w('hero.k') + '</div><div class="count">' + countHTML(DWALL) + '</div><p class="w-d">' + w('l1.say') + ' ' + src('rubin-gpu') + '</p><a class="lnk way" data-go="years">' + w('land.years') + '</a></div>';
+    else if (land && o === 'two') U = '<div class="pc bare lead"><div class="w-k mono">' + w('next.n') + '</div><h2 class="w-h anton">' + w('next.h') + '</h2><p class="w-d">' + w('l2.say') + ' ' + src('energy-moving-data', 'landauer-measured') + '</p><a class="lnk way" data-go="years">' + w('land.years') + '</a></div>';
+    else if (m === 'chip' || (land && o === 'three')) U = '<div class="pc bare' + (land ? ' lead' : '') + '"><h2 class="w-h anton">' + w(o === 'three' ? 'l3.title.p' : 'land.title') + '</h2><p class="w-d">' + w(o === 'three' ? 'l3.line' : 'land.line') + '</p><a class="lnk way" data-go="years">' + w('land.years') + '</a></div>';
+    else if (m === 'block') U = '<div class="pc">' + (S.cur === 'next' ? tryCard() : headCard(S.cur)).replace(/<span class="n mono">\d<\/span>/, '') + '</div>';
+    else if (onYears) U = '<div class="pc bare"><p class="w-d" id="psay"></p></div>';
+    put(under, U); }
+}
+function setHolding(v) { if (S.holding === v) return; S.holding = v; root.classList.toggle('holding', v); if (!v) S.holdT = 0; }
+
+/* ============ Moore's law, live, along the bottom of the fifty years (a plain strip of the page's chart) ============ */
+const chart = $('#chart'), ccv = $('canvas', chart), cc = ccv.getContext('2d'); let CW = 0, CH = 0;
+function fitChart() { const r = chart.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1); CW = r.width; CH = r.height; if (!CW) return; ccv.width = Math.round(CW * dpr); ccv.height = Math.round(CH * dpr); }
+const cX = y => 46 + (CW - 76) * (y - 1959) / (2028 - 1959), cY = n => 10 + (CH - 44) * (1 - Math.log10(Math.max(1, n)) / 12);
+function paintChart() { if (!CW) { fitChart(); if (!CW) return; } const dpr = ccv.width / CW; cc.setTransform(dpr, 0, 0, dpr, 0, 0); cc.clearRect(0, 0, CW, CH); cc.font = '500 10.5px "Martian Mono", ui-monospace, monospace'; cc.textBaseline = 'middle';
+  [[1e3, '1k'], [1e6, '1m'], [1e9, '1bn'], [1e12, '1tn']].forEach(([n, t]) => { cc.strokeStyle = fg(.12); cc.lineWidth = 1; cc.beginPath(); cc.moveTo(46, cY(n)); cc.lineTo(CW - 20, cY(n)); cc.stroke(); cc.fillStyle = K.mid; cc.textAlign = 'right'; cc.fillText(t, 38, cY(n)); });
+  cc.strokeStyle = K.ink; cc.lineWidth = 1.5; cc.beginPath(); cc.moveTo(46, CH - 30); cc.lineTo(CW - 20, CH - 30); cc.stroke(); cc.textAlign = 'center'; cc.fillStyle = K.mid; for (const y of [1960, 1971, 1990, 2010, 2026]) cc.fillText(y, cX(y), CH - 16);
+  const yn = yearAt(Math.min(S.d, DWALL)); cc.strokeStyle = K.ink; cc.lineWidth = 2.6; cc.beginPath(); for (let d = 0; d <= Math.min(S.d, DWALL) + .001; d += .25) { const x = cX(yearAt(d)), y = cY(Math.pow(2, d)); if (d === 0) cc.moveTo(x, y); else cc.lineTo(x, y); } cc.stroke();
+  for (const [y, n] of CHIPS) { cc.fillStyle = K.paper; cc.strokeStyle = y <= yn + .5 ? K.ink : fg(.35); cc.lineWidth = 1.6; cc.beginPath(); cc.arc(cX(y), cY(n), 3.6, 0, 7); cc.fill(); cc.stroke(); }
+  const near = CHIPS.filter(c => c[0] <= yn + .5).pop(); if (near) { cc.fillStyle = K.ink; cc.font = '600 12.5px "Atkinson Hyperlegible Next", system-ui, sans-serif'; cc.textAlign = 'right'; cc.fillText(near[2], cX(Math.min(yn, 2026)) - 12, cY(Math.pow(2, Math.min(S.d, DWALL))) - 14); }
+  const x = cX(Math.min(yn, 2026)), y = cY(Math.pow(2, Math.min(S.d, DWALL))); cc.strokeStyle = fg(.3); cc.lineWidth = 1; cc.beginPath(); cc.moveTo(x, y); cc.lineTo(x, CH - 30); cc.stroke(); cc.fillStyle = K.red; cc.beginPath(); cc.arc(x, y, 6, 0, 7); cc.fill(); }
+{ let drag = false; const scrub = e => { const r = chart.getBoundingClientRect(), y = 1959 + (e.clientX - r.left - 46) / (r.width - 76) * (2028 - 1959); S.d = clamp(dAt(y), 0, DWALL); S.v = 0; S.dAnim = null; if (S.d < DWALL) S.wallSeen = false; };
+  chart.addEventListener('pointerdown', e => { drag = true; chart.setPointerCapture(e.pointerId); scrub(e); }); chart.addEventListener('pointermove', e => drag && scrub(e)); chart.addEventListener('pointerup', () => { drag = false; }); chart.addEventListener('pointercancel', () => { drag = false; }); }
+
+/* ============ one beat ============ */
+let last = performance.now();
+function tick(now) { requestAnimationFrame(tick); if (!sized) return; const dt = Math.min(.05, (now - last) / 1000); last = now; S.T += dt; const T = S.T;
+  const onYears = S.cur === 'years' && (S.mode === 'years' || (S.mode === 'land' && S.opt === 'one'));
+  /* time: holding doubles the count; at the wall holding stops working, and the same hold pulls the camera back */
+  if (S.dAnim) { const a = S.dAnim, t = clamp((now - a.t0) / a.ms, 0, 1), e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; S.d = lerp(a.from, a.to, e); if (t >= 1) { S.dAnim = null; sync(); } }
+  else if (onYears && !flight) {
+    if (S.kick != null) { S.d += (S.kick - S.d) * Math.min(1, dt * 5); if (Math.abs(S.kick - S.d) < .02) { S.d = S.kick; S.kick = null; } }
+    const wall = S.d >= DWALL - 1e-4;
+    if (S.holding) { S.kick = null; if (S.d < .5) S.press = Math.min(1, S.press + dt * 6);
+      if (!wall) { const rate = S.d < .5 ? (S.press > .95 ? .9 : 0) : S.d < 3 ? 1.1 : S.d < D71 ? 2.3 : S.d < D2011 ? 2.8 : S.mode === 'land' ? .5 : 1.15; S.v += (rate - S.v) * Math.min(1, dt * 4); }
+      else { S.v = 0; S.holdT += dt; S.wallPush = Math.min(1, S.wallPush + dt * 2.5); if (S.holdT > .85 && !S.wallSeen) { S.wallSeen = true; sync(); } if (S.holdT > 2.3) goChip(2600); } }
+    else { S.press = Math.max(0, S.press - dt * 5); S.v *= Math.pow(S.d > 17 && S.d < D2011 ? .25 : .004, dt); S.wallPush *= Math.pow(.02, dt); }
+    if (S.v > .001) S.d = Math.min(DWALL, S.d + S.v * dt);
+  } else { S.wallPush *= Math.pow(.02, dt); S.press = Math.max(0, S.press - dt * 5); }
+  { const wall = S.d >= DWALL - 1e-4, want = wall && (S.wallSeen || S.holding) ? 1 : 0; S.wallOpen = clamp(S.wallOpen + (want ? 2.6 : -4) * dt, 0, 1); S.gen = S.wallOpen > .55 ? Math.min(1, S.gen + dt * 1.25) : S.wallOpen <= 0 ? 0 : S.gen; }
+  /* Moore's law rises once the count has begun to double; the square makes room for it */
+  if (S.mode !== 'years' || ph) S.band = false; else if (!S.dAnim) { if (S.d < RISE - .4) S.band = false; else if (S.d > RISE && (S.v > .01 || S.kick != null)) S.band = true; }
+  { const want = S.band ? 1 : 0; if (Math.abs(want - S.rv) > .001) { S.rv += (want - S.rv) * Math.min(1, dt * 3.2); if (Math.abs(want - S.rv) < .002) S.rv = want; } band.classList.toggle('off', !S.band); }
+  /* the ladder: down a rung at a tap */
+  { const N = S.next; if (N.goal > N.at) { const a = RP[N.at], b = RP[N.goal]; N.pos = Math.min(b, N.pos + (b - a) * dt / (STILL ? .01 : .95)); if (N.pos >= b - 1e-6) { N.pos = b; N.at = N.goal; sync(); } plates.next.dirty = true; } }
+  /* the camera */
+  if (flight) stepFlight(now); else if (onYears) setCam(Fy());
+  { const want = revWant(); S.rev += (want - S.rev) * Math.min(1, dt * 2.6); if (Math.abs(want - S.rev) < .004) S.rev = want; world.style.setProperty('--rev', S.rev.toFixed(3)); }
+  /* the check: a line sweeps across the chip, and four blocks fail it */
+  if (S.scan) { const t = clamp((now - S.scan.t0) / S.scan.ms, 0, 1), x = t * WW; scanE.style.transform = 'translateX(' + x + 'px)'; scanE.style.opacity = t > 0 && t < 1 ? 1 : 0; for (const id of WALLS) if (x > POS[id][0] + S1 * .5) blks[id].classList.add('found'); if (t >= 1) { S.scan = null; S.found = true; } }
+  /* the words beside the square */
+  if (onYears) { const R = root.style, k = cam.k, land = S.mode === 'land'; R.setProperty('--S', S1 * k + 'px'); R.setProperty('--top', (cam.sy - S1 * k / 2) + 'px'); R.setProperty('--hb', ph ? '14px' : Math.max(10, H_ - (cam.sy + S1 * k / 2) - 6 * u) + 'px');
+    put($('.w-k', hud), w('hero.k')); { const ce = $('.count', hud), ch = countHTML(S.d); put(ce, ch); ce.classList.toggle('long', ch.indexOf('<') > 5); } const y = yearShown(S.d), n = nodeAt(y);
+    put($('.stats', hud), '<div><span class="mono">' + w('st.year') + '</span><b>' + y + '</b></div><div><span class="mono">' + w('st.node') + '</span><b>' + (n ? (y >= 1997 ? '“' + n + '”' : n) : '–') + '</b></div>');
+    const say = land ? w('l1.say') + ' ' + src('rubin-gpu') : sayAt(S.d); put($('.say', hud), say); const ps = $('#psay'); if (ps) put(ps, say);
+    put(hint, hintAt(DWALL >= S.d && land ? DWALL : S.d)); hud.classList.toggle('quiet', land || S.d < .5); hb.style.setProperty('--pr', (S.d / DWALL).toFixed(4)); }
+  else { root.style.setProperty('--S', S1 + 'px'); root.style.setProperty('--top', top1 + 'px'); }
+  /* the pictures: the one the camera is on every beat, the rest when they change */
+  for (const id of ORDER) { const pl = plates[id], live = id === 'years' || id === S.cur || (id === 'leak' || id === 'distance' || id === 'arr' || id === 'levels') && cam.k > .5; if ((pl.dirty || live) && (pl.dirty || onScreen(id))) pl.paint(T, dt); }
+  if (S.band || S.rv > .01) paintChart();
+}
+
+/* ============ the gestures: hold, scroll, tap, the keys ============ */
+const canHold = () => S.cur === 'years' && (S.mode === 'years' || (S.mode === 'land' && S.opt === 'one')) && !flight && !S.dAnim;
+function bindHold(el) { el.addEventListener('pointerdown', e => { if (e.button || !canHold() || (el !== hb && e.target.closest('button'))) return; e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (_) {} use(); setHolding(true); });
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(ev, () => setHolding(false)); el.addEventListener('contextmenu', e => e.preventDefault()); }
+bindHold(hb); bindHold(plates.years.el);
+hb.addEventListener('keydown', e => { if ((e.key === 'Enter') && !e.repeat && canHold()) setHolding(true); }); hb.addEventListener('keyup', e => { if (e.key === 'Enter') setHolding(false); });
+addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === ' ') { e.preventDefault(); if (e.repeat) return; if (canHold()) { use(); setHolding(true); } else forward(); }
+  else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); forward(); } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); back(); }
+  else if (e.key === 'Escape') { if (S.mode !== 'chip') goChip(1900); } });
+addEventListener('keyup', e => { if (e.key === ' ') setHolding(false); });
+addEventListener('blur', () => setHolding(false));
+/* scrolling: time through the fifty years, a step anywhere else (the real page scrolls a long story; here a notch is a step) */
+let wacc = 0, wlast = 0, wprev = 0, wgate = false;
+addEventListener('wheel', e => { e.preventDefault(); if (flight || S.dAnim) { wprev = performance.now(); return; } const dy = e.deltaY * (e.deltaMode === 1 ? 32 : 1), now = performance.now(), gap = now - wprev, onSq = S.cur === 'years' && (S.mode === 'years' || (S.mode === 'land' && S.opt === 'one'));
+  if (onSq && !(S.d >= DWALL - 1e-4 && dy > 0) && !(S.mode === 'land' && dy > 0)) { if (S.mode === 'land') { if (dy > -4) return; use(); S.mode = 'years'; S.band = true; sync(); }
+    S.kick = null; S.v = 0; S.d = clamp(S.d + dy * .0042, 0, DWALL); if (S.d < DWALL) S.wallSeen = false; else { wgate = true; if (!S.wallSeen) { S.wallSeen = true; sync(); } } S.band = S.d > RISE - .4; wacc = 0; wprev = now; return; }
+  wprev = now; /* a scroll that reaches the wall stops there: only a new one goes on */ if (wgate) { if (gap < 180) return; wgate = false; }
+  if (now < wlast) return; if (now - wlast > 420) wacc = 0; wlast = now; wacc += dy; if (Math.abs(wacc) > 90) { const f = wacc > 0; wacc = 0; wlast = now + 500; f ? forward() : back(); } }, { passive: false });
+{ let ty = null, tx = 0; addEventListener('touchstart', e => { const t = e.target; ty = t.closest && (t.closest('.holdbtn') || t.closest('.plate') || t.closest('.pbar') || t.closest('.bar')) ? null : e.touches[0].clientY; tx = e.touches[0].clientX; }, { passive: true });
+  addEventListener('touchend', e => { if (ty == null) return; const dy = e.changedTouches[0].clientY - ty, dx = e.changedTouches[0].clientX - tx; ty = null; if (Math.abs(dy) > 56 && Math.abs(dy) > Math.abs(dx) * 1.4) (dy < 0 ? forward : back)(); }, { passive: true }); }
+/* taps */
+root.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); if (g.dataset.go === 'years') goYears(0); return; }
+  const s = e.target.closest('.src'); if (s) { const f = FACTS[s.dataset.f]; noteE.innerHTML = '<b>Source · ' + f[0] + '</b>' + f[1]; noteE.classList.add('on'); clearTimeout(noteE._t); noteE._t = setTimeout(() => noteE.classList.remove('on'), 5200); } });
+$('.sp', stepE).onclick = () => back(); $('.sn', stepE).onclick = () => stepOn();
+$('#tally').onclick = () => goChip(1900);
+$('#theme').onclick = () => { const de = document.documentElement, now = de.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme:light)').matches ? 'light' : 'dark'); de.setAttribute('data-theme', now === 'dark' ? 'light' : 'dark'); readTheme(); };
+matchMedia('(prefers-color-scheme:light)').addEventListener('change', readTheme);
+/* the prototype's switch: plain hashes, #one #two #three; ?theme=light or dark sets the theme for a look */
+const OPTS = ['one', 'two', 'three'];
+function route() { const o = location.hash.replace('#', ''); S.opt = OPTS.includes(o) ? o : 'one'; $$('.pbar a').forEach(a => a.classList.toggle('on', a.dataset.o === S.opt)); goLand(); }
+addEventListener('hashchange', route); $('#again').onclick = () => goLand(); $('#brand').onclick = e => { e.preventDefault(); goLand(); };
+{ const t = new URLSearchParams(location.search).get('theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); }
+let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(fit, 60); });
+readTheme(); route(); fit(); if (S.opt === 'three') startScan(STILL ? 0 : 900);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { dirtyAll(); });
+requestAnimationFrame(tick);
+/* for checks, as the page's own: where the prototype is, and its moves */
+window.__land = { state: () => ({ opt: S.opt, mode: S.mode, cur: S.cur, d: S.d, fly: !!flight || !!S.dAnim, wallSeen: S.wallSeen, wallOpen: S.wallOpen, rung: S.next.at, found: S.found, band: S.band }), hold: v => { if (v && !canHold()) return false; if (v) use(); setHolding(!!v); return true; }, forward, back, chip: () => goChip(), block: id => goBlock(id), years: d => goYears(d || 0), set: d => { S.d = d; S.dAnim = null; }, land: goLand };
+</script>
+</body>
+</html>
