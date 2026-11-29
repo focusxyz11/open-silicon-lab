@@ -2974,7 +2974,7 @@
  "latch.btn.cut": "Cut the loop",
  "latch.btn.join": "Join the loop",
  "latch.turns": "How it settled (A, B):",
- "latch.steps": "{n} gate delays",
+ "latch.steps": "gate delays to settle: {n}",
  "latch.race": "the gates raced, each undoing the other; real gates are never exactly alike, so one wins, and which one is luck",
  "latch.g.kept1": "Keep a 1",
  "latch.g.kept0": "Keep a 0",

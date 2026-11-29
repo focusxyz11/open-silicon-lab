@@ -17,7 +17,8 @@ export default function lab(L) {
   const after = () => { if (M.evaluate(set()).met) win(); draw(); fx(); return true; };
   const uw = p => t('sns.uw', { v: fmtNum(p >= 1e-4 ? Math.round(p * 1e6) : +(p * 1e6).toPrecision(2)) });
   const bytes = b => (b >= 1e6 ? t('sns.mbs', { v: fmtNum(+(b / 1e6).toPrecision(3)) }) : b >= 1e3 ? t('sns.kbs', { v: fmtNum(+(b / 1e3).toPrecision(3)) }) : t('sns.bs', { v: fmtNum(Math.round(b)) }));
-  const x = p => 92 + 200 * Math.max(0, Math.min(1, (Math.log10(Math.max(p, 1e-12)) - LO) / (HI - LO)));
+  const BX = 118, BW = 172;
+  const x = p => BX + BW * Math.max(0, Math.min(1, (Math.log10(Math.max(p, 1e-12)) - LO) / (HI - LO)));
 
   function figure(o, r, C) {
     const W = 300, H = 214, lit = o.where;
@@ -40,9 +41,9 @@ export default function lab(L) {
     /* the three ways at your dials, power on a scale of tens, split into sensing, moving and thinking */
     s += '<text class="ax" x="6" y="116">' + esc(t('sns.fig.power')) + '</text>';
     M.WHERE.forEach((w, i) => {
-      const y = 124 + i * 22, R = C[w], end = x(R.power), len = end - 92;
+      const y = 124 + i * 22, R = C[w], end = x(R.power), len = end - BX;
       s += '<text class="ax' + (w === lit ? ' on' : '') + '" x="6" y="' + (y + 11) + '">' + esc(t('sns.w.' + w)) + '</text>';
-      let at = 92;
+      let at = BX;
       PARTS.forEach(p => { const f = R.power > 0 ? R.parts[p] / R.power : 0, d = len * f; if (d > 0.2) s += '<rect class="snbar ' + p + (w === lit ? ' on' : '') + '" x="' + at.toFixed(1) + '" y="' + y + '" width="' + d.toFixed(1) + '" height="14"/>'; at += d; });
       s += '<text class="snval' + (w === lit ? ' on' : '') + '" x="' + Math.min(296, end + 3).toFixed(1) + '" y="' + (y + 11) + '" text-anchor="' + (end > 250 ? 'end' : 'start') + '">' + esc(uw(R.power)) + '</text>';
     });

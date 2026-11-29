@@ -19,7 +19,7 @@
 .snbar.sense { fill: var(--good); background: var(--good); }
 .snbar.move { fill: var(--warm); background: var(--warm); }
 .snbar.think { fill: var(--accent); background: var(--accent); }
-.snfig .snval { font: 10px var(--mono); fill: var(--muted); }
+.snfig .snval { font: 10px var(--mono); fill: var(--muted); paint-order: stroke; stroke: var(--panel-solid); stroke-width: 3px; stroke-linejoin: round; }
  .snfig .snval.on { fill: var(--ink); font-weight: 700; }
 .snfig .sngoal { stroke: var(--ink); stroke-width: 1.2; stroke-dasharray: 3 2; }
 .snkey { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 4px 0; }
