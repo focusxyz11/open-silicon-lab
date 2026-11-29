@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { useTexts } from '../src/core/i18n.js';
 import { esc } from '../src/core/esc.js';
 import { readWords } from '../scripts/words.mjs';
-import { QUESTIONS, MARKS, RISES } from '../src/data/frame.js';
+import { QUESTIONS, MARKS, RISES, RUNG_LENS } from '../src/data/frame.js';
 import { CARDS, WHY } from '../src/data/cards.js';
 import { next, bit, run, start } from '../src/engines/automaton.js';
 import { share, N, GAIN } from '../src/engines/fixedfluid.js';
@@ -153,6 +153,14 @@ test('its challenges and experiments light the levels that hold one, each a way 
   }
 });
 
+/* the lenses as the frame computes them, for a level met only on your stack */
+let LZ = null;
+const rungLenses = async () => {
+  if (LZ) return LZ;
+  const { createLenses } = await import('../src/engines/frame.js'), { EXPERIMENTS } = await import('../src/engines/experiments.js');
+  const { STOPS } = await import('../src/data/weave.js'), { CHALLENGES } = await import('../src/v2/game.js'), { doHome } = await import('../src/engines/way.js');
+  return (LZ = createLenses({ experiments: EXPERIMENTS, stops: STOPS, challenges: CHALLENGES, doHome }));
+};
 test('each question from the field opens at its home, with a lens on that lives there', async () => {
   const { cardHtml, fieldOf } = await import('../src/v2/qcard.js');
   const { FIELD } = await import('../src/data/questions.js');
@@ -164,7 +172,10 @@ test('each question from the field opens at its home, with a lens on that lives 
       if (home.place) { assert.equal(a, '#/place/' + home.place); continue; }
       const m = /^#\/on\/([a-z]+)\//.exec(a); assert.ok(m, id + ': ' + k + ' leads to ' + a + ', not to a level with a lens on');
       assert.equal(levelAt(a), home.level, id + ': ' + k + ' opens at ' + levelAt(a) + ', not at its home ' + home.level);
-      assert.ok(MARKS[home.level][m[1]], id + ': ' + k + ' opens with a lens that does not live at ' + home.level);
+      /* a level with no picture (the mind) has no marks: it is met on its rung of your stack, where the lens must live */
+      if (!MARKS[home.level]) { assert.equal(a, '#/on/' + m[1] + '/stack/' + Object.keys(RUNG_LENS).find(r => RUNG_LENS[r].includes(home.level)), id + ': ' + k + ' is met on its rung of your stack');
+        assert.ok((await rungLenses()).lensesAt(home.level).includes(m[1]), id + ': ' + k + ' opens with a lens that does not live at ' + home.level); }
+      else assert.ok(MARKS[home.level][m[1]], id + ': ' + k + ' opens with a lens that does not live at ' + home.level);
       if (F.length) assert.equal(m[1], id, id + ': its own question opens with its own lens on');
     }
   }

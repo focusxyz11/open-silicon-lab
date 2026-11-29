@@ -27,7 +27,7 @@
 import { t, has, fmtNum } from '../core/i18n.js';
 import { esc } from '../core/esc.js';
 import { facts } from '../core/facts.js';
-import { QUESTIONS, FILED, MARKS, MEETS, RISES } from '../data/frame.js';
+import { QUESTIONS, FILED, MARKS, MEETS, RISES, RUNG_LENS } from '../data/frame.js';
 import { INSIDE, ABOVE } from '../data/places.js';
 import { FIELD } from '../data/questions.js';
 import { EXPERIMENTS } from '../data/experiments/index.js';
@@ -76,7 +76,9 @@ export function fieldHref(id, k, levelHref) {
   if (home.place) return '#/place/' + home.place;
   const at = footOf(id).flatMap(x => x.levels.map(L => ({ p: x.p, L }))).filter(y => y.L.d === home.level), y = at.find(z => z.p === 'datacentre') || at[0];
   const lens = MARKS[home.level] && MARKS[home.level][id] ? id : (FILED.field[k] || [])[0] || id;
-  return onHref(lens, y ? benchOr(levelHref(y.p, y.L.l), y.L.l) : viewOfDepth(home.level));
+  /* a level with no picture of its own (the mind) is met on its rung of your stack (RUNG_LENS) */
+  const rung = !MARKS[home.level] && Object.keys(RUNG_LENS).find(r => RUNG_LENS[r].includes(home.level));
+  return onHref(lens, rung ? '#/stack/' + rung : y ? benchOr(levelHref(y.p, y.L.l), y.L.l) : viewOfDepth(home.level));
 }
 /* two questions held together, where a view can hold them: a rung of your stack both live at (it draws the pair's shape
    on your stack, #449), else the first level of the cut where both live; null where they share none */
