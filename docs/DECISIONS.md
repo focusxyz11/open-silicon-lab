@@ -282,3 +282,13 @@ Recorded in the repository on the day (the first version of this file); kept wor
   started pulled back: the fifty years becomes a dive into one block, and the four walls are shown as the chip's state
   rather than played on landing. Why: the owner found the first view (one transistor and the fifty years) a bit plain
   as the way into the lab; landing on every way in at once also fits *no linear path*. Task #582, after #579.
+
+## Nov 28, 2026: the phone gets a simpler lab, on purpose
+
+- **Never compromise the design for the phone, and simplify the phone's content and design instead.** The phone
+  experience will not be as good as the desktop's anyway, so each view gives the phone a deliberate simple version (one
+  picture, fewer dials, shorter words, less content) rather than the desktop design squeezed. This sharpens the
+  desktop-first principle in `CLAUDE.md`. Why: the owner found the first page has problems on a phone (the hold
+  sometimes goes away while exploring). Tasks: #585 (the first page on a phone: the hold, and one simpler design, after
+  #582) and #586 (a global pass over every view, its decisions written in `docs/PHONE.md`). The check runs in the night
+  session, not before.
