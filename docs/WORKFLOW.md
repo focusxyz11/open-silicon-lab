@@ -26,6 +26,19 @@ Sessions can run side by side when their tasks touch different files. Merge one 
 
 `scripts/smoke.mjs` runs the browser smoke test, made of sections, each a file of its own in `scripts/smoke/` that opens its own pages and leans on no other: its default export runs it and `about` says what it covers (what they share, the browsers, the address and the problems found, is `scripts/smoke/shared.mjs`). The labs section plays the loop's own challenges, then each lab's own check, `scripts/smoke/labs/<lab>.mjs`. `npm run test:browser` runs them all, `npm run test:browser -- --only labs,ways` runs the ones named, and `npm run test:browser -- --list` says what each covers. Every run prints how long each section took. Locally, run the sections your change touches; the whole run is too long for a laptop. CI runs the sections a pull request's lane needs ([CI's lanes](#cis-lanes)), in groups side by side (`.github/workflows/ci.yml`), and the one check a pull request waits for, `test`, is green only when the logic and words tests and every group are green. A group that passes only on its second run leaves a warning: make that check steady. A draft pull request is not tested (its `test` is skipped; marking it ready for review starts the run). A push to `main` is not tested again: the ruleset lets in only a branch that is up to date and green, so the commit on `main` is the one that was tested, and it goes straight to the site. The whole suite runs on `main` every night and whenever it is started by hand, as a safety net. The browser Playwright downloads is kept between runs.
 
+## Checking a change
+
+Check a change in proportion to it, not with the same list every time (the owner, 29 November 2026: a small change is different from a big one, and the phone is not the priority). `npm run check` (`scripts/check.mjs`) reads what the branch changes against `main` (committed, staged, unstaged and new files), sorts it into CI's lane (below) and runs one of four levels:
+
+- **words:** only words and documents. `npm test`, which also checks that every tight label still fits its box in every language (`tests/fit.test.mjs`, widths in `tests/fit.json`). Seconds.
+- **view:** only the files of known views or labs. Also `node --check` on the changed scripts and those views' smoke sections. A few minutes.
+- **small:** a small change to shared code (at most 80 lines in at most 4 scripts or styles). Also the first page's section, which holds its budget, and the sections of any other files changed.
+- **big:** a bigger change to shared code. Every smoke section; it takes a while, so run it before pushing a big change, not after each edit.
+
+`--full` runs every section whatever the size, `--dry` says the plan and runs nothing, `--base <ref>` compares with another branch. The phone's own section (`explore-phone`) is left to CI unless `--phone` is given; every other section still opens its pages on a phone too, and CI runs the whole lane.
+
+The word files merge key by key (`scripts/merge-words.mjs`, named in `.gitattributes`; `npm run check` installs the driver in the clone the first time). New words added on two branches, which used to conflict at the end of every word file, merge by themselves; only a key changed differently on both sides is left for a person. GitHub's own conflict editor does not use the driver: merge `main` into the branch locally (or let an agent do it) instead.
+
 ## CI's lanes
 
 A pull request is tested by its lane, so a small change waits minutes, not the whole suite. CI's first job, `plan` (`scripts/ci-plan.mjs`), reads the files the pull request changes (its merge into `main`) and sorts them with `scripts/smoke/owners.mjs`:

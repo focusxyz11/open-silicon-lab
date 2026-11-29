@@ -1,0 +1,2 @@
+# The word files merge key by key (scripts/merge-words.mjs; npm run check installs the driver)
+src/i18n/**/*.json merge=words

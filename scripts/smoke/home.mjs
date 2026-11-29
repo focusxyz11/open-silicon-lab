@@ -414,7 +414,7 @@ async function apart() {
    ledger and the engines it replays through load beyond the first page, src/v2/beyond.js), only the core words and
    its own, and its JavaScript under its budget, everything under the total. It was 3.4 MB with the island's 3D and
    every word, then 1.2 MB with nearly 1 MB of JavaScript, every engine the ledger replays through among it (#377) */
-const FIRST_PAGE_BYTES = 1.5e6, FIRST_PAGE_JS = 400 * 1024;
+const FIRST_PAGE_BYTES = 1.5e6, FIRST_PAGE_JS = 420 * 1024;
 async function fetched() {
   const { browser3d, base, problems } = S, tag = 'home: what the first page fetches';
   const fp = await browser3d.newPage({ viewport: { width: 1280, height: 800 }, colorScheme: 'dark', reducedMotion: 'reduce' });

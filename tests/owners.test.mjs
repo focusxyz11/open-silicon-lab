@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, resolve, relative, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SECTIONS, NOT_IN_CI, OWNERS, CORE, WORDS, SHELL_OWNED, LAB_ALSO, ownersOf, matches, plan } from '../scripts/smoke/owners.mjs';
+import { SECTIONS, NOT_IN_CI, OWNERS, CORE, WORDS, TOOLS, SHELL_OWNED, LAB_ALSO, ownersOf, matches, plan } from '../scripts/smoke/owners.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const rel = f => relative(ROOT, f).split('\\').join('/');
@@ -84,5 +84,5 @@ test('the plan: words alone, one lab, the shell, a file nobody owns, and ci:full
 });
 
 test('the words lane holds no file the site runs', () => {
-  for (const f of FILES.filter(f => /\.(m?js|css|html)$/.test(f))) assert.ok(!WORDS.some(p => matches(p, f)) || f.startsWith('tests/'), f + ' is in the words lane');
+  for (const f of FILES.filter(f => /\.(m?js|css|html)$/.test(f))) assert.ok(!WORDS.some(p => matches(p, f)) || f.startsWith('tests/') || TOOLS.includes(f), f + ' is in the words lane');
 });

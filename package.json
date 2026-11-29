@@ -9,6 +9,7 @@
     "start": "node scripts/serve.mjs 8000",
     "test": "node --test tests/*.test.mjs",
     "test:browser": "node scripts/smoke.mjs",
+    "check": "node scripts/check.mjs",
     "mcp": "node scripts/mcp.mjs",
     "agent": "node scripts/agent.mjs"
   },
