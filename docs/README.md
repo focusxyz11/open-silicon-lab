@@ -1,5 +1,7 @@
 # Documents
 
+New here? Start with [CONCEPT.md](CONCEPT.md): the concept and the framework, with pictures, from every side.
+
 Each document has one job. Plans live only in the roadmap; the others link to it. Starting a session? Read [STATUS.md](STATUS.md) first, then [SYSTEM.md](SYSTEM.md) before adding anything.
 
 ## Where things stand
