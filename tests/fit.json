@@ -214,11 +214,14 @@
  "page.lat.real": 23,
  "page.lat.spine": 26,
  "page.map.arrange": 17,
+ "page.map.backIn": 19,
  "page.map.byLife": 21,
  "page.map.byMatter": 29,
+ "page.map.isle": 12,
  "page.map.k": 25,
  "page.map.keyBeen": 21,
  "page.map.keyDone": 19,
  "page.map.keyHere": 22,
- "page.map.keyTodo": 22
+ "page.map.keyTodo": 22,
+ "page.map.machine": 9
 }

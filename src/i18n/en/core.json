@@ -1252,5 +1252,21 @@
  "foot.join": "Join",
  "foot.contrib": "Contribute",
  "foot.mit": "MIT licence",
- "loop.githubK": "The lab on GitHub: its code, its issues and how to join (opens a new tab)"
+ "loop.githubK": "The lab on GitHub: its code, its issues and how to join (opens a new tab)",
+ "loop.pv.level": "{stage} → {level}, {as}, in {view}",
+ "loop.pv.view": "{stage} → {view}, {as}",
+ "loop.pv.place": "{stage} → {place}, on the island",
+ "loop.pv.carry": "{level} is not drawn at this stage: you carry it, and the next stage that has it picks it up",
+ "loop.stepped": "{level} is not drawn {as}: here is {place}, and you carry it on",
+ "loop.view.dive": "the dive",
+ "loop.view.line": "the line",
+ "loop.view.bench": "the studio’s bench",
+ "loop.view.studio": "the studio",
+ "loop.view.chip": "the chip, layer by layer",
+ "loop.view.stack": "your stack",
+ "loop.view.fab": "the factory",
+ "loop.view.flight": "the flight",
+ "loop.view.board": "the board",
+ "loop.mapOut": "Map: pull back from here, and see where you are in the whole",
+ "loop.as.open": "while it is still open"
 }

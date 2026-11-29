@@ -54,6 +54,11 @@ is time, not a version.)
    good moves change two: Hold's last block to the stack, a station's *Go inside*, a question card's lit level. Each of
    these is written down as a route, and the camera flies it. Nothing jumps. A test fails on an undeclared route.
 
+Built (#571): `src/engines/focus.js` reads and writes `focus` (`focusOf`, `addressOf`) and declares every route
+(`ROUTES`, `routeFor`); the parts a path cannot say follow it as `?thing=…&time=…&version=…&q=…`. The router logs each
+move with its route (`src/v2/shell.js`, `window.__focus`), the dive and the line write the part picked and the thread or
+lens held into the address (`src/v2/glue/flat.js`), and `tests/focus.test.mjs` runs every address of `docs/WAYS-IN.md`.
+
 ## 2. Every view is a camera
 
 A view is a camera on the one world, not a page. There are three kinds:
@@ -204,6 +209,8 @@ breaks speed before it breaks correctness. The table above is rebuilt from what 
 **The Map is the world pulled back.** One zoom-out from anywhere, not a widget in the bar. It shows what you found, with
 your trail and *more here* on cells you have not finished, like a ship's log in a game of discovery. This replaces the
 proposal's compass in the bar, which would have been a small window again (Fable's review).
+Built (#578): `src/v2/glue/pages.js` and `src/styles/pages.css`; the bar's *Map* opens it at `#/log/from/<address>`, and
+the bar's stages name where *along* lands (`previewOf` in `src/engines/focus.js`, said by `landsWords` in `src/v2/shell.js`).
 
 **The first sixty seconds.** The square, one press, one wreck, one recovery. **Community traces.** Worn stones where many
 people won, other people's runs as ghosts on the field, the ledger's first-attempt flags.

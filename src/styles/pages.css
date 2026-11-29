@@ -804,38 +804,40 @@ main.stage .hero .btn { font-size: 15px; }
 }
 /* ==== end of How true on the machines page ==== */
 
-/* ---- the map of the chip world (the bar's Map, #/log): one cut through the ground. The ground line is a chip's life,
-   six stages; every place stands on it in a track of its own, and a place with levels digs a shaft as deep as it has
-   levels (a node for each). The places with a chip inside dig on through the four depths every chip shares, which lie
-   under them all, each a finer grain and each a rung of your stack, crossed by those shafts. Dots are challenges
-   (named on hover and focus, filled once done); warm is where you have been, the lab's blue where you came from. A
-   window under 1100 px gets a simpler map: the line runs down the left edge, a place's levels beside one another ---- */
-.cwmap { --wm-hot: var(--warm); --wm-wall: color-mix(in srgb, var(--ink) 34%, transparent); --wm-earth: color-mix(in srgb, var(--ink) 4%, var(--bg)); --wm-dug: color-mix(in srgb, var(--wm-hot) 32%, var(--bg));
+/* ---- the map of the chip world (the bar's Map, #/log): the world pulled back (#578, docs/ONE-WORLD.md §5). One grid:
+   across, a chip's life, six stages; down, how close, from the island's places (the ground line, the loop) through your
+   stack's rungs to the atom, the four every chip shares at the foot, each a finer grain. Every view of the lab stands in
+   the cell of its rung and stage. Warm is where you have been (and your trail through the cells, in the order you went),
+   the lab's blue where you were when you pulled back, with the way back in; +n is what a cell still holds. With How
+   sure on, each cell is tinted by the most the lab does there. On a phone a cell is a square, tapped to open ---- */
+.cwmap { --wm-hot: var(--warm); --wm-wall: color-mix(in srgb, var(--ink) 34%, transparent); --wm-earth: color-mix(in srgb, var(--ink) 4%, var(--bg)); --wm-cellb: color-mix(in srgb, var(--ink) 11%, transparent);
   max-width: 1480px; margin: 0 auto 56px; }
 .cwmap .wm-head { margin-bottom: 16px; }
 .cwmap .wm-head .kicker { margin: 0; }
 .cwmap .wm-head h1 { margin: 2px 0 6px; font: 700 clamp(28px, 3vw, 38px)/1.1 var(--serif, Georgia, serif); }
-.cwmap .wm-head .lead { margin: 0 0 10px; max-width: 40em; color: var(--muted); }
+.cwmap .wm-head .lead { margin: 0 0 10px; max-width: 44em; color: var(--muted); }
 .wm-key { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; color: var(--muted); margin: 0; }
 .wm-cnt { display: flex; flex-wrap: wrap; gap: 4px 0; margin: 4px 0 0; }
 .wm-cnt b { color: var(--ink); font-weight: 600; }
 .wm-cnt b + b { margin-left: 12px; padding-left: 12px; border-left: 1px solid var(--line); }
 .wm-across .wm-key { flex: 1; justify-content: center; }
 .lattice .wm-head .wm-key { margin-top: 8px; }
-.wm-k0, .wm-k1, .wm-k2, .wm-k3 { display: inline-block; flex: none; width: 10px; height: 10px; box-sizing: border-box; }
-.wm-k1 { border-radius: 2px; background: var(--wm-hot); }
+.wm-k0, .wm-k1, .wm-k2, .wm-k3, .wm-k4 { display: inline-block; flex: none; width: 10px; height: 10px; box-sizing: border-box; }
+.wm-k1 { border-radius: 2px; background: color-mix(in srgb, var(--wm-hot) 55%, transparent); box-shadow: inset 0 -2px 0 var(--wm-hot); }
 .wm-k0 { border-radius: 2px; border: 1.5px solid var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 28%, transparent); }
 .wm-k2 { border: 1.5px solid var(--muted); border-radius: 50%; }
 .wm-k3 { background: var(--wm-hot); border-radius: 50%; }
-/* where you came from is in the key only when it is on the map */
+.wm-k4 { width: auto; height: auto; font: 600 11px/1 var(--mono); color: var(--ink); }
+.wm-k4::before { content: '+n'; }
+/* where you were is in the key only when it is on the map */
 .wm-ki { display: inline-flex; align-items: center; gap: 6px; }
 .cwmap:not(:has(.here)) .wm-ki.k0, .lattice .wm-ki.k0 { display: none; }
 .wm-axis { color: var(--muted); margin: 10px 0 6px; letter-spacing: .02em; }
-/* the way in, above the ground: the first page and its twelve, as squares like the count in its bar */
+/* the way in, above the grid: the first page and its twelve, as squares like the count in its bar */
 .wm-fl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0; padding: 10px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); font: 650 15px var(--sans); }
 .wm-fl .wm-axis { margin: 0; font-weight: 500; }
 .wm-fl.been { box-shadow: inset 3px 0 0 var(--wm-hot); }
-.wm-fl.here { border-color: var(--accent); }
+.wm-fl.here { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent), 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
 .wm-fl > a { color: var(--ink); text-decoration: none; }
 .wm-fl > a:hover { color: var(--accent); }
 .wm-fl .wm-dots a::before { width: 11px; height: 11px; border-radius: 2px; }
@@ -848,61 +850,126 @@ main.stage .hero .btn { font-size: 15px; }
 .wm-dots a.on::before { background: var(--wm-hot); border-color: var(--wm-hot); }
 .wm-dots a:hover::before, .wm-dots a:focus-visible::before { border-color: var(--accent); transform: scale(1.3); }
 .wm-dots a.on:hover::before { box-shadow: 0 0 0 2px var(--accent); }
-.cwmap a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.cwmap a:focus-visible, .cwmap button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 .wm-dots a:focus-visible { border-radius: 50%; outline-offset: 0; }
-/* the places, the simple way first: a column of stages down the left edge */
-.wm-grid { border-top: 2px solid var(--ink); }
-.wm-col { border-left: 2px solid var(--ink); padding: 0 0 6px; }
-.wm-st { position: relative; display: flex; align-items: baseline; gap: 8px; font: 700 17px var(--sans); padding: 14px 0 8px 16px; }
-.wm-st span { font: 500 11px var(--mono); color: var(--muted); }
-.wm-st::before { content: ''; position: absolute; left: -7px; top: 19px; width: 12px; height: 12px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--ink); background: var(--bg); }
-.wm-pl { position: relative; padding: 0 0 0 16px; margin: 0 0 14px; min-width: 0; }
-.wm-ph { position: relative; }
-.wm-ph::after { content: ''; position: absolute; left: -22px; top: 4px; width: 10px; height: 10px; box-sizing: border-box; border-radius: 2px; border: 1.5px solid var(--ink); background: var(--bg); }
-.wm-pl.been > .wm-ph::after { background: var(--wm-hot); border-color: var(--wm-hot); }
-.wm-pl.here > .wm-ph::after { border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 30%, transparent); }
-.wm-pn { display: block; font: 650 15.5px/1.25 var(--sans); color: var(--ink); text-decoration: none; }
-.wm-pn + .wm-dots { margin-top: 3px; }
-.wm-pl.here .wm-pn, .wm-pl li.here > a, .wm-every li.here .wm-sn > a { color: var(--accent); }
-.wm-pn:hover, .wm-pl li a:hover, .wm-every a:hover, .wm-tail a:hover { color: var(--accent); }
-.wm-pl ol, .wm-every ol { list-style: none; margin: 0; padding: 0; }
-.wm-pl ol { display: flex; flex-wrap: wrap; gap: 0 16px; margin: 3px 0 0; }
-.wm-pl li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; padding: 2px 0; font-size: 14px; line-height: 1.3; }
-.wm-pl li a { color: color-mix(in srgb, var(--ink) 86%, transparent); text-decoration: none; }
-.wm-pl li.been > a, .wm-tail a.been { box-shadow: inset 0 -2px 0 var(--wm-hot); }
-.wm-pl li.here > a, .wm-tail a.here { box-shadow: inset 0 -2px 0 var(--accent); }
-/* a place with a chip inside goes on into the four depths under the map */
-.wm-tail { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; margin: 4px 0 0; font-size: 13px; color: var(--muted); }
-.wm-tail::before { content: '↓'; }
-.wm-tail a { color: var(--muted); text-decoration: none; }
-/* the ground under every place: the four depths, a band each, darker and finer the deeper you go */
-.wm-every { position: relative; border-left: 2px solid var(--ink); border-radius: 0 0 12px 0; overflow: hidden; }
-.wm-every > .wm-axis { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 12px 16px 10px; border-top: 1px solid var(--line); background: var(--wm-earth); }
-.wm-every > .wm-axis a { color: var(--accent); text-decoration: none; font-weight: 600; }
-.wm-every li { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 14px; padding: 12px 16px; border-top: 1px solid var(--line); --g: color-mix(in srgb, var(--ink) 15%, transparent);
-  background: color-mix(in srgb, var(--ink) calc(4% + var(--d) * 2%), var(--bg)); }
-.wm-every li > * { position: relative; z-index: 1; }
-.wm-sn { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; }
-.wm-sn > a { color: var(--ink); text-decoration: none; font: 650 15.5px var(--sans); min-width: 4em; }
-.wm-rung { color: var(--muted); text-decoration: none; }
-.wm-every li::after { content: ''; position: absolute; inset: 0 0 0 30%; background-image: linear-gradient(var(--g) 1px, transparent 1px), linear-gradient(90deg, var(--g) 1px, transparent 1px); background-size: var(--p) var(--p); background-position: right top;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 40%); mask-image: linear-gradient(90deg, transparent, #000 40%); }
-.wm-every li.s0 { --d: 1; --p: 48px; } .wm-every li.s1 { --d: 2; --p: 24px; } .wm-every li.s2 { --d: 3; --p: 12px; } .wm-every li.s3 { --d: 4; --p: 7px; }
-.wm-every li.s3::after { background-image: radial-gradient(circle, var(--g) 1px, transparent 1.5px); }
-.wm-every li.been { box-shadow: inset 3px 0 0 var(--wm-hot); }
-.wm-every li.here { box-shadow: inset 3px 0 0 var(--accent); }
-.wm-cr, .wm-tl { display: none; }
-/* a middling window: a stage's places side by side */
-@media (min-width: 700px) and (max-width: 1099px) {
-  .wm-col { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); column-gap: 24px; }
-  .wm-st { grid-column: 1 / -1; }
-  /* side by side, a place's square is beside its name, not on the line */
-  .wm-ph { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; }
-  .wm-ph::after { position: static; order: -1; flex: none; }
-  .wm-pn + .wm-dots { margin-top: 0; flex-basis: 100%; }
+/* how sure: the toggle, and its four marks when it is on */
+.wm-sure { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 4px 0 10px; }
+.wm-sure .chipb { display: inline-flex; align-items: center; gap: 7px; }
+.wm-sure .chipb[aria-pressed=true] { border-color: var(--accent); color: var(--accent); }
+.wm-sure .fidg { width: 15px; height: 13px; fill: currentColor; }
+.wm-sure .fidg .o { opacity: .3; }
+.wm-sk2 { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; color: var(--muted); }
+.wm-sk2[hidden] { display: none; }
+.wm-fk { display: inline-flex; align-items: center; gap: 5px; color: var(--ink); }
+.wm-fk i { width: 14px; height: 10px; border-radius: 2px; border: 1px solid var(--wm-cellb); }
+.cwmap { --wm-f0: color-mix(in srgb, var(--accent) 5%, transparent); --wm-f1: color-mix(in srgb, var(--accent) 14%, transparent); --wm-f2: color-mix(in srgb, var(--accent) 26%, transparent); --wm-f3: color-mix(in srgb, var(--accent) 40%, transparent); }
+.wm-fk.f-idea i { background: var(--wm-f0); } .wm-fk.f-figures i { background: var(--wm-f1); } .wm-fk.f-computed i { background: var(--wm-f2); } .wm-fk.f-checked i { background: var(--wm-f3); }
+
+/* the grid: a column for the rows' names, then the six stages */
+.wm-world { position: relative; display: grid; grid-template-columns: minmax(96px, 128px) minmax(0, .7fr) minmax(0, 1.05fr) minmax(0, 1.2fr) minmax(0, .8fr) minmax(0, .85fr) minmax(0, 1.2fr); border-radius: 14px; }
+.wm-every, .wm-every li { display: contents; }
+.wm-col { display: flex; align-items: baseline; gap: 8px; padding: 4px 10px 8px; border-left: 2px solid var(--ink); font: 700 15px var(--sans); min-width: 0; }
+.wm-col span { font: 500 11px var(--mono); color: var(--muted); }
+.wm-col b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wm-rl { display: flex; flex-direction: column; justify-content: center; gap: 1px; padding: 8px 12px 8px 0; min-width: 0; border-top: 1px solid var(--wm-cellb); }
+.wm-rl > a, .wm-rl > b { color: var(--ink); text-decoration: none; font: 650 14.5px/1.2 var(--sans); }
+.wm-rl > a:hover { color: var(--accent); }
+.wm-rl .small { color: var(--muted); font-size: 11.5px; }
+.wm-rl.wm-c0 { border-top: 0; justify-content: flex-end; padding-bottom: 8px; }
+.wm-rl[data-rung=world] { border-top: 0; }
+/* a cell: the views of its rung at its stage, the challenges played there, what it still holds */
+.wm-cell { position: relative; display: flex; flex-wrap: wrap; align-content: flex-start; align-items: center; gap: 3px 6px; min-width: 0; min-height: 52px; padding: 8px 10px 9px; box-sizing: border-box;
+  border-top: 1px solid var(--wm-cellb); border-left: 1px solid var(--wm-cellb); font-size: 13.5px; line-height: 1.3; transition: background .2s, box-shadow .2s; }
+.wm-cl { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; min-width: 0; }
+.wm-v { color: color-mix(in srgb, var(--ink) 88%, transparent); text-decoration: none; overflow-wrap: anywhere; }
+.wm-v:hover, .wm-pn:hover { color: var(--accent); }
+.wm-v.been { box-shadow: inset 0 -2px 0 var(--wm-hot); }
+.wm-v.here { color: var(--accent); box-shadow: inset 0 -2px 0 var(--accent); }
+/* the same level in another world (a phone's gate, the gate as made in the scanner's world): a node on the cell */
+.wm-cr { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; }
+.wm-cr::before { content: ''; width: 9px; height: 9px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--ink) 55%, transparent); transition: transform .12s; }
+.wm-cr.been::before { background: var(--wm-hot); border-color: var(--wm-hot); }
+.wm-cr.here::before { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
+.wm-cr:hover::before { border-color: var(--accent); transform: scale(1.25); }
+/* the rung of your stack at this stage: three plates */
+.wm-sk { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); text-decoration: none; border-radius: 4px; }
+.wm-skn span:last-child { font-size: 12.5px; }
+.wm-sk:hover { color: var(--accent); }
+.wm-ski { display: inline-grid; gap: 2px; align-content: center; width: 18px; height: 18px; padding: 0 2px; box-sizing: border-box; }
+.wm-sk i { display: block; height: 2.5px; border-radius: 1px; background: color-mix(in srgb, var(--ink) 55%, transparent); }
+.wm-sk i:nth-child(1) { margin: 0 3px; } .wm-sk i:nth-child(2) { margin: 0 1.5px; }
+.wm-sk.been i { background: var(--wm-hot); }
+.wm-sk.here i, .wm-sk:hover i { background: var(--accent); }
+.wm-cell .wm-dots { margin: 0; }
+.wm-cell .wm-dots a { width: 13px; height: 15px; }
+.wm-cell.more { padding-right: 32px; }
+.wm-br { flex-basis: 100%; height: 0; }
+.wm-more { position: absolute; top: 5px; right: 7px; font: 600 10.5px/1 var(--mono); color: var(--muted); }
+.wm-cell.none { background-image: repeating-linear-gradient(135deg, transparent 0 7px, color-mix(in srgb, var(--ink) 5%, transparent) 7px 8px); }
+.wm-cell.been { background-color: color-mix(in srgb, var(--wm-hot) 8%, transparent); }
+:root[data-theme=light] .wm-cell.been { background-color: color-mix(in srgb, var(--wm-hot) 13%, transparent); }
+.cwmap.sure .wm-cell.f-idea { background-color: var(--wm-f0); } .cwmap.sure .wm-cell.f-figures { background-color: var(--wm-f1); }
+.cwmap.sure .wm-cell.f-computed { background-color: var(--wm-f2); } .cwmap.sure .wm-cell.f-checked { background-color: var(--wm-f3); }
+/* you, where you were: the lab's blue round the cell, and the way back in */
+.wm-cell.here, .wm-cell[data-here] { z-index: 2; box-shadow: inset 0 0 0 2px var(--accent), 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent); border-radius: 6px; }
+.wm-in { margin-top: 4px; padding: 3px 10px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-weight: 650; text-decoration: none; }
+.wm-in:hover { filter: brightness(1.08); }
+/* where along would land: the bar's stage, pointed at */
+.wm-cell.pv { z-index: 3; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 70%, transparent); outline: 2px dashed var(--accent); outline-offset: -6px; border-radius: 6px; }
+/* the island: its places stand on the ground line, the loop */
+.wm-isle { flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 6px; padding-top: 10px; padding-bottom: 12px; border-top: 0; border-bottom: 2px solid var(--ink); background: transparent; }
+.wm-pl { display: grid; grid-template-columns: 13px minmax(0, 1fr); align-items: center; min-width: 0; }
+.wm-pl::before { content: ''; width: 8px; height: 8px; box-sizing: border-box; border-radius: 2px; border: 1.5px solid var(--ink); }
+.wm-pl .wm-dots { grid-column: 2; }
+.wm-pl.been::before { background: var(--wm-hot); border-color: var(--wm-hot); }
+.wm-pl.here::before { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
+.wm-pn { color: var(--ink); text-decoration: none; font: 650 14px/1.25 var(--sans); min-width: 0; overflow-wrap: anywhere; }
+.wm-pl.here .wm-pn { color: var(--accent); }
+.wm-isle.here { box-shadow: none; border-radius: 0; }
+/* under the machines and the chips, the four depths every chip shares, each a finer grain */
+.wm-evk { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 10px 0 8px; border-top: 1px dashed var(--wm-wall); color: var(--muted); }
+.wm-evk a { color: var(--accent); text-decoration: none; font-weight: 600; }
+.wm-every li:nth-child(1) .wm-cell:not(.none) { --g: 26px; } .wm-every li:nth-child(2) .wm-cell:not(.none) { --g: 14px; } .wm-every li:nth-child(3) .wm-cell:not(.none) { --g: 8px; } .wm-every li:nth-child(4) .wm-cell:not(.none) { --g: 5px; }
+.wm-every .wm-cell:not(.none) { background-image: linear-gradient(color-mix(in srgb, var(--ink) 6%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--ink) 6%, transparent) 1px, transparent 1px); background-size: var(--g) var(--g); }
+/* your trail through the cells, in the order you went */
+.wm-trail { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 1; overflow: visible; }
+.wm-trail polyline { fill: none; stroke: var(--wm-hot); stroke-width: 2; stroke-dasharray: 2 5; stroke-linecap: round; stroke-linejoin: round; opacity: .9; }
+.wm-trail circle { fill: var(--wm-hot); }
+.wm-pick { margin: 14px 0 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.wm-pick[hidden] { display: none; }
+.wm-pick .kicker { margin: 0 0 6px; }
+.wm-pick .wm-pc { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 15px; }
+.wm-pick .wm-cl { gap: 6px 14px; }
+.wm-pick .wm-more { position: static; }
+@media (max-width: 1099px) { .wm-world { grid-template-columns: 92px minmax(0, .8fr) repeat(2, minmax(0, 1.1fr)) repeat(2, minmax(0, .9fr)) minmax(0, 1.1fr); } .wm-cell { font-size: 12.5px; padding: 7px 7px 8px; } .wm-cl { gap: 2px 7px; } .wm-pn { font-size: 13px; } .wm-col { font-size: 13.5px; padding: 4px 6px 8px; } }
+@media (max-width: 860px) { .wm-across > span:last-child { display: none; } .wm-across .wm-key { flex-basis: 100%; justify-content: flex-start; order: 2; margin-bottom: 8px; } .wm-fl .wm-dots a::before { width: 12px; height: 12px; } }
+/* a phone: the same grid, every cell a square that says been, here, more and how sure; tapped, it opens under the grid */
+@media (max-width: 720px) {
+  .wm-world { grid-template-columns: 62px repeat(6, minmax(0, 1fr)); }
+  .wm-col { flex-direction: column; gap: 0; padding: 2px 2px 6px 3px; border-left-width: 1.5px; font-size: 9.5px; }
+  .wm-col span { font-size: 9.5px; }
+  .wm-rl { padding: 4px 4px 4px 0; }
+  .wm-rl > a, .wm-rl > b { font-size: 10px; overflow-wrap: anywhere; }
+  .wm-rl .small { display: none; }
+  .wm-cell { min-height: 38px; padding: 4px; cursor: pointer; }
+  .wm-cell .wm-cl, .wm-cell .wm-dots, .wm-cell .wm-in { display: none; }
+  .wm-cell .wm-more { top: auto; bottom: 3px; right: 4px; font-size: 9.5px; }
+  .wm-cell.more { padding-right: 4px; }
+  .wm-cell .wm-sk, .wm-cell .wm-br { display: none; }
+  .wm-isle { flex-direction: row; flex-wrap: wrap; align-content: flex-start; gap: 3px; padding: 6px 4px 8px; }
+  .wm-isle .wm-pl { display: block; }
+  .wm-isle .wm-pl::before { display: block; }
+  .wm-isle .wm-pn { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .wm-isle .wm-pl::before { margin: 0; width: 9px; height: 9px; }
+  .wm-cell.picked { box-shadow: inset 0 0 0 2px var(--ink); border-radius: 6px; }
+  .wm-cell.here.picked { box-shadow: inset 0 0 0 2px var(--accent), 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
+  .wm-evk { font-size: 12px; }
+  .wm-pick .wm-dots a { width: 24px; height: 24px; }
+  .wm-pick .wm-dots a::before { width: 11px; height: 11px; }
+  .wm-pick .wm-pl { flex-basis: 100%; }
+  .wm-pick .wm-pn { position: static; width: auto; height: auto; clip-path: none; font-size: 15px; }
+  .wm-sure { margin-top: 0; }
 }
-@media (max-width: 860px) { .wm-across > span:last-child { display: none; } .wm-across .wm-key { flex-basis: 100%; justify-content: flex-start; order: 2; margin-bottom: 8px; } .wm-dots a { width: 24px; height: 24px; } .wm-dots a::before { width: 11px; height: 11px; } .wm-fl .wm-dots a::before { width: 12px; height: 12px; } }
-/* a wide window: the cut itself. One track per place, the ground line between the names and the shafts */
 @media (min-width: 1100px) {
   .cwmap .wm-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 32px; align-items: end; }
   .cwmap .wm-head > * { grid-column: 1; }
@@ -914,46 +981,6 @@ main.stage .hero .btn { font-size: 15px; }
   .cwmap .wm-head > .wm-cnt { grid-row: 4; }
   .cwmap .wm-head > .wm-key + .wm-cnt { grid-row: 5; margin-top: 6px; }
   .cwmap .wm-head > .wm-key { grid-row: 4; }
-  .wm-grid { display: grid; border-top: 0; }
-  .wm-col { display: grid; grid-template-columns: subgrid; grid-template-rows: subgrid; grid-row: 1 / 4; border-left: 0; padding: 0; }
-  /* the stage: a bracket over its places */
-  .wm-st { grid-row: 1; grid-column: 1 / -1; padding: 4px 0 7px 10px; margin: 0 6px 10px 0; font-size: 15px; border-left: 2px solid var(--ink); border-bottom: 1px solid var(--wm-wall); }
-  .wm-st::before { display: none; }
-  .wm-pl { display: grid; grid-template-rows: subgrid; grid-row: 2 / 4; padding: 0; margin: 0; }
-  /* a place stands on the ground: its name, its own challenges, its square on the line */
-  .wm-ph { align-self: end; padding: 0 8px 14px 10px; }
-  .wm-ph::after { left: 9px; top: auto; bottom: -6px; z-index: 3; }
-  .wm-pn { font-size: 14.5px; line-height: 1.2; }
-  /* the stage's node on the line, and the line's arrow at the end */
-  .wm-col > .wm-pl:nth-child(2) > .wm-ph::before { content: ''; position: absolute; left: 0; bottom: 0; width: 2px; height: 10px; background: var(--ink); }
-  .wm-col:last-child > .wm-pl:last-child > .wm-ph::before { content: ''; position: absolute; right: -1px; bottom: -6px; border-left: 11px solid var(--ink); border-top: 7px solid transparent; border-bottom: 7px solid transparent; }
-  /* the ground: the line, and the earth under it */
-  .wm-sh { position: relative; border-top: 2px solid var(--ink); background: var(--wm-earth); padding: 12px 6px 22px 0; min-height: 30px; }
-  .wm-pl ol { position: relative; display: block; margin: 0; }
-  /* a shaft: dug as deep as the place has levels, a node on it for each */
-  .wm-pl ol::before, .wm-pl.chip .wm-sh::before { content: ''; position: absolute; left: 11px; width: 6px; box-sizing: border-box; border: 1px solid var(--wm-wall); border-top: 0; background: var(--bg); }
-  .wm-pl ol::before { top: -12px; bottom: 2px; border-radius: 0 0 5px 5px; }
-  .wm-pl.chip ol::before { display: none; }
-  .wm-pl.chip .wm-sh::before { top: 0; bottom: 0; border-bottom: 0; }
-  .wm-pl.been ol::before, .wm-pl.chip.been .wm-sh::before, .wm-tl.been { background: var(--wm-dug); }
-  .wm-pl li { position: relative; column-gap: 6px; padding: 2px 0 2px 26px; min-height: 22px; box-sizing: border-box; font-size: 13.5px; }
-  .wm-pl li::before { content: ''; position: absolute; left: 9.5px; top: 6.5px; width: 9px; height: 9px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--ink) 55%, transparent); background: var(--bg); z-index: 1; }
-  .wm-pl li.been::before { background: var(--wm-hot); border-color: var(--wm-hot); }
-  .wm-pl li.here::before { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 32%, transparent); }
-  .wm-pl li.been > a, .wm-pl li.here > a { box-shadow: none; }
-  .wm-tail { display: none; }
-  .wm-pl .wm-dots a { width: 12px; height: 15px; }
-  /* the four depths go on under the earth; the shafts with a chip run through them, a node where they cross */
-  .wm-every { border-left: 0; border-radius: 0 0 14px 14px; }
-  .wm-every > .wm-axis { border-top: 1px dashed var(--wm-wall); background: color-mix(in srgb, var(--ink) 5%, var(--bg)); padding: 10px 16px; }
-  .wm-every li { justify-content: flex-start; flex-direction: column; align-items: flex-start; gap: 1px; padding: 10px 16px; min-height: 58px; box-sizing: border-box; justify-content: center; }
-  .wm-every li::after { left: 22%; }
-  .wm-tl { display: block; position: absolute; top: 0; bottom: 0; left: calc(var(--x) + 11px); width: 6px; box-sizing: border-box; border: 1px solid var(--wm-wall); border-top: 0; border-radius: 0 0 5px 5px; background: var(--bg); z-index: 2; }
-  .wm-every li > .wm-cr { display: grid; place-items: center; position: absolute; left: calc(var(--x) + 14px); top: 50%; width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50%; z-index: 3; }
-  .wm-cr::before { content: ''; width: 12px; height: 12px; box-sizing: border-box; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--ink) 60%, transparent); background: var(--bg); transition: transform .12s; }
-  .wm-cr.been::before { background: var(--wm-hot); border-color: var(--wm-hot); }
-  .wm-cr.here::before { border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 30%, transparent); }
-  .wm-cr:hover::before, .wm-cr:focus-visible::before { border-color: var(--accent); transform: scale(1.25); }
 }
 /* the jump to anything by name, under the Map's words */
 .cwmap .wm-jump { margin: 14px 0 0; }

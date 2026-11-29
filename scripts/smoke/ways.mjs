@@ -147,4 +147,24 @@ export default async function run() {
     for (let i = 0; i < 4 && !deeper; i++) { if (!await onPicture()) continue; await swipe(); deeper = await pp.waitForFunction(() => location.hash === '#/dive/block', null, { timeout: 15000, polling: 500 }).then(() => true, () => false); }
     if (!deeper) problems.push(tag + ': a swipe up on the picture does not go a level in (' + await pp.evaluate(() => (window.__swipes || []).join(', ') + '; at ' + location.hash).catch(() => '?') + ')');
     await pp.close(); }
+  /* focus in the address (#571, src/engines/focus.js): in the dive and the line the address holds the whole focus, so a
+     shared link opens exactly what the sender saw: a part picked on the dive, a lens held at a level, a part picked on
+     the line. Each opened in a page of its own, and the address must stay as it was sent */
+  { const tag = 'ways focus', fp = await browser.newPage({ viewport: { width: 1280, height: 800 } }); fp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await fp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'flat'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } });
+    await fp.goto(base + 'index.html#/dive/block?thing=cells');
+    await fp.waitForFunction(() => !!document.querySelector('#diveui:not([hidden]) [data-pick="cells"].on, #diveui:not([hidden]) [data-seek="cells"].looked') && location.hash === '#/dive/block?thing=cells' &&
+      !!window.__focus.now() && window.__focus.now().thing === 'cells' && window.__focus.now().rung === 'block', null, { timeout: 90000, polling: 1000 })
+      .catch(async () => problems.push(tag + ': a link to a part picked on the dive does not open with that part picked, or loses it from the address (' + await fp.evaluate(() => location.hash).catch(() => '?') + ')'));
+    await fp.goto(base + 'index.html#/on/physics/dive/gate');
+    await fp.waitForFunction(() => !!document.querySelector('#diveui:not([hidden]) [data-lensoff]') && location.hash === '#/on/physics/dive/gate' && !!window.__focus.now() && window.__focus.now().question === 'physics', null, { timeout: 90000, polling: 1000 })
+      .catch(async () => problems.push(tag + ': a link to a level with a lens held does not open with the lens on, or loses it from the address (' + await fp.evaluate(() => location.hash).catch(() => '?') + ')'));
+    await fp.goto(base + 'index.html#/line/print?thing=mask');
+    await fp.waitForFunction(() => { const c = document.querySelector('#diveui:not([hidden]) .steps2 [aria-current]'); return !!c && c.dataset.step === 'print' && location.hash === '#/line/print?thing=mask' && !!window.__focus.now() && window.__focus.now().thing === 'mask' && window.__focus.now().stage === 'make'; }, null, { timeout: 90000, polling: 1000 })
+      .catch(async () => problems.push(tag + ': a link to a part picked on the line does not keep it in the address (' + await fp.evaluate(() => location.hash).catch(() => '?') + ')'));
+    /* a part picked by hand goes into the address, and a level changed leaves it behind */
+    await fp.goto(base + 'index.html#/dive/block');
+    await fp.waitForFunction(() => { const b = document.querySelector('#diveui:not([hidden]) [data-pick]:not(.on), #diveui:not([hidden]) [data-seek]:not(.looked)'); if (b && location.hash === '#/dive/block') b.click(); return /^#\/dive\/block\?thing=[a-z]+$/.test(location.hash); }, null, { timeout: 90000, polling: 1500 })
+      .catch(async () => problems.push(tag + ': a part picked on the dive is not written to the address (' + await fp.evaluate(() => location.hash).catch(() => '?') + ')'));
+    await fp.close(); }
 }

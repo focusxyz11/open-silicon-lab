@@ -199,5 +199,21 @@
  "game.ch.bridge.t": "Una especificación, dos materias",
  "game.ch.dnawta.t": "Un tubo que reconoce formas",
  "frame2.backFirst": "La primera página",
- "loop.githubK": "El laboratorio en GitHub: su código, sus incidencias y cómo participar (pestaña nueva)"
+ "loop.githubK": "El laboratorio en GitHub: su código, sus incidencias y cómo participar (pestaña nueva)",
+ "loop.pv.level": "{stage} → {level}, {as}, en {view}",
+ "loop.pv.view": "{stage} → {view}, {as}",
+ "loop.pv.place": "{stage} → {place}, en la isla",
+ "loop.pv.carry": "{level} no se dibuja en esta etapa: lo llevas contigo, y la siguiente etapa que lo tiene lo recoge",
+ "loop.stepped": "{level} no se dibuja {as}: aquí está {place}, y lo llevas contigo",
+ "loop.view.dive": "la inmersión",
+ "loop.view.line": "la línea",
+ "loop.view.bench": "el banco del estudio",
+ "loop.view.studio": "el estudio",
+ "loop.view.chip": "el chip, capa a capa",
+ "loop.view.stack": "tu pila",
+ "loop.view.fab": "la fábrica",
+ "loop.view.flight": "el vuelo",
+ "loop.view.board": "la placa",
+ "loop.mapOut": "Mapa: aléjate desde aquí y mira dónde estás en el conjunto",
+ "loop.as.open": "mientras sigue abierto"
 }
