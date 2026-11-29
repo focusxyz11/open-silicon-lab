@@ -4,7 +4,7 @@
 
 An open-source lab for chips: one explorable world of computing, from silicon atoms to thinking machines. See it, change it, watch what breaks, and fix it. The lab gives no answers. It gives you something true to notice, the questions people are stuck on, and what they are trying.
 
-**Try it: <https://opensilicon.cc/>** · **The concept and the framework: [docs/CONCEPT.md](docs/CONCEPT.md)**
+**Try it: <https://opensilicon.cc/>**
 
 <p align="center"><img src="docs/concept/grid.svg" alt="The lab as one grid: a chip's life across, scale down" width="900"></p>
 
@@ -78,7 +78,6 @@ A static site: plain ES modules, one stylesheet per view, and one folder of word
 
 | Read | When you want |
 | --- | --- |
-| [docs/CONCEPT.md](docs/CONCEPT.md) | The concept and the framework, with pictures, from every side |
 | [docs/STATUS.md](docs/STATUS.md) | Where things stand, and the tasks ready to build |
 | [docs/ONE-WORLD.md](docs/ONE-WORLD.md) | One world: the shared state, the six moves, how a picture explains |
 | [docs/PATH.md](docs/PATH.md) | The spine: your stack, from matter to mind |
