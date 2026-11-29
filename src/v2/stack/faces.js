@@ -12,16 +12,17 @@
    through the pen of pics.js, the left 170 kept clear for the rung's name. */
 import { t, fmtNum } from '../../core/i18n.js';
 import { FACES } from '../../data/path.js';
-import { A, P, fmtT, fmtN, oneIn, times, pct } from './model.js';
+import { A, P, fmtT, fmtN, oneIn, times, pct, rungName } from './model.js';
 import { PIC } from './pics.js';
 import { DESIGNED } from '../material.js';
 
 export { FACES };
 const H = i => { const x = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
 /* the steps that sit inside another (the cell on the masks, timing and rules among the gates, Arrange on the job's
-   screen) are named in the stack's words; the others are depths of the studio or the line, named by the lab already */
+   screen) are named in the stack's words; the machine as the stack names its rung (no depth of the lab is called that);
+   the others are depths of the studio or the line, named by the lab already */
 const INNER = ['cell', 'timing', 'rules', 'arrange'];
-export const stepName = id => (INNER.includes(id) ? t('sk.step.' + id) : t('depth.' + id + '.name'));
+export const stepName = id => (INNER.includes(id) ? t('sk.step.' + id) : id === 'machine' ? rungName(id) : t('depth.' + id + '.name'));
 export const stepWhat = id => t('sk.step.' + id + '.d');
 /* a rung's face: { steps, home, none, fork }. none says why the rung has no such face (src/data/path.js FACE_OF); fork
    that another carrier replaces the rung, which no studio or line of the lab draws yet */
