@@ -52,3 +52,26 @@ test('no two leaks share a seam', () => {
   const keys = SEAMS.map(q => q.seam.a ? [q.seam.a, q.seam.b].sort().join('|') : q.seam.along.slice().sort().join('>') + (q.seam.on || ''));
   assert.equal(new Set(keys).size, keys.length);
 });
+
+/* Body and world and Emergence have their questions from the field (#564): each at its home, filed under its question,
+   which lives there; Brooks's at the mind, which has no picture, is met on the stack's top rung */
+test('the questions from the field for Body and world and Emergence lead at their homes', async () => {
+  const { FILED, RUNG_LENS } = await import('../src/data/frame.js');
+  const { createLenses } = await import('../src/engines/frame.js');
+  const { EXPERIMENTS } = await import('../src/engines/experiments.js');
+  const { STOPS } = await import('../src/data/weave.js');
+  const { CHALLENGES } = await import('../src/v2/game.js');
+  const { doHome } = await import('../src/engines/way.js');
+  const L = createLenses({ experiments: EXPERIMENTS, stops: STOPS, challenges: CHALLENGES, doHome });
+  const want = { moravec: ['body', 'car', 'leak'], brooks: ['body', 'mind', 'bet'], anderson: ['emerge', 'atom', 'limit'] };
+  for (const [id, [q, level, shape]] of Object.entries(want)) {
+    const f = FIELD.find(x => x.id === id);
+    assert.ok(f, id + ' is not in FIELD');
+    assert.equal(f.home.level, level, id + ' is asked at ' + level);
+    assert.equal(f.shape, shape, id + ' is a ' + shape);
+    assert.equal(FILED.field[id][0], q, id + ' is filed under ' + q);
+    assert.ok(L.lensesAt(level).includes(q), q + ' does not live at ' + level);
+    assert.ok(L.lensAt(q, level).field.includes(id), id + ' is not in the ' + q + ' lens at ' + level);
+  }
+  assert.ok(RUNG_LENS.mind.includes('mind'), 'the stack carries the mind\'s lenses');
+});
