@@ -54,8 +54,10 @@ export const FILED = {
   /* #564: a robot of simple layers is a whole none of them is. Walking is also where the digital meets the physical,
      but filed there it would push Fight or use physics out of the car, the one level where Body and world meets it */
   moravec: ['body'], brooks: ['body', 'emerge'], anderson: ['emerge'],
-  /* Hopfield's memory is a leak of physics into the block: it is held by the cells settling together, not by one part */
-  hopfield: ['emerge', 'physics']
+  /* Hopfield's memory is held by the cells settling together, not by one part: analog settling read as digital bits.
+     Filed under Digital meets physical, not physics, so that one keeps the block and Efficiency fuels use leaves it
+     (the owner, 29 November 2026; six lenses at most, MAX_AT) */
+  hopfield: ['emerge', 'dig']
   },
   stops: {
   'think.rack': ['emerge', 'dig'], 'think.board': ['emerge', 'line', 'eff'], 'think.chip': ['emerge', 'dig'], 'think.block': ['copy', 'dig', 'emerge'],
@@ -185,7 +187,7 @@ export const MARKS = {
   rack: { dig: 'servers', line: 'switch', nat: 'power', eff: 'switch', geo: 'power', emerge: 'servers' },
   board: { geo: 'bigchip', line: 'memory', emerge: 'bigchip', eff: 'connectors', perfect: 'bigchip', copy: 'memory' },
   chip: { line: 'cache', eff: 'cores', geo: 'io', sutton: 'clock', trust: 'cores', perfect: 'clock' },
-  block: { geo: 'sram', copy: 'wires', physics: 'cells', eff: 'yours', emerge: 'wires', perfect: 'sram' },
+  block: { geo: 'sram', copy: 'wires', physics: 'cells', dig: 'cells', emerge: 'wires', perfect: 'sram' },
   gate: { vn: 'gates', physics: 'diff', perfect: 'metal', dig: 'gates', emerge: 'metal', copy: 'diff' },
   switch: { physics: 'gate', moore: 'source', copy: 'channel', dig: 'oxide', sutton: 'drain', nat: 'channel' },
   atom: { physics: 'dopant', moore: 'lattice', nat: 'electrons', dig: 'boundary', perfect: 'boundary', emerge: 'electrons' },
