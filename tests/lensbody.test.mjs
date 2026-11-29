@@ -6,8 +6,9 @@ import './ledger.setup.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { factsOf } from '../src/data/partfacts.js';
-import { MODELS, MODELS_WAITING, bodyWorld, emergence } from '../src/engines/lens.js';
-import { PAINT, KEYS } from '../src/v2/lenspaint.js';
+import { MODELS, bodyWorld, emergence } from '../src/engines/lens.js';
+import { PAINT, KEYS, paints } from '../src/v2/lenspaint.js';
+import { LENSES } from '../src/data/fidelity.js';
 import { readWords } from '../scripts/words.mjs';
 import { useTexts } from '../src/core/i18n.js';
 
@@ -17,8 +18,9 @@ const F = factsOf('block');
 test('both lenses paint the block, every value of their control, with no words on the picture', () => {
   assert.ok(F.parts.some(p => p.kind === 'io' && p.rects.length), 'the block has an edge to paint: its ports');
   for (const q of ['body', 'emerge']) {
-    /* waiting for their marks of how true and a place among the block's lenses (src/data/fidelity.js, frame.js) */
-    const M = MODELS[q] || MODELS_WAITING[q]; assert.ok(M && M.control.values.includes(M.control.start), q);
+    /* switched on: a model in MODELS, a mark of how true, and the registry paints the block with it */
+    const M = MODELS[q]; assert.ok(M && M.control.values.includes(M.control.start), q);
+    assert.ok(LENSES[q], q + ' says how true its measure is'); assert.ok(paints(q, 'block'), q + ' repaints the block');
     for (const v of M.control.values) {
       const m = M.run(F, v);
       for (const id of M.measures) assert.ok(Number.isFinite(m.measures[id]), q + ' at ' + v + ': ' + id);

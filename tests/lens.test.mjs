@@ -31,6 +31,7 @@ test('every part a level with facts names has its facts: a kind and a maker', ()
 test('at the block, every lens that lives there repaints it, with a control and measures from an engine', () => {
   const here = L.lensesAt('block');
   assert.equal(here.length, 6);
+  assert.ok(here.includes('emerge'), 'Emergence lives at the block, home of Hopfield\'s question (#564), and repaints it with its own paint');
   for (const q of here) {
     assert.ok(paints(q, 'block'), q + ' does not paint the block');
     const M = MODELS[q], F = factsOf('block');
@@ -54,6 +55,8 @@ test('each control moves what its lens says it moves', () => {
   { const [a, b] = ends('dig'); assert.equal(at('dig', a).wrong, 0); assert.ok(at('dig', b).wrong > 0.01); }
   { const [a, b] = ends('physics'); assert.ok(at('physics', b).off > at('physics', a).off, 'hotter, more answers off'); assert.ok(at('physics', a).use < at('physics', a).fight, 'using physics is cheaper per sum'); }
   { const [a, b] = ends('perfect'); assert.ok(at('perfect', b).late > at('perfect', a).late); }
+  { const [a, b] = ends('emerge'); assert.ok(at('emerge', b).sum > at('emerge', a).sum, 'more adders chained add bigger numbers'); assert.ok(at('emerge', b).held > at('emerge', a).held, 'more loops hold more bits'); }
+  { const [a, b] = ends('body'); assert.ok(at('body', b).data < at('body', a).data, 'work at the edge carries less in'); assert.ok(at('body', b).unseen > at('body', a).unseen, 'and the logic sees less'); }
   { const m = at('human', 8); assert.equal(m.drawn, 8); assert.equal(m.pass, 8, 'every layout the program draws still gives every right answer'); assert.ok(m.longest >= m.shortest); }
 });
 

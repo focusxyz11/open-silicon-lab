@@ -87,7 +87,7 @@ export const PAINT = {
     return rows.map((r, j) => Array.from({ length: per }, (_, i) => { const u = 0.5 + 0.5 * spread(j * per + i), late = u > cut, w = r[2] / per;
       return '<rect x="' + (r[0] + i * w + 3).toFixed(0) + '" y="' + (r[1] + 6) + '" width="' + (w - 6).toFixed(0) + '" height="' + (r[3] - 12) + '" rx="4" fill="' + (late ? 'var(--bad)' : ramp((u - 0.5) * 1.2)) + '" fill-opacity="' + (late ? 0.85 : 0.45) + '"/>'; }).join('')).join('');
   },
-  /* Body and world and Emergence (#567): painted once their models join MODELS (src/engines/lens.js MODELS_WAITING) */
+  /* Body and world and Emergence (#567) */
   /* Body and world: every part tinted by where the work is done, the logic inside (cool) or the ports at the
      block's edge (warm), each as strong as its share of the first work; what comes in runs from the ports to every row
      of logic as a band as wide as the data it carries */

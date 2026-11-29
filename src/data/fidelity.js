@@ -46,7 +46,7 @@ export const ENGINES = {
   switch: 'src/engines/switch.js', strands: 'src/engines/strands.js',
   timing: 'src/engines/timing.js', rules: 'src/engines/rules.js', arch: 'src/engines/arch.js', path: 'src/engines/path.js',
   floorplan: 'src/engines/floorplan.js', placer: 'src/engines/placer.js',
-  latch: 'src/engines/latch.js', sensor: 'src/engines/sensor.js'
+  latch: 'src/engines/latch.js', sensor: 'src/engines/sensor.js', body: 'src/engines/body.js', emerge: 'src/engines/emerge.js'
 };
 
 const C = by => ({ f: 'computed', by });
@@ -116,7 +116,9 @@ export const LEVELS = {
 
 /* each lens's measure (src/engines/lens.js MODELS) */
 export const LENSES = {
-  geo: C('plan'), eff: C('budget'), copy: C('mortal'), perfect: C('chip'), dig: C('noise'), physics: C('paradigms'), human: C('bench')
+  geo: C('plan'), eff: C('budget'), copy: C('mortal'), perfect: C('chip'), dig: C('noise'), physics: C('paradigms'), human: C('bench'),
+  /* where the first work is done: the seeing engine's frames and E16's energies; what parts do together: gate by gate */
+  body: C('body'), emerge: C('emerge')
 };
 /* two lenses held, where one model computes the pair (the key is pairOf's: a.b) */
 export const PAIRS = { 'eff.geo': C('lens'), 'dig.physics': C('lens'), 'copy.physics': C('paradigms') };
