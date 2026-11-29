@@ -1002,6 +1002,10 @@
  "field.anderson.who": "P. W. Anderson, 1972",
  "field.anderson.opened": "The idea that each level of nature has laws of its own.",
  "field.anderson.open": "Which abilities can be worked out from the parts, and which appear only once they are built?",
+ "field.hopfield.q": "Can memory come out of many simple neurons acting together, with no part storing it?",
+ "field.hopfield.who": "John Hopfield, 1982",
+ "field.hopfield.opened": "Networks that remember by settling; with Geoffrey Hinton's work, the 2024 Nobel Prize in Physics.",
+ "field.hopfield.open": "How much of what large networks do appears only together, and why?",
  "field.ui.k": "Asked by people who were stuck here",
  "field.ui.opened": "Opened",
  "field.ui.open": "Still open",
@@ -1755,5 +1759,7 @@
  "lp.emerge.key.loop": "two gates feeding each other: a loop that remembers",
  "lp.emerge.key.open": "the same gates, the loop open: they forget",
  "fid.by.latch": "the latch engine: two NOR gates, turn by turn",
- "fid.by.sensor": "the sensor engine: the 45 nm energy table, with round guesses for the rest"
+ "fid.by.sensor": "the sensor engine: the 45 nm energy table, with round guesses for the rest",
+ "fid.by.body": "the seeing engine: a camera's frames, or only what changed, costed by the 45 nm energy table",
+ "fid.by.emerge": "the emergence engine: adders and loops simulated gate by gate"
 }

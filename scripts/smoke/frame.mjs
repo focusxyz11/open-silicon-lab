@@ -215,7 +215,7 @@ export default async function run() {
   { const tag = 'frame lenses', lp = await browser3d.newPage({ viewport: { width: 1280, height: 800 }, colorScheme: 'dark' }); lp.on('pageerror', e => problems.push(tag + ': ' + e.message));
     await lp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } });
     await lp.goto(base + 'index.html#/dive/block');
-    for (const q of ['geo', 'copy', 'physics', 'eff', 'dig', 'perfect']) {
+    for (const q of ['geo', 'copy', 'physics', 'dig', 'emerge', 'perfect']) {
       await lp.waitForFunction(q => { const f = document.querySelector('#diveui'); if (!f || f.hidden) return false;
         const b = f.querySelector('.modes3 [data-mode="ask"]'); if (b && b.getAttribute('aria-selected') !== 'true') { b.click(); return false; }
         const m = f.querySelector('.mark3[data-lens="' + q + '"]'); if (m && m.getAttribute('aria-pressed') !== 'true') { m.click(); return false; }
@@ -259,10 +259,10 @@ export default async function run() {
       return false; }, null, { timeout: 90000, polling: 700 })
       .catch(() => problems.push(tag + ': no lens at the block reads more in its world, or Read more does not open its page'));
     await rp.close(); }
-  /* two lenses held (#315): at the block, Geometry with Efficiency fuels use draws a front, its dot moving with where
-     the logic sits and the front moving with the innovation, the ledger's attempts on it and yours kept there (#326);
-     Fight or use physics with Brain or copy a fork, whose line
-     drags across the picture; with Digital meets physical a chain, whose steps light as it heats */
+  /* two lenses held (#315): at the block, Fight or use physics with Brain or copy a fork, whose line drags across the
+     picture; with Digital meets physical a chain, whose steps light as it heats; and Emergence's own loop, opened.
+     Efficiency fuels use and its front with Geometry (#326) left the block when Hopfield's question brought Emergence
+     there (#564; six lenses at most; the owner chose this, 29 November 2026) */
   { const tag = 'frame meets', mp = await browser3d.newPage({ viewport: { width: 1280, height: 800 }, colorScheme: 'dark' }); mp.on('pageerror', e => problems.push(tag + ': ' + e.message));
     await mp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } });
     await mp.goto(base + 'index.html#/dive/block');
@@ -272,22 +272,6 @@ export default async function run() {
       if (document.querySelector('.lenspaint:not([hidden]) svg[data-pair="' + key + '"]') && f.querySelector('.dock .qlpair .lpinst')) return true;
       const h = f.querySelector('.dock [data-hold="' + b + '"]'); if (h && f.querySelector('.mark3[data-lens="' + a + '"][aria-pressed="true"]')) { h.click(); return false; }
       const m = f.querySelector('.mark3[data-lens="' + a + '"]'); if (m) m.click(); return false; };
-    await mp.waitForFunction(hold, ['geo', 'eff', 'eff.geo'], { timeout: 90000, polling: 500 }).catch(() => problems.push(tag + ': holding Geometry and Efficiency fuels use draws no front'));
-    await mp.waitForFunction(() => { const dot = document.querySelector('#diveui .dock .lpfront .lpdot'), r = document.querySelector('[data-lppc="eff.geo:p"]'), n = document.querySelector('[data-lppc="eff.geo:n"]'); if (!dot || !r || !n) return false;
-      if (!window.__dot) { window.__dot = dot.getAttribute('cx'); r.value = 4; r.dispatchEvent(new Event('input', { bubbles: true })); return false; }
-      /* the card is drawn again after each move: the innovation's control is the new one */
-      if (n.value !== '3') { n.value = 3; n.dispatchEvent(new Event('input', { bubbles: true })); return false; }
-      const d2 = document.querySelector('#diveui .dock .lpfront .lpdot'); return d2 && d2.getAttribute('cx') !== window.__dot && !!document.querySelector('#diveui .dock .lpfront .lpline1'); }, null, { timeout: 20000, polling: 500 })
-      .catch(() => problems.push(tag + ': the front\'s dot does not move with the logic, or the innovation does not move the front'));
-    /* the block's open problem, live (#326): the attempts kept in the ledger are points on the front, and a point of
-       yours is kept there too, signed, its slip under the chart and its dot ringed */
-    await mp.waitForFunction(() => { const box = document.querySelector('#diveui .dock [data-lppair="eff.geo"]'); if (!box) return false;
-      if (box.querySelector('.lptries .slip') && box.querySelector('.lpfront .lpatt.mine')) return true;
-      if (box.querySelectorAll('.lpfront .lpatt').length < 4) return false;
-      const n = box.querySelector('.lpkeep [data-sign]'), k = box.querySelector('[data-lpkeep]'); if (n && !n.value) n.value = 'Smoke';
-      if (k) k.click(); return false; }, null, { timeout: 30000, polling: 1000 })
-      .catch(() => problems.push(tag + ': the front shows no attempts from the ledger, or a point cannot be kept there'));
-    await mp.evaluate(() => { const p = document.querySelector('#diveui .dock [data-putdown="eff"]'); if (p) p.click(); });
     await mp.waitForFunction(hold, ['physics', 'copy', 'copy.physics'], { timeout: 30000, polling: 500 }).catch(() => problems.push(tag + ': holding Fight or use physics and Brain or copy draws no fork'));
     { let moved = false;
       for (let i = 0; i < 4 && !moved; i++) {
@@ -303,6 +287,14 @@ export default async function run() {
       if (r.value !== r.max) { r.value = r.max; r.dispatchEvent(new Event('input', { bubbles: true })); return false; }
       return document.querySelectorAll('.lenspins .lppin.lit').length === 4 && document.querySelectorAll('#diveui .dock .lpchain li.lit').length === 4; }, null, { timeout: 20000, polling: 500 })
       .catch(() => problems.push(tag + ': heating the block does not light the chain\'s steps'));
+    await mp.evaluate(() => { const p = document.querySelector('#diveui .dock [data-putdown="dig"]'); if (p) p.click(); });
+    /* the block's own Emergence (#564), its second control the loop: opened, the memory forgets */
+    await mp.waitForFunction(() => { const f = document.querySelector('#diveui'); if (!f || f.hidden) return false;
+      const m = f.querySelector('.mark3[data-lens="emerge"]'); if (m && m.getAttribute('aria-pressed') !== 'true') { m.click(); return false; }
+      const lo = f.querySelector('.dock [data-lploop]'), v = f.querySelector('.dock [data-lpm="held"]'); if (!lo || !v) return false;
+      if (lo.getAttribute('aria-pressed') === 'true') { lo.click(); return false; }
+      return /^0\b/.test(v.textContent.trim()) && !!document.querySelector('.lenspaint:not([hidden]) svg[data-lens="emerge"] circle[stroke-dasharray]'); }, null, { timeout: 30000, polling: 500 })
+      .catch(() => problems.push(tag + ': opening the memory\'s loops at the block does not make Emergence forget its bits'));
     await mp.close(); }
   /* Listen (#316, for everyone since #317): at the block the switch beside the joule's shows, off until tapped (no box,
      nothing sounding); a tap starts the sound, the caption writes what is heard and the parts light in time on the

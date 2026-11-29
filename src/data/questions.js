@@ -67,7 +67,8 @@ export const FIELD = [
      whole mind; the parts and the whole at the atom. Moravec's leak has no seam: it rises at no one line of the grid */
   { id: 'moravec', shape: 'leak', prims: ['info', 'matter'], home: { level: 'car' }, src: 'https://www.hup.harvard.edu/books/9780674576186' },
   { id: 'brooks', shape: 'bet', prims: ['info', 'matter', 'time'], home: { level: 'mind' }, src: 'https://doi.org/10.1016/0004-3702(91)90053-M' },
-  { id: 'anderson', shape: 'limit', prims: ['info'], home: { level: 'atom' }, src: 'https://doi.org/10.1126/science.177.4047.393' }
+  { id: 'anderson', shape: 'limit', prims: ['info'], home: { level: 'atom' }, src: 'https://doi.org/10.1126/science.177.4047.393' },
+  { id: 'hopfield', shape: 'leak', prims: ['info', 'chance'], home: { level: 'block' }, src: 'https://doi.org/10.1073/pnas.79.8.2554' }
 ];
 
 const BY = Object.fromEntries(FIELD.map(q => [q.id, q]));

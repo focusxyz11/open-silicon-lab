@@ -63,7 +63,7 @@ test('the questions from the field for Body and world and Emergence lead at thei
   const { CHALLENGES } = await import('../src/v2/game.js');
   const { doHome } = await import('../src/engines/way.js');
   const L = createLenses({ experiments: EXPERIMENTS, stops: STOPS, challenges: CHALLENGES, doHome });
-  const want = { moravec: ['body', 'car', 'leak'], brooks: ['body', 'mind', 'bet'], anderson: ['emerge', 'atom', 'limit'] };
+  const want = { moravec: ['body', 'car', 'leak'], brooks: ['body', 'mind', 'bet'], anderson: ['emerge', 'atom', 'limit'], hopfield: ['emerge', 'block', 'leak'] };
   for (const [id, [q, level, shape]] of Object.entries(want)) {
     const f = FIELD.find(x => x.id === id);
     assert.ok(f, id + ' is not in FIELD');

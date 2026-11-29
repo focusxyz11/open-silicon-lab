@@ -193,12 +193,9 @@ export const MODELS = {
   perfect: { run: perfect, control: { values: CLOCKS, start: 1 }, measures: ['late'] },
   dig: { run: digital, control: { values: NOISE, start: 0.1 }, measures: ['wrong'] },
   physics: { run: physics, control: { values: HOT, start: 25 }, measures: ['fight', 'use', 'off'] },
-  human: { run: humans, control: { values: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], start: 1 }, measures: ['drawn', 'pass', 'shortest', 'longest'] }
-};
-/* the two lenses added on 28 November (#567), built and painted, waiting to join MODELS: each needs its mark of how true
-   (src/data/fidelity.js LENSES, tests/fidelity.test.mjs) and a place among the block's lenses (src/data/frame.js; the
-   block holds six, and neither lives there yet). Moving a line from here to MODELS is all that is left in this file. */
-export const MODELS_WAITING = {
+  human: { run: humans, control: { values: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], start: 1 }, measures: ['drawn', 'pass', 'shortest', 'longest'] },
+  /* the two lenses added on 28 November (#567). Body and world paints the block wherever it is opened on it; Emergence
+     lives at the block (Hopfield's question, #564) */
   body: { run: bodyWorld, control: { values: EDGE, start: 0 }, measures: ['data', 'nj', 'unseen'] },
   /* its second control, the loop, is a switch in its instrument (src/v2/lenspaint.js): run(F, k, loop) */
   emerge: { run: emergence, control: { values: SCALE, start: 4 }, measures: ['sum', 'held'] }

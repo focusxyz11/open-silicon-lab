@@ -19,7 +19,7 @@ const holds = (say, R) => whenOf(row(say).when, R, P.X0);
 const risen = (say, R) => stackLenses(L.lensesAt, R, P.X0)[row(say).rung].find(m => m.id === row(say).q);
 
 test('every row of the new questions is for a question that lives at its rung', () => {
-  for (const say of ['emergeLoop', 'emergeIn', 'emergeMind']) {
+  for (const say of ['emergeLoop', 'emergeIn', 'emergeMind', 'bodyEvents']) {
     const r = row(say);
     assert.ok(RUNG_LENS[r.rung].some(lv => L.lensesAt(lv).includes(r.q)), r.q + ' lives at ' + r.rung);
   }
@@ -49,12 +49,27 @@ test('Emergence at the gate rises further when the sums happen inside the memory
   assert.ok(stackMarks(stackLenses(L.lensesAt, inMem, P.X0)).some(x => x.id === 'emerge' && x.rung === 'gate'), 'and it takes a mark on the stack');
 });
 
-test('Emergence at the machine: the network answers far above a guess, which no part of it does', () => {
+test('Emergence at the mind: the network answers far above a guess, which no part of it does', () => {
+  assert.equal(row('emergeMind').rung, 'mind', 'it rises where it lives, the mind (Brooks, #564)');
   assert.ok(P.X0.rungs.mind.hands.right > 0.9 && holds('emergeMind', P.X0));
   assert.equal(risen('emergeMind', P.X0).say, 'emergeMind');
   /* at 0.3 V wrong instructions pile up and it answers no better than a guess */
   const low = carry({ V: 0.3 });
   assert.ok(low.rungs.mind.hands.right < 0.2 && !holds('emergeMind', low));
+});
+
+test('Body and world at the mind: a stack told by events, which the world drives, and that still answers', () => {
+  assert.equal(row('bodyEvents').rung, 'mind');
+  /* today's stack is told by a program: it works through every input whatever happens */
+  assert.ok(!holds('bodyEvents', P.X0));
+  const ev = carry({}, { told: 'events' });
+  assert.ok(holds('bodyEvents', ev));
+  assert.equal(risen('bodyEvents', ev).say, 'bodyEvents');
+  assert.ok(stackMarks(stackLenses(L.lensesAt, ev, P.X0)).some(x => x.id === 'body' && x.rung === 'mind'), 'and it takes a mark on the stack\'s top rung');
+  /* told by learning or wired for one job is not driven by the world's changes */
+  assert.ok(!holds('bodyEvents', carry({}, { told: 'learns' })) && !holds('bodyEvents', carry({}, { told: 'fixed' })));
+  /* at 0.3 V nothing of the world gets through: it answers no better than a guess */
+  assert.ok(!holds('bodyEvents', carry({ V: 0.3 }, { told: 'events' })));
 });
 
 test('today\'s stack keeps its three marks', () => {

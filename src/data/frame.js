@@ -53,7 +53,11 @@ export const FILED = {
   quartz: ['human', 'trust'], neon: ['human', 'trust'], station: ['eff', 'geo'], jevons: ['eff'], dollar: ['line', 'human'],
   /* #564: a robot of simple layers is a whole none of them is. Walking is also where the digital meets the physical,
      but filed there it would push Fight or use physics out of the car, the one level where Body and world meets it */
-  moravec: ['body'], brooks: ['body', 'emerge'], anderson: ['emerge']
+  moravec: ['body'], brooks: ['body', 'emerge'], anderson: ['emerge'],
+  /* Hopfield's memory is held by the cells settling together, not by one part: analog settling read as digital bits.
+     Filed under Digital meets physical, not physics, so that one keeps the block and Efficiency fuels use leaves it
+     (the owner, 29 November 2026; six lenses at most, MAX_AT) */
+  hopfield: ['emerge', 'dig']
   },
   stops: {
   'think.rack': ['emerge', 'dig'], 'think.board': ['emerge', 'line', 'eff'], 'think.chip': ['emerge', 'dig'], 'think.block': ['copy', 'dig', 'emerge'],
@@ -183,7 +187,7 @@ export const MARKS = {
   rack: { dig: 'servers', line: 'switch', nat: 'power', eff: 'switch', geo: 'power', emerge: 'servers' },
   board: { geo: 'bigchip', line: 'memory', emerge: 'bigchip', eff: 'connectors', perfect: 'bigchip', copy: 'memory' },
   chip: { line: 'cache', eff: 'cores', geo: 'io', sutton: 'clock', trust: 'cores', perfect: 'clock' },
-  block: { geo: 'sram', copy: 'wires', physics: 'cells', eff: 'yours', dig: 'cells', perfect: 'sram' },
+  block: { geo: 'sram', copy: 'wires', physics: 'cells', dig: 'cells', emerge: 'wires', perfect: 'sram' },
   gate: { vn: 'gates', physics: 'diff', perfect: 'metal', dig: 'gates', emerge: 'metal', copy: 'diff' },
   switch: { physics: 'gate', moore: 'source', copy: 'channel', dig: 'oxide', sutton: 'drain', nat: 'channel' },
   atom: { physics: 'dopant', moore: 'lattice', nat: 'electrons', dig: 'boundary', perfect: 'boundary', emerge: 'electrons' },
@@ -315,13 +319,18 @@ export const RISES = [
   { rung: 'mind', q: 'copy', w: 6, when: { more: 'mind.lam', over: 0.5 }, say: 'copyErr' },
   { rung: 'mind', q: 'copy', w: 3, when: { fine: 'bits', max: 2 }, say: 'copyBits' },
   /* Emergence (#568): at the gate, when your memory is built from loops of gates (the block's register file, made of the
-     gates below it) and they hold their bits; more when your sums happen in that memory itself. At the machine, the rung
-     the network runs on, when the network answers far above a guess, an ability no chip or gate of it has: the mind
-     rung carries no Emergence lens yet (nothing under it is filed at the mind or the building), so it rises where the
-     network runs. Small weights where the condition holds on today's stack, so today's three marks stay as they were */
+     gates below it) and they hold their bits; more when your sums happen in that memory itself. At the mind, where it
+     lives through Brooks's robots of simple layers (#564), when the network answers far above a guess, an ability no
+     chip or gate of it has. Small weights where the condition holds on today's stack, so today's three marks stay as
+     they were */
   { rung: 'gate', q: 'emerge', w: 0.08, when: { all: [{ more: 'block.memory.regs', over: 0 }, { hand: 'block.readWrong', under: 1e-9 }] }, say: 'emergeLoop' },
   { rung: 'gate', q: 'emerge', w: 2.5, when: { all: [{ gene: 'where', is: 'in' }, { more: 'block.memory.regs', over: 0 }, { hand: 'block.readWrong', under: 1e-9 }] }, say: 'emergeIn' },
-  { rung: 'machine', q: 'emerge', w: 0.05, when: { hand: 'mind.right', over: 0.5 }, say: 'emergeMind' }
+  { rung: 'mind', q: 'emerge', w: 0.05, when: { hand: 'mind.right', over: 0.5 }, say: 'emergeMind' },
+  /* Body and world (#568): at the mind, where it lives through Brooks (#564), when your stack is told by events: it does
+     nothing until the world changes, so the world, not a model of it, sets what is worked on (Brooks's reflexes, an
+     event camera's pixels). It does not hold on a stack told by a program, which works through every input whatever
+     happens; and not on a stack that answers no better than a guess, where nothing of the world gets through */
+  { rung: 'mind', q: 'body', w: 3, when: { all: [{ gene: 'told', is: 'events' }, { hand: 'mind.right', over: 0.5 }] }, say: 'bodyEvents' }
 ];
 
 /* the marks on the studio's and the line's own parts (#514, docs/prototypes/studio-fab/GUIDE.md §2, §3): at each level of
