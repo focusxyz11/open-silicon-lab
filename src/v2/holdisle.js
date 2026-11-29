@@ -74,7 +74,7 @@ export const ISLAND = {
     bindHold(pl.el, () => carryIn(false), () => carryOff());
     go.addEventListener('click', e => { if (e.button || e.metaKey || e.ctrlKey) return; e.preventDefault(); carryIn(true); });
     const more = h('div', 'sk-more mono', '<a href="#/island">' + w('isle.walk') + '</a><a href="#/log">' + w('isle.map') + '</a>'); at(more, 50, 96); host.appendChild(more); let geo = '';
-    const lay = () => { const k = innerWidth <= 760 ? 'p' : 'd'; if (k === geo) return; geo = k; G = GEO[k]; H = G.h; rows.forEach(a => at(a, X0 / 10, top(a.dataset.rung) / 10, (X1 - X0) / 10, H / 10)); at(go, 50, G.go); at(hint, 50, G.go + 4.6); at(more, 50, G.more); };
+    const lay = () => { const k = innerWidth <= 760 ? 'p' : 'd'; if (k === geo) return; geo = k; G = GEO[k]; H = G.h; rows.forEach(a => at(a, X0 / 10, top(a.dataset.rung) / 10, (X1 - X0) / 10, H / 10)); at(go, 50, G.go); at(hint, 50, G.more + 3.8); at(more, 50, G.more); };
     pl.sync = () => { lay(); rows.forEach(a => { const r = a.dataset.rung, lit = mine(r); a.classList.toggle('lit', lit); put(a.querySelector('.tg'), met(r) ? '<i></i>' + w('sk.' + r + '.m') : ''); }); };
     onChange(() => out('island')); },
   /* what the card says: how many rungs are already the visitor's, and the question to take inside */
