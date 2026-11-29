@@ -35,10 +35,10 @@ export const QUESTIONS = [
   { id: 'geo', word: 'home.q.geo', icon: 'M4 4h16v16H4zM9 9h6v6H9z' },
   { id: 'copy', word: 'home.q.copy', icon: 'M8 8h12v12H8zM4 16V4h12' },
   { id: 'human', word: 'home.q.human', icon: 'M7 11V6a1.5 1.5 0 0 1 3 0v5M10 10V4a1.5 1.5 0 0 1 3 0v6M13 10V5a1.5 1.5 0 0 1 3 0v8c0 4-3 7-6.5 7S5 17 5 14v-2a1.5 1.5 0 0 1 3 0' },
-  /* added 28 November 2026 (docs/DECISIONS.md): a figure standing on the ground, sensing it; three parts joined into a
-     whole none of them is */
+  /* added 28 November 2026 (docs/DECISIONS.md): a figure standing on the ground; three parts overlapping, and in the
+     middle what belongs to none of them alone */
   { id: 'body', word: 'home.q.body', icon: 'M12 3a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5M12 8v6M7 11l5-2 5 2M9 20l3-6 3 6M2 20h20' },
-  { id: 'emerge', word: 'home.q.emerge', icon: 'M5 19l0 0M19 19l0 0M12 5l0 0M12 14l0 0M5 19L12 5l7 14zM5 19l7-5 7 5M12 5v9' }
+  { id: 'emerge', word: 'home.q.emerge', icon: 'M7.5 8.5a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0M4 14.5a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0M11 14.5a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0M12 12.3l0 0' }
 ];
 
 export const FILED = {
@@ -53,8 +53,8 @@ export const FILED = {
   quartz: ['human', 'trust'], neon: ['human', 'trust'], station: ['eff', 'geo'], jevons: ['eff'], dollar: ['line', 'human']
   },
   stops: {
-  'think.rack': ['dig'], 'think.board': ['dig', 'line', 'eff'], 'think.chip': ['dig'], 'think.block': ['copy', 'dig'],
-  'think.gate': ['line', 'dig'], 'think.switch': ['physics', 'dig'], 'think.atom': ['dig'],
+  'think.rack': ['emerge', 'dig'], 'think.board': ['emerge', 'line', 'eff'], 'think.chip': ['emerge', 'dig'], 'think.block': ['copy', 'dig', 'emerge'],
+  'think.gate': ['emerge', 'line', 'dig'], 'think.switch': ['physics', 'dig'], 'think.atom': ['emerge', 'dig'],
   'think.soc': ['dig', 'copy'], 'think.mcu': ['dig', 'line'], 'think.logic': ['dig', 'trust'],
   'strange.chip': ['physics', 'moore'], 'strange.gate': ['physics'], 'strange.switch': ['physics', 'geo', 'copy'],
   'strange.atom': ['physics', 'nat'], 'strange.crystal': ['physics', 'perfect'],
@@ -77,19 +77,19 @@ export const FILED = {
   'make.die': ['moore', 'geo', 'perfect'], 'make.gates': ['moore', 'geo', 'line'], 'make.masks': ['moore', 'dig'],
   'make.crystal': ['moore'], 'make.slice': ['moore'], 'make.clean': ['moore', 'human'], 'make.etch': ['moore'],
   'make.implant': ['perfect', 'moore'], 'make.wires': ['moore', 'geo'], 'make.pkg': ['moore', 'geo', 'perfect'],
-  'know.chip': ['human'], 'know.switch': ['sutton', 'human'], 'know.phone': ['human'], 'know.car': ['human'],
+  'know.chip': ['human'], 'know.switch': ['sutton', 'human'], 'know.phone': ['human', 'body'], 'know.car': ['human'],
   'know.logic': ['human'], 'know.crystal': ['human', 'sutton'], 'know.etch': ['human', 'sutton'],
   'open.chip': ['trust', 'human'], 'open.block': ['human'], 'open.gate': ['trust', 'human'],
   'open.phoneboard': ['human'], 'open.ecu': ['human'], 'open.scanner': ['human'], 'open.need': ['human', 'line'],
   'open.layout': ['human', 'moore'], 'open.clean': ['human'], 'open.ship': ['human'],
   'divide.building': ['line', 'geo', 'eff'], 'divide.rack': ['line', 'geo', 'eff'], 'divide.board': ['line'],
   'divide.chip': ['line', 'sutton'], 'divide.block': ['geo', 'copy', 'eff'], 'divide.phone': ['geo', 'eff'],
-  'divide.soc': ['line', 'geo', 'eff'], 'divide.car': ['line', 'sutton'], 'divide.ecu': ['line'],
+  'divide.soc': ['line', 'geo', 'eff'], 'divide.car': ['line', 'sutton'], 'divide.ecu': ['body', 'line'],
   'divide.need': ['line', 'moore', 'human'], 'divide.layout': ['line', 'geo'], 'divide.wires': ['moore', 'line'],
   'divide.test': ['geo', 'perfect', 'line'], 'divide.pkg': ['geo', 'copy', 'eff'], 'divide.ship': ['line'],
   'life.building': ['copy', 'eff', 'geo'], 'life.block': ['dig', 'copy', 'physics'],
   'life.switch': ['copy', 'physics'], 'life.atom': ['nat', 'physics', 'moore'], 'life.phone': ['copy', 'eff', 'geo'],
-  'life.car': ['copy', 'physics', 'eff'],
+  'life.car': ['body', 'physics', 'copy'],
   'scale.building': ['eff', 'moore', 'geo'], 'scale.chip': ['moore'], 'scale.switch': ['moore', 'sutton'],
   'scale.atom': ['moore', 'physics'], 'scale.phoneboard': ['moore', 'geo'], 'scale.soc': ['moore', 'sutton'],
   'scale.mcu': ['moore', 'perfect'], 'scale.scanner': ['moore', 'physics'], 'scale.gates': ['trust', 'sutton'],
@@ -97,9 +97,9 @@ export const FILED = {
   'scale.print': ['moore', 'physics']
   },
   experiments: {
-  'think-switch': ['physics', 'dig'], 'think-rewire': ['line', 'dig'], 'think-nand': ['dig', 'geo'], 'think-text': ['dig', 'trust'],
-  'think-mcu': ['dig', 'line'], 'think-loop': ['copy', 'dig'], 'think-slice': ['dig', 'line'], 'think-adding': ['dig', 'line', 'eff'],
-  'think-face': ['dig', 'copy'], 'think-seven': ['dig', 'line'], 'think-count': ['dig', 'eff'], 'think-add-down': ['dig'], 'think-where': ['dig'],
+  'think-switch': ['physics', 'dig'], 'think-rewire': ['emerge', 'line', 'dig'], 'think-nand': ['dig', 'geo'], 'think-text': ['dig', 'trust'],
+  'think-mcu': ['dig', 'line'], 'think-loop': ['copy', 'dig', 'emerge'], 'think-slice': ['emerge', 'dig', 'line'], 'think-adding': ['emerge', 'line', 'eff'],
+  'think-face': ['dig', 'copy'], 'think-seven': ['emerge', 'dig', 'line'], 'think-count': ['dig', 'eff'], 'think-add-down': ['emerge', 'dig'], 'think-where': ['emerge', 'dig'],
   'strange-gate': ['physics'], 'strange-domino': ['physics', 'nat'], 'strange-material': ['physics', 'moore'], 'strange-chain': ['physics', 'dig'],
   'strange-pure': ['physics', 'perfect'], 'strange-switch': ['physics', 'geo', 'copy'], 'strange-atom': ['physics', 'nat'],
   'strange-neurons': ['copy', 'nat'], 'strange-for': ['physics'], 'strange-score': ['nat', 'sutton'], 'limit-floor': ['physics', 'nat', 'eff'],
@@ -125,27 +125,27 @@ export const FILED = {
   'divide-need': ['line', 'moore', 'human'], 'divide-made': ['line'], 'divide-wall': ['geo', 'copy', 'eff'], 'divide-fed': ['geo', 'line'],
   'divide-xray': ['geo', 'line'], 'divide-one': ['line', 'geo', 'eff'], 'divide-split': ['geo', 'perfect', 'line'],
   'divide-cores': ['line', 'eff', 'sutton'], 'divide-place': ['line', 'geo'], 'divide-industry': ['human', 'line'], 'divide-hand': ['geo', 'eff'],
-  'divide-charge': ['line'], 'divide-order': ['moore', 'line'], 'life-watts': ['copy', 'eff', 'geo'], 'life-eye': ['copy', 'physics', 'eff'],
+  'divide-charge': ['line'], 'divide-order': ['moore', 'line'], 'life-watts': ['copy', 'eff', 'geo'], 'life-eye': ['body', 'physics', 'copy'],
   'life-damage': ['vn', 'copy'], 'life-event': ['dig', 'copy', 'physics'], 'life-synapse': ['copy', 'physics'],
-  'life-chem': ['nat', 'physics', 'moore'], 'life-trail': ['human', 'sutton'], 'life-rule': ['human', 'sutton'], 'scale-gen': ['moore', 'sutton'],
+  'life-chem': ['nat', 'physics', 'moore'], 'life-trail': ['emerge', 'human', 'sutton'], 'life-rule': ['emerge', 'human', 'sutton'], 'scale-gen': ['moore', 'sutton'],
   'scale-atom': ['moore', 'physics'], 'scale-light': ['moore', 'physics'], 'scale-rules': ['moore', 'line', 'eff'],
   'scale-older': ['moore', 'perfect'], 'scale-afford': ['moore'], 'scale-fab': ['moore'], 'scale-wafer': ['moore', 'perfect'],
   'scale-double': ['moore'], 'scale-curve': ['moore'], 'scale-up': ['moore', 'geo'], 'scale-big': ['trust', 'sutton'], 'scale-forecast': ['moore'],
   'scale-planet': ['eff', 'moore', 'geo']
   },
   challenges: {
-  'half': ['dig', 'line'], 'vote': ['vn', 'dig'], 'full': ['dig', 'line'], 'prove': ['trust', 'vn'], 'months': ['moore', 'human'],
+  'half': ['dig', 'line'], 'vote': ['vn', 'dig'], 'full': ['dig', 'line', 'emerge'], 'prove': ['trust', 'vn'], 'months': ['moore', 'human'],
   'quick': ['moore', 'human'], 'cheaper': ['perfect', 'geo', 'moore'], 'onebad': ['perfect', 'geo'], 'spot': ['trust', 'perfect'],
   'cores': ['perfect', 'line'], 'phone': ['perfect', 'vn'], 'car': ['perfect', 'vn', 'trust'], 'dclife': ['vn', 'perfect', 'eff'],
   'fed': ['geo', 'line'], 'fast': ['line', 'sutton'], 'oxen': ['line', 'sutton'], 'jevons': ['eff', 'moore'], 'agent': ['trust', 'sutton', 'human'],
-  'batch': ['eff', 'geo', 'sutton'], 'newest': ['moore', 'human'], 'sig-heart': ['dig', 'physics'], 'sig-bearing': ['dig', 'physics'],
+  'batch': ['eff', 'geo', 'sutton'], 'newest': ['moore', 'human'], 'sig-heart': ['dig', 'body', 'physics'], 'sig-bearing': ['dig', 'body', 'physics'],
   'reg-jobs': ['human', 'eff'], 'jobs': ['line', 'human'], 'evolve': ['sutton', 'nat', 'human'], 'crystal': ['perfect', 'physics'],
   'furnace': ['physics', 'perfect'], 'shallow': ['moore', 'physics'], 'vias': ['perfect', 'moore'], 'etch': ['perfect', 'moore'],
   'bottom': ['perfect', 'moore'], 'litho-finest': ['moore', 'physics'], 'cim': ['copy', 'geo', 'physics'], 'grover': ['nat', 'physics'],
   'euv-1000': ['moore', 'eff'], 'too-hot': ['physics', 'perfect', 'dig'], 'ai-chip': ['moore', 'line'], piece: ['human', 'line'], floor: ['geo', 'line'], maskof: ['line', 'moore'], 'power-curve': ['eff', 'physics'],
   'counter': ['perfect', 'vn', 'dig'], 'flaky': ['vn', 'perfect', 'trust'], 'dieread': ['geo', 'trust', 'line'], 'silent': ['trust', 'vn', 'perfect'], 'rvrun': ['line', 'dig', 'human'], 'mortal': ['copy', 'physics', 'eff'], 'quantize': ['eff', 'sutton', 'physics'], 'token-energy': ['eff', 'geo'], 'prefill': ['geo', 'eff'],
   'chef': ['geo', 'physics', 'eff'],
-  'noise': ['physics', 'nat'], 'noise-big': ['physics', 'nat'], 'thousand': ['human', 'sutton'],
+  'noise': ['physics', 'nat', 'emerge'], 'noise-big': ['physics', 'nat', 'emerge'], 'thousand': ['human', 'sutton'],
   'search': ['sutton', 'human'], 'halt': ['nat', 'trust'],
   /* Listen and tell, the ear test at the block (#316) */
   'ear': ['dig', 'eff'],
@@ -155,7 +155,7 @@ export const FILED = {
   /* grow an architecture that does not exist yet: win one need, then spread to three */
   'archniche': ['line', 'sutton', 'moore'], 'archspread': ['moore', 'human', 'line'],
   /* one spec, two matters: the same logic in silicon and in DNA strands, and a tube that sorts shapes (#412) */
-  'bridge': ['physics', 'dig', 'nat'], 'dnawta': ['physics', 'dig'],
+  'bridge': ['physics', 'dig', 'nat'], 'dnawta': ['emerge', 'physics', 'dig'],
   /* new ways to compute: reversible logic at the switch, dataflow at the chip (#323) */
   'reversible': ['physics', 'nat'], 'dataflow': ['geo', 'eff'],
   /* build up, not out: tiers stacked until the heat stops you, chiplets against the dust (#482) */
@@ -168,28 +168,29 @@ export const FILED = {
 };
 
 /* where each lens is met on the picture: at every level, the part each question that lives there is about (a part the
-   level's scene names, src/app/scenes.js, from the lens's strongest stop there). Its mark stands beside that part's name
+   level's scene names, src/app/scenes.js, from the lens's strongest stop there; Emergence by the parts that do together
+   what none does alone, Body and world by the senses and the parts that act on the world). Its mark stands beside that part's name
    (src/v2/frame.js); two lenses may share a part where a level names fewer parts than lenses. A test checks every lens
    that lives at a level has its mark there, on a part that exists */
 export const MARKS = {
-  rack: { dig: 'servers', line: 'switch', nat: 'power', eff: 'switch', geo: 'power' },
-  board: { geo: 'bigchip', line: 'memory', dig: 'power', eff: 'connectors', perfect: 'bigchip', copy: 'memory' },
+  rack: { dig: 'servers', line: 'switch', nat: 'power', eff: 'switch', geo: 'power', emerge: 'servers' },
+  board: { geo: 'bigchip', line: 'memory', emerge: 'bigchip', eff: 'connectors', perfect: 'bigchip', copy: 'memory' },
   chip: { line: 'cache', eff: 'cores', geo: 'io', sutton: 'clock', trust: 'cores', perfect: 'clock' },
   block: { geo: 'sram', copy: 'wires', physics: 'cells', eff: 'yours', dig: 'cells', perfect: 'sram' },
-  gate: { vn: 'gates', physics: 'diff', perfect: 'metal', dig: 'gates', trust: 'metal', copy: 'diff' },
+  gate: { vn: 'gates', physics: 'diff', perfect: 'metal', dig: 'gates', emerge: 'metal', copy: 'diff' },
   switch: { physics: 'gate', moore: 'source', copy: 'channel', dig: 'oxide', sutton: 'drain', nat: 'channel' },
-  atom: { physics: 'dopant', moore: 'lattice', nat: 'electrons', dig: 'boundary', perfect: 'boundary', eff: 'lattice' },
+  atom: { physics: 'dopant', moore: 'lattice', nat: 'electrons', dig: 'boundary', perfect: 'boundary', emerge: 'electrons' },
   building: { eff: 'racks', sutton: 'cooling', geo: 'racks', vn: 'racks', line: 'racks', copy: 'cooling' },
-  phone: { geo: 'board', eff: 'battery', copy: 'camera', human: 'antenna' },
+  phone: { geo: 'board', eff: 'battery', copy: 'camera', human: 'antenna', body: 'camera' },
   phoneboard: { human: 'modem', moore: 'soc', geo: 'pmic', dig: 'storage', eff: 'soc', perfect: 'pmic' },
   soc: { line: 'cpu', perfect: 'gpu', dig: 'npu', moore: 'isp', vn: 'cache', sutton: 'cpu' },
-  car: { line: 'controllers', human: 'wiring', perfect: 'sensors', copy: 'battery', sutton: 'motor', physics: 'wheels' },
-  ecu: { trust: 'mcu', vn: 'connector', dig: 'drivers', line: 'drivers', human: 'mcu', perfect: 'mcu' },
+  car: { line: 'controllers', human: 'wiring', perfect: 'sensors', body: 'sensors', sutton: 'motor', physics: 'wheels' },
+  ecu: { trust: 'mcu', vn: 'connector', dig: 'drivers', body: 'drivers', human: 'mcu', perfect: 'mcu' },
   mcu: { moore: 'flash', perfect: 'cores', dig: 'sram', human: 'periph', vn: 'cores', line: 'cores' },
   scanner: { human: 'source', moore: 'mirrors', trust: 'mask', physics: 'stage', nat: 'vacuum' },
   wafer: { perfect: 'defects', moore: 'dies', geo: 'defects' },
   die: { perfect: 'pads', moore: 'cores', geo: 'probes', human: 'scribe', line: 'cores' },
-  need: { line: 'ins', human: 'use', moore: 'outs', sutton: 'use' },
+  need: { line: 'ins', human: 'use', moore: 'outs', sutton: 'use', emerge: 'plan' },
   logic: { dig: 'code', line: 'table', human: 'code', trust: 'code' },
   check: { trust: 'waves', dig: 'verdict', vn: 'waves', line: 'verdict', sutton: 'verdict', human: 'verdict' },
   gates: { sutton: 'cells', line: 'outs', perfect: 'pins', vn: 'cells', trust: 'pins', dig: 'outs' },

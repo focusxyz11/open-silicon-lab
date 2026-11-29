@@ -51,8 +51,7 @@ test('every experiment and challenge is filed once, under real questions', () =>
   for (const id of Object.keys(FILED.challenges)) assert.ok(CHALLENGES.some(c => c.id === id), 'filed but gone: ' + id);
   /* every question has something filed under it as its home */
   const homes = new Set([...Object.values(FILED.experiments), ...Object.values(FILED.challenges)].map(f => f[0]));
-  /* the two added on 28 November are filed under in #563 */
-  for (const q of IDS.filter(x => !['body', 'emerge'].includes(x))) assert.ok(homes.has(q), q + ' is home to nothing');
+  for (const q of IDS) assert.ok(homes.has(q), q + ' is home to nothing');
 });
 
 /* a filing: a home question, then one or two it joins, all real and none twice */
@@ -100,6 +99,20 @@ test('every lens that lives at a level has its mark there, on a part the level n
     for (const q of Object.keys(MARKS[d])) assert.ok(here.includes(q), d + ': a mark for ' + q + ', which does not live there');
   }
   for (const d of Object.keys(MARKS)) assert.ok(levels.includes(d), 'marks at ' + d + ', which is no level with lenses');
+});
+
+/* the two added on 28 November (#563): filed by what each item asks, never by its thread, each lives at three levels or
+   more, with its mark there */
+test('Body and world and Emergence live at three levels or more, each with its mark', () => {
+  const levels = [...new Set(DEPTHS.concat(FIELD.filter(f => f.home.level).map(f => f.home.level)))];
+  for (const q of ['body', 'emerge']) {
+    const at = levels.filter(d => L.lensesAt(d).includes(q));
+    assert.ok(at.length >= 3, q + ' lives at ' + at.join(', '));
+    for (const d of at) assert.ok(MARKS[d][q], q + ' has no mark at ' + d);
+  }
+  /* the think world's question, where does the understanding live, is Emergence's at every depth it is asked */
+  for (const k of ['think.rack', 'think.chip', 'think.atom']) assert.equal(FILED.stops[k][0], 'emerge', k);
+  assert.equal(FILED.stops['life.car'][0], 'body');
 });
 
 test('where two lenses meet: every pair named, with its shape and its question; every front computed by one engine', () => {
