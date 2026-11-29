@@ -1,6 +1,6 @@
 import { S } from './shared.mjs';
 
-export const about = 'the frame (#271): the size at every level and the ring on the way in, desktop and phone; the caption at a dive level with its question in full, desktop and phone; on a phone the sheet at three heights, the seam note in it, the names at the gate apart and Your log clear of the loop; Half the power won in Do mode, its instrument on the stage beside the panel that holds its controls; a chip\'s settings played on the line, Jevons\' bet in the island\'s sheet; a question\'s page in Read mode, its column, its picture and the bar; one set of listeners on the dive\'s host, however often its views are visited; one card, one home per mode: a place tapped on the island and reached along shows the same caption in the same spot, and Read more moves it to the side panel (#433); the fifteen: Body and world and Emergence each held with the three questions they meet, and #/q/body waiting for its card (#565)';
+export const about = 'the frame (#271): the size at every level and the ring on the way in, desktop and phone; the caption at a dive level with its question in full, desktop and phone; on a phone the sheet at three heights, the seam note in it, the names at the gate apart and Your log clear of the loop; Half the power won in Do mode, its instrument on the stage beside the panel that holds its controls; a chip\'s settings played on the line, Jevons\' bet in the island\'s sheet; a question\'s page in Read mode, its column, its picture and the bar; one set of listeners on the dive\'s host, however often its views are visited; one card, one home per mode: a place tapped on the island and reached along shows the same caption in the same spot, and Read more moves it to the side panel (#433); the fifteen: Body and world and Emergence each held with the three questions they meet, and #/q/body opening its card (#566)';
 
 export default async function run() {
   const { browser, browser3d, base, problems } = S;
@@ -409,8 +409,7 @@ export default async function run() {
     await hp.close(); }
 
   /* the fifteen (#562, #563, #565): Body and world and Emergence each meet three questions, and every one of the six
-     pairs is held where both live: the pair's card, its shape, both marks lit; their cards wait for #566, so #/q/body
-     behaves as an address the card does not know */
+     pairs is held where both live: the pair's card, its shape, both marks lit; and #/q/body opens its card (#566) */
   { const tag = 'frame fifteen', fp = await browser3d.newPage({ viewport: { width: 1280, height: 800 }, colorScheme: 'dark' }); fp.on('pageerror', e => problems.push(tag + ': ' + e.message));
     await fp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } });
     /* hold a with b: Ask open, a's mark tapped, then Hold both (or Hold with) for b; the pair's shape once its card is up */
@@ -427,7 +426,7 @@ export default async function run() {
       if (got !== shape) problems.push(tag + ' ' + hash + ': holding ' + a + ' with ' + b + ' does not show their meeting as a ' + shape + ' (' + got + ')');
     }
     await fp.goto(base + 'index.html#/q/body');
-    await fp.waitForFunction(() => location.hash === '#/' || location.hash === '', null, { timeout: 60000, polling: 500 })
-      .catch(() => problems.push(tag + ': #/q/body, whose card waits, does not behave as an address the card does not know'));
+    await fp.waitForFunction(() => location.hash === '#/q/body' && !!window.__qcard && window.__qcard.state().q === 'body' && window.__qcard.state().drawn, null, { timeout: 60000, polling: 500 })
+      .catch(() => problems.push(tag + ': #/q/body does not open its card'));
     await fp.close(); }
 }
