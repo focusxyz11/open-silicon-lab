@@ -134,3 +134,9 @@ test('every mark has its words, and is drawn as a mark that can be tapped', () =
   /* a claim's engine is named by its file */
   assert.equal(claimFid(MATTERS.find(m => m.id === 'cim').claims[0]).by, 'paradigms');
 });
+
+/* your stack's grain comes from each rung's mark (#574, src/v2/fid.js grainOf): every rung of every carrier has one */
+test('every rung of your stack says how true it is, so its grain has a mark to come from', async () => {
+  const { carry, A } = await import('../src/v2/stack/model.js'), { EXAMPLE, RUNGS } = await import('../src/data/path.js');
+  for (const c of A.OPTIONS.carrier) { const R = carry(EXAMPLE, Object.assign({}, A.TODAY, { carrier: c }), 'any'); for (const r of RUNGS) if (R.rungs[r].hands) assert.ok(R.rungs[r].fid && FIDS.includes(R.rungs[r].fid.f), c + ' ' + r + ': no mark'); }
+});

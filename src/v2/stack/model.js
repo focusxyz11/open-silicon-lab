@@ -43,6 +43,25 @@ const mob = v => fmtNum(Math.round(v)) + ' cm²/Vs';
 /* ---------- the carry, through the lab's engine ---------- */
 export const carry = (F, g, aim) => P.carry(P.stackOf(g, F, aim));
 export const X0 = P.X0;
+/* the mind's heartbeat (docs/ONE-WORLD.md §5, #575), from the carry alone: answers a second set its pace (a picture of
+   them, not a clock: from 30 beats a minute at a thousand answers a second to 90 at a million), how often it is right
+   its shape (clean at the lab's example, 0 at one in ten, a guess); under one answer in five right it is a wreck and
+   beats no more. Its pitch is the chip's clock. Today's computer beats beside it, a ghost: beatOf(X0) */
+const RIGHT0 = X0.rungs.mind.hands.right;
+export function beatOf(R) {
+  const m = R.rungs.mind.hands, c = R.rungs.chip.hands;
+  if (!m || !c) return { bpm: 0, clean: 0, wreck: true, falters: true, pitch: 0, right: 0, aps: 0 };
+  const bpm = 30 + 60 * clamp(Math.log10(Math.max(m.aps, 1) / 1e3) / 3, 0, 1), clean = clamp((m.right - 0.1) / (RIGHT0 - 0.1), 0, 1);
+  return { bpm, clean, wreck: m.right < 0.2, falters: clean < 0.9, pitch: 52 + 40 * clamp(Math.log10(Math.max(c.clock, 1) / 1e6) / 3.5, 0, 1), right: m.right, aps: m.aps };
+}
+/* the breaks open on a stack: the rungs where copies go wrong, from the gate up (a gate's copies, the block's sums, the
+   chip's instructions, the mind's answers), at most three, each a crack on its rung. A wrong copy climbs from the first */
+const WRONG = { gate: h => h.fail, block: h => h.aluWrong, chip: h => h.wrong, mind: h => 1 - h.right / RIGHT0 };
+export function cracksOf(R, most = 3) {
+  const out = [];
+  for (const r of ['gate', 'block', 'chip', 'mind']) { const h = R.rungs[r] && R.rungs[r].hands; if (h && WRONG[r](h) > (r === 'mind' ? 0.1 : 1e-12)) out.push(r); }
+  return out.slice(0, most);
+}
 const optName = (k, o) => t('ar.opt.' + k + '.' + o);
 /* what a fork's trait does, as figures: less energy, exact answers, jobs it takes, bears faults, adapts */
 const traitFigs = e => ['energy', 'exact', 'flex', 'rugged', 'adapt'].filter(k => e[k] != null).map(k => [t('ar.tr.' + k), times(e[k]), e[k] < 0.5 && k !== 'energy']);

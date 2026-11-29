@@ -18,6 +18,17 @@ export function glyph(f) {
   return '<svg class="fidg" viewBox="0 0 16 14" aria-hidden="true">' + [0, 1, 2, 3].map(i => { const h = 4.5 + i * 2.8, x = 0.8 + i * 3.8;
     return '<rect x="' + x.toFixed(1) + '" y="' + (13.2 - h).toFixed(1) + '" width="2.6" height="' + h.toFixed(1) + '" rx=".9"' + (i < n ? '' : ' class="o"') + '/>'; }).join('') + '</svg>';
 }
+/* how sure, as grain on every element (docs/ONE-WORLD.md §4, #574): an idea drawn is grainy, a computed figure faint,
+   real numbers and a checked one clean. The strength of the grain (the texture's opacity) for a record { f, status? };
+   a guess is as grainy as an idea. The texture itself is src/v2/material.js grainTile, for canvas and for three.js */
+export const GRAIN = { idea: 0.22, figures: 0, computed: 0.07, checked: 0 };
+export const grainOf = rec => (!rec ? GRAIN.idea : rec.status === 'guess' ? GRAIN.idea : GRAIN[rec.f] != null ? GRAIN[rec.f] : GRAIN.idea);
+/* the model horizon: where an engine stops, in a list of records from the bottom up (matter first). The index of the
+   first record drawn as an idea above one an engine computes, or -1: the line stands between it and the one below */
+export function horizonAt(recs) {
+  for (let i = 1; i < recs.length; i++) { const lo = recs[i - 1], hi = recs[i]; if (lo && hi && rankOf(lo.f) >= rankOf('computed') && rankOf(hi.f) < rankOf('figures')) return i; }
+  return -1;
+}
 /* a machine's claim says its mark (fid) and what it rests on (engine, a file; fact): its record */
 const ENGINE_OF = {}; Object.entries(ENGINES).forEach(([k, v]) => { if (!(v in ENGINE_OF)) ENGINE_OF[v] = k; });
 export const claimFid = cl => (cl && cl.fid ? { f: cl.fid, by: cl.engine ? ENGINE_OF[cl.engine] || null : null, fact: cl.fact || null } : null);

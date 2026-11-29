@@ -1,6 +1,7 @@
 /* Your die as made, drawn (#511): the studio's plan with the rules of each step of the line. No words. */
 import { DIE } from './plan.js';
 import { alpha } from './kit.js';
+import { material, PRINTED, setStroke, stroke, fill } from '../material.js';
 
 /* ---- your die as made (#511, GUIDE.md §3, "What each step does to your design"): the same plan, drawn with the rules of
    every step of the line up to the one it has passed. o.made: { f (0 crystal, 1 deposit, 2 print, 3 etch, 4 implant,
@@ -16,12 +17,14 @@ export function madeDie(ctx, P, cam, o) {
   ctx.save();
   if (f >= 1) { ctx.fillStyle = alpha(C.accent, 0.08); ctx.fillRect(X(0), Y(0), dieW, dieW); }
   if (M.failed) { ctx.fillStyle = C.bad; ctx.fillRect(X(0), Y(0), dieW, dieW); ctx.restore(); return []; }
-  ctx.setLineDash(bare ? [2, 3] : solid ? [] : [6, 4]); ctx.lineWidth = Math.max(0.8, Math.min(1.4, dieW / 200)); ctx.strokeStyle = solid ? alpha(C.ink, 0.85) : alpha(C.accent, 0.9);
+  /* the stage is a material (src/v2/material.js): waiting for Print a ghost, printed in the resist, cut solid */
+  const mt = material(bare ? 'open' : solid ? 'make' : PRINTED);
+  setStroke(ctx, mt, C, { a: solid ? 0.85 : 0.9, lw: Math.max(0.8, Math.min(1.4, dieW / 200)) });
   ctx.beginPath(); rect({ x: 0, y: 0, w: DIE, h: DIE }); ctx.stroke();
   if (bare || dieW < 24) { ctx.restore(); return []; }
   /* the units: printed in the resist (accent, filled 16%), or cut solid */
   ctx.beginPath(); P.units.forEach(u => { if (!u.back) rect(u); });
-  if (solid) { ctx.fillStyle = C.panel; ctx.fill(); ctx.strokeStyle = alpha(C.ink, 0.85); } else { ctx.fillStyle = alpha(C.accent, 0.16); ctx.fill(); ctx.strokeStyle = C.accent; }
+  ctx.fillStyle = fill(mt, C); ctx.fill(); ctx.strokeStyle = stroke(mt, C, solid ? 0.85 : 1);
   ctx.setLineDash([]); ctx.lineWidth = Math.max(0.6, Math.min(1.2, dieW / 260)); ctx.stroke();
   /* your block's cells, close enough: each copy at its own width, a stray one red; implanted silicon blue; wires solid */
   if (P.block.w * s >= 40) {
@@ -30,8 +33,7 @@ export function madeDie(ctx, P, cam, o) {
     P.cells.forEach(c => {
       const m = mc.get(c.id), stray = !!(m && m.stray && f >= 3), x = X(c.x), y = Y(c.y), w = c.w * s, h = c.h * s;
       ctx.beginPath(); ctx.rect(x, y, w, h);
-      if (solid) { ctx.fillStyle = stray ? alpha(C.bad, 0.3) : C.panel; ctx.fill(); ctx.strokeStyle = stray ? C.bad : alpha(C.ink, 0.85); }
-      else { ctx.fillStyle = alpha(C.accent, 0.16); ctx.fill(); ctx.strokeStyle = C.accent; }
+      ctx.fillStyle = stray ? alpha(C.bad, 0.3) : fill(mt, C); ctx.fill(); ctx.strokeStyle = stray ? C.bad : stroke(mt, C, solid ? 0.85 : 1);
       ctx.lineWidth = 1; ctx.stroke();
       if (w < 30) return;
       if (f >= 4) { ctx.fillStyle = alpha(C.accent, 0.3); ctx.fillRect(x + w * 0.12, y + h * 0.16, w * 0.76, h * 0.24); ctx.fillRect(x + w * 0.12, y + h * 0.6, w * 0.76, h * 0.24); }

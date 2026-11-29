@@ -10,6 +10,7 @@
    World units: 1 = 10 metres. x east, z south, y up. Words: map.<place>.t / .d / .kind. */
 import { THREE, PALETTES, theme, stage, light, mat, metal, glow, glass, box, cyl, group, flat, blob, ribbon, labels, clamp, ease, reduced, rnd, shared } from './kit3d.js';
 import { t } from '../core/i18n.js';
+import { unlit } from './material.js';
 import { esc } from '../core/esc.js';
 import { STEPS, STATION, GROWTH } from './game.js';
 import { betPowerNow } from '../app/betscene.js';
@@ -707,7 +708,7 @@ export function createMap(canvas, host, on = {}) {
   const GROWERS = {
     'studio-screen': g => { const s = box(g, 5, 2.8, 0.25, glow(P.accent, night ? 1.3 : 0.7), 0, 0.5, 0, 0.1); s.rotation.y = 0.5; box(g, 0.25, 0.6, 0.25, metal(P.slate), 0, 0, 0, 0.05); pulses.push(s); },
     /* your first masks leave the studio: a truck goes back and forth on the road between the mask house and the factory */
-    'masks': () => { const tr = truck(A.truck); box(tr, 2.6, 0.12, 1.2, glow(P.accent, 1.2), -0.9, 2.15, 0, 0.03, { cast: false }); scene.add(tr); moving.push({ obj: tr, path: route([[-31, -27], [-29, -20], [-27.5, -13], [-22, -6], [-14, -2], [-8, -6]]), speed: 0.05, ship: true, bounce: true }); },
+    'masks': () => { const tr = truck(A.truck); box(tr, 2.6, 0.12, 1.2, mat(P.accent, { roughness: 0.6 }), -0.9, 2.15, 0, 0.03, { cast: false });   /* the masks are a design: carried, not lit */ scene.add(tr); moving.push({ obj: tr, path: route([[-31, -27], [-29, -20], [-27.5, -13], [-22, -6], [-14, -2], [-8, -6]]), speed: 0.05, ship: true, bounce: true }); },
     'studio-wing': g => { box(g, 8, 4.5, 6, glass(P.glass, { opacity: 0.55, emissive: night ? P.glass : 0, emissiveIntensity: night ? 0.4 : 0 }), 0, 0, 0, 0.3); box(g, 8.2, 0.4, 6.2, mat(P.white), 0, 4.5, 0, 0.1); },
     'fab-trucks': () => { for (let i = 0; i < 4; i++) onLoop(truck(A.box[(i + 3) % 5]), 0.12 + i * 0.25, 0.012, -0.7); },
     'dc-batch': g => { box(g, 11, 3.2, 7, mat(P.white), 0, 0, 0, 0.3); box(g, 11.2, 0.3, 7.2, mat(A.roof, { roughness: 0.7 }), 0, 3.2, 0, 0.1); for (let i = 0; i < 5; i++) for (let j = 0; j < 2; j++) spinning.push(cyl(g, 0.7, 0.7, 0.2, metal(P.dark), -4 + i * 2, 3.5, -1.6 + j * 3.2, 16)); },
@@ -735,12 +736,17 @@ export function createMap(canvas, host, on = {}) {
     'island-phones': [0, 0], 'island-cars': [0, 0], 'dc-hall': [0, 10], 'dc-solar': [21, 4], 'clock-tower': [-8, -2]
   };
   const spotOf = id => GROW_SPOT[id] || (LAB_GROWERS[id] && LAB_GROWERS[id].at) || [0, 0];
-  GROWTH.forEach(gw => { const [x, z, y] = spotOf(gw.id), g = group(G[gw.at], x, y || 0, z); g.visible = false; g.scale.setScalar(0.001); growing.push({ id: gw.id, g, built: false, t0: 0 }); });
+  GROWTH.forEach(gw => { const [x, z, y] = spotOf(gw.id), g = group(G[gw.at], x, y || 0, z); g.visible = false; g.scale.setScalar(0.001); growing.push({ id: gw.id, at: gw.at, g, built: false, t0: 0 }); });
+  /* the stage is a material (#573, docs/ONE-WORLD.md §4): what is designed is drawn, not lit; glow and motion mean in
+     use. A growth at the studio is a design: its lit parts lose their glow (src/v2/material.js unlit) and stand still */
+  const asDesigned = gr => { if (gr.at !== 'studio') return; const own = new Set(); gr.g.traverse(o => { own.add(o); if (!o.isMesh) return; const was = o.material; o.material = Array.isArray(was) ? was.map(unlit) : unlit(was); });
+    for (const L of [pulses, spinning]) for (let k = L.length - 1; k >= 0; k--) { const f = L[k]; if (own.has(f) || own.has(f.rotor) || own.has(f.hand) || own.has(f.jib)) L.splice(k, 1); }
+    for (let k = bobbing.length - 1; k >= 0; k--) if (own.has(bobbing[k].obj)) bobbing.splice(k, 1); };
   /* the labs' growers arrive: each growth stands at its place, and what was won before is built at once */
   let lastGrown = null;
   labGrowers.then(() => { let grew = false;
     growing.forEach(gr => { const x = LAB_GROWERS[gr.id]; if (!x) return; const [px, pz, py] = x.at; gr.g.position.set(px, py || 0, pz);
-      if (lastGrown && lastGrown.has(gr.id) && !gr.built) { x.grow(gr.g, AROUND); gr.built = true; gr.g.visible = true; gr.t0 = -1; gr.g.scale.setScalar(1); grew = true; } });
+      if (lastGrown && lastGrown.has(gr.id) && !gr.built) { x.grow(gr.g, AROUND); asDesigned(gr); gr.built = true; gr.g.visible = true; gr.t0 = -1; gr.g.scale.setScalar(1); grew = true; } });
     if (grew) pickable(); });
 
   /* No question floats over a place any more (docs/framework/rebuild.md, section 3): a question shown as a dot on a
@@ -959,7 +965,7 @@ export function createMap(canvas, host, on = {}) {
     /* growth */
     let grew = false;
     lastGrown = st.grown;
-    growing.forEach(gr => { const make = growerOf(gr.id); if (st.grown.has(gr.id) && !gr.built && make) { make(gr.g); gr.built = true; gr.g.visible = true; grew = true; gr.t0 = animate && !reduced() ? performance.now() : -1; if (gr.t0 < 0) gr.g.scale.setScalar(1); if (animate) sparkle(gr.g); } });
+    growing.forEach(gr => { const make = growerOf(gr.id); if (st.grown.has(gr.id) && !gr.built && make) { make(gr.g); asDesigned(gr); gr.built = true; gr.g.visible = true; grew = true; gr.t0 = animate && !reduced() ? performance.now() : -1; if (gr.t0 < 0) gr.g.scale.setScalar(1); if (animate) sparkle(gr.g); } });
     /* names, with a flag for what is left to do */
     PLACES.forEach(p => { const s = st.places[p.id];
       const flag = s && s.total ? (s.done === s.total ? '<span class="flag done">✓</span>' : '<span class="flag">' + (s.total - s.done) + '</span>') : p.id === 'village' && st.jobList.length ? '<span class="flag job">' + st.jobList.length + '</span>' : '';
