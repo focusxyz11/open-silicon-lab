@@ -83,4 +83,18 @@ export default async function run() {
     await jp.keyboard.press('/');
     await jp.waitForFunction(() => location.hash === '#/log' && !!document.activeElement && document.activeElement.matches('[data-jump]'), null, { timeout: 20000 }).catch(() => problems.push(tag + ': / does not open the jump box on first use'));
     await jp.close(); }
+  /* the Map in another language (translated with the first page): on a phone its language menu stays in the bar, the
+     page reads in French with nothing left in English that the Map shows, and the lattice reads in Chinese */
+  { const tag = 'map in French', mp = await browser.newPage({ viewport: { width: 390, height: 844 } }); mp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await mp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'flat'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } });
+    await mp.goto(base + 'index.html?lang=fr#/log');
+    await mp.waitForFunction(() => { const m = document.querySelector('#page:not([hidden]) .cwmap'), lb = document.getElementById('langbtn');
+      return document.documentElement.lang === 'fr' && !!m && m.querySelector('h1').textContent.trim() === 'Le monde des puces' && /^Disposer/.test(m.querySelector('.wm-arr span').textContent.trim()) &&
+        m.querySelectorAll('.wm-col').length === 6 && !!lb && lb.offsetParent !== null && document.documentElement.scrollWidth <= innerWidth; }, null, { timeout: 20000, polling: 500 })
+      .catch(() => problems.push(tag + ': the Map does not read in French on a phone, or its language menu is not in the bar'));
+    await mp.goto(base + 'index.html?lang=zh#/log/lattice');
+    await mp.waitForFunction(() => { const L = document.querySelector('#page .lat'), h = document.querySelector('#page .cwmap .lead');
+      return document.documentElement.lang === 'zh' && !!L && L.querySelectorAll('.lat-mh').length === 7 && !!h && /[一-鿿]/.test(h.textContent) && !/[A-Za-z]{6}/.test(L.querySelector('.lat-mh').textContent); }, null, { timeout: 20000, polling: 500 })
+      .catch(() => problems.push(tag + ': the Map arranged by matter and layers does not read in Chinese'));
+    await mp.close(); }
 }
