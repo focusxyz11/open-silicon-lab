@@ -2701,6 +2701,18 @@
    "verified": "2026-11-28"
   },
   {
+   "id": "lab-retina",
+   "topic": "beyond",
+   "detail": "Each human eye has about 92 million rods and 4.6 million cones (Curcio and others, 1990), and about 1.1 million retinal ganglion cells, whose fibres form the optic nerve (Curcio and Allen, 1990): the retina condenses what it senses roughly a hundred to one before it leaves the eye.",
+   "kind": "reported",
+   "label": "The eye condenses its picture before it leaves",
+   "source": "Curcio, Sloan, Kalina and Hendrickson, J. Comp. Neurol. 292 (1990); Curcio and Allen, J. Comp. Neurol. 300 (1990)",
+   "status": "current",
+   "url": "https://doi.org/10.1002/cne.902920402",
+   "value": "About 100 million light-sensing cells to about 1 million optic nerve fibres",
+   "verified": "2026-11-29"
+  },
+  {
    "id": "tt-roads",
    "topic": "tiny",
    "detail": "After Efabless closed (efabless-close), Tiny Tapeout runs on several foundries: SkyWater 130 through ChipFoundry (TTSKY26b on the CI2605 shuttle, started by Efabless's founders), IHP's SG13G2 (TTIHP26b: 123 designs, closed 21 September 2026) and GlobalFoundries' GF180MCU through wafer.space (its first GF180 tapeout confirmed functional). Its plan for 2026 is quarterly shuttles on whichever foundry is ready.",

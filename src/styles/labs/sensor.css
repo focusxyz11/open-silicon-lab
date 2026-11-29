@@ -1,0 +1,29 @@
+/* The lab sensor's own styles (src/data/labs/sensor.js, css: true), loaded when one of its challenges is played (src/core/styles.js). */
+/* Think before the data moves (src/v2/labs/sensor.js) */
+.snfig { margin: 8px 0; }
+ .snfig svg { display: block; width: 100%; height: auto; }
+.snfig .ax { font: 10px var(--sans); fill: var(--muted); }
+ .snfig .ax.on { fill: var(--ink); font-weight: 600; }
+.snfig .snchip { fill: color-mix(in srgb, var(--ink) 6%, var(--panel-solid)); stroke: var(--muted); stroke-width: 1.2; }
+.snfig .snpx { fill: color-mix(in srgb, var(--accent) 30%, var(--panel-solid)); }
+ .snfig .snpx.ch { fill: var(--warm); }
+.snfig .snnet circle { fill: var(--good); }
+ .snfig .snnet path, .snfig .sndiff { stroke: var(--good); stroke-width: 1.4; fill: none; stroke-linecap: round; }
+.snfig .snlink { fill: var(--accent); opacity: .75; transition: height .3s, y .3s; }
+.snfig .snframe { fill: color-mix(in srgb, var(--accent) 22%, var(--panel-solid)); stroke: var(--accent); stroke-width: 1; }
+.snfig .snbit { fill: var(--warm); }
+.snfig .snans { fill: color-mix(in srgb, var(--good) 22%, var(--panel-solid)); stroke: var(--good); stroke-width: 1.2; }
+ .snfig .sntick { fill: none; stroke: var(--good); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.snfig .snbar { opacity: .45; }
+ .snfig .snbar.on { opacity: 1; }
+.snbar.sense { fill: var(--good); background: var(--good); }
+.snbar.move { fill: var(--warm); background: var(--warm); }
+.snbar.think { fill: var(--accent); background: var(--accent); }
+.snfig .snval { font: 10px var(--mono); fill: var(--muted); }
+ .snfig .snval.on { fill: var(--ink); font-weight: 700; }
+.snfig .sngoal { stroke: var(--ink); stroke-width: 1.2; stroke-dasharray: 3 2; }
+.snkey { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 4px 0; }
+ .snkey i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+.goalbox .gauge.sninfo .gbar span { background: var(--muted); }
+.snmsg.good { color: var(--good); }
+ .snmsg.bad { color: var(--bad); }

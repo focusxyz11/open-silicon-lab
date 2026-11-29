@@ -1718,5 +1718,7 @@
  "lp.front.keep": "Keep this point in the ledger",
  "fid.horizon.t": "Model horizon",
  "fid.horizon.aria": "The model horizon: tap for what lies below it and above it",
- "fid.horizon.line": "The model horizon. Below it, up to the {below}, the numbers are computed by {by}. From the {above} up, the picture is an idea drawn on what the engine hands up: no engine computes it yet, which is a job open to anyone."
+ "fid.horizon.line": "The model horizon. Below it, up to the {below}, the numbers are computed by {by}. From the {above} up, the picture is an idea drawn on what the engine hands up: no engine computes it yet, which is a job open to anyone.",
+ "fid.by.latch": "the latch engine: two NOR gates, turn by turn",
+ "fid.by.sensor": "the sensor engine: the 45 nm energy table, with round guesses for the rest"
 }

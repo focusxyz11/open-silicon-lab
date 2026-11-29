@@ -45,7 +45,8 @@ export const ENGINES = {
   noise: 'src/engines/lens.js', lens: 'src/engines/lens.js',
   switch: 'src/engines/switch.js', strands: 'src/engines/strands.js',
   timing: 'src/engines/timing.js', rules: 'src/engines/rules.js', arch: 'src/engines/arch.js', path: 'src/engines/path.js',
-  floorplan: 'src/engines/floorplan.js', placer: 'src/engines/placer.js'
+  floorplan: 'src/engines/floorplan.js', placer: 'src/engines/placer.js',
+  latch: 'src/engines/latch.js', sensor: 'src/engines/sensor.js'
 };
 
 const C = by => ({ f: 'computed', by });
@@ -88,7 +89,10 @@ export const LABS = {
   archniche: IDEA, archspread: IDEA,
   /* one spec, two matters: silicon from the bench's cell library, the tube from a kinetic model of seesaw gates and a
      winner-take-all network with honest trends, not a chemistry simulator (src/engines/strands.js) */
-  bridge: C('strands'), dnawta: C('strands')
+  bridge: C('strands'), dnawta: C('strands'),
+  /* two gates that remember, gate delay by gate delay; the camera that thinks, on the 45 nm table the engines share
+     with round guesses for the rest (#568) */
+  latch: C('latch'), sensor: C('sensor')
 };
 /* the challenges the ledger makes: a design someone kept, to be broken */
 export const KINDS = { break: C('design'), design: C('design') };
