@@ -49,6 +49,10 @@
                request adopts it into the genome.
    Two more kinds are designed and not built yet: check (a new engine) and show (a source, a figure, a real case).
 
+   A what-if is never an entry (#572, docs/ONE-WORLD.md §4): an engine's answer with a guess assumed (src/engines/path.js
+   carry(stack, { assume }), its result marked assumed) asks a question and keeps nothing. An entry that carries one,
+   anywhere in it, is refused (assumed), so the field of attempts stays comparable.
+
    Nothing here is voted on and nobody gives points. settle() derives every standing from the entries alone:
    a design is right or broken; among the right ones of a piece, those no other beats on both size and speed hold
    a record, and the smallest of them is the one inside the shared computer. So the same ledger gives the same
@@ -160,8 +164,16 @@ export function caseOk(p, seq) {
 
 /* ---- one entry, checked against everything before it. W: the world so far (made by settle). ---- */
 const no = (reason, more) => Object.assign({ ok: false, reason }, more || {});
+/* does an entry carry a what-if anywhere in it (an assume or an assumed, at any depth, within reason) */
+const ASSUMED = new Set(['assume', 'assumed']);
+function whatIfIn(x, depth = 0) {
+  if (x === null || typeof x !== 'object' || depth > 8) return false;
+  if (Array.isArray(x)) return x.some(v => whatIfIn(v, depth + 1));
+  return Object.keys(x).some(k => (ASSUMED.has(k) && x[k] != null) || whatIfIn(x[k], depth + 1));
+}
 export function checkEntry(e, W) {
   if (!isObj(e)) return no('id');
+  if (whatIfIn(e)) return no('assumed');
   const m = typeof e.id === 'string' ? ID.exec(e.id) : null; if (!m || !realDay(m[1])) return no('id');
   if (m[2] !== e.kind || !KINDS.includes(e.kind)) return no('kind');
   if (Object.keys(e).some(k => k !== 'id' && k !== 'draft' && !FIELDS[e.kind].includes(k))) return no('fields');
