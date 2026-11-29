@@ -361,15 +361,15 @@
 .sk-keep .kicker, .sk-kept .kicker { margin: 0; }
 
 /* the model horizon's words (#574) and the mind's beat (#575): small words on the picture, tapped for one line */
-.sk-horiz, .sk-beat { position: absolute; z-index: 8; border: 0; background: color-mix(in srgb, var(--bg) 82%, transparent); border-radius: 6px; padding: 2px 6px; min-height: 20px; font: 500 11.5px/1.2 var(--mono); letter-spacing: .02em; cursor: pointer; white-space: nowrap; }
-.sk-horiz { color: var(--muted); transform: translate(0, -50%); }
-.sk-horiz:hover, .sk-horiz:focus-visible { color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
-.sk-beat { color: var(--accent); transform: translate(0, -50%); }
-.sk-beat.bad { color: var(--bad); }
-.sk-beat.end { transform: translate(-100%, -50%); }
+.stackv .sk-horiz, .stackv .sk-beat { position: absolute; z-index: 8; border: 0; background: color-mix(in srgb, var(--bg) 82%, transparent); border-radius: 6px; padding: 2px 6px; min-height: 20px; font: 500 11.5px/1.2 var(--mono); letter-spacing: .02em; cursor: pointer; white-space: nowrap; }
+.stackv .sk-horiz { color: var(--muted); transform: translate(0, -50%); }
+.stackv .sk-horiz:hover, .stackv .sk-horiz:focus-visible { color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+.stackv .sk-beat { color: var(--accent); transform: translate(0, -50%); }
+.stackv .sk-beat.bad { color: var(--bad); }
+.stackv .sk-beat.end { transform: translate(-100%, -50%); }
 .sk-beat:hover, .sk-beat:focus-visible { box-shadow: inset 0 0 0 1px currentColor; }
-.sk-snd[aria-pressed=true] { color: var(--accent); }
-@media (max-width: 759px) { .sk-horiz { font-size: 10.5px; padding: 2px 5px; } .sk-beat { font-size: 10.5px; } }
+.stackv .sk-snd[aria-pressed=true] { color: var(--accent); }
+@media (max-width: 759px) { .stackv .sk-horiz { font-size: 10.5px; padding: 2px 5px; } .stackv .sk-beat { font-size: 10.5px; } }
 .sk-beat canvas { display: none; }
 .sk-beat.head { display: inline-flex; align-items: center; gap: 6px; }
 .sk-beat.head canvas { display: block; width: 96px; height: 20px; }
