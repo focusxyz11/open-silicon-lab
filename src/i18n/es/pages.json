@@ -1,7 +1,6 @@
 {
  "page.preview": "El laboratorio crece lugar a lugar: algunos niveles son todavía dibujos planos, a la espera de construirse en 3D.",
  "page.map.k": "El mundo de los chips",
- "page.map.lead": "El laboratorio como un corte del terreno: la vida de un chip a lo largo de la superficie, cada lugar excavado hacia abajo en sus niveles y, bajo cada chip, las mismas cuatro profundidades.",
  "page.map.keyHere": "de donde vienes",
  "page.map.keyBeen": "has estado aquí",
  "page.map.keyTodo": "un reto por jugar",
@@ -83,5 +82,14 @@
  "page.lat.q.cells.machine": "Una bacteria que detecta, decide y actúa para una sola necesidad: ¿qué le pedirías que hiciera?",
  "page.lat.q.cells.intelligence": "¿Podría una colonia de células aprender de lo que le ocurre?",
  "page.lat.q.yours": "¿Qué más podría calcular aquí? Cada columna empezó siendo la idea extraña de alguien.",
- "invent.status.guess": "Una conjetura"
+ "invent.status.guess": "Una conjetura",
+ "page.map.pulled": "El laboratorio visto desde lejos: la vida de un chip a lo ancho, la cercanía hacia abajo, de la isla al átomo. Estás iluminado donde estabas, tu rastro pasa por las casillas que visitaste, y una casilla con más por descubrir lo dice.",
+ "page.map.down": "Más cerca ↓",
+ "page.map.isle": "La isla",
+ "page.map.machine": "Máquina",
+ "page.map.backIn": "↓ Volver a entrar",
+ "page.map.more": "{n} más aquí: retos por jugar y preguntas aún no encontradas",
+ "page.map.moreK": "más aquí",
+ "page.map.sure": "Qué tan seguro",
+ "page.map.sureK": "Lo más que hace el laboratorio en cada casilla:"
 }

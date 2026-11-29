@@ -1,7 +1,6 @@
 {
  "page.preview": "Le labo grandit lieu par lieu : certains niveaux ne sont encore que des dessins à plat, en attendant d’être construits en 3D.",
  "page.map.k": "Le monde des puces",
- "page.map.lead": "Le labo comme une coupe dans le sol : la vie d’une puce le long de la surface, chaque lieu creusé jusqu’à ses niveaux, et sous chaque puce les quatre mêmes profondeurs.",
  "page.map.keyHere": "d’où vous venez",
  "page.map.keyBeen": "déjà visité",
  "page.map.keyTodo": "un défi à relever",
@@ -83,5 +82,14 @@
  "page.lat.q.cells.machine": "Une bactérie qui perçoit, décide et agit pour un seul besoin : que lui demanderiez-vous de faire ?",
  "page.lat.q.cells.intelligence": "Une colonie de cellules pourrait-elle apprendre de ce qui lui arrive ?",
  "page.lat.q.yours": "Quoi d’autre pourrait calculer ici ? Chaque colonne a commencé par l’idée étrange de quelqu’un.",
- "invent.status.guess": "Une supposition"
+ "invent.status.guess": "Une supposition",
+ "page.map.pulled": "Le labo vu de loin : la vie d’une puce en travers, la distance en descendant, de l’île jusqu’à l’atome. Vous êtes éclairé là où vous étiez, votre trace passe par les cases où vous êtes allé, et une case qui a encore à offrir le dit.",
+ "page.map.down": "De plus près ↓",
+ "page.map.isle": "L’île",
+ "page.map.machine": "Machine",
+ "page.map.backIn": "↓ Y retourner",
+ "page.map.more": "{n} de plus ici : des défis à jouer et des questions pas encore rencontrées",
+ "page.map.moreK": "encore ici",
+ "page.map.sure": "Quelle certitude",
+ "page.map.sureK": "Le plus que le labo fait dans chaque case :"
 }

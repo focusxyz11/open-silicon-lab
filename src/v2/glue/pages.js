@@ -28,10 +28,13 @@ import { tuneInput, tuneType } from '../tunebox.js';
 import { WORLD_IDS } from '../../data/worlds.js';
 import { SEEK, foundAt } from '../../data/seek.js';
 import { V, $, esc, qColor, follow, followW } from '../shell.js';
-import { STAGES, stageOfPlace, unOn } from '../../engines/way.js';
+import { STAGES, unOn, STUDIO_LEVELS, stageOfChallenge } from '../../engines/way.js';
+import * as Focus from '../../engines/focus.js';
 import { latticeHtml, drawWires } from '../lattice.js';
 import { pathOf } from '../../data/lattice.js';
-import { RUNGS } from '../../data/path.js';
+import { RUNGS, FACES, FACE_OF, FID as PATH_FID } from '../../data/path.js';
+import { FIDS, rankOf, LEVELS as FID_LEVELS, labFid } from '../../data/fidelity.js';
+import { glyph } from '../fid.js';
 import { QUESTIONS } from '../../data/frame.js';
 import { footHtml as labFoot } from '../foot.js';
 
@@ -66,58 +69,137 @@ export function create() {
     if (mb && mb.classList.contains('lat-to')) { const c = V.page.querySelector('.lat-c.lit[data-m="' + latMatter + '"]'); if (c) c.scrollIntoView({ block: 'center' }); }
   });
   addEventListener('resize', () => { if (latOn && !V.page.hidden) drawWires(V.page); });
+  /* the Map is the world pulled back (#578, docs/ONE-WORLD.md §5): the grid of how close and the stage, every view of
+     the lab placed in it by its focus (src/engines/focus.js). Across, a chip's life round the loop; down, how close,
+     from the island's places through your stack's rungs to the atom, the four every chip shares at the foot. Pulled
+     back from a view, you are lit where you were, with the way back in; your trail runs through the cells you have
+     been to, in the order you went; a cell that still holds a challenge to play or a question not met says so (more
+     here); and the grid can be tinted by how sure the lab is in each cell (docs/ONE-WORLD.md §4) */
+  const ROWS = Focus.RUNGS, SHARED_ROWS = Game.SHARED;
+  const rowName = r => t(r === 'world' ? 'page.map.isle' : r === 'machine' ? 'page.map.machine' : 'depth.' + r + '.name');
+  const cellKey = (r, st) => r + '.' + st;
+  /* every view the Map leads to, the canonical first: the dive, the chip's layers, the line, the studio and its bench,
+     the flights, then the same depths in the other worlds; then your stack's rungs, at each stage they have a face */
+  let catalogue = null;
+  const catalogueOf = () => catalogue || (catalogue = (() => {
+    const L = [], seen = new Set(), add = (href, level, place, kind) => { if (!href || seen.has(href)) return; seen.add(href); const f = Focus.focusOf(href); if (!f.rung || !f.stage || f.rung === 'world') return; L.push({ href, level, place, kind, cell: cellKey(f.rung, f.stage) }); };
+    V.DIVE_LEVELS.forEach(lv => add('#/dive/' + lv, lv, 'datacentre', 'view'));
+    V.DIVE_LEVELS.forEach((lv, i) => add('#/chip/' + i + '/build', lv, 'fab', 'view'));
+    Object.entries(Game.INSIDE).forEach(([p, ls]) => ls.forEach(l => add(V.levelHref(p, l), l.depth, p, 'view')));
+    STUDIO_LEVELS.forEach(lv => add('#/studio/' + lv, lv, 'studio', 'view'));
+    RUNGS.forEach(r => FACES.forEach(fc => { if (FACE_OF[r] && FACE_OF[r][fc] && !FACE_OF[r][fc].none) add('#/stack' + (fc === 'use' ? '' : '/' + fc) + '/' + r, r, null, 'stack'); }));
+    return L; })());
+  /* how sure the lab is in a cell: the most it does there (a level drawn, a rung of your stack, a challenge's engine) */
+  const sureOf = (items, chs) => { const fs = items.map(x => (x.kind === 'stack' ? PATH_FID[x.level] : (FID_LEVELS[x.level] || {}).f)).concat(chs.map(c => (labFid(c) || {}).f)).filter(Boolean);
+    return fs.length ? fs.reduce((a, b) => (rankOf(b) > rankOf(a) ? b : a)) : null; };
+  /* where you came from: the address the Map was pulled back from, else the reading page's way back */
+  const cameFrom = () => Focus.fromOf(location.hash) || ((V.page.querySelector('.f2back') || { getAttribute: () => null }).getAttribute('href'));
+  let sureOn = false, pickCell = null;
   function mapHtml() {
     const B = beenSet(), ch = Game.CHALLENGES, doneN = L => L.filter(c => Game.isDone(V.S, c.id)).length;
     /* a challenge is a dot: its name on hover and focus, filled once done */
     const dot = (href, name, on) => '<a href="' + esc(href) + '" class="' + (on ? 'on' : '') + '" title="' + esc(name + (on ? ' · ' + t('page.map.done') : '')) + '" aria-label="' + esc(name + (on ? ' · ' + t('page.map.done') : '')) + '"></a>';
     const dots = L => L.length ? '<span class="wm-dots">' + L.map(c => dot(V.doHref(c), titleOf(c), Game.isDone(V.S, c.id))).join('') + '</span>' : '';
     const placeOf = c => (c.kind === 'break' ? 'village' : c.need ? 'lab' : c.place);
-    /* the cut: every place stands on the ground (the loop) in a track of its own; a place with levels digs a shaft as deep
-       as it has levels, and a place with a chip inside (its levels go on into the four depths) digs on through them */
-    const shared = p => (Game.INSIDE[p] || []).filter(l => Game.SHARED.includes(l.depth));
-    const W = { shaft: 1, pin: 0.7 }, tracks = [], down = [];
-    STAGES.forEach(st => Game.PLACES.filter(p => (stageOfPlace(p) || 'open') === st).forEach(p => tracks.push({ p, w: (Game.INSIDE[p] || []).some(l => !Game.SHARED.includes(l.depth)) ? W.shaft : W.pin })));
-    const sum = tracks.reduce((s, x) => s + x.w, 0);
-    let at = 0; for (const x of tracks) { x.x = (100 * at / sum).toFixed(3) + '%'; at += x.w; if (shared(x.p).length) down.push(x); }
-    const cols = STAGES.map((st, i) => {
-      const places = Game.PLACES.filter(p => (stageOfPlace(p) || 'open') === st);
-      return '<div class="wm-col" data-stage="' + st + '" style="grid-column: span ' + places.length + '"><div class="wm-st"><span>0' + (i + 1) + '</span>' + esc(t('loop.stage.' + st)) + '</div>' + places.map(p => {
-        const href = '#/place/' + p, L = (Game.INSIDE[p] || []).filter(l => !Game.SHARED.includes(l.depth)), S = shared(p), own = ch.filter(c => placeOf(c) === p && (!c.at || !L.some(l => l.depth === c.at)) && !Game.SHARED.includes(c.at));
-        const lv = l => { const lh = V.levelHref(p, l); return [lh, B[lh] ? ' been' : '']; };
-        return '<div class="wm-pl ' + (L.length ? 'shaft' : 'pin') + (S.length ? ' chip' : '') + (B[href] ? ' been' : '') + '"><div class="wm-ph"><a class="wm-pn" href="' + esc(href) + '">' + esc(t('map.' + p + '.t')) + '</a>' + dots(own) + '</div><div class="wm-sh">' +
-          (L.length ? '<ol>' + L.map(l => { const [lh, bn] = lv(l), atL = ch.filter(c => placeOf(c) === p && c.at === l.depth); return '<li class="' + bn + '"><a href="' + esc(lh) + '">' + esc(t('depth.' + l.depth + '.name')) + '</a>' + dots(atL) + '</li>'; }).join('') + '</ol>' : '') +
-          /* on a narrow window the shaft cannot be drawn on through the ground: its way on into the four depths is beside it */
-          (S.length ? '<p class="wm-tail">' + S.map(l => { const [lh, bn] = lv(l); return '<a class="' + bn.trim() + '" href="' + esc(lh) + '">' + esc(t('depth.' + l.depth + '.name')) + '</a>'; }).join('') + '</p>' : '') + '</div></div>'; }).join('') + '</div>'; }).join('');
-    /* the ground: the four depths, each a rung of your stack (src/data/path.js), crossed by the shafts that reach them */
-    const every = Game.SHARED.map((dp, i) => { const lh = V.levelHref('datacentre', { world: 'datacentre', depth: dp }), r = RUNGS.indexOf(dp);
-      const cross = down.map(x => { const l = shared(x.p).find(y => y.depth === dp); if (!l) return ''; const h = V.levelHref(x.p, l), nm = t('map.' + x.p + '.t') + ' · ' + t('depth.' + dp + '.name');
-        return '<a class="wm-cr' + (B[h] ? ' been' : '') + '" href="' + esc(h) + '" style="--x:' + x.x + '" title="' + esc(nm) + '" aria-label="' + esc(nm) + '"></a>'; }).join('');
-      return '<li class="s' + i + (B[lh] ? ' been' : '') + '"><span class="wm-sn"><a href="' + esc(lh) + '">' + esc(t('depth.' + dp + '.name')) + '</a>' + dots(ch.filter(c => c.at === dp)) + '</span>' +
-        (r >= 0 ? '<a class="wm-rung small" href="#/stack/' + dp + '">' + esc(t('page.map.rung', { n: r + 1 })) + '</a>' : '') + cross + '</li>'; }).join('');
-    const tails = down.map(x => '<i class="wm-tl' + (B['#/place/' + x.p] ? ' been' : '') + '" style="--x:' + x.x + '"></i>').join('');
+    /* each challenge in its cell: at its level, at the stage it is played; else on the island, at its place */
+    const chCell = c => { const r = c.at && Focus.rungOf(c.at), st = r && stageOfChallenge(c); return r && st && r !== 'world' ? cellKey(r, st) : null; };
+    const byCell = {}, isle = {}; ch.forEach(c => { const k = chCell(c); if (k) (byCell[k] = byCell[k] || []).push(c); else { const p = placeOf(c); (isle[p] = isle[p] || []).push(c); } });
+    const cat = catalogueOf(), items = {}; cat.forEach(x => (items[x.cell] = items[x.cell] || []).push(x));
+    /* you, and where along would land from here (the bar's stage, hovered) */
+    const from = Focus.fromOf(location.hash), F = from ? Focus.focusOf(from) : null, hereKey = F && F.rung && F.stage ? cellKey(F.rung, F.stage) : null, hereAt = from ? from.split('?')[0] : null;
+    const back = Focus.fromOf(location.hash);
+    /* the questions met: a stop of a thread at a level */
+    const met = k => { const [th, d] = k.split('.'); return (V.S.met[th] || []).includes(d); };
+    const cols = STAGES.map((st, i) => '<div class="wm-col" data-stage="' + st + '"><span>0' + (i + 1) + '</span><b>' + esc(t('loop.stage.' + st)) + '</b></div>').join('');
+    /* the ground: the island's places, each under its stage, with the challenges played there */
+    const ground = STAGES.map(st => { const P = Game.PLACES.filter(p => Focus.columnOf(p) === st), hot = P.some(p => B['#/place/' + p]), here = from && P.some(p => from.split('?')[0] === '#/place/' + p);
+      return '<div class="wm-cell wm-isle' + (hot ? ' been' : '') + (here ? ' here' : '') + '" data-cell="' + cellKey('world', st) + '" data-rung="world" data-stage="' + st + '">' + P.map(p => '<div class="wm-pl' + (B['#/place/' + p] ? ' been' : '') + (from && from.split('?')[0] === '#/place/' + p ? ' here' : '') + '"><a class="wm-pn" href="#/place/' + p + '">' + esc(t('map.' + p + '.t')) + '</a>' + dots(isle[p] || []) + '</div>').join('') + '</div>'; }).join('');
+    const cellHtml = (r, st) => {
+      const k = cellKey(r, st), X = items[k] || [], C = byCell[k] || [];
+      const named = new Set(), links = [], cross = [];
+      X.forEach(x => { if (x.kind === 'stack') return; const nm = t('depth.' + x.level + '.name'); if (named.has(nm)) cross.push(x); else { named.add(nm); links.push(x); } });
+      const stk = X.find(x => x.kind === 'stack');
+      const lv = [...new Set(X.map(x => x.level))], qs = [...new Set(lv.flatMap(l => stopsAt(l)))], more = C.filter(c => !Game.isDone(V.S, c.id)).length + qs.filter(q => !met(q)).length;
+      const been = X.some(x => B[x.href]), here = k === hereKey, sure = sureOf(X, C);
+      if (!X.length && !C.length) return '<div class="wm-cell none" data-cell="' + k + '" data-rung="' + r + '" data-stage="' + st + '"' + (here ? ' data-here' : '') + '></div>';
+      const a = x => '<a class="wm-v' + (B[x.href] ? ' been' : '') + (x.href === hereAt ? ' here' : '') + '" href="' + esc(x.href) + '">' + esc(t('depth.' + x.level + '.name')) + '</a>';
+      const cr = x => { const nm = t('map.' + x.place + '.t') + ' · ' + t('depth.' + x.level + '.name'); return '<a class="wm-cr' + (B[x.href] ? ' been' : '') + (x.href === hereAt ? ' here' : '') + '" href="' + esc(x.href) + '" title="' + esc(nm) + '" aria-label="' + esc(nm) + '"></a>'; };
+      /* your stack's rung at this stage: three plates, named where nothing else is (the mind, in use) */
+      const sk = stk ? '<a class="wm-sk' + (links.length ? '' : ' wm-skn') + (B[stk.href] ? ' been' : '') + (stk.href === hereAt ? ' here' : '') + '" href="' + esc(stk.href) + '" title="' + esc(t('page.map.rung', { n: RUNGS.indexOf(r) + 1 })) + '"' + (links.length ? ' aria-label="' + esc(t('page.map.rung', { n: RUNGS.indexOf(r) + 1 })) + '"' : '') + '><span class="wm-ski"><i></i><i></i><i></i></span>' + (links.length ? '' : '<span>' + esc(t('page.map.rung', { n: RUNGS.indexOf(r) + 1 })) + '</span>') + '</a>' : '';
+      return '<div class="wm-cell' + (been ? ' been' : '') + (here ? ' here' : '') + (more ? ' more' : '') + (sure ? ' f-' + sure : '') + '" data-cell="' + k + '" data-rung="' + r + '" data-stage="' + st + '"' + (sure ? ' data-sure="' + sure + '"' : '') + '>' +
+        '<span class="wm-cl">' + links.map(a).join('') + cross.map(cr).join('') + sk + '</span>' + dots(C) +
+        (more ? '<span class="wm-more small" title="' + esc(t('page.map.more', { n: more })) + '">+' + more + '</span>' : '') +
+        (here && back ? '<span class="wm-br"></span><a class="wm-in small" data-backin href="' + esc(back) + '">' + esc(t('page.map.backIn')) + '</a>' : '') + '</div>'; };
+    const row = r => '<div class="wm-rl" data-rung="' + r + '">' + (RUNGS.includes(r) ? '<a href="#/stack/' + r + '">' + esc(rowName(r)) + '</a><span class="small">' + esc(t('page.map.rung', { n: RUNGS.indexOf(r) + 1 })) + '</span>' : '<b>' + esc(rowName(r)) + '</b>') + '</div>' + STAGES.map(st => cellHtml(r, st)).join('');
+    const upper = ROWS.filter(r => r !== 'world' && !SHARED_ROWS.includes(r)), lower = ROWS.filter(r => SHARED_ROWS.includes(r));
+    const grid = '<div class="wm-world' + (hereKey ? ' haveyou' : '') + '"><svg class="wm-trail" aria-hidden="true"></svg><div class="wm-rl wm-c0"><span class="small">' + esc(t('page.map.down')) + '</span></div>' + cols +
+      '<div class="wm-rl" data-rung="world"><b>' + esc(rowName('world')) + '</b></div>' + ground + upper.map(row).join('') +
+      '<p class="wm-evk small"><span>' + esc(t('page.map.every')) + '</span><a href="#/stack">' + esc(t('page.map.stack')) + '</a></p><ol class="wm-every">' + lower.map(r => '<li data-rung="' + r + '">' + row(r) + '</li>').join('') + '</ol></div>';
     /* the first page's twelve challenges, played there (src/v2/hold.js) and counted with the lab's: the way in, above the loop */
-    const F = Game.firstPage(localStorage), fN = F.filter(c => c.done).length, all = ch.length + F.length, got = doneN(ch) + fN;
-    const first = '<div class="wm-first"><p class="wm-fl' + (Object.keys(B).some(k => k === '#/' || k.startsWith('#/hold')) ? ' been' : '') + '"><span class="wm-axis small">' + esc(t('page.map.hold')) + '</span><a href="#/">' + esc(t('hd.hero.k')) + '</a><span class="wm-dots">' +
-      F.map(c => dot(c.href, t('hd.ch.' + c.id), c.done)).join('') + '</span><span class="wm-n small">' + fN + '/' + F.length + '</span></p></div>';
+    const Fp = Game.firstPage(localStorage), fN = Fp.filter(c => c.done).length, all = ch.length + Fp.length, got = doneN(ch) + fN;
+    const first = '<div class="wm-first"><p class="wm-fl' + (Object.keys(B).some(k => k === '#/' || k.startsWith('#/hold')) ? ' been' : '') + (from && /^#\/(hold|$)/.test(from) ? ' here' : '') + '"><span class="wm-axis small">' + esc(t('page.map.hold')) + '</span><a href="#/">' + esc(t('hd.hero.k')) + '</a><span class="wm-dots">' +
+      Fp.map(c => dot(c.href, t('hd.ch.' + c.id), c.done)).join('') + '</span><span class="wm-n small">' + fN + '/' + Fp.length + '</span></p></div>';
     const arr = '<p class="wm-arr small" role="group" aria-label="' + esc(t('page.map.arrange')) + '"><span>' + esc(t('page.map.arrange')) + '</span>' +
       '<a href="#/log"' + (latOn ? '' : ' aria-current="true"') + '>' + esc(t('page.map.byLife')) + '</a><a href="#/log/lattice"' + (latOn ? ' aria-current="true"' : '') + '>' + esc(t('page.map.byMatter')) + '</a></p>';
     const beenN = Game.PLACES.filter(p => B['#/place/' + p]).length;
     /* the key, right over the picture it reads */
-    const key = '<p class="wm-key small">' + [[1, 'keyBeen'], [0, 'keyHere'], [2, 'keyTodo'], [3, 'keyDone']].map(([k, w]) => '<span class="wm-ki k' + k + '"><span class="wm-k' + k + '"></span>' + esc(t('page.map.' + w)) + '</span>').join('') + '</p>';
-    /* a cross-section of the chip world: the loop is the ground line, every place stands on it and digs down into its
-       levels, and under them all lie the four depths every chip shares, each a finer grain */
-    return '<section class="cwmap' + (latOn ? ' lattice' : '') + '"><header class="wm-head f2rhead"><p class="kicker">' + esc(t('loop.map')) + '</p><h1>' + esc(t('page.map.k')) + '</h1>' + arr + '<p class="lead">' + esc(t(latOn ? 'page.lat.lead' : 'page.map.lead')) + '</p>' +
+    const key = '<p class="wm-key small">' + [[1, 'keyBeen'], [0, 'keyHere'], [4, 'moreK'], [2, 'keyTodo'], [3, 'keyDone']].filter(([k]) => !latOn || k !== 4).map(([k, w]) => '<span class="wm-ki k' + k + '"><span class="wm-k' + k + '"></span>' + esc(t('page.map.' + w)) + '</span>').join('') + '</p>';
+    /* how sure: a tint over the grid, and its four marks */
+    const sure = '<div class="wm-sure"><button type="button" class="chipb" data-wmsure aria-pressed="' + sureOn + '">' + glyph('computed') + esc(t('page.map.sure')) + '</button>' +
+      '<span class="wm-sk2 small"' + (sureOn ? '' : ' hidden') + '>' + esc(t('page.map.sureK')) + ' ' + FIDS.map(f => '<span class="wm-fk f-' + f + '"><i></i>' + esc(t('fid.' + f + '.t')) + '</span>').join('') + '</span></div>';
+    return '<section class="cwmap' + (latOn ? ' lattice' : '') + (sureOn ? ' sure' : '') + '"><header class="wm-head f2rhead"><p class="kicker">' + esc(t('loop.map')) + '</p><h1>' + esc(t('page.map.k')) + '</h1>' + arr + '<p class="lead">' + esc(t(latOn ? 'page.lat.lead' : 'page.map.pulled')) + '</p>' +
       (latOn ? key : '') + '<p class="wm-cnt small"><b>' + esc(t('page.map.ch', { n: got, of: all })) + '</b><b class="wm-bn">' + esc(beenN ? t('page.map.been', { n: beenN, of: Game.PLACES.length }) : t('page.map.start')) + '</b></p>' +
       /* a jump to anything by name (the / key opens it) */
       '<div class="jump wm-jump"><input type="search" data-jump autocomplete="off" placeholder="' + esc(t('jump.ph')) + '" aria-label="' + esc(t('jump.ph')) + '"><div class="jumpres" data-jumpres></div></div></header>' +
-      (latOn ? latticeOf(B) : '<div class="wm-x">' + first + '<div class="wm-axis wm-across small"><span>' + esc(t('page.map.across')) + '</span>' + key + '<span>' + esc(t('page.map.turn')) + '</span></div><div class="wm-grid" style="grid-template-columns:' + tracks.map(x => 'minmax(0,' + x.w + 'fr)').join(' ') + '">' + cols + '</div>' +
-      '<div class="wm-every">' + tails + '<p class="wm-axis small"><span>' + esc(t('page.map.every')) + '</span><a href="#/stack">' + esc(t('page.map.stack')) + '</a></p><ol>' + every + '</ol></div></div>') + '</section>';
+      (latOn ? latticeOf(B) : '<div class="wm-x">' + first + '<div class="wm-axis wm-across small"><span>' + esc(t('page.map.across')) + '</span>' + key + '<span>' + esc(t('page.map.turn')) + '</span></div>' + sure + grid +
+        '<div class="wm-pick" data-wmpick hidden></div></div>') + '</section>';
   }
+  /* your trail through the grid: the cells of the addresses you arrived at, in the order you went (the newest last),
+     the same cell twice in a row once; it ends where you were */
+  function drawTrail() {
+    const g = V.page.querySelector('.cwmap .wm-world'), svg = g && g.querySelector('.wm-trail'); if (!svg) return;
+    let K = []; try { K = Object.keys(JSON.parse(localStorage.getItem(BEEN_KEY) || '{}')); } catch (e) { /* no storage: no trail */ }
+    const from = cameFrom(); if (from) K.push(from.split('?')[0]);
+    /* each stop: the link to it where the grid has one (a place, a level), else its cell */
+    const stops = []; K.map(unOn).forEach(h => { const f = Focus.focusOf(h); if (!f.rung || !f.stage) return; const k = cellKey(f.rung, f.stage), a = [...g.querySelectorAll('.wm-cell[data-cell="' + k + '"] a[href]')].find(x => x.getAttribute('href') === h), id = a ? h : k;
+      if (!stops.length || stops[stops.length - 1].id !== id) stops.push({ id, k, a }); });
+    const R = g.getBoundingClientRect(), pts = stops.slice(-16).map(({ k, a }) => { const c = a && a.offsetWidth ? (a.closest('.wm-pl') || a) : g.querySelector('.wm-cell[data-cell="' + k + '"]'); if (!c || !c.offsetWidth) return null; const r = c.getBoundingClientRect();
+      return a ? [r.left - R.left + 4, r.top - R.top + r.height / 2] : [r.left - R.left + Math.min(18, r.width / 2), r.top - R.top + Math.min(r.height / 2, 22)]; }).filter(Boolean);
+    svg.setAttribute('viewBox', '0 0 ' + Math.round(R.width) + ' ' + Math.round(R.height)); svg.setAttribute('width', Math.round(R.width)); svg.setAttribute('height', Math.round(R.height));
+    if (pts.length < 2) { svg.innerHTML = ''; return; }
+    svg.innerHTML = '<polyline points="' + pts.map(p => p.map(v => v.toFixed(1)).join(',')).join(' ') + '"/>' + pts.slice(0, -1).map(p => '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3"/>').join('');
+  }
+  /* opened by its address alone, the Map marks where you came from by the reading page's way back (src/v2/frame2.js) */
+  function markHere() { if (latOn || Focus.fromOf(location.hash)) return; const to = cameFrom(), g = V.page.querySelector('.cwmap .wm-world'); if (!to || !g) return;
+    const f = Focus.focusOf(to), at = to.split('?')[0];
+    if (f.rung && f.stage) { const c = g.querySelector('.wm-cell[data-cell="' + cellKey(f.rung, f.stage) + '"]'); if (c) { c.classList.add('here'); g.classList.add('haveyou'); } }
+    V.page.querySelectorAll('.cwmap .wm-v, .cwmap .wm-cr, .cwmap .wm-sk, .cwmap .wm-pn').forEach(a => { if (a.getAttribute('href') === at) (a.matches('.wm-pn') ? a.closest('.wm-pl') : a).classList.add('here'); });
+    if (/^#\/(hold|$)/.test(at)) { const fl = V.page.querySelector('.cwmap .wm-fl'); if (fl) fl.classList.add('here'); } }
+  /* pulled back from a view, the view closes into your cell, and the Map opens round it (src/v2/app.js portalAt) */
+  function portalHere() { const c = V.page.querySelector('.cwmap .wm-cell.here, .cwmap .wm-fl.here'); if (!c) return; let r = c.getBoundingClientRect();
+    /* your cell in view, a little above the middle */
+    if (r.bottom > innerHeight - 40) { V.page.scrollTop += r.top - innerHeight * 0.38; r = c.getBoundingClientRect(); }
+    V.portalAt({ x: (r.left + Math.min(r.width / 2, 40)) / innerWidth, y: (r.top + Math.min(r.height / 2, 30)) / innerHeight }); }
+  /* on a phone a cell is a square: tapped, what it holds opens under the grid */
+  const phone = () => innerWidth <= 720;
+  function pick(cell) { const P = V.page.querySelector('[data-wmpick]'); if (!P) return; V.page.querySelectorAll('.cwmap .wm-cell.picked').forEach(c => c.classList.remove('picked'));
+    if (!cell || !phone()) { P.hidden = true; pickCell = null; return; }
+    pickCell = cell.dataset.cell; cell.classList.add('picked'); const [r, st] = pickCell.split('.');
+    P.innerHTML = '<p class="kicker">' + esc(rowName(r)) + ' · ' + esc(t('loop.stage.' + st)) + '</p><div class="wm-pc">' + cell.innerHTML + '</div>'; P.hidden = false; }
+  /* the bar's stage, hovered: the cell where along would land from where you were (src/v2/app.js) */
+  V.mapPreview = stage => { const g = V.page.querySelector('.cwmap .wm-world'); if (!g || V.page.hidden) return; g.querySelectorAll('.wm-cell.pv').forEach(c => c.classList.remove('pv'));
+    const from = cameFrom(); if (!stage || !from) return; const to = Focus.alongFrom(from, stage); if (!to) return; const f = Focus.focusOf(to); if (!f.stage) return;
+    const c = g.querySelector('.wm-cell[data-cell="' + cellKey(f.rung === 'world' || !f.rung ? 'world' : f.rung, f.stage) + '"]'); if (c) c.classList.add('pv'); };
+  V.page.addEventListener('click', e => {
+    if (!e.target.closest('.cwmap')) return;
+    const sb = e.target.closest('[data-wmsure]'); if (sb) { sureOn = !sureOn; const m = V.page.querySelector('.cwmap'); m.classList.toggle('sure', sureOn); sb.setAttribute('aria-pressed', String(sureOn)); m.querySelector('.wm-sk2').hidden = !sureOn; return; }
+    /* back in: the view opens from your cell, as it closed into it */
+    const bi = e.target.closest('[data-backin]'); if (bi) { const r = (bi.closest('.wm-cell') || bi).getBoundingClientRect(); V.portalAt({ x: (r.left + r.width / 2) / innerWidth, y: (r.top + r.height / 2) / innerHeight }); V.nextMove = 'in'; return; }
+    const c = phone() && !e.target.closest('a') && e.target.closest('.wm-world .wm-cell:not(.none)'); if (c) pick(pickCell === c.dataset.cell ? null : c);
+  });
+  addEventListener('resize', () => { if (!latOn && !V.page.hidden && V.page.querySelector('.cwmap .wm-world')) drawTrail(); });
   /* the lab's footer (src/v2/foot.js), at the foot of the Map: Your log there, with how far you have come */
   const footHtml = () => { const F = Game.firstPage(localStorage); return labFoot({ done: Game.CHALLENGES.filter(c => Game.isDone(V.S, c.id)).length + F.filter(c => c.done).length, of: Game.CHALLENGES.length + F.length, here: location.hash }); };
-  /* where you came from, marked on the Map (the reading page's way back names it, src/v2/frame2.js) */
-  function markHere() { const bk = V.page.querySelector('.f2back'), to = bk && bk.getAttribute('href'); if (!to || latOn) return;
-    for (const a of V.page.querySelectorAll('.cwmap .wm-pn, .cwmap li > a, .cwmap .wm-sn > a, .cwmap .wm-fl > a, .cwmap .wm-cr, .cwmap .wm-tail a')) if (a.getAttribute('href') === to) (a.matches('.wm-cr, .wm-tail a') ? a : a.closest('li, .wm-pl, .wm-fl')).classList.add('here'); }   /* i18n-ok: selectors */
   function showPage(k0) {
     V.pageNow = k0;
     if (k0 !== 'log') return showLog(k0);
@@ -125,7 +207,9 @@ export function create() {
     const parts = V.partsOf(location.hash); latOn = parts[1] === 'lattice'; latPath = latOn && pathOf(parts[2]) ? parts[2] : null;
     if (latOn && !FACT) facts().then(() => { if (latOn && V.partsOf(location.hash)[0] === 'log') latDraw(); });
     V.page.innerHTML = '<div class="inner">' + mapHtml() + '<p class="small muted wm-note">' + esc(t('page.preview')) + '</p>' + footHtml() + '</div>'; V.page.hidden = false; V.page.scrollTop = 0;
-    requestAnimationFrame(() => { if (latOn) drawWires(V.page); else markHere(); });
+    /* drawn once more when the reading page's way back is in (where you came from, if the address does not say) */
+    if (!latOn) { portalHere(); pickCell = null; }
+    requestAnimationFrame(() => { if (latOn) return drawWires(V.page); markHere(); drawTrail(); const h = V.page.querySelector('.cwmap .wm-cell.here'); if (h && phone()) pick(h); });
   }
   /* Your log (#/you; #/challenges opens it at the challenges), reached from the foot of every page: never a list of
      everything. At the top, three counts; then two columns: what you did (the next challenge, then the challenges of
