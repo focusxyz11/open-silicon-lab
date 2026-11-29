@@ -17,7 +17,7 @@ export default function lab(L) {
   const after = () => { if (M.evaluate(set()).met) win(); draw(); fx(); return true; };
   const uw = p => t('sns.uw', { v: fmtNum(p >= 1e-4 ? Math.round(p * 1e6) : +(p * 1e6).toPrecision(2)) });
   const bytes = b => (b >= 1e6 ? t('sns.mbs', { v: fmtNum(+(b / 1e6).toPrecision(3)) }) : b >= 1e3 ? t('sns.kbs', { v: fmtNum(+(b / 1e3).toPrecision(3)) }) : t('sns.bs', { v: fmtNum(Math.round(b)) }));
-  const BX = 118, BW = 172;
+  const BX = 118, BW = 130;   /* room after the longest bar (2.5 mW) for its readout */
   const x = p => BX + BW * Math.max(0, Math.min(1, (Math.log10(Math.max(p, 1e-12)) - LO) / (HI - LO)));
 
   function figure(o, r, C) {
@@ -45,7 +45,7 @@ export default function lab(L) {
       s += '<text class="ax' + (w === lit ? ' on' : '') + '" x="6" y="' + (y + 11) + '">' + esc(t('sns.w.' + w)) + '</text>';
       let at = BX;
       PARTS.forEach(p => { const f = R.power > 0 ? R.parts[p] / R.power : 0, d = len * f; if (d > 0.2) s += '<rect class="snbar ' + p + (w === lit ? ' on' : '') + '" x="' + at.toFixed(1) + '" y="' + y + '" width="' + d.toFixed(1) + '" height="14"/>'; at += d; });
-      s += '<text class="snval' + (w === lit ? ' on' : '') + '" x="' + Math.min(296, end + 3).toFixed(1) + '" y="' + (y + 11) + '" text-anchor="' + (end > 250 ? 'end' : 'start') + '">' + esc(uw(R.power)) + '</text>';
+      s += '<text class="snval' + (w === lit ? ' on' : '') + '" x="' + (end + 4).toFixed(1) + '" y="' + (y + 11) + '">' + esc(uw(R.power)) + '</text>';
     });
     const gx = x(M.GOAL.power);
     s += '<line class="sngoal" x1="' + gx.toFixed(1) + '" x2="' + gx.toFixed(1) + '" y1="119" y2="192"/><text class="ax" x="' + gx.toFixed(1) + '" y="205" text-anchor="middle">' + esc(t('sns.fig.goal', { p: uw(M.GOAL.power) })) + '</text>';
