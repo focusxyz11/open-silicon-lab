@@ -307,4 +307,4 @@ Recorded in the repository on the day (the first version of this file); kept wor
   of standalone facts (`docs/prototypes/landing/`); the owner chose One: the visitor feels the point (fifty years of
   doubling ending) in the first press instead of reading it, with the page's own gesture, and it is an existing state of
   the page with a quieter frame, not a new system. *More room ahead* (×146 million behind, ×14 billion ahead) stays the
-  page's second beat, after the walls. The owner: "One it is. But we can keep improving based on it." Task #TASK.
+  page's second beat, after the walls. The owner: "One it is. But we can keep improving based on it." Task #632 (#617, the first sixty seconds, waits for it).
