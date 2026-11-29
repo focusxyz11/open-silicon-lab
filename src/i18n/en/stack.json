@@ -442,5 +442,12 @@
  "sk.here.emergeMind": "Each chip here only adds and multiplies. Run together as a network, they read handwritten digits: an ability no part of them has.",
  "sk.carry.came": "The square you held through fifty years is your chip now: it lies on the chip’s plate.",
  "sk.carry.pick": "Your chip, carried. Drop it on a rung to ask what it would do there.",
- "sk.carry.drop": "Your chip, carried to the {rung} rung: what would it do here?"
+ "sk.carry.drop": "Your chip, carried to the {rung} rung: what would it do here?",
+ "sk.diff.most": "moved most",
+ "sk.diff.still": "barely moved",
+ "sk.diff.why.moving": "{p} of it goes to moving numbers",
+ "sk.diff.was": "was {v}",
+ "sk.diff.times": "×{x}",
+ "sk.diff.rise": "↑ {p}%",
+ "sk.diff.fall": "↓ {p}%"
 }

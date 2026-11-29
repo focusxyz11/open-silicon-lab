@@ -79,6 +79,7 @@
  "depth.rack.name": "机架",
  "depth.board.name": "电路板",
  "depth.chip.name": "芯片",
+ "depth.machine.name": "机器",
  "depth.block.name": "模块",
  "depth.gate.name": "逻辑门",
  "depth.switch.name": "开关",

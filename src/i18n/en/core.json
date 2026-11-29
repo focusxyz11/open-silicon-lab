@@ -15,6 +15,7 @@
  "depth.board.name": "Board",
  "depth.board.see": "One board: a large accelerator chip in the centre, with memory and power around it.",
  "depth.chip.name": "Chip",
+ "depth.machine.name": "Machine",
  "depth.chip.see": "One chip, about two centimetres across: compute blocks, memory, and the pads that connect it outward.",
  "depth.block.name": "Block",
  "depth.block.see": "Inside one block, one working part of the chip: rows of small ready-made circuits called standard cells, and a grid of memory, joined by wires.",
