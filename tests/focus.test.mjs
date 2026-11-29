@@ -116,3 +116,14 @@ test('the bar names where along lands, for every row of the ways in, in words th
     assert.equal(P.to, alongTo(whereOf(h), s));
   }
 });
+
+test('the first page opens on the whole chip, the fifty years have their own start, and the square is carried into your stack (#579, #582)', () => {
+  for (const h of ['#/', '#/hold/chip', '#/hold/years', '#/hold/years/1990', '#/stack/chip?thing=square', '#/stack/design/gate?thing=square&q=perfect']) assert.equal(addressOf(focusOf(h)), h);
+  assert.equal(focusOf('#/').camera.view, 'hold'); assert.equal(focusOf('#/').time, null);
+  assert.equal(focusOf('#/stack/chip?thing=square').thing, 'square');
+  assert.equal(routeFor('tap', focusOf('#/'), focusOf('#/hold/years')), 'tap');
+  assert.equal(routeFor('scrub', focusOf('#/hold/years'), focusOf('#/hold/years/1990')), 'hold-years');
+  assert.equal(routeFor('tap', focusOf('#/hold/years/1990'), focusOf('#/hold/leak')), 'hold-years');
+  assert.equal(routeFor('hold', focusOf('#/hold/island'), focusOf('#/stack/chip?thing=square')), 'hold-stack');
+  assert.equal(routeFor('hold', focusOf('#/hold/end'), focusOf('#/stack/chip?thing=square')), 'hold-stack');
+});

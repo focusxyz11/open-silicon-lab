@@ -368,4 +368,43 @@ export default async function run() {
       await lp.close();
     }
   }
+  await carried();
+}
+
+/* hold means carry (#579): from the first page's last block, holding its picture carries the square into your stack with
+   no cut. The square is in view at every frame until the stack has it, the stack opens on your chip's rung with the
+   square in its address (?thing=square), and the square settles onto the chip's plate and goes. In the stack, holding
+   picks up your chip */
+async function carried() {
+  const { browser3d, base, problems } = S;
+  for (const [w, h, scheme] of [[1280, 820, 'dark'], [390, 844, 'light']]) {
+    const tag = 'stack: the carry ' + w, cp = await browser3d.newPage({ viewport: { width: w, height: h }, colorScheme: scheme, hasTouch: w < 500 });
+    cp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await cp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } });
+    await cp.goto(base + 'index.html#/hold/end');
+    const ready = await cp.waitForFunction(() => { const p = document.querySelector('#hd-root .dblk .plate[data-id="island"]'); return !!window.__hold && !window.__hold.state().fly && !!p && !!p.querySelector('.goin') && p.getBoundingClientRect().width > 100; }, null, { timeout: 30000 }).then(() => true, () => false);
+    if (!ready) { problems.push(tag + ': the first page\'s last block does not open with your stack'); await cp.close(); continue; }
+    /* a watcher at every frame: from the press until the stack has the square, the square is on the screen */
+    await cp.evaluate(() => { const W = window.__carryW = { frames: 0, gaps: 0, took: false };
+      const tick = () => { const ov = document.getElementById('hd-carry'), v = document.getElementById('stackv');
+        if (ov) { const r = ov.querySelector('.hc-p.ch').getBoundingClientRect(); W.frames++; if (!(r.width > 20 && r.right > 0 && r.left < innerWidth && r.bottom > 0 && r.top < innerHeight)) W.gaps++; }
+        else if (W.frames) { W.took = !!v && !v.hidden; return; }
+        requestAnimationFrame(tick); };
+      requestAnimationFrame(tick);
+      const p = document.querySelector('#hd-root .dblk .plate[data-id="island"]'); p.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' })); });
+    const done = await cp.waitForFunction(() => { const W = window.__carryW, s = window.__stack; return W.took && !!s && s.view.level === 'rung' && s.view.i === 4 && location.hash === '#/stack/chip?thing=square'; }, null, { timeout: 40000, polling: 200 }).then(() => true, () => false);
+    await cp.evaluate(() => window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })));
+    const W = await cp.evaluate(() => window.__carryW);
+    if (!done) problems.push(tag + ': holding the last block does not carry the square into your stack, on your chip\'s rung (#/stack/chip?thing=square)');
+    else if (W.gaps || W.frames < 10) problems.push(tag + ': the square leaves the screen during the carry (' + W.gaps + ' of ' + W.frames + ' frames)');
+    /* in the stack, a press held on the picture picks up your chip */
+    if (done && w > 500) {
+      const at = await cp.evaluate(() => { const c = document.querySelector('#stackv .sk-world').getBoundingClientRect(); return [c.left + c.width * .3, c.top + c.height * .5]; });
+      await cp.mouse.move(at[0], at[1]); await cp.mouse.down();
+      await cp.waitForFunction(() => window.__stack.held(), null, { timeout: 5000 }).catch(() => problems.push(tag + ': holding the stack does not pick up your chip'));
+      await cp.mouse.up();
+      await cp.waitForFunction(() => !window.__stack.held(), null, { timeout: 5000 }).catch(() => problems.push(tag + ': letting go does not put your chip down'));
+    }
+    await cp.close();
+  }
 }

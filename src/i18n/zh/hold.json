@@ -426,5 +426,10 @@
  "hd.sk.machine.m": "你的机器",
  "hd.step.in": "走进去",
  "hd.rail.next": "下一个：{what}",
- "hd.rail.all": "十二个全部完成"
+ "hd.rail.all": "十二个全部完成",
+ "hd.land.title": "一颗芯片，<em>十二个挑战</em>",
+ "hd.land.line": "五十年的计算，画成一颗芯片。点任意一块：它的挑战标在它的下边缘。",
+ "hd.land.years": "一指之下的五十年",
+ "hd.carry.hint": "按住，把这个方块带进你的栈",
+ "hd.carry.say": "你按住的方块躺到你的芯片那一层上，你的栈在它周围展开。"
 }

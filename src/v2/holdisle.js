@@ -5,7 +5,8 @@
    stack (#/stack/<rung>), the lab's blue button the way into the whole (#/stack); the island and the Map are quieter
    ways on. The rungs are read from src/data/path.js, the stack's own list, here and never in the first page's closure:
    this is the page's last picture, so it is fetched once the page has drawn, not with it. */
-import { w, h, S, K, fg, onChange, lab } from './holdkit.js';
+import { w, h, S, K, fg, onChange, lab, bindHold, clamp } from './holdkit.js';
+import { still } from '../core/ui.js';
 import { at, put, out, glyph } from './holdplates.js';
 import { RUNGS } from '../data/path.js';
 import { footLine } from './foot.js';
@@ -68,8 +69,12 @@ export const ISLAND = {
     /* the way in, as the lab draws it everywhere; and quieter, the island and the Map */
     const go = h('a', 'goin'); go.href = '#/stack'; go.dataset.go = 'stack'; go.innerHTML = '<span class="wia" aria-hidden="true">↑</span><b>' + w('isle.go') + '</b>'; host.appendChild(go);
     host.addEventListener('click', e => { if (e.target.closest('a[href^="#/stack"]')) fromHere(); });
+    /* hold means carry (#579): holding the picture carries the square into your stack; the way in plays the same carry */
+    const hint = h('div', 'sk-hold mono', w('carry.hint')); host.appendChild(hint);
+    bindHold(pl.el, () => carryIn(false), () => carryOff());
+    go.addEventListener('click', e => { if (e.button || e.metaKey || e.ctrlKey) return; e.preventDefault(); carryIn(true); });
     const more = h('div', 'sk-more mono', '<a href="#/island">' + w('isle.walk') + '</a><a href="#/log">' + w('isle.map') + '</a>'); at(more, 50, 96); host.appendChild(more); let geo = '';
-    const lay = () => { const k = innerWidth <= 760 ? 'p' : 'd'; if (k === geo) return; geo = k; G = GEO[k]; H = G.h; rows.forEach(a => at(a, X0 / 10, top(a.dataset.rung) / 10, (X1 - X0) / 10, H / 10)); at(go, 50, G.go); at(more, 50, G.more); };
+    const lay = () => { const k = innerWidth <= 760 ? 'p' : 'd'; if (k === geo) return; geo = k; G = GEO[k]; H = G.h; rows.forEach(a => at(a, X0 / 10, top(a.dataset.rung) / 10, (X1 - X0) / 10, H / 10)); at(go, 50, G.go); at(hint, 50, G.more + 3.8); at(more, 50, G.more); };
     pl.sync = () => { lay(); rows.forEach(a => { const r = a.dataset.rung, lit = mine(r); a.classList.toggle('lit', lit); put(a.querySelector('.tg'), met(r) ? '<i></i>' + w('sk.' + r + '.m') : ''); }); };
     onChange(() => out('island')); },
   /* what the card says: how many rungs are already the visitor's, and the question to take inside */
@@ -81,8 +86,58 @@ export const ISLAND = {
    navigation to your stack */
 export function landing(end, sources) {
   if (end) { const f = h('footer', '', footLine(true)); f.querySelector('[data-foot-src]').onclick = sources; end.appendChild(f); }
-  return () => { fromHere(); location.hash = '#/stack'; };
+  return () => carryIn(true);
 }
+
+/* ---- the carry (#579, docs/ONE-WORLD.md §3 and §5): hold means carry. From the last block, holding the picture (or the
+   way in, or the step on, which play it through) carries the square you held through fifty years into your stack. It
+   rises from the chip's rung of the ladder, lies down as the chip's plate while the other six rungs unfold above and
+   below it, in one camera, and the stack opens under it (the hold-stack route, src/engines/focus.js), told what it
+   carries (?thing=square); the stack then settles it onto your chip's plate (src/v2/stack/view.js takeCarry). The square
+   never leaves the screen and nothing is cut. Let go before it is down and it goes back. */
+let CA = null;
+const ease = x => (x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
+function sqDraw(cv, n) { const c = cv.getContext('2d'), s = cv.width, k = s / 12; c.fillStyle = K.plate; c.fillRect(0, 0, s, s);
+  c.strokeStyle = fg(.28); c.lineWidth = 1; c.beginPath(); for (let i = 1; i < 12; i++) { c.moveTo(i * k, 0); c.lineTo(i * k, s); c.moveTo(0, i * k); c.lineTo(s, i * k); } c.stroke();
+  /* fifty years of doubling inside it, as the die's plan: the sums, the memory, the control */
+  c.strokeStyle = K.ink; c.lineWidth = s * .008; for (const [x, y, ww, hh] of [[1, 1, 6, 4], [1, 6, 6, 5], [8, 1, 3, 10]]) c.strokeRect(x * k, y * k, ww * k, hh * k);
+  c.fillStyle = fg(.18); for (let i = 0; i < n; i++) c.fillRect((1 + i % 6) * k + 3, (6 + (i * 5 % 5)) * k + 3, k - 6, k - 6);
+  c.fillStyle = K.red; c.fillRect(11 * k, 0, k, k); c.strokeStyle = K.ink; c.lineWidth = s * .018; c.strokeRect(0, 0, s, s); }
+function mkCarry() {
+  const ov = h('div', 'hcarry'), st = h('div', 'hc-st'); ov.id = 'hd-carry'; ov.setAttribute('aria-hidden', 'true'); ov.appendChild(h('div', 'hc-bg')); ov.appendChild(st);
+  const ps = RUNGS.slice().reverse().map(r => { const e = h('div', 'hc-p' + (r === 'chip' ? ' ch' : ''), r === 'chip' ? '<canvas width="480" height="480"></canvas>' : '<span class="mono">' + w('sk.' + r + '.t') + '</span>'); e.dataset.rung = r; st.appendChild(e); return e; });
+  sqDraw(ps.find(e => e.dataset.rung === 'chip').firstChild, 9);
+  document.body.appendChild(ov);
+  return { ov, st, ps, p: 0, on: false, auto: false, gone: false, raf: 0, t: 0, from: null };
+}
+function frame(now) { const C = CA; if (!C) return; const dt = Math.min(.05, (now - (C.t || now)) / 1000); C.t = now;
+  C.p = clamp(C.p + (C.on || C.auto ? dt / (C.auto ? 1.5 : 1.7) : -dt * 1.6), 0, 1);
+  const vw = innerWidth, vh = innerHeight, side = Math.min(vw * .62, vh * .36), f = C.from, e1 = ease(clamp(C.p / .4, 0, 1)), e2 = ease(clamp((C.p - .3) / .7, 0, 1));
+  const s0 = f ? f.width : side * .2, x0 = f ? f.left + f.width / 2 : vw / 2, y0 = f ? f.top + f.height / 2 : vh / 2, sz = s0 + (side - s0) * e1;
+  const x = x0 + (vw / 2 - x0) * e1, y = y0 + (vh * .56 - y0) * e1, gap = side * .34 * e2;
+  C.st.style.transform = 'translate(' + x + 'px,' + y + 'px) rotateX(' + 62 * e2 + 'deg) rotateZ(' + -18 * e2 + 'deg)';
+  C.st.style.setProperty('--sz', sz + 'px'); C.ov.style.setProperty('--k', Math.min(1, C.p * 1.6));
+  const ci = C.ps.findIndex(e => e.dataset.rung === 'chip');
+  C.ps.forEach((e, i) => { if (i !== ci) { e.style.transform = 'translateZ(' + (ci - i) * gap + 'px)'; e.style.opacity = e2; } });
+  if (C.p >= 1 && !C.gone) { C.gone = true; C.ov.classList.add('down'); fromHere(); location.hash = '#/stack/chip?thing=square';
+    /* the stack takes it within a few seconds (it says where your chip's plate is); if it never does, it is put down here */
+    C.tm = setTimeout(() => endCarry(), 8000); }
+  if (C.p <= 0 && !C.on && !C.auto) { endCarry(); return; }
+  if (!C.gone) C.raf = requestAnimationFrame(frame); }
+function endCarry() { const C = CA; if (!C) return; CA = null; cancelAnimationFrame(C.raf); clearTimeout(C.tm); C.ov.remove(); }
+/* the stack has opened under the square and says where your chip's plate is: the square settles onto it and goes */
+function landOn(C, P) { clearTimeout(C.tm); if (!P) { endCarry(); return; }
+  const r = C.ps.find(e => e.dataset.rung === 'chip').getBoundingClientRect(), dx = P.x + (P.w + P.skew) / 2 - (r.left + r.width / 2), dy = P.y - P.d / 2 - (r.top + r.height / 2);
+  C.ov.classList.add('land'); C.ov.style.setProperty('--dx', dx + 'px'); C.ov.style.setProperty('--dy', dy + 'px'); setTimeout(endCarry, 900); }
+export function carryIn(auto) {
+  if (still()) { fromHere(); location.hash = '#/stack/chip?thing=square'; return; }
+  if (CA && CA.gone) return;
+  if (!CA) { CA = mkCarry(); const rw = document.querySelector('#hd-root .sk-r[data-rung=chip]'); C0(rw); CA.ov.addEventListener('land', e => landOn(CA, e.detail)); }
+  CA.on = true; CA.auto = CA.auto || auto; cancelAnimationFrame(CA.raf); CA.t = 0; CA.raf = requestAnimationFrame(frame);
+}
+/* where it rises from: the chip's rung on the ladder, its drawing at the left of the row */
+function C0(rw) { if (!rw) return; const r = rw.getBoundingClientRect(); if (!r.width) return; const s = Math.min(r.height * .8, r.width * .2); CA.from = { left: r.left + r.height * .1, top: r.top + r.height * .1, width: s, height: s }; }
+export function carryOff() { if (CA && !CA.auto && !CA.gone) CA.on = false; }
 
 /* the field of every attempt at an architecture in one line, on the arrangements block (#480): how many of the recipes
    have been tried and how many beat today's computer somewhere, read from the community's ledger by the population
