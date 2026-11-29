@@ -532,3 +532,32 @@ test('a what-if is never kept: the record refuses to be built on one, kept from 
   assert.equal(tryEntry(Object.assign({}, a, { plan: { clock: 2, assume: { 'heat-limit': 300 } } })).reason, 'assumed');
   assert.equal(tryEntry(Object.assign({}, a, { words: 'what if', facts: [{ used: { assumed: { 'gate-wire': 0.6 } } }] })).reason, 'assumed');
 });
+
+/* what moved most (#576, docs/ONE-WORLD.md §5): two carries compared, the cause first and where it lands next */
+test('what moved most: from 0.70 V to 0.32 V the gate\'s copies go wrong and the mind\'s answers a second fall, among the first', () => {
+  const at = V => P.carry(P.stackOf(A.TODAY, Object.assign({}, D.EXAMPLE, { V })));
+  const a = at(0.70), b = at(0.32), m = P.movedMost(a, b, 2);
+  assert.equal(m.length, 2, 'never more than two');
+  assert.deepEqual(m.map(x => x.rung + '.' + x.field), ['gate.fail', 'mind.aps']);
+  assert.ok(m[0].chance && m[0].to > 1e-6 && m[0].from < P.NEVER, 'copies wrong: from never to about one in 200,000');
+  assert.ok(m[1].ratio > 0.03 && m[1].ratio < 0.08, 'answers a second fall about 95%: ' + m[1].ratio);
+  assert.ok(P.movedMost(a, b, 9).length <= new Set(P.MOVED.map(f => f[0])).size, 'one a rung');
+  assert.deepEqual(P.movedMost(a, a), [], 'nothing changed, nothing moved');
+  assert.equal(P.stillOf(a, b), null, 'a break matters more than what barely moved');
+  for (const x of P.movesOf(a, b)) assert.ok(x.score >= 0 && Number.isFinite(x.score) && x.ratio > 0, x.rung + '.' + x.field);
+});
+test('what barely moved: from 0.70 V to 0.40 V the chip\'s energy an instruction falls 67%, the mind\'s energy an answer about 2%', () => {
+  const at = V => P.carry(P.stackOf(A.TODAY, Object.assign({}, D.EXAMPLE, { V })));
+  const a = at(0.70), b = at(0.40), s = P.stillOf(a, b);
+  assert.ok(s, 'the pair is named');
+  assert.equal(s.moved.rung + '.' + s.moved.field, 'chip.energy');
+  assert.equal(Math.round(100 * (1 - s.moved.ratio)), 67);
+  assert.equal(s.still.rung + '.' + s.still.field, 'mind.energy');
+  assert.ok(1 - s.still.ratio > 0 && 1 - s.still.ratio < 0.05, 'energy an answer barely moves: ' + s.still.ratio);
+  assert.equal(s.why, 'moving');
+  assert.ok(s.share > 0.9, 'most of it goes to moving numbers');
+  /* a chance that stays below never has not moved; a fork's missing figures are passed over, never NaN */
+  assert.ok(!P.movesOf(a, b).some(x => x.chance && x.score >= P.MOVED_MIN), 'copies wrong stays never at 0.40 V');
+  const fk = P.carry(P.stackOf(Object.assign({}, A.TODAY, { carrier: A.OPTIONS.carrier.find(o => o !== A.TODAY.carrier) }), D.EXAMPLE));
+  for (const x of P.movedMost(a, fk, 2)) assert.ok(Number.isFinite(x.score), 'a fork compares cleanly');
+});
