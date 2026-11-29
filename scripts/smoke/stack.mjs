@@ -369,6 +369,7 @@ export default async function run() {
     }
   }
   await carried();
+  await moved();
 }
 
 /* hold means carry (#579): from the first page's last block, holding its picture carries the square into your stack with
@@ -406,5 +407,37 @@ async function carried() {
       await cp.waitForFunction(() => !window.__stack.held(), null, { timeout: 5000 }).catch(() => problems.push(tag + ': letting go does not put your chip down'));
     }
     await cp.close();
+  }
+}
+
+/* what moved most (#576): letting go of the voltage dial at 0.32 V shows two figures beside their rungs (the gate's copies
+   wrong, moved most, and the mind's answers a second), each in words, and they fade */
+async function moved() {
+  const { browser3d, base, problems } = S;
+  for (const [w, h, scheme] of [[1280, 820, 'dark'], [390, 844, 'light']]) {
+    const tag = 'stack: what moved most ' + w, mp = await browser3d.newPage({ viewport: { width: w, height: h }, colorScheme: scheme, reducedMotion: 'reduce' });
+    mp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await mp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-stack'); localStorage.removeItem('osl-lang'); } catch (e) { /* no storage */ } });
+    await mp.goto(base + 'index.html#/stack');
+    /* the switch rung open, its dial in the card's Do */
+    const dial = await mp.waitForFunction(() => { const v = window.__stack; if (!v || v.busy()) return false;
+      if (Math.abs(v.S.F.V - 0.7) > 1e-6) { v.setFine('V', 0.7); return false; }
+      if (v.view.level !== 'rung' || v.view.i !== 1) { v.goRung(1); return false; }
+      const d = document.querySelector('#stackv .skframe .modes3 [data-mode="do"]'); if (d && d.getAttribute('aria-selected') !== 'true') { d.click(); return false; }
+      return !!document.querySelector('#stackv #sk-volt'); }, null, { timeout: 40000, polling: 500 }).then(() => true, () => false);
+    if (!dial) { problems.push(tag + ': the switch rung does not open with its voltage dial'); await mp.close(); continue; }
+    /* the dial taken to 0.32 V and let go (redone until the figures stand) */
+    const shown = await mp.waitForFunction(() => { const v = window.__stack, D = v.diffs();
+      if (!D.on || D.items.length !== 2) { const s = document.querySelector('#stackv #sk-volt'); if (s && !v.busy()) { s.focus(); s.value = '0.7'; s.dispatchEvent(new Event('input', { bubbles: true })); s.dispatchEvent(new Event('change', { bubbles: true }));
+        s.value = '0.32'; s.dispatchEvent(new Event('input', { bubbles: true })); s.dispatchEvent(new Event('change', { bubbles: true })); } return null; }
+      const ok = D.items.every(d => d.text.length > 8 && /[a-z]/.test(d.text) && d.w > 0 && d.x > 0 && d.x < innerWidth && d.y > 0 && d.y < innerHeight);
+      return ok ? D.items.map(d => d.rung) : null; }, null, { timeout: 30000, polling: 700 }).then(r => r.jsonValue(), () => null);
+    if (!shown) problems.push(tag + ': letting go of the voltage dial does not show two figures in words beside their rungs: ' + await mp.evaluate(() => JSON.stringify(window.__stack.diffs())));
+    else {
+      if (shown.join() !== 'gate,mind') problems.push(tag + ': at 0.32 V what moved most is not the gate\'s copies wrong, then the mind\'s answers a second: ' + shown.join());
+      await mp.waitForFunction(() => !window.__stack.diffs().on, null, { timeout: 20000, polling: 500 })
+        .catch(() => problems.push(tag + ': the figures of what moved most do not fade'));
+    }
+    await mp.close();
   }
 }
