@@ -31,7 +31,8 @@ export function create() {
      /* the lens of the energy puzzle on the data centre's dive (src/v2/joule.js) */
   let divePart = null, DiveData = null;
   /* the dive's and the line's own parts of focus (src/engines/focus.js, #571): the thing picked on the picture, and a
-     thread picked there (a lens held is a face of the card, #/on/<lens>/…). The address holds them after the path
+     thread picked there (a lens opened by its address stays a face of the card, #/on/<lens>/…, kept by
+     src/v2/glue/frame.js; a lens picked by hand leaves the address as it was, #549). The address holds them after the path
      (?thing=…&q=…), so a shared link opens exactly what the sender saw (src/v2/app.js liveHash) */
   let pickedThread = null;
   V.flatTail = () => (['dive', 'line'].includes(V.flatKind) && !V.benchCh ? Focus.tailFor({ thing: divePart, q: pickedThread }) : '');
@@ -376,11 +377,5 @@ export function create() {
       const ch = chId && Game.challengeOf(chId); if (ch) openBench(ch);
     });
   }
-  /* a lens picked up by hand on the dive or the line: the address holds it as a face of the card (#/on/<lens>/…), as one
-     opened by its address does; the frame keeps it from there, and puts it down with the lens (src/v2/glue/frame.js) */
-  const syncLens = () => { if (V.vui.hidden || !['dive', 'line'].includes(V.flatKind) || !V.diveFrame || V.benchCh || /^#\/on\//.test(location.hash)) return;
-    const id = V.diveId(), q = V.lensNow && V.lensNow.d === ((V.LENS_AT || {})[id] || id) && V.diveFrame.mode() === 'ask' ? V.lensNow.q : null;
-    if (q) history.replaceState(null, '', '#/on/' + q + Way.unOn(location.hash).slice(1)); };
-  document.addEventListener('click', () => { if (!V.vui.hidden) Promise.resolve().then(syncLens); });
   Object.assign(V, { levelsOf, ensureDive, hide3d, hideL3, diveInset, lensWhere });
 }
