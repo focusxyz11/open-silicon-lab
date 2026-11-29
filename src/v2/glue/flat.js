@@ -5,6 +5,7 @@
 import { t, has } from '../../core/i18n.js';
 import * as Game from '../game.js';
 import * as Way from '../../engines/way.js';
+import * as Focus from '../../engines/focus.js';
 import { play } from '../play.js';
 import { stopsAt } from '../../data/places.js';
 import { signHtml, signOf, keep, refusal, slipHtml, slipClick } from '../commons.js';
@@ -29,6 +30,11 @@ export function create() {
   let partsAt = null;   /* the parts each level's scene draws (src/app/scenes.js), for what you see here */
      /* the lens of the energy puzzle on the data centre's dive (src/v2/joule.js) */
   let divePart = null, DiveData = null;
+  /* the dive's and the line's own parts of focus (src/engines/focus.js, #571): the thing picked on the picture, and a
+     thread picked there (a lens held is a face of the card, #/on/<lens>/…). The address holds them after the path
+     (?thing=…&q=…), so a shared link opens exactly what the sender saw (src/v2/app.js liveHash) */
+  let pickedThread = null;
+  V.flatTail = () => (['dive', 'line'].includes(V.flatKind) && !V.benchCh ? Focus.tailFor({ thing: divePart, q: pickedThread }) : '');
   const levelsOf = k => FL(k).levels || DiveData.WORLDS.find(w => w.id === FL(k).world).depths;
   /* the views that are a row of steps walked along, not a column of levels */
   const rowsOf = k => k === 'line' || k === 'bench';
@@ -47,13 +53,13 @@ export function create() {
     Wm.setChrome({ dots: false, dive: false, lit: true, keys: () => (V.flatKind === 'dive' ? 'scale' : 'steps'), stage: () => K3.stage($('diveCanvas')), overlay: V.flatWords,
       look: () => !!V.diveFrame && V.diveFrame.mode() === 'look' && !V.benchCh, ask: () => !!V.diveFrame && V.diveFrame.mode() === 'ask',
       askOnly: id => (V.lensNow && V.lensNow.d === (V.LENS_AT[id] || id) ? V.lensNow.stops.map(k => k.split('.')[0]) : null) }); Jm.setBand(false);
-    V.dive = Wm.createWorld($('diveCanvas'), { depth: d => diveAt(d), arrive: d => diveAt(d), zoom: z => { diveRail(z); levelZoom(z); benchZoom(z); }, part: (d, key) => { const a = l3Active(); pickPart(a ? a.obj.hit(lastTap.x, lastTap.y) : key); }, pick: th => { V.diveThread = th; V.dive.setThread(th); if (!V.benchCh && V.flatKind !== 'supply') drawDive(); },
+    V.dive = Wm.createWorld($('diveCanvas'), { depth: d => diveAt(d), arrive: d => diveAt(d), zoom: z => { diveRail(z); levelZoom(z); benchZoom(z); }, part: (d, key) => { const a = l3Active(); pickPart(a ? a.obj.hit(lastTap.x, lastTap.y) : key); }, pick: th => { V.diveThread = th; pickedThread = th || null; V.dive.setThread(th); if (!V.benchCh && V.flatKind !== 'supply') drawDive(); V.here(); },
       site: id => V.supplySite(id), mapStep: i => V.supplyStep(i) });
     return V.dive;
   });
   /* a part picked on the picture or by its name: a ring on it and its note beside its name; a tap on nothing clears it */
   
-  function pickPart(key) { divePart = key || null; V.dive.select(divePart); diveNotes();
+  function pickPart(key) { divePart = key || null; V.dive.select(divePart); diveNotes(); V.here();
     /* at a level with a search, a part picked is a part looked at */
     const lv = seekAt('dive', V.diveId()); if (divePart && V.flatKind === 'dive' && !V.benchCh && lv && V.seekTap(lv, divePart)) { seekLight(lv); if (V.diveFrame && V.diveFrame.mode() === 'look') drawDive(); } }
   /* found: the question's parts light on the flat picture, as when you follow it */
@@ -70,7 +76,7 @@ export function create() {
     if (V.flatKind === 'supply') { V.diveD = d; return; }   /* the map stays over the line's last station */
     const id = V.WE.IDS[d];
     if (!levelsOf(V.flatKind).includes(id)) { if (V.flatKind === 'dive' && V.diveWorld === 'datacentre') location.hash = '#/place/datacentre/' + (id === 'board' ? 4 : 2); return; }   /* above the chip, the flight takes over */
-    if (d !== V.diveD) { divePart = null; V.diveThread = null; V.dive.setThread(null); V.dive.select(null); }
+    if (d !== V.diveD) { divePart = null; pickedThread = null; V.diveThread = null; V.dive.setThread(null); V.dive.select(null); }
     V.diveD = d; if (V.Joule && V.flatKind === 'dive') V.Joule.level(id); if (V.Listen) V.Listen.level(V.flatKind === 'dive' ? id : null); if (V.Bench && V.flatKind === 'bench') V.Bench.step(id); if (!V.diveFrame) return;
     const L = levelsOf(V.flatKind);
     /* a row of steps (the line, the bench): the step is lit on the line of steps, and the rail shows only the level the
@@ -321,6 +327,8 @@ export function create() {
     $('diveCanvas').hidden = false; V.vui.hidden = false; $('flatLabels').hidden = false;
     V.loading(true); V.lastPlace = kind === 'dive' ? V.DIVES[V.diveWorld].place : { line: 'fab', bench: 'studio' }[kind]; const rn = V.routeN;
     /* made while the visitor moved on (#365): the picture is not started, and its frame not drawn */
+    /* the focus the address holds, read before the view writes its own level back (V.here) */
+    const want = Focus.focusOf(location.hash);
     return Promise.all([V.withFrame(), ensureDive(), kind === 'bench' ? import('../bench.js') : null]).then(([, w, BkM]) => { if (rn !== V.routeN) { if (V.vui.hidden) { w.stop(); hide3d(); } return; }
       /* the line: your design on your wafer at every station, from the record of your chip (#511) */
       if (kind === 'line') madeOnLine();
@@ -362,8 +370,17 @@ export function create() {
       const d = V.WE.IDS.indexOf(L.includes(depth) ? depth : L[0]);
       V.loading(false); w.start(); w.setZ(d); if (!ringRaf) ringRaf = requestAnimationFrame(diveRing); if (V.arriving && kind === 'line') w.arrive(V.lineArrive && V.lineArrive.id === V.WE.IDS[d] ? V.lineArrive : null); V.arriving = false; V.lineArrive = null; V.diveD = -1; diveAt(d); $('diveCanvas').focus({ preventScroll: true });
       lineRing();
+      /* the parts of focus the address holds: the thing picked, and a thread picked on the picture */
+      if (kind !== 'bench' && V.diveId() === want.camera.level) { if (want.camera.q && want.question) { pickedThread = want.question; V.diveThread = want.question; V.dive.setThread(want.question); drawDive(); }
+        if (want.thing) pickPart(want.thing); }
       const ch = chId && Game.challengeOf(chId); if (ch) openBench(ch);
     });
   }
+  /* a lens picked up by hand on the dive or the line: the address holds it as a face of the card (#/on/<lens>/…), as one
+     opened by its address does; the frame keeps it from there, and puts it down with the lens (src/v2/glue/frame.js) */
+  const syncLens = () => { if (V.vui.hidden || !['dive', 'line'].includes(V.flatKind) || !V.diveFrame || V.benchCh || /^#\/on\//.test(location.hash)) return;
+    const id = V.diveId(), q = V.lensNow && V.lensNow.d === ((V.LENS_AT || {})[id] || id) && V.diveFrame.mode() === 'ask' ? V.lensNow.q : null;
+    if (q) history.replaceState(null, '', '#/on/' + q + Way.unOn(location.hash).slice(1)); };
+  document.addEventListener('click', () => { if (!V.vui.hidden) Promise.resolve().then(syncLens); });
   Object.assign(V, { levelsOf, ensureDive, hide3d, hideL3, diveInset, lensWhere });
 }

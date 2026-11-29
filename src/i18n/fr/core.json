@@ -197,5 +197,21 @@
  "game.ch.bridge.t": "Une spécification, deux matières",
  "game.ch.dnawta.t": "Un tube qui reconnaît des formes",
  "frame2.backFirst": "La première page",
- "loop.githubK": "Le labo sur GitHub : son code, ses tickets et comment participer (nouvel onglet)"
+ "loop.githubK": "Le labo sur GitHub : son code, ses tickets et comment participer (nouvel onglet)",
+ "loop.pv.level": "{stage} → {level}, {as}, dans {view}",
+ "loop.pv.view": "{stage} → {view}, {as}",
+ "loop.pv.place": "{stage} → {place}, sur l’île",
+ "loop.pv.carry": "{level} n’est pas dessiné à cette étape : vous l’emportez, et la prochaine étape qui l’a le reprend",
+ "loop.stepped": "{level} n’est pas dessiné {as} : voici {place}, et vous l’emportez plus loin",
+ "loop.view.dive": "la plongée",
+ "loop.view.line": "la ligne",
+ "loop.view.bench": "l’établi du studio",
+ "loop.view.studio": "le studio",
+ "loop.view.chip": "la puce, couche par couche",
+ "loop.view.stack": "votre pile",
+ "loop.view.fab": "l’usine",
+ "loop.view.flight": "le survol",
+ "loop.view.board": "la carte",
+ "loop.mapOut": "Carte : reculer d’ici, et voir où vous êtes dans l’ensemble",
+ "loop.as.open": "tant qu’il est encore ouvert"
 }

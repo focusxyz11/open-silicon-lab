@@ -25,7 +25,7 @@ import * as Field from './field.js';
 import { setBetScene, setChipScene } from '../app/betscene.js';
 import { createHold } from './hold.js';
 import { boot as frame2Boot, reading as frame2Reading } from './frame2.js';
-import { V, $, showStage, esc, hue, qColor, follow, followW, been } from './shell.js';
+import { V, $, showStage, esc, hue, qColor, follow, followW, been, F, needFocus, logRoute, landsWords, wireBar } from './shell.js';
 
 export function start() {
   /* each view's glue (src/v2/glue/) loads when its view first opens, after the glue it builds on, with its areas' words
@@ -144,7 +144,7 @@ export function start() {
   const preloadMark = () => { const h = document.documentElement; if (!h.dataset.preload) h.dataset.preload = String(Math.floor(performance.now())); };
   /* on the first page: what is beyond it (beyond) and the labs, so a challenge chosen there opens at once */
   let homeLoaded = false;
-  const preloadHome = () => { if (homeLoaded) return; homeLoaded = true; if (!preloadOk()) { document.documentElement.dataset.preload = 'off'; return; } preloadMark(); beyond().then(b => b.labsReady(null, false)).catch(() => { /* fetched again when a view or a challenge needs it */ }); };
+  const preloadHome = () => { if (homeLoaded) return; homeLoaded = true; if (!preloadOk()) { document.documentElement.dataset.preload = 'off'; return; } preloadMark(); needFocus(hud).catch(() => { /* fetched with the next route */ }); beyond().then(b => b.labsReady(null, false)).catch(() => { /* fetched again when a view or a challenge needs it */ }); };
   const preload = () => { if (!preloadOk()) return; preloadMark(); prewarm(); ['./frame.js', './board3d.js', './story.js', './stories.js', '../engines/weave.js', '../app/world.js', '../data/weave.js', '../app/design.js', '../app/journey.js', './level3d.js', './relief3d.js', './wafer3d.js', './pcb3d.js', './phone3d.js', './gate3d.js', './switch3d.js', './atom3d.js', './overlay.js'].forEach(u => import(u).catch(() => { /* fetched again when needed */ })); };
   const ensureMap = () => mapReady || (mapReady = Promise.all([import('./map3d.js'), needWords(...WORDS.island), needStyles('frame', 'island'), glue('island')]).then(([m]) => {   /* made once its glue is in, so its card is ready with it */
     /* tap selects, zoom goes in and out (docs/INTERACTION.md): a second tap on the same place selects it again, it
@@ -169,10 +169,11 @@ export function start() {
      as made, as designed), and otherwise to that stage's place on the island (src/engines/way.js) ---- */
   const hudEl = $('loop');
   /* the address of what is in view now: moving inside a view (deeper, along the line) changes it too */
-  const liveHash = () => !vui.hidden && V.flatKind !== 'supply' && V.WE && V.diveD >= 0 && diveId() ? (V.flatKind === 'dive' ? '#/dive/' + diveId() + (V.diveWorld !== 'datacentre' ? '/' + V.diveWorld : '') : '#/' + V.flatKind + '/' + diveId())
+  const liveHash = () => !vui.hidden && V.flatKind !== 'supply' && V.WE && V.diveD >= 0 && diveId() ? (V.flatKind === 'dive' ? '#/dive/' + diveId() + (V.diveWorld !== 'datacentre' ? '/' + V.diveWorld : '') : '#/' + V.flatKind + '/' + diveId()) + (V.flatTail ? V.flatTail() : '')
     : !cui.hidden ? '#/chip/' + V.chipRow + '/build' : !pui.hidden ? '#/place/datacentre/' + V.dcLv : !fui.hidden ? '#/place/phones/' + V.phLv : !kui.hidden ? '#/place/cars/' + V.caLv : !sui.hidden ? (V.fabNow && V.fabNow() ? '#/fab/' + V.fabNow().step + '/' + V.fabNow().level : '#/studio/' + (V.studioLevel ? V.studioLevel() : 'chip')) : location.hash;
   /* a level dropped along at a stage where it does not exist (no gate at the Lab) is carried while you stay there (Way.carryOf) */
-  const whereNow = () => { const k = partsOf(location.hash)[0], W0 = Way.whereOf(k === 'ask' || k === 'do' || k === 'supply' ? location.hash : liveHash()), W = W0.view === 'island' && V.cur && !sheet.hidden ? Way.whereOf('#/place/' + V.cur.place) : W0; if (V.alongCarry && V.alongCarry.at !== location.hash) V.alongCarry = null; return Way.carried(W, V.alongCarry); };
+  const hereAddr = () => { const L = location.hash, k = partsOf(L)[0]; return (F.m && k === 'log' && F.m.fromOf(L)) || (k === 'ask' || k === 'do' || k === 'supply' || k === 'on' ? L : liveHash()); };   /* where you are, a face open; on the Map pulled back, where you were (#578) */
+  const whereNow = () => { const W0 = Way.whereOf(hereAddr()), W = W0.view === 'island' && V.cur && !sheet.hidden ? Way.whereOf('#/place/' + V.cur.place) : W0; if (V.alongCarry && V.alongCarry.at !== location.hash) V.alongCarry = null; return Way.carried(W, V.alongCarry); };
   /* the address always says where you are (so it can be shared, and a reload comes back here), and the loop in the
      bar follows: walking the line from the wires to the test house to the port, the stage lit moves with you */
   const here = () => { const h = liveHash(), L = Way.unOn(location.hash), p = partsOf(L), k = p[0];
@@ -181,18 +182,18 @@ export function start() {
   let hudKey = '';   /* the bar is rewritten only when what it says (with the address) changes: each rewrite sets off frame2's watchers (#366) */
   function hud() {
     const W = whereNow(), chipS = Game.chipAt(S);
-    const loopHtml = '<ol>' + Way.STAGES.map((s, i) => { const st = s === 'open' ? null : Game.stepState(S, s), full = !!st && st.done === st.total, name = t('loop.stage.' + s), held = W.stage !== s && Way.holds(W, s);
-      return '<li><button type="button" data-stage="' + s + '"' + (s === W.stage ? ' aria-current="step"' : '') + ' class="' + (full ? 'full' : '') + (s === chipS ? ' chip' : '') + (held ? ' holds' : '') + '" title="' + esc(held ? t('loop.same', { as: t('loop.as.' + s) }) : t('loop.at.' + s)) + '" aria-label="' + esc(st ? t('game.stepAria', { n: i, step: name, done: st.done, total: st.total }) : t('loop.at.open')) + '"><span class="ld">' + (full ? '✓' : '') + '</span><span class="ln">' + esc(name) + '</span></button></li>'; }).join('') + '</ol>';
+    const loopHtml = '<ol>' + Way.STAGES.map((s, i) => { const st = s === 'open' ? null : Game.stepState(S, s), full = !!st && st.done === st.total, name = t('loop.stage.' + s), held = W.stage !== s && Way.holds(W, s), pv = F.m && W.stage !== s && landsWords(F.m.previewOf(hereAddr(), s, W.carry));
+      return '<li><button type="button" data-stage="' + s + '"' + (s === W.stage ? ' aria-current="step"' : '') + ' class="' + (full ? 'full' : '') + (s === chipS ? ' chip' : '') + (held ? ' holds' : '') + '" title="' + esc(pv || (held ? t('loop.same', { as: t('loop.as.' + s) }) : t('loop.at.' + s))) + '" aria-label="' + esc(st ? t('game.stepAria', { n: i, step: name, done: st.done, total: st.total }) : t('loop.at.open')) + '"><span class="ld">' + (full ? '✓' : '') + '</span><span class="ln">' + esc(name) + '</span></button></li>'; }).join('') + '</ol>';
     if (loopHtml + location.hash !== hudKey || !hudEl.querySelector(':scope > ol')) { hudKey = loopHtml + location.hash; hudEl.innerHTML = loopHtml; }
     $('breakbtn').setAttribute('aria-label', t('break.btn')); $('breakbtn').title = t('break.btn');
   }
-  function along(stage) {
-    const W = whereNow(), to = Way.alongTo(W, stage), c = to && Way.carryOf(W, to); if (!to) return; V.alongCarry = c ? { at: to, level: c } : null;
+  function along(stage) {   /* keeping the question you hold (Focus.alongFrom); where your level is not drawn, it steps to the stage's place and says why */
+    const W = whereNow(), to = F.m ? F.m.alongFrom(hereAddr(), stage, W.carry) : Way.alongTo(W, stage), c = to && Way.carryOf(W, to.split('?')[0]); if (!to) return; V.alongCarry = c ? { at: to, level: c } : null;
     V.nextMove = 'along'; clearTimeout(V.turnT); V.turnT = setTimeout(() => { V.nextMove = null; }, 400);
-    if (!to.startsWith('#/place/')) toast(t('loop.same', { as: t('loop.as.' + stage) }));
+    if (!to.startsWith('#/place/')) toast(t('loop.same', { as: t('loop.as.' + stage) })); else if (c) toast(t('loop.stepped', { level: t('depth.' + c + '.name'), as: t('loop.as.' + stage), place: t('map.' + Way.STAGE_PLACE[stage] + '.t') }));
     if (location.hash === to) route(); else location.hash = to;
   }
-  hudEl.addEventListener('click', e => { const s = e.target.closest('[data-stage]'); if (s) along(s.dataset.stage); });
+  hudEl.addEventListener('click', e => { const s = e.target.closest('[data-stage]'); if (s) along(s.dataset.stage); }); wireBar(hudEl, $('logbtn'), hereAddr, h => partsOf(h));
 
   /* ---- the hero: what this is, and where to start ---- */
   /* the first card over the island: where the questions are (on the pictures, as marks beside their parts; the
@@ -421,7 +422,7 @@ export function start() {
   /* ---- routes ---- */
   /* which view an address shows, and how deep it sits: the island 0, a place 1, the board 2, the chip 3, the dive 4.
      Going between views is never a cut: deeper zooms in, higher zooms out, the Turn turns, along slides. */
-  const partsOf = h => (h.replace(/^#\/?/, '') || '').split('/').filter(Boolean);
+  const partsOf = h => (h.replace(/^#\/?/, '').split('?')[0] || '').split('/').filter(Boolean);   /* a focus's tail (?thing=…) is not part of the path */
   const doPlace = ch => (ch && !ch.need && ch.kind !== 'break' && ch.kind !== 'design' ? Way.doHome(ch) : null);
   /* the places flown through, entered at one of their levels (#/place/datacentre/2) */
   const FLOWN_VIEW = { datacentre: 'dc', phones: 'fly', cars: 'carfly' };
@@ -518,7 +519,7 @@ export function start() {
     page.hidden = true; page.classList.remove('reading'); for (const [id, r] of [['islebtn', 'island'], ['logbtn', 'log'], ['stackbtn', 'stack']]) $(id).setAttribute('aria-current', k === r ? 'page' : 'false'); $('logbtn').classList.remove('glow');
     const after = pr => { hud(); return Promise.resolve(pr).then(hud); };
     const [view, rank] = viewOf(parts), from = viewNow, move = V.nextMove || (from === 'bench' && view === 'studio' ? 'out' : rank > rankNow ? 'in' : rank < rankNow ? 'out' : 'along');
-    V.nextMove = null; viewNow = view; rankNow = rank;
+    V.nextMove = null; viewNow = view; rankNow = rank; if (k !== 'home' || F.m) logRoute(move, location.hash, hud);   /* the router reads focus (#571) */
     /* between the island and the line, one camera: both pictures the same machine from the same eye (src/v2/glue/island.js handOf) */
     const hand = !!V.handOf && V.handOf(from, view, parts);
     if (!from || from === view || still() || !document.startViewTransition) return after(show(parts, from && from !== view ? from : null));
@@ -561,7 +562,7 @@ export function start() {
      until someone makes one. What was reported here already is shown first, so it is said once and seen by all. ---- */
   const breakp = $('breakp');
   let breakSay = 'confusing', breakMine = null, breakErr = '';
-  const breakAt = /* where a report is filed: the address as read (#/do/break%3A… is #/do/break:…), else the first page */ () => { let h = location.hash; try { h = decodeURIComponent(h); } catch (e) { /* not encoded as an address is */ } return B.PLACE.test(h) ? h : '#/'; };
+  const breakAt = /* where a report is filed: the address as read (#/do/break%3A… is #/do/break:…), without a focus's tail, else the first page */ () => { let h = location.hash.split('?')[0]; try { h = decodeURIComponent(h); } catch (e) { /* not encoded as an address is */ } return B.PLACE.test(h) ? h : '#/'; };
   function drawBreak() {   /* once what is beyond the first page is in (beyond): the reports, the slips, the ledger's checks */
     const at = breakAt(), here = B.reportsAt(B.Game.world(S), at);
     let h = '<button type="button" class="x" data-breakx aria-label="' + esc(t('sheet.close')) + '">×</button><p class="kicker">' + esc(t('break.k')) + '</p><h2>' + esc(t('break.t')) + '</h2>' +

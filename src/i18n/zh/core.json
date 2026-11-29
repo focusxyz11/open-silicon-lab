@@ -197,5 +197,21 @@
  "game.ch.bridge.t": "一份规格，两种物质",
  "game.ch.dnawta.t": "能识别形状的一管 DNA",
  "frame2.backFirst": "首页",
- "loop.githubK": "GitHub 上的实验室：代码、议题和参与方式（在新标签页打开）"
+ "loop.githubK": "GitHub 上的实验室：代码、议题和参与方式（在新标签页打开）",
+ "loop.pv.level": "{stage} → {level}，{as}，在{view}",
+ "loop.pv.view": "{stage} → {view}，{as}",
+ "loop.pv.place": "{stage} → 岛上的{place}",
+ "loop.pv.carry": "{level}在这个阶段没有画出：你带着它走，下一个有它的阶段会接上",
+ "loop.stepped": "{level}没有画出{as}：这里是{place}，你带着它继续走",
+ "loop.view.dive": "下潜",
+ "loop.view.line": "产线",
+ "loop.view.bench": "工作室的工作台",
+ "loop.view.studio": "工作室",
+ "loop.view.chip": "一层一层的芯片",
+ "loop.view.stack": "你的栈",
+ "loop.view.fab": "工厂",
+ "loop.view.flight": "飞行",
+ "loop.view.board": "电路板",
+ "loop.mapOut": "地图：从这里拉远，看看你在整体中的位置",
+ "loop.as.open": "还在开放阶段时"
 }
