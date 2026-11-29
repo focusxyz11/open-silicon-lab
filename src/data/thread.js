@@ -8,7 +8,7 @@
    (src/engines/path.js carry) and fails if any expectation or rising question does not hold.
 
    START: where the ghost begins, the lab's example carried, and the questions already risen there (since #568 also
-   Emergence at the gate, memory from loops of gates, and at the machine, a network answering far above a guess).
+   Emergence at the gate, memory from loops of gates, and at the mind, a network answering far above a guess).
    THREAD: the links, in order. Each is
      id       its name
      from     the link it branches from ('start', the lab's example), if not the link before it
@@ -55,7 +55,7 @@ const Q = (q, at) => ({ q, at });
 
 export const START = {
   recipe: 'today', fine: {},
-  holds: [Q('dig', 'atom'), Q('geo', 'block'), Q('trust', 'chip'), Q('geo', 'machine'), Q('emerge', 'gate'), Q('emerge', 'machine')]
+  holds: [Q('dig', 'atom'), Q('geo', 'block'), Q('trust', 'chip'), Q('geo', 'machine'), Q('emerge', 'gate'), Q('emerge', 'mind')]
 };
 
 export const THREAD = [
@@ -78,7 +78,7 @@ export const THREAD = [
     rises: [Q('copy', 'mind'), Q('perfect', 'block')], holds: [Q('perfect', 'gate'), Q('physics', 'switch')] },
   { id: 'careful', do: { fine: 'care', value: 2 }, at: { rung: 'gate', stage: 'make' },
     expect: [{ hand: 'switch.sigma', fell: 0.21 }, { hand: 'gate.fail', fell: 0.84 }, { hand: 'mind.right', near: 0.75 }, { fine: 'V', is: 0.32 }],
-    rises: [Q('emerge', 'machine')], holds: [Q('perfect', 'gate'), Q('copy', 'mind')] },
+    rises: [Q('emerge', 'mind')], holds: [Q('perfect', 'gate'), Q('copy', 'mind')] },
   { id: 'hot', from: 'start', do: { fine: 'V', value: 1 }, at: { rung: 'machine' },
     expect: [{ hand: 'machine.heat', near: 253 }, { more: 'machine.pack.limit', near: 150 }, { more: 'machine.pack.by', is: 'heat' },
       { more: 'machine.pack.pace', near: 0.59 }, { hand: 'gate.fail', under: 1e-12 }],

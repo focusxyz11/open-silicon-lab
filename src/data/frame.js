@@ -317,13 +317,18 @@ export const RISES = [
   { rung: 'mind', q: 'copy', w: 6, when: { more: 'mind.lam', over: 0.5 }, say: 'copyErr' },
   { rung: 'mind', q: 'copy', w: 3, when: { fine: 'bits', max: 2 }, say: 'copyBits' },
   /* Emergence (#568): at the gate, when your memory is built from loops of gates (the block's register file, made of the
-     gates below it) and they hold their bits; more when your sums happen in that memory itself. At the machine, the rung
-     the network runs on, when the network answers far above a guess, an ability no chip or gate of it has: the mind
-     rung carries no Emergence lens yet (nothing under it is filed at the mind or the building), so it rises where the
-     network runs. Small weights where the condition holds on today's stack, so today's three marks stay as they were */
+     gates below it) and they hold their bits; more when your sums happen in that memory itself. At the mind, where it
+     lives through Brooks's robots of simple layers (#564), when the network answers far above a guess, an ability no
+     chip or gate of it has. Small weights where the condition holds on today's stack, so today's three marks stay as
+     they were */
   { rung: 'gate', q: 'emerge', w: 0.08, when: { all: [{ more: 'block.memory.regs', over: 0 }, { hand: 'block.readWrong', under: 1e-9 }] }, say: 'emergeLoop' },
   { rung: 'gate', q: 'emerge', w: 2.5, when: { all: [{ gene: 'where', is: 'in' }, { more: 'block.memory.regs', over: 0 }, { hand: 'block.readWrong', under: 1e-9 }] }, say: 'emergeIn' },
-  { rung: 'machine', q: 'emerge', w: 0.05, when: { hand: 'mind.right', over: 0.5 }, say: 'emergeMind' }
+  { rung: 'mind', q: 'emerge', w: 0.05, when: { hand: 'mind.right', over: 0.5 }, say: 'emergeMind' },
+  /* Body and world (#568): at the mind, where it lives through Brooks (#564), when your stack is told by events: it does
+     nothing until the world changes, so the world, not a model of it, sets what is worked on (Brooks's reflexes, an
+     event camera's pixels). It does not hold on a stack told by a program, which works through every input whatever
+     happens; and not on a stack that answers no better than a guess, where nothing of the world gets through */
+  { rung: 'mind', q: 'body', w: 3, when: { all: [{ gene: 'told', is: 'events' }, { hand: 'mind.right', over: 0.5 }] }, say: 'bodyEvents' }
 ];
 
 /* the marks on the studio's and the line's own parts (#514, docs/prototypes/studio-fab/GUIDE.md §2, §3): at each level of
