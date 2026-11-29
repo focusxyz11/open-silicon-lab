@@ -292,3 +292,19 @@ Recorded in the repository on the day (the first version of this file); kept wor
   sometimes goes away while exploring). Tasks: #585 (the first page on a phone: the hold, and one simpler design, after
   #582) and #586 (a global pass over every view, its decisions written in `docs/PHONE.md`). The check runs in the night
   session, not before.
+
+## Nov 29, 2026: the first view lands one doubling short of the wall
+
+- **`#/` lands on *One more doubling*:** the years block at now, the square full at 336 billion transistors
+  (`rubin-gpu`, 2026), the count and the hold button alone, one line (*On one chip, in 2026. One more doubling: hold.*)
+  and the blue way back to one transistor (*Fifty years under one finger*). The first hold fails: the square pushes
+  against the wall, a generation gives about ×1.15, not ×2 (`node-n2`), *Holding stopped working*, and the same hold
+  pulls the camera back to the whole chip, where four blocks fail. The whole chip (#582) stays at `#/hold/chip`, made
+  quieter (only what fails is loud), and the fifty years keep `#/hold/years`. This replaces the landing of Nov 28 (the
+  whole chip); that decision stays above as it was. Why: the owner found neither the one transistor nor the whole chip
+  an impressive first view and asked for "the most important and striking point". Three landings were prototyped with
+  Claude Fable 5.2 (`docs/prototypes/landing-fable/`), each a camera state over the page's own chip, after a first round
+  of standalone facts (`docs/prototypes/landing/`); the owner chose One: the visitor feels the point (fifty years of
+  doubling ending) in the first press instead of reading it, with the page's own gesture, and it is an existing state of
+  the page with a quieter frame, not a new system. *More room ahead* (×146 million behind, ×14 billion ahead) stays the
+  page's second beat, after the walls. The owner: "One it is. But we can keep improving based on it." Task #632 (#617, the first sixty seconds, waits for it).
