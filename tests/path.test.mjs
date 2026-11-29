@@ -447,3 +447,88 @@ test('the package: a stack under a cold plate slows to what it sheds, coolant in
   assert.equal(P.X0.rungs.machine.more.pack.pace, 1);
   assert.ok(GUESSES['bond-rate'] && GUESSES['heat-limit'], 'the guesses behind it are marked');
 });
+
+/* ---- what if (#572, docs/ONE-WORLD.md §4): the guesses as parameters, a what-if never kept ---- */
+test('with no what-if, the carry is exactly today\'s, for every recipe and every fine setting', () => {
+  const stacks = A.allRecipes().map(g => P.stackOf(g, {}, A.NEEDS[1]));
+  for (const k of Object.keys(D.CHOICES)) for (const c of D.CHOICES[k]) stacks.push(P.stackOf(A.TODAY, { [k]: c }));
+  for (const V of [0.25, 0.32, 0.4, 0.7, 1]) stacks.push(P.stackOf(A.TODAY, { V }), P.stackOf(Object.assign({}, A.TODAY, { shape: 'stack' }), { V, sink: 'plate' }));
+  stacks.push(P.stackOf(A.TODAY, { mat: 'graphene' }));
+  for (const st of stacks) {
+    const R = P.carry(st);
+    assert.ok(!('assumed' in R), 'today\'s carry holds no what-if');
+    for (const o of [undefined, {}, { assume: null }, { assume: {} }, { assume: { nope: 2, 'bond-rate': 1e9 } }, { assume: { 'heat-limit': 'hot' } }, { assume: [300] }])
+      assert.deepEqual(P.carry(st, o), R, 'no guess it takes: ' + JSON.stringify(o));
+    assert.deepEqual(P.carryWith(st, null), R);
+  }
+  assert.equal(P.guessesOf(undefined), P.GUESSED);
+  assert.deepEqual([P.GUESSED.gateWire, P.GUESSED.trip, P.GUESSED.heatLimit], [P.GATE_WIRE, P.TRIP, P.HEAT_LIMIT], 'today\'s guesses are the engine\'s constants');
+});
+
+test('every guess has a range a dial can know, today\'s value inside it, and the carry takes the path\'s three by id', () => {
+  for (const [id, G] of Object.entries(GUESSES)) assert.ok(Array.isArray(G.range) && G.range.length === 2 && G.range[0] < G.range[1], id + ' has a range');
+  assert.deepEqual(P.ASSUMES, ['gate-wire', 'block-trip', 'heat-limit']);
+  for (const id of P.ASSUMES) {
+    assert.equal(GUESSES[id].by, 'path', id + ' is the path\'s');
+    const now = P.guessNow(id), r = GUESSES[id].range;
+    for (const v of typeof now === 'object' ? Object.values(now) : [now]) assert.ok(v >= r[0] && v <= r[1], id + ': today\'s ' + v + ' within ' + r);
+  }
+  assert.ok(Object.keys(GUESSES).every(id => P.ASSUMES.includes(id) || GUESSES[id].by !== 'path'), 'every guess of the path is a parameter of the carry');
+});
+
+test('what if a cold plate took 300 W a cm²: at 1 V the machine runs at full pace, today at 59%, and the answer says it was assumed', () => {
+  const st = P.stackOf(A.TODAY, { V: 1 }), R = P.carry(st), W = P.carry(st, { assume: { 'heat-limit': 300 } });
+  assert.ok(Math.abs(R.rungs.machine.more.pack.pace - 0.59) < 0.01 && R.rungs.machine.more.pack.by === 'heat', 'today: 59% of its pace, held by its heat');
+  assert.equal(W.rungs.machine.more.pack.pace, 1, 'what if: full pace');
+  assert.equal(W.rungs.machine.more.pack.by, null);
+  assert.deepEqual(W.assumed, { 'heat-limit': 300 });
+  assert.ok(Math.abs(W.rungs.machine.hands.ips / R.rungs.machine.hands.ips - 1 / R.rungs.machine.more.pack.pace) < 1e-9, 'its instructions a second rise as its pace');
+  assert.ok(W.rungs.mind.hands.aps > R.rungs.mind.hands.aps, 'and the mind answers faster');
+  for (const r of ['atom', 'switch', 'gate', 'block', 'chip']) assert.deepEqual(W.rungs[r], R.rungs[r], r + ': a guess at the machine changes nothing below it');
+  assert.equal(W.rungs.machine.hands.heat, R.rungs.machine.hands.heat, 'the heat it makes is the same: only what it may shed is assumed');
+  /* the same rule as the prototype's whatIf (docs/prototypes/one-world/src/model.js, before #572): the engine's own pace */
+  const pk = R.rungs.machine.more.pack;
+  for (const L of [50, 120, 200, 450]) assert.ok(Math.abs(P.carry(st, { assume: { 'heat-limit': L } }).rungs.machine.more.pack.pace - Math.min(1, pk.linked, L * pk.shed / R.rungs.machine.hands.heat)) < 1e-12, 'pace at ' + L);
+  /* a value outside the range is held to it */
+  assert.deepEqual(P.carry(st, { assume: { 'heat-limit': 1e6 } }).assumed, { 'heat-limit': GUESSES['heat-limit'].range[1] });
+  assert.deepEqual(P.carry(st, { assume: { 'heat-limit': -5 } }).assumed, { 'heat-limit': GUESSES['heat-limit'].range[0] });
+});
+
+test('what if the gate\'s wire or the block\'s trip were otherwise: the moving shares follow, and a fork stands on today\'s example under the same what-if', () => {
+  const st = P.stackOf(A.TODAY, {}), R = P.carry(st);
+  const W = P.carry(st, { assume: { 'gate-wire': 0.6 } });
+  assert.ok(H(W, 'gate').moving > H(R, 'gate').moving && H(W, 'block').moving > H(R, 'block').moving, 'a hungrier wire moves more');
+  for (const k of ['delay', 'energy', 'fail']) assert.equal(H(W, 'gate')[k], H(R, 'gate')[k], 'gate.' + k + ' is not a guess');
+  const T = P.carry(st, { assume: { 'block-trip': 0.1 } }), Tf = P.carry(st, { assume: { 'block-trip': { far: 0.1, nowhere: 1 } } });
+  assert.ok(H(T, 'block').moving < H(R, 'block').moving, 'a shorter trip moves less');
+  assert.deepEqual(Tf.rungs, T.rungs, 'one share wherever it computes, or by where: the same for a stack that computes far');
+  assert.deepEqual(Tf.assumed, { 'block-trip': { far: 0.1 } }, 'only the places it knows');
+  assert.deepEqual(P.carry(st, { assume: { 'block-trip': { near: 0.1 } } }).rungs, R.rungs, 'the trip from near does not touch a stack that computes far');
+  /* a fork's contract under a what-if: today's example carried under it */
+  const light = P.stackOf(Object.assign({}, A.TODAY, { carrier: 'light' }), {}), Lw = P.carry(light, { assume: { 'gate-wire': 0.6 } });
+  assert.equal(H(Lw, 'gate').moving, H(P.carry(P.stackOf(A.TODAY, {}), { assume: { 'gate-wire': 0.6 } }), 'gate').moving);
+  assert.notEqual(H(Lw, 'gate').moving, H(P.carry(light), 'gate').moving);
+  assert.deepEqual(Lw.assumed, { 'gate-wire': 0.6 });
+  /* a wrecked stack says what it assumed too */
+  assert.deepEqual(P.carry(P.stackOf(A.TODAY, { mat: 'graphene' }), { assume: { 'heat-limit': 200 } }).assumed, { 'heat-limit': 200 });
+});
+
+test('a what-if is never kept: the record refuses to be built on one, kept from one or made again from one, and the ledger refuses an entry that holds one', async () => {
+  const { recordOf, keepOf, fromKept, assumedOf } = await import('../src/engines/chiprecord.js');
+  const { tryEntry, draft } = await import('../src/engines/ledger.js');
+  const st = P.stackOf(A.TODAY, { V: 1 }), rec = recordOf(st, null);
+  assert.ok(rec && keepOf(rec) && fromKept(keepOf(rec)), 'your own record keeps and comes back');
+  assert.equal(assumedOf(rec), null);
+  assert.equal(recordOf(st, null, null, { assume: { 'heat-limit': 300 } }), null, 'no record is built on a what-if');
+  const W = Object.assign({}, rec, { used: P.carryWith(st, rec.made, { assume: { 'heat-limit': 300 } }) });
+  assert.deepEqual(assumedOf(W), { 'heat-limit': 300 });
+  assert.equal(keepOf(W), null, 'a record holding a what-if is not kept');
+  assert.equal(fromKept(Object.assign({}, keepOf(rec), { assume: { 'heat-limit': 300 } })), null, 'nor made again from one that names it');
+  /* the ledger: an entry that passes, and the same entry with a what-if in it, at its top or deep inside */
+  const q = draft({ kind: 'question', at: 'gate', q: 'If a cold plate could take twice the heat, what would the machine do with it?', noticed: 'At 1 V the machine waits on its heat.', by: 'A tester', made: 'person' }, 'what if');
+  assert.equal(tryEntry(q).ok, true, 'the question itself is fine');
+  assert.equal(tryEntry(Object.assign({}, q, { assumed: { 'heat-limit': 300 } })).reason, 'assumed');
+  const a = draft({ kind: 'try', puzzle: 'energy', plan: { clock: 2 }, by: 'A tester', made: 'person' }, 'what if');
+  assert.equal(tryEntry(Object.assign({}, a, { plan: { clock: 2, assume: { 'heat-limit': 300 } } })).reason, 'assumed');
+  assert.equal(tryEntry(Object.assign({}, a, { words: 'what if', facts: [{ used: { assumed: { 'gate-wire': 0.6 } } }] })).reason, 'assumed');
+});

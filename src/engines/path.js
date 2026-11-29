@@ -85,6 +85,16 @@
      the need once as polished as today's computer (could), and, given a state grown in it, where it stands now (now).
      The stack computes no second one.
 
+   - What if (#572, docs/ONE-WORLD.md §4): a guess the model leans on (src/data/fidelity.js GUESSES: the gate's wire,
+     gate-wire; the block's trip, block-trip; the heat limit, heat-limit) is a parameter of the carry, never a setting:
+     carry(stack, { assume }) and carryWith(stack, made, { assume }) take any of them by its id, held to its range
+     (GUESSES range; block-trip one share wherever it computes, or one for each place it can, by its name: far, near,
+     in, flow), and
+     everything else is today's. The answer is the engine's own, and says so: R.assumed holds the guesses it set, and
+     the record (src/engines/chiprecord.js) and the ledger (src/engines/ledger.js) refuse a result that holds one. With
+     no assume (or none it takes), the carry is exactly today's and holds no assumed. A fork's contract under a what-if
+     is today's example carried under the same what-if.
+
    The faces (#454): faceOf(rung, face) and alongTo(rung, stage), along the chip's life holding the rung (a gate as
    designed, as made, as used); a face a rung does not have says why. */
 import * as A from './arch.js';
@@ -94,6 +104,7 @@ import { runLine, bareChip, fabOf, dieAt, packageOf } from './stations.js';
 import { AREA_FIXED } from './bet.js';
 import { RUNGS, HANDS, BY, FID, FORK_BY, GENE_RUNGS, FINE_OF, CHOICES, V_RANGE, EXAMPLE, AIM, FACES, FACE_OF, FACE_STAGE, CARE, DENSITY, LAYER } from '../data/path.js';
 import { PLACED } from '../data/lattice.js';
+import { GUESSES } from '../data/fidelity.js';
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
@@ -134,6 +145,37 @@ export const FA = { nand: [9, 9], rich: [5, 8] };          // gates of a full ad
    as is the heat a cold plate takes off a chip, W a cm²; the tiers each shape stacks on one footprint */
 export const GATE_WIRE = 0.3, TRIP = { far: 0.6, near: 0.35, in: 0.08, flow: 0.25 }, ACT = 0.25, TICK = 12, HEAT_LIMIT = 150;
 export const TIERS = { few: 1, grid: 1, stack: 4, swarm: 1 };   // the stack: the tiers lab's SHAPE_AT (a test keeps them one)
+/* the guesses as the carry takes them (#572): today's, and a what-if's. assume sets any guess the carry takes by its id
+   (ASSUMES), each held to its range in GUESSES; anything else is today's. A what-if keeps what it set (assumed), and
+   its forks stand on today's example carried under it (base), cached by what it set */
+export const ASSUMES = ['gate-wire', 'block-trip', 'heat-limit'];
+export const GUESSED = { gateWire: GATE_WIRE, trip: TRIP, heatLimit: HEAT_LIMIT, assumed: null, base: null };
+/* the value a guess has today, by its id */
+export const guessNow = id => ({ 'gate-wire': GATE_WIRE, 'block-trip': Object.assign({}, TRIP), 'heat-limit': HEAT_LIMIT })[id];
+const held = (id, v) => { const r = GUESSES[id] && GUESSES[id].range; return Number.isFinite(v) && r ? clamp(v, r[0], r[1]) : null; };
+const BASES = new Map();
+export function guessesOf(assume) {
+  if (!assume || typeof assume !== 'object' || Array.isArray(assume)) return GUESSED;
+  const set = {};
+  for (const id of ASSUMES) {
+    if (!Object.hasOwn(assume, id)) continue;
+    const v = assume[id];
+    if (id === 'block-trip' && v && typeof v === 'object' && !Array.isArray(v)) {
+      const by = {}; for (const w of Object.keys(TRIP)) { const x = Object.hasOwn(v, w) ? held(id, +v[w]) : null; if (x != null) by[w] = x; }
+      if (Object.keys(by).length) set[id] = by;
+    } else { const x = typeof v === 'number' ? held(id, v) : null; if (x != null) set[id] = x; }
+  }
+  if (!Object.keys(set).length) return GUESSED;
+  const key = JSON.stringify(ASSUMES.map(id => set[id] ?? null));
+  if (BASES.has(key)) return BASES.get(key);
+  if (BASES.size >= 64) BASES.clear();   /* a port asked many what-ifs: keep the cache small */
+  /* a share of the trip, given as one number, is the trip wherever the stack computes */
+  const bt = set['block-trip'], trip = bt == null ? TRIP : typeof bt === 'number' ? Object.fromEntries(Object.keys(TRIP).map(w => [w, bt])) : Object.assign({}, TRIP, bt);
+  const Gs = { gateWire: set['gate-wire'] ?? GATE_WIRE, trip, heatLimit: set['heat-limit'] ?? HEAT_LIMIT, assumed: set, base: null };
+  Gs.base = carryOf(A.TODAY, normalFine(EXAMPLE), AIM, REF_COST, null, Object.assign({}, Gs, { assumed: null }));
+  BASES.set(key, Gs);
+  return Gs;
+}
 const cm2 = (gates, G) => gates * G.switches * G.area / DENSITY.perMm2 / 100;
 export const LIB = { nand: { delay: 1, energy: 1, switches: 4 }, rich: { delay: 1.15, energy: 1.1, switches: 6 } };
 /* the switch's current at V against its own scale: a smooth turn-on, quadratic above the threshold */
@@ -174,15 +216,15 @@ export const areaOf = (n, s, k = 1) => (n * s * k / DENSITY.perMm2 + AREA_FIXED)
 /* ---- the carry ---- */
 /* a forked rung's contract: today's example rung, its energy divided by factor, its time multiplied by slow, failing
    never (a fork's inexactness counts at the mind, through the recipe's exact trait) */
-function forkHands(rung, factor, slow) {
-  const base = X0.rungs[rung].hands, out = {};
+function forkHands(rung, factor, slow, ref) {
+  const base = (ref || X0).rungs[rung].hands, out = {};
   for (const [k, u] of HANDS[rung]) {
     const v = base[k];
     out[k] = u === 'J' ? v / factor : u === 's' ? v * slow : u === 'Hz' || u === 'per s' ? v / slow : u === 'W' || u === 'W/cm2' ? v / factor / slow : u === 'p' ? 0 : v;
   }
   return out;
 }
-function carryOf(g, F, aim, ref, made) {
+function carryOf(g, F, aim, ref, made, Gs = GUESSED) {
   const L = made ? fabOf(made, F.care) : { fab: lineOf(F.care), die: null }, line = L.fab, R = { recipe: g, fine: F, aim, broken: null, traits: A.traitsOf(g, aim), rungs: {}, fab: line };
   const e = k => A.forkEnergy(k, g[k], aim), eC = e('carrier'), eW = e('where'), eT = e('told'), eS = e('shape');
   const C = A.CARRY.carrier[g.carrier], charge = !A.isFork('carrier', g.carrier), skips = C.skips || [];
@@ -208,15 +250,15 @@ function carryOf(g, F, aim, ref, made) {
     const S = put('switch', { vmin, vt: sw.vt, swing: sw.swing, sigma, ion: sw.ion, pair: sw.pair, survives: sw.survives, moving: 0, heat: 0 },
       { spec: SW.specKey(spec), clean: sw.clean, status: sw.status, designed: { sigma: sw.sigma, vmin: sw.vmin }, care: line.care }, { fid: sw.own ? { f: 'idea', by: 'switch', status: 'guess' } : { f: 'computed', by: 'switch' } });
     if (sw.own) guessed = true;
-    if (!sw.clean) { R.broken = 'switch'; cannot('switch'); R.against = againstOf(g, aim); return R; }
+    if (!sw.clean) { R.broken = 'switch'; cannot('switch'); R.against = againstOf(g, aim); if (Gs.assumed) R.assumed = Object.assign({}, Gs.assumed); return R; }
     /* the gate, made of the switch's contract at your voltage */
     const V = F.V, L = LIB[F.lib], vtb = S.vt - 3 * S.sigma / 1000, z = 6 * (V - vtb) / (S.vmin - vtb);
     const p = V <= vtb ? 0.5 : Math.min(0.5, Q(z)), d = (V / VREF) * IREF / Math.max(Irel(S, V), 1e-30), en = Math.pow(V / VREF, 2);
-    const gd = T0 * d * L.delay * 1e-12, ge = EG0 * en * (S.pair ? 1 : 4) * L.energy * 1e-15, w = GATE_WIRE * Math.sqrt(sw.area);
-    G = put('gate', { delay: gd, energy: ge, fail: p, switches: L.switches, area: sw.area, moving: w / (w + 1 - GATE_WIRE), heat: ge * ACT / (TICK * gd) / cm2(1, { switches: L.switches, area: sw.area }) }, { lib: F.lib, V });
+    const gd = T0 * d * L.delay * 1e-12, ge = EG0 * en * (S.pair ? 1 : 4) * L.energy * 1e-15, w = Gs.gateWire * Math.sqrt(sw.area);
+    G = put('gate', { delay: gd, energy: ge, fail: p, switches: L.switches, area: sw.area, moving: w / (w + 1 - Gs.gateWire), heat: ge * ACT / (TICK * gd) / cm2(1, { switches: L.switches, area: sw.area }) }, { lib: F.lib, V });
   } else {
     put('atom', null, { matter: C.matter });
-    if (!skips.length) { put('switch', null, { matter: C.matter }); G = put('gate', forkHands('gate', eC, C.delay), { matter: C.matter }); }
+    if (!skips.length) { put('switch', null, { matter: C.matter }); G = put('gate', forkHands('gate', eC, C.delay, Gs.base), { matter: C.matter }); }
   }
 
   /* a carrier that skips rungs passes them by, handing up today's contract at the last, slowed, with the energy of every
@@ -224,7 +266,7 @@ function carryOf(g, F, aim, ref, made) {
   const last = skips[skips.length - 1];
   for (const r of skips) {
     const folded = A.GENES.filter(k => k !== 'carrier' && GENE_RUNGS[k].every(x => skips.includes(x))).reduce((f, k) => f * e(k), eC);
-    put(r, r === last ? forkHands(r, folded, C.delay) : null, { matter: C.matter }, { passed: true });
+    put(r, r === last ? forkHands(r, folded, C.delay, Gs.base) : null, { matter: C.matter }, { passed: true });
   }
 
   /* the block: an ALU of your gates and a register file of them */
@@ -238,7 +280,7 @@ function carryOf(g, F, aim, ref, made) {
     const RG = F.regs, fileG = RG * 32 * 10 + 2 * 32 * (RG - 1), lg = Math.log2(RG), wire = 0.02 * Math.sqrt(fileG) * tg, readD = (2 * lg + 2) * tg + wire;
     const readE = (32 * lg * 2 + 32 * 10 * 0.1) * 0.25 * Eg + Math.sqrt(fileG) * 0.04 * Eg, Pr = fails(p, 32 * lg * 2 * 0.5);
     /* moving bits: the gates' own wires, and the trip between the memory and the sums (where it computes sets it) */
-    const tr = TRIP[g.where] ?? TRIP.far, gw = G.moving, bMove = gw * (aluE + 3 * readE * (1 - tr)) + 3 * readE * tr;
+    const tr = Gs.trip[g.where] ?? Gs.trip.far, gw = G.moving, bMove = gw * (aluE + 3 * readE * (1 - tr)) + 3 * readE * tr;
     B = put('block', { aluDelay: aluD * 1e-12, aluEnergy: aluE * 1e-15, aluWrong: Pw, readDelay: readD * 1e-12, readEnergy: readE * 1e-15, readWrong: Pr, wireShare: wire / readD, gates: aluG + fileG,
       moving: bMove / (aluE + 3 * readE), heat: (aluE + readE) * 1e-3 / Math.max(aluD, readD) / cm2(aluG + fileG, G) },
       { sums: { gates: aluG, adder: F.adder, vote: F.vote }, memory: { gates: fileG, regs: RG } });
@@ -265,7 +307,7 @@ function carryOf(g, F, aim, ref, made) {
   /* the package (#500): the line's Package station, or (with no record) the same function for your stack's settings. Its
      tiers run as fast as their links carry their signals and their cooling sheds their heat, the lower of the two */
   const heat = K.heat * K.cpi / (K.cpi + stall) / eS * tiers, pk = (L.pack && L.pack.tiers === tiers) ? L.pack : packageOf({ pitch: F.pitch, sink: F.sink, tiers });
-  const limit = HEAT_LIMIT * pk.shed, pace = Math.min(1, pk.linked, limit / heat), ips = full * pace;
+  const limit = Gs.heatLimit * pk.shed, pace = Math.min(1, pk.linked, limit / heat), ips = full * pace;
   const Mh = put('machine', { ips, energy: Emi, power: ips * Emi, moveShare: move / Emi, fetch: Ef * 0.25 / (eW * eS), wrong: K.wrong,
     moving: (move + think * K.moving) / Emi, heat }, { units, latency: lat, think, move, tiers,
     pack: { pitch: pk.pitch, sink: pk.sink, links: pk.links, linked: pk.linked, shed: pk.shed, limit, pace, full, by: pace >= 1 ? null : pk.linked <= limit / heat ? 'links' : 'heat' } });
@@ -275,14 +317,16 @@ function carryOf(g, F, aim, ref, made) {
   const Ea1 = instr * Mh.energy * (1 - Mh.moveShare), Ea = Ea1 + fetches * Mh.fetch, lam = Mh.wrong * instr, bEff = Math.max(1, bits + Math.log2(R.traits.exact));
   put('mind', { aps: Mh.ips / instr, energy: Ea, right: 0.1 + (baseAcc(bEff) - 0.1) * Math.exp(-lam / 8), moving: (Ea1 * K.moving + fetches * Mh.fetch) / Ea, heat: Mh.heat }, { bits, instructions: instr, lam, bitsInEffect: bEff });
   R.against = againstOf(g, aim);
+  if (Gs.assumed) R.assumed = Object.assign({}, Gs.assumed);
   return R;
 }
 /* today's computer, the lab's example, carried: the contract every fork replaces, and the good die every chip's cost
    is set against */
 const REF_COST = carryOf(A.TODAY, normalFine(EXAMPLE), AIM, null).rungs.chip.more.die.cost;
 export const X0 = carryOf(A.TODAY, normalFine(EXAMPLE), AIM, REF_COST);
-export const carryWith = (stack, made) => carryOf(recipeOf(stack), fineOf(stack), aimOf(stack), REF_COST, made || null);
-export const carry = stack => carryWith(stack, null);
+export const carryWith = (stack, made, opts) => { const Gs = guessesOf(opts && opts.assume);
+  return carryOf(recipeOf(stack), fineOf(stack), aimOf(stack), REF_COST, made || null, Gs); };
+export const carry = (stack, opts) => carryWith(stack, null, opts);
 
 /* ---- against today's computer: one number, the architecture engine's ---- */
 function againstOf(g, need, st) {

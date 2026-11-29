@@ -26,6 +26,8 @@ import { proposeArrangement as arrangeProposal, floorplanOf, heatOf } from './fl
 import * as Placer from './placer.js';
 import { TESTS, START_PROGRAM } from './core.js';
 import { live, MISSION_IDS, PERFECT } from './life.js';
+import { carry, stackOf, ASSUMES, guessNow } from './path.js';
+import { GUESSES } from '../data/fidelity.js';
 
 const KINDS = ['person', 'ai', 'both', 'program'];
 /* an agent's argument as words for an entry's file name: a string, or nothing (an object or a list is never turned
@@ -400,4 +402,22 @@ export function proposePlacement({ job, code, place } = {}) {
   if (!R.proposed) return { ok: false, reason: t('api.no.place'), cells: B.M.cells.length, grid: Placer.gridOf(B) };
   const o = s => ({ wireSites: sig(s.wire), pathPs: Math.round(s.arrival), slackPs: Math.round(s.slack), meetsClock: s.meets });
   return { ok: true, job: p, cells: B.M.cells.length, grid: Placer.gridOf(B), clockPs: Math.round(period), yours: o(R.yours), proposed: o(R.proposed), place: R.place, better: R.better, how: t('api.place.how'), note: t('api.propose.take') };
+}
+
+/* ---- what if (#572, docs/ONE-WORLD.md §4): your stack carried from the atom to the mind (src/engines/path.js carry), and
+   the same carry with guesses it leans on assumed (GUESSES, each held to its range). Read-only: no tool submits a what-if,
+   no record is built on one (src/engines/chiprecord.js) and the ledger refuses an entry that holds one ---- */
+const handsOut = h => (h ? Object.fromEntries(Object.entries(h).map(([k, v]) => [k, typeof v === 'number' && Number.isFinite(v) ? sig(v) : typeof v === 'boolean' ? v : null])) : null);
+function carryOut(R) {
+  const pk = R.rungs.machine && R.rungs.machine.more.pack;
+  return { broken: R.broken, rungs: Object.fromEntries(Object.entries(R.rungs).map(([r, x]) => [r, handsOut(x.hands)])),
+    pace: pk ? { pace: sig(pk.pace), heatLimit: sig(pk.limit), by: pk.by } : null, against: { need: R.against.need, now: sig(R.against.now), could: sig(R.against.could) } };
+}
+export function whatIf({ recipe, fine, aim, assume } = {}) {
+  const g = Arch.normal(Object.assign({}, Arch.TODAY, recipe && typeof recipe === 'object' && !Array.isArray(recipe) ? recipe : {}));
+  const st = stackOf(g, fine && typeof fine === 'object' && !Array.isArray(fine) ? fine : {}, aim), R = carry(st), W = assume == null ? null : carry(st, { assume });
+  const guesses = ASSUMES.map(id => ({ id, at: GUESSES[id].at, by: GUESSES[id].by, now: guessNow(id), range: GUESSES[id].range, assumed: W && W.assumed && W.assumed[id] != null ? W.assumed[id] : null }));
+  const base = { recipe: recipeOut(g), fine: R.fine, aim: R.aim, guesses, yours: carryOut(R), how: t('api.whatif.how'), kept: false, note: t('api.whatif.never') };
+  if (W && !W.assumed) return Object.assign(base, { ok: false, reason: t('api.whatif.none') });
+  return Object.assign(base, { assumed: W ? W.assumed : null, whatIf: W ? carryOut(W) : null });
 }

@@ -12,6 +12,7 @@ import * as API from '../src/engines/api.js';
 import { useLedger } from '../src/engines/ledger.js';
 import { collect } from './ledger.mjs';
 import { readWords } from './words.mjs';
+import { GUESSES } from '../src/data/fidelity.js';
 
 const root = new URL('..', import.meta.url);
 const EN = readWords();
@@ -33,6 +34,11 @@ const DIR = { type: 'string', enum: ['device', 'memory', 'tools', 'errors', 'mak
 const ARCH_ARGS = { start: { type: ['string', 'object'], description: EN['api.arg.archStart'], properties: { where: { type: 'string', enum: ['far', 'near', 'in', 'flow'] }, carrier: { type: 'string', enum: ['charge', 'light', 'spikes', 'reversible', 'living'] }, told: { type: 'string', enum: ['program', 'graph', 'events', 'learns', 'fixed'] }, shape: { type: 'string', enum: ['few', 'grid', 'stack', 'swarm'] } } },
   stones: { type: 'object', description: EN['api.arg.archStones'] }, years: { type: 'array', description: EN['api.arg.archYears'], maxItems: 40, items: { type: 'array', maxItems: 2, items: DIR } },
   changes: { type: 'array', description: EN['api.arg.archChanges'], items: { type: 'object', properties: { at: { type: 'integer', minimum: 1 }, gene: { type: 'string', enum: ['where', 'carrier', 'told', 'shape'] }, option: { type: 'string' }, stone: { type: 'string' } }, required: ['at'] } } };
+/* a what-if's guesses (src/data/fidelity.js GUESSES), each with its range; the carry holds a value outside it to it */
+const RANGE = id => ({ type: 'number', minimum: GUESSES[id].range[0], maximum: GUESSES[id].range[1] });
+const RECIPE_ARG = { type: 'object', description: EN['api.arg.recipe'], properties: ARCH_ARGS.start.properties };
+const ASSUME_ARG = { type: 'object', description: EN['api.arg.assume'], properties: { 'heat-limit': RANGE('heat-limit'), 'gate-wire': RANGE('gate-wire'),
+  'block-trip': { type: ['number', 'object'], minimum: GUESSES['block-trip'].range[0], maximum: GUESSES['block-trip'].range[1], properties: Object.fromEntries(['far', 'near', 'in', 'flow'].map(w => [w, RANGE('block-trip')])) } } };
 const TOOLS = [
   { name: 'look', fn: a => API.look(a || {}), description: EN['api.tool.look'], inputSchema: { type: 'object', properties: { at: str(EN['api.arg.lookAt']) } } },
   { name: 'list_plan', fn: () => API.listPlan(), description: EN['api.tool.plan'], inputSchema: { type: 'object', properties: {} } },
@@ -64,7 +70,9 @@ const TOOLS = [
     carry: { type: 'object', description: EN['api.arg.carry'] }, fact: str(EN['api.arg.fact']), words: str(EN['api.arg.words']), ...WHO }, required: ['gene', 'option', 'name', 'what', 'effect', 'carry', 'kind'] } },
   { name: 'propose_purpose', fn: a => API.proposePurpose(a || {}), description: EN['api.tool.purpose'], inputSchema: { type: 'object', properties: { purpose: str(EN['api.arg.purpose']), name: str(EN['api.arg.optName']), what: str(EN['api.arg.purposeWhat']),
     w: { type: 'object', description: EN['api.arg.purposeW'], properties: { energy: { type: 'number' }, flex: { type: 'number' }, exact: { type: 'number' }, rugged: { type: 'number' }, adapt: { type: 'number' } } },
-    must: { type: 'object', description: EN['api.arg.purposeMust'], properties: { energy: { type: 'number' }, flex: { type: 'number' }, exact: { type: 'number' }, rugged: { type: 'number' }, adapt: { type: 'number' } } }, words: str(EN['api.arg.words']), ...WHO }, required: ['purpose', 'name', 'what', 'w', 'kind'] } }
+    must: { type: 'object', description: EN['api.arg.purposeMust'], properties: { energy: { type: 'number' }, flex: { type: 'number' }, exact: { type: 'number' }, rugged: { type: 'number' }, adapt: { type: 'number' } } }, words: str(EN['api.arg.words']), ...WHO }, required: ['purpose', 'name', 'what', 'w', 'kind'] } },
+  { name: 'what_if', fn: a => API.whatIf(a || {}), description: EN['api.tool.whatIf'], inputSchema: { type: 'object', properties: { recipe: RECIPE_ARG, fine: { type: 'object', description: EN['api.arg.fine'] },
+    aim: { type: 'string', enum: ['any', 'model', 'hearing', 'wildfire', 'rover', 'radio'], description: EN['api.arg.aim'] }, assume: ASSUME_ARG } } }
 ];
 
 const send = m => process.stdout.write(JSON.stringify(m) + '\n');
