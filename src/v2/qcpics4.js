@@ -104,13 +104,13 @@ PICS.body = {
     if (!tall) { g.lab(sx + iw / 2, sy - 22, w('body', 'l.sensor'), where === 'inside' ? '' : 'ink', 'c'); g.lab(px + iw / 2, py - 22, w('body', 'l.proc'), where === 'inside' ? 'ink' : '', 'c');
       g.lab(sx + iw + band / 2, lc + Math.max(th / 2, 6) + 4, w('body', 'l.bits', { n: big(M.sent) }), 'ink', 'c'); }
     else { g.lab(sx + iw, sy + ih + 8, w('body', 'l.sensor'), where === 'inside' ? '' : 'ink', 'r'); g.lab(px + iw, py + ih + 8, w('body', 'l.proc'), where === 'inside' ? 'ink' : '', 'r');
-      g.lab(sx + iw / 2 + Math.max(th / 2, 6) + 8, sy + ih + band / 2 - 8, w('body', 'l.bits', { n: big(M.sent) }), 'ink'); }
+      g.lab(sx + iw / 2 - Math.max(th / 2, 6) - 8, sy + ih + band / 2 - 8, w('body', 'l.bits', { n: big(M.sent) }), 'ink', 'r'); }
     if (where === 'lens') g.lab(lx - 5, sy + ih + 8, w('body', 'l.lens'), 'lo');
     const nj = M.energy.total / 1000;
     return { reads: [
       { v: w('body', 'v.bits', { n: big(M.sent) }), k: w('body', 'r.sent') },
       { v: w('body', 'v.nj', { n: nj >= 10 ? whole(nj) : dec(nj, 1) }), k: w('body', 'r.energy', { p: pct(M.moving) }) },
       { v: M.lost > 0 ? pct(M.lost) : w('body', 'v.nothing'), k: M.lost > 0 ? w('body', 'r.lost') + (M.detail > 1 ? ' ' + w('body', 'r.detail', { n: M.detail }) : '') : w('body', 'r.lostNone'), tone: M.lost > 0 ? 'bad' : '' }],
-      cap: where === 'inside' ? null : w('body', 'cap.' + where) };
+      cap: where !== 'inside' ? w('body', 'cap.' + where) : tall ? w('body', 'capNarrow') : null };
   }
 };
