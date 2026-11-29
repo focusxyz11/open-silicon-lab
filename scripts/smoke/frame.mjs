@@ -1,6 +1,6 @@
 import { S } from './shared.mjs';
 
-export const about = 'the frame (#271): the size at every level and the ring on the way in, desktop and phone; the caption at a dive level with its question in full, desktop and phone; on a phone the sheet at three heights, the seam note in it, the names at the gate apart and Your log clear of the loop; Half the power won in Do mode, its instrument on the stage beside the panel that holds its controls; a chip\'s settings played on the line, Jevons\' bet in the island\'s sheet; a question\'s page in Read mode, its column, its picture and the bar; one set of listeners on the dive\'s host, however often its views are visited; one card, one home per mode: a place tapped on the island and reached along shows the same caption in the same spot, and Read more moves it to the side panel (#433)';
+export const about = 'the frame (#271): the size at every level and the ring on the way in, desktop and phone; the caption at a dive level with its question in full, desktop and phone; on a phone the sheet at three heights, the seam note in it, the names at the gate apart and Your log clear of the loop; Half the power won in Do mode, its instrument on the stage beside the panel that holds its controls; a chip\'s settings played on the line, Jevons\' bet in the island\'s sheet; a question\'s page in Read mode, its column, its picture and the bar; one set of listeners on the dive\'s host, however often its views are visited; one card, one home per mode: a place tapped on the island and reached along shows the same caption in the same spot, and Read more moves it to the side panel (#433); the fifteen: Body and world and Emergence each held with the three questions they meet, and #/q/body waiting for its card (#565)';
 
 export default async function run() {
   const { browser, browser3d, base, problems } = S;
@@ -407,4 +407,27 @@ export default async function run() {
       if (again !== one) problems.push(tag + ': #diveui carries ' + again + ' listeners after the line, the dive, the bench, the supply map and the dive again, ' + one + ' after one dive');
     } catch (e) { problems.push(tag + ': the host\'s views did not open in turn (' + e.message.split('\n')[0] + ')'); }
     await hp.close(); }
+
+  /* the fifteen (#562, #563, #565): Body and world and Emergence each meet three questions, and every one of the six
+     pairs is held where both live: the pair's card, its shape, both marks lit; their cards wait for #566, so #/q/body
+     behaves as an address the card does not know */
+  { const tag = 'frame fifteen', fp = await browser3d.newPage({ viewport: { width: 1280, height: 800 }, colorScheme: 'dark' }); fp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await fp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } });
+    /* hold a with b: Ask open, a's mark tapped, then Hold both (or Hold with) for b; the pair's shape once its card is up */
+    const holdTwo = ([a, b]) => { const f = [...document.querySelectorAll('section')].find(x => !x.hidden && x.querySelector(':scope > .marks3')); if (!f) return false;
+      const ask = f.querySelector('.modes3 [data-mode="ask"]'); if (ask && ask.getAttribute('aria-selected') !== 'true') { ask.click(); return false; }
+      const P = f.querySelector('.dock .qlpair'), lit = l => !!f.querySelector('.mark3[data-lens="' + l + '"][aria-pressed="true"]');
+      if (P) return lit(a) && lit(b) ? P.dataset.shape : false;
+      const h = f.querySelector('.dock [data-hold="' + b + '"]'); if (h && lit(a)) { h.click(); return false; }
+      const m = f.querySelector('.mark3[data-lens="' + a + '"]'); if (m && !lit(a)) m.click(); return false; };
+    for (const [hash, a, b, shape] of [['#/dive/gate', 'emerge', 'vn', 'fork'], ['#/place/datacentre/2', 'emerge', 'geo', 'fork'], ['#/bench/need', 'emerge', 'sutton', 'chain'],
+      ['#/place/phones/0', 'body', 'copy', 'fork'], ['#/place/cars/0', 'body', 'physics', 'fork'], ['#/dive/ecu/car', 'body', 'dig', 'chain']]) {
+      await fp.goto(base + 'index.html' + hash);
+      const got = await fp.waitForFunction(holdTwo, [a, b], { timeout: 90000, polling: 500 }).then(r => r.jsonValue(), () => null);
+      if (got !== shape) problems.push(tag + ' ' + hash + ': holding ' + a + ' with ' + b + ' does not show their meeting as a ' + shape + ' (' + got + ')');
+    }
+    await fp.goto(base + 'index.html#/q/body');
+    await fp.waitForFunction(() => location.hash === '#/' || location.hash === '', null, { timeout: 60000, polling: 500 })
+      .catch(() => problems.push(tag + ': #/q/body, whose card waits, does not behave as an address the card does not know'));
+    await fp.close(); }
 }

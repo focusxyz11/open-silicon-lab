@@ -1,4 +1,4 @@
-// The thirteen as lenses (src/data/frame.js, src/engines/frame.js): every experiment and challenge is filed under real
+// The fifteen as lenses (src/data/frame.js, src/engines/frame.js): every experiment and challenge is filed under real
 // questions, every word a lens shows exists, every level with questions offers a handful of lenses, and each lens holds
 // what it says (its own stops, challenges played at that level, a question it meets that also lives there or by a seam).
 import { test } from 'node:test';
@@ -23,9 +23,9 @@ const EN = readWords();
 const L = createLenses({ experiments: EXPERIMENTS, stops: STOPS, challenges: CHALLENGES, doHome });
 const DEPTHS = [...new Set(Object.keys(STOPS).map(k => k.split('.')[1]))];
 
-test('thirteen questions, each with its words and an icon', () => {
-  assert.equal(QUESTIONS.length, 13);
-  assert.equal(new Set(IDS).size, 13);
+test('fifteen questions, each with its words and an icon', () => {
+  assert.equal(QUESTIONS.length, 15);
+  assert.equal(new Set(IDS).size, 15);
   for (const q of QUESTIONS) {
     assert.ok(q.word in EN, q.word);
     assert.ok(('frame.q.' + q.id) in EN, 'frame.q.' + q.id);
@@ -101,6 +101,20 @@ test('every lens that lives at a level has its mark there, on a part the level n
   for (const d of Object.keys(MARKS)) assert.ok(levels.includes(d), 'marks at ' + d + ', which is no level with lenses');
 });
 
+/* the two added on 28 November (#563): filed by what each item asks, never by its thread, each lives at three levels or
+   more, with its mark there */
+test('Body and world and Emergence live at three levels or more, each with its mark', () => {
+  const levels = [...new Set(DEPTHS.concat(FIELD.filter(f => f.home.level).map(f => f.home.level)))];
+  for (const q of ['body', 'emerge']) {
+    const at = levels.filter(d => L.lensesAt(d).includes(q));
+    assert.ok(at.length >= 3, q + ' lives at ' + at.join(', '));
+    for (const d of at) assert.ok(MARKS[d][q], q + ' has no mark at ' + d);
+  }
+  /* the think world's question, where does the understanding live, is Emergence's at every depth it is asked */
+  for (const k of ['think.rack', 'think.chip', 'think.atom']) assert.equal(FILED.stops[k][0], 'emerge', k);
+  assert.equal(FILED.stops['life.car'][0], 'body');
+});
+
 test('where two lenses meet: every pair named, with its shape and its question; every front computed by one engine', () => {
   assert.equal(new Set(MEETS.map(m => m.a + '.' + m.b)).size, MEETS.length, 'a pair is written twice');
   for (const m of MEETS) {
@@ -121,6 +135,18 @@ test('where two lenses meet: every pair named, with its shape and its question; 
   /* the old name is gone for the pairs (seam is the grid's line where a field question rises) */
   assert.ok(!('SEAMS' in FrameData));
   assert.ok(!Object.keys(EN).some(k => k.startsWith('frame.seam.')));
+});
+
+/* the meetings of the two added on 28 November (#565): six pairs, each lived in together somewhere, where both can be held */
+test('Body and world and Emergence meet three questions each, at a level where both live', () => {
+  const levels = [...new Set(DEPTHS.concat(FIELD.filter(f => f.home.level).map(f => f.home.level)))];
+  for (const [q, others] of [['body', ['copy', 'physics', 'dig']], ['emerge', ['vn', 'sutton', 'geo']]]) {
+    assert.deepEqual(MEETS.filter(m => m.a === q || m.b === q).map(m => (m.a === q ? m.b : m.a)).sort(), others.slice().sort(), q);
+    for (const o of others) {
+      const P = pairOf(q, o); assert.ok(P && P.shape !== 'front', q + ' and ' + o + ': a fork or a chain, no front without its engine');
+      assert.ok(levels.some(d => L.lensesAt(d).includes(q) && L.lensesAt(d).includes(o)), q + ' and ' + o + ' live together nowhere');
+    }
+  }
 });
 
 test('every level with questions offers a handful of lenses, each holding what it says', () => {
