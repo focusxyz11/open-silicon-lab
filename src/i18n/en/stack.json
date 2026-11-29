@@ -412,5 +412,8 @@
  "sk.beat.soundAria": "Hear the mind's beat: its pitch is the chip's clock, a crackle its errors, silence a wreck. Off until you turn it on",
  "sk.beat.hear": "Listen: each beat's pitch is your chip's clock, a crackle is a copy gone wrong, and silence is a wreck.",
  "sk.beat.mute": "This browser plays no sound here; the beat is still drawn.",
- "sk.beat.short": "{p} right"
+ "sk.beat.short": "{p} right",
+ "sk.carry.came": "The square you held through fifty years is your chip now: it lies on the chip’s plate.",
+ "sk.carry.pick": "Your chip, carried. Drop it on a rung to ask what it would do there.",
+ "sk.carry.drop": "Your chip, carried to the {rung} rung: what would it do here?"
 }

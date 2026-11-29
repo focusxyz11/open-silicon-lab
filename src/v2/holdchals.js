@@ -1,13 +1,12 @@
 /* The twelve challenges of the first page, met on its own picture, never in a window of their own (src/v2/hold.js
-   fetches this when the camera first leaves the fifty years, at the first touch, or when the count in the bar is
-   tapped, which flies the camera to the whole chip; styles: src/styles/holdnotes.css). On the whole chip each block
+   loads this with the page, which opens on the whole chip, #582; styles: src/styles/holdnotes.css, asked for by the
+   shell once the page has drawn, the marks hidden until then by src/styles/hold.css). On the whole chip each block
    wears the challenges played on it as marks on its lower edge: square where one is played on the picture, round where
    on Moore's law, filled once done, the next one not yet done ringed, each with its short name (the fifty years carry
    seven: their ticks in a row and one name at a time; on a phone, the next of them and how many are done). A tap flies there (go, the page's own goChallenge). In the rail
    at the left each chapter carries its ticks beside its name. What a challenge asks, its question and its lab are on
    its block's cards already, so they are not said again here.
    marks({ blks, rail, go }): blks, the chip's blocks by id; rail, the chapters' nav; go(id) flies to a challenge. */
-import { needStyles } from '../core/styles.js';
 import { w, h, S, PW, ORDER, onChange } from './holdkit.js';
 import { CHALS, CH_AT, DWALL, MOMENTS } from '../data/hold.js';
 
@@ -20,7 +19,6 @@ const curve = id => CH_AT[id][0] === 'years' && !MOMENTS.some(m => m.id === id);
 let made = false;
 export function marks({ blks, rail, go }) {
   if (made) return; made = true;
-  needStyles('holdnotes');
   const on = {}; LINE.forEach(id => (on[CH_AT[id][0]] = on[CH_AT[id][0]] || []).push(id));
   const tick = id => '<button type="button" class="hc-t' + (curve(id) ? ' cv' : '') + '" data-ch="' + id + '"><i></i><span>' + w('ch.' + id) + '</span></button>';
   const groups = Object.keys(on).filter(b => blks[b]).map(b => { const g = h('div', 'h-chm' + (on[b].length > 1 ? ' many' : ''), on[b].map(tick).join('') + (on[b].length > 1 ? '<b class="hc-n mono" aria-hidden="true"></b>' : '')); g.dataset.blk = b; blks[b].appendChild(g); return g; });

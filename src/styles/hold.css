@@ -373,3 +373,10 @@ body.firstpage .bar .loop{display:none}
 @media (max-width:760px) and (max-height:780px){.hold .card .w-h{font-size:36px}.hold .card.wall .w-h{font-size:32px}
 .hold .sec.years .card .mq{display:none}.hold .card{padding:13px 15px 12px;gap:8px}.hold .w-try .w-p{font-size:15.5px;margin:.25em 0 .35em}
 .hold .card .w-d{font-size:15px}.hold .d-ycard .say{font-size:14px}}
+/* the landing (#582): the way into the fifty years is the lab's blue; the marks wait for their sheet (holdnotes.css) */
+.hold .h-chm{visibility:hidden}
+.hold .d-yrs{display:inline-block;margin-top:.8em;color:var(--go);font-size:calc(var(--S)*.05);text-decoration:none;border-bottom:2px solid}
+.hold .pullc .d-yrs{font-size:17px}
+.hold .dblk.yrs .dk{color:var(--go)}
+/* a phone (#585): the year beside the count; at a moment the hold stays, the card leaves its corner; the chip's names read */
+@media (max-width:760px),(max-width:1099px) and (max-aspect-ratio:23/20){.hold .b-hud .stats{display:block;margin-left:auto;border:0;padding:0}.hold .b-hud .stats>:not(:first-child),.hold .b-hud .stats span{display:none}.hold .mom .card:not(.wall){width:min(var(--cw),100vw - 112px)}.hold .mom .card:not(.wall)>.lnk{display:none}.hold .d-world.far .dk{font-size:calc(var(--S)*.11);white-space:normal;width:100%;line-height:1}}

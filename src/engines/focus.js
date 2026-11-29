@@ -126,7 +126,10 @@ export const fromOf = address => { const f = focusOf(address); return f.camera.v
      hold    carries: the thing comes with you
      ask     picks up a question by its mark, or puts it down
    and the ways in that change more than one part, each flown by the camera:
-     hold-stack  the first page's last block to your stack: its years and its block left for a rung
+     hold-stack  the first page's last block to your stack: its years and its block left for a rung, the square carried
+                 (?thing=square, #579)
+     hold-years  on the first page, the whole chip (#/, where it opens, #582) to the fifty years and back: a block left
+                 for a year (#/hold/years, their start; #/hold/years/<year>)
      go-inside   a place's Go inside: from the place to its first level (or a station to its machine)
      lit-level   a core question's card to the level it lights (#/on/<id>/<address>)
      pull-back   the Map pulled back from where you were: no part changes, the atlas holds them all
@@ -146,6 +149,7 @@ export const ROUTES = {
   hold: { parts: ['thing'] },
   ask: { parts: ['question'] },
   'hold-stack': { from: ['hold'], to: ['stack'], parts: ['time', 'thing', 'rung', 'stage'] },
+  'hold-years': { from: ['hold'], to: ['hold'], parts: ['thing', 'time'] },
   'go-inside': { from: ['place', 'island'], parts: ['thing', 'rung', 'stage'] },
   'lit-level': { from: ['q'], parts: ['rung', 'stage', 'thing'] },
   'pull-back': { to: ['log'], parts: [] },
@@ -169,7 +173,7 @@ export function routeFor(move, a, b) {
   const ok = id => { const R = ROUTES[id]; if (!R || !fits(R, a, b)) return false;
     return ch.every(k => R.parts.includes(k) || (R.steps && R.steps.includes(k) && mayStep(k, a, b))); };
   if (move !== 'link' && ok(move)) return move;
-  const named = ['step', 'hold-stack', 'go-inside', 'lit-level', 'pull-back', 'map-cell', 'read', 'leave'].find(ok);
+  const named = ['step', 'hold-stack', 'hold-years', 'go-inside', 'lit-level', 'pull-back', 'map-cell', 'read', 'leave'].find(ok);
   return named || (move === 'link' && ok('link') ? 'link' : null);
 }
 

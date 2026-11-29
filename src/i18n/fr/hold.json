@@ -426,5 +426,10 @@
  "hd.sk.machine.m": "votre machine",
  "hd.step.in": "Entrer",
  "hd.rail.next": "Suivant : {what}",
- "hd.rail.all": "Les douze défis sont relevés"
+ "hd.rail.all": "Les douze défis sont relevés",
+ "hd.land.title": "Une puce, <em>douze défis</em>",
+ "hd.land.line": "Cinquante ans d’informatique en une seule puce. Touchez un bloc : ses défis sont marqués sur son bord inférieur.",
+ "hd.land.years": "Cinquante ans sous un doigt",
+ "hd.carry.hint": "Maintenez pour emporter le carré dans votre pile",
+ "hd.carry.say": "Le carré que vous teniez se couche sur l’étage de votre puce, et votre pile se déplie autour de lui."
 }

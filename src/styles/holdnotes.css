@@ -113,3 +113,18 @@
 .hold .h-chm{padding:.45em;font-size:calc(9px / var(--ok,1))}.hold .h-chm.many{display:flex;padding:.45em .8em .45em .45em}.hold .h-chm.many .hc-t:not(.bn){display:none}.hold .h-chm.many .hc-t.bn{display:flex}.hold .hc-n{display:block;color:var(--mid);font-size:1.15em}.hold .hc-t span,.hold .h-chm.many .hc-t span{display:none!important}
 .hold .hc-t i,.hold .h-chm.many .hc-t i{width:1.5em;height:1.5em}
 }
+.hold .d-world.far .h-chm{visibility:visible}
+/* the carry into your stack (#579, src/v2/holdisle.js): the square lies down as your chip's plate, the other rungs
+   unfold round it, over every view and never catching the pointer; the stack settles it onto its plate (.land) */
+.hold .sk-hold{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;color:var(--mid);font-size:max(10px,calc(var(--p)*15));letter-spacing:.06em}
+.hcarry{position:fixed;inset:0;z-index:40;pointer-events:none;perspective:1500px;--k:0}
+.hcarry .hc-bg{position:absolute;inset:0;background:var(--bg);opacity:var(--k)}
+.hcarry .hc-st{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}
+.hcarry .hc-p{position:absolute;left:calc(var(--sz)/-2);top:calc(var(--sz)/-2);width:var(--sz);height:var(--sz);box-sizing:border-box;border:1.5px dashed var(--muted);background:color-mix(in srgb,var(--bg) 82%,transparent);display:flex;align-items:flex-end;padding:.5em .7em}
+.hcarry .hc-p span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.hcarry .hc-p.ch{border:0;background:none;padding:0}
+.hcarry .hc-p canvas{width:100%;height:100%;display:block}
+.hcarry.land .hc-st{transition:translate .8s ease,opacity .8s ease .1s;translate:var(--dx) var(--dy);opacity:0}
+.hcarry.down .hc-bg{transition:opacity .9s ease .6s;opacity:0}
+@media (max-width:760px){.hold .sk-hold{display:none}}
+@media (max-width:760px),(max-width:1099px) and (max-aspect-ratio:23/20){.hold .d-world.far .h-chm{transform:translate(-50%,-112%)}}
