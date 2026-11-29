@@ -113,7 +113,7 @@ export function create() {
       (latOn ? latticeOf(B) : '<div class="wm-x">' + first + '<div class="wm-axis wm-across small"><span>' + esc(t('page.map.across')) + '</span>' + key + '<span>' + esc(t('page.map.turn')) + '</span></div><div class="wm-grid" style="grid-template-columns:' + tracks.map(x => 'minmax(0,' + x.w + 'fr)').join(' ') + '">' + cols + '</div>' +
       '<div class="wm-every">' + tails + '<p class="wm-axis small"><span>' + esc(t('page.map.every')) + '</span><a href="#/stack">' + esc(t('page.map.stack')) + '</a></p><ol>' + every + '</ol></div></div>') + '</section>';
   }
-  /* the lab's footer (src/v2/foot.js), at the foot of every reading page: Your log there, with how far you have come */
+  /* the lab's footer (src/v2/foot.js), at the foot of the Map: Your log there, with how far you have come */
   const footHtml = () => { const F = Game.firstPage(localStorage); return labFoot({ done: Game.CHALLENGES.filter(c => Game.isDone(V.S, c.id)).length + F.filter(c => c.done).length, of: Game.CHALLENGES.length + F.length, here: location.hash }); };
   /* where you came from, marked on the Map (the reading page's way back names it, src/v2/frame2.js) */
   function markHere() { const bk = V.page.querySelector('.f2back'), to = bk && bk.getAttribute('href'); if (!to || latOn) return;
@@ -172,7 +172,7 @@ export function create() {
     /* what people and agents asked: the latest three, the rest folded */
     const asked = C.W.entries.filter(e => e.kind === 'question').slice().reverse();
     met += '<h3>' + esc(t('page.questions.asked')) + '</h3>' + (asked.length ? asked.slice(0, 3).map(V.askedHtml).join('') + (asked.length > 3 ? '<details class="yl-more"><summary class="small">' + esc(t('page.log.more', { n: asked.length - 3 })) + '</summary>' + asked.slice(3).map(V.askedHtml).join('') + '</details>' : '') : '<p class="small muted">' + esc(t('page.questions.none')) + '</p>');
-    V.page.innerHTML = '<div class="inner"><article class="ylog logpage">' + head + '<div class="yl-cols"><section class="yl-did"><h2>' + esc(t('page.log.did')) + '</h2>' + did + '</section><section class="yl-met"><h2>' + esc(t('page.log.met')) + '</h2>' + met + '</section></div></article>' + footHtml() + '</div>';
+    V.page.innerHTML = '<div class="inner"><article class="ylog logpage">' + head + '<div class="yl-cols"><section class="yl-did"><h2>' + esc(t('page.log.did')) + '</h2>' + did + '</section><section class="yl-met"><h2>' + esc(t('page.log.met')) + '</h2>' + met + '</section></div></article></div>';
     V.page.hidden = false; V.page.scrollTop = 0;
     if (k0 === 'challenges') requestAnimationFrame(() => { const el = $('log-challenges'); if (el) V.page.scrollTop += el.getBoundingClientRect().top - V.page.getBoundingClientRect().top - 96; });
   }
@@ -181,7 +181,7 @@ export function create() {
   function showRead(id) {
     if (!FACT) { facts().then(() => { if (V.partsOf(location.hash)[0] === 'read') showRead(id); }); return; }
     const ctx = { S: V.S, FACT, titleOf, chOf: V.chOf, didOn: Game.didOn };
-    V.page.innerHTML = '<div class="inner">' + (id ? Read.experimentHtml(id, ctx) : Read.indexHtml()) + footHtml() + '</div>';
+    V.page.innerHTML = '<div class="inner">' + (id ? Read.experimentHtml(id, ctx) : Read.indexHtml()) + '</div>';
     V.page.classList.add('reading'); V.page.hidden = false; V.page.scrollTop = 0;
   }
   V.page.addEventListener('input', e => { const f = e.target.closest('[data-readfind]'); if (f) Read.filterIndex(V.page, f.value); if (e.target.matches('[data-cyear]')) copiesInput(e.target); if (e.target.matches('[data-forms] [data-fcode]')) formsInput(e.target); if (e.target.matches('[data-tune] [data-tin]')) tuneType(e.target); });   /* i18n-ok: selectors */
@@ -189,7 +189,7 @@ export function create() {
   /* machines from shared blocks (src/v2/machines.js): a need, its machine on the stage, its layers, an agent that
      assembles it, and its challenge in Do (sub: 'do' or a layer) */
   function showMachines(need, sub) {
-    V.page.innerHTML = '<div class="inner"><div data-machines></div>' + footHtml() + '</div>';
+    V.page.innerHTML = '<div class="inner"><div data-machines></div></div>';
     V.page.hidden = false; V.page.scrollTop = 0;
     /* the claims behind new matter link to their sources in facts.json: drawn at once, and again when the facts arrive */
     const draw = () => { const el = V.page.querySelector('[data-machines]'); if (el && V.partsOf(location.hash)[0] === 'machines') machinesView(el, { need, sub, FACT, go: (id, to) => { location.hash = '#/machines/' + id + (to ? '/' + to : ''); },
@@ -227,7 +227,7 @@ export function create() {
     V.page.innerHTML = '<div class="inner"><p class="muted">' + esc(t('world.loading')) + '</p></div>';
     V.page.classList.add('reading'); V.page.hidden = false; V.page.scrollTop = 0;
     const draw = P => { if (location.hash !== shown) return;
-      V.page.innerHTML = '<div class="inner">' + Worlds.worldHtml(id, P, { chip: V.S.chip, q: q ? +q[1] : null, island: islandOf(id), arrive: atStop ? arriveHtml(id, atStop) : null }) + footHtml() + '</div>';
+      V.page.innerHTML = '<div class="inner">' + Worlds.worldHtml(id, P, { chip: V.S.chip, q: q ? +q[1] : null, island: islandOf(id), arrive: atStop ? arriveHtml(id, atStop) : null }) + '</div>';
       swarmStart(V.page);
       const el = q && V.page.querySelector('#q' + q[1]); if (el) el.scrollIntoView({ block: 'center' }); };
     const go = () => Worlds.loadWorld(id).then(draw, () => { V.page.querySelector('.inner').innerHTML += '<p>' + esc(t('world.missing')) + '</p>'; });

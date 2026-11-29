@@ -36,13 +36,13 @@ export default async function run() {
     /* the bar's Map: the chip world on one page, six stages across, every place and level a link, challenges as dots, the
        places you have been marked */
     await sp.waitForFunction(() => document.querySelectorAll('#page .cwmap .wm-col').length === 6 && document.querySelectorAll('#page .cwmap .wm-pl a.wm-pn[href^="#/place/"]').length >= 10 &&
-      document.querySelectorAll('#page .cwmap .wm-dots a[href^="#/"]').length >= 40 && document.querySelectorAll('#page .cwmap .been').length >= 1 && document.querySelectorAll('#page .cwmap .wm-every li').length === 4 && document.querySelectorAll('#page .labfoot a[href^="https://github.com/focusxyz11/open-silicon-lab"]').length === 5 && !document.querySelector('#page .ylog') && !!document.querySelector('#page .cwmap [data-jump]') &&
+      document.querySelectorAll('#page .cwmap .wm-dots a[href^="#/"]').length >= 40 && document.querySelectorAll('#page .cwmap .been').length >= 1 && document.querySelectorAll('#page .cwmap .wm-every li').length === 4 && document.querySelectorAll('#page .labfoot a[href^="https://github.com/focusxyz11/open-silicon-lab"]').length === 4 && !document.querySelector('#page .ylog') && !!document.querySelector('#page .cwmap [data-jump]') &&
       document.querySelector('#page .cwmap').scrollWidth <= innerWidth, null, { timeout: 15000, polling: 500 })
       .catch(() => problems.push(tag + ': the map of the chip world does not show every stage, place and challenge, where you have been, the jump and the footer (and nothing of your log)'));
     /* the bar's three ways in: the island, the Map, your stack, each lit where you are */
     await sp.waitForFunction(() => { const W = [...document.querySelectorAll('.bar #ways a.wy')];
-      return W.map(a => a.getAttribute('href')).join() === '#/island,#/log,#/stack' && W.every(a => a.title && a.querySelector('svg.wym') && a.querySelector('.lg').textContent.trim()) && document.getElementById('logbtn').getAttribute('aria-current') === 'page'; }, null, { timeout: 15000, polling: 500 })
-      .catch(() => problems.push(tag + ': the bar does not hold the island, the Map and your stack, with the Map lit on the Map'));
+      return W.map(a => a.getAttribute('href')).join() === '#/island,#/log,#/stack' && W.every(a => a.title && a.querySelector('svg.wym') && a.querySelector('.lg').textContent.trim()) && document.getElementById('logbtn').getAttribute('aria-current') === 'page' && document.querySelector('.bar a#ghbtn[href="https://github.com/focusxyz11/open-silicon-lab"][target="_blank"]').title.length > 5; }, null, { timeout: 15000, polling: 500 })
+      .catch(() => problems.push(tag + ': the bar does not hold the island, the Map and your stack (the Map lit on the Map), and GitHub'));
     await sp.close(); }
   /* the Map's second arrangement, the lattice (#411): kinds of matter across, layers up, every cell something; what the
      lab has is linked, what is real elsewhere has its source; a path lit numbers its cells, wires them, and is in the
