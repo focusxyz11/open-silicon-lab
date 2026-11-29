@@ -45,4 +45,18 @@ export default async function run() {
     const m = document.querySelector('.mark3[data-lens="body"]'); if (m && m.getAttribute('aria-pressed') !== 'true') m.click();
     return false; }, null, { timeout: 90000, polling: 1500 }).catch(() => problems.push(tag + ': at the car, Body and world does not open Moravec\'s question'));
   await mp.close(); }
+  /* Emergence has its question from the field at the block (#564): its lens, opened by its mark, repaints the block
+     and offers Hopfield's question, and the question opens its card */
+{ const hp = await browser3d.newPage({ viewport: { width: 1280, height: 800 } });
+  hp.on('pageerror', e => problems.push(tag + ' (field at the block): ' + e.message));
+  await hp.goto(base + 'index.html#/dive/block');
+  await hp.waitForFunction(() => {
+    const card = document.querySelector('.fieldx'); if (card) return !!card.querySelector('a[href*="pnas.79.8.2554"]');
+    const f = document.querySelector('#diveui'); if (!f || f.hidden) return false;
+    const ask = f.querySelector('.modes3 [data-mode="ask"]'); if (ask && ask.getAttribute('aria-selected') !== 'true') { ask.click(); return false; }
+    const m = f.querySelector('.mark3[data-lens="emerge"]'); if (m && m.getAttribute('aria-pressed') !== 'true') { m.click(); return false; }
+    if (!document.querySelector('.lenspaint:not([hidden]) svg[data-lens="emerge"]')) return false;
+    const q = document.querySelector('[data-field="hopfield"]'); if (q) q.click();
+    return false; }, null, { timeout: 90000, polling: 1500 }).catch(() => problems.push(tag + ': at the block, Emergence does not repaint it and open Hopfield\'s question'));
+  await hp.close(); }
 }
