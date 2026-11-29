@@ -507,7 +507,7 @@ export function start() {
     const room = /^#\/place\/studio\/(\d+)$/.exec(location.hash); if (room) history.replaceState(null, '', '#/studio/' + (Way.levelOfStep('bench', Way.stepsOf('bench')[+room[1] - 1]) || 'chip'));
     const parts = partsOf(location.hash), k = homeOf(parts), n = ++V.routeN;
     document.body.classList.toggle('firstpage', k === 'home');
-    document.body.classList.toggle('langpage', k === 'home' || k === 'blueprint');
+    document.body.classList.toggle('langpage', k === 'home' || k === 'blueprint' || k === 'log');
     if (k !== 'home' && hold) hold.hide();
     if (k !== 'blueprint' && blueprint) blueprint.hide(); if (k !== 'q' && qc) qc.hide();
     if (k !== 'stations' && stations) stations.hide(); hideSeam(); arrive(location.hash);

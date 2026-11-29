@@ -4,7 +4,7 @@
    (prototype D: B's story on A's chip) and brought into the lab with Claude Opus 5.5. */
 import { esc } from '../core/esc.js';
 import { facts } from '../core/facts.js';
-import { t, locale, hasWords } from '../core/i18n.js';
+import { t, locale, hasWords, fmtWords } from '../core/i18n.js';
 import { ARR, CHALS, CH_AT, COST, COSTSRC, D2011, D71, D94, DGAR, DWALL, ERAS, FDIV, FORMS, GEN, HOLD_KEY, LIGHTS, LOOP, MOMENTS, NAMED_ONLY, NEEDS, WALLS, costAt, dAt, heldDone, nodeAt, upTo, yearShown } from '../data/hold.js';
 import { figVars, money } from './figures.js';
 
@@ -159,7 +159,7 @@ export const momAt = d => MOMENTS.find(m => d >= m.at && d < m.at + m.span) || n
 export const viewAt = d => { if (d >= DWALL - 1e-4) return 'wall'; const m = momAt(d); return m ? m.id : d < .5 ? 'one' : 'die'; };
 export function countParts(d) { const n = d >= DWALL - 1e-4 ? 336e9 : Math.pow(2, d);
   if (n < 1e6) return [nf(n), w(Math.round(n) === 1 ? 'unit.one' : 'unit.many'), ''];
-  const big = n >= 1e9, v = n / (big ? 1e9 : 1e6); return [v >= 100 ? Math.round(v) : v.toFixed(1), w('unit.many'), w(big ? 'billion' : 'million')]; }
+  /* in each language's words: 336 billion, 3360 亿 */ const m = fmtWords(n).match(/^([\d.,]*\d)\s*(.*)/); return [m[1], w('unit.big'), m[2]]; }
 /* the count and the year in words, as the square says them to a screen reader */
 export const countSay = d => { const c = countParts(d); return c[0] + ' ' + (c[2] ? c[2] + ' ' : '') + c[1] + ', ' + w('st.year') + ' ' + yearShown(d); };
 function hzW(v) { return v >= 1e9 ? w('st.ghz', { n: (v / 1e9).toFixed(1) }) : v >= 1e6 ? w('st.mhz', { n: Math.round(v / 1e6) }) : w('st.khz', { n: Math.round(v / 1e3) }); }
