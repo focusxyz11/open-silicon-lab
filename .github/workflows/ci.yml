@@ -54,18 +54,32 @@ jobs:
           # on the software renderer took about 20 minutes and starved its own late 3D checks. Groups are balanced by the
           # time each section takes here (every run prints "Section <name>: <s> s"); seconds per section on CI
           # (2026-11-18): labs 102, explore-desktop 87, explore-phone 69, flights 61, joins 58, motion 40, break 25,
-          # ways 25, frame 17, seams 15, search 13, old 4, slow 4. Every section is in exactly one group but those
-          # waiting in NOT_IN_CI (scripts/smoke/owners.mjs; stack, #489), and a lane runs only the groups and sections it
-          # needs (tests/owners.test.mjs).
+          # ways 25, frame 17, seams 15, search 13, old 4, slow 4. Every section is in exactly one group (the stack, the
+          # studio and the question cards joined in a fifth group of their own on 29 November 2026, #623), and a lane
+          # runs only the groups and sections it needs (tests/owners.test.mjs).
           CI_GROUPS: |
             explore desktop: explore-desktop,frame,search,old,home
             explore phone: explore-phone,flights,break,slow,stations
             motion: motion,joins,seams,blueprint
             labs and ways: labs,ways,machines
+            stack and studio: stack,studio,qcard
         run: |
           if [ "$EVENT" = pull_request ]; then git diff --name-only HEAD^1 HEAD; fi > changed.txt
           echo "Changed files: $(wc -l < changed.txt)"; cat changed.txt
           node scripts/ci-plan.mjs < changed.txt
+      # the ledger's floor (#484, #623): a pull request that adds an entry adds exactly one new file under
+      # community/ledger/, edits none, is dated the day it was opened and names its author. It reads the changed files
+      # and the entry as data, runs nothing of the pull request's, and needs no token that can write. HEAD is the pull
+      # request merged into main, so HEAD^1..HEAD is what it changes. A failure here fails `plan`, and so `test`.
+      - name: The ledger's floor
+        if: github.event_name == 'pull_request'
+        env:
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          OPENED: ${{ github.event.pull_request.created_at }}
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          git diff --name-status HEAD^1 HEAD > "$RUNNER_TEMP/changes.tsv"
+          node scripts/ledger-guard.mjs "$RUNNER_TEMP/changes.tsv" "$AUTHOR" "$OPENED" focusxyz11 "$HEAD_REF"
 
   logic:
     name: logic and words
