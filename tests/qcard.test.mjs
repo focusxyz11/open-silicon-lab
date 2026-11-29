@@ -16,17 +16,14 @@ const EN = readWords();
 useTexts(EN);
 const FACTS = Object.fromEntries(JSON.parse(readFileSync(new URL('../src/data/facts.json', import.meta.url), 'utf8')).facts.map(f => [f.id, f]));
 const ALL = QUESTIONS.map(q => q.id);
-/* the two questions added on 28 November wait for their cards (#566); until then #/q/<id> behaves as for an id it does
-   not know */
-const WAITING = ['body', 'emerge'];
-const IDS = ALL.filter(id => !WAITING.includes(id));
+/* every core question has its card (the two added on 28 November got theirs with #566) */
+const IDS = ALL;
 
-test('every core question has a card, but the ones waiting for theirs, and every card is a core question', () => {
+test('every core question has a card, and every card is a core question', () => {
   assert.deepEqual(Object.keys(CARDS).sort(), IDS.slice().sort());
-  for (const id of WAITING) assert.ok(ALL.includes(id) && !CARDS[id], id + ': a card waiting is a core question with no card yet');
   for (const id of IDS) {
     const C = CARDS[id];
-    assert.ok([1, 2, 3].includes(C.pic), id + ': its picture is in one of src/v2/qcpics1.js to 3');
+    assert.ok([1, 2, 3, 4].includes(C.pic), id + ': its picture is in one of src/v2/qcpics1.js to 4');
     for (const k of ['stand', 'cap', 'h', 'h0', 'h1', 'true', ...WHY.map(x => 'why.' + x)]) assert.ok(EN['qc.' + id + '.' + k], id + ': no words for qc.' + id + '.' + k);
     assert.ok(C.open ? EN[C.open] && !EN['qc.' + id + '.open'] : EN['qc.' + id + '.open'], id + ': its Still open, written once');
     if (C.ask) assert.ok(EN['field.' + C.ask + '.q'], id + ': its question from the field');
@@ -37,7 +34,7 @@ test('every core question has a card, but the ones waiting for theirs, and every
 });
 
 test('every picture module draws the cards that say they are in it', async () => {
-  const mods = { 1: await import('../src/v2/qcpics1.js'), 2: await import('../src/v2/qcpics2.js'), 3: await import('../src/v2/qcpics3.js') };
+  const mods = { 1: await import('../src/v2/qcpics1.js'), 2: await import('../src/v2/qcpics2.js'), 3: await import('../src/v2/qcpics3.js'), 4: await import('../src/v2/qcpics4.js') };
   for (const id of IDS) {
     const P = mods[CARDS[id].pic].PICS[id];
     assert.ok(P && typeof P.frame === 'function' && P.u0 >= 0 && P.u0 <= 1, id + ': a picture with a frame and a start');
@@ -56,6 +53,7 @@ test('every number in a True line is in one of its facts (years aside), and ever
     if (!C.src) assert.ok(F.length, id + ': a True line with no source');
   }
   assert.ok(/2004/.test(FACTS['rule110-cook'].value) && /Cook/.test(FACTS['rule110-cook'].source), 'Rule 110: Cook 2004');
+  assert.ok(/1980/.test(FACTS['emerge-kesten-1980'].value) && /Kesten/.test(FACTS['emerge-kesten-1980'].source), 'a way across at half: Kesten 1980');
 });
 
 test('a card renders one question only: never a row, list or menu of the fifteen', async () => {

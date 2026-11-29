@@ -87,6 +87,30 @@ export const PAINT = {
     return rows.map((r, j) => Array.from({ length: per }, (_, i) => { const u = 0.5 + 0.5 * spread(j * per + i), late = u > cut, w = r[2] / per;
       return '<rect x="' + (r[0] + i * w + 3).toFixed(0) + '" y="' + (r[1] + 6) + '" width="' + (w - 6).toFixed(0) + '" height="' + (r[3] - 12) + '" rx="4" fill="' + (late ? 'var(--bad)' : ramp((u - 0.5) * 1.2)) + '" fill-opacity="' + (late ? 0.85 : 0.45) + '"/>'; }).join('')).join('');
   },
+  /* Body and world and Emergence (#567): painted once their models join MODELS (src/engines/lens.js MODELS_WAITING) */
+  /* Body and world: every part tinted by where the work is done, the logic inside (cool) or the ports at the
+     block's edge (warm), each as strong as its share of the first work; what comes in runs from the ports to every row
+     of logic as a band as wide as the data it carries */
+  body: (F, m) => {
+    const p = m.ports, inside = 1 - m.edge, wid = 4 + 26 * m.bits / m.raw;
+    let h = m.rows.map(r => '<rect ' + R(r) + ' rx="6" fill="var(--accent)" fill-opacity="' + (0.06 + 0.3 * inside).toFixed(2) + '" stroke="var(--accent)" stroke-width="2" stroke-opacity="' + (0.25 + 0.5 * inside).toFixed(2) + '"/>').join('');
+    h += '<rect ' + R(p) + ' rx="6" fill="var(--warm)" fill-opacity="' + (0.12 + 0.6 * m.edge).toFixed(2) + '" stroke="var(--warm)" stroke-width="' + (2 + 6 * m.edge).toFixed(1) + '"/>';
+    h += '<g fill="none" stroke="var(--accent)" stroke-linecap="round" stroke-opacity=".5">' + m.trips.map(x => '<path d="M' + x.from[0].toFixed(0) + ' ' + x.from[1].toFixed(0) + 'H' + x.to[0].toFixed(0) + '" stroke-width="' + wid.toFixed(1) + '"/>').join('') + '</g>';
+    return h;
+  },
+  /* Emergence: the adders the control chains, lit in the rows of logic, joined by their carry; the memory's
+     loops, each pair of gates a ring, closed and lit when the loop feeds back, broken when it does not */
+  emerge: (F, m) => {
+    const rows = F.parts.filter(p => p.kind === 'logic' && p.by === 'program').flatMap(p => p.rects), mem = F.parts.find(p => p.kind === 'memory').rects[0], per = 8, cells = [];
+    rows.forEach((r, j) => { for (let i = 0; i < per; i++) cells.push([r[0] + (j % 2 ? per - 1 - i : i) * r[2] / per, r[1], r[2] / per, r[3]]); });
+    let h = cells.map((c, i) => '<rect x="' + (c[0] + 4).toFixed(0) + '" y="' + (c[1] + 6) + '" width="' + (c[2] - 8).toFixed(0) + '" height="' + (c[3] - 12) + '" rx="4" fill="' + (i < m.k ? 'var(--accent)' : 'var(--muted)') + '" fill-opacity="' + (i < m.k ? 0.75 : 0.12) + '"/>').join('');
+    const mid = c => [c[0] + c[2] / 2, c[1] + c[3] / 2], chain = cells.slice(0, m.k).map(mid);
+    if (chain.length > 1) h += '<path d="' + path(chain) + '" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>';
+    const loops = Math.min(32, m.k), cols = 4, rr = Math.min(mem[2] / (cols * 2.6), mem[3] / (Math.ceil(32 / cols) * 2.6));
+    for (let i = 0; i < loops; i++) { const x = mem[0] + mem[2] * ((i % cols) + 0.5) / cols, y = mem[1] + mem[3] * (Math.floor(i / cols) + 0.5) / Math.ceil(32 / cols);
+      h += '<circle cx="' + x.toFixed(0) + '" cy="' + y.toFixed(0) + '" r="' + rr.toFixed(1) + '" fill="' + (m.loop ? 'var(--warm)' : 'none') + '" fill-opacity=".35" stroke="var(--warm)" stroke-width="5"' + (m.loop ? '' : ' stroke-dasharray="' + (rr * 1.2).toFixed(0) + ' ' + (rr * 0.9).toFixed(0) + '"') + '/>'; }
+    return h;
+  },
   /* Only humans: every part tinted by who decided it, a program (cool), a person (warm), or nobody yet (open, dashed) */
   human: (F, m) => F.parts.filter(p => p.kind !== 'wire').map(p => p.rects.map(r => p.by === 'open'
     ? '<rect ' + R(r) + ' rx="8" fill="none" stroke="var(--muted)" stroke-width="5" stroke-dasharray="16 12"/>'
@@ -96,6 +120,8 @@ export const PAINT = {
 
 /* ---- each lens's state (its control's value), for the visit ---- */
 const STATE = {};
+/* Emergence's second control: the memory's loops closed (feedback) or open */
+let LOOP = true;
 const valueOf = q => (q in STATE ? STATE[q] : MODELS[q].control.start);
 export const paints = (q, level) => !!(PAINT[q] && MODELS[q] && factsOf(level));
 
@@ -103,18 +129,21 @@ export const paints = (q, level) => !!(PAINT[q] && MODELS[q] && factsOf(level));
 const unit = { trip: v => t('lp.um', { v: fmtNum(v) }), heat: v => t('lp.times', { v: fmtNum(v) }), energy: (v, q) => (q === 'copy' ? t('lp.times', { v: fmtNum(v) }) : t('lp.joules', { v: fmtWords(v) })),
   answers: v => t('lp.times', { v: fmtNum(v) }), power: v => t('lp.times', { v: fmtNum(v) }), own: v => t('lp.pct', { v: fmtNum(v) }), copied: v => t('lp.pct', { v: fmtNum(v) }),
   wrong: v => (v < 1e-9 ? t('lp.none') : t('lp.oneIn', { v: fmtWords(Math.round(1 / v)) })), fight: v => t('lp.pj', { v: fmtNum(v) }), use: v => t('lp.pj', { v: fmtNum(v) }),
-  off: v => t('lp.pct', { v: fmtNum(Math.round(v * 100)) }), late: v => t('lp.pct', { v: fmtNum(Math.round(v * 100)) }), drawn: v => fmtNum(v), pass: v => fmtNum(v), shortest: v => t('lp.tracks', { v: fmtNum(v) }), longest: v => t('lp.tracks', { v: fmtNum(v) }) };
+  off: v => t('lp.pct', { v: fmtNum(Math.round(v * 100)) }), late: v => t('lp.pct', { v: fmtNum(Math.round(v * 100)) }), drawn: v => fmtNum(v), pass: v => fmtNum(v), shortest: v => t('lp.tracks', { v: fmtNum(v) }), longest: v => t('lp.tracks', { v: fmtNum(v) }),
+  data: v => t('lp.bits', { v: fmtNum(v) }), nj: v => t('lp.nj', { v: fmtNum(v) }), unseen: v => t('lp.pct', { v: fmtNum(Math.round(v * 100)) }), sum: v => fmtNum(v), held: v => t('lp.bits', { v: fmtNum(v) }) };
 /* one measure, its name and its value (id: the measure it shows, kept in step as the instrument moves) */
 const meter = (label, value, id) => '<div class="lpm"><span class="lpml">' + esc(label) + '</span><b' + (id ? ' data-lpm="' + id + '"' : '') + '>' + esc(value) + '</b></div>';
 const measuresHtml = (q, m) => MODELS[q].measures.map(id => meter(t('lp.' + q + '.m.' + id), unit[id](m.measures[id], q), id)).join('');
 /* where a control stands, in words (a share as a percentage) */
-const atText = (q, v) => t('lp.' + q + '.at', { v: fmtNum(['geo', 'copy', 'dig'].includes(q) ? Math.round(v * 100) : v) });
+const atText = (q, v) => t('lp.' + q + '.at', { v: fmtNum(['geo', 'copy', 'dig', 'body'].includes(q) ? Math.round(v * 100) : v) });
 /* the control: a slider over its values, its two ends said; Only humans' is a button that draws one more layout */
 const controlHtml = q => {
   const C = MODELS[q].control, i = Math.max(0, C.values.indexOf(valueOf(q)));
   if (q === 'human') return '<button type="button" class="btn ghost lpdraw" data-lpdraw>' + esc(t('lp.human.ctl')) + '</button>';
+  /* Emergence: its scale, then its loop, closed or open */
+  const loop = q === 'emerge' ? '<button type="button" class="btn ghost lploop" data-lploop aria-pressed="' + LOOP + '">' + esc(t(LOOP ? 'lp.emerge.open' : 'lp.emerge.close')) + '</button>' : '';
   return '<label class="lpc"><span class="lpcl">' + esc(t('lp.' + q + '.ctl')) + '</span><input type="range" min="0" max="' + (C.values.length - 1) + '" step="1" value="' + i + '" data-lpctl="' + q + '" aria-valuetext="' + esc(atText(q, C.values[i])) + '">' +
-    '<span class="lpends" aria-hidden="true"><span>' + esc(t('lp.' + q + '.lo')) + '</span><span>' + esc(t('lp.' + q + '.hi')) + '</span></span></label>';
+    '<span class="lpends" aria-hidden="true"><span>' + esc(t('lp.' + q + '.lo')) + '</span><span>' + esc(t('lp.' + q + '.hi')) + '</span></span></label>' + loop;
 };
 /* Digital meets physical's scope: the wire's voltage, bit by bit, against the line where 1 begins */
 const scopeHtml = m => {
@@ -132,18 +161,20 @@ const layoutsHtml = m => '<div class="lplays">' + m.layouts.map((l, i) => '<butt
    the way the paint draws it, so the picture reads without guessing */
 const sw = inner => '<svg class="lpsw" viewBox="0 0 28 16" aria-hidden="true">' + inner + '</svg>';
 const RAMP = '<defs><linearGradient id="lpramp"><stop offset="0" stop-color="' + ramp(0) + '"/><stop offset=".5" stop-color="' + ramp(0.5) + '"/><stop offset="1" stop-color="' + ramp(1) + '"/></linearGradient></defs><rect x="1" y="5" width="26" height="6" rx="3" fill="url(#lpramp)"/>';
-const KEYS = {
+export const KEYS = {
   geo: [[RAMP, 'ramp'], ['<rect x="2" y="2" width="24" height="12" rx="3" fill="var(--bad)" fill-opacity=".4"/>', 'heat'], ['<rect x="2" y="2" width="24" height="12" rx="3" fill="none" stroke="var(--accent)" stroke-width="2"/>', 'mem']],
   eff: [['<circle cx="14" cy="8" r="6" fill="var(--warm)"/>', 'fetch'], ['<circle cx="14" cy="8" r="3" fill="var(--accent)"/>', 'sum']],
   copy: [['<rect x="2" y="2" width="24" height="12" rx="3" fill="var(--accent)" fill-opacity=".35" stroke="var(--accent)" stroke-width="1.5"/>', 'bits'], ['<rect x="4" y="3" width="9" height="9" rx="2" fill="' + ramp(0) + '"/><rect x="16" y="3" width="9" height="9" rx="2" fill="' + ramp(1) + '"/>', 'cells']],
   dig: [['<circle cx="8" cy="8" r="5" fill="var(--ink)"/><circle cx="21" cy="8" r="5" fill="var(--panel-solid)" stroke="var(--ink)" stroke-width="1.5"/>', 'bits'], ['<circle cx="14" cy="8" r="4" fill="var(--ink)"/><circle cx="14" cy="8" r="7" fill="none" stroke="var(--bad)" stroke-width="2"/>', 'wrong']],
   physics: [['<rect x="2" y="3" width="24" height="10" rx="3" fill="none" stroke="var(--good)" stroke-width="2" stroke-dasharray="4 3"/>', 'fight'], ['<line x1="14" y1="1" x2="14" y2="15" stroke="var(--warm)" stroke-width="3" stroke-dasharray="4 3"/>', 'use'], ['<line x1="14" y1="1" x2="14" y2="15" stroke="var(--bad)" stroke-width="3" stroke-dasharray="4 3"/>', 'stray']],
   perfect: [['<rect x="2" y="4" width="11" height="8" rx="2" fill="' + ramp(0) + '" fill-opacity=".6"/><rect x="15" y="4" width="11" height="8" rx="2" fill="' + ramp(0.6) + '" fill-opacity=".6"/>', 'speed'], ['<rect x="8" y="4" width="12" height="8" rx="2" fill="var(--bad)" fill-opacity=".85"/>', 'late']],
+  body: [['<rect x="2" y="3" width="24" height="10" rx="3" fill="var(--accent)" fill-opacity=".3" stroke="var(--accent)" stroke-width="1.5"/>', 'inside'], ['<rect x="2" y="3" width="24" height="10" rx="3" fill="var(--warm)" fill-opacity=".5" stroke="var(--warm)" stroke-width="1.5"/>', 'edge'], ['<line x1="2" y1="8" x2="26" y2="8" stroke="var(--accent)" stroke-opacity=".6" stroke-width="5" stroke-linecap="round"/>', 'data']],
+  emerge: [['<rect x="2" y="4" width="8" height="8" rx="2" fill="var(--accent)" fill-opacity=".75"/><rect x="18" y="4" width="8" height="8" rx="2" fill="var(--accent)" fill-opacity=".75"/><line x1="6" y1="8" x2="22" y2="8" stroke="var(--ink)" stroke-width="2"/>', 'chain'], ['<circle cx="14" cy="8" r="5.5" fill="var(--warm)" fill-opacity=".35" stroke="var(--warm)" stroke-width="2"/>', 'loop'], ['<circle cx="14" cy="8" r="5.5" fill="none" stroke="var(--warm)" stroke-width="2" stroke-dasharray="4 3"/>', 'open']],
   human: [['<rect x="2" y="3" width="24" height="10" rx="3" fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.5"/>', 'program'], ['<rect x="2" y="3" width="24" height="10" rx="3" fill="var(--warm)" fill-opacity=".45" stroke="var(--warm)" stroke-width="1.5"/>', 'person'], ['<rect x="2" y="3" width="24" height="10" rx="3" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 3"/>', 'open']]
 };
 const keyHtml = q => KEYS[q] ? '<ul class="lpkeys" aria-label="' + esc(t('lp.key')) + '">' + KEYS[q].map(([g, id]) => '<li>' + sw(g) + '<span>' + esc(t('lp.' + q + '.key.' + id)) + '</span></li>').join('') + '</ul>' : '';
 
-const run = (q, level) => MODELS[q].run(factsOf(level), valueOf(q));
+const run = (q, level) => (q === 'emerge' && MODELS.emerge ? MODELS.emerge.run(factsOf(level), valueOf(q), LOOP) : MODELS[q].run(factsOf(level), valueOf(q)));
 /* the instrument a lens puts in its card at a level: its control, then its measures (and the scope, the layouts) */
 export function instrument(q, level) {
   if (!paints(q, level)) return '';
@@ -367,6 +398,9 @@ export function wire(onChange) {
     if (kp && LEDGER && box0) { const k = kp.dataset.lpkeep, S = pairState(k), w = box0.querySelector('[data-lpwords]'), r = LEDGER.keep(k, { p: S.p, n: S.n }, box0.querySelector('.lpkeep') || box0, w ? w.value.trim() : '');
       if (r.ok) { KEPT[k] = r.e.id; NO[k] = ''; } else NO[k] = LEDGER.refusal(r.r); refreshPair(box0); return onChange(k); }
     if (box0 && LEDGER && box0.querySelector('.lptries') && LEDGER.slipClick(e, redraw => { if (redraw) KEPT[keyOf(box0.dataset.lpa, box0.dataset.lpb)] = null; refreshPair(box0); onChange(); })) return;
+    /* Emergence's loop: closed or opened, its button says the other way, the measures and the layer follow */
+    const lo = e.target.closest('[data-lploop]');
+    if (lo) { LOOP = !LOOP; lo.setAttribute('aria-pressed', String(LOOP)); lo.textContent = t(LOOP ? 'lp.emerge.open' : 'lp.emerge.close'); refresh(lo.closest('[data-lpinst]')); return onChange('emerge'); }
     const d = e.target.closest('[data-lpdraw]'), p = e.target.closest('[data-lppick]'); if (!d && !p) return;
     const box = e.target.closest('[data-lpinst]'), C = MODELS.human.control;
     if (d) STATE.human = Math.min(C.values[C.values.length - 1], valueOf('human') + 1); else chosen = +p.dataset.lppick;
