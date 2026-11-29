@@ -30,9 +30,11 @@
 import { t, fmtNum } from '../../core/i18n.js';
 import { esc } from '../../core/esc.js';
 import { theme } from '../../core/ui.js';
-import { mark, statusMark } from '../fid.js';
+import { mark, statusMark, grainOf, horizonAt } from '../fid.js';
+import * as MT from '../material.js';
+import { heart } from '../sound.js';
 import { FINE_OF, CHOICES, V_RANGE, ARRANGE } from '../../data/path.js';
-import { A, SW, RUNGS, EXAMPLE, GENE_AT, GENE_OF, RUNG_DIR, clamp, carry, see, stoneOf, marksOf, stackMarks, rungName, RECIPES, RIDX, BLOCK, NEEDS, POT, CAN, CELLCAN, fxOf, bestNeed, recipeName, population, census, times, pct } from './model.js';
+import { A, SW, RUNGS, EXAMPLE, GENE_AT, GENE_OF, RUNG_DIR, clamp, carry, see, stoneOf, marksOf, stackMarks, rungName, RECIPES, RIDX, BLOCK, NEEDS, POT, CAN, CELLCAN, fxOf, bestNeed, recipeName, population, census, times, pct, X0, beatOf, cracksOf } from './model.js';
 import { holder, credit, plotCard, sinceVisit, sinceLine, seasonLine, portCard, champWords, pointEv, evWords, landmarksHtml, factOf } from './field.js';
 import { facts } from '../../core/facts.js';
 import { proposedHtml, openWords } from './genome.js';
@@ -71,8 +73,8 @@ function plotAt(x, y) {
 export function createStack(host, opts = {}) {
   const still = () => !!(opts.still && opts.still());
   host.innerHTML = '<canvas class="sk-world" role="img"></canvas>' +
-    '<header class="sk-head"><h1 class="sk-ttl"></h1><nav class="sk-rail"></nav><div class="sk-faces" role="group"></div><div class="sk-tools"><span class="sk-fid"></span><button type="button" class="sk-reset lnk"></button></div></header>' +
-    '<nav class="sk-sr"></nav><div class="sk-genes"></div><div class="sk-marks"></div><button type="button" class="sk-split" role="slider" aria-valuemin="5" aria-valuemax="95" hidden><i></i></button><section class="sk-ctl" hidden></section><div class="sk-pop" hidden></div>' +
+    '<header class="sk-head"><h1 class="sk-ttl"></h1><nav class="sk-rail"></nav><div class="sk-faces" role="group"></div><div class="sk-tools"><button type="button" class="sk-snd lnk" aria-pressed="false"></button><span class="sk-fid"></span><button type="button" class="sk-reset lnk"></button></div></header>' +
+    '<nav class="sk-sr"></nav><div class="sk-genes"></div><div class="sk-marks"></div><button type="button" class="sk-horiz" hidden></button><button type="button" class="sk-beat" hidden><canvas aria-hidden="true"></canvas><span></span></button><button type="button" class="sk-split" role="slider" aria-valuemin="5" aria-valuemax="95" hidden><i></i></button><section class="sk-ctl" hidden></section><div class="sk-pop" hidden></div>' +
     '<footer class="sk-foot"><p class="sk-since" hidden></p><p class="sk-say" role="status" aria-live="polite"></p><div class="sk-cards" hidden></div><div class="sk-card" hidden></div><div class="sk-dock"></div></footer>';
   const root = host, $ = s => root.querySelector(s), $$ = s => [...root.querySelectorAll(s)];
   const cv = $('.sk-world'), ctx = cv.getContext('2d'), CTL = $('.sk-ctl');
@@ -82,7 +84,9 @@ export function createStack(host, opts = {}) {
   let C = {};
   const css = getComputedStyle(document.documentElement), FONT = { serif: css.getPropertyValue('--serif').trim() || 'serif', sans: css.getPropertyValue('--sans').trim() || 'sans-serif', mono: css.getPropertyValue('--mono').trim() || 'monospace' };
   const fSerif = (px, w = 600, it = false) => (it ? 'italic ' : '') + w + ' ' + px + 'px ' + FONT.serif, fSans = (px, w = 400) => w + ' ' + px + 'px ' + FONT.sans, fMono = (px, w = 400) => w + ' condensed ' + px + 'px ' + FONT.mono;
-  function setTheme() { const th = theme() === 'light' ? 'light' : 'dark'; C = {}; for (const k in THEMES[th]) C[k] = mk(THEMES[th][k]); C.dark = th === 'dark'; dirty = true; }
+  /* MC: the same tokens as hex, for the stage's material and the grain (src/v2/material.js) */
+  let MC = {};
+  function setTheme() { const th = theme() === 'light' ? 'light' : 'dark', T = THEMES[th]; C = {}; for (const k in T) C[k] = mk(T[k]); C.dark = th === 'dark'; MC = { bg: T.bg, ink: T.ink, muted: T.mut, accent: T.acc, panel: T.panel, bad: T.bad, warm: T.warm }; dirty = true; }
 
   /* ---------- your stack: what you have made, kept in this browser ---------- */
   const POP = population(opts.entries ? opts.entries() : []), GENOME = opts.genome ? opts.genome() : [];
@@ -132,8 +136,11 @@ export function createStack(host, opts = {}) {
   let anim = null, stackAt = null;
   /* the face every plate is turned to along a chip's life, and the step each face of each rung stands at */
   let face = 'use'; const fstep = {};
-  const stepAt = r => { const k = face + r; if (fstep[k] == null) fstep[k] = FX.faceAt(R(), r, face).home; return fstep[k]; };
-  function setFace(f, quiet) { if (!FX.FACES.includes(f) || f === face) return; face = f; if (!quiet) say(t('sk.face.say.' + f)); dirty = true; ui(); if (card().turned) card().turned(); }
+  const stepFor = (f, r) => { const k = f + r; if (fstep[k] == null) fstep[k] = FX.faceAt(R(), r, f).home; return fstep[k]; }, stepAt = r => stepFor(face, r);
+  /* the stage is a material (#573, src/v2/material.js): along turns every plate from the bottom up, drawn line to solid
+     matter to lit and flowing, each plate's value easing through the stages between, with no cut; at once if still */
+  const TURN = MT.createTurn(NR, face);
+  function setFace(f, quiet) { if (!FX.FACES.includes(f) || f === face) return; face = f; TURN.set(f, performance.now(), still()); if (!quiet) say(t('sk.face.say.' + f)); dirty = true; ui(); if (card().turned) card().turned(); }
   const turn = d => { if (view.level !== 'field') setFace(FX.FACES[(FX.FACES.indexOf(face) + d + 3) % 3]); };
   const trig = () => { cam.cosT = Math.cos(cam.T); cam.sinT = Math.sin(cam.T); cam.kx = 0.2 * cam.sinT; };
   function proj(x, y, z = 0) { const dy = y - cam.y; return [vw / 2 + cam.ox + (x - cam.x + dy * cam.kx) * cam.s, vh / 2 + cam.oy - (dy * cam.cosT + (z - cam.z) * cam.sinT) * cam.s]; }
@@ -361,7 +368,7 @@ export function createStack(host, opts = {}) {
   }
 
   /* ---------- drawing ---------- */
-  let LBL = [], hover = null, hoverRung = -1, hoverDir = null, PL = [];
+  let LBL = [], hover = null, hoverRung = -1, hoverDir = null, PL = [], HZ = null;
   /* the outline each built point was last drawn with, by recipe (#495; for the lab's checks) */
   const OUTL = {};
   function label(x, y, text, font, px, color, o = {}) { LBL.push({ x, y, text, font, px, color, align: o.align || 'left', pri: o.pri || 0, bg: o.bg, force: o.force, max: o.max }); }
@@ -519,6 +526,8 @@ export function createStack(host, opts = {}) {
       PL[i] = { x: a[0], y: a[1], w: wpx, d: dpx, skew, z };
       if (a[1] - dpx > vh + 60 || a[1] < -260) continue;
       const m = nov ? mat[dir] : 1, pm = clamp((Math.log10(m) + 2.3) / 2.3, 0, 1), bar = Math.sqrt(m), inFocus = sh.mine && nov && (S.focus.includes(dir) || hoverDir === dir);
+      /* the plate's material: its stage's value, turning (src/v2/material.js) */
+      const mv = TURN.vals[i], mt = MT.material(mv);
       /* the carry: vias from the plate below, a pulse rising in each */
       if (i > 0 && ex > 0.6) {
         const zb = (i - 1) * cam.G * ex, cut = i > bi || (i - 1) >= bi && bi < 9;
@@ -528,17 +537,24 @@ export function createStack(host, opts = {}) {
           const hot = CH && CH[rung] && CH[RUNGS[i - 1]] && CH[rung].lit && CH[RUNGS[i - 1]].lit;
           ctx.beginPath(); ctx.moveTo(b[0], b[1]); ctx.lineTo(tp[0], tp[1]); ctx.strokeStyle = cut ? C.bad(0.6 * fade) : hot ? colOf(CH[rung].q)(0.9 * fade) : C.acc(0.38 * fade); ctx.lineWidth = hot ? 2.4 : 1; if (cut) ctx.setLineDash([3, 4]); ctx.stroke(); ctx.setLineDash([]);
           if (cut) continue;
-          const u = still() ? 0.5 : (tm * 0.55 + v * 0.31 + i * 0.17) % 1; ctx.beginPath(); ctx.arc(b[0], lerp(b[1], tp[1], u), 2, 0, 6.283); ctx.fillStyle = C.acc(0.9 * fade); ctx.fill();
+          /* what flows up the carry flows only in use: as designed and as made the vias are drawn, not lit */
+          if (mt.moves) { const u = still() ? 0.5 : (tm * 0.55 + v * 0.31 + i * 0.17) % 1; ctx.beginPath(); ctx.arc(b[0], lerp(b[1], tp[1], u), 2, 0, 6.283); ctx.fillStyle = C.acc(0.9 * fade * mt.lit); ctx.fill(); }
           if (wave && wl > i - 1 && wl < i) { const y = lerp(b[1], tp[1], wl - (i - 1)); ctx.beginPath(); ctx.arc(b[0], y, 5, 0, 6.283); ctx.fillStyle = C.acc(1); ctx.shadowColor = C.acc(1); ctx.shadowBlur = 12; ctx.fill(); ctx.shadowBlur = 0; }
         }
       }
       /* the plate */
       const p = new Path2D(); para(p, a[0], a[1], wpx, dpx, skew);
-      /* as designed, a plate is drafted: a lighter sheet with a dashed blue edge; as made and used, solid */
-      const drafted = face === 'design' && !dead;
-      ctx.fillStyle = C.panel((drafted ? 0.55 : C.dark ? 0.9 : 0.93) * fade * (passed ? 0.55 : 1)); ctx.fill(p);
-      const flash = wave && Math.abs(wl - i) < 0.7 ? 1 : 0, edge = dead ? C.bad(0.6 * fade) : focus === i || hoverRung === i || flash ? C.acc(0.95 * fade) : drafted ? C.acc(0.7 * fade * dim) : C.ink((passed ? 0.2 : 0.36) * fade * dim);
-      ctx.strokeStyle = edge; ctx.lineWidth = focus === i || flash ? 1.8 : 1; if (dead || passed) ctx.setLineDash([5, 4]); else if (drafted) ctx.setLineDash([7, 5]); ctx.stroke(p); ctx.setLineDash([]);
+      /* as designed, a plate is drafted: a lighter sheet with a dashed blue edge; as made, solid; in use, its back edge lit:
+         the weights are the stage's material, the one helper's (src/v2/material.js) */
+      const sl = MT.slab(dead ? MT.MADE : mt, MC, fade * (passed ? 0.55 : 1)), sle = MT.slab(dead ? MT.MADE : mt, MC, fade * dim * (passed ? 0.55 : 1));
+      ctx.fillStyle = sl.fill; ctx.fill(p);
+      /* how sure, as grain (#574): an idea drawn is grainy, a computed rung faint, real numbers clean (src/v2/fid.js grainOf) */
+      const gA = dead ? 0 : grainOf(face === 'use' || passed ? Vn.fid[rung] : FX.fidOf(Rn, rung, face));
+      if (gA > 0 && dpx > 6) { const pat = MT.grainPattern(ctx, MC.ink); if (pat) { try { pat.setTransform(new DOMMatrix([1, 0, 0, 1, a[0], a[1]])); } catch (e) { /* an old browser: the grain stays put */ }
+        ctx.save(); ctx.clip(p); ctx.globalAlpha = gA * fade * dim * (0.45 + 0.55 * mt.fill) * (C.dark ? 1 : 0.8); ctx.fillStyle = pat; ctx.fillRect(a[0] - 2, a[1] - dpx - 2, wpx + Math.abs(skew) + 4, dpx + 4); ctx.restore(); } }
+      const flash = wave && Math.abs(wl - i) < 0.7 ? 1 : 0, edge = dead ? C.bad(0.6 * fade) : focus === i || hoverRung === i || flash ? C.acc(0.95 * fade) : passed ? C.ink(0.2 * fade * dim) : sle.edge;
+      ctx.strokeStyle = edge; ctx.lineWidth = focus === i || flash ? 1.8 : 1; ctx.setLineDash(dead || passed ? [5, 4] : sle.dash); ctx.stroke(p); ctx.setLineDash([]);
+      if (!dead && !passed && mt.lit > 0) { ctx.beginPath(); ctx.moveTo(a[0] + skew, a[1] - dpx); ctx.lineTo(a[0] + wpx + skew, a[1] - dpx); ctx.strokeStyle = MT.slab(mt, MC, fade * dim).lit; ctx.lineWidth = 2; ctx.stroke(); }
       /* the lens's paint over the plate: failing copies in red, moving bits in warm, a fluid rung outlined, a rung chosen
          by you in blue (by an agent in warm) */
       if (RP && RP[rung] && RP[rung].v != null && !dead) fill(p, RP[rung]);
@@ -547,7 +563,13 @@ export function createStack(host, opts = {}) {
       if (!dead) { ctx.fillStyle = inFocus ? C.acc((0.85 + 0.15 * grew) * fade) : C.ink(0.72 * fade * dim); ctx.fillRect(a[0], a[1], wpx * Math.max(0.012, bar), th); if (inFocus && grew > 0) { ctx.fillStyle = C.acc(0.5 * grew); ctx.fillRect(a[0], a[1] - 2, wpx * bar, th + 4); } }
       /* its stepping stones, under the front edge at the right: one square each, inked when won */
       if (sh.mine && fade > 0.5 && !ph) { const st = stones[rung] || [], q = clamp(cam.s * 0.07, 4, 7), gap = q * 0.7; st.forEach((x, k) => { const sx = a[0] + wpx - (st.length - k) * (q + gap), sy = a[1] + th + 3; if (x.won) { ctx.fillStyle = C.acc(0.95 * fade); ctx.fillRect(sx, sy, q, q); } else { ctx.strokeStyle = C.ink(0.35 * fade * dim); ctx.lineWidth = 1; ctx.strokeRect(sx + 0.5, sy + 0.5, q - 1, q - 1); } }); }
-      if (!dead && dpx > 20) { const pen = makePen(ctx, proj, cam, rc.x, rc.y, z, i < NR - 1 ? cam.G * ex : 1.5); pen.dash = pm < 0.5 ? [5, 3] : []; ctx.globalAlpha = fade * dim; ctx.lineJoin = 'round'; if (passed) passedPic(pen, C, tm, 1); else if (face !== 'use') FX.drawFace(face, rung, pen, C, Rn, sh.Y.D, tm, 0.5 + 0.5 * pm, stepAt(rung)); else PIC[rung](pen, C, Rn, sh.Y.D, tm, 0.5 + 0.5 * pm, rung === 'mind' ? race : null); ctx.globalAlpha = 1; }
+      /* the picture: the face the plate's material stands at; while it turns, the face it leaves fades as the one it
+         reaches comes in, through the stages between (as designed to as used passes as made) */
+      if (!dead && dpx > 20) { const lo = Math.floor(mv + 1e-6), hi = Math.min(2, Math.ceil(mv - 1e-6)), u = hi > lo ? mv - lo : 0;
+        for (const [fi, w] of hi > lo ? [[lo, 1 - u], [hi, u]] : [[lo, 1]]) { if (w < 0.02) continue; const fn = FX.FACES[fi];
+          const pen = makePen(ctx, proj, cam, rc.x, rc.y, z, i < NR - 1 ? cam.G * ex : 1.5); pen.dash = pm < 0.5 ? [5, 3] : []; ctx.globalAlpha = fade * dim * w; ctx.lineJoin = 'round';
+          if (passed) passedPic(pen, C, tm, 1); else if (fn !== 'use') FX.drawFace(fn, rung, pen, C, Rn, sh.Y.D, tm, 0.5 + 0.5 * pm, stepFor(fn, rung)); else PIC[rung](pen, C, Rn, sh.Y.D, tm, 0.5 + 0.5 * pm, rung === 'mind' ? race : null); }
+        ctx.globalAlpha = 1; }
       /* a fork held: right of the line, the same rung built the other way, from its own carry */
       if (FK && dpx > 20) { const xs = a[0] + wpx * split, q = new Path2D(); q.moveTo(xs, a[1]); q.lineTo(a[0] + wpx, a[1]); q.lineTo(a[0] + wpx + skew, a[1] - dpx); q.lineTo(xs + skew, a[1] - dpx); q.closePath();
         const R2 = FK.Y2.R, dead2 = !R2.rungs[rung].hands && !R2.rungs[rung].passed;
@@ -583,8 +605,81 @@ export function createStack(host, opts = {}) {
       if (i === 0 && !dead && !(fc && (fc.none || fc.fork)) && rowH >= 16.5) { const y = y0 - rowH - 2; ctx.beginPath(); ctx.moveTo(X + 1, y); ctx.lineTo(X + 5, y - 7); ctx.lineTo(X + 9, y); ctx.strokeStyle = C.acc(al); ctx.lineWidth = 1.3; ctx.stroke(); label(X + 15, y, t('sk.hands'), fSans(11.5 * U), 11.5 * U, C.acc(al), { pri: 39 }); }
       if (big && face === 'use') { const pen = makePen(ctx, proj, cam, rc.x, rc.y, z, i < NR - 1 ? cam.G * ex : 1.5); for (const [nx, ny, nh, txt] of notesOf(rung, sh, pen)) { const q = pen.q(nx, ny, nh); label(q[0], q[1] - 5, txt, fSans(12.5), 12.5, C.ink(1), { pri: 95, bg: true, align: 'center' }); } }
     }
+    /* the model horizon (#574): where the engines stop, the picture changes register at a visible line, between the last
+       rung an engine computes and the first drawn as an idea (today between the switch and the gate) */
+    HZ = null;
+    { const recs = RUNGS.map((r, k) => (k > bi ? null : face === 'use' || Rn.rungs[r].passed ? Vn.fid[r] : (f => (f.none || f.fork ? null : FX.fidOf(Rn, r, face)))(FX.faceAt(Rn, r, face)))), hk = horizonAt(recs), lo = PL[hk - 1], hi = PL[hk];
+      if (hk > 0 && lo && hi && words) { const y = (lo.y - lo.d + hi.y) / 2, wide = !ph && focus < 0, x0 = wide ? 18 : Math.min(lo.x, hi.x) - (ph ? 4 : 34), x1 = Math.max(lo.x, hi.x) + wpx + Math.max(skew, 0) + 8;
+        if (y > chrome().top && y < vh - chrome().bot + 20) { const g = ctx.createLinearGradient(0, y - 10, 0, y + 10); g.addColorStop(0, C.mut(0)); g.addColorStop(0.5, C.mut(0.12 * fade)); g.addColorStop(1, C.mut(0));
+          ctx.fillStyle = g; ctx.fillRect(x0, y - 10, x1 - x0, 20); ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.strokeStyle = C.mut(0.55 * fade); ctx.lineWidth = 1; ctx.setLineDash([1, 3]); ctx.stroke(); ctx.setLineDash([]);
+          HZ = { x: x0, x1, y, k: hk, wide, below: recs[hk - 1], above: recs[hk] }; } } }
+    drawLife(sh, rc, fade, now, bi);
     /* the gene that chooses each fork: a bracket beside the rungs it rules */
     if (!ph && words && PL[NR - 1] && focus < 0) for (const k of A.GENES) { const [lo, hi] = GENE_AT[k], x = PL[lo].x - 12, y0 = PL[lo].y + 2, y1 = PL[hi].y - PL[hi].d * 0.7; ctx.beginPath(); ctx.moveTo(x + 6, y0); ctx.lineTo(x, y0); ctx.lineTo(x, y1); ctx.lineTo(x + 6, y1); ctx.strokeStyle = C.acc(0.75 * fade); ctx.lineWidth = 1.3; ctx.stroke(); }
+  }
+  /* ---------- the mind's heartbeat and the carry's spine (#575, docs/ONE-WORLD.md §5) ----------
+     The mind's three figures beat as a heart on the top rung, from the carry alone (model.js beatOf): answers a second
+     set its pace, how often right its shape, today's computer faint beside it. The beat comes down the carry's spine to
+     every rung; a break (a wrong copy) climbs it as a red pulse from the first rung that goes wrong, at most three at
+     once, each rung it hits cracked; a machine too hot sends warm ones. When the mind is out of view its beat stands
+     where the spine leaves the screen. Still (reduced motion): no pulses, the beat drawn at rest, its state the same. */
+  const NB = 220, beatBuf = new Array(NB).fill(0), ghostBuf = new Array(NB).fill(0), BEAT0 = beatOf(X0);
+  const life = { beat: BEAT0, cracks: [], pulses: [], next: 0, nextGhost: 0, since: 9, sinceGhost: 9, acc: 0, at: null };
+  const beatShape = u => -(u < 0.03 ? u / 0.03 * 0.15 : u < 0.06 ? 0.15 - (u - 0.03) / 0.03 * 1.15 : u < 0.1 ? -1 + (u - 0.06) / 0.04 * 1.3 : u < 0.14 ? 0.3 - (u - 0.1) / 0.04 * 0.3 : u < 0.32 ? 0.18 * Math.sin((u - 0.14) / 0.18 * Math.PI) : 0);
+  const HN = q => { const x = Math.sin(q * 12.9898 + 4.1) * 43758.5453; return x - Math.floor(x); };
+  function stepLife(now, dt) {
+    const sh = view.level === 'field' ? null : shown(); if (!sh) { life.pulses.length = 0; return; }
+    const Rn = sh.Y.R, b = life.beat = beatOf(Rn), s = now / 1000; life.cracks = cracksOf(Rn);
+    if (still()) {
+      /* at rest: the beat drawn as it is, its pace and shape, nothing travelling */
+      life.pulses.length = 0; const per = Math.max(8, Math.round(55 * 60 / Math.max(b.bpm, 30))), per0 = Math.round(55 * 60 / BEAT0.bpm), noise = b.wreck ? 0.35 : (1 - b.clean) * 0.5;
+      for (let q = 0; q < NB; q++) { beatBuf[q] = (b.wreck ? 0 : beatShape((q % per) / 55) * (0.6 + 0.4 * b.clean)) + (HN(q) - 0.5) * noise; ghostBuf[q] = beatShape((q % per0) / 55) * 0.9; }
+      return;
+    }
+    life.since += dt; life.sinceGhost += dt;
+    if (!b.wreck && s >= life.next) { life.next = s + 60 / b.bpm * (1 + (1 - b.clean) * (Math.random() - 0.5) * 0.9); life.since = 0; life.pulses.push({ k: 'beat', from: NR - 1, to: 0, t0: now, dur: 900 }); heart.beat(b.pitch); }
+    if (s >= life.nextGhost) { life.nextGhost = s + 60 / BEAT0.bpm; life.sinceGhost = 0; }
+    const noise = b.wreck ? 0.35 : (1 - b.clean) * 0.5, v = (b.wreck ? 0 : beatShape(life.since) * (0.6 + 0.4 * b.clean)) + (Math.random() - 0.5) * noise + (Math.random() - 0.5) * 0.03;
+    for (let q = Math.max(1, Math.round(dt * 55)); q > 0; q--) { beatBuf.push(v); beatBuf.shift(); ghostBuf.push(beatShape(life.sinceGhost) * 0.9); ghostBuf.shift(); }
+    if (b.clean < 0.98 && Math.random() < (1 - b.clean) * dt * 6) heart.crackle(1 - b.clean);
+    /* a break climbs from the first rung that goes wrong, as often as the chip's instructions do; at most three open */
+    const from = life.cracks[0], ch = Rn.rungs.chip.hands;
+    if (from) { life.acc += (ch && ch.wrong > 1e-12 ? clamp((Math.log10(ch.wrong) + 12) / 12, 0.06, 1) : 0.06) * 5 * dt;
+      while (life.acc >= 1) { life.acc -= 1; if (life.pulses.filter(q => q.k === 'break').length < 3) life.pulses.push({ k: 'break', from: RUNGS.indexOf(from), to: NR - 1, t0: now + Math.random() * 120, dur: 1100 }); } }
+    const pk = Rn.rungs.machine.more && Rn.rungs.machine.more.pack; if (pk && pk.pace < 1 && Math.random() < dt * 2.5) life.pulses.push({ k: 'heat', from: 5, to: NR - 1, t0: now, dur: 800 });
+    for (let k = life.pulses.length - 1; k >= 0; k--) if (now - life.pulses[k].t0 > life.pulses[k].dur) life.pulses.splice(k, 1);
+  }
+  /* the trace of a beat in a box (x, y its top left, w by h), and today's faint behind it */
+  function trace(x, y, w, h, al, ctx = cv.getContext('2d')) {
+    const b = life.beat, col = b.wreck ? C.bad(al) : b.falters ? C.bad(al * (0.55 + 0.45 * (1 - b.clean))) : C.acc(al), mid = y + h / 2, amp = h * 0.42;
+    for (const [buf, c, lw] of [[ghostBuf, C.mut(0.45 * al), 1], [beatBuf, col, 1.7]]) { ctx.beginPath(); for (let q = 0; q < NB; q++) { const xx = x + w * q / (NB - 1), yy = mid + clamp(buf[q], -1.2, 1.2) * amp; q ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); } ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.stroke(); }
+  }
+  function drawLife(sh, rc, fade, now, bi) {
+    life.at = null; if (fade < 0.5 || !PL[0] || cam.ex < 0.9) return;
+    const SP = PL.map(p => (p ? proj(rc.x + 8.55, rc.y + 1.75, p.z) : null)), top = chrome().top, al = fade;
+    /* the spine: up through every plate, cut where the carry breaks */
+    ctx.beginPath(); for (let i = 0; i < NR - 1; i++) { if (!SP[i] || !SP[i + 1] || i + 1 > bi) continue; ctx.moveTo(SP[i][0], SP[i][1]); ctx.lineTo(SP[i + 1][0], SP[i + 1][1]); } ctx.strokeStyle = C.ink(0.28 * al); ctx.lineWidth = 1.2; ctx.stroke();
+    for (const q of life.pulses) {
+      const u = (now - q.t0) / q.dur; if (u < 0 || u > 1) continue;
+      const f = lerp(q.from, q.to, q.k === 'beat' ? u : ease(u)), i0 = Math.floor(f), i1 = Math.min(NR - 1, i0 + 1), w = f - i0; if (!SP[i0] || !SP[i1]) continue;
+      const x = lerp(SP[i0][0], SP[i1][0], w), y = lerp(SP[i0][1], SP[i1][1], w), c = q.k === 'beat' ? C.acc : q.k === 'heat' ? C.warm : C.bad, r = q.k === 'beat' ? 3.2 : 3.8;
+      ctx.beginPath(); ctx.arc(x, y, r + 5, 0, 6.283); ctx.fillStyle = c(0.16 * al * (1 - u * 0.5)); ctx.fill();
+      ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fillStyle = c(al * (q.k === 'beat' ? 0.55 * (1 - u) + 0.2 : 0.95)); ctx.fill();
+    }
+    /* the cracks: on the rungs a break hits, across the plate's front edge */
+    for (const r of life.cracks) { const i = RUNGS.indexOf(r), p = PL[i]; if (!p || i > bi || p.d < 14) continue; const x = p.x + p.w * 0.84, k = Math.min(1, p.d / 60);
+      ctx.beginPath(); ctx.moveTo(x, p.y + 3); [[-4, -6], [3, -13], [-3, -21], [4, -30], [-1, -38]].forEach(([dx, dy]) => ctx.lineTo(x + dx * k + p.skew * (-dy * k / p.d), p.y + dy * k)); ctx.strokeStyle = C.bad(0.95 * al); ctx.lineWidth = 1.7; ctx.stroke(); }
+    /* the heart, on the mind's plate as used; out of view, where the spine leaves the screen */
+    const pm = PL[NR - 1], use = TURN.vals[NR - 1] > 1.5 && bi >= NR - 1;
+    if (!use) return;
+    /* on a phone, one small beat in the head's free row, left of Sound, from any rung (docs/PHONE.md: one picture) */
+    if (phone()) { const sb = $('.sk-snd').getBoundingClientRect(), rb = root.getBoundingClientRect(); if (sb.width) life.at = { where: 'head', x: 62, y: sb.top + sb.height / 2 - rb.top }; return; }
+    if (pm && pm.y - pm.d - 34 > top - 6) { const w = Math.min(260, pm.w * 0.36), h = 30, x = pm.x + pm.skew + pm.w * 0.2, y = pm.y - pm.d - h - 6; trace(x, y, w, h, al); life.at = { where: 'plate', x: x - 10, y: y + h / 2, end: true }; return; }
+    const ex = SP.reduce((b, p) => (p && p[1] >= top + 30 ? p : b), null); if (!ex) return;
+    const w = 132, h = 30, x = clamp(ex[0] - w - 18, 12, vw - w - 160), y = top + 6;
+    ctx.fillStyle = C.bg(0.85); ctx.fillRect(x - 6, y - 4, w + 12, h + 8); trace(x, y, w, h, 1);
+    ctx.beginPath(); ctx.moveTo(x + w + 6, y + h / 2); ctx.lineTo(ex[0], y + h / 2); ctx.lineTo(ex[0], Math.min(ex[1], y + h + 60)); ctx.strokeStyle = C.ink(0.28); ctx.lineWidth = 1.2; ctx.stroke();
+    life.at = { where: 'top', x: x - 6, y: y + h + 16 };
   }
   function draw(now) {
     const tm = still() ? 0 : now / 1000;
@@ -600,6 +695,7 @@ export function createStack(host, opts = {}) {
     const rail = $('.sk-rail'); rail.setAttribute('aria-label', t('sk.rail.aria'));
     rail.innerHTML = ['field', 'niche', 'stack'].map(k => '<button type="button" data-go="' + k + '">' + esc(t('sk.rail.' + k)) + '</button>').join('') + '<i class="sk-pin"></i>';
     const fc = $('.sk-faces'); fc.setAttribute('aria-label', t('sk.face.aria')); fc.innerHTML = FX.FACES.map(f => '<button type="button" data-face="' + f + '" aria-keyshortcuts="ArrowLeft ArrowRight" aria-pressed="false">' + esc(t('sk.face.' + f)) + '</button>').join('');
+    $('.sk-snd').textContent = t('sk.beat.sound'); $('.sk-snd').setAttribute('aria-label', t('sk.beat.soundAria')); $('.sk-horiz').textContent = t('fid.horizon.t'); $('.sk-horiz').setAttribute('aria-label', t('fid.horizon.aria'));
     $('.sk-reset').textContent = t('sk.reset'); $('.sk-reset').setAttribute('aria-label', t('sk.resetAria'));
     $('.sk-sr').setAttribute('aria-label', t('sk.aria.mirror'));
     $('.sk-genes').innerHTML = [...A.GENES, 'aim'].map(k => '<div class="sk-gene" data-gene="' + k + '"><span>' + esc(geneWord(k)) + '</span><button type="button" class="sk-way" data-pop="' + k + '" aria-haspopup="true"></button></div>').join('');
@@ -692,7 +788,7 @@ export function createStack(host, opts = {}) {
   }
   function ui() {
     const nov = A.novelty(S.g), today = !nov, broken = !!R().broken, lvl = view.level, sh = lvl !== 'field' ? shown() : null, mine = !sh || sh.mine;
-    root.dataset.level = lvl; root.dataset.face = face; root.classList.toggle('sketch', !mine);
+    root.dataset.level = lvl; root.dataset.face = face; $('.sk-snd').hidden = lvl === 'field'; root.classList.toggle('sketch', !mine);
     $$('.sk-faces button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.face === face)));
     const rl = railAt(); lastRl = rl;
     $$('.sk-rail button').forEach(b => { const o = b.dataset.go === rl; b.classList.toggle('on', o); b.setAttribute('aria-current', o ? 'true' : 'false'); if (b.dataset.go === 'stack') b.textContent = mine ? t('sk.rail.stack') : t('sk.rail.other'); });
@@ -767,6 +863,11 @@ export function createStack(host, opts = {}) {
     /* a fork held: the line's handle over the top plate, for the hand and the keyboard */
     const SPL = $('.sk-split'), sp = ok && PS && PS.shape === 'fork' && lvl !== 'field' && PL[NR - 1];
     SPL.hidden = !sp; if (sp) { const p = PL[NR - 1]; SPL.style.left = (p.x + p.w * split + p.skew) + 'px'; SPL.style.top = (p.y - p.d - 16) + 'px'; SPL.setAttribute('aria-valuenow', String(Math.round(split * 100))); SPL.setAttribute('aria-label', t('sk.pair.lineAria')); }
+    /* the model horizon's words, tapped for what lies below and above it; the beat's, for what its pace means */
+    const HB = $('.sk-horiz'), hz = !!(ok && HZ && lvl !== 'field'); HB.hidden = !hz; if (hz) { HB.style.left = (ph || HZ.wide ? HZ.x + 2 : HZ.x1 + 4) + 'px'; HB.style.top = HZ.y + 'px'; }
+    const BB = $('.sk-beat'), bt = !!(ok && life.at && lvl !== 'field'); BB.hidden = !bt;
+    if (bt) { const b = life.beat, w = b.wreck ? t('sk.beat.wreck', { p: pct(b.right) }) : t('sk.beat.tag', { p: pct(b.right) }); const head = life.at.where === 'head', sp = BB.querySelector('span'), w2 = head ? t('sk.beat.short', { p: pct(b.right) }) : w; if (sp.textContent !== w2) sp.textContent = w2; BB.setAttribute('aria-label', w); BB.classList.toggle('head', head);
+      if (head) { const mc = BB.querySelector('canvas'), r2 = Math.min(2, devicePixelRatio || 1); if (mc.width !== 96 * r2) { mc.width = 96 * r2; mc.height = 20 * r2; } const g = mc.getContext('2d'); g.setTransform(r2, 0, 0, r2, 0, 0); g.clearRect(0, 0, 96, 20); trace(0, 0, 96, 20, 1, g); } BB.classList.toggle('bad', b.falters); BB.classList.toggle('end', !!life.at.end); BB.style.left = life.at.x + 'px'; BB.style.top = life.at.y + 'px'; }
     const ctl = CTL; ctl.classList.toggle('on', !!(opts.card || (ok && lvl === 'rung')));
     if (opts.card) return;   /* the card holds the controls: its Do face (src/v2/stack/card.js) */
     if (ok && lvl === 'rung' && !ph && PL[view.i]) { const p = PL[view.i], w = Math.min(980, vw - 48); ctl.style.width = w + 'px'; ctl.style.left = clamp(p.x + p.w / 2 - w / 2, 16, vw - w - 16) + 'px'; const top = p.y + 26; ctl.style.top = top + 'px'; ctl.style.maxHeight = Math.max(160, vh - chrome().bot + 24 - top) + 'px'; }
@@ -847,6 +948,9 @@ export function createStack(host, opts = {}) {
     if (d.skfork) { const [gn, o] = d.skfork.split(':'); setForkOpt(gn, o); return; }
     if (d.skneed) { setNeedB(d.skneed); return; }
     if (b.hasAttribute('data-sk-keep')) { keepAttempt(b); return; }
+    if (b.classList.contains('sk-horiz') && HZ) { const by = HZ.below && HZ.below.by ? t('fid.by.' + HZ.below.by) : t('fid.computed.t').toLowerCase(); say(t('fid.horizon.line', { below: rungName(RUNGS[HZ.k - 1]).toLowerCase(), above: rungName(RUNGS[HZ.k]).toLowerCase(), by })); return; }
+    if (b.classList.contains('sk-beat')) { const B = life.beat; say(t('sk.beat.why', { n: fmtNum(Math.round(B.aps)), p: pct(B.right), today: pct(BEAT0.right) })); return; }
+    if (b.classList.contains('sk-snd')) { const o = heart.set(!heart.on()); b.setAttribute('aria-pressed', String(heart.on())); b.textContent = t(heart.on() ? 'sk.beat.soundOn' : 'sk.beat.sound'); if (heart.on()) say(t(o ? 'sk.beat.hear' : 'sk.beat.mute')); return; }
     if (d.face) setFace(d.face);
     else if (d.go) { if (d.go === 'field') goField(); else if (d.go === 'niche') goNear(view.level === 'field' ? aimN() : view.n, view.level === 'field' ? mineRi() : view.r); else goStack(aimN(), mineRi()); }
     else if (d.rung) { if (view.level === 'field') { goStack(aimN(), mineRi(), 600); } goRung(+d.rung); }
@@ -902,9 +1006,13 @@ export function createStack(host, opts = {}) {
     if (p && !anim) { Object.assign(cam, { x: p.x, y: p.y, z: p.z, s: p.s, T: p.T, G: p.G, ex: p.ex, ox: p.ox, oy: p.oy }); trig(); } else if (!anim) { const f = poseField(); if (cam.s < f.s * 1.3) { Object.assign(cam, { x: f.x, y: f.y, s: f.s, ox: f.ox, oy: f.oy }); } trig(); }
     dirty = true;
   }
+  let lastT = 0;
   function loop(now) {
     if (!on) { raf = 0; return; }
     stepAnim(now);
+    const dt = lastT ? Math.min(0.1, (now - lastT) / 1000) : 0.016; lastT = now;
+    if (TURN.step(now, dt, still())) dirty = true;
+    stepLife(now, dt);
     const amb = !still() && (cam.ex > 0.25 || pings.length || wave || now - grewAt < 1000);
     if (saying && now - sayT > 7000) { saying = false; const el = $('.sk-say'); el.textContent = opts.card ? '' : rest; el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); }
     if (dirty || amb) { dirty = false; draw(now); place(); }
@@ -926,7 +1034,7 @@ export function createStack(host, opts = {}) {
   /* reached out and up from the dive (src/v2/glue/flat.js): the rung it left, read once; the card opens on Look there */
   let rose = false;
   const risen = () => { try { const r = sessionStorage.getItem('osl-stack-rise'); sessionStorage.removeItem('osl-stack-rise'); return r; } catch (e) { return null; } };
-  const api = { S, view, cam, A, setLens, outlines: () => Object.assign({}, OUTL), landmarks: () => POP.filter(a => a.built).map(a => ({ key: a.key, ids: a.landmarks.map(k => k.id), ev: pointEv(a), waits: !!a.waits })), card: () => $('.sk-card').hidden ? '' : $('.sk-card').textContent, plotOf: key => ({ n: aimN(), ri: RIDX.get(key) }), paintNow: () => (lens && SL.REPAINT.includes(lens.id) ? SL.paint(R(), lens.id, whoAt) : null), pair: () => { const P = pairNow(shown()); return P && { shape: P.shape, measure: P.measure, gene: P.gene || null, option: P.option || null, chain: P.chain || null, left: P.left, right: P.right || null, split, front: P.shape === 'front' ? frontNow() : null }; }, setSplit, setForkOpt, setNeedB, grown: () => ({ st: S.A, tree: S.T, hist: S.H, slip: S.slip }), backTo, face: () => face, setFace, setStep, step: r => stepAt(r), goField, goNear, goStack, goRung, goOut, setGene, setFine, setAim, grow, port, propose, purpose: () => ({ col: COL, form: PFORM, on: purposeOn }), field: () => ({ POP, CEN, since: SINCE }), ask: () => { proposals = A.agentForks(S.A); ui(); }, busy: () => !!anim, mine: () => [aimN(), mineRi()], at: (n, ri) => { const rc = plotRect(n, ri), b = root.getBoundingClientRect(), a = proj(rc.x + PW / 2, rc.y + PD / 2); return [a[0] + b.left, a[1] + b.top]; }, plates: () => PL, carry: () => Y, marks: () => marks, top: () => stackMarks(QB, 3), lens: () => lens, RECIPES, RIDX };
+  const api = { S, view, cam, A, setLens, outlines: () => Object.assign({}, OUTL), landmarks: () => POP.filter(a => a.built).map(a => ({ key: a.key, ids: a.landmarks.map(k => k.id), ev: pointEv(a), waits: !!a.waits })), card: () => $('.sk-card').hidden ? '' : $('.sk-card').textContent, plotOf: key => ({ n: aimN(), ri: RIDX.get(key) }), paintNow: () => (lens && SL.REPAINT.includes(lens.id) ? SL.paint(R(), lens.id, whoAt) : null), pair: () => { const P = pairNow(shown()); return P && { shape: P.shape, measure: P.measure, gene: P.gene || null, option: P.option || null, chain: P.chain || null, left: P.left, right: P.right || null, split, front: P.shape === 'front' ? frontNow() : null }; }, setSplit, setForkOpt, setNeedB, grown: () => ({ st: S.A, tree: S.T, hist: S.H, slip: S.slip }), backTo, face: () => face, setFace, setStep, step: r => stepAt(r), goField, goNear, goStack, goRung, goOut, setGene, setFine, setAim, grow, port, propose, purpose: () => ({ col: COL, form: PFORM, on: purposeOn }), field: () => ({ POP, CEN, since: SINCE }), ask: () => { proposals = A.agentForks(S.A); ui(); }, busy: () => !!anim, mine: () => [aimN(), mineRi()], at: (n, ri) => { const rc = plotRect(n, ri), b = root.getBoundingClientRect(), a = proj(rc.x + PW / 2, rc.y + PD / 2); return [a[0] + b.left, a[1] + b.top]; }, plates: () => PL, carry: () => Y, materials: () => TURN.vals.slice(), horizon: () => (HZ ? { k: HZ.k, below: RUNGS[HZ.k - 1], above: RUNGS[HZ.k], y: HZ.y } : null), grains: () => { const sh = shown(); return Object.fromEntries(RUNGS.map(r => [r, grainOf(face === 'use' ? sh.Y.V.fid[r] : FX.fidOf(sh.Y.R, r, face))])); }, beat: () => { const b = life.beat; return { bpm: b.bpm, clean: b.clean, falters: b.falters, wreck: b.wreck, right: b.right, pitch: b.pitch, from: life.cracks[0] || null, cracks: life.cracks.slice(), pulses: life.pulses.reduce((o, q) => (o[q.k] = (o[q.k] || 0) + 1, o), {}), at: life.at && life.at.where, sound: heart.on() }; }, marks: () => marks, top: () => stackMarks(QB, 3), lens: () => lens, RECIPES, RIDX };
   /* the questions on the stack, for the card: the strongest at a rung (or across the stack), the one marked at a rung */
   const marksAt = (key, n = 6) => (view.level === 'field' || !onMine() ? [] : stackMarks(QB, n, RUNGS.includes(key) ? [key] : null));
   return {
@@ -947,7 +1055,7 @@ export function createStack(host, opts = {}) {
     },
     show(at, f) {
       const wasOn = on; on = true; host.hidden = false; resize();
-      if (at !== 'field' && FX.FACES.includes(f) && f !== face) { if (first) face = f; else setFace(f); }
+      if (at !== 'field' && FX.FACES.includes(f) && f !== face) { if (first) { face = f; TURN.set(f, 0, true); } else setFace(f); }
       const ri = RUNGS.indexOf(at), r0 = ri >= 0 ? RUNGS.indexOf(risen()) : -1;
       /* out and up from the dive's chip (#450): the camera starts on your stack's chip, where the dive was, and rises */
       if (r0 >= 0 && r0 !== ri) { first = false; rose = true; view.level = 'rung'; view.n = aimN(); view.r = mineRi(); view.i = r0; setPose(poseRung(view.n, view.r, r0)); goRung(ri, 1400); }
@@ -964,6 +1072,6 @@ export function createStack(host, opts = {}) {
       window.__stack = api;
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { dirty = true; });
     },
-    hide() { on = false; host.hidden = true; pop(); if (raf) cancelAnimationFrame(raf); raf = 0; }
+    hide() { on = false; host.hidden = true; pop(); heart.set(false); $('.sk-snd').setAttribute('aria-pressed', 'false'); if (raf) cancelAnimationFrame(raf); raf = 0; }
   };
 }

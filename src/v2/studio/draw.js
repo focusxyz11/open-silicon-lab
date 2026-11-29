@@ -8,6 +8,7 @@ import { DIE } from './plan.js';
 import { paletteOf, alpha } from './kit.js';
 import { madeDie } from './made.js';
 import { madeView } from './station.js';
+import { DESIGNED, setStroke } from '../material.js';
 export { paletteOf, alpha };
 
 /* thresholds, in screen pixels (the guide's) */
@@ -22,7 +23,8 @@ export function drawDie(ctx, P, cam, o) {
   const { W, H, C, words } = o, s = cam.s, X = x => cam.ox + x * s, Y = y => cam.oy + y * s, labels = [];
   const on = r => X(r.x + r.w) > -40 && X(r.x) < W + 40 && Y(r.y + r.h) > -40 && Y(r.y) < H + 40;
   const rect = r => ctx.rect(X(r.x), Y(r.y), r.w * s, r.h * s);
-  const drafted = (a = 0.9, lw = 1.3) => { ctx.strokeStyle = alpha(C.accent, a); ctx.lineWidth = lw; ctx.setLineDash([6, 4]); };
+  /* as designed, everything is a drawn line: the stage's weights, from the one helper (src/v2/material.js) */
+  const drafted = (a = 0.9, lw = 1.3) => setStroke(ctx, DESIGNED, C, { a, lw });
   const name = (r, key, vars, kind = 'name', part = key, bad = false) => { if (on(r)) labels.push({ x: X(r.x), y: Y(r.y) - 6, text: words(key, vars), kind, part, bad }); };
   const dieW = DIE * s;
   ctx.save();
@@ -83,7 +85,7 @@ function cellsOf(ctx, P, X, Y, s, C, labels, words, on, bad) {
   const cw = P.cells.length ? P.cells[0].w * s : 0;
   P.cells.forEach((c, k) => {
     if (!on(c)) return;
-    ctx.setLineDash([6, 4]); ctx.lineWidth = 1.2; ctx.strokeStyle = bad ? C.bad : alpha(C.accent, 0.9);
+    setStroke(ctx, DESIGNED, C, { a: bad ? 1 : 0.9, lw: 1.2, color: bad ? C.bad : null });
     ctx.beginPath(); ctx.rect(X(c.x), Y(c.y), c.w * s, c.h * s); ctx.stroke();
     if (cw >= 44) layoutOf(ctx, c, X, Y, s, C, P.broken === 'switch');
     /* a design rule broken by this cell's wiring: a red ring, and its rule named once close enough (#509) */
@@ -114,12 +116,12 @@ function masksOf(ctx, P, X, Y, s, C, labels, words, o) {
   const b = P.block, stop = !!P.broken, R = P.road;
   const map = (sh, x, y) => [X(sh.x + sh.w * 0.08 + (x - b.x) / b.w * sh.w * 0.84), Y(sh.y + sh.h * 0.1 + (y - b.y) / b.h * sh.h * 0.8)];
   /* the road, and the side road to the shuttle */
-  ctx.setLineDash(stop ? [6, 4] : [3, 3]); ctx.lineWidth = 1.4; ctx.strokeStyle = stop ? C.bad : alpha(C.accent, 0.8); ctx.beginPath();
+  ctx.setLineDash(stop ? DESIGNED.dash : [3, 3]); ctx.lineWidth = 1.4; ctx.strokeStyle = stop ? C.bad : alpha(C.accent, 0.8); ctx.beginPath();
   ctx.moveTo(X(R.from[0]), Y(R.from[1])); ctx.lineTo(X(stop ? R.at[0] : R.to[0]), Y(R.from[1]));
   if (!stop) { const sx = R.at[0] - 40; ctx.moveTo(X(sx), Y(R.from[1])); ctx.lineTo(X(sx), Y(P.shuttle.y + P.shuttle.h / 2)); ctx.lineTo(X(P.shuttle.x), Y(P.shuttle.y + P.shuttle.h / 2)); }
   ctx.stroke();
   P.sheets.slice().reverse().forEach((sh, k) => {
-    ctx.setLineDash([6, 4]); ctx.lineWidth = 1.2; ctx.strokeStyle = alpha(C.accent, 0.9); ctx.fillStyle = C.bg; ctx.beginPath(); ctx.rect(X(sh.x), Y(sh.y), sh.w * s, sh.h * s); ctx.fill(); ctx.stroke();
+    setStroke(ctx, DESIGNED, C, { a: 0.9, lw: 1.2 }); ctx.fillStyle = C.bg; ctx.beginPath(); ctx.rect(X(sh.x), Y(sh.y), sh.w * s, sh.h * s); ctx.fill(); ctx.stroke();
     if (sh.w * s < 60) return;
     ctx.setLineDash([]); ctx.lineWidth = 1; ctx.strokeStyle = alpha(C.accent, 0.75); ctx.fillStyle = alpha(C.accent, 0.75); ctx.beginPath();
     P.cells.forEach(c => {
@@ -149,7 +151,7 @@ function masksOf(ctx, P, X, Y, s, C, labels, words, o) {
 }
 export function layoutOf(ctx, c, X, Y, s, C, badGate) {
   const x = X(c.x), y = Y(c.y), w = c.w * s, h = c.h * s;
-  ctx.setLineDash([6, 4]); ctx.lineWidth = 1.2; ctx.strokeStyle = alpha(C.accent, 0.9);
+  setStroke(ctx, DESIGNED, C, { a: 0.9, lw: 1.2 });
   ctx.beginPath(); ctx.rect(x + w * 0.12, y + h * 0.16, w * 0.76, h * 0.24); ctx.rect(x + w * 0.12, y + h * 0.6, w * 0.76, h * 0.24); ctx.stroke();
   ctx.strokeStyle = badGate ? C.bad : alpha(C.accent, 0.9); ctx.beginPath();
   for (const gx of [0.36, 0.6]) ctx.rect(x + w * gx - w * 0.035, y + h * 0.08, w * 0.07, h * 0.84);

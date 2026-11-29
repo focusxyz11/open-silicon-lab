@@ -14,6 +14,7 @@ import { t, fmtNum } from '../../core/i18n.js';
 import { FACES } from '../../data/path.js';
 import { A, P, fmtT, fmtN, oneIn, times, pct } from './model.js';
 import { PIC } from './pics.js';
+import { DESIGNED } from '../material.js';
 
 export { FACES };
 const H = i => { const x = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
@@ -222,6 +223,7 @@ const MAKE = {
 export function drawFace(face, rung, p, C, R, D, tm, a, k) {
   const fn = (face === 'design' ? DESIGN : face === 'make' ? MAKE : {})[rung], f = faceAt(R, rung, face);
   if (!fn || f.none || f.fork) return false;
-  if (face === 'design') p.dash = [4, 3];
+  /* as designed every part is a drawn line: the stage's dash, from the one helper (src/v2/material.js) */
+  if (face === 'design') p.dash = DESIGNED.dash;
   fn(p, C, R, D, tm, a, k); return true;
 }

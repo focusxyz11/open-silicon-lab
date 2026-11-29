@@ -90,4 +90,27 @@ export const voices = () => (cur ? cur.score.voices : null);
 /* is audio running now (it may wait for a tap, or be missing) */
 export const heard = audioOn;
 export const setBuzz = on => { buzz = !!on; };
+
+/* The mind's heartbeat, heard (docs/ONE-WORLD.md §5, #575): off until asked for, driven only by the engines through
+   the stack (src/v2/stack/view.js): each beat a short falling tone whose pitch is the chip's clock, a crackle for the
+   errors (as often as copies go wrong), silence for a wreck (no beat comes). Beside a score of Listen, never in it. */
+let heartOn = false;
+export const heart = {
+  /* on or off; turned on only from a tap. Returns whether sound is heard */
+  set(on) {
+    heartOn = !!on; if (!heartOn) return false;
+    if (!make()) return false;
+    if (!audioOn()) { try { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* stays silent */ } }
+    return true;
+  },
+  on: () => heartOn,
+  beat(pitch) { if (!heartOn || !audioOn() || !(pitch > 0)) return; blip(ctx.currentTime + 0.01, pitch * 1.6, 0.28, 0.45, 'sine', 1 / 1.6); },
+  crackle(k) {
+    if (!heartOn || !audioOn()) return;
+    const t = ctx.currentTime, n = Math.floor(ctx.sampleRate * 0.04), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0);
+    for (let q = 0; q < n; q++) d[q] = (Math.random() * 2 - 1) * (1 - q / n);
+    const s = ctx.createBufferSource(), g = ctx.createGain(), f = ctx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 1800; g.gain.value = 0.06 + 0.16 * Math.min(1, k);
+    s.buffer = b; s.connect(f).connect(g).connect(master); s.start(t);
+  }
+};
 export const canBuzz = () => typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';

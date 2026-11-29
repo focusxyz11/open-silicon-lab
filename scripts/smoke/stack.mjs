@@ -323,5 +323,34 @@ export default async function run() {
       }
       await rp.close();
     }
+    /* one world in your stack (#573, #574, #575): along turns every plate's material (as designed, made, used: at once when
+       still); matter is clean, the switch faint and the rungs above grainy, with the model horizon between the switch and
+       the gate, its words on the picture; the mind's beat is even on the lab's example and falters at 0.32 V, the mind
+       right 24% of the time and the break starting at the gate, no pulses when still; focused on the gate, the beat is
+       still shown at the top */
+    {
+      const op = await browser3d.newPage({ viewport: { width: w, height: h }, colorScheme: scheme, reducedMotion: 'reduce' });
+      op.on('pageerror', e => problems.push(tag + ' (one world): ' + e.message));
+      await op.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-stack'); localStorage.removeItem('osl-lang'); } catch (e) { /* no storage */ } });
+      await op.goto(base + 'index.html#/stack');
+      const ready = await op.waitForFunction(() => { const v = window.__stack; return !!v && !!v.beat && v.view.level === 'stack' && !v.busy() && v.plates().length === 7; }, null, { timeout: 60000, polling: 500 }).then(() => true, () => false);
+      if (!ready) problems.push(tag + ': your stack does not open for the one-world checks');
+      else {
+        await op.waitForFunction(() => { const v = window.__stack, b = v.beat(), hz = v.horizon(), g = v.grains(), el = document.querySelector('#stackv .sk-horiz');
+          return !b.falters && !b.wreck && b.clean === 1 && b.cracks.length === 0 && !!b.at && !!hz && hz.below === 'switch' && hz.above === 'gate' && g.atom === 0 && g.switch > 0 && g.switch < g.gate && g.mind === g.gate && !!el && !el.hidden; }, null, { timeout: 20000, polling: 500 })
+          .catch(async () => problems.push(tag + ': the stack does not beat evenly on the lab\'s example with clean matter, a faint switch, grainy rungs above and the horizon between the switch and the gate: ' + await op.evaluate(() => JSON.stringify([window.__stack.beat(), window.__stack.horizon(), window.__stack.grains()]))));
+        await op.waitForFunction(() => { const v = window.__stack; if (v.face() !== 'design') { v.setFace('design'); return false; } return v.materials().every(m => m === 0) && !v.horizon(); }, null, { timeout: 20000, polling: 500 })
+          .catch(() => problems.push(tag + ': along to as designed does not turn every plate\'s material to a drawn line'));
+        await op.waitForFunction(() => { const v = window.__stack; if (v.face() !== 'use') { v.setFace('use'); return false; } return v.materials().every(m => m === 2); }, null, { timeout: 20000, polling: 500 })
+          .catch(() => problems.push(tag + ': along back to as used does not light every plate'));
+        await op.waitForFunction(() => { const v = window.__stack; if (Math.abs(v.S.F.V - 0.32) > 1e-6) { v.setFine('V', 0.32); return false; } const b = v.beat();
+          return b.falters && !b.wreck && Math.round(b.right * 100) === 24 && b.from === 'gate' && b.cracks.length >= 1 && b.cracks.length <= 3 && Object.keys(b.pulses).length === 0 && !!document.querySelector('#stackv .sk-beat.bad:not([hidden])'); }, null, { timeout: 20000, polling: 500 })
+          .catch(async () => problems.push(tag + ': at 0.32 V the mind\'s beat does not falter at 24% right with its break from the gate (and no pulses when still): ' + await op.evaluate(() => JSON.stringify(window.__stack.beat()))));
+        await op.waitForFunction(() => { const v = window.__stack; if (v.view.level !== 'rung' || v.view.i !== 2) { if (!v.busy()) v.goRung(2); return false; } if (v.busy()) return false;
+          const b = v.beat(), el = document.querySelector('#stackv .sk-beat'); return (b.at === 'top' || b.at === 'head') && !!el && !el.hidden && el.getBoundingClientRect().top < innerHeight / 2; }, null, { timeout: 30000, polling: 500 })
+          .catch(async () => problems.push(tag + ': focused on the gate, the mind\'s beat is not shown at the top: ' + await op.evaluate(() => JSON.stringify(window.__stack.beat()))));
+      }
+      await op.close();
+    }
   }
 }

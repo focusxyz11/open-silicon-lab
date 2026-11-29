@@ -403,5 +403,14 @@
  "sk.ev.none": "no source in the lab yet",
  "sk.land.waits": "counts in the scores from season {n}",
  "sk.land.share": "These {n} chips are very different, yet they make the same four choices: the genes are coarse, and the finer settings decide the rest.",
- "sk.grow.t": "Grow an architecture"
+ "sk.grow.t": "Grow an architecture",
+ "sk.beat.tag": "The mind's beat · {p} right",
+ "sk.beat.wreck": "The mind's beat has stopped · {p} right",
+ "sk.beat.why": "The beat's pace is a picture of answers a second, not a clock: {n} answers a second now beat at its pace. Its shape is how often the mind is right ({p}; today's computer, the faint beat beside it, {today}). It comes down the carry to every rung; a wrong copy climbs it in red.",
+ "sk.beat.sound": "Sound",
+ "sk.beat.soundOn": "Sound on",
+ "sk.beat.soundAria": "Hear the mind's beat: its pitch is the chip's clock, a crackle its errors, silence a wreck. Off until you turn it on",
+ "sk.beat.hear": "Listen: each beat's pitch is your chip's clock, a crackle is a copy gone wrong, and silence is a wreck.",
+ "sk.beat.mute": "This browser plays no sound here; the beat is still drawn.",
+ "sk.beat.short": "{p} right"
 }
