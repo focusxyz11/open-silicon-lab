@@ -1,5 +1,5 @@
-/* The lab's footer, one for every page that ends (the Map, Your log, the reading pages, the first page): the less
-   important things, kept out of the way of the picture. Who you are here (Your log, with how far you have come), the
+/* The lab's footer, at the foot of the Map (and as one line where the first page's story ends): the less important
+   things, kept out of the way of the picture. GitHub itself is in the bar (index.html). Who you are here (Your log, with how far you have come), the
    ways in, the lab itself (its sources, the record of the build, a problem to report, the open port for AI), and how to
    join. Two densities of the same list: the whole footer at the foot of a page that scrolls (footHtml), and one line
    where the first page's story ends on its last picture (footLine, src/v2/holdisle.js), since the picture is the
@@ -28,7 +28,7 @@ export function footHtml(o = {}) {
       '<a class="lf-log" href="#/you"' + cur('#/you') + '><b>' + esc(t('foot.log')) + '</b>' + meter + '<span class="lf-go" aria-hidden="true">→</span></a></div>' +
     col('ways', WAYS.map(([k, h]) => inner(h, t('foot.' + k)))) +
     col('lab', [out(SOURCES, t('foot.sources')), inner('#/build', t('foot.build')), '<button type="button" data-foot-break>' + esc(t('foot.report')) + '</button>', out(REPO + '/blob/main/docs/MCP.md', t('foot.port'))]) +
-    col('join', [out(REPO, 'GitHub'), out(REPO + '/blob/main/CONTRIBUTING.md', t('foot.contrib')), out(REPO + '/blob/main/LICENSE', t('foot.mit'))]) +   // i18n-ok: GitHub is a name
+    col('join', [out(REPO + '/blob/main/CONTRIBUTING.md', t('foot.contrib')), out(REPO + '/blob/main/LICENSE', t('foot.mit'))]) +
     '</div></footer>';
 }
 
@@ -36,7 +36,7 @@ export function footHtml(o = {}) {
    sheet of its own) */
 export function footLine(sources) {
   return [sources ? '<button type="button" class="bbtn mono" data-foot-src>' + esc(t('foot.sources')) + '</button>' : out(SOURCES, t('foot.sources')),
-    '<a href="#/you">' + esc(t('foot.log')) + '</a>', out(REPO, 'GitHub'), out(REPO + '/blob/main/CONTRIBUTING.md', t('foot.contrib')), '<a href="' + esc(REPO + '/blob/main/LICENSE') + '" target="_blank" rel="noopener">' + esc(t('foot.mit')) + '</a>'].join('');   // i18n-ok: GitHub is a name
+    out(REPO, 'GitHub'), out(REPO + '/blob/main/CONTRIBUTING.md', t('foot.contrib')), '<a href="' + esc(REPO + '/blob/main/LICENSE') + '" target="_blank" rel="noopener">' + esc(t('foot.mit')) + '</a>'].join('');   // i18n-ok: GitHub is a name
 }
 
 /* Report a problem, at the foot, is ⚑ in the bar: Break it, opened at the page you are on */

@@ -1249,5 +1249,6 @@
  "foot.port": "The open port for AI",
  "foot.join": "Join",
  "foot.contrib": "Contribute",
- "foot.mit": "MIT licence"
+ "foot.mit": "MIT licence",
+ "loop.githubK": "The lab on GitHub: its code, its issues and how to join (opens a new tab)"
 }
