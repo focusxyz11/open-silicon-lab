@@ -1,0 +1,116 @@
+/* The core question cards' pictures (src/v2/qcard.js) for the two questions added on 28 November 2026: Emergence and
+   Body and world (#566). The same shape as src/v2/qcpics1.js: { u0, v0?, hstep?, vstep?, setup?(S), frame(g, S) ->
+   { reads, cap? } }. Nothing moves by itself; every measure comes from an engine (src/engines/emerge.js, body.js);
+   words: qc.emerge.* and qc.body.* (src/i18n/en/cards.json), never drawn into the picture. */
+import { t } from '../core/i18n.js';
+import { field, chance, FIELDS } from '../engines/emerge.js';
+import { sense, frames, SCENE, WHERE } from '../engines/body.js';
+import { clamp, lerp, disc, big, pct, whole, dec } from './qckit.js';
+
+const w = (id, k, v) => t('qc.' + id + '.' + k, v);
+export const PICS = {};
+
+/* ---- Emergence: a field of parts, each joined to its neighbours by chance (field() and chance() of
+   src/engines/emerge.js). The single case, this field, beside the whole law: the chance of a way across against the
+   share of links there, for this size and for a small field and a big one. Scale (↔) is parts across, exchange (↕)
+   the share of links there ---- */
+const N0 = 2, N1 = 40, SMALL = 4, LARGE = 40;
+const sizeOf = u => Math.round(lerp(N0, N1, u));
+PICS.emerge = {
+  u0: (16 - N0) / (N1 - N0), v0: 0.46, hstep: N1 - N0, vstep: 100,
+  frame(g, S) {
+    const { c, P, box: B } = g, n = sizeOf(g.u), p = Math.round(g.v * 100) / 100, Fd = field(n, p), wide = B.w > 560;
+    /* the field: a square at the left (on a phone, at the top) */
+    const side = wide ? Math.min(B.h - 30, B.w * 0.46) : Math.min(B.w - 8, B.h * 0.5 - 24), fx = B.x + (wide ? 0 : (B.w - side) / 2), fy = B.y + 6, s = side / n;
+    const at = (x, y) => [fx + (x + 0.5) * s, fy + (y + 0.5) * s];
+    const tone = i => (Fd.spans && Fd.of[i] === Fd.across ? 'way' : Fd.of[i] === Fd.big ? 'big' : '');
+    const col = k => (k === 'way' ? P.blue : k === 'big' ? P.ink : P.muted);
+    for (const pass of ['', 'big', 'way']) {
+      c.strokeStyle = col(pass); c.lineWidth = pass === 'way' ? clamp(s * 0.22, 1.4, 3.2) : clamp(s * 0.14, 1, 2); c.globalAlpha = pass ? 0.95 : 0.45; c.beginPath();
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+        const i = y * n + x; if (tone(i) !== pass) continue; const a = at(x, y);
+        if (x < n - 1 && Fd.h[y * (n - 1) + x]) { const b = at(x + 1, y); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); }
+        if (y < n - 1 && Fd.v[x * (n - 1) + y]) { const b = at(x, y + 1); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); }
+      }
+      c.stroke();
+    }
+    c.globalAlpha = 1;
+    const rd = clamp(s * 0.2, 1.2, 5);
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const i = y * n + x, k = tone(i), a = at(x, y); c.fillStyle = col(k); c.globalAlpha = k ? 1 : 0.55; disc(c, a[0], a[1], k === 'way' ? rd * 1.15 : rd); c.fill(); }
+    c.globalAlpha = 1;
+    /* the two edges a way across joins */
+    c.strokeStyle = P.line; c.lineWidth = 2; c.beginPath(); c.moveTo(fx - 4, fy); c.lineTo(fx - 4, fy + side); c.moveTo(fx + side + 4, fy); c.lineTo(fx + side + 4, fy + side); c.stroke();
+    /* the whole law: the chance of a way across against the share of links there */
+    const cx0 = wide ? fx + side + 54 : B.x + 34, cy0 = wide ? B.y + 14 : fy + side + 54, cw = (wide ? B.x + B.w - cx0 - 8 : B.w - 44), ch = (wide ? B.h - 44 : B.y + B.h - cy0 - 26);
+    const X = q => cx0 + q * cw, Y = v => cy0 + ch - v * ch;
+    c.strokeStyle = P.line; c.lineWidth = 1; c.beginPath(); c.moveTo(X(0), Y(1)); c.lineTo(X(0), Y(0)); c.lineTo(X(1), Y(0)); c.stroke();
+    c.setLineDash([4, 4]); c.beginPath(); c.moveTo(X(0.5), Y(0)); c.lineTo(X(0.5), Y(1)); c.stroke(); c.setLineDash([]);
+    const curve = (m, colour, lw, a) => { c.strokeStyle = colour; c.lineWidth = lw; c.globalAlpha = a; c.beginPath(); for (let k = 0; k <= 100; k++) { const q = k / 100, yv = chance(m, q); if (k) c.lineTo(X(q), Y(yv)); else c.moveTo(X(q), Y(yv)); } c.stroke(); c.globalAlpha = 1; };
+    curve(SMALL, P.muted, 1.2, 0.8); curve(LARGE, P.muted, 1.2, 0.8); curve(n, P.blue, 2.4, 1);
+    const ch0 = chance(n, p);
+    c.fillStyle = P.blue; disc(c, X(p), Y(ch0), 5.5); c.fill(); c.strokeStyle = P.solid; c.lineWidth = 2; c.stroke();
+    g.lab(X(0) - 6, Y(1) - 7, w('emerge', 'l.always'), 'lo', 'r'); g.lab(X(0) - 6, Y(0) - 8, w('emerge', 'l.never'), 'lo', 'r');
+    g.lab(X(0), Y(0) + 6, w('emerge', 'l.none')); g.lab(X(0.5), Y(0) + 6, w('emerge', 'l.half'), '', 'c'); g.lab(X(1), Y(0) + 6, w('emerge', 'l.all'), '', 'r');
+    g.lab(X(0) + 6, Y(1) - 20, w('emerge', 'l.chance'), 'ink');
+    const tip = q => { let k = 0; while (k < 100 && chance(q, k / 100) < 0.5) k++; return k / 100; };
+    g.lab(X(Math.min(0.92, tip(SMALL) + 0.02)) - 4, Y(0.62), w('emerge', 'l.size', { n: SMALL }), 'lo', 'r');
+    g.lab(X(Math.min(0.97, tip(LARGE) + 0.05)), Y(0.78), w('emerge', 'l.size', { n: LARGE }), 'lo');
+    g.lab(fx + side / 2, fy + side + 6, w('emerge', 'l.field', { n, m: n * n }), Fd.spans ? 'ink' : '', 'c');
+    return { reads: [
+      { v: Fd.spans ? w('emerge', 'v.yes') : w('emerge', 'v.no'), k: w('emerge', 'r.across'), tone: Fd.spans ? 'good' : 'bad' },
+      { v: pct(Fd.share), k: w('emerge', 'r.big') },
+      { v: pct(ch0), k: w('emerge', 'r.chance', { n: FIELDS }) }],
+      cap: wide ? null : w('emerge', 'capNarrow') };
+  }
+};
+
+/* ---- Body and world: the same seeing, the work in the processor, in the sensor, or in the lens and the sensor
+   (sense() of src/engines/body.js). The sensor's view at the left, the wire's data as a band, the processor's view at
+   the right ---- */
+PICS.body = {
+  u0: 0, hstep: WHERE.length - 1,
+  frame(g, S) {
+    const { c, P, box: B } = g, k = Math.round(g.u * (WHERE.length - 1)), where = WHERE[k], M = sense(where), F = frames(), { w: W, h: H, pool } = SCENE;
+    /* side by side on a wide card; on a phone the processor under the sensor, the wire running down between them */
+    const tall = B.w < 520, lensW = 16, grey = v => { const u = Math.round(clamp(v, 0, 255)); return 'rgb(' + u + ',' + u + ',' + u + ')'; };
+    let iw, sx, sy, px, py, band;
+    if (!tall) { band = Math.max(60, B.w * 0.2); iw = Math.min((B.w - band - lensW) / 2, (B.h - 50) * W / H); sx = B.x + lensW + (B.w - band - lensW - 2 * iw) / 2; sy = py = B.y + Math.max(18, ((B.h - iw * H / W) / 2) - 6); px = sx + iw + band; }
+    else { band = 64; iw = Math.min(B.w - lensW - 40, (B.h - band - 50) / 2 * W / H); sx = px = B.x + lensW + (B.w - lensW - iw) / 2; sy = B.y + 16; py = sy + iw * H / W + band; }
+    const ih = iw * H / W, q = iw / W;
+    /* the lens: an outline in front of the sensor, filled when the light it pools does part of the work */
+    const lx = sx - lensW / 2 - 2, lc = sy + ih / 2;
+    c.beginPath(); c.ellipse(lx, lc, 4.5, ih * 0.42, 0, 0, Math.PI * 2); c.strokeStyle = where === 'lens' ? P.warm : P.muted; c.lineWidth = 1.4; c.stroke(); if (where === 'lens') { c.fillStyle = P.warm; c.globalAlpha = 0.35; c.fill(); c.globalAlpha = 1; }
+    /* the sensor: what lands on it (blurred over squares when the lens pools the light) */
+    if (where === 'lens') { const kk = pool; for (let j = 0; j < H; j += kk) for (let i = 0; i < W; i += kk) { let s = 0; for (let b = 0; b < kk; b++) for (let a = 0; a < kk; a++) s += F.b[(j + b) * W + i + a]; c.fillStyle = grey(s / (kk * kk)); c.fillRect(sx + i * q, sy + j * q, kk * q + 0.5, kk * q + 0.5); } }
+    else for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { c.fillStyle = grey(F.b[j * W + i]); c.fillRect(sx + i * q, sy + j * q, q + 0.5, q + 0.5); }
+    /* where the thing was a moment before: a dashed ring */
+    c.strokeStyle = P.blue; c.setLineDash([3, 3]); c.lineWidth = 1.2; disc(c, sx + (SCENE.x0 + 0.5) * q, sy + (SCENE.y + 0.5) * q, SCENE.r * q); c.stroke(); c.setLineDash([]);
+    /* the work: a warm frame round each part that does it, as thick as its share of the operations */
+    const all = M.ops.edge + M.ops.inside, frame = (x, y, share) => { if (share <= 0) return; c.strokeStyle = P.warm; c.lineWidth = 1 + 5 * share; c.strokeRect(x - 3, y - 3, iw + 6, ih + 6); };
+    c.strokeStyle = P.line; c.lineWidth = 1; c.strokeRect(sx - 0.5, sy - 0.5, iw + 1, ih + 1); c.strokeRect(px - 0.5, py - 0.5, iw + 1, ih + 1);
+    frame(sx, sy, M.ops.edge / all); frame(px, py, M.ops.inside / all);
+    /* the wire: as thick as the data it carries a frame, on powers of ten from ten bits to the whole frame */
+    const most = sense('inside').sent, th = lerp(2, (tall ? iw * 0.5 : ih * 0.8), clamp(Math.log10(Math.max(10, M.sent) / 10) / Math.log10(most / 10)));
+    c.fillStyle = P.blue; c.globalAlpha = 0.28; c.strokeStyle = P.blue; c.lineWidth = 1.4; c.beginPath();
+    if (!tall) { c.fillRect(sx + iw + 6, lc - th / 2, band - 12, th); c.moveTo(sx + iw + 6, lc); c.lineTo(px - 8, lc); c.lineTo(px - 13, lc - 4); c.moveTo(px - 8, lc); c.lineTo(px - 13, lc + 4); }
+    else { const mx = sx + iw / 2, y1 = sy + ih + 6, y2 = py - 8; c.fillRect(mx - th / 2, y1, th, y2 - y1 - 4); c.moveTo(mx, y1); c.lineTo(mx, y2); c.lineTo(mx - 4, y2 - 5); c.moveTo(mx, y2); c.lineTo(mx + 4, y2 - 5); }
+    c.globalAlpha = 1; c.stroke();
+    /* the processor: what it gets, the frame itself or only the changes; where it sees the thing arrive, a blue cross */
+    if (M.seen === 'frame') for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { c.fillStyle = grey(F.b[j * W + i]); c.fillRect(px + i * q, py + j * q, q + 0.5, q + 0.5); }
+    else { c.fillStyle = P.bg; c.fillRect(px, py, iw, ih); const d = M.detail;
+      for (const e of M.events) { c.fillStyle = e.on ? P.ink : P.muted; c.globalAlpha = e.on ? 0.95 : 0.6; c.fillRect(px + (e.x - d / 2) * q + 0.5, py + (e.y - d / 2) * q + 0.5, d * q - 1, d * q - 1); } c.globalAlpha = 1; }
+    const fx = px + M.found[0] * q, fy = py + M.found[1] * q;
+    c.strokeStyle = P.blue; c.lineWidth = 2; c.beginPath(); c.moveTo(fx - 8, fy); c.lineTo(fx + 8, fy); c.moveTo(fx, fy - 8); c.lineTo(fx, fy + 8); c.stroke();
+    if (!tall) { g.lab(sx + iw / 2, sy - 22, w('body', 'l.sensor'), where === 'inside' ? '' : 'ink', 'c'); g.lab(px + iw / 2, py - 22, w('body', 'l.proc'), where === 'inside' ? 'ink' : '', 'c');
+      g.lab(sx + iw + band / 2, lc + Math.max(th / 2, 6) + 4, w('body', 'l.bits', { n: big(M.sent) }), 'ink', 'c'); }
+    else { g.lab(sx + iw, sy + ih + 8, w('body', 'l.sensor'), where === 'inside' ? '' : 'ink', 'r'); g.lab(px + iw, py + ih + 8, w('body', 'l.proc'), where === 'inside' ? 'ink' : '', 'r');
+      g.lab(sx + iw / 2 - Math.max(th / 2, 6) - 8, sy + ih + band / 2 - 8, w('body', 'l.bits', { n: big(M.sent) }), 'ink', 'r'); }
+    if (where === 'lens') g.lab(lx - 5, sy + ih + 8, w('body', 'l.lens'), 'lo');
+    const nj = M.energy.total / 1000;
+    return { reads: [
+      { v: w('body', 'v.bits', { n: big(M.sent) }), k: w('body', 'r.sent') },
+      { v: w('body', 'v.nj', { n: nj >= 10 ? whole(nj) : dec(nj, 1) }), k: w('body', 'r.energy', { p: pct(M.moving) }) },
+      { v: M.lost > 0 ? pct(M.lost) : w('body', 'v.nothing'), k: M.lost > 0 ? w('body', 'r.lost') + (M.detail > 1 ? ' ' + w('body', 'r.detail', { n: M.detail }) : '') : w('body', 'r.lostNone'), tone: M.lost > 0 ? 'bad' : '' }],
+      cap: where !== 'inside' ? w('body', 'cap.' + where) : tall ? w('body', 'capNarrow') : null };
+  }
+};

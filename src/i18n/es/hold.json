@@ -426,5 +426,10 @@
  "hd.sk.machine.m": "tu máquina",
  "hd.step.in": "Entrar",
  "hd.rail.next": "Siguiente: {what}",
- "hd.rail.all": "Los doce, completados"
+ "hd.rail.all": "Los doce, completados",
+ "hd.land.title": "Un chip, <em>doce retos</em>",
+ "hd.land.line": "Cincuenta años de computación en un solo chip. Toca cualquier bloque: sus retos están marcados en su borde inferior.",
+ "hd.land.years": "Cincuenta años bajo un dedo",
+ "hd.carry.hint": "Mantén pulsado para llevar el cuadrado a tu pila",
+ "hd.carry.say": "El cuadrado que sostenías se tumba sobre el piso de tu chip, y tu pila se despliega a su alrededor."
 }

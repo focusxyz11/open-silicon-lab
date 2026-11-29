@@ -44,6 +44,7 @@ import { PIC, passedPic, makePen, glyph } from './pics.js';
 import * as FX from './faces.js';
 import * as GR from './grow.js';
 import { unOn } from '../../engines/way.js';
+import { tailFor } from '../../engines/focus.js';
 
 const NR = RUNGS.length, KEY = 'osl-stack';
 const lerp = (a, b, u) => a + (b - a) * u, ease = u => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2), smooth = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
@@ -200,7 +201,12 @@ export function createStack(host, opts = {}) {
     if (u >= 1) { const d = anim.done; anim = null; stackAt = null; if (d) d(); ui(); }
   }
   /* the address says where you are: the field (and a niche on it), your stack, or one rung */
-  function address() { if (!on) return; const fp = face === 'use' ? '' : '/' + face, h = view.level === 'field' ? '#/stack/field' : view.level === 'rung' ? '#/stack' + fp + '/' + RUNGS[view.i] : '#/stack' + fp; if (unOn(location.hash) !== h) { history.replaceState(null, '', h); if (opts.moved) opts.moved(); } }   /* a face opened by its address (#/on/…/stack/<rung>, #549) is kept while the rung is */
+  /* the whole focus (#579, src/engines/focus.js): the face (the stage) and the rung in the path; in its tail what you
+     carry (thing: the square carried in from the first page), the question you hold (q), the year (time), and which
+     machine (version: another attempt's recipe, none for yours), so a shared link opens exactly that */
+  const tailNow = () => new URLSearchParams(unOn(location.hash).split('?')[1] || '');
+  function address() { if (!on) return; const fp = face === 'use' ? '' : '/' + face, T = tailNow(), other = view.level !== 'field' && view.r !== mineRi() && RECIPES[view.r];
+    const h = (view.level === 'field' ? '#/stack/field' : view.level === 'rung' ? '#/stack' + fp + '/' + RUNGS[view.i] : '#/stack' + fp) + (view.level === 'field' ? '' : tailFor({ thing: T.get('thing'), time: T.get('time'), q: T.get('q'), version: other ? other.key : null })); if (unOn(location.hash) !== h) { history.replaceState(null, '', h); if (opts.moved) opts.moved(); } }   /* a face opened by its address (#/on/…/stack/<rung>, #549) is kept while the rung is */
   /* the moves */
   function goField() { view.level = 'field'; view.i = -1; closeAll(); fly(poseField(), 1100); ui(); }
   function goNear(n, ri) { view.level = 'field'; view.i = -1; view.n = n; view.r = ri; closeAll(); fly(poseNear(n, ri), 900); ui(); }
@@ -685,7 +691,7 @@ export function createStack(host, opts = {}) {
     const tm = still() ? 0 : now / 1000;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, vw, vh);
     drawGround(now); flushLabels();
-    drawStack(now, tm); flushLabels();
+    drawStack(now, tm); flushLabels(); drawHeld();
   }
 
   /* ---------- the page's own controls: built once, kept in step by ui() ---------- */
@@ -1034,7 +1040,27 @@ export function createStack(host, opts = {}) {
   /* reached out and up from the dive (src/v2/glue/flat.js): the rung it left, read once; the card opens on Look there */
   let rose = false;
   const risen = () => { try { const r = sessionStorage.getItem('osl-stack-rise'); sessionStorage.removeItem('osl-stack-rise'); return r; } catch (e) { return null; } };
-  const api = { S, view, cam, A, setLens, outlines: () => Object.assign({}, OUTL), landmarks: () => POP.filter(a => a.built).map(a => ({ key: a.key, ids: a.landmarks.map(k => k.id), ev: pointEv(a), waits: !!a.waits })), card: () => $('.sk-card').hidden ? '' : $('.sk-card').textContent, plotOf: key => ({ n: aimN(), ri: RIDX.get(key) }), paintNow: () => (lens && SL.REPAINT.includes(lens.id) ? SL.paint(R(), lens.id, whoAt) : null), pair: () => { const P = pairNow(shown()); return P && { shape: P.shape, measure: P.measure, gene: P.gene || null, option: P.option || null, chain: P.chain || null, left: P.left, right: P.right || null, split, front: P.shape === 'front' ? frontNow() : null }; }, setSplit, setForkOpt, setNeedB, grown: () => ({ st: S.A, tree: S.T, hist: S.H, slip: S.slip }), backTo, face: () => face, setFace, setStep, step: r => stepAt(r), goField, goNear, goStack, goRung, goOut, setGene, setFine, setAim, grow, port, propose, purpose: () => ({ col: COL, form: PFORM, on: purposeOn }), field: () => ({ POP, CEN, since: SINCE }), ask: () => { proposals = A.agentForks(S.A); ui(); }, busy: () => !!anim, mine: () => [aimN(), mineRi()], at: (n, ri) => { const rc = plotRect(n, ri), b = root.getBoundingClientRect(), a = proj(rc.x + PW / 2, rc.y + PD / 2); return [a[0] + b.left, a[1] + b.top]; }, plates: () => PL, carry: () => Y, materials: () => TURN.vals.slice(), horizon: () => (HZ ? { k: HZ.k, below: RUNGS[HZ.k - 1], above: RUNGS[HZ.k], y: HZ.y } : null), grains: () => { const sh = shown(); return Object.fromEntries(RUNGS.map(r => [r, grainOf(face === 'use' ? sh.Y.V.fid[r] : FX.fidOf(sh.Y.R, r, face))])); }, beat: () => { const b = life.beat; return { bpm: b.bpm, clean: b.clean, falters: b.falters, wreck: b.wreck, right: b.right, pitch: b.pitch, from: life.cracks[0] || null, cracks: life.cracks.slice(), pulses: life.pulses.reduce((o, q) => (o[q.k] = (o[q.k] || 0) + 1, o), {}), at: life.at && life.at.where, sound: heart.on() }; }, marks: () => marks, top: () => stackMarks(QB, 3), lens: () => lens, RECIPES, RIDX };
+  /* the square carried in from the first page (#579, src/v2/holdisle.js carryIn): it lies over the page as the stack
+     opens; once the camera has come to rest, it is told where your chip's plate is and settles onto it */
+  function takeCarry(ov) { say(t('sk.carry.came')); let n = 0; const ci = RUNGS.indexOf('chip');
+    const go = () => { const P = PL[ci]; if ((!P || anim) && n++ < 300) { requestAnimationFrame(go); return; } const b = root.getBoundingClientRect();
+      ov.dispatchEvent(new CustomEvent('land', { detail: P ? { x: P.x + b.left, y: P.y + b.top, w: P.w, d: P.d, skew: P.skew } : null })); };
+    requestAnimationFrame(go); }
+  /* hold means carry (#579, docs/ONE-WORLD.md §3): press and hold on your stack picks up your chip; it comes with the
+     pointer, and dropped on a rung the camera goes there and asks what your chip would do at it */
+  let held = null;
+  cv.addEventListener('pointerdown', e => { if (view.level === 'field' || splitDrag || e.button) return; const [X, Y0] = local(e);
+    held = { id: e.pointerId, x: X, y: Y0, x0: X, y0: Y0, on: false, tm: setTimeout(() => { if (!held || Math.hypot(held.x - held.x0, held.y - held.y0) > 6 || ptr.size > 1) return; held.on = true; drag = null; dirty = true; say(t('sk.carry.pick')); }, 450) }; });
+  cv.addEventListener('pointermove', e => { if (!held || held.id !== e.pointerId) return; [held.x, held.y] = local(e); if (held.on) { const r = plateAt(held.x, held.y); if (r !== hoverRung) hoverRung = r; dirty = true; } });
+  const dropHeld = e => { if (!held || held.id !== e.pointerId) return; const hd = held; held = null; clearTimeout(hd.tm); if (!hd.on) return; dirty = true;
+    const r = e.type === 'pointerup' ? plateAt(hd.x, hd.y) : -1; if (r >= 0) { if (view.i !== r) goRung(r); say(t('sk.carry.drop', { rung: rungName(RUNGS[r]) })); } };
+  cv.addEventListener('pointerup', dropHeld); cv.addEventListener('pointercancel', dropHeld);
+  /* your chip in hand: a small drafted chip under the pointer, lifted a little */
+  function drawHeld() { if (!held || !held.on) return; const s = 30, x = held.x - s / 2, y = held.y - s - 14;
+    ctx.fillStyle = C.ink(0.12); ctx.fillRect(x + 4, y + 8, s, s); ctx.fillStyle = MC.panel; ctx.fillRect(x, y, s, s);
+    ctx.strokeStyle = C.ink(0.35); ctx.lineWidth = 1; ctx.beginPath(); for (let k = 1; k < 3; k++) { ctx.moveTo(x + k * s / 3, y); ctx.lineTo(x + k * s / 3, y + s); ctx.moveTo(x, y + k * s / 3); ctx.lineTo(x + s, y + k * s / 3); } ctx.stroke();
+    ctx.fillStyle = C.acc(0.95); ctx.fillRect(x + 2 * s / 3, y, s / 3, s / 3); ctx.strokeStyle = C.acc(0.95); ctx.lineWidth = 2; ctx.strokeRect(x, y, s, s); }
+  const api = { S, view, cam, A, setLens, outlines: () => Object.assign({}, OUTL), landmarks: () => POP.filter(a => a.built).map(a => ({ key: a.key, ids: a.landmarks.map(k => k.id), ev: pointEv(a), waits: !!a.waits })), card: () => $('.sk-card').hidden ? '' : $('.sk-card').textContent, plotOf: key => ({ n: aimN(), ri: RIDX.get(key) }), paintNow: () => (lens && SL.REPAINT.includes(lens.id) ? SL.paint(R(), lens.id, whoAt) : null), pair: () => { const P = pairNow(shown()); return P && { shape: P.shape, measure: P.measure, gene: P.gene || null, option: P.option || null, chain: P.chain || null, left: P.left, right: P.right || null, split, front: P.shape === 'front' ? frontNow() : null }; }, setSplit, setForkOpt, setNeedB, grown: () => ({ st: S.A, tree: S.T, hist: S.H, slip: S.slip }), backTo, face: () => face, setFace, setStep, step: r => stepAt(r), goField, goNear, goStack, goRung, goOut, setGene, setFine, setAim, grow, port, propose, purpose: () => ({ col: COL, form: PFORM, on: purposeOn }), field: () => ({ POP, CEN, since: SINCE }), ask: () => { proposals = A.agentForks(S.A); ui(); }, busy: () => !!anim, mine: () => [aimN(), mineRi()], at: (n, ri) => { const rc = plotRect(n, ri), b = root.getBoundingClientRect(), a = proj(rc.x + PW / 2, rc.y + PD / 2); return [a[0] + b.left, a[1] + b.top]; }, plates: () => PL, carry: () => Y, materials: () => TURN.vals.slice(), horizon: () => (HZ ? { k: HZ.k, below: RUNGS[HZ.k - 1], above: RUNGS[HZ.k], y: HZ.y } : null), grains: () => { const sh = shown(); return Object.fromEntries(RUNGS.map(r => [r, grainOf(face === 'use' ? sh.Y.V.fid[r] : FX.fidOf(sh.Y.R, r, face))])); }, beat: () => { const b = life.beat; return { bpm: b.bpm, clean: b.clean, falters: b.falters, wreck: b.wreck, right: b.right, pitch: b.pitch, from: life.cracks[0] || null, cracks: life.cracks.slice(), pulses: life.pulses.reduce((o, q) => (o[q.k] = (o[q.k] || 0) + 1, o), {}), at: life.at && life.at.where, sound: heart.on() }; }, marks: () => marks, top: () => stackMarks(QB, 3), lens: () => lens, held: () => !!(held && held.on), RECIPES, RIDX };
   /* the questions on the stack, for the card: the strongest at a rung (or across the stack), the one marked at a rung */
   const marksAt = (key, n = 6) => (view.level === 'field' || !onMine() ? [] : stackMarks(QB, n, RUNGS.includes(key) ? [key] : null));
   return {
@@ -1054,6 +1080,9 @@ export function createStack(host, opts = {}) {
       return { way: FX.wayOf(sh.Y.R, r, face, k), figs: FX.figsOf(sh.Y.R, r, face, k), fid: f.none || f.fork ? null : FX.fidOf(sh.Y.R, r, face), dead, why: f.none ? t('sk.face.why.' + f.none) : f.fork ? t('sk.face.fork') : null };
     },
     show(at, f) {
+      /* the address read whole (#579): its path past any tail, and the tail's machine */
+      const hs = unOn(location.hash), T = tailNow(); if (/^#\/stack\//.test(hs) && hs.includes('?')) { const sg = hs.split('?')[0].split('/').slice(2); f = FX.FACES.includes(sg[0]) ? sg.shift() : 'use'; at = sg[0]; }
+      const ver = T.get('version'), vr = ver && RIDX.has(ver) ? RIDX.get(ver) : -1, carried = T.get('thing') === 'square' && document.getElementById('hd-carry');
       const wasOn = on; on = true; host.hidden = false; resize();
       if (at !== 'field' && FX.FACES.includes(f) && f !== face) { if (first) { face = f; TURN.set(f, 0, true); } else setFace(f); }
       const ri = RUNGS.indexOf(at), r0 = ri >= 0 ? RUNGS.indexOf(risen()) : -1;
@@ -1068,6 +1097,8 @@ export function createStack(host, opts = {}) {
       } else if (at === 'field') { if (view.level !== 'field') goField(); }
       else if (ri >= 0) { if (view.level === 'field') { view.level = 'stack'; view.n = aimN(); view.r = mineRi(); setPose(poseStack(view.n, view.r)); } if (view.i !== ri) goRung(ri); }
       else if (view.level !== 'stack') goStack(aimN(), mineRi());
+      if (vr >= 0 && vr !== view.r && view.level !== 'field') { const i = view.level === 'rung' ? view.i : -1; goStack(aimN(), vr, 0); if (i >= 0) goRung(i, 0); }
+      if (carried) takeCarry(carried);
       ui(); if (!raf) raf = requestAnimationFrame(loop);
       window.__stack = api;
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { dirty = true; });

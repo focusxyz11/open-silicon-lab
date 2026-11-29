@@ -50,7 +50,7 @@ export const STATIONS = [
   st('pkg', 'make', M, 148, 'stop', 'r', '#/line/pkg', 'depth.pkg.name', 'depth.pkg.see', { sub: true, links: ['board'] }),
   st('ship', 'make', M, 94, 'stop', 'r', '#/line/ship', 'depth.ship.name', 'depth.ship.see', { sub: true, also: ['#/dive/soc/phone', '#/dive/mcu/car'], places: ['port'], links: ['use', 'test'] }),
   /* where a chip is used, and its users find the next problem */
-  st('use', 'loop', M, 40, 'hub', 'r', '#/place/datacentre', 'map.datacentre.t', 'map.datacentre.d', { sub: true, also: ['#/dive/phoneboard/phone', '#/dive/ecu/car'], places: ['datacentre', 'power', 'phones', 'cars'], links: ['need', 'lab', 'building'] }),
+  st('use', 'loop', M, 40, 'hub', 'r', '#/place/datacentre', 'map.datacentre.t', 'map.datacentre.d', { sub: true, also: ['#/dive/phoneboard/phone', '#/dive/ecu/car', '#/dive/phone/phone'], places: ['datacentre', 'power', 'phones', 'cars'], links: ['need', 'lab', 'building'] }),
   /* scale, in the middle: a data-centre hall down to an atom */
   st('building', 'scale', S, 100, 'lvl', 'rc', '#/place/datacentre/0', 'depth.building.name', 'depth.building.see'),
   st('rack', 'scale', S, 160, 'lvl', 'rc', '#/place/datacentre/2', 'depth.rack.name', 'depth.rack.see'),

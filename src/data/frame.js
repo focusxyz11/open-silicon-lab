@@ -50,7 +50,10 @@ export const FILED = {
   purity: ['perfect', 'physics'], mask: ['physics', 'dig'], oxide: ['moore', 'physics'], batch: ['eff', 'line'], oxen: ['sutton', 'geo'],
   fabless: ['human', 'line'], printer: ['human', 'trust'], anyone: ['human', 'line'], cheaper: ['moore'], general: ['line'],
   lottery: ['sutton', 'line'], scale: ['sutton'], top: ['moore', 'sutton'], prove: ['trust'], onebad: ['perfect', 'geo'],
-  quartz: ['human', 'trust'], neon: ['human', 'trust'], station: ['eff', 'geo'], jevons: ['eff'], dollar: ['line', 'human']
+  quartz: ['human', 'trust'], neon: ['human', 'trust'], station: ['eff', 'geo'], jevons: ['eff'], dollar: ['line', 'human'],
+  /* #564: a robot of simple layers is a whole none of them is. Walking is also where the digital meets the physical,
+     but filed there it would push Fight or use physics out of the car, the one level where Body and world meets it */
+  moravec: ['body'], brooks: ['body', 'emerge'], anderson: ['emerge']
   },
   stops: {
   'think.rack': ['emerge', 'dig'], 'think.board': ['emerge', 'line', 'eff'], 'think.chip': ['emerge', 'dig'], 'think.block': ['copy', 'dig', 'emerge'],
@@ -158,6 +161,9 @@ export const FILED = {
   'bridge': ['physics', 'dig', 'nat'], 'dnawta': ['emerge', 'physics', 'dig'],
   /* new ways to compute: reversible logic at the switch, dataflow at the chip (#323) */
   'reversible': ['physics', 'nat'], 'dataflow': ['geo', 'eff'],
+  /* the first labs of the two questions added on 28 November (#568): memory out of a loop of two gates, at the gate; the
+     camera that thinks before its data moves, at the phone's chip */
+  'latch': ['emerge', 'dig', 'vn'], 'sensor': ['body', 'geo', 'eff'],
   /* build up, not out: tiers stacked until the heat stops you, chiplets against the dust (#482) */
   'tiers': ['geo', 'physics', 'eff'],
   /* trust it or not: an agent's adder that may hide a trigger, checked within a budget (#497) */
@@ -171,7 +177,8 @@ export const FILED = {
    level's scene names, src/app/scenes.js, from the lens's strongest stop there; Emergence by the parts that do together
    what none does alone, Body and world by the senses and the parts that act on the world). Its mark stands beside that part's name
    (src/v2/frame.js); two lenses may share a part where a level names fewer parts than lenses. A test checks every lens
-   that lives at a level has its mark there, on a part that exists */
+   that lives at a level has its mark there, on a part that exists. The mind has no picture of its own: its marks are the
+   stack's (stackMarks, src/engines/frame.js) */
 export const MARKS = {
   rack: { dig: 'servers', line: 'switch', nat: 'power', eff: 'switch', geo: 'power', emerge: 'servers' },
   board: { geo: 'bigchip', line: 'memory', emerge: 'bigchip', eff: 'connectors', perfect: 'bigchip', copy: 'memory' },
@@ -306,7 +313,15 @@ export const RISES = [
   { rung: 'machine', q: 'eff', w: 3.5, when: { hand: 'mind.energy', below: 0.5 }, say: 'eff' },
   { rung: 'mind', q: 'copy', w: 6.5, when: { gene: 'carrier', is: 'living' }, say: 'copyLive' },
   { rung: 'mind', q: 'copy', w: 6, when: { more: 'mind.lam', over: 0.5 }, say: 'copyErr' },
-  { rung: 'mind', q: 'copy', w: 3, when: { fine: 'bits', max: 2 }, say: 'copyBits' }
+  { rung: 'mind', q: 'copy', w: 3, when: { fine: 'bits', max: 2 }, say: 'copyBits' },
+  /* Emergence (#568): at the gate, when your memory is built from loops of gates (the block's register file, made of the
+     gates below it) and they hold their bits; more when your sums happen in that memory itself. At the machine, the rung
+     the network runs on, when the network answers far above a guess, an ability no chip or gate of it has: the mind
+     rung carries no Emergence lens yet (nothing under it is filed at the mind or the building), so it rises where the
+     network runs. Small weights where the condition holds on today's stack, so today's three marks stay as they were */
+  { rung: 'gate', q: 'emerge', w: 0.08, when: { all: [{ more: 'block.memory.regs', over: 0 }, { hand: 'block.readWrong', under: 1e-9 }] }, say: 'emergeLoop' },
+  { rung: 'gate', q: 'emerge', w: 2.5, when: { all: [{ gene: 'where', is: 'in' }, { more: 'block.memory.regs', over: 0 }, { hand: 'block.readWrong', under: 1e-9 }] }, say: 'emergeIn' },
+  { rung: 'machine', q: 'emerge', w: 0.05, when: { hand: 'mind.right', over: 0.5 }, say: 'emergeMind' }
 ];
 
 /* the marks on the studio's and the line's own parts (#514, docs/prototypes/studio-fab/GUIDE.md §2, §3): at each level of

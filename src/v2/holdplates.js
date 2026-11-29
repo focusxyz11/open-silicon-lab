@@ -6,6 +6,7 @@ import { t } from '../core/i18n.js';
 import { w, sw, Q, $, h, clamp, lerp, ss, mix, rnd, nf, sig, xOf, S, done, tried, setOut, K, fg, rd, src, viewAt, momOut, Yr, ROOT, TICK, changed, onChange } from './holdkit.js';
 import { money } from './figures.js';
 import { FIG } from '../data/figures.js';
+import { CHALS, CH_AT, MOMENTS } from '../data/hold.js';
 import { AHEAD, ARR, BEHIND, CHIPS, COST, DWALL, ERAS, FCOST, FDIV, FORMS, KNEE, LIGHTS, MOORE65, NEEDS, RUNGS, SERIES, STOCK, TRIP, dAt, formAt, rule, trend, yearAt } from '../data/hold.js';
 
 /* ================= the plates =================
@@ -545,6 +546,13 @@ export function mkChart(o = {}) {
     c.strokeStyle = K.ink; c.lineWidth = 2.7 * u; c.lineJoin = 'round'; c.beginPath(); for (let dd = 0; dd <= d; dd += .1) { const p = [X(yearAt(dd)), Y(Math.pow(2, dd))]; if (!dd) c.moveTo(...p); else c.lineTo(...p); } c.lineTo(X(yNow), Y(Math.pow(2, d))); c.stroke();
     let lastC = null; CHIPS.forEach(ch => { if (ch[0] > yNow + .3) return; lastC = ch; c.fillStyle = K.paper; c.strokeStyle = K.ink; c.lineWidth = 1.5 * u; c.beginPath(); c.arc(X(ch[0]), Y(ch[1]), 3.6 * u, 0, 7); c.fill(); c.stroke(); });
     if (S.cq.guess) { const gx = X(2026), gy = Y(S.cq.guess); c.fillStyle = K.red; c.save(); c.translate(gx, gy); c.rotate(Math.PI / 4); c.fillRect(-4.5 * u, -4.5 * u, 9 * u, 9 * u); c.restore(); pos(gsL, gx, gy); }
+    /* the twelve challenges as beats on the curve (#579, docs/ONE-WORLD.md §5): where history broke something and fixed it.
+       The fifty years' seven on the count's own line at their year (square, played on the square; round, on this chart),
+       the five after the wall in a column past 2026; filled once done, the next one ringed */
+    { const nx = CHALS.find(id => !S.done[id]), r = 3.4 * u; let k = 0;
+      for (const id of CHALS) { const [pid, dd] = CH_AT[id], yr = pid === 'years', x = yr ? X(yearAt(dd)) : X(2028.2), y = yr ? Y(Math.pow(2, dd)) : g.t + 5 * u + k++ * 9 * u, sq = !yr || MOMENTS.some(m => m.id === id);
+        c.fillStyle = S.done[id] ? K.ink : K.plate; c.strokeStyle = fg(yr && dd > d + .05 ? .45 : .85); c.lineWidth = 1.3 * u; c.beginPath(); if (sq) c.rect(x - r, y - r, 2 * r, 2 * r); else c.arc(x, y, r, 0, 7); c.fill(); c.stroke();
+        if (id === nx) { c.strokeStyle = K.red; c.lineWidth = 1.5 * u; c.beginPath(); c.arc(x, y, r + 3 * u, 0, 7); c.stroke(); } } }
     const cx = X(yNow), cy = Y(Math.pow(2, d)); c.strokeStyle = fg(.28); c.lineWidth = 1; c.beginPath(); c.moveTo(Math.round(cx) + .5, g.t); c.lineTo(Math.round(cx) + .5, g.t + ph); c.stroke();
     c.restore(); gsL.style.display = S.cq.guess ? '' : 'none';
     c.fillStyle = K.red; c.beginPath(); c.arc(cx, cy, (S.holding ? 6.5 + Math.sin(T * 11) : 5.5) * u, 0, 7); c.fill();

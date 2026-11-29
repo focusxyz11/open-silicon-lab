@@ -34,4 +34,15 @@ export default async function run() {
   await fp.evaluate(() => { location.hash = '#/island'; });
   await fp.waitForFunction(() => !document.querySelector('#mapLabels .wf3') || [...document.querySelectorAll('#mapLabels .wf3')].every(e => e.style.opacity === '0'), null, { timeout: 10000 }).catch(() => problems.push(tag + ': What if? stays on the island after leaving it'));
     await fp.close(); }
+  /* Body and world has its question from the field at the car (#564): its lens, opened by its mark, offers Moravec's
+     question, and the question opens its card */
+{ const mp = await browser3d.newPage({ viewport: { width: 1280, height: 800 } });
+  mp.on('pageerror', e => problems.push(tag + ' (field at the car): ' + e.message));
+  await mp.goto(base + 'index.html#/dive/car');
+  await mp.waitForFunction(() => {
+    const card = document.querySelector('.fieldx'); if (card) return !!card.querySelector('a[href*="9780674576186"]');
+    const f = document.querySelector('[data-field="moravec"]'); if (f) { f.click(); return false; }
+    const m = document.querySelector('.mark3[data-lens="body"]'); if (m && m.getAttribute('aria-pressed') !== 'true') m.click();
+    return false; }, null, { timeout: 90000, polling: 1500 }).catch(() => problems.push(tag + ': at the car, Body and world does not open Moravec\'s question'));
+  await mp.close(); }
 }

@@ -215,5 +215,7 @@
  "loop.view.flight": "le survol",
  "loop.view.board": "la carte",
  "loop.mapOut": "Carte : reculer d’ici, et voir où vous êtes dans l’ensemble",
- "loop.as.open": "tant qu’il est encore ouvert"
+ "loop.as.open": "tant qu’il est encore ouvert",
+ "game.ch.latch.t": "Deux portes qui se souviennent",
+ "game.ch.sensor.t": "Penser avant que les données bougent"
 }

@@ -36,7 +36,8 @@ export const LAB_ALSO = {
    is read by its core question's card too, src/v2/qcpics1.js, #550: core) */
 const LAB_ENGINES = { analog: ['analog'], corearch: ['corearch'], dies: ['dies'],
   evolve: ['evolve'], fabsteps: ['overlay', 'implant', 'semiconductor'], grover: ['grover'], halt: ['halt'],
-  rvpuzzles: ['rv'], search: ['search'], strands: ['bridge'], trigger: ['trigger'] };
+  rvpuzzles: ['rv'], search: ['search'], strands: ['bridge'], trigger: ['trigger'],
+  latch: ['latch'], sensor: ['sensor'] };
 const labSections = labs => ['labs', ...new Set(labs.flatMap(l => LAB_ALSO[l] || []))];
 
 /* a view's or a lab's files → the sections that open them */

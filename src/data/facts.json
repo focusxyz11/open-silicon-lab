@@ -1393,6 +1393,42 @@
    "verified": "2026-11-10"
   },
   {
+   "id": "body-photoreceptors",
+   "topic": "neuro",
+   "detail": "Curcio, Sloan, Kalina and Hendrickson, Human photoreceptor topography, Journal of Comparative Neurology 292(4), 497-523 (1990): the average human retina contains 4.6 million cones (4.08-5.29 million) and 92 million rods (77.9-107.3 million).",
+   "kind": "reported",
+   "label": "Light sensors in a human eye",
+   "source": "Curcio et al., J Comp Neurol 292 (1990)",
+   "status": "new",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/2324310/",
+   "value": "About 92 million rods and 4.6 million cones in one human retina",
+   "verified": "2026-11-29"
+  },
+  {
+   "id": "body-optic-nerve",
+   "topic": "neuro",
+   "detail": "Balazsi, Rootman, Drance, Schulzer and Douglas, The effect of age on the nerve fiber population of the human optic nerve, American Journal of Ophthalmology 97(6), 760-766 (1984): a mean of 1,244,005 fibres in 16 nerves.",
+   "kind": "reported",
+   "label": "Fibres in a human optic nerve",
+   "source": "Balazsi et al., Am J Ophthalmol 97 (1984)",
+   "status": "new",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/6731540/",
+   "value": "About 1.2 million fibres carry what one eye sees to the brain",
+   "verified": "2026-11-29"
+  },
+  {
+   "id": "emerge-kesten-1980",
+   "topic": "future",
+   "detail": "Harry Kesten, The critical probability of bond percolation on the square lattice equals 1/2, Communications in Mathematical Physics 74, 41-59 (1980): on an endless square grid whose links are each there with chance p, a group joined without end appears exactly when p passes 1/2.",
+   "kind": "reported",
+   "label": "A way across appears at half the links",
+   "source": "Kesten, Commun. Math. Phys. 74 (1980)",
+   "status": "new",
+   "url": "https://doi.org/10.1007/BF01197577",
+   "value": "On an endless square grid, a way across appears exactly when more than 1/2 of the links are there (1980)",
+   "verified": "2026-11-29"
+  },
+  {
    "id": "euv-wavelength",
    "topic": "litho",
    "detail": "Extreme ultraviolet (EUV) light, close to X-rays; the deep-ultraviolet light used before it has a wavelength of 193 nm.",
@@ -2699,6 +2735,18 @@
    "url": "https://www.livescience.com/technology/electronics/new-lighttok-chip-converts-light-directly-into-tokens-for-ai-slashing-energy-use-in-drones-and-other-autonomous-machines",
    "value": "A 32 × 32 sensor that turns light into AI tokens on the chip",
    "verified": "2026-11-28"
+  },
+  {
+   "id": "lab-retina",
+   "topic": "beyond",
+   "detail": "Each human eye has about 92 million rods and 4.6 million cones (Curcio and others, 1990), and about 1.1 million retinal ganglion cells, whose fibres form the optic nerve (Curcio and Allen, 1990): the retina condenses what it senses roughly a hundred to one before it leaves the eye.",
+   "kind": "reported",
+   "label": "The eye condenses its picture before it leaves",
+   "source": "Curcio, Sloan, Kalina and Hendrickson, J. Comp. Neurol. 292 (1990); Curcio and Allen, J. Comp. Neurol. 300 (1990)",
+   "status": "current",
+   "url": "https://doi.org/10.1002/cne.902920402",
+   "value": "About 100 million light-sensing cells to about 1 million optic nerve fibres",
+   "verified": "2026-11-29"
   },
   {
    "id": "tt-roads",

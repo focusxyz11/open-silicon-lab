@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { useTexts } from '../src/core/i18n.js';
 import { esc } from '../src/core/esc.js';
 import { readWords } from '../scripts/words.mjs';
-import { QUESTIONS, MARKS, RISES } from '../src/data/frame.js';
+import { QUESTIONS, MARKS, RISES, RUNG_LENS } from '../src/data/frame.js';
 import { CARDS, WHY } from '../src/data/cards.js';
 import { next, bit, run, start } from '../src/engines/automaton.js';
 import { share, N, GAIN } from '../src/engines/fixedfluid.js';
@@ -16,17 +16,14 @@ const EN = readWords();
 useTexts(EN);
 const FACTS = Object.fromEntries(JSON.parse(readFileSync(new URL('../src/data/facts.json', import.meta.url), 'utf8')).facts.map(f => [f.id, f]));
 const ALL = QUESTIONS.map(q => q.id);
-/* the two questions added on 28 November wait for their cards (#566); until then #/q/<id> behaves as for an id it does
-   not know */
-const WAITING = ['body', 'emerge'];
-const IDS = ALL.filter(id => !WAITING.includes(id));
+/* every core question has its card (the two added on 28 November got theirs with #566) */
+const IDS = ALL;
 
-test('every core question has a card, but the ones waiting for theirs, and every card is a core question', () => {
+test('every core question has a card, and every card is a core question', () => {
   assert.deepEqual(Object.keys(CARDS).sort(), IDS.slice().sort());
-  for (const id of WAITING) assert.ok(ALL.includes(id) && !CARDS[id], id + ': a card waiting is a core question with no card yet');
   for (const id of IDS) {
     const C = CARDS[id];
-    assert.ok([1, 2, 3].includes(C.pic), id + ': its picture is in one of src/v2/qcpics1.js to 3');
+    assert.ok([1, 2, 3, 4].includes(C.pic), id + ': its picture is in one of src/v2/qcpics1.js to 4');
     for (const k of ['stand', 'cap', 'h', 'h0', 'h1', 'true', ...WHY.map(x => 'why.' + x)]) assert.ok(EN['qc.' + id + '.' + k], id + ': no words for qc.' + id + '.' + k);
     assert.ok(C.open ? EN[C.open] && !EN['qc.' + id + '.open'] : EN['qc.' + id + '.open'], id + ': its Still open, written once');
     if (C.ask) assert.ok(EN['field.' + C.ask + '.q'], id + ': its question from the field');
@@ -37,7 +34,7 @@ test('every core question has a card, but the ones waiting for theirs, and every
 });
 
 test('every picture module draws the cards that say they are in it', async () => {
-  const mods = { 1: await import('../src/v2/qcpics1.js'), 2: await import('../src/v2/qcpics2.js'), 3: await import('../src/v2/qcpics3.js') };
+  const mods = { 1: await import('../src/v2/qcpics1.js'), 2: await import('../src/v2/qcpics2.js'), 3: await import('../src/v2/qcpics3.js'), 4: await import('../src/v2/qcpics4.js') };
   for (const id of IDS) {
     const P = mods[CARDS[id].pic].PICS[id];
     assert.ok(P && typeof P.frame === 'function' && P.u0 >= 0 && P.u0 <= 1, id + ': a picture with a frame and a start');
@@ -56,6 +53,7 @@ test('every number in a True line is in one of its facts (years aside), and ever
     if (!C.src) assert.ok(F.length, id + ': a True line with no source');
   }
   assert.ok(/2004/.test(FACTS['rule110-cook'].value) && /Cook/.test(FACTS['rule110-cook'].source), 'Rule 110: Cook 2004');
+  assert.ok(/1980/.test(FACTS['emerge-kesten-1980'].value) && /Kesten/.test(FACTS['emerge-kesten-1980'].source), 'a way across at half: Kesten 1980');
 });
 
 test('a card renders one question only: never a row, list or menu of the fifteen', async () => {
@@ -155,6 +153,14 @@ test('its challenges and experiments light the levels that hold one, each a way 
   }
 });
 
+/* the lenses as the frame computes them, for a level met only on your stack */
+let LZ = null;
+const rungLenses = async () => {
+  if (LZ) return LZ;
+  const { createLenses } = await import('../src/engines/frame.js'), { EXPERIMENTS } = await import('../src/engines/experiments.js');
+  const { STOPS } = await import('../src/data/weave.js'), { CHALLENGES } = await import('../src/v2/game.js'), { doHome } = await import('../src/engines/way.js');
+  return (LZ = createLenses({ experiments: EXPERIMENTS, stops: STOPS, challenges: CHALLENGES, doHome }));
+};
 test('each question from the field opens at its home, with a lens on that lives there', async () => {
   const { cardHtml, fieldOf } = await import('../src/v2/qcard.js');
   const { FIELD } = await import('../src/data/questions.js');
@@ -166,7 +172,10 @@ test('each question from the field opens at its home, with a lens on that lives 
       if (home.place) { assert.equal(a, '#/place/' + home.place); continue; }
       const m = /^#\/on\/([a-z]+)\//.exec(a); assert.ok(m, id + ': ' + k + ' leads to ' + a + ', not to a level with a lens on');
       assert.equal(levelAt(a), home.level, id + ': ' + k + ' opens at ' + levelAt(a) + ', not at its home ' + home.level);
-      assert.ok(MARKS[home.level][m[1]], id + ': ' + k + ' opens with a lens that does not live at ' + home.level);
+      /* a level with no picture (the mind) has no marks: it is met on its rung of your stack, where the lens must live */
+      if (!MARKS[home.level]) { assert.equal(a, '#/on/' + m[1] + '/stack/' + Object.keys(RUNG_LENS).find(r => RUNG_LENS[r].includes(home.level)), id + ': ' + k + ' is met on its rung of your stack');
+        assert.ok((await rungLenses()).lensesAt(home.level).includes(m[1]), id + ': ' + k + ' opens with a lens that does not live at ' + home.level); }
+      else assert.ok(MARKS[home.level][m[1]], id + ': ' + k + ' opens with a lens that does not live at ' + home.level);
       if (F.length) assert.equal(m[1], id, id + ': its own question opens with its own lens on');
     }
   }

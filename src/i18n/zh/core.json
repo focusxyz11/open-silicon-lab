@@ -215,5 +215,7 @@
  "loop.view.flight": "飞行",
  "loop.view.board": "电路板",
  "loop.mapOut": "地图：从这里拉远，看看你在整体中的位置",
- "loop.as.open": "还在开放阶段时"
+ "loop.as.open": "还在开放阶段时",
+ "game.ch.latch.t": "会记忆的两个门",
+ "game.ch.sensor.t": "数据动身之前先思考"
 }

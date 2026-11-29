@@ -1,0 +1,23 @@
+/* The lab latch's own styles (src/data/labs/latch.js, css: true), loaded when one of its challenges is played (src/core/styles.js). */
+/* Two gates that remember (src/v2/labs/latch.js) */
+.lafig { margin: 8px 0; }
+ .lafig svg { display: block; width: 100%; height: auto; }
+.lafig .ax { font: 10px var(--sans); fill: var(--muted); }
+.lafig .law { fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: stroke .25s; }
+ .lafig .law.off { stroke: var(--line); }
+ .lafig .law.on { stroke: var(--warm); }
+ .lafig .law.cut { stroke-dasharray: 4 3; }
+.lafig .lasnip { stroke: var(--bad); stroke-width: 2; stroke-linecap: round; }
+.lafig .lagate { fill: var(--panel-solid); stroke: var(--ink); stroke-width: 1.6; transition: fill .25s; }
+ .lafig .lagate.on { fill: color-mix(in srgb, var(--warm) 22%, var(--panel-solid)); }
+.lafig .labtn { fill: var(--panel-solid); stroke: var(--muted); stroke-width: 1.2; }
+ .lafig .labtn.on { fill: color-mix(in srgb, var(--warm) 30%, var(--panel-solid)); stroke: var(--warm); }
+.lafig .labt { font: 600 10px var(--sans); fill: var(--ink); }
+.lafig .lalamp { fill: var(--panel-solid); stroke: var(--muted); stroke-width: 1.6; transition: fill .25s; }
+ .lafig .lalamp.on { fill: color-mix(in srgb, var(--warm) 55%, var(--panel-solid)); stroke: var(--warm); }
+.lafig .lanum { font: 700 18px var(--mono); fill: var(--ink); }
+ .lafig .lanum.sm { font-size: 12px; fill: var(--muted); }
+.lactl { margin: 6px 0; }
+.latrace .mono { font-family: var(--mono); padding: 0 2px; }
+.lamsg.good { color: var(--good); }
+ .lamsg.warn { color: var(--warm); }

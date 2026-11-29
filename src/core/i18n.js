@@ -56,6 +56,8 @@ export const AREAS = {
     'pb', 'th', 'srch', 'halt',
     /* spiking neurons and light (#322) */
     'spk', 'lgt',
+    /* the first labs of Emergence and Body and world: two gates that remember, and the camera that thinks (#568) */
+    'latch', 'sns',
     /* Listen and tell, the ear test (#316) */
     'ear',
     /* Invent a transistor, at the switch (#329) */

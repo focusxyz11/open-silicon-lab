@@ -10,7 +10,7 @@
    Three bands: see it (the question, why it matters in one sentence, the picture, its caption, its controls and
    measures), place it (where it lives: the Map's cut in small, read from src/data/frame.js MARKS and RISES and
    src/data/places.js, never typed; it meets; it also asks) and read it (why it matters in three parts, True with its
-   facts, Still open). Data: src/data/cards.js; words: src/i18n/en/cards.json (qc.*); pictures: src/v2/qcpics1.js to 3.
+   facts, Still open). Data: src/data/cards.js; words: src/i18n/en/cards.json (qc.*); pictures: src/v2/qcpics1.js to 4 (4: Body and world and Emergence, #566).
    Built by Claude Opus 5.5 in the nightly build of 28 November 2026, from the prototype by Claude Fable 5.2.
 
    Its ways out (#549): every part of the right half leads somewhere. A lit level is one address, that level with this
@@ -27,7 +27,7 @@
 import { t, has, fmtNum } from '../core/i18n.js';
 import { esc } from '../core/esc.js';
 import { facts } from '../core/facts.js';
-import { QUESTIONS, FILED, MARKS, MEETS, RISES } from '../data/frame.js';
+import { QUESTIONS, FILED, MARKS, MEETS, RISES, RUNG_LENS } from '../data/frame.js';
 import { INSIDE, ABOVE } from '../data/places.js';
 import { FIELD } from '../data/questions.js';
 import { EXPERIMENTS } from '../data/experiments/index.js';
@@ -76,7 +76,9 @@ export function fieldHref(id, k, levelHref) {
   if (home.place) return '#/place/' + home.place;
   const at = footOf(id).flatMap(x => x.levels.map(L => ({ p: x.p, L }))).filter(y => y.L.d === home.level), y = at.find(z => z.p === 'datacentre') || at[0];
   const lens = MARKS[home.level] && MARKS[home.level][id] ? id : (FILED.field[k] || [])[0] || id;
-  return onHref(lens, y ? benchOr(levelHref(y.p, y.L.l), y.L.l) : viewOfDepth(home.level));
+  /* a level with no picture of its own (the mind) is met on its rung of your stack (RUNG_LENS) */
+  const rung = !MARKS[home.level] && Object.keys(RUNG_LENS).find(r => RUNG_LENS[r].includes(home.level));
+  return onHref(lens, rung ? '#/stack/' + rung : y ? benchOr(levelHref(y.p, y.L.l), y.L.l) : viewOfDepth(home.level));
 }
 /* two questions held together, where a view can hold them: a rung of your stack both live at (it draws the pair's shape
    on your stack, #449), else the first level of the cut where both live; null where they share none */
@@ -185,7 +187,7 @@ function srcHtml(id, FACT) {
 }
 
 /* ---- the view ---- */
-const PIC_MODULES = { 1: () => import('./qcpics1.js'), 2: () => import('./qcpics2.js'), 3: () => import('./qcpics3.js') };
+const PIC_MODULES = { 1: () => import('./qcpics1.js'), 2: () => import('./qcpics2.js'), 3: () => import('./qcpics3.js'), 4: () => import('./qcpics4.js') };
 
 export function createQCard(stage, { levelHref = () => '#/', still = () => false } = {}) {
   const el = document.createElement('section'); el.className = 'home qcv'; el.id = 'qcard'; el.hidden = true; el.setAttribute('aria-label', t('qc.ui.aria'));

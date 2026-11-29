@@ -7,7 +7,7 @@
    h0 h1 v0 v1, why.chip why.ai why.beyond, true, open). What a card shows of the lab (where the question lives, what
    it meets, the questions from the field under it) is read from src/data/frame.js and src/data/places.js, never
    written here.
-   - pic: the module that draws its picture (src/v2/qcpics<n>.js, loaded when the card opens) under the question's id
+   - pic: the module that draws its picture (src/v2/qcpics<n>.js; 4 holds the two questions added on 28 November, loaded when the card opens) under the question's id
    - two: the picture has a second control (↕) besides the first (↔)
    - facts: the facts its True line names (src/data/facts.json); every number in that line is in one of them
      (tests/qcard.test.mjs). src: a source that is the lab's own model rather than a fact (its words: qc.<id>.src)
@@ -30,7 +30,9 @@ export const CARDS = {
   nat: { pic: 3, facts: ['rule110-cook'], engine: 'engines/automaton.js' },
   geo: { pic: 3, two: true, facts: ['energy-moving-data'], engine: 'engines/lens.js' },
   copy: { pic: 3, facts: ['brain-power'], engine: 'engines/mortal.js' },
-  human: { pic: 3, facts: ['agentic-eda'], engine: 'engines/thousand.js' }
+  human: { pic: 3, facts: ['agentic-eda'], engine: 'engines/thousand.js' },
+  body: { pic: 4, tall: true, facts: ['body-photoreceptors', 'body-optic-nerve'], engine: 'engines/body.js' },
+  emerge: { pic: 4, two: true, tall: true, facts: ['emerge-kesten-1980'], engine: 'engines/emerge.js' }
 };
 /* the three parts of Why it matters, the same for every question: what the lab asks of a core question */
 export const WHY = ['chip', 'ai', 'beyond'];
