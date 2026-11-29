@@ -13,7 +13,9 @@ export const SECTIONS = ['old', 'home', 'blueprint', 'stations', 'explore-deskto
 export const NOT_IN_CI = { stack: 489, studio: 506, qcard: 517 };
 
 /* words and documents: the logic and words tests check them (tests/ only runs there) */
-export const WORDS = ['**/*.md', 'docs/**', 'content/**', 'community/**', 'src/i18n/**', 'tests/**'];
+/* tools run from a terminal, never by a page: the check before a push and the word files' merge driver */
+export const TOOLS = ['scripts/check.mjs', 'scripts/merge-words.mjs', '.gitattributes'];
+export const WORDS = ['**/*.md', 'docs/**', 'content/**', 'community/**', 'src/i18n/**', 'tests/**', ...TOOLS];
 
 /* the shell and what every page shares, and CI itself: always the whole suite, whatever else the list says */
 export const CORE = ['src/core/**', 'src/main2.js', 'src/v2/app.js', 'src/v2/game.js', 'src/v2/shell.js', 'src/v2/loop.js',
