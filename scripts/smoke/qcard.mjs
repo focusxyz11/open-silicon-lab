@@ -141,7 +141,8 @@ export default async function run() {
       await qp.goto('about:blank'); await qp.goto(base + 'index.html#/q/body');
       const bits = () => { const b = document.querySelector('#qcard [data-qcreads] .qc-read b'); return b ? +b.textContent.replace(/[^0-9]/g, '') : NaN; };
       const at0 = await qp.waitForFunction(f => { const c = window.__qcard; if (!c || c.state().q !== 'body' || !c.state().frames) return 0; c.set(0); const n = (0, eval)(f)(); return n > 0 ? n : 0; }, bits.toString(), { timeout: 30000 }).then(h => h.jsonValue(), () => 0);
-      const at1 = await qp.waitForFunction(f => { window.__qcard.set(1); const n = (0, eval)(f)(); return n > 0 && window.__qcard.state().u === 1 ? n : 0; }, bits.toString(), { timeout: 10000 }).then(h => h.jsonValue(), () => 0);
+      /* the measures are drawn on the next frame: wait until they say something else */
+      const at1 = await qp.waitForFunction(([f, was]) => { window.__qcard.set(1); const n = (0, eval)(f)(); return n > 0 && n !== was ? n : 0; }, [bits.toString(), at0], { timeout: 10000 }).then(h => h.jsonValue(), () => 0);
       if (!(at0 > 0 && at1 > 0 && at1 < at0)) problems.push(tag + ': on Body and world, moving the work out does not move less data (' + at0 + ' then ' + at1 + ')');
       S.at = '#/q/emerge';
       await qp.goto('about:blank'); await qp.goto(base + 'index.html#/q/emerge');

@@ -4,7 +4,8 @@
    src/engines/paradigms.js (E16, after Horowitz's 45 nm table, facts.json energy-moving-data), an AI answer's energy
    from src/engines/budget.js, the rebound from Jevons' bet (src/engines/bet.js), copies that drift from Brain or copy
    (src/engines/mortal.js), the memory array adding with currents from compute in memory (src/engines/paradigms.js),
-   and layouts a program draws from the bench's place-and-route (src/engines/bench.js). Pure, no DOM; drawn by
+   and layouts a program draws from the bench's place-and-route (src/engines/bench.js), the seeing of Body and world
+   (src/engines/body.js) and the gates of Emergence (src/engines/emerge.js). Pure, no DOM; drawn by
    src/v2/lenspaint.js; tests in tests/lens.test.mjs.
    Each model: (facts, control) -> { measures: { id: value }, ...what its paint needs }. */
 import { E16, crossbar, cimEnergy, rng, gauss } from './paradigms.js';
@@ -18,6 +19,8 @@ import * as Bench from './bench.js';
 import { model as chipModel, START as CHIP, CLOCKS } from './chip.js';
 import { build, solutionOf } from './design.js';
 import { factsOf } from '../data/partfacts.js';
+import { sense } from './body.js';
+import { latch, widest, GATES_PER_ADDER } from './emerge.js';
 
 const parts = (F, kind) => F.parts.filter(p => p.kind === kind);
 const rectsOf = (F, kind) => parts(F, kind).flatMap(p => p.rects);
@@ -156,6 +159,32 @@ export function sheet(spacing, n) {
   return { trip: spacing / SHEET.spacing * w, heat: SHEET.spacing / spacing * w };
 }
 
+/* ---- Body and world (#567): where the first work on what comes in is done, in the logic or at the block's edge (its
+   ports, the io of its facts). What comes in is the seeing of src/engines/body.js: a camera's frame, or only what
+   changed. Control: the share of that first work moved out to the edge (0 to 1). Measures: the data carried in from
+   the ports to the logic each frame, the energy of a frame (a bit carried in costed as a sixteenth of a 16-bit read of
+   the block's own memory, an operation as a 16-bit add, E16; a model), and the share of the scene the logic never
+   sees. The trips: from the ports to the middle of each row of logic, along the wires, in micrometres. */
+export const EDGE = [0, 0.25, 0.5, 0.75, 1];
+export function bodyWorld(F, edge = 0) {
+  const ports = rectsOf(F, 'io')[0], rows = parts(F, 'logic').filter(p => p.by === 'program').flatMap(p => p.rects), raw = sense('inside'), done = sense('sensor');
+  const from = r => [ports[0] + ports[2], r[1] + r[3] / 2], trips = rows.map(r => ({ from: from(r), to: [r[0] + r[2] / 2, r[1] + r[3] / 2], len: toRect(from(r), [r[0] + r[2] / 2, r[1], 1, r[3]]) }));
+  const bits = raw.sent * (1 - edge) + done.sent * edge, ops = raw.ops.inside * (1 - edge) + (done.ops.edge + done.ops.inside) * edge;
+  const move = bits * E16.sram32k / 16, compute = ops * E16.add;
+  return { edge, ports, rows, trips, bits, raw: raw.sent, moving: move / (move + compute), trip: round(trips.reduce((s, x) => s + x.len, 0) / trips.length * F.um, 2),
+    measures: { data: Math.round(bits), nj: round((move + compute) / 1000, 2), unseen: round(done.lost * edge, 2) } };
+}
+
+/* ---- Emergence (#567): what parts do together that none does alone, simulated gate by gate (src/engines/emerge.js).
+   Control: how many full adders are chained, carry into carry (scale). The loop: whether each pair of gates in the
+   memory feeds its output back into the other (feedback). Measures: the largest number the chain adds right (one
+   adder adds two bits), and the bits the memory still holds once let go (each closed loop holds one; open, none). */
+export const SCALE = [1, 2, 4, 8, 16, 32];
+export function emergence(F, k = 4, loop = true) {
+  const L = latch(loop);
+  return { k, loop, trace: L.trace, measures: { sum: widest(k), held: L.held ? k : 0, gates: k * GATES_PER_ADDER } };
+}
+
 /* each lens's model, its control (the values it takes, and where it starts) and its measures, by the core question */
 export const MODELS = {
   geo: { run: geometry, control: { values: [0, 0.25, 0.5, 0.75, 1], start: 0 }, measures: ['trip', 'heat'] },
@@ -165,6 +194,14 @@ export const MODELS = {
   dig: { run: digital, control: { values: NOISE, start: 0.1 }, measures: ['wrong'] },
   physics: { run: physics, control: { values: HOT, start: 25 }, measures: ['fight', 'use', 'off'] },
   human: { run: humans, control: { values: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], start: 1 }, measures: ['drawn', 'pass', 'shortest', 'longest'] }
+};
+/* the two lenses added on 28 November (#567), built and painted, waiting to join MODELS: each needs its mark of how true
+   (src/data/fidelity.js LENSES, tests/fidelity.test.mjs) and a place among the block's lenses (src/data/frame.js; the
+   block holds six, and neither lives there yet). Moving a line from here to MODELS is all that is left in this file. */
+export const MODELS_WAITING = {
+  body: { run: bodyWorld, control: { values: EDGE, start: 0 }, measures: ['data', 'nj', 'unseen'] },
+  /* its second control, the loop, is a switch in its instrument (src/v2/lenspaint.js): run(F, k, loop) */
+  emerge: { run: emergence, control: { values: SCALE, start: 4 }, measures: ['sum', 'held'] }
 };
 
 /* ---- where two lenses meet (#315, MEETS in src/data/frame.js): the engines of the pairs held at a level ---- */

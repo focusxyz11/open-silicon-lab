@@ -17,6 +17,14 @@
               it runs programs; the mind when it learns or is programmed. Living matter regrows: every rung is fluid.
      human    Only humans: who chose each rung, from who (r => 'you' | 'lab' | 'agent'): the player, the lab's example, or
               an agent whose fork the player took.
+     body     Body and world (#567): where a rung's work is done, inside it or at its edge, carrying data in and out to
+              the parts and the world around it: the carry's moving, the share of its energy spent on that (n, in
+              percent). The atom and the switch carry nothing in or out yet ('inside').
+     emerge   Emergence (#567): what a rung's parts do together that none does alone, painted by how many switches are
+              joined in it, on a scale of powers of ten up to 10^8 (full): the gate's switches, the block's and the
+              chip's gates (n, how many joined), the machine's chips (more.units), the mind's share of answers right (n,
+              in percent). The atom's band gap belongs to its crystal, not to any one atom ('gap', n in eV); a switch
+              alone joins nothing ('alone').
      heat     not a lens of its own, a measure two lenses held can climb by (below): the carry's heat against the most a
               cold plate takes off a chip (path.js HEAT_LIMIT, a guess), painted on a scale of powers of ten around it.
 
@@ -25,8 +33,9 @@
      chain    the carry itself. chainOf(R, a, b) climbs the rungs by the pair's measure (measureOf: one of the four
               lenses that repaint, or heat), numbering the rungs it has a number for from the bottom up; a step is lit
               once its rung passes the measure's line (LINE: wrong once in 10^15, about once a fortnight at a billion a
-              second; half the energy moving bits; hotter than a cold plate takes; fluid; chosen by someone other than the
-              lab), and the first lit step is where the problem is made, the ones above where it is carried.
+              second; half the energy moving bits, or carrying data in and out; hotter than a cold plate takes; fluid;
+              chosen by someone other than the lab; more than one part joined), and the first lit step is where the
+              problem is made, the ones above where it is carried.
      fork     a gene (geneOfPair: the gene the pair's question turns on), the same stack built two ways: forkOf(R, R2,
               a, b) paints both carries by the pair's measure, your stack left of a line you drag, the fork right of it.
      front    the field for two needs: frontOf(points) keeps the attempts no other beats at both needs at once (the best
@@ -35,7 +44,8 @@
 import { pairOf } from './frame.js';
 import { HEAT_LIMIT } from './path.js';
 
-export const REPAINT = ['perfect', 'geo', 'line', 'human'];
+export const REPAINT = ['perfect', 'geo', 'line', 'human', 'body', 'emerge'];
+const JOINED_FULL = 8;                                // 10^8 switches joined: the fullest Emergence paints a plate
 const RUNGS = ['atom', 'switch', 'gate', 'block', 'chip', 'machine', 'mind'];
 const P_MIN = 40;                                     // one in 10^40 or rarer: the plainest a plate is painted
 const clamp01 = v => Math.max(0, Math.min(1, v));
@@ -49,6 +59,17 @@ const wrongOf = (R, r) => {
   if (r === 'mind') return 1 - h.right;
   return null;
 };
+/* how many switches a rung joins: the gate's own, the block's and the chip's gates of the gate's switches, the
+   machine's chips of the chip's, and the mind runs on the machine */
+function joinedOf(R, r) {
+  const H = k => (R.rungs[k] || {}).hands, per = H('gate') && H('gate').switches;
+  if (!per) return null;
+  if (r === 'gate') return per;
+  if (r === 'block' || r === 'chip') return H(r) && H(r).gates ? H(r).gates * per : null;
+  const units = ((R.rungs.machine || {}).more || {}).units, chip = H('chip') && H('chip').gates;
+  if ((r === 'machine' || r === 'mind') && units && chip && H(r)) return units * chip * per;
+  return null;
+}
 export function fluidOf(g, r) {
   if (g.carrier === 'living') return true;
   if (r === 'chip') return g.told === 'program' || g.told === 'learns';
@@ -81,6 +102,17 @@ export function paint(R, id, who = () => 'lab') {
     } else if (id === 'line') {
       const f = fluidOf(R.recipe, r);
       out[r] = { v: f ? 1 : 0, say: f ? 'fluid' : 'fixed', n: null };
+    } else if (id === 'body') {
+      if (broken || !Number.isFinite(hands.moving)) { out[r] = { v: null, say: 'none', n: null }; continue; }
+      out[r] = hands.moving <= 0 ? { v: 0, say: 'inside', n: 0 } : { v: clamp01(hands.moving), say: 'edge', n: Math.round(hands.moving * 100) };
+    } else if (id === 'emerge') {
+      if (broken) { out[r] = { v: null, say: 'none', n: null }; continue; }
+      const sw = joinedOf(R, r);
+      if (r === 'atom') out[r] = { v: 0, say: 'gap', n: hands.gap, parts: 0 };
+      else if (r === 'switch') out[r] = { v: 0, say: 'alone', n: 1, parts: 1 };
+      else if (sw == null) out[r] = { v: null, say: 'none', n: null };
+      else { const n = r === 'gate' ? hands.switches : r === 'block' || r === 'chip' ? hands.gates : r === 'machine' ? ((R.rungs.machine || {}).more || {}).units : Math.round(hands.right * 100);
+        out[r] = { v: clamp01(Math.log10(sw) / JOINED_FULL), say: r, n, parts: sw }; }
     } else if (id === 'human') {
       const w = who(r);
       out[r] = { v: w === 'lab' ? 0 : 1, say: w, n: null };
@@ -101,12 +133,14 @@ export function measureOf(a, b) {
   return BY_Q[a] || BY_Q[b] || 'perfect';
 }
 /* the line a chain's step passes */
-export const LINE = { perfect: 1e-15, geo: 0.5, heat: HEAT_LIMIT, line: 1, human: 1 };
+export const LINE = { perfect: 1e-15, geo: 0.5, heat: HEAT_LIMIT, line: 1, human: 1, body: 0.5, emerge: 1 };
 function lit(q, m) {
   if (!q || q.v == null) return false;
   if (m === 'perfect') return q.p > LINE.perfect;
   if (m === 'geo') return q.n / 100 >= LINE.geo;
   if (m === 'heat') return q.x > LINE.heat;
+  if (m === 'body') return q.n / 100 >= LINE.body;
+  if (m === 'emerge') return (q.parts || 0) > LINE.emerge;
   return q.v >= 1;
 }
 export const shapeOf = (a, b) => { const P = pairOf(a, b); return P ? P.shape : null; };

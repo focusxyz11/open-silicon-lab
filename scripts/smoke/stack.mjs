@@ -352,5 +352,20 @@ export default async function run() {
       }
       await op.close();
     }
+    /* the two lenses added on 28 November repaint every plate with their own paint (#567): Emergence by the switches
+       each rung joins, more joined higher up; Body and world by the share of each rung's energy carrying data in and out */
+    {
+      const lp = await browser3d.newPage({ viewport: { width: w, height: h }, colorScheme: scheme, reducedMotion: 'reduce' });
+      lp.on('pageerror', e => problems.push(tag + ' (two lenses): ' + e.message));
+      await lp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-stack'); localStorage.removeItem('osl-lang'); } catch (e) { /* no storage */ } });
+      await lp.goto(base + 'index.html#/stack');
+      await lp.waitForFunction(() => { const v = window.__stack; if (!v || v.busy() || v.view.level !== 'stack') return false; v.setLens({ rung: 'gate', id: 'emerge' }); const P = v.paintNow();
+        return !!P && Object.keys(P).length === 7 && P.atom.say === 'gap' && P.gate.say === 'gate' && P.chip.v > P.gate.v && P.machine.v >= P.chip.v; }, null, { timeout: 60000, polling: 500 })
+        .catch(() => problems.push(tag + ': Emergence does not repaint every plate by the parts each rung joins'));
+      await lp.waitForFunction(() => { const v = window.__stack; v.setLens({ rung: 'chip', id: 'body' }); const P = v.paintNow(), R = v.carry().R;
+        return !!P && Object.keys(P).length === 7 && P.switch.say === 'inside' && P.block.say === 'edge' && P.block.n === Math.round(R.rungs.block.hands.moving * 100); }, null, { timeout: 20000, polling: 500 })
+        .catch(() => problems.push(tag + ': Body and world does not repaint every plate by the carry\'s moving'));
+      await lp.close();
+    }
   }
 }
