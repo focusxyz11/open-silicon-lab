@@ -3,7 +3,7 @@ import { S } from './shared.mjs';
 
 export const about = 'the same walk at 390 px, dark; your chip carried by touch; the bench and four labs readable';
 
-export default async () => { await explore('explore phone', { width: 390, height: 844 }, 'dark'); await carryByTouch(); await readable(); await studioSteps(); };
+export default async () => { await explore('explore phone', { width: 390, height: 844 }, 'dark'); await carryByTouch(); await readable(); await studioSteps(); await phoneViews(); };
 
 /* the bench and four labs readable on a phone (#374): in each instrument every word stays inside the boxes that hold it
    (a box that scrolls may hide what is under it, never what is beside it), no word lies over another (figures in a
@@ -109,4 +109,42 @@ async function carryByTouch() {
     carried = await page.waitForFunction(() => location.hash === '#/place/fab' && !!document.querySelector('#sheet:not([hidden]) .icarry'), null, { timeout: 8000 }).then(() => true, () => false); }
   if (!carried) problems.push(tag + ': your chip cannot be carried by touch from its pin to a place');
   await page.close();
+}
+
+/* every view on a phone (#586, docs/PHONE.md): at 390 × 844 by touch, in day and in night, the page never scrolls
+   sideways, its main control stands on screen and nothing covers it, and Break it is in the bar. One row per view of
+   docs/PHONE.md: its address and its main control */
+async function phoneViews() {
+  const { browser3d, base, problems } = S, tag = 'explore phone: every view';
+  const VIEWS = [['#/', '.d-yrs'], ['#/hold/years', '.b-hold'], ['#/island', '#hero [data-start]'], ['#/place/fab', '#sheet [data-door="do"]'],
+    ['#/dive/block', '[data-divego]'], ['#/line', '.wigo'], ['#/studio', '[data-sdgo]'], ['#/stack', '.peekbar'], ['#/log', '[data-jump]'],
+    ['#/log/lattice', '[data-latpath]'], ['#/do/jobs', '[data-fit-kind]'], ['#/bench/logic/half', '[data-mode="do"]'], ['#/w/fail', '[data-cp]'],
+    ['#/read/fail-ontime', '.f2back'], ['#/you', '[data-open]'], ['#/blueprint', '[data-wall]'], ['#/stations', '[data-tomap]'], ['#/whatif', 'input[type="range"]']];
+  /* whether the view has opened right; at the end, what is wrong with it */
+  const look = ([h, sel, final]) => { const why = (() => {
+    const want = h.split('/').slice(0, 2).join('/');
+    if (h === '#/' ? !/^#\/?$|^#\/hold\/chip$/.test(location.hash) : !location.hash.startsWith(want)) { location.hash = h; return 'did not open'; }
+    if (document.documentElement.scrollWidth > innerWidth + 1 || document.body.scrollWidth > innerWidth + 1) return 'scrolls sideways';
+    const seen = e => { const r = e.getBoundingClientRect(); if (r.width < 4 || r.height < 4 || getComputedStyle(e).visibility === 'hidden') return false;
+      if (r.left < -1 || r.right > innerWidth + 1 || r.top < -1 || r.bottom > innerHeight + 1) return false;
+      const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!at && (e === at || e.contains(at) || at.contains(e)); };
+    const main = [...document.querySelectorAll(sel)];
+    if (!main.some(seen)) return 'its main control (' + sel + ') is not on screen';
+    const brk = document.getElementById('breakbtn'); if (!brk || !seen(brk)) return 'Break it is not in the bar';
+    return null; })(); return final ? why : !why;
+  };
+  for (const scheme of ['light', 'dark']) {
+    S.at = tag + ' ' + scheme;
+    const page = await browser3d.newPage({ viewport: { width: 390, height: 844 }, colorScheme: scheme, reducedMotion: 'reduce', hasTouch: true, isMobile: true });
+    await page.addInitScript(th => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-theme', th); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } }, scheme);
+    page.on('pageerror', e => problems.push(tag + ' (' + scheme + '): ' + e.message));
+    /* one page for the walk: each view is opened by its address, as a visitor follows a link */
+    await page.goto(base + 'index.html#/');
+    for (const v of VIEWS) {
+      await page.evaluate(h => { location.hash = h; }, v[0]);
+      const ok = await page.waitForFunction(look, [v[0], v[1], false], { timeout: 60000, polling: 1000 }).then(() => true, () => false);
+      if (!ok) { const why = await page.evaluate(look, [v[0], v[1], true]).catch(e => e.message); problems.push(tag + ': ' + v[0] + ' at 390 px (' + (scheme === 'light' ? 'day' : 'night') + '): ' + why); }
+    }
+    await page.close();
+  }
 }

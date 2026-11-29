@@ -79,6 +79,7 @@
  "depth.rack.name": "Baie",
  "depth.board.name": "Carte",
  "depth.chip.name": "Puce",
+ "depth.machine.name": "Machine",
  "depth.block.name": "Bloc",
  "depth.gate.name": "Porte",
  "depth.switch.name": "Interrupteur",
