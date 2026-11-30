@@ -16,14 +16,11 @@ const EN = readWords();
 useTexts(EN);
 const FACTS = Object.fromEntries(JSON.parse(readFileSync(new URL('../src/data/facts.json', import.meta.url), 'utf8')).facts.map(f => [f.id, f]));
 const ALL = QUESTIONS.map(q => q.id);
-/* every core question has its card (the two added on 28 November got theirs with #566); the question on time waits for
-   its card (#627), and until then #/q/time behaves as for an id it does not know */
-const WAITING = ['time'];
-const IDS = ALL.filter(id => !WAITING.includes(id));
+/* every core question has its card (the two added on 28 November got theirs with #566, the question on time with #627) */
+const IDS = ALL;
 
 test('every core question has a card, and every card is a core question', () => {
   assert.deepEqual(Object.keys(CARDS).sort(), IDS.slice().sort());
-  for (const id of WAITING) assert.ok(ALL.includes(id) && !CARDS[id], id + ': a card waiting is a core question with no card yet');
   for (const id of IDS) {
     const C = CARDS[id];
     assert.ok([1, 2, 3, 4].includes(C.pic), id + ': its picture is in one of src/v2/qcpics1.js to 4');
@@ -57,6 +54,7 @@ test('every number in a True line is in one of its facts (years aside), and ever
   }
   assert.ok(/2004/.test(FACTS['rule110-cook'].value) && /Cook/.test(FACTS['rule110-cook'].source), 'Rule 110: Cook 2004');
   assert.ok(/1980/.test(FACTS['emerge-kesten-1980'].value) && /Kesten/.test(FACTS['emerge-kesten-1980'].source), 'a way across at half: Kesten 1980');
+  assert.ok(/Gray/.test(FACTS['five-minute-1986'].source) && /Gray/.test(FACTS['five-minute-1997'].source), 'the five-minute rule: Gray, 1986 and 1997');
 });
 
 test('a card renders one question only: never a row, list or menu of the sixteen', async () => {

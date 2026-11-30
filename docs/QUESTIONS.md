@@ -182,6 +182,17 @@ lives there again.
   picture dimmed to what no chip could compute however big; control: the size of the problem; measures: the steps it
   takes and the floor physics sets (`floor.js`, `paradigms.js`).
 
+**Time** (#627) paints the memory wall: the rows of logic quickening about 80% a year and the far memory, reached
+through the block's edge, about 7% (Wulf and McKee, 1995), each trip from a row out to the edge drawn with the ticks
+it waits, more every year; one fetch crawls along each trip while the ticks beside it blink (still under reduced
+motion). Control: years after 1995; measures: how much faster the logic, how much faster the far memory, how many
+times more ticks one fetch waits (`src/engines/time.js`, computed, `LENSES.time`). It lives at the clean room, the
+deposition chamber, the implanter, the wires and the logic, none of which has its parts' facts yet, so like *Body and
+world* it paints the block, the level with the closest facts, where it does not live yet (the block holds six): the
+paint is ready for the day it does. Its card (`#/q/time`) draws every sourced pace on one axis of time, from a tick to
+a car's life, with the world's pace as a band you drag; True is the five-minute rule. It is not painted on your stack
+yet (`src/engines/stacklens.js` `REPAINT`).
+
 ## Holding two lenses
 
 Two lenses held at once show where they meet (#315). In a lens's card, *Meets X* gains *Hold both*, and the other

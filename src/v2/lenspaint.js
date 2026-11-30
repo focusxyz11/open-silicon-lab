@@ -111,6 +111,23 @@ export const PAINT = {
       h += '<circle cx="' + x.toFixed(0) + '" cy="' + y.toFixed(0) + '" r="' + rr.toFixed(1) + '" fill="' + (m.loop ? 'var(--warm)' : 'none') + '" fill-opacity=".35" stroke="var(--warm)" stroke-width="5"' + (m.loop ? '' : ' stroke-dasharray="' + (rr * 1.2).toFixed(0) + ' ' + (rr * 0.9).toFixed(0) + '"') + '/>'; }
     return h;
   },
+  /* Time: the memory wall. The rows of logic, brighter as their ticks quicken; the block's edge, where far memory is
+     reached; from each row a trip out to the edge with the ticks it waits drawn along it, more each year. With motion,
+     one fetch crawls along each trip while the ticks beside it blink in turn; still, the fetch stands halfway */
+  time: (F, m) => {
+    const p = m.ports, quick = Math.min(1, Math.log10(m.measures.cpu) / 2.6), move = !still();
+    let h = m.rows.map(r => '<rect ' + R(r) + ' rx="6" fill="var(--accent)" fill-opacity="' + (0.08 + 0.32 * quick).toFixed(2) + '" stroke="var(--accent)" stroke-width="2" stroke-opacity=".5"/>').join('');
+    h += '<rect ' + R(p) + ' rx="6" fill="var(--warm)" fill-opacity=".35" stroke="var(--warm)" stroke-width="5"/>';
+    m.trips.forEach((x, j) => {
+      const [x0, y] = x.from, x1 = x.to[0], len = x0 - x1, d = 'M' + x0.toFixed(0) + ' ' + y.toFixed(0) + 'H' + x1.toFixed(0), dur = (6 + j % 3).toFixed(0) + 's';
+      h += '<path d="' + d + '" fill="none" stroke="var(--warm)" stroke-opacity=".35" stroke-width="4" stroke-linecap="round"/>';
+      for (let i = 0; i < m.ticks; i++) { const cx = x0 - len * (i + 0.5) / m.ticks, beg = (-(i * 0.15) - j * 0.4).toFixed(2) + 's';
+        h += '<circle cx="' + cx.toFixed(1) + '" cy="' + (y - 16).toFixed(0) + '" r="5" fill="var(--accent)"' + (move ? '><animate attributeName="opacity" values="1;.2;1" dur="0.6s" begin="' + beg + '" repeatCount="indefinite"/></circle>' : ' fill-opacity=".8"/>'); }
+      h += move ? '<circle r="12" fill="var(--warm)"><animateMotion dur="' + dur + '" begin="' + (-j * 0.9).toFixed(1) + 's" repeatCount="indefinite" path="' + d + '"/></circle>'
+        : '<circle r="11" cx="' + ((x0 + x1) / 2).toFixed(0) + '" cy="' + y.toFixed(0) + '" fill="var(--warm)"/>';
+    });
+    return h;
+  },
   /* Only humans: every part tinted by who decided it, a program (cool), a person (warm), or nobody yet (open, dashed) */
   human: (F, m) => F.parts.filter(p => p.kind !== 'wire').map(p => p.rects.map(r => p.by === 'open'
     ? '<rect ' + R(r) + ' rx="8" fill="none" stroke="var(--muted)" stroke-width="5" stroke-dasharray="16 12"/>'
@@ -130,7 +147,8 @@ const unit = { trip: v => t('lp.um', { v: fmtNum(v) }), heat: v => t('lp.times',
   answers: v => t('lp.times', { v: fmtNum(v) }), power: v => t('lp.times', { v: fmtNum(v) }), own: v => t('lp.pct', { v: fmtNum(v) }), copied: v => t('lp.pct', { v: fmtNum(v) }),
   wrong: v => (v < 1e-9 ? t('lp.none') : t('lp.oneIn', { v: fmtWords(Math.round(1 / v)) })), fight: v => t('lp.pj', { v: fmtNum(v) }), use: v => t('lp.pj', { v: fmtNum(v) }),
   off: v => t('lp.pct', { v: fmtNum(Math.round(v * 100)) }), late: v => t('lp.pct', { v: fmtNum(Math.round(v * 100)) }), drawn: v => fmtNum(v), pass: v => fmtNum(v), shortest: v => t('lp.tracks', { v: fmtNum(v) }), longest: v => t('lp.tracks', { v: fmtNum(v) }),
-  data: v => t('lp.bits', { v: fmtNum(v) }), nj: v => t('lp.nj', { v: fmtNum(v) }), unseen: v => t('lp.pct', { v: fmtNum(Math.round(v * 100)) }), sum: v => fmtNum(v), held: v => t('lp.bits', { v: fmtNum(v) }) };
+  data: v => t('lp.bits', { v: fmtNum(v) }), nj: v => t('lp.nj', { v: fmtNum(v) }), unseen: v => t('lp.pct', { v: fmtNum(Math.round(v * 100)) }), sum: v => fmtNum(v), held: v => t('lp.bits', { v: fmtNum(v) }),
+  cpu: v => t('lp.times', { v: fmtNum(v) }), mem: v => t('lp.times', { v: fmtNum(v) }), gap: v => t('lp.times', { v: fmtNum(v) }) };
 /* one measure, its name and its value (id: the measure it shows, kept in step as the instrument moves) */
 const meter = (label, value, id) => '<div class="lpm"><span class="lpml">' + esc(label) + '</span><b' + (id ? ' data-lpm="' + id + '"' : '') + '>' + esc(value) + '</b></div>';
 const measuresHtml = (q, m) => MODELS[q].measures.map(id => meter(t('lp.' + q + '.m.' + id), unit[id](m.measures[id], q), id)).join('');
@@ -170,6 +188,7 @@ export const KEYS = {
   perfect: [['<rect x="2" y="4" width="11" height="8" rx="2" fill="' + ramp(0) + '" fill-opacity=".6"/><rect x="15" y="4" width="11" height="8" rx="2" fill="' + ramp(0.6) + '" fill-opacity=".6"/>', 'speed'], ['<rect x="8" y="4" width="12" height="8" rx="2" fill="var(--bad)" fill-opacity=".85"/>', 'late']],
   body: [['<rect x="2" y="3" width="24" height="10" rx="3" fill="var(--accent)" fill-opacity=".3" stroke="var(--accent)" stroke-width="1.5"/>', 'inside'], ['<rect x="2" y="3" width="24" height="10" rx="3" fill="var(--warm)" fill-opacity=".5" stroke="var(--warm)" stroke-width="1.5"/>', 'edge'], ['<line x1="2" y1="8" x2="26" y2="8" stroke="var(--accent)" stroke-opacity=".6" stroke-width="5" stroke-linecap="round"/>', 'data']],
   emerge: [['<rect x="2" y="4" width="8" height="8" rx="2" fill="var(--accent)" fill-opacity=".75"/><rect x="18" y="4" width="8" height="8" rx="2" fill="var(--accent)" fill-opacity=".75"/><line x1="6" y1="8" x2="22" y2="8" stroke="var(--ink)" stroke-width="2"/>', 'chain'], ['<circle cx="14" cy="8" r="5.5" fill="var(--warm)" fill-opacity=".35" stroke="var(--warm)" stroke-width="2"/>', 'loop'], ['<circle cx="14" cy="8" r="5.5" fill="none" stroke="var(--warm)" stroke-width="2" stroke-dasharray="4 3"/>', 'open']],
+  time: [['<circle cx="6" cy="8" r="2.5" fill="var(--accent)"/><circle cx="14" cy="8" r="2.5" fill="var(--accent)"/><circle cx="22" cy="8" r="2.5" fill="var(--accent)"/>', 'tick'], ['<circle cx="14" cy="8" r="5.5" fill="var(--warm)"/>', 'fetch'], ['<rect x="2" y="3" width="24" height="10" rx="3" fill="var(--warm)" fill-opacity=".35" stroke="var(--warm)" stroke-width="1.5"/>', 'far']],
   human: [['<rect x="2" y="3" width="24" height="10" rx="3" fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.5"/>', 'program'], ['<rect x="2" y="3" width="24" height="10" rx="3" fill="var(--warm)" fill-opacity=".45" stroke="var(--warm)" stroke-width="1.5"/>', 'person'], ['<rect x="2" y="3" width="24" height="10" rx="3" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 3"/>', 'open']]
 };
 const keyHtml = q => KEYS[q] ? '<ul class="lpkeys" aria-label="' + esc(t('lp.key')) + '">' + KEYS[q].map(([g, id]) => '<li>' + sw(g) + '<span>' + esc(t('lp.' + q + '.key.' + id)) + '</span></li>').join('') + '</ul>' : '';
