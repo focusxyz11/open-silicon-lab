@@ -72,6 +72,10 @@ export function whatif(sheet, ctx) {
   const set = (levers, moved) => { W.levers = R.normalLevers(levers); view.ind = null; ctx.save(); draw(moved); };
   /* while a lever is dragged the islands follow it; when it is let go, the light flies from its island */
   sheet.oninput = e => { const r = e.target.closest('[data-wf-lever]'); if (!r) return; set(Object.assign({}, W.levers, { [r.dataset.wfLever]: +r.value }), null); };
+  /* on a phone the sheet folds to the lever under the finger, so the sea shows the change; let go and it comes back */
+  const unfold = () => { sheet.classList.remove('wfhold'); sheet.querySelectorAll('.wfl.held').forEach(x => x.classList.remove('held')); };
+  sheet.onpointerdown = e => { const r = !wide() && e.target.closest && e.target.closest('[data-wf-lever]'); if (!r) return; unfold(); sheet.classList.add('wfhold'); r.closest('.wfl').classList.add('held'); };
+  sheet.onpointerup = sheet.onpointercancel = sheet.onlostpointercapture = unfold;
   sheet.onchange = e => { const r = e.target.closest('[data-wf-lever]'); if (r) draw([r.dataset.wfLever]); };
   sheet.onclick = e => {
     const q = s => e.target.closest(s);
