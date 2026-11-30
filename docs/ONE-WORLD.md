@@ -193,8 +193,8 @@ computed by an engine, so nothing is made up.
    everyone's.
 
 **The lab's ghost run.** One default chain is written as data: `THREAD` in `src/data/thread.js` (#577), for a newcomer
-to follow or ignore and as a test fixture. It is never the default path or a guide; the stack will show it later as a
-ghost beside yours. Every link says what it changes, what the engines answer (each number within a tolerance, so a small
+to follow or ignore and as a test fixture. It is never the default path or a guide; your stack shows it as a ghost
+beside yours (#615). Every link says what it changes, what the engines answer (each number within a tolerance, so a small
 change of the model keeps it and a change of direction breaks it) and which questions rise by `RISES`, and
 `tests/thread.test.mjs` plays the links on the lab's example through `carry()` and `whenOf` and fails if any of it does
 not hold. The file holds the chain and what each link says; this document no longer repeats it.
@@ -204,9 +204,9 @@ does not make heat; stacking tiers does (`shape`, `PATH.md`). *Whole beats parts
 votes, not at the block. *Efficiency fuels use* lives at the machine and the field, not the mind. Lowering the voltage
 breaks speed before it breaks correctness. Writing the chain as data and checking it found two more (29 November):
 0.40 V is already within 0.1 V of the lowest clean voltage (0.34 V), so *Fight or use physics* rises at the switch in
-the first link, not in a second one below 0.44 V; and nothing yet raises a question for heat over the limit at 1 V
-(*Geometry* stands at the machine from the start, by its moving share), so that link holds it rather than raises it. A
-carry condition for heat would be a row of `RISES`.
+the first link, not in a second one below 0.44 V; and nothing then raised a question for heat over the limit at 1 V
+(*Geometry* stands at the machine from the start, by its moving share). Now one does: the row `geoHeat` of `RISES`
+(#618) raises *Geometry* at the chip, where the heat is made, when the machine's pace is held back by heat.
 
 **The Map is the world pulled back.** One zoom-out from anywhere, not a widget in the bar. It shows what you found, with
 your trail and *more here* on cells you have not finished, like a ship's log in a game of discovery. This replaces the
@@ -237,6 +237,37 @@ people won, other people's runs as ghosts on the field, the ledger's first-attem
 **The test** (Fable's). Three newcomers, with the hints hidden, should each be able to say after 90 seconds where they
 are, what they broke and why. If they need words to answer, the model is only an address scheme. The prototype runs
 it: open `docs/prototypes/one-world/index.html` with `?words=0`.
+
+**The first ninety seconds, walked** (#617, 30 November 2026). Walked on a local server from the branch that equals
+`main` after that night's builds (#615, #616, #632, #634, #635, #636). That is what the live site shows after its next
+deploy. The live site did not have those builds yet. The real page has no `?words=0` (only the prototype does), so the
+hints were turned off and, for one pass, every word was made transparent. Walked at 1280 px by night and by day and at
+390 px by day and by night, with the real web fonts. The screenshots are in `docs/shots/617/`.
+
+1. **Lands** (`#/`, `first-minute-1280-night-01`). The square, the count at 336 billion, the hold button. No words are
+   needed to see what to press.
+2. **Presses: the wreck** (`-02`, phone `first-minute-390-day-02`). One second into the first hold, the square turns
+   red. The dashed box for *twice* stays empty around a small solid box for *now*, and the count does not grow. A
+   newcomer can say "I held and it broke" without reading.
+3. **Keeps holding** (`-03`). The camera pulls back to the whole chip. Four blocks are hatched red: the four walls.
+   This shows where the break comes from. It is not a recovery.
+4. **Before this change, there was no recovery.** Stepping (desktop) or tapping a red block (phone) flies to it, and
+   the red faded by itself as the camera closed in (`--dim`). Moving the block's control then changed nothing red. The
+   hatch cleared on the chip, out of sight, so a newcomer saw a recovery only by going back to the chip and comparing.
+   The first minute had a wreck and a reveal, but no recovery anyone could name.
+5. **Now: the recovery** (`-04`, `-05`, phone `first-minute-390-day-04`). A failing block you come to keeps its red
+   edge, the chip's own drawing without the stripes. When you move its control, the edge fades under your hand
+   (1.2 s). This is one CSS rule in `src/styles/hold.css` (`.dblk.found.live .dv`). On the leak, the glass then fills
+   with red leak: you get the cost of the try as well as the cleared edge.
+6. **Back on the whole chip** (`-06`, with no words `first-minute-1280-night-nowords-06`). Three blocks are red and the
+   one you worked is clean. The stage it belongs to lights at the chip's edge, and the chip's line counts one wall of
+   four tried.
+
+The shape, without words: hold → red square → four red blocks → one block's red edge goes when you work it → three
+left. The wreck comes within a second of the first hold and the chip two seconds later. The recovery is one step or
+tap after that, 15 s to 30 s into the walk. The smoke check `mended` (`scripts/smoke/home.mjs`) keeps it: the leak's red edge is there on arrival and gone once its dial
+moves. Still open: the test with three real newcomers. This walk is one reader's, and a person who never steps or taps
+past the chip sees the wreck without the recovery.
 
 **The build, in one night** (the owner, 28 November: the test runs beside it, not before), one task issue each, in
 three waves:
