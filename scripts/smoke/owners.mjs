@@ -10,9 +10,9 @@
 export const SECTIONS = ['old', 'home', 'blueprint', 'stations', 'explore-desktop', 'explore-phone', 'joins', 'break', 'slow',
   'motion', 'seams', 'labs', 'search', 'ways', 'frame', 'flights', 'machines', 'stack', 'studio', 'qcard'];
 /* sections not yet in any of CI's groups, each with the issue that brings it in; their files are core meanwhile
-   (the stack and the question cards run in CI's fifth group since 29 November 2026, #623; the studio waits: its masks
-   check passes locally but fails on CI's software renderer, #631) */
-export const NOT_IN_CI = { studio: 631 };
+   (empty: the stack and the question cards joined CI's fifth group on 29 November 2026, #623, and the studio on
+   30 November, once its masks check was steadied against the web fonts, #631) */
+export const NOT_IN_CI = {};
 
 /* words and documents: the logic and words tests check them (tests/ only runs there) */
 /* tools run from a terminal, never by a page: the check before a push and the word files' merge driver */
@@ -86,6 +86,7 @@ export const OWNERS = [
   /* their views' files stay core for now: the stack and the studio open from Hold, the frame and the flights too */
   ['scripts/smoke/stack.mjs', ['stack']],
   ['scripts/smoke/qcard.mjs', ['qcard']],
+  ['scripts/smoke/studio.mjs', ['studio']],
 
   /* a lab: its declaration, its lab, its engine, its styles and its smoke check (docs/LABS.md); the declarations are
      read by the loop too, and checked by tests/labs.test.mjs */
