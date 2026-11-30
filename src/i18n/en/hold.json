@@ -433,5 +433,10 @@
  "hd.land.say": "On one chip, in 2026. One more doubling: hold.",
  "hd.land.early": "Hold, and the count on one chip doubles once more.",
  "hd.carry.hint": "Hold to carry the square into your stack",
- "hd.carry.say": "The square you held lies down on your chip’s plate, and your stack unfolds around it."
+ "hd.carry.say": "The square you held lies down on your chip’s plate, and your stack unfolds around it.",
+ "hd.first.skip": "Skip",
+ "hd.first.b.q": "Why does a phone <em>slow down</em> when it gets hot?",
+ "hd.first.b.open": "Tap the phone, or drag it open.",
+ "hd.first.b.scan": "Move over the board. Find what runs hottest.",
+ "hd.first.b.tag": "This chip. How many switches are inside?"
 }
