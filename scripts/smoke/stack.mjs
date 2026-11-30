@@ -95,7 +95,7 @@ export default async function run() {
     /* the wreck: graphene never turns off, so nothing above the switch can be built */
     await sp.waitForFunction(() => { const v = window.__stack; if (v.view.i !== 0) { const b = document.querySelector('#stackv .sk-sr [data-rung="0"]'); if (b) b.click(); return false; }
       const g = document.querySelector('#stackv .sk-ctl [data-k="mat"][data-v="graphene"]'); if (g && g.getAttribute('aria-pressed') !== 'true') g.click();
-      const R = v.carry().R; return R.broken === 'switch' && ['gate', 'block', 'chip', 'machine', 'mind'].every(r => R.rungs[r].broken) && /^#\/stack\/atom$/.test(location.hash); }, null, { timeout: 20000, polling: 500 })
+      const R = v.carry().R; return R.broken === 'switch' && ['gate', 'block', 'chip', 'machine', 'mind'].every(r => R.rungs[r].broken) && /^#\/stack\/atom(\?version=[^&]*%40graphene%2F[a-z]+%2F[a-z]+)?$/.test(location.hash); }, null, { timeout: 20000, polling: 500 })
       .catch(() => problems.push(tag + ': graphene on the atom does not break every rung above the switch'));
     if (!(await sp.evaluate(() => /cannot be built/.test((document.querySelector('#stackv .sk-sr [data-rung="6"]') || {}).getAttribute?.('aria-label') || ''))))
       problems.push(tag + ': the mirror does not say the mind cannot be built after the wreck');
@@ -167,7 +167,7 @@ export default async function run() {
       .catch(() => problems.push(tag + ': the purpose\'s card does not close'));
     await sp.waitForFunction(() => { const v = window.__stack; if (!v.busy() && v.view.level === 'field') { const b = document.querySelector('#stackv .sk-rail [data-go="niche"]'); if (b && !b.classList.contains('on')) b.click(); } return document.querySelector('#stackv .sk-rail [data-go="niche"]').classList.contains('on'); }, null, { timeout: 20000, polling: 500 })
       .catch(() => problems.push(tag + ': the rail does not reach your niche'));
-    await sp.waitForFunction(() => { const v = window.__stack; if (!v.busy() && v.view.level !== 'stack') { const b = document.querySelector('#stackv .sk-rail [data-go="stack"]'); if (b) b.click(); } return v.view.level === 'stack' && !v.busy() && location.hash === '#/stack' + (v.A.novelty(v.S.g) ? '?version=' + encodeURIComponent(v.A.keyOf(v.S.g)) : ''); }, null, { timeout: 20000, polling: 500 })
+    await sp.waitForFunction(() => { const v = window.__stack; if (!v.busy() && v.view.level !== 'stack') { const b = document.querySelector('#stackv .sk-rail [data-go="stack"]'); if (b) b.click(); } return v.view.level === 'stack' && !v.busy() && location.hash === '#/stack' + (v.A.novelty(v.S.g) || [v.S.F.mat, v.S.F.shape, v.S.F.mech].join('/') !== 'si/fin/therm' ? '?version=' + encodeURIComponent(v.A.keyOf(v.S.g) + ([v.S.F.mat, v.S.F.shape, v.S.F.mech].join('/') !== 'si/fin/therm' ? '@' + [v.S.F.mat, v.S.F.shape, v.S.F.mech].join('/') : '')) : ''); }, null, { timeout: 20000, polling: 500 })
       .catch(async () => problems.push(tag + ': the rail does not bring the camera back to your stack (#/stack, with your recipe as its version once it is not today\'s, #616): ' + await sp.evaluate(() => location.hash)));
     /* a lens repaints the whole stack (#449): Perfect fails paints every plate from the carry, with the gate's own chance
        of a wrong copy, and the plates above it at least as painted; closed again, the stack is plain */
