@@ -211,7 +211,8 @@ export default async function run() {
     await mp.close(); }
   /* lenses repaint the picture (#304): at the block, each lens that lives there paints the level from its parts, a
      layer pinned onto the picture, with its control and measures in its card; a control moved changes what it
-     measures; going down a level keeps a lens that lives there too, and puts one down, saying so, that does not */
+     measures; going down a level keeps a lens that lives there too, and puts one down, saying so, that does not (a lens
+     picked by hand is in the address, #/on/<lens>/…, #616) */
   { const tag = 'frame lenses', lp = await browser3d.newPage({ viewport: { width: 1280, height: 800 }, colorScheme: 'dark' }); lp.on('pageerror', e => problems.push(tag + ': ' + e.message));
     await lp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } });
     await lp.goto(base + 'index.html#/dive/block');
@@ -235,15 +236,15 @@ export default async function run() {
       return location.hash + '; lit: ' + ([...f.querySelectorAll('.mark3[aria-pressed="true"]')].map(m => m.dataset.lens).join(',') || 'none') + '; marks: ' + [...f.querySelectorAll('.mark3')].map(m => m.dataset.lens + (m.hidden ? '(hidden)' : '')).join(',') +
         '; cards: ' + f.querySelectorAll('.dock .qlcard').length + (f.querySelector('.dock .qldown') ? '; said put down' : '') + '; steps: ' + [...f.querySelectorAll('.dock .qlsteps [data-divego]')].map(b => b.textContent.trim()).join(' | ') + '; ask: ' + ((f.querySelector('.modes3 [data-mode="ask"]') || {}).ariaSelected); }).catch(e => 'unreadable: ' + e.message);
     await lp.waitForFunction(() => { const f = document.querySelector('#diveui'); if (!f) return false;
-      if (location.hash === '#/dive/block') { const m = f.querySelector('.mark3[data-lens="physics"]'); if (m && m.getAttribute('aria-pressed') !== 'true') { m.click(); return false; }
+      if (/^#\/(on\/[^/]+\/)?dive\/block$/.test(location.hash)) { const m = f.querySelector('.mark3[data-lens="physics"]'); if (m && m.getAttribute('aria-pressed') !== 'true') { m.click(); return false; }
         const d = [...f.querySelectorAll('.dock .qlsteps [data-divego]')].find(b => /↓/.test(b.textContent)); if (d) d.click(); return false; }
-      return location.hash === '#/dive/gate' && !!f.querySelector('.mark3[data-lens="physics"][aria-pressed="true"]') && !!f.querySelector('.dock .qlcard'); }, null, { timeout: 60000, polling: 500 })
+      return /^#\/(on\/physics\/)?dive\/gate$/.test(location.hash) && !!f.querySelector('.mark3[data-lens="physics"][aria-pressed="true"]') && !!f.querySelector('.dock .qlcard'); }, null, { timeout: 60000, polling: 500 })
       .catch(async () => problems.push(tag + ': going down a level does not keep a lens that lives there too (' + await seen() + ')'));
     await lp.evaluate(() => { location.hash = '#/dive/block'; });
     await lp.waitForFunction(() => { const f = document.querySelector('#diveui'); if (!f) return false;
-      if (location.hash === '#/dive/block') { const m = f.querySelector('.mark3[data-lens="geo"]'); if (m && m.getAttribute('aria-pressed') !== 'true') { m.click(); return false; }
+      if (/^#\/(on\/[^/]+\/)?dive\/block$/.test(location.hash)) { const m = f.querySelector('.mark3[data-lens="geo"]'); if (m && m.getAttribute('aria-pressed') !== 'true') { m.click(); return false; }
         const d = [...f.querySelectorAll('.dock .qlsteps [data-divego]')].find(b => /↓/.test(b.textContent)); if (d && f.querySelector('.dock .lpinst[data-lpinst="geo"]')) d.click(); return false; }
-      return location.hash === '#/dive/gate' && !!f.querySelector('.dock .qldown') && !f.querySelector('.mark3[aria-pressed="true"]'); }, null, { timeout: 60000, polling: 500 })
+      return /^#\/(on\/[^/]+\/)?dive\/gate$/.test(location.hash) && !!f.querySelector('.dock .qldown') && !f.querySelector('.mark3[aria-pressed="true"]'); }, null, { timeout: 60000, polling: 500 })
       .catch(async () => problems.push(tag + ': going down to where a lens does not live does not put it down, saying so (' + await seen() + ')'));
     await lp.close(); }
   /* a world is a reading page opened from a lens (#305): at the block, the lens whose form is a stop of a world reads

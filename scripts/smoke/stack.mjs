@@ -167,8 +167,8 @@ export default async function run() {
       .catch(() => problems.push(tag + ': the purpose\'s card does not close'));
     await sp.waitForFunction(() => { const v = window.__stack; if (!v.busy() && v.view.level === 'field') { const b = document.querySelector('#stackv .sk-rail [data-go="niche"]'); if (b && !b.classList.contains('on')) b.click(); } return document.querySelector('#stackv .sk-rail [data-go="niche"]').classList.contains('on'); }, null, { timeout: 20000, polling: 500 })
       .catch(() => problems.push(tag + ': the rail does not reach your niche'));
-    await sp.waitForFunction(() => { const v = window.__stack; if (!v.busy() && v.view.level !== 'stack') { const b = document.querySelector('#stackv .sk-rail [data-go="stack"]'); if (b) b.click(); } return v.view.level === 'stack' && !v.busy() && location.hash === '#/stack'; }, null, { timeout: 20000, polling: 500 })
-      .catch(() => problems.push(tag + ': the rail does not bring the camera back to your stack (#/stack)'));
+    await sp.waitForFunction(() => { const v = window.__stack; if (!v.busy() && v.view.level !== 'stack') { const b = document.querySelector('#stackv .sk-rail [data-go="stack"]'); if (b) b.click(); } return v.view.level === 'stack' && !v.busy() && location.hash === '#/stack' + (v.A.novelty(v.S.g) ? '?version=' + encodeURIComponent(v.A.keyOf(v.S.g)) : ''); }, null, { timeout: 20000, polling: 500 })
+      .catch(async () => problems.push(tag + ': the rail does not bring the camera back to your stack (#/stack, with your recipe as its version once it is not today\'s, #616): ' + await sp.evaluate(() => location.hash)));
     /* a lens repaints the whole stack (#449): Perfect fails paints every plate from the carry, with the gate's own chance
        of a wrong copy, and the plates above it at least as painted; closed again, the stack is plain */
     await sp.waitForFunction(() => { const v = window.__stack; if (v.busy()) return false; v.setLens({ rung: 'gate', id: 'perfect' });
@@ -371,6 +371,7 @@ export default async function run() {
   await carried();
   await moved();
   await phonePlates();
+  await ghost();
 }
 
 /* hold means carry (#579): from the first page's last block, holding its picture carries the square into your stack with
@@ -394,10 +395,13 @@ async function carried() {
         requestAnimationFrame(tick); };
       requestAnimationFrame(tick);
       const p = document.querySelector('#hd-root .dblk .plate[data-id="island"]'); p.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' })); });
-    const done = await cp.waitForFunction(() => { const W = window.__carryW, s = window.__stack; return W.took && !!s && s.view.level === 'rung' && s.view.i === 4 && location.hash === '#/stack/chip?thing=square'; }, null, { timeout: 40000, polling: 200 }).then(() => true, () => false);
+    /* with a question open on the page as you held (#616), it comes too (?q=): its lens on, at the rung where it bites */
+    const done = await cp.waitForFunction(() => { const W = window.__carryW, s = window.__stack; if (!W.took || !s || s.view.level !== 'rung') return false;
+      const q = /^#\/(?:on\/[^/]+\/)?stack\/([a-z]+)\?thing=square&q=([a-z]+)$/.exec(location.hash), l = s.lens();
+      return q ? !!l && l.id === q[2] && l.rung === q[1] && s.view.i === ['atom', 'switch', 'gate', 'block', 'chip', 'machine', 'mind'].indexOf(q[1]) : s.view.i === 4 && location.hash === '#/stack/chip?thing=square'; }, null, { timeout: 40000, polling: 200 }).then(() => true, () => false);
     await cp.evaluate(() => window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })));
     const W = await cp.evaluate(() => window.__carryW);
-    if (!done) problems.push(tag + ': holding the last block does not carry the square into your stack, on your chip\'s rung (#/stack/chip?thing=square)');
+    if (!done) problems.push(tag + ': holding the last block does not carry the square into your stack, on your chip\'s rung (#/stack/chip?thing=square), or with the question open, on the rung where it bites with its lens on: ' + await cp.evaluate(() => location.hash + ' ' + JSON.stringify(window.__stack && window.__stack.lens())));
     else if (W.gaps || W.frames < 10) problems.push(tag + ': the square leaves the screen during the carry (' + W.gaps + ' of ' + W.frames + ' frames)');
     /* in the stack, a press held on the picture picks up your chip */
     if (done && w > 500) {
@@ -471,5 +475,31 @@ async function phonePlates() {
         .catch(() => problems.push(tag + ': the rail\'s select does not come back to your stack'));
     }
     await pp.close();
+  }
+}
+
+/* the lab's ghost run (#615, src/engines/thread.js): on the lab's example its first link stands beside the switch as a
+   dotted dial; taken, the voltage is 0.40 V, the switch rung is in view and the ghost has moved on to the edge, at the
+   gate; a change of your own that leaves the edge nothing to change makes it follow your machine to the wreck */
+async function ghost() {
+  const { browser3d, base, problems } = S;
+  for (const [w, h, scheme] of [[1280, 820, 'dark'], [390, 844, 'light']]) {
+    const tag = 'stack: the lab\'s ghost run ' + w, gp = await browser3d.newPage({ viewport: { width: w, height: h }, colorScheme: scheme, reducedMotion: 'reduce' });
+    gp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await gp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-stack'); localStorage.removeItem('osl-lang'); } catch (e) { /* no storage */ } });
+    await gp.goto(base + 'index.html#/stack');
+    const first = await gp.waitForFunction(() => { const v = window.__stack; if (!v || v.busy() || v.view.level !== 'stack') return false; const g = v.ghost(), b = document.querySelector('#stackv .sk-ghost');
+      return !!g && g.on && g.id === 'lower' && g.rung === 'switch' && g.x > 0 && g.x < innerWidth && g.y > 0 && g.y < innerHeight && !!b.querySelector('.sk-gd .tr') && !!b.getAttribute('aria-label') && Math.abs(v.S.F.V - 0.7) < 1e-6; }, null, { timeout: 40000, polling: 500 }).then(() => true, () => false);
+    if (!first) { problems.push(tag + ': the lab\'s example does not show the ghost\'s first link as a dotted dial beside the switch: ' + await gp.evaluate(() => JSON.stringify(window.__stack && window.__stack.ghost()))); await gp.close(); continue; }
+    /* taken by its own button (redone while the voltage has not moved) */
+    const took = await gp.waitForFunction(() => { const v = window.__stack, g = v.ghost();
+      if (Math.abs(v.S.F.V - 0.7) < 1e-6) { const b = document.querySelector('#stackv .sk-ghost'); if (b && !v.busy()) b.click(); return false; }
+      const P = v.plates()[1], inView = v.view.level !== 'field' && !!P && P.y - P.d > 0 && P.y < innerHeight && P.x < innerWidth && P.x + P.w > 0;
+      return Math.abs(v.S.F.V - 0.40) < 1e-6 && inView && !!g && g.on && g.id === 'edge' && g.rung === 'gate' && v.taken().join() === 'lower'; }, null, { timeout: 30000, polling: 700 }).then(() => true, () => false);
+    if (!took) { problems.push(tag + ': taking the ghost does not set 0.40 V, show the switch and move the ghost on to the edge: ' + await gp.evaluate(() => JSON.stringify({ V: window.__stack.S.F.V, view: window.__stack.view, g: window.__stack.ghost() }))); await gp.close(); continue; }
+    /* your own hand at 0.35 V: the edge has nothing left to change, the ghost follows your machine to the wreck */
+    await gp.waitForFunction(() => { const v = window.__stack, g = v.ghost(); if (Math.abs(v.S.F.V - 0.35) > 1e-6) { v.setFine('V', 0.35); return false; } return !!g && g.id === 'wreck' && g.rung === 'mind'; }, null, { timeout: 20000, polling: 700 })
+      .catch(() => problems.push(tag + ': after your own change to 0.35 V the ghost does not follow your machine to the wreck'));
+    await gp.close();
   }
 }

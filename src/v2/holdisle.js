@@ -119,18 +119,27 @@ function frame(now) { const C = CA; if (!C) return; const dt = Math.min(.05, (no
   C.st.style.setProperty('--sz', sz + 'px'); C.ov.style.setProperty('--k', Math.min(1, C.p * 1.6));
   const ci = C.ps.findIndex(e => e.dataset.rung === 'chip');
   C.ps.forEach((e, i) => { if (i !== ci) { e.style.transform = 'translateZ(' + (ci - i) * gap + 'px)'; e.style.opacity = e2; } });
-  if (C.p >= 1 && !C.gone) { C.gone = true; C.ov.classList.add('down'); fromHere(); location.hash = '#/stack/chip?thing=square';
+  if (C.p >= 1 && !C.gone) { C.gone = true; C.ov.classList.add('down'); fromHere(); location.hash = carryTo();
     /* the stack takes it within a few seconds (it says where your chip's plate is); if it never does, it is put down here */
     C.tm = setTimeout(() => endCarry(), 8000); }
   if (C.p <= 0 && !C.on && !C.auto) { endCarry(); return; }
   if (!C.gone) C.raf = requestAnimationFrame(frame); }
+/* where the carry lands: your chip's rung, the square in hand, and the question open on the page as you held (#616): the
+   core question of a block whose card stands on the screen, read from the page itself (its link to the question's card,
+   #/q/<id>), so the stack opens with that lens on (?q=) */
+function qOpen() {
+  for (const a of document.querySelectorAll('#hd-root .w-q a[href^="#/q/"]')) { const c = a.closest('.card') || a, r = c.getBoundingClientRect();
+    if (r.width && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth && !c.closest('[inert]') && +getComputedStyle(c).opacity > 0.5) return a.getAttribute('href').slice(4); }
+  return null;
+}
+const carryTo = () => { const q = qOpen(); return '#/stack/chip?thing=square' + (q ? '&q=' + encodeURIComponent(q) : ''); };
 function endCarry() { const C = CA; if (!C) return; CA = null; cancelAnimationFrame(C.raf); clearTimeout(C.tm); C.ov.remove(); }
 /* the stack has opened under the square and says where your chip's plate is: the square settles onto it and goes */
 function landOn(C, P) { clearTimeout(C.tm); if (!P) { endCarry(); return; }
   const r = C.ps.find(e => e.dataset.rung === 'chip').getBoundingClientRect(), dx = P.x + (P.w + P.skew) / 2 - (r.left + r.width / 2), dy = P.y - P.d / 2 - (r.top + r.height / 2);
   C.ov.classList.add('land'); C.ov.style.setProperty('--dx', dx + 'px'); C.ov.style.setProperty('--dy', dy + 'px'); setTimeout(endCarry, 900); }
 export function carryIn(auto) {
-  if (still()) { fromHere(); location.hash = '#/stack/chip?thing=square'; return; }
+  if (still()) { fromHere(); location.hash = carryTo(); return; }
   if (CA && CA.gone) return;
   if (!CA) { CA = mkCarry(); const rw = document.querySelector('#hd-root .sk-r[data-rung=chip]'); C0(rw); CA.ov.addEventListener('land', e => landOn(CA, e.detail)); }
   CA.on = true; CA.auto = CA.auto || auto; cancelAnimationFrame(CA.raf); CA.t = 0; CA.raf = requestAnimationFrame(frame);

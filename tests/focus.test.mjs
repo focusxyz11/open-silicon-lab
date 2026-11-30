@@ -126,4 +126,20 @@ test('the first page opens on the whole chip, the fifty years have their own sta
   assert.equal(routeFor('tap', focusOf('#/hold/years/1990'), focusOf('#/hold/leak')), 'hold-years');
   assert.equal(routeFor('hold', focusOf('#/hold/island'), focusOf('#/stack/chip?thing=square')), 'hold-stack');
   assert.equal(routeFor('hold', focusOf('#/hold/end'), focusOf('#/stack/chip?thing=square')), 'hold-stack');
+  /* holding with a question open carries the question too (#616) */
+  assert.equal(routeFor('hold', focusOf('#/hold/island'), focusOf('#/stack/chip?thing=square&q=vn')), 'hold-stack');
+  assert.equal(focusOf('#/stack/chip?thing=square&q=vn').question, 'vn');
+});
+
+test('a move no view declared (an address typed, a plain link, the browser\'s back) is a link: what it says whole, or the way in it is (#616)', () => {
+  assert.equal(routeFor('link', focusOf('#/dive/gate'), focusOf('#/line/print?thing=mask')), 'link');
+  assert.equal(routeFor('link', focusOf('#/stack/gate'), focusOf('#/dive/switch?q=think')), 'link');
+  assert.equal(routeFor('link', focusOf('#/log'), focusOf('#/line/print')), 'map-cell');
+  assert.equal(routeFor('link', focusOf('#/dive/gate'), focusOf('#/w/fail')), 'read');
+  assert.equal(routeFor('link', focusOf('#/dive/gate'), focusOf('#/dive/gate')), 'stay');
+  /* a lens picked by hand is in the address (#/on/<lens>/…): reading it back holds the question, and putting it down is a move of its own */
+  const on = focusOf('#/on/physics/dive/gate'); assert.equal(on.question, 'physics'); assert.equal(addressOf(on), '#/on/physics/dive/gate');
+  assert.equal(routeFor('ask', focusOf('#/dive/gate'), on), 'ask');
+  /* your stack's version: the recipe it shows, read back whole */
+  const v = focusOf('#/stack/chip?version=far%2Flight%2Fprogram%2Ffew'); assert.equal(v.version, 'far/light/program/few'); assert.equal(addressOf(v), '#/stack/chip?version=far%2Flight%2Fprogram%2Ffew'); assert.equal(routeFor('set', focusOf('#/stack/chip'), v), 'set');
 });
