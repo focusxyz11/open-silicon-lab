@@ -71,6 +71,16 @@
  "page.lat.path.things.t": "De la matière aux objets intelligents",
  "page.lat.path.living.t": "Des molécules à la logique vivante",
  "page.lat.path.spec.t": "Une spécification, plusieurs matières",
+ "page.lat.path.yours.t": "Votre pile",
+ "page.lat.path.yours.d": "Les cases que traverse votre propre pile, de sa matière en bas jusqu’à l’esprit en haut. Changez un gène ou votre interrupteur dans la pile, et le chemin bouge avec.",
+ "page.lat.yours": "À vous",
+ "page.lat.yourSwitch": "Votre interrupteur",
+ "page.lat.yourRecipe": "Votre recette, cultivée",
+ "page.lat.tried": {
+  "one": "{n} essai ici",
+  "other": "{n} essais ici"
+ },
+ "page.lat.triedT": "Les essais gardés dans le registre à cette case, par des personnes et des agents : ouvrez-les là où ils ont été faits",
  "page.lat.q.everyday.switch": "Un domino ne bascule qu’une fois, et quelqu’un doit le redresser. La matière ordinaire pourrait-elle se remettre en place d’elle-même ?",
  "page.lat.q.everyday.processor": "Des dominos ou de l’eau pourraient-ils exécuter n’importe quel programme, et pas seulement celui pour lequel on les a disposés ?",
  "page.lat.q.everyday.intelligence": "La matière ordinaire pourrait-elle un jour apprendre de ce qui lui arrive ?",
