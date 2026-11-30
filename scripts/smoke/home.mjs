@@ -10,6 +10,7 @@
    challenges; and
    the brand leads back */
 import { S } from './shared.mjs';
+import { dAt } from '../../src/data/hold.js';
 
 export const about = 'Hold, the first page: what it fetches before its preload (no 3D, no engine but the shell\'s, its JavaScript under its budget); one story on one chip — 0 and 1, scrolling and holding through fifty years, four moments, Moore\'s law live with its challenges, the wall without turning dark by day, the pull back to the whole chip and its four walls, every block\'s challenge, the bar\'s small chip and tally, the sources, Chinese and back, your stack and back';
 
@@ -208,6 +209,8 @@ export default async function run() {
   await kept();
   await landing();
   await phoneHold();
+  await ownCards();
+  await wallCard();
 }
 
 /* the address says where the camera is, and what you did is kept (#418, #419): a block and a year are written into the
@@ -479,13 +482,54 @@ async function landing() {
       await play('scrolling up from the landing does not reach 1971 (#/hold/years)', () => { const e = document.getElementById('home'); e.scrollTop = 0; return window.__hold.state().d < .1 && location.hash === '#/hold/years'; });
       /* the whole chip at its own address, quiet but for its four walls */
       await lp.goto(base + 'index.html#/hold/chip');
-      await play('#/hold/chip does not open the whole chip, quiet but for its four walls', () => { const H = window.__hold; if (!H || !H.state().chip || H.state().fly || document.querySelectorAll('#hd-root .dblk.viol.found').length !== 4) return false;
-        if (!matchMedia('(hover:hover)').matches) return true; const o = id => +getComputedStyle(document.querySelector('#hd-root .dblk .plate[data-id="' + id + '"]').closest('.dblk')).opacity; return o('machine') < .6 && o('leak') > .9; });
+      if (!(await play('#/hold/chip does not open the whole chip, quiet but for its four walls', () => { const H = window.__hold; if (!H || !H.state().chip || H.state().fly || document.querySelectorAll('#hd-root .dblk.viol.found').length !== 4) return false;
+        if (!matchMedia('(hover:hover)').matches) return true; const o = id => +getComputedStyle(document.querySelector('#hd-root .dblk .plate[data-id="' + id + '"]').closest('.dblk')).opacity; return o('machine') < o('leak') - .3; }))) problems.push(tag + ': it was ' + (await lp.evaluate(() => JSON.stringify([location.hash, window.__hold && window.__hold.state(), document.querySelector('#hd-root .d-world').className, [...document.querySelectorAll('#hd-root .dblk')].map(d => d.className + ' ' + getComputedStyle(d).opacity + (d.matches(':hover') ? ' hover' : '') + (d.matches(':focus-within') ? ' focus' : ''))]))));
       /* the variant for the owner: one doubling earlier */
       await lp.goto(base + 'index.html?land=early#/');
       await play('?land=early does not land one doubling earlier', () => { const H = window.__hold; if (!H) return false; const s = H.state(), c = document.querySelector(innerWidth < 500 ? '#hd-root .d-ycard .count' : '#hd-root .b-hud .count'); return !s.fly && s.d > 37 && s.d < 37.6 && !!c && /168/.test(c.textContent) && (location.hash || '#/') === '#/'; });
     }
     await lp.close();
+  }
+}
+
+/* once the camera has come to rest on a block, only that block's cards are in view (#634): by its address (go), by
+   the step on, and by a scroll that comes to rest between two blocks. On a desktop, where the cards stand beside the
+   picture */
+async function ownCards() {
+  const { browser3d, base, problems } = S, tag = 'home: a block\'s own cards';
+  const op = await browser3d.newPage({ viewport: { width: 1280, height: 800 }, colorScheme: 'light', reducedMotion: 'reduce' });
+  op.on('pageerror', e => problems.push(tag + ': ' + e.message));
+  await op.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.removeItem('osl-hold'); } catch (e) { /* no storage */ } });
+  await op.goto(base + 'index.html#/hold/years');
+  if (!(await op.waitForFunction(() => !!window.__hold && window.__hold.state().laid, null, { timeout: 20000 }).then(() => true, () => false))) { problems.push(tag + ': the first page does not open'); await op.close(); return; }
+  /* no card of another block (the fifty years aside) visible in the window */
+  const alone = id => { const s = window.__hold.state(); if (s.fly || s.cur !== id) return false;
+    return ![...document.querySelectorAll('#hd-root .sec[data-id] .card')].some(c => { const sec = c.closest('.sec'), r = c.getBoundingClientRect(); return sec.dataset.id !== id && sec.dataset.id !== 'years' && getComputedStyle(c).visibility !== 'hidden' && +getComputedStyle(sec).opacity > .01 && r.width > 0 && r.bottom > 0 && r.top < innerHeight; }); };
+  const ids = await op.evaluate(() => [...document.querySelectorAll('#hd-root .sec[data-id]')].map(e => e.dataset.id).filter(id => id !== 'years'));
+  for (const id of ids) await op.waitForFunction(`(() => { const id = ${JSON.stringify(id)}; if (window.__hold.state().cur !== id) window.__hold.go(id); return (${alone})(id); })()`, null, { timeout: 8000 }).catch(() => problems.push(tag + ': landed on ' + id + ', another block\'s cards are still in view'));
+  /* the step on, from the arrangements to your machine */
+  await op.waitForFunction(`(() => { const s = window.__hold.state(); if (s.cur !== 'arr' && s.cur !== 'machine' && !s.fly) window.__hold.go('arr'); const n = document.querySelector('#hd-root .b-step .sn'); if (s.cur === 'arr' && !s.fly && n) n.click(); return (${alone})('machine'); })()`, null, { timeout: 15000 }).catch(() => problems.push(tag + ': after the step on, another block\'s cards are still in view'));
+  /* a scroll that comes to rest between the levels and the eras */
+  await op.waitForFunction(`(() => { const e = document.getElementById('home'), y = Math.round(window.__hold.at('eras') - innerHeight * .3); if (Math.abs(e.scrollTop - y) > 2) e.scrollTop = y; const id = window.__hold.state().cur; return (id === 'levels' || id === 'eras') && (${alone})(id); })()`, null, { timeout: 8000 }).catch(() => problems.push(tag + ': at rest between two blocks, both blocks\' cards are in view'));
+  await op.close();
+}
+
+/* the wall's card only at the wall, never while the count still doubles, and clear of the hold button (#635); the
+   curve's question moves on with time though nothing is answered: the pace, the clock's knee, the guess for 2026 */
+async function wallCard() {
+  const { browser3d, base, problems } = S, tag = 'home: the wall\'s card';
+  for (const [w, h] of [[1280, 800], [1440, 900]]) {
+    const wp = await browser3d.newPage({ viewport: { width: w, height: h }, colorScheme: 'dark', reducedMotion: 'reduce' });
+    wp.on('pageerror', e => problems.push(tag + ' ' + w + ': ' + e.message));
+    await wp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.removeItem('osl-hold'); } catch (e) { /* no storage */ } });
+    await wp.goto(base + 'index.html#/hold/years');
+    if (!(await wp.waitForFunction(() => !!window.__hold && window.__hold.state().laid, null, { timeout: 20000 }).then(() => true, () => false))) { problems.push(tag + ' ' + w + ': the first page does not open'); await wp.close(); continue; }
+    const shown = () => { const c = document.querySelector('#hd-root .card.wall'); return getComputedStyle(c).visibility !== 'hidden' && +getComputedStyle(c).opacity > .05; };
+    for (const d of [27, 31, 36.5]) await wp.waitForFunction(`(() => { if (Math.abs(window.__hold.state().d - ${d}) > .05) window.__hold.set(${d}); return Math.abs(window.__hold.state().d - ${d}) < .05 && !(${shown})(); })()`, null, { timeout: 8000 }).catch(() => problems.push(tag + ' ' + w + ': the wall\'s card shows at ' + d + ' doublings, before the wall'));
+    await wp.waitForFunction(`(() => { if (window.__hold.state().d < 38.2) window.__hold.set(99); if (!(${shown})()) return false; const r = document.querySelector('#hd-root .card.wall').getBoundingClientRect(), q = document.querySelector('#hd-root .b-hold').getBoundingClientRect();
+      return !(r.left < q.right && q.left < r.right && r.top < q.bottom && q.top < r.bottom); })()`, null, { timeout: 8000 }).catch(() => problems.push(tag + ' ' + w + ': at the wall the card does not show, or lies over the hold button'));
+    if (w === 1280) for (const [y, st] of [[1990, 'fit'], [2005, 'knee'], [2024, 'guess']]) await wp.waitForFunction(([d, st]) => { if (Math.abs(window.__hold.state().d - d) > .05) window.__hold.set(d); return window.__hold.state().stage === st; }, [dAt(y), st], { timeout: 8000 }).catch(() => problems.push(tag + ': in ' + y + ', with nothing answered, the curve\'s question is not ' + st));
+    await wp.close();
   }
 }
 

@@ -7,7 +7,7 @@ import { w, sw, Q, $, h, clamp, lerp, ss, mix, rnd, nf, sig, xOf, S, done, tried
 import { money } from './figures.js';
 import { FIG } from '../data/figures.js';
 import { CHALS, CH_AT, MOMENTS } from '../data/hold.js';
-import { AHEAD, ARR, BEHIND, CHIPS, COST, DWALL, ERAS, FCOST, FDIV, FORMS, KNEE, LIGHTS, MOORE65, NEEDS, RUNGS, SERIES, STOCK, TRIP, dAt, formAt, rule, trend, yearAt } from '../data/hold.js';
+import { AHEAD, ARR, BEHIND, CHIPS, COST, DWALL, ERAS, FCOST, FDIV, FORMS, GEN, KNEE, LIGHTS, MOORE65, NEEDS, RUNGS, SERIES, STOCK, TRIP, dAt, formAt, rule, trend, yearAt } from '../data/hold.js';
 
 /* ================= the plates =================
    Each plate is drawn in a square of 1000 units and carries its own controls (HTML over it, placed in per cent), so
@@ -583,8 +583,12 @@ export function mkChart(o = {}) {
   if (window.ResizeObserver) new ResizeObserver(() => fit()).observe(el);
   return { el, fit, paint, X: y => X(y), Yv: v => Y(v), geo: () => g };
 }
-/* the chart's questions, one at a time: the first not yet answered, and what the last answer gave */
-const cqStage = () => (S.cq.stage && !S.done[S.cq.stage] ? S.cq.stage : ['fit', 'knee', 'guess'].find(id => !S.done[id]) || 'done');
+/* the chart's questions, one at a time, and what the last answer gave. They move on with time even unanswered (#635):
+   the pace until the clock's knee (KNEE, 2002), the year the clock stopped from there, guess 2026 in the last
+   generations before the wall (GEN(4), 2020); the one shown is the first not yet answered from there (an answer still
+   moves it on at once), and one chosen with Another › stays until the count passes the next of those years */
+const CQS = ['fit', 'knee', 'guess'], cqFloor = () => (S.d >= GEN(4) ? 2 : S.d >= dAt(KNEE[0]) ? 1 : 0);
+export const cqStage = () => { const f = cqFloor(); return S.cq.stage && !S.done[S.cq.stage] && S.cq.at === f ? S.cq.stage : CQS.slice(f).find(id => !S.done[id]) || CQS.find(id => !S.done[id]) || 'done'; };
 function guessOut(q = S.cq) { const real = 336e9, gv = q.guess || 1, f = gv > real ? gv / real : real / gv, xx = xOf(f), hi = f > 10 && gv > real;
   return { n: sig(gv, 2), x: xx, verdict: w(f <= 2 ? 'cq.guess.v1' : f <= 10 ? 'cq.guess.v2' : hi ? 'cq.guess.v4' : 'cq.guess.v3', { x: xx }) + (hi ? ' ' + src('cerebras-cs4') : '') }; }
 const everyW = e => (e === 1 ? w('cq.every1') : w('cq.every', { n: e }));
@@ -619,9 +623,9 @@ export function mkCQ() {
   el.addEventListener('change', e => { if (e.target.dataset.a !== 'every') return; clearTimeout(ftm); fitYes(); });
   el.addEventListener('click', e => { const a = e.target.closest('[data-a]'); if (!a) return; const k = a.dataset.a, q = S.cq;
     if (k === 'hz') { q.hz = true; q.pick = 'knee'; } else if (k === 'guess') q.pick = q.pick === 'guess' ? null : 'guess';
-    else if (k === 'skip') { const order = ['fit', 'knee', 'guess'].filter(id => !S.done[id]), i = order.indexOf(cqStage()); q.stage = order[(i + 1) % order.length] || null; q.msg = ''; q.pick = q.stage === 'knee' && q.hz ? 'knee' : null; } else return;
+    else if (k === 'skip') { const order = ['fit', 'knee', 'guess'].filter(id => !S.done[id]), i = order.indexOf(cqStage()); q.stage = order[(i + 1) % order.length] || null; q.at = cqFloor(); q.msg = ''; q.pick = q.stage === 'knee' && q.hz ? 'knee' : null; } else return;
     changed('cq'); });
-  onChange(draw); draw(); return el;
+  onChange(draw); draw(); TICK.push(() => { const f = cqFloor(); if (el._f !== f) { el._f = f; draw(); } }); return el;
 }
 /* the guess comes out when 2026 is reached; the clock's question waits for a tap once the clock is on the chart */
 TICK.push(() => { const q = S.cq; if (q.guess && q.maxD >= DWALL - 1e-4 && !S.done.guess) { q.msg = 'guess'; done('guess'); changed('cq'); }

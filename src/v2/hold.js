@@ -23,7 +23,7 @@ import { hasWords, lang, needWords } from '../core/i18n.js';
 import { still, theme } from '../core/ui.js';
 import { w, $, $$, h, clamp, ss, PHONE, LAND, S, LIVE, setRoot, fitU, CHAPS, mkTop, ORDER, WALL_OF, WID, PW, lab, words, fillWays, loadFacts,
   momAt, viewAt, countParts, countSay, statsHTML, momOut, yearsWordsHTML, Yr, TICK, lerp, loop, bindHold, setHolding, onChange, Q, src, sheet, fitHead, fillShared, restore as kept, rove } from './holdkit.js';
-import { mkPlate, put, out, LIT, mkChart, mkCQ, initOuts, PL } from './holdplates.js';
+import { mkPlate, put, out, LIT, mkChart, mkCQ, initOuts, PL, cqStage } from './holdplates.js';
 import { CH_AT, D2011, DWALL, LOOP, MOMENTS, WALLS, dAt, yearShown } from '../data/hold.js';
 
 /* Moore's law rises along the bottom once the count has passed the first gates and begun to double */
@@ -188,7 +188,7 @@ export function createHold(host, ctx = {}) {
     /* a headline as large as its card allows, never wider than it ("L’électricité" is longer than "The power") */
     $$('.card .w-h', story).forEach(e => { e.style.fontSize = ''; fitHead(e, parseFloat(getComputedStyle(e).fontSize), 1e9); });
     $$('.card', secs.years).forEach(c => { c.classList.remove('sc'); tall(c); });
-    sized = true; slot._s = 0; plan(); chart.fit(); fitBar(); for (const id in plates) plates[id].paint(S.T, 0);
+    sized = true; slot._s = 0; wc._on = null; plan(); chart.fit(); fitBar(); for (const id in plates) plates[id].paint(S.T, 0);
     if (pend) { const r = pend; pend = null; goAddr(r); } else if (keep) restore(keep);
     /* only a window that changed shape scrolls by itself */
     if (!same) fitAt = performance.now();
@@ -273,7 +273,7 @@ export function createHold(host, ctx = {}) {
      their start, 1971 and the one transistor), #/hold/<moment> at a moment. It is written as
      the camera settles, in place (never an entry of the history per block), and opening it, or reloading (day or night
      and the language reload the page), puts the camera there with no flight. A challenge's address is #/hold/<id> ---- */
-  let said = null, pend = null, sayTm = 0, sayBlk = null;
+  let said = null, pend = null, sayTm = 0, sayBlk = null, rested = 0, restY = -1;
   const ours = r => !r || r === '#' || r === '#/' || /^#\/hold(\/|$)/.test(r);
   function addrOf() { if (lands && Math.abs(host.scrollTop - secs.years.offsetTop - yOfD(DLAND)) < 3) return '#/'; const a = here.a || anchor();
     if (a.d != null || a.past != null) { const d = a.past != null ? DWALL : a.d, m = momAt(d), y = yearShown(d); return m ? '#/hold/' + m.id : y <= yearShown(0) ? '#/hold/years' : '#/hold/years/' + y; }
@@ -288,6 +288,7 @@ export function createHold(host, ctx = {}) {
     if (a !== (location.hash || '#/')) history.replaceState(history.state, '', a);
     const blk = b && secs[b[1]] && b[1] !== 'years' ? b[1] : null; if (blk && blk !== sayBlk) say(PW[blk].name()); sayBlk = blk; }
 
+  const rest = () => { if (!rested && !flying) { rested = 1; onScroll(); } settle(); };
   function onScroll() {
     if (!sized) return; if (stale()) return fit();
     const y = host.scrollTop; let id = 'years';
@@ -313,16 +314,19 @@ export function createHold(host, ctx = {}) {
        view each block's way in and the pads */
     for (const p in pads) inert(pads[p], !over);
     ORDER.forEach(k => { const b = blks[k], f = F[k], isF = q => q === f, main = isF(C.a) || isF(C.b) || (k === 'years' && yrs); inert(b, !main && !over); inert(plates[k].ui, !main); b.classList.toggle('cur', main); b.classList.toggle('live', settled && isF(C.a)); if (k in WALL_OF) { b.classList.toggle('found', y >= secs.leak.offsetTop || sxw > POS[k][0] + S1 / 2); b.classList.toggle('tried', !!S.tried[WID[WALL_OF[k]]]); } });
-    ORDER.slice(1).forEach(k => { const s = secs[k], o = 1 - ss(0, .3, (y - s._out) / (vh * .75)); s.style.opacity = o; s.style.pointerEvents = o < .5 ? 'none' : ''; s.style.visibility = o < .01 ? 'hidden' : ''; });
+    /* a block's words: they cross-fade while the camera moves; once it has come to rest on a block (no flight, the
+       scroll still for 400 ms), only that block's cards are in view (#634) */
+    if (flying || Math.abs(y - restY) > 1) { rested = 0; restY = y; } const only = rested && cur !== 'years' ? cur : null;
+    ORDER.slice(1).forEach(k => { const s = secs[k], o = 1 - ss(0, .3, (y - s._out) / (vh * .75)), off = o < .01 || (only && k !== only); s.style.opacity = o; s.style.pointerEvents = o < .5 || off ? 'none' : ''; s.style.visibility = off ? 'hidden' : ''; });
     if (was !== yrs || !slot._s) { slot._s = 1; const Sx = yrs ? lerp(S1, Sy, rv) : S1; slot.style.setProperty('--S', Sx + 'px'); slot.style.setProperty('--top', (yrs ? F.years.sy - Sx / 2 : F.leak.sy - S1 / 2) + 'px'); holdBox.style.setProperty('--S', Sx + 'px');
       holdBox.style.setProperty('--hb', (PHONE() ? 14 : !yrs ? 22 * u : lerp(Math.max(22 * u, vh - top1 - S1), BH + 22 * u, rv)) + 'px'); }
     if (!yrs) chm(); root.classList.toggle('chipm', !yrs); hud.classList.toggle('off', !yrs); for (const e of [hud, holdBox, ycard]) e.classList.toggle('lands', !!lands && yrs); band.classList.toggle('off', !yrs); band.classList.toggle('wait', yrs && rvWant() < 1); holdBox.classList.toggle('chip', !yrs); holdBox.classList.toggle('over', !yrs && over);
     if (!yrs) { const nb = BEATS.find(b => b[0] > (anim ? anim.y1 : y) + 12); put(stN, nb ? nb[1] : w('step.in')); stp.lastChild.classList.toggle('in', !nb); }
     const inChip = !yrs && over, ch = PW[cur].ch, n = CHAPS.indexOf(ch) + 1, chW = chapL._h; put(chapL, inChip ? '<b>' + w('a.chip') + '</b>' : w('b.chap', { n }) + '<b>' + w('tab.' + ch) + '</b>'); if (chapL._h !== chW) fitBar();
     [...rail.children].forEach(b => b.classList.toggle('on', !inChip && b.dataset.ch === ch)); [...map.children].forEach(b => b.classList.toggle('on', inChip ? b.dataset.id === 'title' : b.dataset.id === cur));
-    const on = [null, null]; if (settled) $$('.card[data-x],.card[data-sel]', story).forEach(c => { const r = c.getBoundingClientRect(), m = r.top + Math.min(r.height, 200) / 2; if (m > vh * .16 && m < vh * .8) { const n = +($('.n', c) || {}).textContent - 1; if (n >= 0 && (!c.dataset.mom || c.dataset.mom === viewAt(S.d))) on[n] = c; } });
+    const on = [null, null]; if (settled) $$('.card[data-x],.card[data-sel]', story).forEach(c => { if (c.closest('.sec').style.visibility) return; const r = c.getBoundingClientRect(), m = r.top + Math.min(r.height, 200) / 2; if (m > vh * .16 && m < vh * .8) { const n = +($('.n', c) || {}).textContent - 1; if (n >= 0 && (!c.dataset.mom || c.dataset.mom === viewAt(S.d))) on[n] = c; } });
     mks.forEach((e, i) => { const c = on[i]; e.classList.toggle('on', !!c); if (c) { const [x, y] = markAt(c, e); e.style.left = x + '%'; e.style.top = y + '%'; } });
-    rvMap(); clearTimeout(sayTm); if (!flying) sayTm = setTimeout(settle, 400);
+    rvMap(); clearTimeout(sayTm); if (!flying) sayTm = setTimeout(rest, 400);
   }
   /* a number beside its control, found where the control is now (its rows wrap differently in every language and
      size): on the side asked for, or else the first side where no word of the block and no card is over it (beside a
@@ -332,7 +336,7 @@ export function createHold(host, ctx = {}) {
     const pr = pl.el.getBoundingClientRect(), k = pr.width / W || 1, R = mk.offsetWidth / 2, r = R / k, g = 3, row = (e.firstElementChild || e).offsetHeight;
     const o = { l: [e.offsetLeft / 2, e.offsetTop + row / 2], r: [e.offsetLeft + e.offsetWidth + r + g, e.offsetTop + r], t: [e.offsetLeft + r, e.offsetTop - r - g], b: [e.offsetLeft + r, e.offsetTop + e.offsetHeight + r + g] };
     const boxes = [...pl.ui.querySelectorAll('.lb,.big,.seg,button,input,.sk-hold'), ...pl.fr.children].filter(q => q.offsetWidth && !(q.closest('.layer') && !q.closest('.layer.on'))).map(q => q.getBoundingClientRect())
-      .concat(PHONE() ? [] : $$('.card', story).filter(q => +getComputedStyle(q.closest('.sec')).opacity > .3 && +getComputedStyle(q).opacity > .3).map(q => q.getBoundingClientRect()));
+      .concat(PHONE() ? [] : $$('.card', story).filter(q => +getComputedStyle(q.closest('.sec')).opacity > .3 && !q.closest('.sec').style.visibility && +getComputedStyle(q).opacity > .3).map(q => q.getBoundingClientRect()));
     const free = ([x, y]) => { const X = pr.left + x * k, Y = pr.top + y * k; return x > 0 && x < W && y > 0 && y < W && !boxes.some(b => X + R + 1 > b.left && X - R - 1 < b.right && Y + R + 1 > b.top && Y - R - 1 < b.bottom); };
     const side = [c.dataset.side, 'l', 'r', 't', 'b'].find(sd => free(o[sd])) || c.dataset.side;
     return o[side].map(v => v / W * 100); }
@@ -407,7 +411,7 @@ export function createHold(host, ctx = {}) {
 
   /* for checks */
   window.__hold = { set: v => goPlate('years', v === 99 ? DWALL : v, false, false), go: (id, d) => goPlate(id, d === 99 ? DWALL : d, true), ch: goChallenge, at: id => (id === 'pull' ? p0 + vh * 1.1 : secs[id].offsetTop), chartX: y => chart.el.getBoundingClientRect().left + chart.X(y),
-    state: () => ({ d: S.d, cur, laid: !stale(), chip: !yrs, fly: !!anim, holding: S.holding, done: Object.keys(S.done), tried: Object.keys(S.tried), place: S.place, kept: S.kept, ways: !!$('.w-ways button[data-way]:not([hidden])', story) }), S };
+    state: () => ({ d: S.d, cur, stage: cqStage(), lands: !!lands, laid: !stale(), chip: !yrs, fly: !!anim, holding: S.holding, done: Object.keys(S.done), tried: Object.keys(S.tried), place: S.place, kept: S.kept, ways: !!$('.w-ways button[data-way]:not([hidden])', story) }), S };
 
   /* the page's type, once */
   let ready = null;
