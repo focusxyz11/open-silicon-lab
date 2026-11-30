@@ -122,6 +122,25 @@ function run(m, prog, RF, limit) {
 }
 function remember(k, v) { if (cache.size > 30) cache.clear(); cache.set(k, v); return v; }
 
+/* How much of the core is built from your designs, as a share of its transistors (#670). Built: the ALU
+   (your slice, 32 copies), the register bits (1,024 copies) and the register select (3 copies). The
+   simulator's own model: the decoder, program counter and control (the round estimate `rest` in
+   buildCore's budget) and the 8 KB memory, which the budget does not count, so the share is of the core
+   without its memory. A part moves from model to built only when an engine reads a design for it. */
+export const MODEL_REST = 6000;
+export const MODEL_PARTS = ['decoder', 'program counter', 'memory'];
+function trOf(id, code) {
+  const p = proj(id), D = TC.parse(code, p.ins, p.outs, { regs: !!p.seq });
+  return D.errs.length ? 0 : TC.synth(D, p.ins, p.outs, 'basic', false, '130').st.tr;
+}
+export function coverageOfCore(slice, regs) {
+  const S = buildSlice(slice), bit = trOf('regbit', (regs && regs.bit) || proj('regbit').sol), sel = trOf('select', (regs && regs.select) || proj('select').sol);
+  const built = [{ id: 'alu', copies: 32, tr: 32 * (S.tr || 0) }, { id: 'regbit', copies: 1024, tr: 1024 * bit }, { id: 'select', copies: 3, tr: 3 * sel }];
+  const model = [{ id: 'decoder, program counter, control', tr: MODEL_REST }];
+  const b = built.reduce((a, x) => a + x.tr, 0), m = model.reduce((a, x) => a + x.tr, 0);
+  return { built, model, builtTr: b, modelTr: m, share: b / (b + m) };
+}
+
 /* the carries rippling through the 32 slices for one ALU operation, for drawing */
 export function ripple(table, op, a, b) {
   const OPS = { add: [1, 1, 0], sub: [1, 1, 1], and: [0, 0, 0], or: [0, 1, 0], xor: [1, 0, 0] }, [o1, o0, s] = OPS[op] || OPS.add, c = [];
