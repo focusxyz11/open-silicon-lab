@@ -75,7 +75,7 @@ function plotAt(x, y) {
 export function createStack(host, opts = {}) {
   const still = () => !!(opts.still && opts.still());
   host.innerHTML = '<canvas class="sk-world" role="img"></canvas>' +
-    '<header class="sk-head"><h1 class="sk-ttl"></h1><nav class="sk-rail"></nav><div class="sk-faces" role="group"></div><div class="sk-tools"><button type="button" class="sk-snd lnk" aria-pressed="false"></button><span class="sk-fid"></span><button type="button" class="sk-reset lnk"></button></div></header>' +
+    '<header class="sk-head"><h1 class="sk-ttl"></h1><nav class="sk-rail"></nav><select class="sk-railsel"></select><div class="sk-faces" role="group"></div><div class="sk-tools"><button type="button" class="sk-snd lnk" aria-pressed="false"></button><span class="sk-fid"></span><button type="button" class="sk-reset lnk"></button></div></header>' +
     '<nav class="sk-sr"></nav><div class="sk-genes"></div><div class="sk-marks"></div><div class="sk-diffs" role="status" aria-live="polite"></div><button type="button" class="sk-horiz" hidden></button><button type="button" class="sk-beat" hidden><canvas aria-hidden="true"></canvas><span></span></button><button type="button" class="sk-split" role="slider" aria-valuemin="5" aria-valuemax="95" hidden><i></i></button><section class="sk-ctl" hidden></section><div class="sk-pop" hidden></div>' +
     '<footer class="sk-foot"><p class="sk-since" hidden></p><p class="sk-say" role="status" aria-live="polite"></p><div class="sk-cards" hidden></div><div class="sk-card" hidden></div><div class="sk-dock"></div></footer>';
   const root = host, $ = s => root.querySelector(s), $$ = s => [...root.querySelectorAll(s)];
@@ -162,7 +162,7 @@ export function createStack(host, opts = {}) {
   function poseStack(n, ri) {
     /* beside the card's side panel the genes step aside, and the figures keep their column left of it */
     const c = chrome(), ph = phone(), rc = plotRect(n, ri), uh = Math.max(150, vh - c.top - c.bot), side = ph ? 0 : ins().r, mL = ph ? 12 : side ? 28 : clamp(vw * 0.18, 215, 380), mR = ph ? 12 : side ? side + 300 : clamp(vw * 0.21, 265, 380), head = ph ? 30 : 64, K = 1.36, NP = NR - 1;
-    let s = (vw - mL - mR) / PW, cos = 0.3, depth = PD * s * cos, pitch = depth * K;
+    let s = (vw - mL - mR) / (ph ? PW + PD * 0.2 : PW), cos = 0.3, depth = PD * s * cos, pitch = depth * K;
     if (NP * pitch + depth + head > uh) { s = (uh - head) / ((NP * K + 1) * PD * cos); depth = PD * s * cos; pitch = depth * K; }
     else { pitch = Math.min((uh - head) / (NP + 1 / K), PD * s * 0.66 * 1.9); cos = clamp(pitch / K / (PD * s), 0.3, 0.66); depth = PD * s * cos; }
     const T = Math.acos(cos), G = pitch / (s * Math.sin(T)), free = vw - PW * s, skew = PD * 0.2 * Math.sin(T) * s, right = ph ? free / 2 : side ? mR - 14 : clamp(free * 0.56, 262, 420) + skew * 0.5;
@@ -384,7 +384,7 @@ export function createStack(host, opts = {}) {
   }
 
   /* ---------- drawing ---------- */
-  let LBL = [], hover = null, hoverRung = -1, hoverDir = null, PL = [], HZ = null;
+  let LBL = [], hover = null, hoverRung = -1, hoverDir = null, PL = [], RB = [], HZ = null;
   /* the outline each built point was last drawn with, by recipe (#495; for the lab's checks) */
   const OUTL = {};
   function label(x, y, text, font, px, color, o = {}) { LBL.push({ x, y, text, font, px, color, align: o.align || 'left', pri: o.pri || 0, bg: o.bg, force: o.force, max: o.max }); }
@@ -520,7 +520,7 @@ export function createStack(host, opts = {}) {
   }
 
   function drawStack(now, tm) {
-    PL = []; const ex = cam.ex, fade = smooth((ex - 0.12) / 0.5); if (fade <= 0) return;
+    PL = []; RB = []; const ex = cam.ex, fade = smooth((ex - 0.12) / 0.5); if (fade <= 0) return;
     const sh = shown(), rc = stackAt || plotRect(view.n, view.r), Rn = sh.Y.R, Vn = sh.Y.V, nov = A.novelty(sh.g), mat = A.maturityOf(sh.st), sc = A.scoreOf(sh.st), ph = phone();
     const race = NEEDS.map(n => ({ can: sc[n].can, now: sc[n].now, could: sc[n].could, wins: sc[n].wins && nov > 0, aim: n === sh.need }));
     const bi = Rn.broken ? RUNGS.indexOf(Rn.broken) : 9, wl = wave && sh.mine ? wave.k + (now - wave.t0) / 95 : 99; if (wave && wl > NR + 1.5) wave = null;
@@ -599,7 +599,7 @@ export function createStack(host, opts = {}) {
         ctx.font = fSans(11, 700); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = st.lit ? C.bg(1) : C.ink(0.9 * fade); ctx.fillText(String(st.k), cx, cy + 0.5); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; }
       if (!words) continue;
       /* words on the plate: its name at the front left, what it hands up at the right */
-      const al = fade * dim, lx = h => a[0] + 15 + skew * (h / dpx), zone = wpx * 0.185, pxN = clamp(dpx * 0.26, 15, 27), three = dpx >= 74, two = dpx >= 46;
+      const al = fade * dim, lx = h => a[0] + 15 + skew * (h / dpx), zone = wpx * 0.185, pxN = clamp(dpx * 0.26, 15, 27), three = !ph && dpx >= 74, two = !ph && dpx >= 46;   /* a phone: the name and one readout (#603) */
       const yT = a[1] - 9, yW = three ? yT - 15 * U : yT, yN = two ? yW - 14 - pxN * 0.2 : yT - 2;
       label(lx(a[1] - yN), yN, rungName(rung), fSerif(pxN, 700), pxN, dead ? C.mut(al) : C.ink(al), { pri: 90 - i, force: true });
       if (sh.mine && yoursAt(rung) && !three) { ctx.fillStyle = C.acc(al); ctx.fillRect(lx(a[1] - yN) - 9, yN - pxN * 0.62, 4, pxN * 0.62); }
@@ -610,7 +610,9 @@ export function createStack(host, opts = {}) {
       if (three) { const mineY = sh.mine && yoursAt(rung); label(lx(a[1] - yT), yT, sh.mine ? (mineY ? t('sk.tag.yours') : t('sk.tag.lab')) : t('sk.tag.sketch'), fMono(10.5 * U, mineY ? 600 : 400), 10.5 * U, mineY ? C.acc(al) : C.mut(0.8 * al), { pri: 60, max: zone + 20 }); }
       const figs = face !== 'use' ? figsAt(rung) : (wave && sh.mine && i > wave.k && wl < i ? Yprev.V.fig[rung] : Vn.fig[rung]) || [];
       if (anim && ex < 0.985) continue;
-      if (ph) { const f0 = figs[0]; if (f0) { ctx.font = fMono(11, 500); const vx = a[0] + wpx + skew - 2, w = ctx.measureText(f0[1]).width; label(vx, a[1] - dpx - 6, f0[1], fMono(11, 500), 11, f0[2] ? C.bad(al) : C.ink(al), { align: 'right', pri: 50 }); label(vx - w - 14, a[1] - dpx - 6, f0[0], fSans(11), 11, f0[2] && !f0[1] ? C.bad(al) : C.mut(al), { align: 'right', pri: 49 }); } continue; }
+      /* a phone (#603): one readout, on the plate's own front at the right, level with its name, so it never lies over the
+         rung above or below */
+      if (ph) { const f0 = figs[0]; if (f0) { ctx.font = fMono(11, 500); const vx = a[0] + wpx - 8 + skew * ((a[1] - yN) / dpx), w = ctx.measureText(f0[1]).width; ctx.font = fSans(11); RB[i] = [vx - w - 9 - ctx.measureText(f0[0]).width - 8, yN - 14, vx + 6, yN + 6]; label(vx, yN, f0[1], fMono(11, 500), 11, f0[2] ? C.bad(al) : C.ink(al), { align: 'right', pri: 50, bg: true }); label(vx - w - 9, yN, f0[0], fSans(11), 11, f0[2] && !f0[1] ? C.bad(al) : C.mut(al), { align: 'right', pri: 49, bg: true }); } continue; }
       const X = a[0] + wpx + Math.max(skew, 0) + 20, big = focus === i, top = rung === 'mind' && face === 'use' ? 2 : 0, n = figs.length, rowH = Math.min(17 * U, (cam.G * cam.sinT * cam.s - 9) / (n + 1)), y0 = a[1] - dpx / 2 - ((n + 1) * rowH) / 2 + 11 - top * rowH - (top ? 6 : 0);
       if (rung === 'mind' && !dead && face === 'use') { const s = sc[sh.need], ms = A.missesOf(sh.g, sh.need)[0], head = !nov ? t('sk.race.level') : s.can ? t('sk.race.times', { x: times(s.now) }) : t('sk.race.cannot', { what: ms ? t('ar.cant.' + ms) : '' });
         label(X, y0, head, fSerif(15.5 * U, 600), 15.5 * U, s.can || !nov ? C.ink(al) : C.bad(al), { pri: 86, force: true });
@@ -710,6 +712,9 @@ export function createStack(host, opts = {}) {
     $('.sk-ttl').textContent = t('sk.title');
     const rail = $('.sk-rail'); rail.setAttribute('aria-label', t('sk.rail.aria'));
     rail.innerHTML = ['field', 'niche', 'stack'].map(k => '<button type="button" data-go="' + k + '">' + esc(t('sk.rail.' + k)) + '</button>').join('') + '<i class="sk-pin"></i>';
+    /* on a phone the rail folds into one select beside the faces (#603, docs/PHONE.md): the same three places, one row */
+    const rs = $('.sk-railsel'); rs.setAttribute('aria-label', t('sk.rail.aria')); rs.innerHTML = ['field', 'niche', 'stack'].map(k => '<option value="' + k + '">' + esc(t('sk.rail.' + k)) + '</option>').join('');
+    rs.addEventListener('change', () => { const b = $('.sk-rail [data-go="' + rs.value + '"]'); if (b) b.click(); });
     const fc = $('.sk-faces'); fc.setAttribute('aria-label', t('sk.face.aria')); fc.innerHTML = FX.FACES.map(f => '<button type="button" data-face="' + f + '" aria-keyshortcuts="ArrowLeft ArrowRight" aria-pressed="false">' + esc(t('sk.face.' + f)) + '</button>').join('');
     $('.sk-snd').textContent = t('sk.beat.sound'); $('.sk-snd').setAttribute('aria-label', t('sk.beat.soundAria')); $('.sk-horiz').textContent = t('fid.horizon.t'); $('.sk-horiz').setAttribute('aria-label', t('fid.horizon.aria'));
     $('.sk-reset').textContent = t('sk.reset'); $('.sk-reset').setAttribute('aria-label', t('sk.resetAria'));
@@ -809,6 +814,7 @@ export function createStack(host, opts = {}) {
     const rl = railAt(); lastRl = rl;
     $$('.sk-rail button').forEach(b => { const o = b.dataset.go === rl; b.classList.toggle('on', o); b.setAttribute('aria-current', o ? 'true' : 'false'); if (b.dataset.go === 'stack') b.textContent = mine ? t('sk.rail.stack') : t('sk.rail.other'); });
     $('.sk-pin').style.left = { field: '16.6%', niche: '50%', stack: '83.3%' }[rl];
+    { const rs = $('.sk-railsel'); if (rs.value !== rl) rs.value = rl; const o = rs.querySelector('[value="stack"]'), w = mine ? t('sk.rail.stack') : t('sk.rail.other'); if (o.textContent !== w) o.textContent = w; }
     /* the dock: time */
     const mat = A.maturityOf(S.A), sug = nov && !broken ? A.suggest(S.A, 'archniche').dirs : [];
     $('.sk-yr').textContent = today ? t('sk.dock.today') : broken ? t('sk.dock.broken') : t('sk.dock.year', { y: S.A.year });
@@ -875,7 +881,8 @@ export function createStack(host, opts = {}) {
     const G = $('.sk-genes'); G.classList.toggle('on', !!(ok && lvl === 'stack' && !ph && !ins().r)); if (ok && PL[1]) G.classList.toggle('tight', PL[0].y - PL[1].y < 64);   /* close plates: each gene's name beside its choice */
     if (ok && lvl === 'stack' && !ph) $$('.sk-gene').forEach(el => { const k = el.dataset.gene, [lo, hi] = k === 'aim' ? [NR - 1, NR - 1] : GENE_AT[k], y = (PL[lo].y + PL[hi].y - PL[hi].d * 0.7) / 2; el.style.top = y + 'px'; el.style.right = (vw - PL[lo].x + 26) + 'px'; el.style.maxWidth = Math.max(120, PL[lo].x - 44) + 'px'; });
     const M = $('.sk-marks'); M.classList.toggle('on', !!(ok && lvl !== 'field'));
-    if (ok) $$('.sk-marks button').forEach(b => { const m = marks[+b.dataset.mark]; if (!m) return; const i = RUNGS.indexOf(m.rung), q = proj(rc.x + m.at[0] / 100, rc.y + m.at[1] / 100, PL[i].z); b.style.left = q[0] + 'px'; b.style.top = q[1] + 'px'; b.classList.toggle('left', q[0] > vw - ins().r - 190); b.hidden = q[1] < chrome().top - 8 || q[1] > vh - chrome().bot + 10 || q[0] > vw - ins().r - 12; });
+    if (ok) $$('.sk-marks button').forEach(b => { const m = marks[+b.dataset.mark]; if (!m) return; const i = RUNGS.indexOf(m.rung), q = proj(rc.x + m.at[0] / 100, rc.y + m.at[1] / 100, PL[i].z); const rb = ph && RB[i]; if (rb && q[0] + 16 > rb[0] && q[0] - 16 < rb[2] && q[1] + 14 > rb[1] && q[1] - 14 < rb[3]) q[0] = rb[0] - 16;   /* a phone: a mark never covers its rung's readout (#603) */
+      b.style.left = q[0] + 'px'; b.style.top = q[1] + 'px'; b.classList.toggle('left', q[0] > vw - ins().r - 190); b.hidden = q[1] < chrome().top - 8 || q[1] > vh - chrome().bot + 10 || q[0] > vw - ins().r - 12; });
     /* what moved most: each figure beside its rung (on a phone, over the plate's corner where its figure stands); a rung
        out of the picture holds its figure at the edge the rung lies beyond */
     const DB = $('.sk-diffs'), dv = !!(ok && lvl !== 'field' && DF.length); DB.classList.toggle('away', !dv);
@@ -1082,7 +1089,7 @@ export function createStack(host, opts = {}) {
     ctx.fillStyle = C.ink(0.12); ctx.fillRect(x + 4, y + 8, s, s); ctx.fillStyle = MC.panel; ctx.fillRect(x, y, s, s);
     ctx.strokeStyle = C.ink(0.35); ctx.lineWidth = 1; ctx.beginPath(); for (let k = 1; k < 3; k++) { ctx.moveTo(x + k * s / 3, y); ctx.lineTo(x + k * s / 3, y + s); ctx.moveTo(x, y + k * s / 3); ctx.lineTo(x + s, y + k * s / 3); } ctx.stroke();
     ctx.fillStyle = C.acc(0.95); ctx.fillRect(x + 2 * s / 3, y, s / 3, s / 3); ctx.strokeStyle = C.acc(0.95); ctx.lineWidth = 2; ctx.strokeRect(x, y, s, s); }
-  const api = { S, view, cam, A, setLens, outlines: () => Object.assign({}, OUTL), landmarks: () => POP.filter(a => a.built).map(a => ({ key: a.key, ids: a.landmarks.map(k => k.id), ev: pointEv(a), waits: !!a.waits })), card: () => $('.sk-card').hidden ? '' : $('.sk-card').textContent, plotOf: key => ({ n: aimN(), ri: RIDX.get(key) }), paintNow: () => (lens && SL.REPAINT.includes(lens.id) ? SL.paint(R(), lens.id, whoAt) : null), pair: () => { const P = pairNow(shown()); return P && { shape: P.shape, measure: P.measure, gene: P.gene || null, option: P.option || null, chain: P.chain || null, left: P.left, right: P.right || null, split, front: P.shape === 'front' ? frontNow() : null }; }, setSplit, setForkOpt, setNeedB, grown: () => ({ st: S.A, tree: S.T, hist: S.H, slip: S.slip }), backTo, face: () => face, setFace, setStep, step: r => stepAt(r), goField, goNear, goStack, goRung, goOut, setGene, setFine, setAim, grow, port, propose, purpose: () => ({ col: COL, form: PFORM, on: purposeOn }), field: () => ({ POP, CEN, since: SINCE }), ask: () => { proposals = A.agentForks(S.A); ui(); }, busy: () => !!anim, mine: () => [aimN(), mineRi()], at: (n, ri) => { const rc = plotRect(n, ri), b = root.getBoundingClientRect(), a = proj(rc.x + PW / 2, rc.y + PD / 2); return [a[0] + b.left, a[1] + b.top]; }, plates: () => PL, carry: () => Y, materials: () => TURN.vals.slice(), horizon: () => (HZ ? { k: HZ.k, below: RUNGS[HZ.k - 1], above: RUNGS[HZ.k], y: HZ.y } : null), grains: () => { const sh = shown(); return Object.fromEntries(RUNGS.map(r => [r, grainOf(face === 'use' ? sh.Y.V.fid[r] : FX.fidOf(sh.Y.R, r, face))])); }, beat: () => { const b = life.beat; return { bpm: b.bpm, clean: b.clean, falters: b.falters, wreck: b.wreck, right: b.right, pitch: b.pitch, from: life.cracks[0] || null, cracks: life.cracks.slice(), pulses: life.pulses.reduce((o, q) => (o[q.k] = (o[q.k] || 0) + 1, o), {}), at: life.at && life.at.where, sound: heart.on() }; }, marks: () => marks, diffs: () => ({ on: $('.sk-diffs').classList.contains('on') && !$('.sk-diffs').classList.contains('away'), since: performance.now() - dfT, items: $$('.sk-diffs .sk-diff').map(el => { const r = el.getBoundingClientRect(); return { rung: el.dataset.rung, text: el.textContent, x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, off: el.dataset.off || '', opacity: +getComputedStyle(el.parentNode).opacity }; }) }), top: () => stackMarks(QB, 3), lens: () => lens, held: () => !!(held && held.on), RECIPES, RIDX };
+  const api = { S, view, cam, A, setLens, outlines: () => Object.assign({}, OUTL), landmarks: () => POP.filter(a => a.built).map(a => ({ key: a.key, ids: a.landmarks.map(k => k.id), ev: pointEv(a), waits: !!a.waits })), card: () => $('.sk-card').hidden ? '' : $('.sk-card').textContent, plotOf: key => ({ n: aimN(), ri: RIDX.get(key) }), paintNow: () => (lens && SL.REPAINT.includes(lens.id) ? SL.paint(R(), lens.id, whoAt) : null), pair: () => { const P = pairNow(shown()); return P && { shape: P.shape, measure: P.measure, gene: P.gene || null, option: P.option || null, chain: P.chain || null, left: P.left, right: P.right || null, split, front: P.shape === 'front' ? frontNow() : null }; }, setSplit, setForkOpt, setNeedB, grown: () => ({ st: S.A, tree: S.T, hist: S.H, slip: S.slip }), backTo, face: () => face, setFace, setStep, step: r => stepAt(r), goField, goNear, goStack, goRung, goOut, setGene, setFine, setAim, grow, port, propose, purpose: () => ({ col: COL, form: PFORM, on: purposeOn }), field: () => ({ POP, CEN, since: SINCE }), ask: () => { proposals = A.agentForks(S.A); ui(); }, busy: () => !!anim, mine: () => [aimN(), mineRi()], at: (n, ri) => { const rc = plotRect(n, ri), b = root.getBoundingClientRect(), a = proj(rc.x + PW / 2, rc.y + PD / 2); return [a[0] + b.left, a[1] + b.top]; }, plates: () => PL, readouts: () => RB.slice(), carry: () => Y, materials: () => TURN.vals.slice(), horizon: () => (HZ ? { k: HZ.k, below: RUNGS[HZ.k - 1], above: RUNGS[HZ.k], y: HZ.y } : null), grains: () => { const sh = shown(); return Object.fromEntries(RUNGS.map(r => [r, grainOf(face === 'use' ? sh.Y.V.fid[r] : FX.fidOf(sh.Y.R, r, face))])); }, beat: () => { const b = life.beat; return { bpm: b.bpm, clean: b.clean, falters: b.falters, wreck: b.wreck, right: b.right, pitch: b.pitch, from: life.cracks[0] || null, cracks: life.cracks.slice(), pulses: life.pulses.reduce((o, q) => (o[q.k] = (o[q.k] || 0) + 1, o), {}), at: life.at && life.at.where, sound: heart.on() }; }, marks: () => marks, diffs: () => ({ on: $('.sk-diffs').classList.contains('on') && !$('.sk-diffs').classList.contains('away'), since: performance.now() - dfT, items: $$('.sk-diffs .sk-diff').map(el => { const r = el.getBoundingClientRect(); return { rung: el.dataset.rung, text: el.textContent, x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, off: el.dataset.off || '', opacity: +getComputedStyle(el.parentNode).opacity }; }) }), top: () => stackMarks(QB, 3), lens: () => lens, held: () => !!(held && held.on), RECIPES, RIDX };
   /* the questions on the stack, for the card: the strongest at a rung (or across the stack), the one marked at a rung */
   const marksAt = (key, n = 6) => (view.level === 'field' || !onMine() ? [] : stackMarks(QB, n, RUNGS.includes(key) ? [key] : null));
   return {

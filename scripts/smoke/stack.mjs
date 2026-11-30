@@ -370,6 +370,7 @@ export default async function run() {
   }
   await carried();
   await moved();
+  await phonePlates();
 }
 
 /* hold means carry (#579): from the first page's last block, holding its picture carries the square into your stack with
@@ -439,5 +440,36 @@ async function moved() {
         .catch(() => problems.push(tag + ': the figures of what moved most do not fade'));
     }
     await mp.close();
+  }
+}
+
+/* the phone's simpler stack (#603, docs/PHONE.md): at 390 px, day and night, every rung a whole plate on the screen with
+   its one readout on its own plate, the rail folded into a select in one row with the faces, and the picture keeping at
+   least half the screen above the card at rest */
+async function phonePlates() {
+  const { browser3d, base, problems } = S;
+  for (const scheme of ['light', 'dark']) {
+    const tag = 'stack: the phone\'s plates (' + scheme + ')', pp = await browser3d.newPage({ viewport: { width: 390, height: 844 }, colorScheme: scheme, reducedMotion: 'reduce', hasTouch: true });
+    pp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await pp.addInitScript(th => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-theme', th); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-stack'); localStorage.removeItem('osl-lang'); } catch (e) { /* no storage */ } }, scheme);
+    await pp.goto(base + 'index.html#/stack');
+    const res = await pp.waitForFunction(() => { const v = window.__stack; if (!v || v.busy() || v.view.level !== 'stack') return null;
+      const P = v.plates(), RB = v.readouts(), sh = document.querySelector('#stackv .skframe .dockwrap'), sel = document.querySelector('#stackv .sk-railsel'), fc = document.querySelector('#stackv .sk-faces');
+      if (P.length !== 7 || !sh || !sel || !fc) return null;
+      const card = sh.getBoundingClientRect().top, s = sel.getBoundingClientRect(), f = fc.getBoundingClientRect(), out = [];
+      P.forEach((p, i) => { if (p.x < 0 || p.x + p.w + Math.max(p.skew, 0) > innerWidth || p.y - p.d < 0 || p.y > card) out.push('rung ' + i + ' not whole');
+        const r = RB[i]; if (!r) out.push('rung ' + i + ' has no readout'); else if (r[1] < p.y - p.d - 2 || r[3] > p.y + 8 || r[0] < p.x - 2) out.push('readout ' + i + ' off its plate'); });
+      if (card < innerHeight / 2) out.push('the card takes more than half the screen');
+      if (!(s.width > 0 && f.width > 0 && Math.abs(s.top - f.top) < 6 && s.right <= f.left)) out.push('the rail and the faces are not one row');
+      return out.length ? (window.__ppLast = out.join('; '), null) : true; }, null, { timeout: 40000, polling: 500 }).then(() => true, () => false);
+    if (!res) problems.push(tag + ': ' + await pp.evaluate(() => window.__ppLast || 'your stack does not open'));
+    /* the select moves along the rail: Every attempt, then back to your stack */
+    if (res) {
+      await pp.waitForFunction(() => { const v = window.__stack, s = document.querySelector('#stackv .sk-railsel'); if (!v.busy() && v.view.level !== 'field') { s.value = 'field'; s.dispatchEvent(new Event('change', { bubbles: true })); } return v.view.level === 'field' && !v.busy() && s.value === 'field'; }, null, { timeout: 20000, polling: 500 })
+        .catch(() => problems.push(tag + ': the rail\'s select does not open every attempt'));
+      await pp.waitForFunction(() => { const v = window.__stack, s = document.querySelector('#stackv .sk-railsel'); if (!v.busy() && v.view.level !== 'stack') { s.value = 'stack'; s.dispatchEvent(new Event('change', { bubbles: true })); } return v.view.level === 'stack' && !v.busy() && s.value === 'stack'; }, null, { timeout: 20000, polling: 500 })
+        .catch(() => problems.push(tag + ': the rail\'s select does not come back to your stack'));
+    }
+    await pp.close();
   }
 }
