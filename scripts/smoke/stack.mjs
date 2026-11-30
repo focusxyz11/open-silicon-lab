@@ -372,6 +372,7 @@ export default async function run() {
   await moved();
   await phonePlates();
   await ghost();
+  await yourSwitch();
 }
 
 /* hold means carry (#579): from the first page's last block, holding its picture carries the square into your stack with
@@ -502,4 +503,29 @@ async function ghost() {
       .catch(() => problems.push(tag + ': after your own change to 0.35 V the ghost does not follow your machine to the wreck'));
     await gp.close();
   }
+}
+
+/* your switch (#611): kept from the lab where it was invented (src/v2/stack/keep.js keepSwitch), the stack opens on it,
+   says what moved most, and the address carries it (?version=<recipe>@<switch>), so a reload keeps it; a known material
+   the line melts (germanium in the anneal) cracks the switch rung. Desktop at night */
+async function yourSwitch() {
+  const { browser3d, base, problems } = S;
+  const tag = 'stack: your switch', yp = await browser3d.newPage({ viewport: { width: 1280, height: 820 }, colorScheme: 'dark', reducedMotion: 'reduce' });
+  yp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+  await yp.addInitScript(() => { try { if (sessionStorage.getItem('osl-smoke-sw')) return; sessionStorage.setItem('osl-smoke-sw', '1'); localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-stack'); localStorage.removeItem('osl-lang'); } catch (e) { /* no storage */ } });
+  await yp.goto(base + 'index.html#/stack/switch');
+  const open = await yp.waitForFunction(() => { const v = window.__stack; return !!v && !v.busy() && v.view.level === 'rung'; }, null, { timeout: 40000, polling: 500 }).then(() => true, () => false);
+  if (!open) { problems.push(tag + ': the stack does not open on the switch rung'); await yp.close(); return; }
+  await yp.evaluate(() => import(new URL('src/v2/stack/keep.js', location.href).href).then(m => { m.keepSwitch(localStorage, { mat: 'si', shape: 'gaa', mech: 'nc' }); }));
+  /* away and back, as from the lab (redone while the switch has not arrived) */
+  await yp.waitForFunction(() => { const v = window.__stack;
+    if (v.S.F.shape !== 'gaa') { location.hash = location.hash.startsWith('#/stack/switch') ? '#/stack' : '#/stack/switch'; return false; }
+    return v.S.F.mech === 'nc' && /%40si%2Fgaa%2Fnc/.test(location.hash) && v.diffs().items.length > 0; }, null, { timeout: 30000, polling: 1000 })
+    .catch(async () => problems.push(tag + ': a switch kept from the lab does not arrive on the stack with what moved most and its address: ' + await yp.evaluate(() => JSON.stringify({ F: window.__stack.S.F, hash: location.hash, d: window.__stack.diffs() }))));
+  await yp.reload();
+  await yp.waitForFunction(() => { const v = window.__stack; return !!v && !v.busy() && v.S.F.shape === 'gaa' && v.S.F.mech === 'nc' && /%40si%2Fgaa%2Fnc/.test(location.hash); }, null, { timeout: 40000, polling: 500 })
+    .catch(() => problems.push(tag + ': a reload does not keep your switch'));
+  await yp.waitForFunction(() => { const v = window.__stack; if (!v || v.busy()) return false; if (v.S.F.mat !== 'ge') { v.setFine('mat', 'ge'); return false; } return v.beat().cracks[0] === 'switch' && /%40ge%2F/.test(location.hash); }, null, { timeout: 20000, polling: 700 })
+    .catch(() => problems.push(tag + ': germanium, melted by the anneal, does not crack the switch rung'));
+  await yp.close();
 }

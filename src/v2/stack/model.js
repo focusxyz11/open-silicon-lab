@@ -57,10 +57,14 @@ export function beatOf(R) {
   return { bpm, clean, wreck: m.right < 0.2, falters: clean < 0.9, pitch: 52 + 40 * clamp(Math.log10(Math.max(c.clock, 1) / 1e6) / 3.5, 0, 1), right: m.right, aps: m.aps };
 }
 /* the breaks open on a stack: the rungs where copies go wrong, from the gate up (a gate's copies, the block's sums, the
-   chip's instructions, the mind's answers), at most three, each a crack on its rung. A wrong copy climbs from the first */
+   chip's instructions, the mind's answers), at most three, each a crack on its rung. A wrong copy climbs from the first.
+   Below them the switch (#611): a known material the line's hottest step after it goes in would melt (src/engines/switch.js
+   survives, fabline.js heatAfter). An invented material never cracks here: nobody has made it, so it stays a guess (its
+   grain), never a factory's */
 const WRONG = { gate: h => h.fail, block: h => h.aluWrong, chip: h => h.wrong, mind: h => 1 - h.right / RIGHT0 };
+export const meltsOf = R => { const s = R.rungs.switch; return !!(s && s.hands && s.hands.survives === false && !String((s.more || {}).spec || '').startsWith('own')); };
 export function cracksOf(R, most = 3) {
-  const out = [];
+  const out = meltsOf(R) ? ['switch'] : [];
   for (const r of ['gate', 'block', 'chip', 'mind']) { const h = R.rungs[r] && R.rungs[r].hands; if (h && WRONG[r](h) > (r === 'mind' ? 0.1 : 1e-12)) out.push(r); }
   return out.slice(0, most);
 }
@@ -81,7 +85,7 @@ export function see(R) {
     if (R.broken) fig.switch = [[t('sk.f.turnsOff'), t('sk.f.never'), true], [t('sk.f.swing'), s.swing.toFixed(0) + ' mV'], [t('sk.f.vmin'), '—', true]];
     else {
       const G = r.gate.hands, speed = (P.T0 * 1e-12 * P.LIB[F.lib].delay) / G.delay;
-      fig.switch = [[t('sk.f.vmin'), s.vmin.toFixed(2) + ' V', F.V < s.vmin], [t('sk.f.swing'), s.swing.toFixed(0) + ' mV'], [t('sk.f.speed'), times(speed), speed < 1 / 3]];
+      fig.switch = [[t('sk.f.vmin'), s.vmin.toFixed(2) + ' V', F.V < s.vmin], [t('sk.f.swing'), s.swing.toFixed(0) + ' mV'], meltsOf(R) ? [t('sk.f.melts'), t('sk.f.meltsAt', { c: r.atom.hands && SW.materialOf(F.mat) ? SW.materialOf(F.mat).melt : '' }), true] : [t('sk.f.speed'), times(speed), speed < 1 / 3]];
       fig.gate = [[t('sk.f.delay'), fmtT(G.delay)], [t('sk.f.energy'), fmtE(G.energy)], [t('sk.f.wrong'), oneIn(G.fail), G.fail > 1e-12]];
       way.gate = t('sk.lib.' + F.lib);
     }

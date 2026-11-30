@@ -21,6 +21,11 @@
                at once, so the two can be told apart), and once per need under a name;
                or an attempt at a front where two lenses meet (#326, FRONTS below): the values of the front's two
                controls, a point the front's model places on its chart; new among the attempts there;
+               or an attempt at a switch (#612, src/engines/switch.js): its short word (sw: the material, its shape and
+               how it switches, an invented material's dials in it), against today's silicon fin and the 60 mV line. It
+               must turn off cleanly and be new among the attempts; its facts are the switch engine's answer, and an
+               invented material outside the band the known materials make is marked a guess, which wins nothing
+               (switchAttemptsAt below: the points on the 60 mV front);
                or an attempt at an architecture nobody has built (#410, src/engines/arch.js): its history (the recipe
                it started from, the focus of each year, the forks and stones in order) and the needs it claims its
                recipe wins at the end. The ledger grows it again with the same engine: a claimed win the replay does
@@ -74,6 +79,7 @@ import { needOf as machineNeed } from '../data/blocks.js';
 import { NEEDS as CHOICE_NEEDS, designOf as choiceOf, reasonOk } from './thousand.js';
 import { kitchen, levelOf as chefLevel, problem as chefProblem, normalPlan as chefPlan, LEVER_IDS as CHEF_LEVERS } from './bits.js';
 import * as Arch from './arch.js';
+import * as SW from './switch.js';
 import { ARCH_AGENTS } from './population.js';
 import { DAY_CAP, PAST } from '../data/field.js';
 
@@ -89,7 +95,7 @@ const FIELDS = {
   break: ['kind', 'of', 'by', 'github', 'made', 'ai', 'words', 'case', 'about'],
   /* a try: cases that were meant to break a design and did not. The trace of an attack that failed: what a
      design has survived is why it can be trusted, and where the next attacker need not look */
-  try: ['kind', 'of', 'by', 'github', 'made', 'ai', 'words', 'cases', 'puzzle', 'machine', 'chef', 'front', 'plan', 'choice', 'pick', 'arch', 'season', 'about'],
+  try: ['kind', 'of', 'by', 'github', 'made', 'ai', 'words', 'cases', 'puzzle', 'machine', 'chef', 'front', 'plan', 'choice', 'pick', 'arch', 'season', 'sw', 'about'],
   question: ['kind', 'at', 'part', 'under', 'q', 'noticed', 'by', 'github', 'made', 'ai', 'about'],
   report: ['kind', 'at', 'part', 'say', 'words', 'by', 'github', 'made', 'ai'],
   fix: ['kind', 'of', 'words', 'pr', 'by', 'github', 'made', 'ai'],
@@ -126,6 +132,13 @@ export const FRONTS = { 'eff.geo': { level: 'block', plan: ['p', 'n'] } };
 const tenth = v => typeof v === 'number' && v >= 0 && v <= 1 && Math.abs(v * 10 - Math.round(v * 10)) < 1e-9;
 const frontPlanOk = (F, p) => p && typeof p === 'object' && !Array.isArray(p) && Object.keys(p).length === F.plan.length && F.plan.every(k => tenth(p[k]));
 const frontKey = (F, p) => F.plan.map(k => Math.round(p[k] * 10)).join(',');
+/* an attempt at a switch (#612): the switch engine's answer as an entry keeps it, each number to four figures so the
+   replay is the same everywhere; energy and speed against today's silicon fin (1 is silicon) */
+const sig = v => (Number.isFinite(v) ? +v.toPrecision(4) : null);
+export function switchFacts(r) {
+  return { swing: sig(r.swing), vmin: sig(r.vmin), energy: sig(r.energy), speed: sig(r.speed), steep: !!r.steep, pair: !!r.pair, survives: !!r.survives,
+    own: !!r.own, inBand: !!r.inBand, guess: !!r.own && !r.inBand, status: r.own ? 'guess' : r.status, goals: SW.GOALS.filter(k => r.goals[k]) };
+}
 /* a report's place: the site's own address, as the bar shows it (#/line/print, #/dive/gate, #/build/record), read
    plainly (a challenge of the community's is #/do/break:<entry> or #/do/job:<piece>) */
 export const PLACE = /^#\/[a-z0-9._:\/-]{0,80}$/;
@@ -202,6 +215,17 @@ export function checkEntry(e, W) {
   /* a choice among a thousand that pass: a need, one of its designs, and the reason in one line of the chooser's own
      words; a person or an AI, once per need under a name. Its facts are how the design treats each person around the
      need (src/engines/thousand.js LEAN): the ledger keeps the choice, and never ranks it */
+  /* an attempt at a switch: its short word, the engine's own spelling of it, a switch that turns off cleanly, new among the
+     attempts; refused with any other kind of attempt's fields (it is checked first among the attempts, so no other
+     kind's check sees an sw) */
+  if (e.kind === 'try' && e.sw != null) {
+    if (['of', 'cases', 'puzzle', 'machine', 'chef', 'front', 'plan', 'choice', 'pick', 'arch', 'season'].some(k => e[k] != null)) return no('fields');
+    if (typeof e.sw !== 'string' || e.sw.length > 80 || SW.specKey(SW.specOf(e.sw)) !== e.sw) return no('sw');
+    if (!plain(e.words || '', 0, 300)) return no('words');
+    const r = SW.switchOf(SW.specOf(e.sw)); if (!r.clean) return no('swLeaks');
+    if ((W.switches || []).some(id => W.byId[id].sw === e.sw)) return no('same');
+    return { ok: true, facts: switchFacts(r) };
+  }
   if (e.kind === 'try' && e.choice != null) {
     if (!own(CHOICE_NEEDS, e.choice)) return no('choice');
     if (e.of != null || e.cases != null || e.puzzle != null || e.machine != null || e.chef != null || e.front != null || e.plan != null || e.arch != null) return no('fields');
@@ -363,7 +387,7 @@ const table = () => Object.create(null);
 const beats = (a, b) => a.facts.transistors <= b.facts.transistors && a.facts.ps <= b.facts.ps && (a.facts.transistors < b.facts.transistors || a.facts.ps < b.facts.ps);
 /* opts (for the tests): the engine's season and the closed seasons' record, as they would stand after a season closes */
 export function settle(list, opts = {}) {
-  const W = { version: Number.isInteger(opts.version) ? opts.version : Arch.VERSION, past: isObj(opts.past) ? opts.past : PAST, entries: [], byId: table(), pieces: table(), cases: table(), puzzles: table(), machines: table(), chef: table(), fronts: table(), choices: table(), arch: [], archPast: [], archOver: [], archState: table(), purposes: [], purposesPast: [], genome: [], refused: [], feed: [] };
+  const W = { version: Number.isInteger(opts.version) ? opts.version : Arch.VERSION, past: isObj(opts.past) ? opts.past : PAST, entries: [], byId: table(), pieces: table(), cases: table(), puzzles: table(), machines: table(), chef: table(), fronts: table(), switches: [], choices: table(), arch: [], archPast: [], archOver: [], archState: table(), purposes: [], purposesPast: [], genome: [], refused: [], feed: [] };
   const daily = table();
   const key = x => (isObj(x) && typeof x.id === 'string' ? x.id : '');
   (Array.isArray(list) ? list : []).slice().sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0)).forEach(raw => {
@@ -395,6 +419,7 @@ export function settle(list, opts = {}) {
         W.feed.push({ type: 'attempted', id: e.id });
       }
     }
+    else if (e.kind === 'try' && e.sw != null) { W.switches.push(e.id); e.state = e.facts.guess ? 'guess' : 'tried'; W.feed.push({ type: 'attempted', id: e.id }); }
     else if (e.kind === 'try' && e.front != null) { (W.fronts[e.front] = W.fronts[e.front] || []).push(e.id); e.state = 'stands'; W.feed.push({ type: 'attempted', id: e.id }); }
     else if (e.kind === 'try' && e.chef != null) { (W.chef[e.chef] = W.chef[e.chef] || []).push(e.id); e.state = 'front'; W.feed.push({ type: 'attempted', id: e.id }); }
     else if (e.kind === 'try' && e.machine != null) { (W.machines[e.machine] = W.machines[e.machine] || []).push(e.id); e.state = 'front'; W.feed.push({ type: 'attempted', id: e.id }); }
@@ -547,6 +572,18 @@ export function frontAttemptsAt(W, key, score) {
   const A = ((W.fronts || {})[key] || []).map(id => W.byId[id]).map((e, i) => { const r = score(e.plan); return { n: i + 1, id: e.id, by: e.by, made: e.made, words: e.words || '', plan: e.plan, draft: !!e.draft, x: r.x, y: r.y }; });
   const better = (o, a) => o.x <= a.x && o.y <= a.y && (o.x < a.x || o.y < a.y);
   A.forEach((a, i) => { a.state = A.some((o, j) => o !== a && (better(o, a) || (j < i && o.x === a.x && o.y === a.y))) ? 'beaten' : 'front'; });
+  return A;
+}
+/* the attempts at a switch (#612), in the order kept, each a point against the 60 mV line: x its swing (mV per tenfold,
+   the line at SW.swingLimit()), y its energy against today's silicon fin. An attempt is on the ledger's front while no
+   other beats it on both (a steeper swing and less energy, or one equal and the other better; an equal one that came
+   later is behind). A guess (an invented material outside the band) is drawn, beats nothing and is never on the front.
+   people and agents are never mixed (made: ai or program is an agent's). Read from the entries alone: nobody votes */
+export function switchAttemptsAt(W) {
+  const A = ((W && W.switches) || []).map(id => W.byId[id]).map((e, i) => ({ n: i + 1, id: e.id, by: e.by, made: e.made, words: e.words || '', sw: e.sw, draft: !!e.draft,
+    x: e.facts.swing, y: e.facts.energy, guess: !!e.facts.guess, steep: !!e.facts.steep, agent: ARCH_AGENTS.includes(e.made), facts: e.facts }));
+  const fair = A.filter(a => !a.guess), better = (o, a) => o.x <= a.x && o.y <= a.y && (o.x < a.x || o.y < a.y);
+  A.forEach((a, i) => { a.state = a.guess ? 'guess' : fair.some(o => o !== a && (better(o, a) || (o.n < a.n && o.x === a.x && o.y === a.y))) ? 'beaten' : 'front'; });
   return A;
 }
 /* the choices kept for a need of A thousand that pass, as two groups that are never mixed: people's and AI agents',
