@@ -236,6 +236,16 @@
  "page.lat.path.living.d": "Strands of DNA that compute in a tube, then circuits grown inside living cells: a switch, gates written in a chip designer’s language, a counter.",
  "page.lat.path.spec.t": "One spec, many matters",
  "page.lat.path.spec.d": "One job, adding numbers, done in dominoes, silicon, light, DNA and living cells. What changes from matter to matter, and what stays the same?",
+ "page.lat.path.yours.t": "Your stack",
+ "page.lat.path.yours.d": "The cells your own stack crosses, from its matter at the bottom to the mind at the top. Change a gene or your switch in the stack, and the path moves with it.",
+ "page.lat.yours": "Yours",
+ "page.lat.yourSwitch": "Your switch",
+ "page.lat.yourRecipe": "Your recipe, grown",
+ "page.lat.tried": {
+  "one": "{n} attempt here",
+  "other": "{n} attempts here"
+ },
+ "page.lat.triedT": "Attempts kept in the ledger at this cell, by people and agents: open where they were made",
  "page.lat.q.everyday.switch": "A domino switches once, and someone must stand it up again. Could everyday matter set itself back?",
  "page.lat.q.everyday.processor": "Could dominoes or water run any program, not only the one they were laid out for?",
  "page.lat.q.everyday.intelligence": "Could everyday matter ever learn from what happens to it?",

@@ -115,4 +115,18 @@ export default async function run() {
     await bp.waitForFunction(() => { const a = document.querySelector('#page .cwmap [data-backin]'); if (a && location.hash.startsWith('#/log')) a.click(); return location.hash === '#/dive/gate' && !document.getElementById('diveui').hidden; }, null, { timeout: 60000, polling: 1500 })
       .catch(() => problems.push(tag + ': Back in on the Map does not return to the gate'));
     await bp.close(); }
+  /* the lattice as one map of many (#614): a switch kept at the switch's lab stands in its cell (another material than
+     silicon: the open column's), leading back to the lab; your own path is offered beside the six and, lit from the
+     address, lights the cells your stack crosses (today's recipe: silicon's seven), numbered and wired, and no more */
+  { const tag = 'lattice yours', yp = await browser.newPage({ viewport: { width: 1280, height: 800 } }); yp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await yp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'flat'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.setItem('osl-switch-v1', JSON.stringify({ sw: 'gan/fin/therm' })); } catch (e) { /* no storage */ } });
+    await yp.goto(base + 'index.html#/log/lattice/yours');
+    await yp.waitForFunction(() => { const L = document.querySelector('#page .lat'); if (!L) return false; const lit = [...L.querySelectorAll('.lat-c.lit')];
+      return L.querySelectorAll('.lat-c').length === 49 && !!L.querySelector('.lat-c[data-cell="yours.switch"] .lat-yr[href$="/transistor"]') && L.querySelectorAll('.lat-yr').length === 1 &&
+        !!L.querySelector('[data-latpath="yours"][aria-pressed="true"]') && lit.length === 7 && lit.every(c => c.dataset.m === 'silicon' && c.querySelector('.lat-n')) && L.querySelectorAll('.lat-wire path[marker-end]').length === 6; }, null, { timeout: 30000, polling: 500 })
+      .catch(() => problems.push(tag + ': a switch kept does not stand in its cell, or your path does not light the cells your stack crosses'));
+    await yp.waitForFunction(() => { const b = document.querySelector('#page .lat [data-latpath="yours"]'); if (b && b.getAttribute('aria-pressed') === 'true') b.click();
+      const L = document.querySelector('#page .lat'); return !!L && location.hash === '#/log/lattice' && !L.querySelector('.lat-c.lit') && !!L.querySelector('.lat-yr'); }, null, { timeout: 20000, polling: 500 })
+      .catch(() => problems.push(tag + ': your path chosen again does not go out'));
+    await yp.close(); }
 }

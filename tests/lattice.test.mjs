@@ -94,3 +94,107 @@ test('the lattice is an arrangement of your stack\'s ladder: every layer and eve
   assert.deepEqual(heads.map(m => m[1]), MATTERS);
   heads.forEach(([, m, w]) => assert.equal(w, EN[m === 'silicon' ? 'page.lat.spine' : 'page.lat.fork'], m));
 });
+
+/* one map of many (#614): each cell says what you made there and how many attempts the ledger keeps there, each a way
+   back to where it was made, and your own stack can be lit as a path. The lattice owns none of it: it reads your stack
+   as kept, your switch and the ledger's settled entries (src/v2/lattice.js mineOf, attemptsOf) */
+test('what is yours: nothing kept, nothing marked; a switch stands in its matter\'s cell, a recipe where it leaves today\'s computer', async () => {
+  const { mineOf, switchCell, recipeCell, stackPath } = await import('../src/v2/lattice.js');
+  const { TODAY } = await import('../src/engines/arch.js');
+  const { EXAMPLE, RUNGS, LAYER } = await import('../src/data/path.js');
+  for (const o of [undefined, {}, { recipe: TODAY, fine: EXAMPLE, sw: null, attempts: [] }]) assert.deepEqual(mineOf(o), { cells: {}, path: null }, 'nothing kept marks nothing');
+  /* a switch: silicon's own cell, or the open column for any other material, the lab's way back to the switch's lab */
+  assert.equal(switchCell('si/gaa/therm'), 'silicon.switch');
+  for (const sw of ['gan/fin/therm', 'cnt/gaa/tunnel', 'own:1.5:3000:800:10000000000/fin/therm']) assert.equal(switchCell(sw), 'yours.switch', sw);
+  let M = mineOf({ sw: 'si/gaa/therm' });
+  assert.deepEqual(M.cells, { 'silicon.switch': { yours: [{ k: 'switch', href: '#/do/transistor' }], tried: [] } });
+  M = mineOf({ sw: 'gan/fin/therm' });
+  assert.deepEqual(Object.keys(M.cells), ['yours.switch']); assert.equal(M.cells['yours.switch'].yours[0].href, '#/do/transistor');
+  /* the stack's own switch counts when it is not today's fin, and leads to the stack; the lab's, when kept, is the one */
+  M = mineOf({ recipe: TODAY, fine: Object.assign({}, EXAMPLE, { mat: 'ge' }) });
+  assert.deepEqual(M.cells['yours.switch'].yours, [{ k: 'switch', href: '#/stack/switch' }]);
+  M = mineOf({ recipe: TODAY, fine: Object.assign({}, EXAMPLE, { mat: 'ge' }), sw: 'gan/fin/therm' });
+  assert.equal(Object.values(M.cells).flatMap(c => c.yours).length, 1, 'one switch, never two');
+  /* a recipe: in its carrier's matter, at the lowest rung it changes (the atom only when the matter does) */
+  const r = g => recipeCell(Object.assign({}, TODAY, g));
+  assert.equal(r({}), null, 'today\'s own recipe stands nowhere');
+  assert.deepEqual(r({ carrier: 'living' }), { cell: 'neurons.physics', rung: 'atom' });
+  assert.deepEqual(r({ carrier: 'light', where: 'near' }), { cell: 'light.physics', rung: 'atom' });
+  assert.deepEqual(r({ carrier: 'spikes' }), { cell: 'silicon.switch', rung: 'switch' });
+  assert.deepEqual(r({ where: 'near', shape: 'swarm' }), { cell: 'silicon.sums', rung: 'block' });
+  assert.deepEqual(r({ told: 'events' }), { cell: 'silicon.processor', rung: 'chip' });
+  M = mineOf({ recipe: Object.assign({}, TODAY, { told: 'events' }), fine: EXAMPLE });
+  assert.deepEqual(M.cells, { 'silicon.processor': { yours: [{ k: 'recipe', href: '#/stack/chip' }], tried: [] } });
+  /* your path: the seven rungs in their matter, a living recipe passing switch to chip by */
+  assert.deepEqual(M.path.strands, [RUNGS.map(x => 'silicon.' + LAYER[x])]);
+  assert.deepEqual(stackPath(Object.assign({}, TODAY, { carrier: 'living' })).strands, [['neurons.physics', 'neurons.machine', 'neurons.intelligence']]);
+  assert.deepEqual(stackPath(Object.assign({}, TODAY, { carrier: 'light' })).strands[0], RUNGS.map(x => 'light.' + LAYER[x]));
+  /* a stack of silicon on a switch of another material: the atom and the switch in the open column, the rest silicon */
+  assert.deepEqual(stackPath(TODAY, Object.assign({}, EXAMPLE, { mat: 'gan' })).strands[0].slice(0, 3), ['yours.physics', 'yours.switch', 'silicon.logic']);
+  /* every cell of every path is a cell of the lattice */
+  for (const g of [{}, { carrier: 'living' }, { carrier: 'light' }, { carrier: 'reversible' }]) stackPath(Object.assign({}, TODAY, g)).strands.flat().forEach(k => assert.ok(KEYS.has(k), k));
+});
+
+test('the ledger\'s attempts: each counted once, in one cell, read by what it carries, drafts left out', async () => {
+  await import('./ledger.setup.mjs');
+  const { collect } = await import('../scripts/ledger.mjs');
+  const { settle } = await import('../src/engines/ledger.js');
+  const { ledgerAttempts } = await import('../src/engines/population.js');
+  const { mineOf, attemptsOf, attemptCell, recipeCell } = await import('../src/v2/lattice.js');
+  const { VERSION } = await import('../src/engines/arch.js');
+  /* the current season's attempts only (a closed season's are its record, src/engines/population.js); the examples kept
+     today are of a closed season, so they are read again as this season's */
+  const W = settle(collect()), past = W.entries.filter(e => e.arch && e.past);
+  assert.deepEqual(attemptsOf(past), [], 'a closed season\'s attempts are history, not counted');
+  const now = past.map(e => { const x = Object.assign({}, e, { season: VERSION }); delete x.past; delete x.ok; return x; });
+  const atts = attemptsOf(W.entries.concat(now));
+  assert.equal(new Set(atts.map(a => a.id)).size, atts.length, 'an attempt is read once');
+  /* the ledger may already hold this season's attempts (a switch tried, #612): they are read too, once */
+  const base = attemptsOf(W.entries).length;
+  assert.equal(atts.length, base + now.length, 'every attempt of this season is read');
+  assert.ok(atts.length >= 2, 'the ledger keeps attempts at an architecture');
+  const placed = atts.filter(a => attemptCell(a)), M = mineOf({ attempts: atts });
+  const counted = Object.values(M.cells).flatMap(c => c.tried).reduce((n, x) => n + x.n, 0);
+  assert.equal(counted, placed.length, 'each attempt counted once, in one cell');
+  assert.equal(M.path, null, 'what others tried is not yours: no path');
+  for (const a of ledgerAttempts(now)) { const c = recipeCell(a.g); if (c) assert.equal(M.cells[c.cell].tried.find(x => x.href === '#/stack/field').n >= 1, true, a.id); }
+  /* drafts are yours and not yet kept: left out */
+  const first = W.entries.find(e => e.arch);
+  assert.equal(attemptsOf([Object.assign({}, first, { draft: true })]).length, 0);
+  /* read by what an attempt carries, not by its kind: a switch tried (as #612 keeps one), or a cell named */
+  const sw = attemptsOf([{ id: '2026-11-30-try-x-switch-aaaa', kind: 'try', sw: 'gan/fin/therm' }]);
+  assert.deepEqual(sw, [{ id: '2026-11-30-try-x-switch-aaaa', sw: 'gan/fin/therm', at: '#/do/transistor' }]);
+  assert.deepEqual(mineOf({ attempts: sw.concat(sw) }).cells, { 'yours.switch': { yours: [], tried: [{ href: '#/do/transistor', n: 2 }] } });
+  assert.equal(attemptCell({ matter: 'light', layer: 'logic' }), 'light.logic');
+  assert.equal(attemptCell({ matter: 'stone', layer: 'logic' }), null);
+  assert.equal(attemptCell({ kind: 'try' }), null);
+});
+
+test('the lattice with nothing yours is drawn as it was; with something, it stands in its cell, leads back, and your path lights', async () => {
+  const { useTexts } = await import('../src/core/i18n.js'); useTexts(EN, 'en');
+  const { latticeHtml, mineOf } = await import('../src/v2/lattice.js');
+  const { TODAY } = await import('../src/engines/arch.js');
+  const { EXAMPLE } = await import('../src/data/path.js');
+  const base = { path: null, matter: 'silicon', FACT, been: {}, chOf: id => CHALLENGES.find(c => c.id === id) || null, titleOf: c => c.id, doHref: c => '#/do/' + c.id, isDone: () => false, levelHref: (p, d) => '#/dive/' + d, proposals: [] };
+  const today = latticeHtml(base);
+  assert.equal(latticeHtml(Object.assign({}, base, { mine: mineOf({}) })), today, 'nothing kept: byte for byte as before');
+  assert.equal(latticeHtml(Object.assign({}, base, { mine: mineOf({ recipe: TODAY, fine: EXAMPLE }) })), today);
+  assert.equal(latticeHtml(Object.assign({}, base, { path: 'yours', mine: mineOf({}) })), today, 'your path asked for with nothing yours lights nothing');
+  assert.ok(!today.includes('data-latpath="yours"'));
+  /* a switch kept and a recipe grown: both in their cells, each a way back */
+  const mine = mineOf({ recipe: Object.assign({}, TODAY, { carrier: 'living' }), fine: EXAMPLE, sw: 'gan/fin/therm', attempts: [{ sw: 'cnt/gaa/therm', at: '#/do/transistor' }] });
+  const h = latticeHtml(Object.assign({}, base, { mine })), cell = k => h.split('data-cell="' + k + '"')[1].split('<div class="lat-c')[0];
+  assert.match(cell('yours.switch'), /<a class="lat-yr" href="#\/do\/transistor">/);
+  assert.match(cell('yours.switch'), new RegExp('<a class="lat-tried" href="#/do/transistor"[^>]*>' + EN['page.lat.tried'].one.replace('{n}', '1') + '</a>'));
+  assert.match(cell('neurons.physics'), /<a class="lat-yr" href="#\/stack\/atom">/);
+  assert.match(h, /class="lat-c [^"]*mine" data-cell="yours.switch"/);
+  assert.equal((h.match(/class="lat-yr"/g) || []).length, 2, 'each thing of yours once');
+  assert.match(h, /data-latpath="yours" aria-pressed="false"/);
+  assert.equal((h.match(/class="lat-c [^"]*\blit\b/g) || []).length, 0, 'yours is never lit unless chosen');
+  /* lit: the cells your stack crosses, numbered, kept on the lattice for its wire */
+  const lit = latticeHtml(Object.assign({}, base, { path: 'yours', matter: 'neurons', mine }));
+  assert.match(lit, /data-path="yours" data-strand="neurons.physics neurons.machine neurons.intelligence"/);
+  assert.deepEqual([...lit.matchAll(/class="lat-c[^"]* lit[^"]*" data-cell="([\w.]+)"/g)].map(m => m[1]).sort(), ['neurons.intelligence', 'neurons.machine', 'neurons.physics']);
+  assert.match(lit, /data-latpath="yours" aria-pressed="true"/);
+  assert.equal((lit.match(/class="lat-c[ "]/g) || []).length, 49);
+});

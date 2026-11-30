@@ -193,7 +193,10 @@ export default async function run() {
     /* the end of the page: the camera stays on your stack, and at its foot the less important things (the sources, the
        lab's home, how to join, the licence); the last step goes inside your stack, carrying the square (#579) */
     await play('the end of the page does not stay on your stack', () => { const e = document.getElementById('home'); if (e.scrollTop < e.scrollHeight - e.clientHeight - 2) e.scrollTop = e.scrollHeight; return window.__hold.state().cur === 'island' && !!window.__p('island').querySelector('a.goin') && !document.getElementById('hd-root').classList.contains('landing'); }, null, 20000);
-    await play('the foot of the first page does not hold the sources, the lab\'s home and its licence', () => { const f = document.querySelector('#hd-root .b-end footer'); return !!f && !!f.querySelector('button.bbtn') && f.querySelectorAll('a[href^="https://github.com/focusxyz11/open-silicon-lab"][target="_blank"]').length === 3 && f.getBoundingClientRect().bottom <= innerHeight + 1 && !document.querySelector('.bar .hbar > .bbtn'); }, null, 20000);
+    /* unsteady: the end of the page was reached once, above, and the page may still grow under it (a word or a block
+       filled in late), leaving the foot below the window; so the move to the end is made again in the poll */
+    await play('the foot of the first page does not hold the sources, the lab\'s home and its licence', () => { const e = document.getElementById('home'); if (e.scrollTop < e.scrollHeight - e.clientHeight - 2) e.scrollTop = e.scrollHeight;
+      const f = document.querySelector('#hd-root .b-end footer'); return !!f && !!f.querySelector('button.bbtn') && f.querySelectorAll('a[href^="https://github.com/focusxyz11/open-silicon-lab"][target="_blank"]').length === 3 && f.getBoundingClientRect().bottom <= innerHeight + 1 && !document.querySelector('.bar .hbar > .bbtn'); }, null, 20000);
     await play('the last step does not go inside your stack', () => { if (/^#\/stack\//.test(location.hash)) return true; const e = document.getElementById('home'); if (e.scrollTop < e.scrollHeight - e.clientHeight - 2) { e.scrollTop = e.scrollHeight; return false; }
       const b = document.querySelector('#hd-root .b-step .sn'); if (b && !window.__hold.state().fly) b.click(); return false; }, null, 20000);
     await play('your stack does not open from the last step', () => { const v = document.getElementById('stackv'); return document.getElementById('home').hidden && !!v && !v.hidden && !document.querySelector('.bar .hbar'); }, null, 30000);
@@ -209,6 +212,7 @@ export default async function run() {
   await kept();
   await landing();
   await phoneHold();
+  await phoneCards();
   await ownCards();
   await wallCard();
 }
@@ -349,7 +353,14 @@ async function fitted() {
     /* a turn, and back, keeps the place: in the fifty years and on a block (once the page is laid out for the window it
        was turned to: until then the place it had is still true, and the check would pass before the turn was made) */
     for (const [k, a, ok] of [['set', 17.3, 'window.__hold.state().laid && Math.abs(window.__hold.state().d - 17.3) < .05'], ['go', 'machine', "window.__hold.state().laid && window.__hold.state().cur === 'machine'"]]) {
-      await fp.evaluate(([k, a]) => window.__hold[k](a), [k, a]);
+      /* unsteady on CI (the page found at the end, on your stack, after the turn): the turn came in the same moment as the
+         move, before the page had come to rest at the place, and a slow runner could turn it while the place it keeps
+         through a turn (src/v2/hold.js here, restore) was not yet the one it moved to. So the move is made, again in the
+         poll, until the page is at that place, laid out, not flying and still for a poll; then it is turned */
+      await fp.waitForFunction(([k, a, ok]) => { const st = window.__hold.state(), y = document.getElementById('home').scrollTop;
+        if (!new Function('return ' + ok)() || st.fly) { window.__hold[k](a); window.turnY = null; return false; }
+        const still = window.turnY === y; window.turnY = y; return still; }, [k, a, ok], { timeout: 20000, polling: 500 })
+        .catch(() => problems.push(tag + ': the page does not come to rest at ' + a + ' before it is turned'));
       for (const [vw, vh] of [[fh, fw], [fw, fh]]) { await fp.setViewportSize({ width: vw, height: vh });
         /* where it was instead, said with the problem */
         await fp.waitForFunction(ok, null, { timeout: 15000 }).catch(async () => problems.push(tag + ': turned to ' + vw + '×' + vh + ' at ' + a + ', the page loses its place (' + (await fp.evaluate(() => JSON.stringify([location.hash, window.__hold.state().cur, +window.__hold.state().d.toFixed(2), document.getElementById('home').scrollTop]))) + ')')); }
@@ -560,5 +571,31 @@ async function phoneHold() {
   await c.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   if (seen.max < 6.5) problems.push(tag + ': a held finger does not carry the count through several doublings and the first moment (' + seen.max.toFixed(1) + ')');
   if (seen.gone) problems.push(tag + ': the hold button goes away under the finger before the wall');
+  await ctx.close();
+}
+
+/* a phone (#636): each block after the wall arrives with its name in view, in the one card under its picture that also
+   holds its thing to try; a moment's card stays clear of the hold button and ends inside the window (taller, it scrolls) */
+async function phoneCards() {
+  const { browser3d, base, problems } = S, tag = 'home: the cards on a phone';
+  const ctx = await browser3d.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, colorScheme: 'light' });
+  const cp = await ctx.newPage(); cp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+  await cp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.removeItem('osl-hold'); } catch (e) { /* no storage */ } });
+  await cp.goto(base + 'index.html#/hold/years');
+  if (!(await cp.waitForFunction(() => window.__hold && window.__hold.state().laid, null, { timeout: 30000 }).then(() => true, () => false))) { problems.push(tag + ': the page does not open'); await ctx.close(); return; }
+  for (const id of ['leak', 'distance', 'power', 'price', 'next', 'levels', 'eras', 'arr', 'machine', 'island']) {
+    await cp.waitForFunction(id => { const H = window.__hold, s = H.state(); if (s.cur !== id) { if (!s.fly) H.go(id); return false; }
+      const e = document.querySelector('#hd-root .sec[data-id="' + id + '"] .w-h'), t = document.querySelector('#hd-root .sec[data-id="' + id + '"] .w-try'), sec = e && e.closest('.sec');
+      if (!e || !t || e.closest('.card') !== t.closest('.card')) return false;
+      const r = e.getBoundingClientRect(), st = document.querySelector('#hd-root .b-stage').getBoundingClientRect(), b = document.querySelector('#hd-root .b-hold .holdbtn').getBoundingClientRect();
+      return r.height > 10 && r.top >= st.bottom - 1 && r.bottom <= innerHeight && !sec.style.visibility && +getComputedStyle(sec).opacity > .9 && !(b.width && r.left < b.right && b.left < r.right && r.top < b.bottom && b.top < r.bottom); }, id, { timeout: 15000 })
+      .catch(() => problems.push(tag + ': on arriving at ' + id + ' its name is not in view, in the card with its thing to try'));
+  }
+  for (const id of ['gate', 'job', 'bug', 'light']) {
+    await cp.waitForFunction(id => { const H = window.__hold, c = document.querySelector('#hd-root .card[data-mom="' + id + '"]'); if (!c || +getComputedStyle(c).opacity < .9) { if (!H.state().fly) H.ch(id); return false; }
+      const r = c.getBoundingClientRect(), b = document.querySelector('#hd-root .b-hold .holdbtn').getBoundingClientRect(), g = 8;
+      return r.bottom <= innerHeight && (!b.width || r.right <= b.left - g || r.bottom <= b.top - g) && (c.scrollHeight <= c.clientHeight + 1 || getComputedStyle(c).overflowY === 'auto'); }, id, { timeout: 15000 })
+      .catch(() => problems.push(tag + ': at the moment ' + id + ' its card lies under the hold button, or is cut by the window'));
+  }
   await ctx.close();
 }

@@ -44,7 +44,8 @@ import { PIC, passedPic, makePen, glyph } from './pics.js';
 import * as FX from './faces.js';
 import * as GR from './grow.js';
 import { unOn } from '../../engines/way.js';
-import { tailFor, mapOf } from '../../engines/focus.js';
+import { tailFor, mapOf, versionOf, versionKey } from '../../engines/focus.js';
+import { switchOfFine } from './keep.js';
 import { diffsOf, diffHtml, SHOW_MS } from './diffs.js';
 
 const NR = RUNGS.length, KEY = 'osl-stack';
@@ -100,9 +101,12 @@ export function createStack(host, opts = {}) {
   const brought = () => A.broughtOf(opts.done ? opts.done() : {});
   const fresh = () => { const a = A.start(A.TODAY, brought()); return { F: Object.assign({}, EXAMPLE), g: Object.assign({}, A.TODAY), aim: 'any', A: a, T: A.treeOf(A.TODAY), focus: [], stones: brought(), first: {}, H: A.histOf(a), slip: null, slipKey: null }; };
   const S = fresh();
-  try { const k = JSON.parse(localStorage.getItem(KEY) || 'null'); if (k && k.A && A.isKey(A.keyOf(k.A.g)) && NEEDS.includes(k.aim)) { Object.assign(S.F, k.F); S.g = k.A.g; S.A = A.bring(k.A, brought()); S.T = k.T || A.treeOf(S.g); S.aim = k.aim; S.focus = k.focus || []; S.stones = Object.assign({}, k.stones || {}, brought()); S.first = k.first || {}; S.H = k.H && k.H.start ? k.H : null; S.slip = k.slip || null; S.slipKey = k.slipKey || null; } } catch (e) { /* a fresh start */ }
+  /* your switch, kept from the lab where it was invented (#611, keep.js keepSwitch): the switch it replaced, so the stack
+     says what moved most when it opens */
+  let swFrom = null;
+  try { const k = JSON.parse(localStorage.getItem(KEY) || 'null'); if (k && k.A && A.isKey(A.keyOf(k.A.g)) && NEEDS.includes(k.aim)) { Object.assign(S.F, k.F); S.g = k.A.g; S.A = A.bring(k.A, brought()); S.T = k.T || A.treeOf(S.g); S.aim = k.aim; S.focus = k.focus || []; S.stones = Object.assign({}, k.stones || {}, brought()); S.first = k.first || {}; S.H = k.H && k.H.start ? k.H : null; S.slip = k.slip || null; S.slipKey = k.slipKey || null; swFrom = typeof k.swFrom === 'string' ? k.swFrom : null; } } catch (e) { /* a fresh start */ }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ F: S.F, aim: S.aim, A: S.A, T: S.T, focus: S.focus, stones: S.stones, first: S.first, H: S.H, slip: S.slip, slipKey: S.slipKey })); } catch (e) { /* not kept */ } };
-  const extra = (F, g) => { const spec = SW.normal({ mat: F.mat, shape: F.shape, mech: F.mech, own: F.own }); return { F, g, spec, sw: SW.switchOf(spec), M: SW.MATERIALS.find(m => m.id === spec.mat) }; };
+  const extra = (F, g) => { const spec = SW.normal({ mat: F.mat, shape: F.shape, mech: F.mech, own: F.own }), sw = SW.switchOf(spec); return { F, g, spec, sw, M: sw.mat }; };
   const make = (F, g, aim) => { const R = carry(F, g, aim); return { R, V: see(R), D: extra(R.fine, R.recipe) }; };
   let Y = make(S.F, S.g, S.aim), Yprev = Y, marks = [], QB = {}, lens = null, CEN = null, proposals = null, portOn = false, purposeOn = false, PFORM = PU.loadForm(), PSLIP = '', wave = null, pings = [], grewAt = -1e9;
   const R = () => Y.R;
@@ -115,7 +119,16 @@ export function createStack(host, opts = {}) {
   function goals() { if (!opts.win) return; for (const id of GR.GOAL_IDS) if (A.goalOf(S.A, id).met && opts.win(id)) say(t('ar.done.' + id)); }
   function growHtml() {
     const won = opts.done ? opts.done() : {}, slip = S.slip && S.slipKey === slipKey() && opts.archSlip ? opts.archSlip(S.slip) : '';
-    return GR.growHtml({ st: S.A, tree: S.T, done: id => !!won[id], title: id => (opts.titleOf ? opts.titleOf(id) : id), keep: { on: !!opts.keepArch && A.novelty(S.g) > 0 && S.A.year > 0 && !!S.H, slip, no: keepNo, sign: opts.signHtml ? opts.signHtml() : '' } });
+    return GR.growHtml({ st: S.A, tree: S.T, ghosts: POP.filter(a => a.by === 'ledger' && a.key === mineKey()), done: id => !!won[id], title: id => (opts.titleOf ? opts.titleOf(id) : id), keep: { on: !!opts.keepArch && A.novelty(S.g) > 0 && S.A.year > 0 && !!S.H, slip, no: keepNo, sign: opts.signHtml ? opts.signHtml() : '' } });
+  }
+  /* your switch as a short word, and whether it is yours (not today's silicon fin): the address says it (#611) */
+  const swKey = () => SW.specKey(switchOfFine(S.F)), swMine = () => swKey() !== SW.specKey(SW.START);
+  /* a switch arrived (from the lab's keeping, or a link's version): set on your stack as one change, through the same
+     carry, and what moved most said against the stack it was (b4) */
+  function takeSwitch(key, b4) {
+    const s = SW.specOf(key); if (SW.specKey(s) !== key) return false;
+    Object.assign(S.F, { mat: s.mat, shape: s.shape, mech: s.mech }); if (s.mat === 'own') S.F.own = Object.assign({}, s.own); else delete S.F.own;
+    const before = b4 || R(); refresh(0); swFrom = null; if (R() !== before) settle(before); return true;
   }
   const mineKey = () => A.keyOf(S.g), mineRi = () => RIDX.get(mineKey()), aimN = () => NEEDS.indexOf(S.aim);
   const mineAtt = () => ({ key: mineKey(), g: S.g, st: S.A, by: 'you', mine: true });
@@ -208,7 +221,7 @@ export function createStack(host, opts = {}) {
      exactly that */
   const tailNow = () => new URLSearchParams(unOn(location.hash).split('?')[1] || '');
   function address() { if (!on) return; const fp = face === 'use' ? '' : '/' + face, T = tailNow(), other = view.level !== 'field' && view.r !== mineRi() && RECIPES[view.r];
-    const h = (view.level === 'field' ? '#/stack/field' : view.level === 'rung' ? '#/stack' + fp + '/' + RUNGS[view.i] : '#/stack' + fp) + (view.level === 'field' ? '' : tailFor({ thing: T.get('thing'), time: T.get('time'), q: T.get('q'), version: other ? other.key : A.novelty(S.g) ? mineKey() : null })); if (unOn(location.hash) !== h) { history.replaceState(null, '', h); if (opts.moved) opts.moved(); } }   /* a face opened by its address (#/on/…/stack/<rung>, #549) is kept while the rung is */
+    const h = (view.level === 'field' ? '#/stack/field' : view.level === 'rung' ? '#/stack' + fp + '/' + RUNGS[view.i] : '#/stack' + fp) + (view.level === 'field' ? '' : tailFor({ thing: T.get('thing'), time: T.get('time'), q: T.get('q'), version: other ? other.key : A.novelty(S.g) || swMine() ? versionKey(mineKey(), swMine() ? swKey() : null) : null })); if (unOn(location.hash) !== h) { history.replaceState(null, '', h); if (opts.moved) opts.moved(); } }   /* a face opened by its address (#/on/…/stack/<rung>, #549) is kept while the rung is */
   /* the moves */
   function goField() { view.level = 'field'; view.i = -1; closeAll(); fly(poseField(), 1100); ui(); }
   function goNear(n, ri) { view.level = 'field'; view.i = -1; view.n = n; view.r = ri; closeAll(); fly(poseNear(n, ri), 900); ui(); }
@@ -772,7 +785,8 @@ export function createStack(host, opts = {}) {
     if (GENE_OF[r]) h += geneRow(GENE_OF[r]);
     if (face !== 'use') return h + (Rn.broken && i > 1 ? '<p class="warn">' + esc(t('sk.say.broken')) + '</p>' : faceCtl(r)) + stonesRow(r) + doneBtn();
     if (Rn.broken && i > 1) return h + '<p class="warn">' + esc(t('sk.say.broken')) + '</p>' + doneBtn();
-    if (r === 'atom' && charge) h += row(c('mat'), seg('mat', SW.MATERIALS.map(m => [m.id, t('sw.mat.' + m.id)]), F.mat));
+    /* an invented material (#611) shows as one more choice, chosen and dotted: it is invented at the switch level, never typed here */
+    if (r === 'atom' && charge) h += row(c('mat'), seg('mat', SW.MATERIALS.map(m => [m.id, t('sw.mat.' + m.id)]).concat(F.mat === 'own' ? [['own', t('sk.mat.own'), t('sk.mat.own.d')]] : []), F.mat));
     if (r === 'switch' && charge) { const ok = SW.shapesFor(D.M), sw = D.sw;
       h += row(c('shape'), seg('shape', SW.SHAPES.map(s => [s.id, t('sw.shape.' + s.id)]), D.spec.shape, SW.SHAPES.map(s => s.id).filter(x => !ok.includes(x)))) + row(c('mech'), seg('mech', SW.MECHS.map(m => [m.id, t('sw.mech.' + m.id)]), F.mech)) +
         '<div class="sk-row"><label class="sk-lbl" for="sk-volt">' + esc(c('V')) + '</label><input id="sk-volt" type="range" min="' + V_RANGE[0] + '" max="' + V_RANGE[1] + '" step="0.01" value="' + F.V + '"><output class="sk-vout">' + F.V.toFixed(2) + ' V</output></div>' +
@@ -1128,6 +1142,17 @@ export function createStack(host, opts = {}) {
   function setNeedB(n) { if (!NEEDS.includes(n)) return; needB = n; if (mode() === 'ask' && card().changed) card().changed(); }
   /* reached out and up from the dive (src/v2/glue/flat.js): the rung it left, read once; the card opens on Look there */
   let rose = false;
+  /* your switch arriving as the stack opens (#611): the lab kept one since this stack last read the keeping (osl-stack's
+     switch, or the switch it replaced), else a link's version names it on your recipe (or today's, before you grew one) */
+  function arrive(VS, ver) {
+    let k = null; try { k = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { /* nothing kept */ }
+    const kept = k && k.F ? SW.specKey(switchOfFine(Object.assign({}, EXAMPLE, k.F))) : null, from = swFrom || (k && typeof k.swFrom === 'string' ? k.swFrom : null);
+    /* the lab's keeping first (a way back to an older address does not undo a switch just kept), then the link's */
+    if (kept && kept !== swKey()) takeSwitch(kept);
+    else if (from && from !== swKey()) { const s = SW.specOf(from), F0 = Object.assign({}, S.F, { mat: s.mat, shape: s.shape, mech: s.mech, own: s.own }); takeSwitch(swKey(), carry(F0, S.g, S.aim)); }
+    else if (VS.sw && (!ver || ver === mineKey()) && VS.sw !== swKey()) takeSwitch(VS.sw);
+    swFrom = null;
+  }
   const risen = () => { try { const r = sessionStorage.getItem('osl-stack-rise'); sessionStorage.removeItem('osl-stack-rise'); return r; } catch (e) { return null; } };
   /* the square carried in from the first page (#579, src/v2/holdisle.js carryIn): it lies over the page as the stack
      opens; once the camera has come to rest, it is told where your chip's plate is and settles onto it */
@@ -1194,7 +1219,7 @@ export function createStack(host, opts = {}) {
     show(at, f) {
       /* the address read whole (#579): its path past any tail, and the tail's machine */
       const hs = unOn(location.hash), T = tailNow(); if (/^#\/stack\//.test(hs) && hs.includes('?')) { const sg = hs.split('?')[0].split('/').slice(2); f = FX.FACES.includes(sg[0]) ? sg.shift() : 'use'; at = sg[0]; }
-      const ver = T.get('version'), vr = ver && RIDX.has(ver) ? RIDX.get(ver) : -1, carried = T.get('thing') === 'square' && document.getElementById('hd-carry');
+      const VS = versionOf(T.get('version')), ver = VS.recipe, vr = ver && RIDX.has(ver) ? RIDX.get(ver) : -1, carried = T.get('thing') === 'square' && document.getElementById('hd-carry');
       const wasOn = on; on = true; host.hidden = false; resize();
       if (at !== 'field' && FX.FACES.includes(f) && f !== face) { if (first) { face = f; TURN.set(f, 0, true); } else setFace(f); }
       const ri = RUNGS.indexOf(at), r0 = ri >= 0 ? RUNGS.indexOf(risen()) : -1;
@@ -1211,6 +1236,7 @@ export function createStack(host, opts = {}) {
       else if (view.level !== 'stack') goStack(aimN(), mineRi());
       if (vr >= 0 && vr !== view.r && view.level !== 'field') { const i = view.level === 'rung' ? view.i : -1; goStack(aimN(), vr, 0); if (i >= 0) goRung(i, 0); }
       if (carried) takeCarry(carried);
+      arrive(VS, ver);
       ui(); if (!raf) raf = requestAnimationFrame(loop);
       if (T.get('q')) askCarried(T.get('q'), !!carried); else qAsked = null;
       window.__stack = api;

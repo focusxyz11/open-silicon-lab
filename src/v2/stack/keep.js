@@ -3,6 +3,7 @@
    read the same keeping when they next open. A gene changed is what the stack itself does (view.js setGene): before
    any growth, a new start in the new recipe; after, a fork that keeps what carries over. Pure logic over storage. */
 import * as A from '../../engines/arch.js';
+import * as SW from '../../engines/switch.js';
 import { stackOf } from '../../engines/path.js';
 import { EXAMPLE } from '../../data/path.js';
 
@@ -32,3 +33,20 @@ export function keepFine(store, key, value) {
   try { store.setItem(KEY, JSON.stringify(k)); } catch (e) { /* not kept */ }
   return stackOf(k.A.g, k.F, k.aim);
 }
+
+/* your switch (#611): the switch invented at the switch level (src/v2/labs/switch.js) made your chip's switch, in the one
+   record. One write of the stack's own fine settings for it (the material, its shape, how it switches, and an invented
+   material's dials), so the carry above takes its voltage, energy and speed from it (src/engines/path.js carry); going
+   back to silicon is keeping SW.START. The switch it replaced is kept beside it (swFrom), so the stack can say what moved
+   most when it next opens; the stack's own save drops it. Returns the stack after */
+export const switchOfFine = F => SW.normal({ mat: (F || {}).mat, shape: (F || {}).shape, mech: (F || {}).mech, own: (F || {}).own });
+export function keepSwitch(store, spec) {
+  const k = read(store) || { F: Object.assign({}, EXAMPLE), aim: 'any', A: A.start(A.TODAY, {}), T: A.treeOf(A.TODAY), focus: [], stones: {}, first: {} };
+  const s = SW.normal(spec), F = Object.assign({}, EXAMPLE, k.F || {}), was = SW.specKey(switchOfFine(F));
+  Object.assign(F, { mat: s.mat, shape: s.shape, mech: s.mech }); if (s.mat === 'own') F.own = Object.assign({}, s.own); else delete F.own;
+  k.F = F; if (was !== SW.specKey(s)) k.swFrom = k.swFrom || was;
+  try { store.setItem(KEY, JSON.stringify(k)); } catch (e) { /* not kept */ }
+  return stackOf(k.A.g, k.F, k.aim);
+}
+/* the switch your stack is made of, as a short word (SW.specKey; today's silicon fin when nothing is kept) */
+export const switchKept = store => { const k = read(store); return SW.specKey(switchOfFine(Object.assign({}, EXAMPLE, k ? k.F : {}))); };

@@ -14,7 +14,8 @@ import { STAGES, STAGE_PLACE, stageOfPlace, nextPlace, whereOf, alongTo } from '
 import { viewOfDepth, CHALLENGES, PLACES } from '../v2/game.js';
 import { NEEDS, GOAL } from '../data/build.js';
 import { plan, progress, needOf, needForProject, childrenOf } from './build.js';
-import { settled, frontier, draft, tryEntry, fileOf, proposeUrl, runCase, caseOk, attemptsAt, choicesAt, frontAttemptsAt, archAttempts, purposesOf, ARCH_AGENTS } from './ledger.js';
+import { settled, frontier, draft, tryEntry, fileOf, proposeUrl, runCase, caseOk, attemptsAt, choicesAt, frontAttemptsAt, archAttempts, purposesOf, ARCH_AGENTS, switchAttemptsAt, switchFacts } from './ledger.js';
+import * as SW from './switch.js';
 import * as Arch from './arch.js';
 import * as Pop from './population.js';
 import { DAY_CAP } from '../data/field.js';
@@ -278,6 +279,23 @@ export function submitFront({ plan, words, author, kind, ai, about }) {
   const P = plan && typeof plan === 'object' && !Array.isArray(plan) ? plan : null; if (!P) return { ok: false, reason: t('ledger.no.plan') };
   const E = geoEffFront(), placed = [P.p, P.n].every(v => typeof v === 'number' && v >= 0 && v <= 1) ? pointOut(E.at(P.p, P.n)) : null;
   return entryOut(draftE({ kind: 'try', front: FRONT, plan: P, by: author || t('api.anon'), made: kind, ai: ai || '', words: words || '', about: about || null }, txt(author) + ' front'), placed ? { placed } : {});
+}
+
+/* ---- Invent a transistor (#612, src/engines/switch.js): a switch tried as the lab tries it (its short word, or its
+   material, shape and way of switching, an invented material's dials), the engine's answer against today's silicon
+   fin and the 60 mV line, the lab's four goals, and every attempt the ledger keeps (switchAttemptsAt: points on the
+   60 mV front, people's and agents' told apart, never ranked by anyone). With kind given, the attempt also comes back as
+   a try entry for a person to send, like every proposal ---- */
+const swDial = o => (o && typeof o === 'object' && !Array.isArray(o) ? Object.fromEntries(['eg', 'me', 'mh', 'dit'].filter(k => typeof o[k] === 'number').map(k => [k, o[k]])) : undefined);
+export function trySwitch(a = {}) {
+  const x = a || {}, spec = typeof x.sw === 'string' ? SW.specOf(x.sw) : SW.normal({ mat: txt(x.mat) || undefined, shape: txt(x.shape) || undefined, mech: txt(x.mech) || undefined, own: swDial(x.own) });
+  if (typeof x.sw === 'string' && SW.specKey(spec) !== x.sw) return { ok: false, reason: t('ledger.no.sw'), materials: SW.MATERIAL_IDS.concat(['own']), shapes: SW.SHAPE_IDS, ways: SW.MECH_IDS };
+  const key = SW.specKey(spec), r = SW.switchOf(spec), L = switchAttemptsAt(settled());
+  const out = { sw: key, switch: switchFacts(r), clean: r.clean, goals: Object.fromEntries(SW.GOALS.map(k => [k, r.goals[k]])), line60: sig(SW.swingLimit()), silicon: switchFacts(SW.SILICON),
+    attempts: L.map(e => ({ id: e.id, by: e.by, made: e.made, agent: e.agent, words: e.words, sw: e.sw, swing: e.x, energy: e.y, guess: e.guess, state: e.state })), how: t('api.switch.how'), note: t('api.untrusted') };
+  if (x.kind == null) return out;
+  const bad = whoOk(x.kind, x.ai); if (bad) return Object.assign(out, { ok: false, reason: bad });
+  return entryOut(draftE({ kind: 'try', sw: key, by: x.author || t('api.anon'), made: x.kind, ai: x.ai || '', words: x.words || '', about: x.about || null }, txt(x.author) + ' switch'), out);
 }
 
 /* ---- A thousand that pass (src/engines/thousand.js): a program's thousand designs for a need, all passing every check;

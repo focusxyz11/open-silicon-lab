@@ -1,10 +1,5 @@
-/* base.css: what every screen shares, loaded by index.html with the first page (src/core/styles.js). The palette and the
-   type, dark (night) and light (day); the bar, its loop, Your log and Break it; the stage the views draw on; loading and the
-   toast; the moves between views (a view transition, the portal). Kept small: the first page's styles (this and
-   blueprint.css) stay under 60 KB (tests/styles.test.mjs). Each view's own styles are in its own sheet, loaded when it
-   first opens. */
-/* The redesign's look: the 3D world fills the screen; floating glass panels carry the words.
-   Two themes (night is the default on dark systems). Phone first: panels become bottom sheets. */
+/* base.css: what every screen shares, loaded with the first page: the palette and type, night and day; the bar and Break
+   it; the stage; loading and the toast; the moves between views. With hold.css under 60 KB (tests/styles.test.mjs) */
 :root {
   --bg: #0b1120; --panel: rgba(16, 23, 38, .78); --panel-solid: #111a2b; --line: rgba(160, 180, 210, .18); --ink: #eef2f8; --muted: #9aa8bd;
   --accent: #5aa9ff; --accent-ink: #06101f; --warm: #ffb347; --good: #45d08a; --bad: #ff6b62;
@@ -25,13 +20,13 @@ a { color: inherit; }
 button { font: inherit; color: inherit; }
 .v2 { position: fixed; inset: 0; }
 .small { font-size: 13px; }
- .muted { color: var(--muted); }
- .good { color: var(--good); }
- .bad { color: var(--bad); }
- .mono { font-family: var(--mono); }
+.muted { color: var(--muted); }
+.good { color: var(--good); }
+.bad { color: var(--bad); }
+.mono { font-family: var(--mono); }
 .kicker { margin: 0; font: 600 11px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 /* the bar: brand, the five parts, the theme */
-.bar { position: absolute; z-index: 20; top: 14px; left: 14px; right: 14px; display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: var(--shadow); }
+.bar { position: absolute; z-index: 20; top: 14px; left: 14px; right: 14px; display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: var(--shadow); view-transition-name: bar; }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; white-space: nowrap; }
 .brand b { font: 700 16px var(--serif); letter-spacing: .01em; }
 .mark { width: 24px; height: 24px; flex: none; display: block; overflow: visible; }
@@ -59,11 +54,11 @@ body.firstpage .bar .loop { visibility: hidden; }
 .round:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
 /* the stage: the 3D world, and its labels */
 .stage { position: absolute; inset: 0; }
-.c3[hidden], .labels[hidden], [hidden] { display: none !important; }
+[hidden] { display: none !important; }
 @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
 .x { position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); background: transparent; cursor: pointer; font-size: 20px; line-height: 1; }
 .acts { display: grid; gap: 8px; margin-top: 16px; }
-.btn { display: inline-flex; justify-content: center; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 12px; border: 1px solid var(--line); background: transparent; text-decoration: none; font-weight: 700; cursor: pointer; }
+.btn { display: inline-flex; justify-content: center; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 12px; border: 1px solid var(--line); background: transparent; text-decoration: none; font-weight: 700; cursor: pointer; transition: transform .15s ease, filter .2s; }
 .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
 .btn:hover { filter: brightness(1.08); }
 /* the tracker: your chip's life, in the bar on every view */
@@ -80,15 +75,10 @@ body.firstpage .bar .loop { visibility: hidden; }
 .chipb { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: transparent; font-size: 13px; font-weight: 600; cursor: pointer; }
 .chipb[aria-pressed=true] { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
 /* a press is felt (not on the 3D labels: their transform is their place on the screen) */
-.btn { transition: transform .15s ease, filter .2s; }
 .lvchips a:active, .btn:active:not([disabled]), .tapcode .op:active { transform: scale(.94); }
-@media (prefers-reduced-motion: reduce) { .hero.intro, .btn.pulse, .pin3.here::after, .ways .logbtn.glow, .loop .bump, .burst { animation: none !important; } .burst { display: none; }
-}
-
 /* no cuts: going between views is a view transition. The bar, the dock and the frame's ornaments stay where they
    are (or move to their new place); the picture zooms in when you go deeper, out when you rise, turns with the
    Turn, slides along. Without motion (reduced motion, or no view transitions) the view simply changes. */
-.bar { view-transition-name: bar; }
 .sheet, .dock { view-transition-name: dock; }
 .homebtn { view-transition-name: up; }
 .corner { view-transition-name: corner; }
@@ -126,15 +116,9 @@ html[data-move=turn]::view-transition-new(root) { animation-name: vt-turn-in; }
 .loading span { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--accent); animation: spin 0.8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 /* phones: the bar wraps, panels become bottom sheets */
-@media (max-width: 720px) {
-  .bar { top: 8px; left: 8px; right: 8px; }
-  .brand b { font-size: 15px; }
-  .round { margin-left: auto; }
-  .brand b { display: none; }
-}
-
-@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; }
-}
+@media (max-width: 720px) { .bar { top: 8px; left: 8px; right: 8px; } }
+/* no motion asked: nothing moves (`*` matches no pseudo-element, so the pin's ring is named) */
+@media (prefers-reduced-motion: reduce) { *, .pin3.here::after { animation: none !important; } * { transition: none !important; } .burst { display: none; } }
 
 .sign { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .sign label, .askform label { display: grid; gap: 4px; min-width: 0; }
@@ -172,16 +156,14 @@ html[data-move=turn]::view-transition-new(root) { animation-name: vt-turn-in; }
 @media (max-width: 1240px) { .wy:not(.logbtn) { padding: 6px 9px; } .wy:not(.logbtn) .lg { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
 /* with GitHub beside the ways in, the stages close up a little on a narrower desktop */
 @media (max-width: 1360px) { .loop button { padding: 8px 9px; } .loop li + li::before { width: 12px; } }
-@media (max-width: 1080px) { .loop .ln { display: none; } .loop button { padding: 8px 9px; } .brand b { display: none; }
-}
+@media (max-width: 1080px) { .loop .ln, .brand b { display: none; } }
 
 @media (max-width: 720px) {
-  .bar { flex-wrap: nowrap; gap: 6px; padding: 6px 6px 6px 10px; border-radius: 999px; }
-  .loop { margin: 0 auto; }
+  .bar { gap: 6px; padding: 6px 6px 6px 10px; }
   .loop li:last-child::after { display: none; }
   .loop button { gap: 5px; font-size: 13px; }
   .wy { font-size: 13px; }
-  .bar .round { width: 34px; height: 34px; margin-left: 0; order: 0; }
+  .bar .round { width: 34px; height: 34px; }
   .langbtn { height: 34px; padding: 0 8px; font-size: 12px; } .langbtn::after { display: none; }
 }
 
@@ -194,7 +176,7 @@ html[data-move=turn]::view-transition-new(root) { animation-name: vt-turn-in; }
 .breakp h2 { margin: 2px 40px 8px 0; font: 700 30px/1.12 var(--serif); }
 .breakp .kicker { font: 700 15px/1.35 var(--sans); letter-spacing: 0; text-transform: none; color: var(--muted); }
 .breakp .small { font-size: 15px; }
-.breakp .x { position: absolute; top: 14px; right: 14px; }
+.breakp .x { top: 14px; right: 14px; }
 .breakp .reports { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; }
 .breakp .reports li { display: grid; grid-template-columns: 10px 1fr; gap: 8px; align-items: start; padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; font-size: 15px; }
 .breakp .reports li .made { margin-top: 6px; }
@@ -217,18 +199,13 @@ html[data-move=turn]::view-transition-new(root) { animation-name: vt-turn-in; }
   .breakp h2 { font-size: 23px; }
 }
 
-/* ---- The side panel on a desktop (CLAUDE.md, desktop first where it is richer; #271, one frame, three modes) ----
-   On a wide screen a card that is not a caption on the picture stands as the side panel at the right, full height,
-   its width growing with the screen (--f2-pw, src/styles/frame.css): a view's card in Do, Ask and Read more, and the
-   island's sheet. A view frames its picture left of it (its canvas runs under it); the island's canvas ends where the
-   panel begins. Below 1100 px the card is below the picture (on a phone, the sheet). --bench is the room the panel
-   takes from the right edge, for the things on the picture that keep clear of it. */
+/* the side panel on a desktop (#271, src/styles/frame.css): --bench is the room it takes from the right edge, for what on
+   the picture keeps clear of it; below 1100 px the card is under the picture */
 @media (min-width: 1100px) {
   :root { --bench: calc(var(--f2-pw) + 32px); }
 }
 
-/* ---- the map: the first page (#/, src/v2/home.js). A wafer leaving the fab, four toys, the first things to try, and
-   the map of everything: design down the left, the factory up the right, scale in the middle, a question as a thread ---- */
+/* the station map's colours (src/styles/stations.css), and the page the first page and a question's card are drawn in */
 :root { --hm-design: var(--accent); --hm-make: var(--warm); --hm-scale: #b38cff; --hm-loop: var(--good); --hm-thread: #ff7eb6; }
 :root[data-theme=light] { --hm-scale: #7b4fe0; --hm-thread: #d63a77; --hm-make: #d9820a; }
 .home { position: absolute; inset: 0; z-index: 11; overflow-x: hidden; overflow-y: auto; background: var(--bg); padding-top: 78px; }
@@ -241,17 +218,9 @@ html[data-move=turn]::view-transition-new(root) { animation-name: vt-turn-in; }
   .wy { padding: 7px 5px; }
   .wy[aria-current=page] { padding: 7px 8px; }
 }
-/* The frame (#271): one frame, three modes, and the thing you are working on always gets the stage. The site's only
-   frame since #276 (the one before it is kept on the branch claude/before-frame2-2026-11); src/core/styles.js loads
-   frame.css with the first view that wears it (src/v2/frame2.js wears the elements). Its rules hang from no prefix any more (#432);
-   those that must outweigh an older view's or a lab's own rule are scoped to the stage, main.stage, which weighs what the
-   old prefix did.
-   Three components on the frame's own elements: the caption (Look: the card on the picture, bottom left), the side
-   panel (Do, Ask, Read more, a card that is not a level's: full height at the right, growing with the screen; the
-   island's sheet and Break it are the same panel) and, on a phone, the sheet; the stage (Do: a lab's instrument
-   takes the picture area, its goal as meters across the top); and Read, a reading page in the frame. One type
-   scale: titles and the question in Besley, everything read in Atkinson Hyperlegible Next and never below 15 px,
-   names on the picture 14 px, figures in Martian Mono. The palette is the site's (src/styles/base.css). */
+/* the frame's type scale and sizes (#271; the frame itself: src/styles/frame.css, src/v2/frame2.js): titles and the
+   question in Besley, words in Atkinson Hyperlegible Next never below 15 px, names on the picture 14 px, figures in
+   Martian Mono */
 :root {
   --f2-title: 700 30px/1.12 var(--serif);
   --f2-q: italic 400 20px/1.4 var(--serif);
@@ -282,7 +251,6 @@ svg.fidg, .fid > svg.fidg { display: inline-block; width: 16px; height: 14px; ma
   background: var(--panel-solid); color: var(--ink); box-shadow: 0 12px 32px rgba(0, 0, 0, .28); font: 15px/1.45 var(--sans); animation: fadein .18s both; }
 .fidtip p { margin: 0; }
 .fidtip > svg.fidg { width: 20px; height: 18px; margin-top: 2px; color: var(--accent); }
-@media (prefers-reduced-motion: reduce) { .fidtip { animation: none; } }
 /* in the caption, beside the level's name */
 .f2 .f2t .fid { margin-left: 12px; vertical-align: .32em; }
 /* a lens's instrument, two lenses held */

@@ -112,8 +112,14 @@ export const PIC = {
       if (sw.clean) { p.begin(); p.wall(xv(0), xv(Math.min(1, sw.vmin)), ly, 0, HC); p.fill(C.bad(0.13)); }
       p.begin(); p.M(xv(0), ly, HC); p.L(xv(0), ly, 0); p.L(xv(1), ly, 0); p.stroke(C.mut(0.8), 1, []);
       const curve = (r, col, w, dash) => { p.begin(); for (let i = 0; i <= 50; i++) { const v = i / 50, h = hl(SW.current(r, v)); i ? p.L(xv(v), ly, h) : p.M(xv(v), ly, h); } p.stroke(col, w, dash); };
+      /* the 60 mV line (#611): one tenfold every 60 mV at the least, for carriers over a barrier, drawn through the middle
+         of your switch's turn-on (silicon's when yours never turns off), as the switch lab draws it */
+      { const A0 = sw.clean ? sw : SW.SILICON, lim = SW.swingLimit(), vm = A0.vt - (SW.DECADES / 2) * A0.swing / 1000, lm = SW.current(A0, vm), d = 2.4, dv = d * lim / 1000;
+        const ta = Math.max(-1, -vm / dv), tb = Math.min(1, (1 - vm) / dv);
+        p.begin(); p.M(xv(vm + ta * dv), ly, hl(lm + ta * d)); p.L(xv(vm + tb * dv), ly, hl(lm + tb * d)); p.stroke(C.warm(0.95 * a), 1.3, [2, 3]); }
       curve(SW.SILICON, C.mut(0.9), 1.2, [4, 3]);
-      curve(sw, sw.clean ? C.acc(1) : C.bad(1), 2.2, []);
+      /* an invented material's curve is dotted: a guess, nobody has made it (#611) */
+      curve(sw, sw.clean ? C.acc(1) : C.bad(1), 2.2, sw.own ? [2, 3] : []);
       p.begin(); p.seg(xv(V), ly, xv(V), ly, 0, HC); p.stroke(sw.clean && V >= sw.vmin ? C.ink(0.9) : C.bad(1), 1.4, []);
       return;
     }

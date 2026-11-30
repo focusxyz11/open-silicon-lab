@@ -19,4 +19,21 @@ export default async ({ fp, adr, inDo, playLab, problems, tag }) => {
   await fp.waitForFunction(re => { const P = '.player[data-ch="transistor"] ', p = document.querySelector(P); if (!p) return false;
     return p.querySelectorAll('.tswfig text.ax tspan.exp').length >= 5 && !!p.querySelector('.tswband text.ax tspan.exp') && !!p.querySelector('#sw-dit') && !!p.querySelector('.tswdial output sup.exp') && !new RegExp(re).test(p.textContent); }, '[\\u2070-\\u209f]', { timeout: 30000, polling: 1000 })
     .catch(() => problems.push(tag + ': the powers of ten are not raised numbers in the figures\' own font'));
+  /* your switch becomes your chip's switch (#611): kept, it is the stack's (osl-stack's switch), and the lab says so */
+  await fp.waitForFunction(() => { const P = '.player[data-ch="transistor"] ', pick = (k, v) => { const b = document.querySelector(P + '[data-sw-' + k + '="' + v + '"]'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); };
+    pick('mat', 'si'); pick('shape', 'gaa'); pick('mech', 'nc');
+    if (!document.querySelector(P + '[data-sw-kept]')) { const k = document.querySelector(P + '[data-sw-keep]'); if (k && !k.disabled) k.click(); return false; }
+    let st = null; try { st = JSON.parse(localStorage.getItem('osl-stack') || 'null'); } catch (e) { /* none */ }
+    return !!st && st.F.mat === 'si' && st.F.shape === 'gaa' && st.F.mech === 'nc' && !!document.querySelector(P + '.tswup [href="#/stack/switch"]'); }, null, { timeout: 30000, polling: 1000 })
+    .catch(() => problems.push(tag + ': keeping a switch does not make it your chip\'s switch (osl-stack)'));
+  /* the 60 mV front (#612): the ledger's switch attempts as points beside the line; one kept is ringed with its slip */
+  await fp.waitForFunction(() => { const P = '.player[data-ch="transistor"] ', f = document.querySelector(P + '.tswfront'); if (!f) return false;
+    return f.querySelectorAll('.tswqfig .pt').length >= 1 && !!f.querySelector('.tswqfig .line60') && !!f.querySelector('.tswqfig .pt.front') && !!f.querySelector('.tswqfig svg'); }, null, { timeout: 30000, polling: 1000 })
+    .catch(() => problems.push(tag + ': the 60 mV front does not draw the ledger\'s switch attempts beside the line'));
+  await fp.waitForFunction(() => { const P = '.player[data-ch="transistor"] ', pick = (k, v) => { const b = document.querySelector(P + '[data-sw-' + k + '="' + v + '"]'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); };
+    pick('mat', 'ge'); pick('shape', 'gaa'); pick('mech', 'tunnel');
+    const f = document.querySelector(P + '.tswfront'); if (!f) return false;
+    if (!f.querySelector('.slip')) { const n = f.querySelector('[data-sign]'), b = f.querySelector('[data-swfront-keep]'); if (n && !n.value) n.value = 'Smoke'; if (b) b.click(); return false; }
+    return !!f.querySelector('.tswqfig .ring') && !!f.querySelector('.tswqfig .pt.mine'); }, null, { timeout: 30000, polling: 1000 })
+    .catch(() => problems.push(tag + ': keeping a switch on the 60 mV front does not ring it with its slip'));
 };

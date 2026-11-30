@@ -30,7 +30,8 @@ import { SEEK, foundAt } from '../../data/seek.js';
 import { V, $, esc, qColor, follow, followW } from '../shell.js';
 import { STAGES, unOn, STUDIO_LEVELS, stageOfChallenge } from '../../engines/way.js';
 import * as Focus from '../../engines/focus.js';
-import { latticeHtml, drawWires } from '../lattice.js';
+import { latticeHtml, drawWires, mineOf, attemptsOf, litPath } from '../lattice.js';
+import { keptSwitch } from '../kept.js';
 import { pathOf } from '../../data/lattice.js';
 import { RUNGS, FACES, FACE_OF, FID as PATH_FID } from '../../data/path.js';
 import { FIDS, rankOf, LEVELS as FID_LEVELS, labFid } from '../../data/fidelity.js';
@@ -54,15 +55,24 @@ export function create() {
      and the address with them */
   let latOn = false, latPath = null, latMatter = 'silicon';
   const latAddr = () => '#/log/lattice' + (latPath ? '/' + latPath : '');
-  const latticeOf = B => latticeHtml({ path: latPath, matter: latMatter, FACT, been: B, chOf: id => Game.challengeOf(id), titleOf, doHref: V.doHref, isDone: id => Game.isDone(V.S, id), proposals: Game.genomeOf(V.S),
+  /* what is yours there (#614), read afresh at each drawing and owned by none of it: your stack as kept (its recipe and
+     fine settings, src/v2/stack/keep.js, brought only once the lattice opens, as it brings the stack's engine), your
+     switch kept at the switch's lab (src/v2/kept.js), and the ledger's attempts (the world the game already holds) */
+  let latKeep = null, latMine = null;
+  const latKeepIn = () => latKeep ? Promise.resolve(latKeep) : Promise.all([import('../stack/keep.js'), import('../../engines/path.js')]).then(([K, P]) => (latKeep = { K, P }));
+  const mineNow = () => { let stack = null; if (latKeep) try { stack = latKeep.K.stackKept(localStorage); } catch (e) { stack = null; }
+    return (latMine = mineOf({ recipe: stack && latKeep.P.recipeOf(stack), fine: stack && latKeep.P.fineOf(stack), sw: keptSwitch(), attempts: attemptsOf(Game.world(V.S).entries) })); };
+  const latticeOf = B => latticeHtml({ path: latPath, matter: latMatter, FACT, been: B, chOf: id => Game.challengeOf(id), titleOf, doHref: V.doHref, isDone: id => Game.isDone(V.S, id), proposals: Game.genomeOf(V.S), mine: mineNow(),
     levelHref: (p, d) => { const l = (Game.INSIDE[p] || []).find(x => x.depth === d); return l ? V.levelHref(p, l) : null; } });
+  /* on a phone, the lit path's first matter comes into view when the matter shown is not on it */
+  const latFit = () => { const P = litPath(latPath, latMine); if (P && !P.strands.flat().some(c => c.startsWith(latMatter + '.'))) latMatter = P.strands[0][0].split('.')[0]; };
   const latDraw = () => { const el = V.page.querySelector('[data-lat]'); if (!el) return; el.outerHTML = latticeOf(beenSet()); requestAnimationFrame(() => drawWires(V.page)); };
   V.page.addEventListener('click', e => {
     const pb = e.target.closest('[data-lat] [data-latpath]'), mb = e.target.closest('[data-lat] [data-latm]');   /* i18n-ok: selectors */
     if (!pb && !mb) return;
     if (pb) { latPath = latPath === pb.dataset.latpath ? null : pb.dataset.latpath;
       /* on a phone, the path's first matter comes into view */
-      const P = pathOf(latPath); if (P && !P.strands.flat().some(c => c.startsWith(latMatter + '.'))) latMatter = P.strands[0][0].split('.')[0]; }
+      latFit(); }
     if (mb) latMatter = mb.dataset.latm;
     history.replaceState(null, '', latAddr()); latDraw();
     /* led on along the path into another matter: its step comes into view */
@@ -204,8 +214,10 @@ export function create() {
     V.pageNow = k0;
     if (k0 !== 'log') return showLog(k0);
     /* the Map: the arrangement and the path lit are in the address */
-    const parts = V.partsOf(location.hash); latOn = parts[1] === 'lattice'; latPath = latOn && pathOf(parts[2]) ? parts[2] : null;
+    const parts = V.partsOf(location.hash); latOn = parts[1] === 'lattice'; latPath = latOn && (pathOf(parts[2]) || parts[2] === 'yours') ? parts[2] : null;
     if (latOn && !FACT) facts().then(() => { if (latOn && V.partsOf(location.hash)[0] === 'log') latDraw(); });
+    if (latOn && latKeep && latPath === 'yours') { mineNow(); latFit(); }
+    if (latOn && !latKeep) latKeepIn().then(() => { if (!latOn || V.partsOf(location.hash)[0] !== 'log') return; if (latPath === 'yours') { mineNow(); latFit(); } latDraw(); }, () => { /* the lattice stays as it is */ });
     V.page.innerHTML = '<div class="inner">' + mapHtml() + '<p class="small muted wm-note">' + esc(t('page.preview')) + '</p>' + footHtml() + '</div>'; V.page.hidden = false; V.page.scrollTop = 0;
     /* drawn once more when the reading page's way back is in (where you came from, if the address does not say) */
     if (!latOn) { portalHere(); pickCell = null; }

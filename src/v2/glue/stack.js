@@ -18,7 +18,8 @@ import { keep, signHtml, signOf, slipHtml, slipClick, refusal, draftOf } from '.
 import { unOn } from '../../engines/way.js';
 
 /* the stack's address, also under a face opened by its address (#/on/<lens>+<lens>/stack/<rung>, #549) */
-const here = () => /^#\/stack(\/|$)/.test(unOn(location.hash));
+/* your stack's address, its tail included (#/stack?version=…, #616, #611) */
+const here = () => /^#\/stack(\/|\?|$)/.test(unOn(location.hash));
 export function create() {
   let view = null, el = null;
   window.addEventListener('hashchange', () => { if (view && !here()) view.hide(); });

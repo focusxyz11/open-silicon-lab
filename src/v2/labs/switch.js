@@ -7,12 +7,22 @@
    tenfold, both carriers, the factory line), how true each part is, and an invented material's place in the band the
    known materials make. Four goals, each met by some switch tried (won in src/engines/switch.js): a switch that really
    turns off, less energy than silicon, steeper than the line, and a better one a factory could make. Your switch goes
-   up the scales: kept, a machine's block can be made of it (src/v2/machines.js, src/engines/machine.js).
+   up the scales: kept, it is your chip's switch, the switch rung of your stack, and every rung above is made of it
+   (src/v2/stack/keep.js keepSwitch, #611); and a machine's block can be made of it (src/v2/machines.js, src/engines/machine.js).
+   Below it the 60 mV front (#612): every switch attempt the ledger keeps (src/engines/ledger.js switchAttemptsAt), a
+   point by its swing and its energy against silicon, people's and agents' told apart, a guess dotted and beating
+   nothing; Keep adds yours as a try entry, signed (src/v2/commons.js), ringed with its slip.
    A lab of the challenge player (src/v2/play.js): lab(L) -> { draw, click, input }. */
 import * as W from '../../engines/switch.js';
 import { mark as fidMark } from '../fid.js';
 /* your switch, kept for the machines (a convenience of this browser: src/v2/machines.js reads it) */
 import { keptSwitch, keepSwitch as keep } from '../kept.js';
+/* and your chip's switch, in the one record (#611): your stack's switch rung is made of it, and the carry above it */
+import { keepSwitch as keepStack, switchKept } from '../stack/keep.js';
+/* everyone's switches, as points on the 60 mV front (#612): the ledger's attempts (yours as drafts), kept signed */
+import { switchAttemptsAt } from '../../engines/ledger.js';
+import { world } from '../game.js';
+import { signHtml, signOf, keep as keepEntry, refusal, slipHtml, draftOf } from '../commons.js';
 
 /* a power of ten, raised in the same font as its number (#373): Unicode's superscript digits are not in the site's
    fonts, so they came from a fallback font ('10-1 0'). In a figure a tspan raised by dy (the exponent ends its text, so
@@ -29,6 +39,10 @@ const f1 = v => v.toFixed(1);
 /* the band's frame: gap 0 to 3.4 eV across, mobility 1 to 10^5 up */
 const BW = 300, BH = 168, B0 = 34, B1 = 292, BT = 10, BB = 138;
 const bx = g => B0 + (B1 - B0) * g / W.OWN_RANGE.eg[1], by = lm => BB - (BB - BT) * Math.max(0, Math.min(5, lm)) / 5;
+/* the 60 mV front's frame: swing 20 to 140 mV per tenfold across, energy against silicon 0.1 to 5 up (powers of ten) */
+const QW = 360, QH = 192, Q0 = 46, Q1 = 348, QT = 12, QB = 156, SLO = 20, SHI = 140, ELO = -1, EHI = 0.7;
+const clampv = (v, a, b) => Math.min(b, Math.max(a, v));
+const qx = sw => Q0 + (Q1 - Q0) * (clampv(sw, SLO, SHI) - SLO) / (SHI - SLO), qy = e => QB - (QB - QT) * (clampv(Math.log10(e), ELO, EHI) - ELO) / (EHI - ELO);
 /* an invented material's dials, as the sliders hold them (mobility and traps as powers of ten) */
 const DIALS = [['eg', 0, 3.4, 0.02], ['me', 1, 5, 0.05], ['mh', 0, 5, 0.05], ['dit', 10, 13, 0.1]];
 const toDial = (k, v) => (k === 'eg' ? v : Math.log10(v)), fromDial = (k, v) => (k === 'eg' ? v : Math.pow(10, v));
@@ -187,12 +201,52 @@ export default function lab(L) {
     const k = r.mat.eg === 0 && !r.own ? 'graphene' : !r.clean ? 'leaks' : !r.fair ? 'guess' : r.own ? 'own' : !r.survives ? 'melts' : r.spec.mech === 'tunnel' && r.speed < 0.1 ? 'tunnelSlow' : r.spec.mech === 'tunnel' ? 'tunnel' : r.spec.mech === 'nc' ? (r.steep ? 'nc' : 'ncNot') : !r.pair ? 'pair' : r.spec.mat === 'si' && r.spec.shape === 'fin' ? 'today' : r.energy < 1 ? 'better' : 'worse';
     return t('sw.say.' + k, { mat: matName(r.spec.mat), c: r.mat.melt ? nf(r.mat.melt) : '', heat: nf(r.heat), v: r.clean ? nf(r.vmin, 2) : '', e: r.clean ? nf(r.energy * 100) : '', s: r.clean ? (r.speed >= 0.1 ? nf(r.speed, 1) : nf(+r.speed.toPrecision(1), 3)) : '', mv: nf(r.swing) });
   }
-  /* your switch up the scales: kept for the machines */
+  /* your switch up the scales: kept, your chip's switch (your stack's switch rung, and all above it) and the machines'.
+     Back to silicon when your stack is made of another */
   function upHtml(r) {
-    const k = W.specKey(r.spec), kept = keptSwitch() === k;
+    const k = W.specKey(r.spec), si = W.specKey(W.START), mine = switchKept(localStorage), kept = keptSwitch() === k && mine === k;
     return '<div class="tswup"><p class="kicker">' + esc(t('sw.up.kicker')) + '</p><p class="small">' + esc(t('sw.up.lead')) + '</p>' +
-      (kept ? '<p class="small good" data-sw-kept>' + esc(t('sw.up.kept')) + '</p>' : '<button type="button" class="btn" data-sw-keep' + (r.clean ? '' : ' disabled') + '>' + esc(t('sw.up.keep')) + '</button>') +
+      (kept ? '<p class="small good" data-sw-kept>' + esc(t(r.fair ? 'sw.up.kept' : 'sw.up.keptGuess')) + '</p>' : '<button type="button" class="btn" data-sw-keep' + (r.clean ? '' : ' disabled') + '>' + esc(t('sw.up.keep')) + '</button>') +
+      (mine !== si && k !== si ? ' <button type="button" class="link small" data-sw-back>' + esc(t('sw.up.back')) + '</button>' : '') +
+      '<a class="link small tswgo" href="#/stack/switch" data-sw-stack>' + esc(t('sw.up.stack')) + '</a>' +
       '<a class="link small tswgo" href="#/machines/wildfire/claims">' + esc(t('sw.up.go')) + '</a></div>';
+  }
+
+  /* ---- the 60 mV front: everyone's switches, and yours ---- */
+  const swDraft = key => { const d = view.swSlip && draftOf(S, view.swSlip); return d && d.sw === key ? d : null; };
+  function frontFig(r, A) {
+    const lim = W.swingLimit(r.T), on = A.filter(a => a.state === 'front').sort((a, b) => a.x - b.x), key = W.specKey(r.spec), mine = swDraft(key);
+    let s = '<svg viewBox="0 0 ' + QW + ' ' + QH + '" role="img" aria-label="' + esc(t('sw.front.aria', { n: A.length, f: on.length })) + '">';
+    s += '<rect class="plot" x="' + Q0 + '" y="' + QT + '" width="' + (Q1 - Q0) + '" height="' + (QB - QT) + '" rx="4"/>';
+    for (const e of [0.1, 0.3, 1, 3]) s += '<line class="gl' + (e === 1 ? ' one' : '') + '" x1="' + Q0 + '" x2="' + Q1 + '" y1="' + f1(qy(e)) + '" y2="' + f1(qy(e)) + '"/><text class="ax" x="' + (Q0 - 5) + '" y="' + f1(qy(e) + 3.5) + '" text-anchor="end">' + nf(e, e < 1 ? 1 : 0) + '</text>';
+    for (let v = SLO; v <= SHI; v += 20) s += '<text class="ax" x="' + f1(qx(v)) + '" y="' + (QB + 13) + '" text-anchor="middle">' + v + '</text>';
+    /* the steeper side of the 60 mV line: only a new way to switch gets there */
+    s += '<rect class="wall" x="' + Q0 + '" y="' + QT + '" width="' + f1(qx(lim) - Q0) + '" height="' + (QB - QT) + '"/><line class="line60" x1="' + f1(qx(lim)) + '" x2="' + f1(qx(lim)) + '" y1="' + QT + '" y2="' + QB + '"/>';
+    s += '<text class="lt t60" x="' + f1(qx(lim) + 4) + '" y="' + (QT + 12) + '">' + esc(t('sw.fig.line', { mv: Math.round(lim) })) + '</text>';
+    /* the ledger's front: the corner nothing beats on both, as a step down and to the left */
+    if (on.length) { let d = 'M' + f1(qx(on[0].x)) + ' ' + QT; on.forEach((a, i) => { d += 'V' + f1(qy(a.y)) + (i < on.length - 1 ? 'H' + f1(qx(on[i + 1].x)) : 'H' + Q1); }); s += '<path class="fr" d="' + d + '"/>'; }
+    /* today's silicon fin */
+    const sx = qx(W.SILICON.swing), sy = qy(1);
+    s += '<path class="sip" d="M' + f1(sx) + ' ' + f1(sy - 5) + 'l5 5-5 5-5-5z"/><text class="lt tsi" x="' + f1(sx + 8) + '" y="' + f1(sy - 6) + '">' + esc(t('sw.front.si')) + '</text>';
+    for (const a of A) {
+      const x = f1(qx(a.x)), y = f1(qy(a.y)), c = 'pt ' + a.state + (a.agent ? ' ag' : '') + (a.draft ? ' mine' : ''), tip = '<title>' + esc(a.by + ' · ' + a.sw) + '</title>';
+      s += a.agent ? '<rect class="' + c + '" x="' + (x - 3.6) + '" y="' + (y - 3.6) + '" width="7.2" height="7.2" transform="rotate(45 ' + x + ' ' + y + ')">' + tip + '</rect>' : '<circle class="' + c + '" cx="' + x + '" cy="' + y + '" r="4">' + tip + '</circle>';
+      if (a.draft) s += '<circle class="ring" cx="' + x + '" cy="' + y + '" r="8.5"/>';
+    }
+    /* yours now, before it is kept: an open ring where it would land */
+    if (r.clean && !mine) s += '<circle class="now' + (r.fair ? '' : ' guess') + '" cx="' + f1(qx(r.swing)) + '" cy="' + f1(qy(r.energy)) + '" r="6"/><text class="lt tyou" x="' + f1(qx(r.swing) + 7) + '" y="' + f1(Math.max(QT + 10, qy(r.energy) - 9)) + '">' + esc(t('sw.front.you')) + '</text>';
+    s += '<text class="cap" x="' + Q1 + '" y="' + (QH - 4) + '" text-anchor="end">' + esc(t('sw.front.x')) + '</text><text class="cap" x="' + Q0 + '" y="' + (QT - 3) + '">' + esc(t('sw.front.y')) + '</text>';
+    return '<figure class="tswqfig">' + s + '</svg><figcaption class="small muted tswkey"><span class="k pp"></span>' + esc(t('sw.front.key.people')) + ' <span class="k ag"></span>' + esc(t('sw.front.key.agents')) + ' <span class="k gs"></span>' + esc(t('sw.front.key.guess')) + ' <span class="k fr"></span>' + esc(t('sw.front.key.front')) + '</figcaption></figure>';
+  }
+  function frontHtml(r) {
+    const A = switchAttemptsAt(world(S)), key = W.specKey(r.spec), mine = swDraft(key), there = A.find(a => a.sw === key && !a.draft), on = A.filter(a => a.state === 'front').length;
+    let h = '<section class="tswfront" data-swfront><p class="kicker">' + esc(t('sw.front.kicker')) + '</p><p class="small">' + esc(t('sw.front.lead')) + '</p>' + frontFig(r, A) + '<p class="small muted">' + esc(t('sw.front.n', { n: A.length, f: on })) + '</p>';
+    if (mine) h += '<p class="small good">' + esc(t('sw.front.yours')) + '</p>' + slipHtml(S, mine.id);
+    else if (there) h += '<p class="small">' + esc(t('sw.front.there', { by: there.by })) + '</p>';
+    else if (!r.clean) h += '<p class="small muted">' + esc(t('sw.front.leaks')) + '</p>';
+    else h += '<div class="keep">' + signHtml(S) + '<label class="tswwhy"><span class="kicker">' + esc(t('sw.front.why')) + '</span><input type="text" maxlength="300" data-swwords placeholder="' + esc(t('sw.front.whyPh')) + '"></label>' +
+      (r.fair ? '' : '<p class="small muted">' + esc(t('sw.front.guess')) + '</p>') + (view.swNo ? '<p class="small bad">' + esc(view.swNo) + '</p>' : '') + '<button type="button" class="btn primary" data-swfront-keep>' + esc(t('sw.front.keep')) + '</button></div>';
+    return h + '</section>';
   }
 
   function bench() {
@@ -202,10 +256,10 @@ export default function lab(L) {
     h += '<p class="small tswsay">' + esc(say(r)) + '</p>';
     if (!done) h += view.hint ? '<p class="small hint">' + esc(t('sw.hint.' + (W.GOALS.find(k => !g[k]) || 'off'))) + '</p>' : '<button type="button" class="link" data-hint>' + esc(t('game.hint')) + '</button>';
     else if (S.done[ch.id]) h += '<p class="small good">' + esc(t('sw.done')) + '</p>';
-    h += truth(r) + upHtml(r) + '<p class="small muted tswnote">' + esc(t('sw.note')) + '</p>';
+    h += frontHtml(r) + truth(r) + upHtml(r) + '<p class="small muted tswnote">' + esc(t('sw.note')) + '</p>';
     return h + doneNote() + reward();
   }
-  const after = () => { see(); draw(); fx(); return true; };
+  const after = () => { see(); view.swNo = null; draw(); fx(); return true; };
   return {
     draw: bench,
     click(e) {
@@ -213,7 +267,11 @@ export default function lab(L) {
       const m = q('[data-sw-mat]'); if (m && !m.disabled) { o.mat = m.dataset.swMat; if (o.mat === 'own' && !o.own) o.own = Object.assign({}, W.OWN_START); Object.assign(o, W.normal(o)); return after(); }
       const s = q('[data-sw-shape]'); if (s && !s.disabled) { o.shape = s.dataset.swShape; Object.assign(o, W.normal(o)); return after(); }
       const x = q('[data-sw-mech]'); if (x) { o.mech = x.dataset.swMech; return after(); }
-      if (q('[data-sw-keep]')) { const r = W.switchOf(o); if (r.clean) keep(W.specKey(o)); draw(); return true; }
+      if (q('[data-sw-keep]')) { const r = W.switchOf(o); if (r.clean) { keep(W.specKey(o)); keepStack(localStorage, o); } draw(); return true; }
+      if (q('[data-swfront-keep]')) { const box = e.target.closest('[data-swfront]'), w = box && box.querySelector('[data-swwords]'), r = W.switchOf(o);
+        if (box && r.clean) { const k = keepEntry(S, { kind: 'try', sw: W.specKey(o), words: w ? w.value.trim() : '' }, 'switch ' + W.specKey(o), signOf(box)); view.swNo = k.ok ? null : refusal(k.r); if (k.ok) { view.swSlip = k.e.id; if (L.ctx && L.ctx.save) L.ctx.save(); } }
+        draw(); return true; }
+      if (q('[data-sw-back]')) { Object.assign(o, W.normal(W.START)); delete o.own; keep(W.specKey(o)); keepStack(localStorage, o); return after(); }
       return false;
     },
     input(e) {
