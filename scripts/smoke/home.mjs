@@ -215,6 +215,7 @@ export default async function run() {
   await phoneCards();
   await ownCards();
   await wallCard();
+  await mended();
 }
 
 /* the address says where the camera is, and what you did is kept (#418, #419): a block and a year are written into the
@@ -597,5 +598,22 @@ async function phoneCards() {
       return r.bottom <= innerHeight && (!b.width || r.right <= b.left - g || r.bottom <= b.top - g) && (c.scrollHeight <= c.clientHeight + 1 || getComputedStyle(c).overflowY === 'auto'); }, id, { timeout: 15000 })
       .catch(() => problems.push(tag + ': at the moment ' + id + ' its card lies under the hold button, or is cut by the window'));
   }
+  await ctx.close();
+}
+
+/* the first minute's recovery (#617): a failing block you came to keeps its red edge until you try it, then it goes */
+async function mended() {
+  const { browser3d, base, problems } = S, tag = 'home: a tried wall loses its red edge';
+  const ctx = await browser3d.newContext({ viewport: { width: 1280, height: 800 }, colorScheme: 'dark' });
+  const mp = await ctx.newPage(); mp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+  await mp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.removeItem('osl-hold'); } catch (e) { /* no storage */ } });
+  await mp.goto(base + 'index.html#/hold/leak');
+  const edge = () => mp.evaluate(() => { const p = document.querySelector('#hd-root .dblk .plate[data-id="leak"]'), v = p && p.closest('.dblk').querySelector('.dv'); return v ? +getComputedStyle(v).opacity : -1; });
+  if (!(await mp.waitForFunction(() => { const H = window.__hold; if (!H || !H.state().laid) return false; const s = H.state(); if (s.cur !== 'leak') { if (!s.fly) H.go('leak'); return false; }
+    const p = document.querySelector('#hd-root .dblk .plate[data-id="leak"]'), v = p && p.closest('.dblk').querySelector('.dv'); return v && +getComputedStyle(v).opacity > .9; }, null, { timeout: 30000 }).then(() => true, () => false)))
+    problems.push(tag + ': arriving at the leak, its red edge is not there (' + (await edge()) + ')');
+  if (!(await mp.waitForFunction(() => { const p = document.querySelector('#hd-root .dblk .plate[data-id="leak"]'), b = p && p.closest('.dblk'), r = b && b.querySelector('input.rng');
+    if (r && r.value === '0') { r.value = '120'; r.dispatchEvent(new Event('input', { bubbles: true })); } return b && +getComputedStyle(b.querySelector('.dv')).opacity < .05; }, null, { timeout: 15000 }).then(() => true, () => false)))
+    problems.push(tag + ': after its dial is moved, the leak keeps its red edge (' + (await edge()) + ')');
   await ctx.close();
 }
