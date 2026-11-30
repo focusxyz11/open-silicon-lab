@@ -253,6 +253,8 @@ body.firstpage .bar .loop{display:none}
 .hold .dblk.viol.found .dk b{color:var(--red)}
 .hold .dv{position:absolute;inset:0;background:repeating-linear-gradient(-45deg,rgba(229,64,26,.34) 0 calc(var(--S)*.006),transparent calc(var(--S)*.006) calc(var(--S)*.03));box-shadow:inset 0 0 0 calc(var(--S)*.009) var(--red);opacity:0;pointer-events:none;transition:opacity .25s}
 .hold .dblk.found .dv{opacity:calc(1 - var(--dim))}
+/* on a failing block you came to, its red edge stays until you try it, and goes under your hand (#617) */
+.hold .dblk.found.live .dv{opacity:1;background:none;transition:opacity 1.2s}
 .hold .dblk.found.tried .dv{opacity:0}
 .hold .dgo{position:absolute;inset:-3%;display:none;cursor:zoom-in}
 .hold .d-world.far .dgo{display:block}
