@@ -411,6 +411,9 @@ export function createHold(host, ctx = {}) {
      short of the wall, #632, or on a block by its address), the camera has already moved there: that counts as the first touch */
   const idleTouch = () => { if (touched || !LIVE.on) return; if (document.documentElement.dataset.preload === 'off') { if (host.scrollTop > 40) touch(); return; } if (document.documentElement.dataset.preload) (window.requestIdleCallback ? requestIdleCallback(touch, { timeout: 1500 }) : setTimeout(touch, 1500)); else setTimeout(idleTouch, 600); };
 
+  /* prototype A (#660), behind ?first=a only: a first moment before the landing */
+  if (/[?&]first=a(&|$)/.test(location.search) && (location.hash || '#/') === '#/') import('./holdfirst.js').then(m => { window.__first = m.run({ root }); });
+
   /* for checks */
   window.__hold = { set: v => goPlate('years', v === 99 ? DWALL : v, false, false), go: (id, d) => goPlate(id, d === 99 ? DWALL : d, true), ch: goChallenge, at: id => (id === 'pull' ? p0 + vh * 1.1 : secs[id].offsetTop), chartX: y => chart.el.getBoundingClientRect().left + chart.X(y),
     state: () => ({ d: S.d, cur, stage: cqStage(), lands: !!lands, laid: !stale(), chip: !yrs, fly: !!anim, holding: S.holding, done: Object.keys(S.done), tried: Object.keys(S.tried), place: S.place, kept: S.kept, ways: !!$('.w-ways button[data-way]:not([hidden])', story) }), S };
