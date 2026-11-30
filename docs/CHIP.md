@@ -82,3 +82,24 @@ silicon): the links between tiers and the heat they may shed come up the carry a
 "The package"). The studio and the line then draw it (the tasks named *Studio* and *Fab*). They follow
 the design guide `docs/prototypes/studio-fab/GUIDE.md`, written by Claude Fable 5.2 as the last design round for the
 studio and the fab: no further Fable round is planned.
+
+## How much of the core is built from your designs (30 November 2026, #670)
+
+The RISC-V core (`src/engines/core.js`) is the one place where a higher level is built from real lower-level parts, not
+only fed numbers by a lower-level model. `coverageOfCore(slice, regs)` counts it, in transistors, from the designs
+themselves (`tests/coverage.test.mjs` keeps the number true):
+
+| Part | Where it comes from | Transistors |
+| --- | --- | --- |
+| ALU | your slice, copied 32 times and chained carry to carry | 4,736 |
+| Registers | your register bit, copied 1,024 times | 49,152 |
+| Register select | your select design, used three times as a tree | 156 |
+| Decoder, program counter, control | the simulator's own model (a round estimate) | 6,000 |
+| Memory (8 KB) | the simulator's own model; not counted, because the budget has no figure for it | none |
+
+**90% of the core's transistors (54,044 of 60,044), without its memory, come from your designs.** In parts, three of six
+are built and three are the simulator's. What would raise it: an engine that reads a design for the decoder and the
+program counter, and one for the memory cells; the memory would lower the share first, since 8 KB is far more
+transistors than anything counted here. Two things to keep honest: `buildCore`'s own `budget.regs` assumes 24
+transistors per register bit, while the register bit design synthesizes to 48, so the budget and the coverage disagree
+(the coverage reads the design); and the share is only as true as the 6,000 estimate for the rest.
