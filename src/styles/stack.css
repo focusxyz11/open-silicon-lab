@@ -114,6 +114,9 @@
 .sk-seg button:hover:not(:disabled) { border-color: var(--accent); position: relative; z-index: 1; }
 .sk-seg button[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); position: relative; z-index: 1; }
 .sk-seg button:disabled { opacity: .35; }
+/* an invented material (#611): chosen, dotted, a guess nobody has made */
+.sk-seg button[data-k=mat][data-v=own] { border-style: dashed; }
+.sk-seg button[data-k=mat][data-v=own][aria-pressed=true] { background: color-mix(in srgb, var(--accent) 22%, var(--bg)); color: var(--ink); border-color: var(--accent); }
 .sk-ctl input[type=range] { width: min(300px, 48vw); accent-color: var(--accent); height: 30px; }
 .sk-ctl output { font: 500 13.5px/1 var(--mono); font-stretch: 80%; min-width: 54px; }
 .sk-ctl .warn, .sk-ctl .quiet { flex-basis: 100%; text-align: center; margin: 0; font-size: 13.5px; color: var(--bad); }
@@ -350,6 +353,11 @@
 .sk-curve .tl { font: 600 9.5px var(--sans); fill: var(--ink); }
 .sk-curve .cv { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .sk-curve .cn { fill: var(--accent); }
+/* other runs at the same recipe, kept in the ledger (#613): faint, agents' dashed, yours kept marked */
+.sk-curve .gh { fill: none; stroke: var(--muted); stroke-width: 1.3; opacity: .55; stroke-linejoin: round; }
+ .sk-curve .gh.ag { stroke-dasharray: 3 3; }
+ .sk-curve .gh.mine { stroke: var(--accent); opacity: .5; }
+.sk-ghosts .k.gh { display: inline-block; width: 14px; height: 0; border-top: 2px solid var(--muted); opacity: .7; vertical-align: middle; margin-right: 6px; }
 .sk-curve .cw { fill: var(--good); stroke: var(--bg); stroke-width: 1.5; }
 .sk-curve .fk { stroke: var(--warm); stroke-width: 1.2; stroke-dasharray: 2 3; }
 .sk-curve .fkl { font: 9px var(--sans); fill: var(--warm); }

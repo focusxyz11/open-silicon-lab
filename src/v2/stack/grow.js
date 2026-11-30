@@ -7,9 +7,11 @@
    was on the branch claude/before-stack-2026-11) by Claude Opus 5.5 in the nightly build. HTML only, no state: the view
    (src/v2/stack/view.js) holds your stack and routes the clicks (data-sk-node, data-sk-keep).
 
-   growHtml(c): c = { st, tree, done(id), title(id), keep: { on, slip, no, sign } }: st the architecture grown on your
-   stack (arch.js state), tree its family tree (arch.js treeOf), done a challenge won, title its name, keep what the
-   ledger's form shows (the slip of the attempt kept, a refusal, the signature's field). */
+   growHtml(c): c = { st, tree, done(id), title(id), keep: { on, slip, no, sign }, ghosts }: st the architecture grown on
+   your stack (arch.js state), tree its family tree (arch.js treeOf), done a challenge won, title its name, keep what the
+   ledger's form shows (the slip of the attempt kept, a refusal, the signature's field), ghosts the ledger's attempts at
+   the same recipe, each grown again by the engine (src/engines/population.js ledgerAttempts: { st, who, agent, draft }),
+   drawn as other people's runs on the race (#613). */
 import * as A from '../../engines/arch.js';
 import { t } from '../../core/i18n.js';
 import { esc } from '../../core/esc.js';
@@ -35,14 +37,16 @@ export function goalHtml(st, id, title, won) {
 }
 
 /* the curve of attempts: your best need against the attempts so far, both on powers of ten; a dot where a need was won,
-   a tick where you forked */
-export function curveHtml(st, tree) {
+   a tick where you forked. Behind it, other runs at the same recipe kept in the ledger (#613): faint, people's solid and
+   agents' dashed, yours kept marked; never ranked, only there to be seen beside yours */
+const runOf = st => { let sum = 0; return st.log.map(e => { sum += e.attempts; return { n: sum, v: Math.max(1e-4, e.best || 1e-4), fresh: e.fresh, year: e.year }; }); };
+export function curveHtml(st, tree, ghosts) {
   const h = '<div class="sk-curve"><p class="kicker">' + esc(t('ar.curve.kicker')) + '</p>';
   if (!A.novelty(st.g) || !st.log.length) return h + '<p class="small muted">' + esc(t(A.novelty(st.g) ? 'ar.curve.empty' : 'ar.curve.today')) + '</p></div>';
-  let sum = 0; const pts = st.log.map(e => { sum += e.attempts; return { n: sum, v: Math.max(1e-4, e.best || 1e-4), fresh: e.fresh, year: e.year }; });
-  const W = 320, H = 178, L0 = 40, R0 = 14, T0 = 16, B0 = 36;
-  const nl = Math.floor(Math.log10(pts[0].n)), nh = Math.max(nl + 2, Math.ceil(Math.log10(pts[pts.length - 1].n) + 1e-9));
-  const vs = pts.map(p => p.v), vl = Math.min(-1, Math.floor(Math.log10(Math.min(...vs)))), vh = Math.max(1, Math.ceil(Math.log10(Math.max(...vs)) + 1e-9));
+  const pts = runOf(st), sum = pts[pts.length - 1].n, GH = (ghosts || []).filter(a => a && a.st && a.st.log && a.st.log.length).map(a => ({ a, pts: runOf(a.st) }));
+  const W = 320, H = 178, L0 = 40, R0 = 14, T0 = 16, B0 = 36, all = pts.concat(...GH.map(x => x.pts));
+  const nl = Math.floor(Math.log10(Math.min(...all.map(p => p.n)))), nh = Math.max(nl + 2, Math.ceil(Math.log10(Math.max(...all.map(p => p.n))) + 1e-9));
+  const vs = all.map(p => p.v), vl = Math.min(-1, Math.floor(Math.log10(Math.min(...vs)))), vh = Math.max(1, Math.ceil(Math.log10(Math.max(...vs)) + 1e-9));
   const X = n => L0 + (W - L0 - R0) * (Math.log10(n) - nl) / (nh - nl), Y = v => T0 + (H - T0 - B0) * (1 - (Math.log10(v) - vl) / (vh - vl));
   let g = '';
   for (let e = nl; e <= nh; e++) g += '<line class="gl" x1="' + f1(X(10 ** e)) + '" x2="' + f1(X(10 ** e)) + '" y1="' + T0 + '" y2="' + (H - B0) + '"/><text class="ax" x="' + f1(X(10 ** e)) + '" y="' + (H - B0 + 13) + '" text-anchor="middle">10<tspan dy="-0.42em" font-size="72%">' + e + '</tspan></text>';
@@ -50,10 +54,12 @@ export function curveHtml(st, tree) {
   g += '<line class="today" x1="' + L0 + '" x2="' + (W - R0) + '" y1="' + f1(Y(1)) + '" y2="' + f1(Y(1)) + '"/><text class="tl" x="' + (L0 + 4) + '" y="' + f1(Y(1) - 4) + '">' + esc(t('ar.race.today')) + '</text>';
   A.lineOf(tree).filter(n => n.how === 'fork' && n.at > 0 && n.at <= pts.length).forEach(n => { const x = X(pts[n.at - 1].n);
     g += '<line class="fk" x1="' + f1(x) + '" x2="' + f1(x) + '" y1="' + T0 + '" y2="' + (H - B0) + '"/><text class="fkl" x="' + f1(x + 3) + '" y="' + (T0 + 8) + '">' + esc(t('ar.curve.fork')) + '</text>'; });
-  const d = pts.map((p, i) => (i ? 'L' : 'M') + f1(X(p.n)) + ' ' + f1(Y(p.v))).join('');
+  const path = P => P.map((p, i) => (i ? 'L' : 'M') + f1(X(p.n)) + ' ' + f1(Y(p.v))).join(''), d = path(pts);
+  GH.forEach(({ a, pts: P }) => { g += '<path class="gh' + (a.agent ? ' ag' : '') + (a.draft ? ' mine' : '') + '" d="' + path(P) + '"><title>' + esc(a.who || '') + '</title></path>'; });
   g += '<path class="cv" d="' + d + '"/>' + pts.map((p, i) => (p.fresh.length ? '<circle class="cw" cx="' + f1(X(p.n)) + '" cy="' + f1(Y(p.v)) + '" r="4.2"><title>' + esc(t('ar.curve.win', { y: p.year, need: p.fresh.map(x => t('ar.need.' + x)).join(t('ar.and')) })) + '</title></circle>' : i === pts.length - 1 ? '<circle class="cn" cx="' + f1(X(p.n)) + '" cy="' + f1(Y(p.v)) + '" r="3.4"/>' : '')).join('');
   g += '<text class="ay" x="' + L0 + '" y="10">' + esc(t('ar.curve.y')) + '</text><text class="ay" x="' + f1((L0 + W - R0) / 2) + '" y="' + (H - 3) + '" text-anchor="middle">' + esc(t('ar.curve.x')) + '</text>';
   return h + '<figure><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(t('ar.curve.aria', { n: Math.round(sum), v: pct(pts[pts.length - 1].v) })) + '">' + g + '</svg></figure>' +
+    (GH.length ? '<p class="small sk-ghosts"><span class="k gh"></span>' + esc(t('ar.race.ghosts', { n: GH.length, p: GH.filter(x => !x.a.agent).length, a: GH.filter(x => x.a.agent).length })) + '</p>' : '') +
     '<p class="small muted">' + esc(t('ar.curve.lead', { x: (+Math.pow(2, A.GROWTH).toFixed(2)).toString() })) + ' ' + fidMark({ f: 'figures', fact: A.GROWTH_FACT }) + '</p></div>';
 }
 
@@ -95,5 +101,5 @@ export function keepHtml(st, k) {
 export function growHtml(c) {
   const st = c.st;
   return '<div class="sk-grow"><p class="small">' + esc(t('ar.grow.lead')) + '</p>' + GOAL_IDS.map(id => goalHtml(st, id, c.title(id), c.done(id))).join('') +
-    curveHtml(st, c.tree) + keepHtml(st, c.keep) + treeHtml(c.tree) + '</div>';
+    curveHtml(st, c.tree, c.ghosts) + keepHtml(st, c.keep) + treeHtml(c.tree) + '</div>';
 }

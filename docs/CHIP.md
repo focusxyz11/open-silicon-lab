@@ -56,6 +56,18 @@ chip**, which every part reads and writes and none keeps a copy of.
 | The line's care | `CARE`, `lineOf` (`src/engines/path.js`, `chip.js`) | an input every station reads |
 | The carry | `carry` (`src/engines/path.js`) | as used, reading as made |
 
+**Your switch (#611).** The switch is a fine setting of the record, as designed: the stack's `F.mat`, `F.shape`,
+`F.mech` and, for an invented material, `F.own` (its gap, electron and hole mobility and traps), kept in `osl-stack`
+with the rest of your stack. Invented at the switch level (*Invent a transistor*, `#/do/transistor`,
+`src/v2/labs/switch.js`), *Make it your chip's switch* writes it there in one write (`keepSwitch` in
+`src/v2/stack/keep.js`; *Back to silicon* keeps `SW.START`), so the stack's switch rung opens on it and the carry above
+(gate, block, chip, machine, mind) takes its lowest clean voltage, energy and speed from the switch engine
+(`switchOf` in `src/engines/switch.js`, through `carry`). A known material the line's hottest step after it would melt
+(`heatAfter`) cracks its rung (`cracksOf` in `src/v2/stack/model.js`); an invented material climbs as a guess and wins
+nothing. The address says it after the recipe in `version` (`far/charge/program/few@ge/gaa/therm`, `versionOf` and
+`versionKey` in `src/engines/focus.js`), written only when the switch is not today's silicon fin. The lab's own
+`osl-switch-v1` (`src/v2/kept.js`) stays the machines' copy for *Machines* (`plan.sw`).
+
 ## Building it
 
 The first task builds the record and turns the existing engines into station functions, with no view changing

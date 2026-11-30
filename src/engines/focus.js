@@ -6,9 +6,10 @@
      rung      how close: world (a place on the island), mind, machine, chip, block, gate, switch, atom
      stage     when in the chip's life: open, design, make, test, ship, use (src/engines/way.js STAGES)
      time      the field's time: a year of the first page's fifty years, where there is a scrubber
-     version   which machine: a recipe's key (src/engines/arch.js keyOf). Your stack writes it for the recipe it shows:
-               another attempt's, or yours once it is not today's (#616); none is today's. The studio's Arrange does
-               not write it yet
+     version   which machine: a recipe's key (src/engines/arch.js keyOf), and after an @ the switch it is made of
+               (src/engines/switch.js specKey, #611), said only when it is not today's silicon fin. Your stack writes
+               it for the recipe it shows: another attempt's, or yours once it is not today's (#616) or its switch is
+               yours; none is today's. The studio's Arrange does not write it yet (versionOf, versionKey)
      question  the question picked up: a lens (#/on/<lens>/...), a thread followed (#/ask/<thread>/...), a core
                question's card (#/q/<id>), or a thread picked on the picture (?q=)
    How sure a picture is stays a layer, never a part. The view that shows them, the camera, keeps the rest: which view,
@@ -104,6 +105,14 @@ export function addressOf(f) {
   const tail = tailStr({ thing: THING_IN_PATH.includes(v) ? null : f.thing, time: v === 'hold' ? null : f.time, version: f.version, q: qInTail ? f.question : null });
   return '#/' + on + path + tail;
 }
+
+/* the version part read and written (#611): { recipe, sw } from 'far/charge/program/few@ge/gaa/therm'; a version with
+   no @ is a recipe alone, as before */
+export function versionOf(v) {
+  const s = v == null ? '' : String(v), i = s.indexOf('@');
+  return i < 0 ? { recipe: s || null, sw: null } : { recipe: s.slice(0, i) || null, sw: s.slice(i + 1) || null };
+}
+export const versionKey = (recipe, sw) => (recipe || sw ? (recipe || '') + (sw ? '@' + sw : '') : null);
 
 /* a focus with some of its parts changed (a view writes only its own): the same camera */
 export const withParts = (f, parts) => Object.assign({}, f, { camera: Object.assign({}, f.camera) }, parts);
