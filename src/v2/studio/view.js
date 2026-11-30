@@ -58,11 +58,13 @@ export function createStudio(canvas, labelsEl, o) {
     /* the square on the masks' road keeps moving while it shows (nothing moves by itself with reduced motion) */
     if (labels.moving && shown) kick();
     labelsEl.innerHTML = labels.filter(l => l.x > -200 && l.x < W && l.y > -20 && l.y < H).map(l =>
-      '<span class="sdl ' + l.kind + (l.bad ? ' bad' : '') + '" data-part="' + esc(l.part) + '" data-word="' + esc(l.part) + '" style="left:' + l.x.toFixed(1) + 'px;top:' + l.y.toFixed(1) + 'px">' + esc(l.text) + (l.fid && o.mark ? ' ' + o.mark(l.fid) : '') + '</span>').join('');
+      '<span class="sdl ' + l.kind + (l.max ? ' fit' : '') + (l.bad ? ' bad' : '') + '" data-part="' + esc(l.part) + '" data-word="' + esc(l.part) + '"' + (l.end != null ? ' data-end="' + l.end.toFixed(1) + '"' : '') + ' style="left:' + l.x.toFixed(1) + 'px;top:' + l.y.toFixed(1) + 'px' + (l.max ? ';max-width:' + Math.round(l.max) + 'px' : '') + '">' + esc(l.text) + (l.fid && o.mark ? ' ' + o.mark(l.fid) : '') + '</span>').join('');
     /* a word that would run off the right edge is moved back inside it, a little; one whose part stands at the edge,
-       mostly beyond it (the masks on a phone), is left out rather than moved over its neighbours */
+       mostly beyond it, is left out rather than moved over its neighbours; a word that ends at its point (the masks'
+       arrow on a phone) stands left of it */
     const els = [...labelsEl.children], ws = els.map(el => el.offsetWidth);
-    els.forEach((el, i) => { const x = parseFloat(el.style.left), w = ws[i], over = x + w - (W - 8);
+    els.forEach((el, i) => { if (el.dataset.end) { el.style.left = Math.max(8, +el.dataset.end - ws[i]).toFixed(1) + 'px'; return; }
+      const x = parseFloat(el.style.left), w = ws[i], over = x + w - (W - 8);
       if (over > 0) { if (over > Math.max(60, w * 0.5)) el.remove(); else el.style.left = Math.max(8, W - 8 - w).toFixed(1) + 'px'; } });
     settle();
     tell();
