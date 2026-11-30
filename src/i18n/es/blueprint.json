@@ -164,6 +164,8 @@
   "bp.you.entries": "entradas en el registro",
   "bp.you.people": "añadidas por una persona hasta ahora",
   "bp.doors.h": "Cuatro puertas de entrada",
+  "bp.places.h": "Cada lugar de la rueda",
+  "bp.places.p": "Toca uno para entrar. Siguen el orden de la vida de un chip; la palabra pequeña dice en qué escala está cada uno.",
   "bp.door.invent.t": "Inventar",
   "bp.door.invent.d": "Una máquina de bloques compartidos para una necesidad, o tu propio interruptor frente al silicio.",
   "bp.door.build.t": "Construir",

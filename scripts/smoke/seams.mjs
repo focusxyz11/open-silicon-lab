@@ -59,4 +59,16 @@ export default async function run() {
     const q = document.querySelector('[data-field="hopfield"]'); if (q) q.click();
     return false; }, null, { timeout: 90000, polling: 1500 }).catch(() => problems.push(tag + ': at the block, Emergence does not repaint it and open Hopfield\'s question'));
   await hp.close(); }
+  /* What if? on a phone folds its sheet to the lever under the finger, so the sea shows the change (#605); let go and
+     it comes back */
+{ const wp = await browser3d.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  wp.on('pageerror', e => problems.push(tag + ' (what if phone): ' + e.message));
+  await wp.goto(base + 'index.html#/whatif');
+  await wp.waitForSelector('#sheet [data-wf-lever]', { timeout: 120000 }).catch(() => problems.push(tag + ': What if? on a phone does not show its levers'));
+  const b = await wp.evaluate(() => { const b = document.querySelector('#sheet [data-wf-lever]').getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height }; });
+  await wp.mouse.move(b.x + b.w / 2, b.y + b.h / 2); await wp.mouse.down(); await wp.mouse.move(b.x + b.w * 0.8, b.y + b.h / 2, { steps: 5 });
+  await wp.waitForFunction(() => { const s = document.querySelector('#sheet'), r = s.getBoundingClientRect(); return s.classList.contains('wfhold') && r.top > innerHeight * 0.7 && document.querySelectorAll('#sheet .wfl:not(.held)').length === 4 && [...document.querySelectorAll('#sheet .wfl:not(.held)')].every(e => !e.offsetParent) && document.documentElement.scrollWidth <= innerWidth; }, null, { timeout: 15000 }).catch(() => problems.push(tag + ': on a phone a lever held does not fold the sheet to it, nor leave the sea in sight'));
+  await wp.mouse.up();
+  await wp.waitForFunction(() => { const s = document.querySelector('#sheet'); return !s.classList.contains('wfhold') && [...document.querySelectorAll('#sheet .wfl')].every(e => e.offsetParent) && document.documentElement.scrollWidth <= innerWidth; }, null, { timeout: 15000 }).catch(() => problems.push(tag + ': on a phone the sheet does not come back when the lever is let go'));
+  await wp.close(); }
 }

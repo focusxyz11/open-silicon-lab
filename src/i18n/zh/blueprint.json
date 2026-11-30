@@ -164,6 +164,8 @@
   "bp.you.entries": "条记录",
   "bp.you.people": "目前由人添加",
   "bp.doors.h": "四个入口",
+  "bp.places.h": "转盘上的每一处",
+  "bp.places.p": "点一下就进去。按芯片一生的顺序排列;小字是它离原子有多近。",
   "bp.door.invent.t": "发明",
   "bp.door.invent.d": "用共享模块为一个需求拼一台机器，或者设计一个自己的开关来挑战硅。",
   "bp.door.build.t": "建造",

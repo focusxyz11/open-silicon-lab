@@ -241,6 +241,11 @@ button.opens { width: 100%; text-align: left; border: 0; border-left: 3px solid 
 .lbl3.wf3.lever { box-shadow: 0 0 0 3px color-mix(in srgb, var(--warm) 35%, transparent); }
 .lbl3.wf3:hover, .lbl3.wf3:focus-visible { border-color: var(--ink); }
 @media (max-width: 720px) { .lbl3.wf3 { display: none; } .wfd { display: none; }
+  /* a finger on a lever folds the sheet to that lever, so the islands it reaches are in sight; let go and it returns */
+  .sheet.whatif.wfhold { overflow: hidden; background: color-mix(in srgb, var(--panel) 70%, transparent); }
+  .sheet.whatif.wfhold > *:not(.wflevers) { display: none; }
+  .sheet.whatif.wfhold .wflevers { margin: 0; }
+  .sheet.whatif.wfhold .wfl:not(.held) { display: none; }
 }
 
 /* ---- The side panel on a desktop (CLAUDE.md, desktop first where it is richer; #271, one frame, three modes) ----

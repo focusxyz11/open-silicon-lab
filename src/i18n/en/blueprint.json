@@ -164,6 +164,8 @@
   "bp.you.entries": "entries in the record",
   "bp.you.people": "added by a person so far",
   "bp.doors.h": "Four ways in",
+  "bp.places.h": "Every place on the wheel",
+  "bp.places.p": "Tap one to go in. They run in the order of a chip's life; the small word is how close to the atom each sits.",
   "bp.door.invent.t": "Invent",
   "bp.door.invent.d": "A machine of shared blocks for one need, or a switch of your own against silicon.",
   "bp.door.build.t": "Build",
