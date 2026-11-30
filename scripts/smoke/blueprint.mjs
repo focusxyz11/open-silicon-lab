@@ -57,4 +57,23 @@ export default async function run() {
     await hp.waitForFunction(() => { const a = document.querySelector('#blueprint .bp-st[data-st="print"]'); if (a && location.hash !== '#/line/print') a.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); return location.hash === '#/line/print' && document.getElementById('blueprint').hidden; }, null, { timeout: 20000 }).catch(() => problems.push(tag + ': a station on the wheel does not lead into its view'));
     await hp.close();
   }
+
+  /* the phone's blueprint: the wheel's words 11 px or larger, every station listed by stage with the dot's own link, no sideways scroll */
+  for (const scheme of ['light', 'dark']) {
+    const tag = 'blueprint phone list ' + scheme, pp = await browser3d.newPage({ viewport: { width: 390, height: 844 }, colorScheme: scheme, reducedMotion: 'reduce' });
+    pp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await pp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.removeItem('osl-lang'); } catch (e) { /* no storage */ } });
+    await pp.goto(base + 'index.html#/blueprint');
+    const read = () => { const m = document.querySelectorAll('#blueprint .bp-wheel text'), small = [...m].filter(e => e.getBoundingClientRect().width && getComputedStyle(e).display !== 'none' && parseFloat(getComputedStyle(e).fontSize) * e.ownerSVGElement.getScreenCTM().a < 11).map(e => e.textContent);
+      const dots = [...document.querySelectorAll('#blueprint .bp-wheel .bp-st')], list = [...document.querySelectorAll('#blueprint .bp-places a[data-place]')];
+      return { small, dots: dots.length, same: dots.length > 0 && dots.every(d => list.some(a => a.dataset.place === d.dataset.st && a.getAttribute('href') === d.getAttribute('href') && a.getBoundingClientRect().height >= 44)), stages: document.querySelectorAll('#blueprint .bp-places .bp-pl').length, wheelText: m.length };
+    };
+    await pp.waitForFunction(r => { const x = new Function('return (' + r + ')()')(); return x.dots >= 30 && x.stages === 6 && x.same && !x.small.length && x.wheelText > 0; }, read.toString(), { timeout: 20000 })
+      .catch(async () => problems.push(tag + ': ' + JSON.stringify(await pp.evaluate(read))));
+    const side = await pp.evaluate(() => { const b = document.getElementById('blueprint'); return b.scrollWidth - b.clientWidth; });
+    if (side > 1) problems.push(tag + ': the blueprint scrolls sideways by ' + side + ' px');
+    await pp.waitForFunction(() => { const a = document.querySelector('#blueprint .bp-places a[data-place="print"]'); if (a && location.hash !== '#/line/print') a.click(); return location.hash === '#/line/print'; }, null, { timeout: 20000 })
+      .catch(() => problems.push(tag + ': a station in the list does not lead into its view'));
+    await pp.close();
+  }
 }

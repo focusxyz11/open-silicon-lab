@@ -40,7 +40,7 @@ export function createHome(host, ctx) {
     RINGS.forEach((r, i) => { h += '<circle class="bp-ring' + (r.id === 'world' ? ' rim' : '') + '" r="' + r.r + '"/>'; });
     STAGES.forEach(st => { const [x, y] = B.pol(450, B.angleOf(st) - B.SPAN / 2); h += '<line class="bp-spoke" x1="0" y1="0" x2="' + x + '" y2="' + y + '"/>'; });
     /* the scale, written down the gap between Test and Ship (SCALE_AT), clear of every station's name */
-    RINGS.forEach(r => { const [x, y] = B.pol(r.r, SCALE_AT); h += lbl(x - 8, y - 6, w('ring.' + r.id), 'bp-ringname', 'end'); });
+    RINGS.forEach(r => { const [x, y] = B.pol(r.r, SCALE_AT); h += lbl(x - 8, y - 6, w('ring.' + r.id), 'bp-ringname', 'end').replace('<text ', '<text data-ring="' + r.id + '" '); });
     return h + '</g>';
   }
   function flows() {
@@ -147,9 +147,15 @@ export function createHome(host, ctx) {
       '<a class="bp-door" href="' + d.href + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d.icon + '"/></svg><b>' + esc(w('door.' + d.id + '.t')) + '</b><span>' + esc(w('door.' + d.id + '.d')) + '</span></a>').join('') +
       '</div><nav class="bp-ways" aria-label="' + esc(w('ways.aria')) + '">' + WAYS.map(([h, k]) => '<a href="' + h + '">' + esc(w('ways.' + k)) + ' →</a>').join('') + '</nav></section>';
   }
+  /* the phone's way in: every station of the wheel, listed by stage, each the same link as its dot (the dots are too small to tap) */
+  function places() {
+    return '<section class="bp-places" aria-labelledby="bp-places-h"><h2 id="bp-places-h">' + esc(w('places.h')) + '</h2><p>' + esc(w('places.p')) + '</p>' + STAGES.map(st =>
+      '<div class="bp-pl" data-stage="' + st + '"><h3>' + esc(t('loop.stage.' + st)) + '</h3><ul>' + STATIONS.filter(x => x.stage === st).map(x =>
+        '<li><a href="' + x.href + '" data-place="' + x.id + '">' + esc(w('st.' + x.id)) + '<span>' + esc(w('ring.' + x.ring)) + '</span></a></li>').join('') + '</ul></div>').join('') + '</section>';
+  }
   function draw() {
     host.innerHTML = '<div class="bp" data-mode="' + S.mode + '" data-side="' + S.side + '"><div class="bp-grid"><div class="bp-story">' + hero() + CHAPTERS.map(chapter).join('') + '</div>' +
-      '<div class="bp-stage"><div class="bp-sticky">' + wheel() + '<div class="bp-legend" aria-hidden="true">' + legend() + '</div><aside class="bp-card" data-card hidden aria-live="polite"></aside></div></div></div>' + doors() + '</div>';
+      '<div class="bp-stage"><div class="bp-sticky">' + wheel() + '<div class="bp-legend" aria-hidden="true">' + legend() + '</div><aside class="bp-card" data-card hidden aria-live="polite"></aside></div></div></div>' + places() + doors() + '</div>';
     drawn = true; paint(); watch();
   }
   function legend() {
