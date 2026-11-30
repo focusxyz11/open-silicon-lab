@@ -175,6 +175,9 @@
 .home.still .bp *, .home.still .bp *::before { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) { .bp *, .bp *::before { animation: none !important; transition: none !important; } }
 
+/* the phone's list of places: only on a phone (its rules are in the narrow block below) */
+.bp-places { display: none; }
+
 /* Chinese reads in its own fonts */
 :lang(zh) .bp { font-family: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", var(--sans); }
 :lang(zh) .bp h1 em { font-style: normal; white-space: nowrap; }   /* no slanted Han, and the machine's name kept whole */
@@ -189,8 +192,21 @@
   .bp-sticky { position: relative; top: 0; height: 46vh; background: linear-gradient(var(--bg) 88%, transparent); grid-template-rows: minmax(0, 1fr); }
   .bp-wheel { max-height: 44vh; }
   .bp-legend { display: none; }
-  .bp-stname, .bp-actname, .bp-nextname, .bp-beaconname { display: none; }
-  .bp-stagename { font-size: 38px; }
+  .bp-stname, .bp-actname, .bp-nextname, .bp-beaconname, .bp-wallname, .bp-triadname, .bp-triadwho { display: none; }
+  /* the wheel is drawn about a third of a pixel to the unit here: what stays written is five of the nine scales and the
+     six stages, in units that come to 11 px or more */
+  .bp-stagename { font-size: 40px; }
+  .bp-ringname { font-size: 38px; }
+  .bp-ringname[data-ring="dc"], .bp-ringname[data-ring="board"], .bp-ringname[data-ring="block"], .bp-ringname[data-ring="switch"] { display: none; }
+  .bp-places { display: block; padding: 40px 16px 8px; border-top: 1px solid var(--line); }
+  .bp-places h2 { font: 500 clamp(26px, 7vw, 34px)/1.1 var(--serif); margin: 0 0 10px; }
+  .bp-places > p { font-size: 15px; line-height: 1.55; color: var(--muted); margin: 0 0 18px; }
+  .bp-pl { margin: 0 0 16px; }
+  .bp-pl h3 { font: 500 14px var(--mono); color: var(--muted); margin: 0 0 8px; letter-spacing: .01em; }
+  .bp-pl ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .bp-pl a { display: inline-flex; flex-direction: column; justify-content: center; min-height: 48px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); color: var(--ink); text-decoration: none; font: 500 15px/1.25 var(--sans); }
+  .bp-pl a span { font: 11px var(--mono); color: var(--muted); }
+  .bp-pl a:active { border-color: var(--accent); }
   .bp-card { left: 0; right: 0; bottom: 4px; width: auto; max-height: 40vh; overflow: auto; }
   .bp-hero { min-height: 0; padding: 22px 0 28px; }
   .bp h1 { font-size: clamp(36px, 10vw, 48px); }

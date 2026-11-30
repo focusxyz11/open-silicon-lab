@@ -308,3 +308,21 @@ Recorded in the repository on the day (the first version of this file); kept wor
   doubling ending) in the first press instead of reading it, with the page's own gesture, and it is an existing state of
   the page with a quieter frame, not a new system. *More room ahead* (×146 million behind, ×14 billion ahead) stays the
   page's second beat, after the walls. The owner: "One it is. But we can keep improving based on it." Task #632 (#617, the first sixty seconds, waits for it).
+
+## Moved from STATUS (Nov 30, 2026, #621)
+
+Decisions that stood only in the nightly history of `docs/STATUS.md` (now kept in `docs/FINISHED.md`, *The nights*),
+copied here with the date STATUS gave them.
+
+- **Listen is on for everyone** (Nov 24, 2026, #317, after the owner had listened): the switch shows at the levels that
+  can sound (the block so far), off until tapped, and the ear test *Listen and tell* is among the challenges.
+- **The other pages stay in English for now** (Nov 27, 2026, the owner, when the Map became a cross-section): the first
+  page, the bar and the core words are translated; the pages beyond them wait.
+- **Your log leaves the Map** (Nov 28, 2026, the owner: the Map's log was too much): it is a page of its own (`#/you`).
+  That evening: GitHub's mark in the bar, and the rest (Your log, the ways in, the sources, the record of the build,
+  Report a problem, the open port for AI, Contribute, the licence) in the lab's footer at the foot of the Map alone.
+- **Six lenses at a level at most** (Nov 29, 2026, the owner; `MAX_AT` in `src/engines/frame.js`): Hopfield's memory is
+  filed under Emergence and Digital meets physical, so Digital meets physical keeps the block and Efficiency fuels use
+  leaves it (PR #607, closing #564, #567, #568).
+- **The first page's JavaScript budget is 420 KB** (Nov 29, 2026, the owner; raised from 400 KB when the page sat 25
+  bytes under it after the Map's translation, #581; `docs/ARCHITECTURE.md`, "What loads when").
