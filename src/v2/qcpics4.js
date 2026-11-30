@@ -1,11 +1,13 @@
-/* The core question cards' pictures (src/v2/qcard.js) for the two questions added on 28 November 2026: Emergence and
-   Body and world (#566). The same shape as src/v2/qcpics1.js: { u0, v0?, hstep?, vstep?, setup?(S), frame(g, S) ->
-   { reads, cap? } }. Nothing moves by itself; every measure comes from an engine (src/engines/emerge.js, body.js);
-   words: qc.emerge.* and qc.body.* (src/i18n/en/cards.json), never drawn into the picture. */
+/* The core question cards' pictures (src/v2/qcard.js) for the questions added since 28 November 2026: Emergence and
+   Body and world (#566), and Time (#627). The same shape as src/v2/qcpics1.js: { u0, v0?, hstep?, vstep?, setup?(S),
+   frame(g, S) -> { reads, cap? } }. Nothing moves by itself; every measure comes from an engine (src/engines/emerge.js,
+   body.js, time.js); words: qc.emerge.*, qc.body.* and qc.time.* (src/i18n/en/cards.json), never drawn into the
+   picture. */
 import { t } from '../core/i18n.js';
 import { field, chance, FIELDS } from '../engines/emerge.js';
 import { sense, frames, SCENE, WHERE } from '../engines/body.js';
-import { clamp, lerp, disc, big, pct, whole, dec } from './qckit.js';
+import { fits, spanAt, uOf, DAY, YEAR } from '../engines/time.js';
+import { clamp, lerp, disc, big, pct, whole, dec, howLong } from './qckit.js';
 
 const w = (id, k, v) => t('qc.' + id + '.' + k, v);
 export const PICS = {};
@@ -112,5 +114,70 @@ PICS.body = {
       { v: w('body', 'v.nj', { n: nj >= 10 ? whole(nj) : dec(nj, 1) }), k: w('body', 'r.energy', { p: pct(M.moving) }) },
       { v: M.lost > 0 ? pct(M.lost) : w('body', 'v.nothing'), k: M.lost > 0 ? w('body', 'r.lost') + (M.detail > 1 ? ' ' + w('body', 'r.detail', { n: M.detail }) : '') : w('body', 'r.lostNone'), tone: M.lost > 0 ? 'bad' : '' }],
       cap: where !== 'inside' ? w('body', 'cap.' + where) : tall ? w('body', 'capNarrow') : null };
+  }
+};
+
+/* ---- Time: one axis of time, each step ten times the last, from a tick to a car's life, with every pace the lab has a
+   source for on it (fits() of src/engines/time.js). The band is how long the world takes to change (↔): the paces
+   inside it fit, one whole one before the world moves on; the ones past it cannot follow. Across a wide card; down a
+   phone's, the labels in a column beside it ---- */
+const LO = -10, HI = 9.5, ROW = 22, MARKS_AT = [['ns', -9], ['s', 0], ['day', Math.log10(DAY)], ['year', Math.log10(YEAR)]];
+const KIND = { compute: 'blue', memory: 'blue', make: 'warm', learn: 'warm', world: 'ink' };
+PICS.time = {
+  u0: uOf(DAY), hstep: 36,
+  frame(g) {
+    const { c, P, box: B } = g, span = spanAt(g.u), Fd = fits(span), wide = B.w >= 520, at = Math.log10(span);
+    const col = p => P[KIND[p.kind]];
+    if (wide) {
+      const x0 = B.x + 8, x1 = B.x + B.w - 8, X = lg => x0 + (lg - LO) / (HI - LO) * (x1 - x0);
+      /* the paces' names in rows above the axis, so none runs into another; the whole drawing centred in the box */
+      const rows = [], names = Fd.paces.map(p => {
+        const x = X(Math.log10(p.s)), text = w('time', 'l.' + p.id), wd = text.length * 6.6 + 10, left = clamp(x - wd / 2, x0, x1 - wd);
+        let r = rows.findIndex(end => left > end + 8); if (r < 0) { r = rows.length; rows.push(0); } rows[r] = left + wd;
+        return { p, x, text, mid: left + wd / 2, r };
+      });
+      const ay = Math.round(B.y + (B.h + 38 + rows.length * ROW - 50) / 2);
+      /* the world's span: a band from the shortest time up to it */
+      c.fillStyle = P.blue; c.globalAlpha = 0.13; c.fillRect(x0, ay - 10, X(at) - x0, 20); c.globalAlpha = 1;
+      c.strokeStyle = P.blue; c.lineWidth = 2; c.beginPath(); c.moveTo(X(at), ay - 16); c.lineTo(X(at), ay + 16); c.stroke();
+      /* the axis, a tick at every power of ten, longer at the landmarks */
+      c.strokeStyle = P.line; c.lineWidth = 1.2; c.beginPath(); c.moveTo(x0, ay); c.lineTo(x1, ay);
+      for (let k = Math.ceil(LO); k <= HI; k++) { c.moveTo(X(k), ay - 3); c.lineTo(X(k), ay + 3); }
+      for (const [, lg] of MARKS_AT) { c.moveTo(X(lg), ay - 6); c.lineTo(X(lg), ay + 6); }
+      c.stroke();
+      for (const [k, lg] of MARKS_AT) g.lab(X(lg), ay + 12, w('time', 'l.' + k), 'lo', 'c');
+      g.lab(clamp(X(at), x0 + 40, x1 - 40), ay + 30, howLong(span), 'ink', 'c');
+      /* the paces: a dot each, filled when one fits in the span, its name above */
+      for (const { p, x, text, mid, r } of names) {
+        const ly = ay - 38 - r * ROW;
+        c.strokeStyle = col(p); c.globalAlpha = p.fits ? 0.7 : 0.35; c.lineWidth = 1; c.beginPath(); c.moveTo(x, ay - 8); c.lineTo(x, ly + 17); c.stroke(); c.globalAlpha = 1;
+        disc(c, x, ay, 6.5); if (p.fits) { c.fillStyle = col(p); c.fill(); } c.strokeStyle = col(p); c.lineWidth = 2; c.stroke();
+        g.lab(mid, ly, text, p.fits ? 'ink' : '', 'c');
+      }
+    } else {
+      /* down the card: the shortest at the top; the labels in a column at the right, pushed apart */
+      const ax = B.x + 18, y0 = B.y + 8, y1 = B.y + B.h - 8, Y = lg => y0 + (lg - LO) / (HI - LO) * (y1 - y0), lx = ax + 40;
+      c.fillStyle = P.blue; c.globalAlpha = 0.13; c.fillRect(ax - 10, y0, 20, Y(at) - y0); c.globalAlpha = 1;
+      c.strokeStyle = P.blue; c.lineWidth = 2; c.beginPath(); c.moveTo(ax - 15, Y(at)); c.lineTo(ax + 15, Y(at)); c.stroke();
+      c.strokeStyle = P.line; c.lineWidth = 1.2; c.beginPath(); c.moveTo(ax, y0); c.lineTo(ax, y1);
+      for (let k = Math.ceil(LO); k <= HI; k++) { c.moveTo(ax - 3, Y(k)); c.lineTo(ax + 3, Y(k)); }
+      c.stroke();
+      const L = Fd.paces.map(p => ({ y: Y(Math.log10(p.s)), p, text: w('time', 'l.' + p.id), tone: p.fits ? 'ink' : '' }))
+        .concat(MARKS_AT.map(([k, lg]) => ({ y: Y(lg), text: w('time', 'l.' + k), tone: 'lo' })), [{ y: Y(at), text: howLong(span), tone: 'ink', span: true }]).sort((a, b) => a.y - b.y);
+      let last = -Infinity; for (const l of L) { l.ly = Math.max(l.y - 8, last + 17); last = l.ly; }
+      const over = last + 16 - y1; if (over > 0) for (const l of L) l.ly -= over;
+      for (const l of L) {
+        const colr = l.p ? col(l.p) : l.span ? P.blue : P.line;
+        c.strokeStyle = colr; c.globalAlpha = l.p && !l.p.fits ? 0.35 : 0.6; c.lineWidth = 1; c.beginPath(); c.moveTo(ax + 8, l.y); c.lineTo(lx - 6, l.ly + 8); c.stroke(); c.globalAlpha = 1;
+        if (l.p) { disc(c, ax, l.y, 6); if (l.p.fits) { c.fillStyle = colr; c.fill(); } c.strokeStyle = colr; c.lineWidth = 2; c.stroke(); }
+        g.lab(lx, l.ly, l.text, l.tone);
+      }
+    }
+    const make = Fd.by.make.n;
+    return { reads: [
+      { v: big(Fd.by.tick.n), k: w('time', 'r.ticks') },
+      { v: make >= 1 ? big(make) : w('time', 'v.none'), k: w('time', 'r.wafers'), tone: make >= 1 ? 'good' : 'bad' },
+      { v: w('time', 'v.of', { n: Fd.follow, m: Fd.of }), k: w('time', 'r.follow') }],
+      cap: wide ? null : w('time', 'capNarrow') };
   }
 };

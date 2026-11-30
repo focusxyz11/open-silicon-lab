@@ -1,4 +1,4 @@
-/* A core question's card (#/q/<id>, src/v2/qcard.js, #517, #548): all fifteen cards open, each from a fresh load, with
+/* A core question's card (#/q/<id>, src/v2/qcard.js, #517, #548): all sixteen cards open, each from a fresh load, with
    its one question, its picture, its controls and measures, where it lives, why it matters and True with its source,
    drawn again by day and by night with no error, and (on a phone) no two words on its picture running into each other;
    one is dragged and its measures change; a slider moves it from the keyboard; It meets turns to another card; its ways
@@ -9,8 +9,8 @@
    the loop in the bar is hidden on a card */
 import { S } from './shared.mjs';
 
-export const about = 'the core question cards (#/q/<id>): all fifteen from a fresh load, day and night, no words overlapping on a phone, a drag and a slider, It meets, a lit level as one address with its lens on (kept by a reload) and the lens card leading back, the levels you have been to, the Do of its challenges, a field question at its home, the pair held, a kept design in your log, #/q alone, desktop and phone';
-const IDS = ['perfect', 'dig', 'vn', 'sutton', 'moore', 'line', 'trust', 'physics', 'eff', 'nat', 'geo', 'copy', 'human', 'body', 'emerge'];
+export const about = 'the core question cards (#/q/<id>): all sixteen from a fresh load, day and night, no words overlapping on a phone, a drag and a slider, It meets, a lit level as one address with its lens on (kept by a reload) and the lens card leading back, the levels you have been to, the Do of its challenges, a field question at its home, the pair held, a kept design in your log, #/q alone, desktop and phone';
+const IDS = ['perfect', 'dig', 'vn', 'sutton', 'moore', 'line', 'trust', 'physics', 'eff', 'nat', 'geo', 'copy', 'human', 'body', 'emerge', 'time'];
 
 export default async function run() {
   const { browser3d, base, problems } = S;
@@ -19,7 +19,7 @@ export default async function run() {
     qp.on('pageerror', e => problems.push(tag + ' ' + S.at + ': ' + e.message));
     qp.on('console', m => { if (m.type() === 'error' && !/fonts\.g|net::ERR|WebGL|GPU/.test(m.text())) problems.push(tag + ' ' + S.at + ': console: ' + m.text()); });
     await qp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-lang'); } catch (e) { /* no storage */ } });
-    /* all fifteen cards, each from a fresh load (a picture drawn before it has its size once threw), each whole: one
+    /* all sixteen cards, each from a fresh load (a picture drawn before it has its size once threw), each whole: one
        question, a picture drawn with its measures, the words of every band, a source */
     for (const id of IDS) {
       S.at = '#/q/' + id;
@@ -149,6 +149,16 @@ export default async function run() {
       const yes = await qp.waitForFunction(() => { const c = window.__qcard; if (!c || c.state().q !== 'emerge' || !c.state().frames) return false; c.set(0.5, 1); const b = document.querySelector('#qcard [data-qcreads] .qc-read b'); return !!b && b.classList.contains('good'); }, null, { timeout: 30000 }).then(() => true, () => false);
       const no = await qp.waitForFunction(() => { window.__qcard.set(0.5, 0); const b = document.querySelector('#qcard [data-qcreads] .qc-read b'); return !!b && b.classList.contains('bad'); }, null, { timeout: 10000 }).then(() => true, () => false);
       if (!yes || !no) problems.push(tag + ': on Emergence, every link there does not give a way across, or none still does');
+    }
+    /* the question on time's card (#627): when the world changes in a nanosecond not one wafer gets through the factory;
+       in thirty years many do */
+    {
+      S.at = '#/q/time';
+      await qp.goto('about:blank'); await qp.goto(base + 'index.html#/q/time');
+      const wafers = () => document.querySelectorAll('#qcard [data-qcreads] .qc-read b')[1];
+      const none = await qp.waitForFunction(f => { const c = window.__qcard; if (!c || c.state().q !== 'time' || !c.state().frames) return false; c.set(0); const b = (0, eval)(f)(); return !!b && b.classList.contains('bad'); }, wafers.toString(), { timeout: 30000 }).then(() => true, () => false);
+      const many = await qp.waitForFunction(f => { window.__qcard.set(1); const b = (0, eval)(f)(); return !!b && b.classList.contains('good'); }, wafers.toString(), { timeout: 10000 }).then(() => true, () => false);
+      if (!none || !many) problems.push(tag + ': on Time, a world that changes in a nanosecond still lets a wafer through, or thirty years do not');
     }
     /* #/q alone is the first page */
     await qp.evaluate(() => { location.hash = '#/q'; });

@@ -68,7 +68,15 @@ export const FIELD = [
   { id: 'moravec', shape: 'leak', prims: ['info', 'matter'], home: { level: 'car' }, src: 'https://www.hup.harvard.edu/books/9780674576186' },
   { id: 'brooks', shape: 'bet', prims: ['info', 'matter', 'time'], home: { level: 'mind' }, src: 'https://doi.org/10.1016/0004-3702(91)90053-M' },
   { id: 'anderson', shape: 'limit', prims: ['info'], home: { level: 'atom' }, src: 'https://doi.org/10.1126/science.177.4047.393' },
-  { id: 'hopfield', shape: 'leak', prims: ['info', 'chance'], home: { level: 'block' }, src: 'https://doi.org/10.1073/pnas.79.8.2554' }
+  { id: 'hopfield', shape: 'leak', prims: ['info', 'chance'], home: { level: 'block' }, src: 'https://doi.org/10.1073/pnas.79.8.2554' },
+  /* the question on time (#626, built with the night's default: the two best-sourced of the ones proposed). Gray and
+     Putzolu's five-minute rule, a bet on how often a thing will be used again, priced in memory and disc accesses,
+     asked where data is kept, the data centre (SIGMOD 1987; read in Tandem's report of 1986, facts.json
+     five-minute-1986). Bennett's logical reversibility, energy against time, asked at the logic, where a table that
+     keeps its inputs could be computed for as little energy as wanted, given time (IBM J. Res. Dev. 17(6), 1973). A
+     leak with no seam, like Moravec's: it rises at no one line of the grid */
+  { id: 'gray', shape: 'bet', prims: ['info', 'time', 'value'], home: { place: 'datacentre' }, src: 'https://doi.org/10.1145/38713.38755' },
+  { id: 'bennett', shape: 'leak', prims: ['energy', 'time'], home: { level: 'logic' }, src: 'https://doi.org/10.1147/rd.176.0525' }
 ];
 
 const BY = Object.fromEntries(FIELD.map(q => [q.id, q]));

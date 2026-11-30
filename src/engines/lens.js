@@ -5,7 +5,8 @@
    from src/engines/budget.js, the rebound from Jevons' bet (src/engines/bet.js), copies that drift from Brain or copy
    (src/engines/mortal.js), the memory array adding with currents from compute in memory (src/engines/paradigms.js),
    and layouts a program draws from the bench's place-and-route (src/engines/bench.js), the seeing of Body and world
-   (src/engines/body.js) and the gates of Emergence (src/engines/emerge.js). Pure, no DOM; drawn by
+   (src/engines/body.js), the gates of Emergence (src/engines/emerge.js) and the memory wall of the question on time
+   (src/engines/time.js). Pure, no DOM; drawn by
    src/v2/lenspaint.js; tests in tests/lens.test.mjs.
    Each model: (facts, control) -> { measures: { id: value }, ...what its paint needs }. */
 import { E16, crossbar, cimEnergy, rng, gauss } from './paradigms.js';
@@ -21,6 +22,7 @@ import { build, solutionOf } from './design.js';
 import { factsOf } from '../data/partfacts.js';
 import { sense } from './body.js';
 import { latch, widest, GATES_PER_ADDER } from './emerge.js';
+import { wall } from './time.js';
 
 const parts = (F, kind) => F.parts.filter(p => p.kind === kind);
 const rectsOf = (F, kind) => parts(F, kind).flatMap(p => p.rects);
@@ -185,6 +187,20 @@ export function emergence(F, k = 4, loop = true) {
   return { k, loop, trace: L.trace, measures: { sum: widest(k), held: L.held ? k : 0, gates: k * GATES_PER_ADDER } };
 }
 
+/* ---- Time (#627): the memory wall at the block. Its logic quickens about 80% a year and the far memory it reaches
+   through its edge (its ports, the io of its facts) about 7% (Wulf and McKee, 1995; src/engines/time.js wall,
+   facts.json memory-wall), so every fetch from a row of logic out past the edge waits more of the logic's ticks each
+   year, though both got faster. Control: years after 1995. Measures: how much faster the logic is, how much faster the
+   far memory, and how many times more ticks one fetch waits than in 1995. The trips: from each row of logic to the
+   ports, with the ticks waited drawn along them (2 in 1995, more with every doubling of the gap, at most 40) */
+export const YEARS = [0, 2, 4, 6, 8, 10];
+export function timeLens(F, years = 0) {
+  const ports = rectsOf(F, 'io')[0], rows = parts(F, 'logic').filter(p => p.by === 'program').flatMap(p => p.rects), W = wall(years);
+  const trips = rows.map(r => ({ from: [r[0], r[1] + r[3] / 2], to: [ports[0] + ports[2], r[1] + r[3] / 2] }));
+  return { years, ports, rows, trips, ticks: Math.min(40, 2 + Math.round(5 * Math.log2(W.gap))),
+    measures: { cpu: round(W.cpu, 2), mem: round(W.mem, 2), gap: round(W.gap, 2) } };
+}
+
 /* each lens's model, its control (the values it takes, and where it starts) and its measures, by the core question */
 export const MODELS = {
   geo: { run: geometry, control: { values: [0, 0.25, 0.5, 0.75, 1], start: 0 }, measures: ['trip', 'heat'] },
@@ -198,7 +214,11 @@ export const MODELS = {
      lives at the block (Hopfield's question, #564) */
   body: { run: bodyWorld, control: { values: EDGE, start: 0 }, measures: ['data', 'nj', 'unseen'] },
   /* its second control, the loop, is a switch in its instrument (src/v2/lenspaint.js): run(F, k, loop) */
-  emerge: { run: emergence, control: { values: SCALE, start: 4 }, measures: ['sum', 'held'] }
+  emerge: { run: emergence, control: { values: SCALE, start: 4 }, measures: ['sum', 'held'] },
+  /* the question on time (#627): it lives at the clean room, the deposition chamber, the implanter, the wires and the
+     logic, none with its parts' facts yet, so it paints the block, the level with the closest facts, wherever it is
+     opened on it, as Body and world does */
+  time: { run: timeLens, control: { values: YEARS, start: 0 }, measures: ['cpu', 'mem', 'gap'] }
 };
 
 /* ---- where two lenses meet (#315, MEETS in src/data/frame.js): the engines of the pairs held at a level ---- */

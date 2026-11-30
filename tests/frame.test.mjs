@@ -24,9 +24,9 @@ const EN = readWords();
 const L = createLenses({ experiments: EXPERIMENTS, stops: STOPS, challenges: CHALLENGES, doHome });
 const DEPTHS = [...new Set(Object.keys(STOPS).map(k => k.split('.')[1]))];
 
-test('fifteen questions, each with its words and an icon', () => {
-  assert.equal(QUESTIONS.length, 15);
-  assert.equal(new Set(IDS).size, 15);
+test('sixteen questions, each with its words and an icon', () => {
+  assert.equal(QUESTIONS.length, 16);
+  assert.equal(new Set(IDS).size, 16);
   for (const q of QUESTIONS) {
     assert.ok(q.word in EN, q.word);
     assert.ok(('frame.q.' + q.id) in EN, 'frame.q.' + q.id);
@@ -119,6 +119,23 @@ test('Body and world and Emergence live at three levels or more, each with its m
   assert.equal(FILED.stops['life.car'][0], 'body');
 });
 
+/* the question on time (#625): filed by what each item asks about a timescale, it lives at three levels or more with
+   its mark there, home to a challenge and an experiment of its own, and it pushed no lens out of a level: where it
+   joins a level already holding six, it stays out (MAX_AT) */
+test('the question on time lives at three levels or more, each with its mark, and takes no level\'s place', () => {
+  const levels = [...new Set(DEPTHS.concat(FIELD.filter(f => f.home.level).map(f => f.home.level)))];
+  const at = levels.filter(d => L.lensesAt(d).includes('time'));
+  assert.ok(at.length >= 3, 'time lives at ' + at.join(', '));
+  for (const d of at.filter(PICTURED)) assert.ok(MARKS[d].time, 'time has no mark at ' + d);
+  assert.equal(FILED.challenges.months[0], 'time'); assert.equal(FILED.experiments['make-months'][0], 'time');
+  /* the full levels it joins keep the six they had: the chip, the block, the board, the switch, the system on a chip,
+     the car */
+  const SIX = { chip: ['geo', 'line', 'eff', 'sutton', 'trust', 'perfect'], block: ['geo', 'copy', 'physics', 'dig', 'emerge', 'perfect'],
+    board: ['geo', 'line', 'eff', 'emerge', 'perfect', 'copy'], switch: ['physics', 'moore', 'nat', 'copy', 'dig', 'sutton'],
+    soc: ['line', 'perfect', 'dig', 'moore', 'vn', 'sutton'], car: ['line', 'body', 'human', 'perfect', 'sutton', 'physics'] };
+  for (const [d, six] of Object.entries(SIX)) assert.deepEqual(L.lensesAt(d).slice().sort(), six.slice().sort(), d + ' keeps its six');
+});
+
 test('where two lenses meet: every pair named, with its shape and its question; every front computed by one engine', () => {
   assert.equal(new Set(MEETS.map(m => m.a + '.' + m.b)).size, MEETS.length, 'a pair is written twice');
   for (const m of MEETS) {
@@ -150,6 +167,26 @@ test('Body and world and Emergence meet three questions each, at a level where b
       const P = pairOf(q, o); assert.ok(P && P.shape !== 'front', q + ' and ' + o + ': a fork or a chain, no front without its engine');
       assert.ok(levels.some(d => L.lensesAt(d).includes(q) && L.lensesAt(d).includes(o)), q + ' and ' + o + ' live together nowhere');
     }
+  }
+});
+
+/* the question on time's questions from the field and meetings (#626, built with the night's default: the two
+   best-sourced). Bennett's leads at the logic, a level with room; Gray's is asked at the data centre, a place. It meets
+   three questions, each at a pictured level where both live with their marks */
+test('the question on time: its questions from the field lead at their homes, and it meets three questions where both live', () => {
+  const want = { gray: ['bet', { place: 'datacentre' }], bennett: ['leak', { level: 'logic' }] };
+  for (const [id, [shape, home]] of Object.entries(want)) {
+    const f = FIELD.find(x => x.id === id);
+    assert.ok(f, id + ' is not in FIELD'); assert.equal(f.shape, shape, id + ' is a ' + shape); assert.deepEqual(f.home, home, id + ': its home');
+    assert.ok(f.prims.includes('time'), id + ': time is among its primitives'); assert.equal(FILED.field[id][0], 'time', id + ' is filed under time');
+    assert.ok(!f.seam, id + ': no seam, so no two leaks share one');
+  }
+  assert.ok(L.lensesAt('logic').includes('time') && L.lensAt('time', 'logic').field[0] === 'bennett', 'Bennett leads the time lens at the logic');
+  const others = ['moore', 'physics', 'perfect'];
+  assert.deepEqual(MEETS.filter(m => m.a === 'time' || m.b === 'time').map(m => (m.a === 'time' ? m.b : m.a)).sort(), others.slice().sort());
+  for (const o of others) {
+    const P = pairOf('time', o); assert.ok(P && P.shape !== 'front', 'time and ' + o + ': a fork or a chain, no front without its engine');
+    assert.ok(Object.keys(MARKS).some(d => MARKS[d].time && MARKS[d][o] && L.lensesAt(d).includes('time') && L.lensesAt(d).includes(o)), 'time and ' + o + ' are held together nowhere');
   }
 });
 

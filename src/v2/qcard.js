@@ -10,7 +10,7 @@
    Three bands: see it (the question, why it matters in one sentence, the picture, its caption, its controls and
    measures), place it (where it lives: the Map's cut in small, read from src/data/frame.js MARKS and RISES and
    src/data/places.js, never typed; it meets; it also asks) and read it (why it matters in three parts, True with its
-   facts, Still open). Data: src/data/cards.js; words: src/i18n/en/cards.json (qc.*); pictures: src/v2/qcpics1.js to 4 (4: Body and world and Emergence, #566).
+   facts, Still open). Data: src/data/cards.js; words: src/i18n/en/cards.json (qc.*); pictures: src/v2/qcpics1.js to 4 (4: Body and world and Emergence, #566, and Time, #627).
    Built by Claude Opus 5.5 in the nightly build of 28 November 2026, from the prototype by Claude Fable 5.2.
 
    Its ways out (#549): every part of the right half leads somewhere. A lit level is one address, that level with this

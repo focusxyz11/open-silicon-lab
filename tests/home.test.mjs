@@ -34,12 +34,12 @@ test('every challenge is at exactly one station', () => {
   assert.deepEqual(missing, [], 'these challenges are on no station of the map (give their view or place to one): ' + missing.join(', '));
 });
 
-test('the fifteen questions are threads through the map, one starting at a station at most', () => {
+test('the sixteen questions are threads through the map, one starting at a station at most', () => {
   /* every core question is a thread, but the ones waiting for a station where they fit */
   const ids = QUESTIONS.map(q => q.id);
-  assert.equal(ids.length, 15);
+  assert.equal(ids.length, 16);
   assert.deepEqual(THREADS.map(x => x.id).concat(THREAD_WAITS).sort(), ids.slice().sort());
-  assert.equal(THREADS.length + THREAD_WAITS.length, 15);
+  assert.equal(THREADS.length + THREAD_WAITS.length, 16);
   const homes = THREADS.map(x => x.home);
   assert.equal(new Set(homes).size, homes.length, 'two questions start at one station');
   for (const T of THREADS) {
