@@ -17,6 +17,7 @@
    v doublings (99: the wall), .go(id) to a block, .ch(id) to where a challenge is played, .state(). */
 import { hasWords, lang, needWords } from '../core/i18n.js';
 import { still, theme } from '../core/ui.js';
+import { CARDS2 } from '../core/cards2.js';
 import { w, $, $$, h, clamp, ss, PHONE, LAND, S, LIVE, setRoot, fitU, CHAPS, mkTop, ORDER, WALL_OF, WID, PW, lab, words, fillWays, loadFacts,
   momAt, viewAt, countParts, countSay, statsHTML, momOut, yearsWordsHTML, Yr, TICK, lerp, loop, bindHold, setHolding, onChange, Q, src, sheet, fitHead, fillShared, restore as kept, rove } from './holdkit.js';
 import { mkPlate, put, out, LIT, mkChart, mkCQ, initOuts, PL, cqStage } from './holdplates.js';
@@ -33,6 +34,9 @@ export function createHold(host, ctx = {}) {
   /* where #/ lands (#632): on now, one doubling short of the wall; ?land=early, a variant for the owner to weigh, one
      doubling earlier, so the last doubling that worked is felt before the wall stops the next */
   const EARLY = /[?&]land=early(&|$)/.test(location.search);
+  /* #637's prototype (needs-owner): ?card=1 gives the leak one card instead of three panels, its question earned by a
+     try (src/v2/holdcard.js, fetched only then); every other block as it is */
+  const CARD = /[?&]card=1(&|$)/.test(location.search) || CARDS2; /* #661's prototype: ?cards=2 gives the block the card language too */
   const reduce = ctx.still || still;
   /* what the visitor did here before, kept in this browser (src/v2/holdkit.js) */
   kept();
@@ -81,7 +85,7 @@ export function createHold(host, ctx = {}) {
   const holdOn = () => { touch(); setHolding(true); }, holdOff = () => setHolding(false);
   for (const e of [hud, ycard]) e.addEventListener('click', ev => { if (ev.target.closest('.d-yrs')) { ev.preventDefault(); goPlate('years', 0, false, true); } });
   bindHold(hb, holdOn, holdOff); bindHold(plates.years.el, holdOn, holdOff);
-  let lands = 0, pushed = 0, cur = 'years', vh = 800, VW = 1280, S1 = 500, Sy = 500, u = 1, WW = 1, WH = 1, F = {}, O = null, KF = [], p0 = 0, flying = 0, C = null, yrs = true, fr = 0, top1 = 0, topY = 0, sized = false, BH = 150, rv = 0, yct = 0, BEATS = [], anim = null, goIn = null;
+  let CX = 0, lands = 0, pushed = 0, cur = 'years', vh = 800, VW = 1280, S1 = 500, Sy = 500, u = 1, WW = 1, WH = 1, F = {}, O = null, KF = [], p0 = 0, flying = 0, C = null, yrs = true, fr = 0, top1 = 0, topY = 0, sized = false, BH = 150, rv = 0, yct = 0, BEATS = [], anim = null, goIn = null;
 
   /* ---- scroll and time: a doubling is a length of page, three times longer inside a moment ---- */
   const BR = [0]; MOMENTS.forEach(m => BR.push(m.at, m.at + m.span)); BR.push(DWALL);
@@ -116,7 +120,8 @@ export function createHold(host, ctx = {}) {
     pin(a, AT[id][0]); pin(b, AT[id][1]); const g1 = gap(); g1.classList.add('g1'); sec.append(a, g1, b); if (c) sec.append(gap(), c); sec.appendChild(h('div', 'tail')); sec._c = [a, b, c];
     sec._w = [W.head, W.cap, W.try]; [W.head, W.cap, W.try, W.ways].forEach(e => e && fRO.observe(e)); W.cap.onclick = e => PHONE() && !e.target.closest('button') && W.cap.classList.toggle('open'); });
   /* on a phone a block has one card (#636): its name and what it is (three lines; a tap reads all) open its thing to try */
-  const oneCard = ph => ORDER.slice(1).forEach(id => { const s = secs[id], [hd, cp, tr] = s._w, a = s._c[0]; ph ? tr.before(hd, cp) : a.append(hd, cp); a.style.display = ph ? 'none' : ''; fade(s._c[1]); });
+  const oneCard = ph => ORDER.slice(1).forEach(id => { const s = secs[id]; if (s._one) return; const [hd, cp, tr] = s._w, a = s._c[0]; ph ? tr.before(hd, cp) : a.append(hd, cp); a.style.display = ph ? 'none' : ''; fade(s._c[1]); });
+  if (CARD) import('./holdcard.js').then(m => m.oneCard({ sec: secs.leak, plate: plates.leak })).then(() => { if (sized && LIVE.on) fit(); });
   const end = h('div', 'b-end mono', '<span>' + w('b.end') + '</span>'); story.appendChild(end);
   CHAPS.forEach(ch => { const b = h('button', '', '<i></i><span>' + w('tab.' + ch) + '</span>'); b.type = 'button'; b.dataset.ch = ch; b.onclick = () => goPlate(ORDER.find(id => PW[id].ch === ch), null, false, true); rail.appendChild(b); });
 
@@ -129,7 +134,7 @@ export function createHold(host, ctx = {}) {
   /* landed (#/), the page is as quiet as the fifty years' start, until the visitor moves in time */
   const rvWant = () => (lands ? 0 : S.cq.maxD >= RISE || host.scrollTop > secs.years.offsetTop + yOfD(RISE) ? 1 : 0);
   function layYears() { const ph = PHONE(), Sx = lerp(S1, Sy, rv), tx = lerp(top1, topY, rv), yc = ph ? yct : tx;
-    F.years = { x: POS.years[0] + S1 / 2, y: POS.years[1] + S1 / 2, k: Sx / S1, sx: F.leak.sx, sy: tx + Sx / 2 };
+    F.years = { x: POS.years[0] + S1 / 2, y: POS.years[1] + S1 / 2, k: Sx / S1, sx: CX, sy: tx + Sx / 2 };
     for (const e of [hud, band, secs.years]) { e.style.setProperty('--S', Sx + 'px'); e.style.setProperty('--top', tx + 'px'); }
     secs.years.style.setProperty('--ctop', yc + 'px');
     MOMENTS.forEach(m => { m._box.style.top = yOfD(m.at) + yc - (ph ? 20 : 0) + 'px'; m._box.style.height = yOfD(m.at + m.span) - yOfD(m.at) + (ph ? 0 : vh * .7) + 'px'; });
@@ -184,7 +189,9 @@ export function createHold(host, ctx = {}) {
     CELLS.forEach(([id, c, r]) => { const x = M + c * pX + (pX - S1) / 2, y = M + r * pY + S1 * .225; POS[id] = [x, y]; if (id === 'title') px(title, x, y - S1 * .1, S1, S1 * 1.1); else { px(blks[id], x, y, S1, S1); plates[id].fit(); } });
     { const xs = ['leak', 'distance', 'power', 'price'].map(k => POS[k][0]), ys = ['leak', 'distance', 'power', 'price'].map(k => POS[k][1]), x0 = Math.min(...xs), y0 = Math.min(...ys); px(reg, x0 - S1 * .06, y0 - S1 * .2, Math.max(...xs) - x0 + S1 * 1.12, Math.max(...ys) - y0 + S1 * 1.25); reg.style.display = ph ? 'none' : ''; }
     const pm = M * .21, PP = { lab: [WW / 2, pm], studio: [WW - pm, WH * .3], fab: [WW - pm, WH * .7], test: [WW / 2, WH - pm], port: [pm, WH * .7], datacentre: [pm, WH * .3] }; for (const p in pads) px(pads[p], ...PP[p]);
-    F = {}; ORDER.forEach(id => { F[id] = { x: POS[id][0] + S1 / 2, y: POS[id][1] + S1 / 2, k: 1, sx: cxs, sy: top1 + S1 / 2 }; });
+    F = {}; ORDER.forEach(id => { F[id] = { x: POS[id][0] + S1 / 2, y: POS[id][1] + S1 / 2, k: 1, sx: cxs, sy: top1 + S1 / 2 }; }); CX = cxs;
+    /* the prototype's one card (?card=1): on a desktop the leak's picture moves aside, so the card has the free side */
+    { const sh = secs.leak._one && !ph ? Math.round(S1 * .14) : 0; F.leak.sx += sh; R.setProperty('--shift', sh + 'px'); }
     O = { x: WW / 2, y: WH / 2, k: Math.min(uw / WW, uh / WH), sx: cxs, sy: ot + uh / 2 }; world.style.setProperty('--ok', O.k);
     oneCard(ph); secs.years.style.height = yOfD(DWALL) + vh * 1.25 + 'px'; rv = rvWant(); layYears();
     /* a headline as large as its card allows, never wider than it ("L’électricité" is longer than "The power") */
@@ -218,7 +225,7 @@ export function createHold(host, ctx = {}) {
   function plan() {
     if (!sized) return; if (stale()) return fit(); const ph = PHONE();
     /* a block's name and its thing to try arrive together, one each side (on a phone, in turn); its question after */
-    ORDER.slice(1).forEach(id => { const [a, b, c] = secs[id]._c; b.style.marginTop = ph ? '' : vh * .04 - a.offsetHeight + 'px'; if (c) c.style.top = ph ? '' : vh * .17 + a.offsetHeight + 14 * u + 'px';
+    ORDER.slice(1).forEach(id => { if (secs[id]._one) return; const [a, b, c] = secs[id]._c; b.style.marginTop = ph ? '' : vh * .04 - a.offsetHeight + 'px'; if (c) c.style.top = ph ? '' : vh * .17 + a.offsetHeight + 14 * u + 'px';
       /* a long question is set smaller, never cut by the window */
       const q = c && c.querySelector('.w-q p'); if (q) { q.style.fontSize = ''; const over = ph ? 0 : parseFloat(c.style.top) + c.offsetHeight - (vh - 10); if (over > 0) q.style.fontSize = parseFloat(getComputedStyle(q).fontSize) * Math.max(.66, 1 - over / q.offsetHeight) + 'px'; } });
     const T = vh * .75; p0 = pull.offsetTop - vh * .2; KF = [[0, F.years, 0], [p0, F.years, 0], [p0 + vh * .85, O, 0], [p0 + vh * 1.4, O, 0]];

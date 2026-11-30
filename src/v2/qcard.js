@@ -36,6 +36,7 @@ import { CHALLENGES, viewOfDepth, stored } from './loop.js';
 import { CARDS, WHY, SHARED_DEPTHS, CUT } from '../data/cards.js';
 import { clamp } from './qckit.js';
 import { keptOf, keepOn } from './qckept.js';
+import { CARDS2, FORM } from '../core/cards2.js';
 
 export const IDS = QUESTIONS.map(q => q.id);
 const Q = id => QUESTIONS.find(q => q.id === id);
@@ -189,6 +190,23 @@ function srcHtml(id, FACT) {
 /* ---- the view ---- */
 const PIC_MODULES = { 1: () => import('./qcpics1.js'), 2: () => import('./qcpics2.js'), 3: () => import('./qcpics3.js'), 4: () => import('./qcpics4.js') };
 
+/* #661's prototype (?cards=2, src/core/cards2.js, docs/prototypes/cards2/DESIGN.md): the same card in the one card
+   language. The words stay where they are; this puts the kind first (a question), moves the one thing true and its
+   source up into the card (the part Source), and adds the part Way in: where it lives, its challenges, its
+   experiments, each a scroll to its place below. Two directions, set by FORM: the picture first (the card a glass
+   panel over the picture's edge) or the reading first (one column). */
+function arrange2(el, id) {
+  const card = el.querySelector('.qc-card'), alone = el.querySelector('.qc-alone'), kick = el.querySelector('.qc-kick'), tr = el.querySelector('.qc-true');
+  card.classList.add('c2', 'c2q', 'c2-' + FORM);
+  kick.querySelector('.qc-ring').insertAdjacentHTML('afterend', '<span class="c2-kind">' + esc(t('qc.c2.kind')) + '</span>');
+  const hint = el.querySelector('.qc-hint'); if (hint) { hint.className = 'c2-k'; hint.textContent = t('qc.c2.try') + ' · ' + t('qc.ui.drag'); }
+  const src = tr && tr.querySelector('.qc-src');
+  if (src) { const s = document.createElement('div'); s.className = 'c2-src'; s.innerHTML = '<span class="c2-k">' + esc(t('qc.c2.src')) + '</span>'; s.append(src); alone.append(s); }
+  const nC = chsOf(id).length, nX = expsOf(id).length, go = (sel, by) => '<button type="button" class="c2-chip" data-c2go="' + sel + '"' + (by ? ' data-c2by="' + by + '"' : '') + '>';
+  alone.insertAdjacentHTML('beforeend', '<nav class="c2-in" aria-label="' + esc(t('qc.c2.in')) + '">' + go('.qc-foot') + esc(t('qc.c2.lives')) + '</button>' +
+    (nC ? go('.qc-foot', 'ch') + '<b>' + fmtNum(nC) + '</b> ' + esc(t('qc.ui.ch', { n: nC })) + '</button>' : '') + (nX ? go('.qc-foot', 'exp') + '<b>' + fmtNum(nX) + '</b> ' + esc(t('qc.ui.exp', { n: nX })) + '</button>' : '') + '</nav>');
+}
+
 export function createQCard(stage, { levelHref = () => '#/', still = () => false } = {}) {
   const el = document.createElement('section'); el.className = 'home qcv'; el.id = 'qcard'; el.hidden = true; el.setAttribute('aria-label', t('qc.ui.aria'));
   stage.insertBefore(el, document.getElementById('page'));
@@ -217,8 +235,9 @@ export function createQCard(stage, { levelHref = () => '#/', still = () => false
     raf = 0; if (!pic || !dirty || !ctx || el.hidden) return;
     if (size.W < 40 || size.H < 40) return;   /* never drawn before the picture has its size: resize() draws it then */
     dirty = false; frames++;
+    const X0 = CARDS2 && FORM === 'pic' && window.innerWidth > 1080 ? 44 : 14;   /* the picture's own room, clear of the card's edge over it */
     const want = [];
-    const g = { c: ctx, W: size.W, H: size.H, box: { x: 14, y: 30, w: size.W - 28, h: size.H - 44 }, u: st.u, v: st.v, P,
+    const g = { c: ctx, W: size.W, H: size.H, box: { x: X0, y: 30, w: size.W - X0 - 14, h: size.H - 44 }, u: st.u, v: st.v, P,
       again: redraw, lab: (x, y, text, c = '', a = '') => want.push({ x: Math.round(x), y: Math.round(y), text, c, a }) };
     ctx.clearRect(0, 0, size.W, size.H);
     const out = pic.frame(g, st) || {};
@@ -261,6 +280,7 @@ export function createQCard(stage, { levelHref = () => '#/', still = () => false
   function draw(id) {
     cur = id; show = 'lens'; pic = null; drag = null;
     el.innerHTML = '<div class="qc-wrap">' + cardHtml(id, Object.assign({ levelHref, show }, yours())) + '</div>';
+    if (CARDS2) arrange2(el, id);
     el.scrollTop = 0;
     box = $('[data-qcpic]'); cv = box.querySelector('canvas'); ctx = cv.getContext('2d'); size = { W: 0, H: 0 };
     if (ro) { ro.disconnect(); ro.observe(box); }
@@ -296,6 +316,8 @@ export function createQCard(stage, { levelHref = () => '#/', still = () => false
     if (mk) { el.querySelectorAll('[data-meet]').forEach(b => b.setAttribute('aria-pressed', String(b === mk))); const m = meetsOf(cur).find(x => x.id === mk.dataset.meet); if (m) $('[data-qcjoin]').innerHTML = joinHtml(cur, m, levelHref); return; }
     const by = e.target.closest('[data-qcshow]');
     if (by) { show = show === by.dataset.qcshow ? 'lens' : by.dataset.qcshow; refoot(); const b = $('[data-qcshow="' + by.dataset.qcshow + '"]'); if (b) b.focus({ preventScroll: true }); return; }
+    const g2 = e.target.closest('[data-c2go]');
+    if (g2) { const by = g2.dataset.c2by; if (by && show !== by) { show = by; refoot(); } const f = $(g2.dataset.c2go); if (f) f.scrollIntoView({ behavior: still() ? 'auto' : 'smooth', block: 'center' }); return; }
     const c = e.target.closest('[data-go]'); if (c) location.hash = c.dataset.go;
   });
   el.addEventListener('keydown', e => { const c = e.target.closest && e.target.closest('[data-go]'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); location.hash = c.dataset.go; } });

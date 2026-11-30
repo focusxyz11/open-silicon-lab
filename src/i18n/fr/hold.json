@@ -95,6 +95,12 @@
  "hd.q.label": "La question qui se cache derrière",
  "hd.q.meet": "La retrouver là où elle se pose",
  "hd.ways.k": "Ce que l’on tente contre ce mur",
+ "hd.card.leak.1": "A transistor at 0 still leaks.",
+ "hd.card.leak.2": "Make it turn on 60 mV lower, and ten times more leaks through,",
+ "hd.card.leak.3": "in every transistor that is off. So chip voltages stopped falling.",
+ "hd.card.leak.try": "Drag the point where it turns on down. How low do you dare?",
+ "hd.card.leak.out": "<b>{n} times</b> the leak, for a turn-on point {mv} mV lower: in every transistor that is off, all the time.",
+ "hd.card.ways": "People are trying",
  "hd.status.product": "Dans des produits",
  "hd.status.lab": "En labo",
  "hd.status.guess": "Une hypothèse",
@@ -433,5 +439,7 @@
  "hd.land.say": "Sur une seule puce, en 2026. Encore un doublement : maintenez.",
  "hd.land.early": "Maintenez, et le compte d’une seule puce double encore une fois.",
  "hd.carry.hint": "Maintenez pour emporter le carré dans votre pile",
- "hd.carry.say": "Le carré que vous teniez se couche sur l’étage de votre puce, et votre pile se déplie autour de lui."
+ "hd.carry.say": "Le carré que vous teniez se couche sur l’étage de votre puce, et votre pile se déplie autour de lui.",
+ "hd.card.kind": "Challenge",
+ "hd.card.src": "Source"
 }

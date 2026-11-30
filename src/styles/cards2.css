@@ -1,0 +1,134 @@
+/* #661's prototype (needs-owner): one card language (docs/prototypes/cards2/DESIGN.md), only with ?cards=2
+   (src/core/cards2.js). The same parts in the same order on every card: the kind, the ask, why it matters, the thing to
+   try, the source, the ways in. A question's ask is set in the serif italic with the lens's amber ring; a challenge's in
+   bold sans with the lab's blue. One shell (20 px padding, 18 px corners, the lab's glass), one scale (11 / 12.5 / 15 /
+   16 / 22-27), one motion (a card arrives with one fade and a 6 px rise; nothing on it moves after). Three cards use it
+   here: the core question (#/q/<id>, two directions), the block's card on the first page (#/hold/leak) and a challenge
+   played in Do (#/do/<id>). Words: qc.c2.*, hd.card.*, game.c2.* (English only in this prototype). */
+.cards2 {
+  --c2-pad: 20px; --c2-gap: 12px; --c2-r: 18px;
+  --c2-kick: 500 11px/1.2 var(--mono);
+  --c2-ask-q: italic 400 clamp(22px, 1.9vw, 26px)/1.24 var(--serif);
+  --c2-ask-c: 700 clamp(20px, 1.6vw, 22px)/1.2 var(--sans);
+  --c2-body: 400 15px/1.5 var(--sans);
+  --c2-try: 600 16px/1.38 var(--sans);
+  --c2-meta: 400 12.5px/1.45 var(--sans);
+  --c2-q: var(--warm); --c2-c: var(--accent);
+}
+:root[data-theme=light].cards2 { --c2-q: #c0720a; }
+@media (prefers-color-scheme: light) { :root:not([data-theme]).cards2 { --c2-q: #c0720a; } }
+@keyframes c2in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .cards2 .c2, .cards2 .card.one { animation: none !important; } }
+
+/* ---- the shared parts, named once ---- */
+.c2-kind { color: var(--c2-q); }
+.c2-k { margin: 0; font: var(--c2-kick); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.c2-chip { font: 400 13px/1.2 var(--sans); color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 7px 13px; cursor: pointer; }
+.c2-chip b { font: 500 12.5px var(--mono); color: var(--ink); }
+.c2-chip:first-child { color: var(--ink); border-color: color-mix(in srgb, var(--c2-q) 70%, transparent); }
+.c2-chip:hover, .c2-chip:focus-visible { border-color: var(--ink); color: var(--ink); outline: none; }
+
+/* ================= the core question's card ================= */
+.cards2 .qc-card.c2 { animation: c2in .3s ease both; }
+.cards2 .c2q .qc-kick { font: var(--c2-kick); gap: 8px; }
+.cards2 .c2q .qc-kick .c2-kind::after { content: '·'; margin-left: 8px; color: var(--muted); }
+.cards2 .c2q .qc-ring { width: 28px; height: 28px; }
+.cards2 .c2q .qc-q { font: var(--c2-ask-q); max-width: none; }
+.cards2 .c2q .qc-stand { font: var(--c2-body); color: color-mix(in srgb, var(--ink) 82%, var(--muted)); max-width: none; }
+.cards2 .c2q .qc-hint { font: var(--c2-kick); }
+.cards2 .c2q .qc-hs label { font: var(--c2-try); }
+.cards2 .c2q .qc-cap { font: var(--c2-meta); }
+.cards2 .c2-src { font: var(--c2-meta); color: var(--muted); }
+.cards2 .c2-src .qc-src { display: block; margin: 4px 0 0; font: var(--c2-meta); color: var(--ink); }
+.cards2 .c2-in { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* direction one: the picture first. The card is the lab's glass over the picture's left edge; the picture keeps its
+   own room clear of it (qcard.js draws it 44 px in), and everything else waits below the fold */
+.cards2 .c2q.c2-pic { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'alone' 'text' 'inlab'; background: none; border: 0; box-shadow: none; overflow: visible; }
+.cards2 .c2-pic .qc-wrap, .cards2 .qc-wrap:has(.c2-pic) { max-width: 1360px; }
+.cards2 .c2-pic .qc-alone { display: grid; grid-template-columns: 424px minmax(0, 1fr); grid-template-rows: auto auto auto auto 1fr; padding: 0; position: relative; }
+.cards2 .c2-pic .qc-alone::before { content: ''; grid-column: 1; grid-row: 1 / 5; margin-right: -30px; z-index: 2; border-radius: var(--c2-r); background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+.cards2 .c2-pic .qc-head, .cards2 .c2-pic .qc-ctl, .cards2 .c2-pic .c2-src, .cards2 .c2-pic .c2-in { grid-column: 1; position: relative; z-index: 3; }
+.cards2 .c2-pic .qc-head { grid-row: 1; padding: 22px 24px 0; gap: 12px; }
+.cards2 .c2-pic .qc-band { display: contents; }
+.cards2 .c2-pic .qc-ctl { grid-row: 2; margin: 16px 24px 0; padding-top: 14px; border-top: 1px solid var(--line); gap: 10px; }
+.cards2 .c2-pic .c2-src { grid-row: 3; margin: 14px 24px 0; padding-top: 12px; border-top: 1px solid var(--line); }
+.cards2 .c2-pic .c2-in { grid-row: 4; margin: 14px 24px 22px; }
+.cards2 .c2-pic .qc-fig { grid-column: 2; grid-row: 1 / 5; margin: 0; }
+.cards2 .c2-pic .qc-pic { min-height: 540px; max-height: none; border-radius: var(--c2-r); }
+.cards2 .c2-pic .qc-cap { margin: 10px 4px 0 44px; }
+.cards2 .c2-pic .qc-reads { grid-column: 2; grid-row: 5; margin: 14px 4px 0 44px; }
+.cards2 .c2-pic .qc-text { margin-top: 28px; border: 1px solid var(--line); border-radius: var(--c2-r); background: var(--panel); }
+.cards2 .c2-pic .qc-inlab { margin-top: 16px; border: 1px solid var(--line); border-radius: var(--c2-r); background: var(--panel); display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 28px; }
+
+/* direction two: the reading first. One column, the way a long read sits: the question large, the picture under it,
+   the card's parts in order, the lab last */
+.cards2 .c2q.c2-read { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'alone' 'text' 'inlab'; }
+.cards2 .c2-read .qc-wrap, .cards2 .qc-wrap:has(.c2-read) { max-width: 920px; }
+.cards2 .c2-read .qc-head { padding: 34px 40px 0; gap: 14px; }
+.cards2 .c2-read .qc-q { font-size: clamp(28px, 3.1vw, 38px); line-height: 1.2; }
+.cards2 .c2-read .qc-stand { font-size: 17.5px; max-width: 36em; }
+.cards2 .c2-read .qc-fig { margin: 22px 40px 0; }
+.cards2 .c2-read .qc-pic { min-height: clamp(320px, 44vh, 440px); }
+.cards2 .c2-read .qc-band { margin: 18px 40px 0; }
+.cards2 .c2-read .c2-src { margin: 18px 40px 0; padding-top: 14px; border-top: 1px solid var(--line); max-width: none; }
+.cards2 .c2-read .c2-in { margin: 14px 40px 0; }
+.cards2 .c2-read .qc-alone { padding-bottom: 30px; }
+.cards2 .c2-read .qc-why { padding: 26px 40px 0; }
+.cards2 .c2-read .qc-say { margin: 24px 40px 0; }
+.cards2 .c2-read .qc-inlab { border-left: 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 26px; padding: 24px 40px 28px; }
+
+@media (max-width: 1080px) {
+  .cards2 .c2-pic .qc-alone { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .cards2 .c2-pic .qc-alone::before { display: none; }
+  .cards2 .c2-pic .qc-head, .cards2 .c2-pic .qc-ctl, .cards2 .c2-pic .c2-src, .cards2 .c2-pic .c2-in, .cards2 .c2-pic .qc-fig, .cards2 .c2-pic .qc-reads { grid-column: 1; grid-row: auto; }
+}
+/* the phone: one column in the same order, the card a quiet panel, the picture first after the ask */
+@media (max-width: 640px) {
+  .cards2 .c2q .qc-q { font-size: 22px; }
+  .cards2 .c2q.c2-pic .qc-alone, .cards2 .c2q.c2-read .qc-alone { display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: var(--c2-r); padding-bottom: 20px; }
+  .cards2 .c2q.c2-pic .qc-head, .cards2 .c2q.c2-read .qc-head { padding: 18px 18px 0; order: 1; }
+  .cards2 .c2q .qc-fig { margin: 14px 10px 0; order: 2; }
+  .cards2 .c2q .qc-band { display: block; margin: 14px 18px 0; order: 3; }
+  .cards2 .c2q .qc-ctl { margin: 0; padding: 0; border: 0; }
+  .cards2 .c2q .qc-reads { margin: 14px 0 0; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cards2 .c2q .c2-src { order: 4; margin: 16px 18px 0; padding-top: 12px; border-top: 1px solid var(--line); }
+  .cards2 .c2q .c2-in { order: 5; margin: 14px 18px 0; }
+  .cards2 .c2q .qc-cap { margin: 8px 6px 0; }
+  .cards2 .c2q.c2-pic .qc-pic { min-height: 300px; }
+  .cards2 .c2q.c2-pic .qc-text, .cards2 .c2q.c2-pic .qc-inlab { margin-top: 12px; }
+  .cards2 .c2q .qc-why { padding: 18px 16px 0; }
+  .cards2 .c2q .qc-inlab { padding: 16px; }
+}
+
+/* ================= a block's card on the first page (#637's card, in the language) ================= */
+.cards2 .hold .card.one { animation: c2in .3s ease both; border-radius: var(--c2-r); padding: calc(var(--u)*20) calc(var(--u)*22) calc(var(--u)*18); gap: calc(var(--u)*12); }
+.cards2 .hold .card.one .w-k.c2-kk { font: var(--c2-kick); letter-spacing: .06em; color: var(--mid); }
+.cards2 .hold .card.one .w-k.c2-kk b { color: var(--accent); font-weight: 500; }
+.cards2 .hold .card.one .w-k.c2-kk b::after { content: ' ·'; color: var(--mid); }
+.cards2 .hold .card.one .w-h { font-size: calc(var(--u)*46); }
+.cards2 .hold .card.one .one-d { font: var(--c2-body); font-size: calc(var(--u)*15.5); }
+.cards2 .hold .one-try { border-top: 1px solid var(--hair); }
+.cards2 .hold .one-try .w-k { color: var(--mid); }
+.cards2 .hold .one-try .w-p { font: var(--c2-try); }
+.cards2 .hold .c2-src { margin: 0; padding-top: calc(var(--u)*11); border-top: 1px solid var(--hair); font: var(--c2-meta); color: var(--mid); }
+.cards2 .hold .c2-src i, .cards2 .hold .c2-src em { font-style: normal; font-family: var(--mono); }
+.cards2 .hold .one-ways { border-top: 0; padding-top: 0; }
+.cards2 .hold .card.one > .lnk { margin-top: calc(var(--u)*2); }
+
+/* ================= a challenge played in Do (#/do/<id>) ================= */
+.cards2 .f2side > .dockwrap { border-radius: var(--c2-r); padding: 16px 22px 22px; animation: c2in .3s ease both; }
+.cards2 .dock .player { display: flex; flex-direction: column; gap: 0; }
+.cards2 .dock .player > * { order: 10; }
+/* the head's parts, in the language's order, ahead of the lab's own (frame.css gives the lab's parts orders 1 to 4) */
+.cards2 main.stage .dock .player > .back { order: -20 !important; align-self: flex-start; margin: 0 0 10px; }
+.cards2 main.stage .dock .player > .c2-kicker { order: -19 !important; margin: 0 0 8px; font: var(--c2-kick); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.cards2 .c2-kicker b { color: var(--c2-c); font-weight: 500; }
+.cards2 .c2-kicker b::after { content: '·'; margin: 0 .55em 0 .6em; color: var(--muted); }
+.cards2 main.stage .dock .player > .levels { display: none; }
+.cards2 main.stage .f2side .dock .player > h3.ch-t { order: -18 !important; margin: 0 0 8px; font: var(--c2-ask-c); text-wrap: balance; }
+.cards2 main.stage .dock .player > .fidrow { order: -17 !important; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+.cards2 main.stage .dock.benchdock .player > .why { display: -webkit-box; order: -16 !important; margin: 0 0 14px; font: var(--c2-body); color: color-mix(in srgb, var(--ink) 80%, var(--muted)); -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.cards2 main.stage .dock .player > .c2-k { order: -15 !important; margin: 0 0 4px; padding-top: 14px; border-top: 1px solid var(--line); }
+.cards2 main.stage .f2side .dock .player > .goal { order: -14 !important; margin: 0 0 18px; font: var(--c2-try); }
+.cards2 main.stage .dock .player > .tswintro { display: none; }

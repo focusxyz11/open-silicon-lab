@@ -31,6 +31,7 @@ import { LABS as LAB_LIST, kindsOf, labOfKind } from '../data/labs/index.js';
 import { needStyles } from '../core/styles.js';
 import { mark as fidMark } from './fid.js';
 import { labFid } from '../data/fidelity.js';
+import { CARDS2 } from '../core/cards2.js';
 
 /* the gates a description can use, and the one a tap turns each into */
 const OPS = { '&': 'and', '|': 'or', '^': 'xor' };
@@ -55,6 +56,10 @@ function headOf(ch) {
   /* where it happens: the place, and its levels with this one lit */
   const place = ch.need ? 'studio' : ch.place, at = ch.kind === 'break' ? 'check' : ch.need ? 'logic' : ch.at, L = INSIDE[place] || [];
   const where = L.length > 1 ? '<ol class="levels" aria-label="' + esc(t('map.' + place + '.t')) + '">' + L.map(l => '<li' + (l.depth === at ? ' class="on" aria-current="step"' : '') + '>' + esc(t('depth.' + l.depth + '.name')) + '</li>').join('') + '</ol>' : '';
+  /* #661's prototype (?cards=2): the one card language, the kind first, the ask, why it matters, the thing to try, how true */
+  if (CARDS2) return '<p class="kicker c2-kicker"><b>' + esc(t('game.c2.kind')) + '</b>' + esc(ch.step ? stageK() + ' · ' + t('map.' + ch.place + '.t') : t(ch.kind === 'break' ? 'game.break.kicker' : 'game.jobKicker')) + '</p>' + where +
+    '<h3 class="ch-t">' + esc(titleOf(ch)) + '</h3><p class="c2-k">' + esc(t('game.c2.try')) + '</p><p class="goal">' + esc(goalOf(ch)) + '</p>' +
+    '<p class="fidrow" data-how="' + esc(t('game.c2.how')) + '">' + fidMark(labFid(ch)) + '</p>';
   return '<p class="kicker">' + esc(ch.step ? stageK() + ' · ' + t('map.' + ch.place + '.t') : t(ch.kind === 'break' ? 'game.break.kicker' : 'game.jobKicker')) + '</p>' +
     where + '<h3 class="ch-t">' + esc(titleOf(ch)) + '</h3>' +
     /* how true the lab is: one mark, tapped for what it means here (#325, src/data/fidelity.js) */

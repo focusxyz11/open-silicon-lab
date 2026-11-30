@@ -829,5 +829,8 @@
  "grow.way-bridge": "a stand of glowing test tubes beside a chip at the Lab",
  "grow.way-dnawta": "three tubes at the Lab, one lit brighter than the others",
  "grow.way-latch": "two gate blocks at the Lab, joined by two crossing bars, keeping a lamp lit",
- "grow.phone-sensor": "a camera on a post on the phones' island, its lens lit, and a small processor beside it left asleep"
+ "grow.phone-sensor": "a camera on a post on the phones' island, its lens lit, and a small processor beside it left asleep",
+ "game.c2.kind": "Challenge",
+ "game.c2.try": "Try",
+ "game.c2.how": "How true"
 }

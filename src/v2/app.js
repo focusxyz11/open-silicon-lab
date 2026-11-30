@@ -13,7 +13,7 @@
    #/ecosystem. Words are read with t(). */
 import { still, theme } from '../core/ui.js';
 import { t, needWords, needAllWords, lang, langName, LANGS } from '../core/i18n.js';
-import { needStyles } from '../core/styles.js';
+import { needStyles } from '../core/styles.js'; import { CARDS2 } from '../core/cards2.js'; if (CARDS2) needStyles('cards2'); /* #661's prototype: one card language, every view */
 import { THREADS } from '../data/weave.js';
 import { NEEDS } from '../data/build.js';
 import * as Game from './loop.js'; import { titleOf, goalOf } from './loop.js';
@@ -380,7 +380,7 @@ export function start() {
       enter: (p, at) => { portalAt(p); V.landAt = at; location.hash = '#/island'; },
       /* the field in one line (#480) */
       field: () => beyond().then(b => b.fieldSummary()) }); /* once it has drawn: the styles of what a tap opens there (its sources), then the idle preload */
-      return Promise.resolve(hold.show()).then(() => afterPaint(() => { preloadHome(); needStyles('holdnotes'); })); }); }
+      return Promise.resolve(hold.show()).then(() => afterPaint(() => { preloadHome(); needStyles('holdnotes', ...(/[?&]card=1(&|$)/.test(location.search) || CARDS2 ? ['holdcard'] : []), ...(CARDS2 ? ['cards2'] : [])); }) /* holdcard: #637's prototype, only with ?card=1 */); }); }
   function showHome0() { hideViews(); hideIsland(); if (!sheet.hidden) closeSheet(); loading(false); }
   /* ---- the blueprint (#/blueprint, src/v2/home.js): the first page before Hold, the whole chip innovation ecosystem as
      one wheel, in four languages; loaded when it is first opened ---- */
@@ -404,7 +404,7 @@ export function start() {
   }
   let qc = null; /* a core question's card (#/q/<id>, src/v2/qcard.js) */
   function showQ(id) { showHome0(); if (hold) hold.hide(); if (blueprint) blueprint.hide(); if (stations) stations.hide(); const n = V.routeN;
-    return Promise.all([import('./qcard.js'), needWords('cards', 'atlas'), needStyles('qcard')]).then(([m]) => { if (n === V.routeN) (qc = qc || m.createQCard($('stage'), { levelHref, still })).show(id); }); }
+    return Promise.all([import('./qcard.js'), needWords('cards', 'atlas'), needStyles('qcard', ...(CARDS2 ? ['cards2'] : []))]).then(([m]) => { if (n === V.routeN) (qc = qc || m.createQCard($('stage'), { levelHref, still })).show(id); }); }
   function showMap(from) {
     hideViews();
     const part = from && ['line', 'bench'].includes(V.flatKind) && V.WE && isPart(V.lastPlace, diveId()) ? diveId() : null, pose = V.lineLeave; V.lineLeave = null;
