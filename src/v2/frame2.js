@@ -90,10 +90,13 @@ function readPage(page) {
   a.setAttribute('aria-label', t('frame2.back', { where: nameOf(to) }));
   at.prepend(a);
 }
-/* the bar while you read: it says so, and lights no stage (the loop still leads out to any stage) */
+/* the bar while you read: it says so, and lights no stage (the loop still leads out to any stage). The Map pulled back
+   from where you were (#/log/from/<address>, #578) is not read: it is that place seen from far, so the bar keeps its
+   stage lit (the shell lights it from the address pulled back from) */
+const pulledBack = (h = location.hash) => /^#\/log\/from\//.test(h);
 export function bar(loop) {
-  if (!loop) return; const on = reading(), b = loop.closest('.bar'); if (b) b.classList.toggle('f2reading', on);
-  if (!on) return;
+  if (!loop) return; const on = reading() && !pulledBack(), b = loop.closest('.bar'); if (b) b.classList.toggle('f2reading', on);
+  if (!on) { const was = loop.querySelector(':scope > .f2rk'); if (was) was.remove(); return; }
   /* a page that is a place of its own (machines from shared blocks, #320) names where you are, not Reading */
   const at = PLACE_PAGES[routeOf(location.hash)], was = loop.querySelector(':scope > .f2rk');
   if (was) { if (was.classList.contains('f2rplace') !== !!at) was.remove(); else return; }

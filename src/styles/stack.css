@@ -400,3 +400,27 @@
 .stackv .sk-diff.ph b { font-size: 12px; }
 .stackv .sk-diff.ph small, .stackv .sk-diff.ph em { display: none; }
 .stackv .sk-diff.at { transform: translate(0, -50%); }
+
+/* the lab's ghost run (#615, src/engines/thread.js): its next link beside the rung it touches, a dotted copy of the
+   control it moves (the voltage's track, a choice's pips) in the muted ink, faint until pointed at; it fades away when
+   you change something yourself and comes back from where your machine is. Never words: the value it goes to only */
+.stackv .sk-ghost { position: absolute; z-index: 9; transform: translate(0, -50%); display: grid; gap: 5px; padding: 6px 10px; min-height: 0; border: 1.5px dashed color-mix(in srgb, var(--muted) 85%, transparent); border-radius: 9px; background: color-mix(in srgb, var(--bg) 55%, transparent); color: var(--muted); font: 500 12px/1.2 var(--mono); cursor: pointer; opacity: .84; transition: opacity .6s, visibility 0s, border-color .2s, color .2s; }
+.stackv .sk-ghost:hover, .stackv .sk-ghost:focus-visible { opacity: 1; color: var(--ink); border-color: var(--accent); }
+.stackv .sk-ghost.away { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .6s, visibility 0s .6s; }
+.stackv .sk-gd { display: flex; align-items: center; gap: 9px; white-space: nowrap; }
+.stackv .sk-gd em { font-style: normal; }
+.stackv .sk-gd .tr { position: relative; width: 72px; height: 10px; background: linear-gradient(currentColor, currentColor) 0 50% / 100% 1px no-repeat; opacity: .9; }
+.stackv .sk-gd .tr i { position: absolute; top: 50%; height: 0; border-top: 2px dotted currentColor; transform: translateY(-50%); }
+.stackv .sk-gd b { position: absolute; top: 50%; width: 8px; height: 8px; border-radius: 50%; transform: translate(-50%, -50%); }
+.stackv .sk-gd b.you { background: currentColor; opacity: .6; }
+.stackv .sk-gd b.to { width: 12px; height: 12px; border: 1.5px dotted currentColor; background: color-mix(in srgb, var(--bg) 70%, transparent); }
+.stackv .sk-gd .pp { display: flex; gap: 4px; }
+.stackv .sk-gd .pp b { position: static; transform: none; width: 10px; height: 10px; border-radius: 3px; border: 1px dotted currentColor; opacity: .55; }
+.stackv .sk-gd .pp b.you { background: currentColor; opacity: .5; }
+.stackv .sk-gd .pp b.to { width: 10px; height: 10px; border: 1.5px dotted currentColor; opacity: 1; background: none; }
+.stackv .sk-ghost[data-off=up]::before, .stackv .sk-ghost[data-off=down]::before { position: absolute; left: -14px; top: 50%; transform: translateY(-50%); font: 600 12px/1 var(--sans); }
+.stackv .sk-ghost[data-off=up]::before { content: '↑'; }
+.stackv .sk-ghost[data-off=down]::before { content: '↓'; }
+.stackv .sk-ghost.ph { transform: translate(-100%, 0); grid-auto-flow: column; gap: 10px; padding: 3px 7px; font-size: 11px; border-radius: 7px; opacity: .92; background: color-mix(in srgb, var(--bg) 86%, transparent); border-color: var(--muted); }
+.stackv .sk-ghost.ph .sk-gd { gap: 6px; }
+.stackv .sk-ghost.ph .tr { width: 52px; }

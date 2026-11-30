@@ -518,8 +518,8 @@ export function start() {
     if (k !== 'whatif') V.leaveWhatif();
     page.hidden = true; page.classList.remove('reading'); for (const [id, r] of [['islebtn', 'island'], ['logbtn', 'log'], ['stackbtn', 'stack']]) $(id).setAttribute('aria-current', k === r ? 'page' : 'false'); $('logbtn').classList.remove('glow');
     const after = pr => { hud(); return Promise.resolve(pr).then(hud); };
-    const [view, rank] = viewOf(parts), from = viewNow, move = V.nextMove || (from === 'bench' && view === 'studio' ? 'out' : rank > rankNow ? 'in' : rank < rankNow ? 'out' : 'along');
-    V.nextMove = null; viewNow = view; rankNow = rank; if (k !== 'home' || F.m) logRoute(move, location.hash, hud);   /* the router reads focus (#571) */
+    const [view, rank] = viewOf(parts), from = viewNow, own = V.nextMove || (from === 'bench' && view === 'studio' ? 'out' : null), move = own || (rank > rankNow ? 'in' : rank < rankNow ? 'out' : 'along');
+    V.nextMove = null; viewNow = view; rankNow = rank; if (k !== 'home' || F.m) logRoute(own || 'link', location.hash, hud);   /* the router reads focus (#571): a move no view declared (an address typed, a plain link, back) is a link, #616; the guess by rank only picks the transition */
     /* between the island and the line, one camera: both pictures the same machine from the same eye (src/v2/glue/island.js handOf) */
     const hand = !!V.handOf && V.handOf(from, view, parts);
     if (!from || from === view || still() || !document.startViewTransition) return after(show(parts, from && from !== view ? from : null));
@@ -543,13 +543,13 @@ export function start() {
       const go = () => { const f = !page.hidden && page.querySelector('[data-jump]'); if (f) f.focus(); else if (partsOf(location.hash)[0] === 'log' && performance.now() - t0 < 30000) requestAnimationFrame(go); }; requestAnimationFrame(go); return; }
     const host = [vui, cui, pui, bui, sui].find(h => h && !h.hidden) || (!sheet.hidden && !sheet.querySelector('.player') ? sheet : null); if (!host) return;
     if (e.key === 'Escape') { const up = host.querySelector('.homebtn'); if (up) { location.hash = up.getAttribute('href'); e.preventDefault(); } return; }
-    const W = whereNow(), column = ['dive', 'flight', 'chip', 'studio'].includes(W.view) && !host.querySelector('.dock .player, .dock .stopx');
-    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { const down = e.key === 'ArrowDown';
-      if (column) { const b = host.querySelector('.dock [data-key="' + (down ? 'next' : 'back') + '"]'); if (b) { b.click(); e.preventDefault(); } else if (!down) { const up = host.querySelector('.homebtn'); if (up) { location.hash = up.getAttribute('href'); e.preventDefault(); } } return; }
+    const W = whereNow(), column = ['dive', 'flight', 'chip', 'studio'].includes(W.view) && !host.querySelector('.dock .player, .dock .stopx'), pullBack = () => { if (F.m) { V.nextMove = 'out'; location.hash = F.m.mapOf(hereAddr()); e.preventDefault(); return; } const up = host.querySelector('.homebtn'); if (up) { location.hash = up.getAttribute('href'); e.preventDefault(); } };
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { const down = e.key === 'ArrowDown';   /* ↑ at the top of a view (no level above, no step back out): the world pulled back, as the bar's Map does (#578, #616) */
+      if (column) { const b = host.querySelector('.dock [data-key="' + (down ? 'next' : 'back') + '"]'); if (b) { b.click(); e.preventDefault(); } else if (!down) pullBack(); return; }
       if (host === sheet) { const a = down && sheet.querySelector('.nav a.btn.primary'); if (a) { a.click(); e.preventDefault(); } return; }
       if (down) { const a = host.querySelector('.dock [data-in]'); if (a) { a.click(); e.preventDefault(); } return; }
       const out = host.querySelector('.dock [data-out]'); if (out) { out.click(); e.preventDefault(); return; }
-      const up = host.querySelector('.homebtn'); if (up) { location.hash = up.getAttribute('href'); e.preventDefault(); } return; }
+      pullBack(); return; }
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
     if (column || W.carry) { along(Way.alongStep(W, e.key === 'ArrowRight' ? 1 : -1).stage); e.preventDefault(); return; }
     if (host === sheet && e.key === 'ArrowLeft' && V.cur) { const st = Way.stageOfPlace(V.cur.place), prev = st && Object.values(Way.STAGE_PLACE).find(p => Way.nextPlace(p) === Way.STAGE_PLACE[st]); if (prev) { location.hash = '#/place/' + prev; e.preventDefault(); } return; }

@@ -1,6 +1,7 @@
 /* Your stack, what the view reads (docs/PATH.md, step 4). Ported from the prototype by Claude Fable 5.2
    (docs/prototypes/stack/src/model.js), written for the lab by Claude Opus 5.5 in the nightly build. No model of its own:
-   the carry is the lab's path engine (src/engines/path.js carry, stackOf), the growth, the needs, the agents' forks and
+   the carry is the lab's path engine (src/engines/path.js carry, stackOf), the lab's ghost run its thread engine (G,
+   src/engines/thread.js nextLink, #615), the growth, the needs, the agents' forks and
    the family tree the architecture engine (src/engines/arch.js), the switch the switch engine. Here only:
    - see(R): what each rung shows of the carry, as words and figures ([label, value, bad]), its way, its mark;
    - marksOf(R, lensesAt): where the core questions bite on your stack: the lenses that live at each rung, weighed by the
@@ -12,10 +13,11 @@ import * as A from '../../engines/arch.js';
 import * as SW from '../../engines/switch.js';
 import * as P from '../../engines/path.js';
 import * as F from '../../engines/population.js';
+import * as G from '../../engines/thread.js';
 import { stackLenses, stackMarks } from '../../engines/frame.js';
 import { RUNGS, EXAMPLE } from '../../data/path.js';
 import { t, fmtNum } from '../../core/i18n.js';
-export { A, SW, P, F };
+export { A, SW, P, F, G };
 
 export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 /* the rung's name: the dive's own word for its level (depth.<id>.name); the machine, two levels of the dive, its own */
