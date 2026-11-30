@@ -71,6 +71,16 @@
  "page.lat.path.things.t": "De la materia a las cosas inteligentes",
  "page.lat.path.living.t": "De las moléculas a la lógica viva",
  "page.lat.path.spec.t": "Una especificación, muchas materias",
+ "page.lat.path.yours.t": "Tu pila",
+ "page.lat.path.yours.d": "Las celdas que cruza tu propia pila, desde su materia abajo hasta la mente arriba. Cambia un gen o tu interruptor en la pila, y el camino se mueve con él.",
+ "page.lat.yours": "Tuyo",
+ "page.lat.yourSwitch": "Tu interruptor",
+ "page.lat.yourRecipe": "Tu receta, cultivada",
+ "page.lat.tried": {
+  "one": "{n} intento aquí",
+  "other": "{n} intentos aquí"
+ },
+ "page.lat.triedT": "Intentos guardados en el registro en esta celda, por personas y agentes: ábrelos donde se hicieron",
  "page.lat.q.everyday.switch": "Una ficha de dominó conmuta una vez, y alguien tiene que volver a ponerla en pie. ¿Podría la materia cotidiana reiniciarse sola?",
  "page.lat.q.everyday.processor": "¿Podrían las fichas de dominó o el agua ejecutar cualquier programa, y no solo aquel para el que se dispusieron?",
  "page.lat.q.everyday.intelligence": "¿Podría la materia cotidiana aprender algún día de lo que le ocurre?",
