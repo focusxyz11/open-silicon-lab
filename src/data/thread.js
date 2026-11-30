@@ -44,9 +44,9 @@
               0.32 V the mind is right 75% of the time; the chain crosses the chip's life, and the network's ability
               comes back: Emergence rises again at the machine (#568), its answers far above a guess
      hot      a branch from the start: 1 V instead. The machine makes 253 W a cm², more than the guess of what a cold
-              plate takes (150), so it runs at 59% of its pace; what if a cold plate took 300, it would run at full
-              pace. Geometry stands at the machine from the start (its moving share), and no carry condition yet raises
-              a question for heat over the limit: a row of RISES for it would belong in src/data/frame.js */
+              plate takes (150), so it runs at 59% of its pace: Geometry rises at the chip, where the heat is made
+              (#618, the row geoHeat of RISES), and still stands at the machine (its moving share, from the start).
+              What if a cold plate took 300, it would run at full pace */
 
 /* the share a near or fell may be off by, unless a condition gives its own */
 export const TOL = 0.1;
@@ -82,6 +82,6 @@ export const THREAD = [
   { id: 'hot', from: 'start', do: { fine: 'V', value: 1 }, at: { rung: 'machine' },
     expect: [{ hand: 'machine.heat', near: 253 }, { more: 'machine.pack.limit', near: 150 }, { more: 'machine.pack.by', is: 'heat' },
       { more: 'machine.pack.pace', near: 0.59 }, { hand: 'gate.fail', under: 1e-12 }],
-    rises: [], holds: [Q('geo', 'machine')],
+    rises: [Q('geo', 'chip')], holds: [Q('geo', 'machine')],
     whatIf: { assume: { 'heat-limit': 300 }, expect: [{ more: 'machine.pack.pace', near: 1, tol: 0.001 }, { hand: 'machine.heat', near: 253 }] } }
 ];

@@ -246,3 +246,12 @@ button.bk-pin { cursor: pointer; }
 @media (prefers-reduced-motion: no-preference) { .riseup { transition: transform .2s, border-color .2s; } .riseup:hover .ru-ic i:nth-child(-n+2) { opacity: 1; } }
 @media (max-width: 1099px) { .riseup { top: 140px; right: 16px; } }
 @media (max-width: 720px) { .riseup { top: 168px; right: auto; left: 10px; padding: 5px 12px 5px 8px; gap: 8px; box-shadow: none; } .ru-ic { width: 22px; } .ru-ic i { height: 5px; } .ru-w b { font-size: 13px; } .ru-k { font-size: 10px; } }
+/* how sure, as grain on the dive's level at rest (#618, src/v2/glue/flat.js diveGrain): the stack's texture as a mask
+   over the ink, as strong as the level's mark; it comes as the level settles */
+.divegrain { position: absolute; pointer-events: none; z-index: 1; background: var(--ink); opacity: var(--grain, 0); -webkit-mask: var(--grain-tile) 0 0 / 140px 140px repeat; mask: var(--grain-tile) 0 0 / 140px 140px repeat; animation: grainin .4s both; }
+/* over a level drawn whole (no plan), the square it fills: the grain fades out before its edges */
+.divegrain.sq { -webkit-mask: var(--grain-tile) 0 0 / 140px 140px repeat, radial-gradient(closest-side, #000 55%, transparent); -webkit-mask-composite: source-in; mask: var(--grain-tile) 0 0 / 140px 140px repeat, radial-gradient(closest-side, #000 55%, transparent); mask-composite: intersect; }
+@keyframes grainin { from { opacity: 0; } }
+/* the model horizon on the dive's rail: a dotted line under the first level drawn as an idea (its words in its title) */
+.rail2 li.hz::after { content: ''; position: absolute; left: -5px; width: 22px; bottom: -8px; border-top: 1.5px dotted var(--muted); pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .divegrain { animation: none; } }

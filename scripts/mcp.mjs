@@ -37,7 +37,7 @@ const ARCH_ARGS = { start: { type: ['string', 'object'], description: EN['api.ar
 /* a what-if's guesses (src/data/fidelity.js GUESSES), each with its range; the carry holds a value outside it to it */
 const RANGE = id => ({ type: 'number', minimum: GUESSES[id].range[0], maximum: GUESSES[id].range[1] });
 const RECIPE_ARG = { type: 'object', description: EN['api.arg.recipe'], properties: ARCH_ARGS.start.properties };
-const ASSUME_ARG = { type: 'object', description: EN['api.arg.assume'], properties: { 'heat-limit': RANGE('heat-limit'), 'gate-wire': RANGE('gate-wire'),
+const ASSUME_ARG = { type: 'object', description: EN['api.arg.assume'], properties: { 'heat-limit': RANGE('heat-limit'), 'gate-wire': RANGE('gate-wire'), 'bond-rate': RANGE('bond-rate'),
   'block-trip': { type: ['number', 'object'], minimum: GUESSES['block-trip'].range[0], maximum: GUESSES['block-trip'].range[1], properties: Object.fromEntries(['far', 'near', 'in', 'flow'].map(w => [w, RANGE('block-trip')])) } } };
 const TOOLS = [
   { name: 'look', fn: a => API.look(a || {}), description: EN['api.tool.look'], inputSchema: { type: 'object', properties: { at: str(EN['api.arg.lookAt']) } } },

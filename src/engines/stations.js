@@ -27,7 +27,7 @@ import { euv } from './litho.js';
 import { etchRun } from './etch.js';
 import { implant } from './dope.js';
 import { dieOf, defectsOf, START as CHIP_START } from './chip.js';
-import { linksOf, shedOf, most, packOf, packSetting, PACK0, PITCHES, FACTS } from './tiers.js';
+import { linksOf, shedOf, most, packOf, packSetting, PACK0, PITCHES, FACTS, BOND_RATE } from './tiers.js';
 import { CARE, CHOICES, EXAMPLE, DENSITY } from '../data/path.js';
 import { STATIONS, SETTINGS, WAFER_DIES, WIDTH, STRAY } from '../data/chiprecord.js';
 
@@ -120,12 +120,14 @@ function test(chip) {
 
 /* the package of n tiers (#500): the links its bonds offer between tiers, the share of their signals they carry, the heat
    a tier may carry under the limit and the heat its footprint may shed against one die under a cold plate, from the
-   tiers model with your shape's tiers (the stacked shape's setting, or one die) */
+   tiers model with your shape's tiers (the stacked shape's setting, or one die). rate: the bits a second one bond
+   carries, a guess (BOND_RATE); the line itself never takes another, a what-if of the carry does (path.js ASSUMES) */
 const PACKS = new Map();
-export function packageOf(pack) {
-  const k = packOf(pack), tiers = Math.max(1, Math.round((pack && pack.tiers) || 1)), key = k.pitch + ' ' + k.sink + ' ' + tiers;
+export function packageOf(pack, rate = BOND_RATE) {
+  const k = packOf(pack), tiers = Math.max(1, Math.round((pack && pack.tiers) || 1)), r = rate > 0 ? rate : BOND_RATE, key = k.pitch + ' ' + k.sink + ' ' + tiers + ' ' + r;
   if (!PACKS.has(key)) {
-    const L = linksOf(tiers, k.pitch), M = most(packSetting(tiers, k.pitch, k.sink));
+    if (PACKS.size >= 256) PACKS.clear();   /* a port asked many what-ifs: keep the cache small */
+    const L = linksOf(tiers, k.pitch, r), M = most(packSetting(tiers, k.pitch, k.sink));
     PACKS.set(key, { pitch: k.pitch, sink: k.sink, tiers, links: L.perMm2, need: L.need, linked: L.share, tierW: M.tierW, shed: shedOf(tiers, k.sink) });
   }
   return Object.assign({}, PACKS.get(key));
