@@ -10,13 +10,9 @@
    about. The chip is also the map: tap a block, the small chip in the bar or a chapter at the left, and the camera
    flies there. Nothing is swapped, faded in or cut. Designed with Claude Fable 5.2 (prototype D: B's story on A's
    chip) and brought into the lab with Claude Opus 5.5.
-   Its pace: #/ lands on now, one doubling short of the wall (#632): the full square, the count, one line, the blue way
-   back to 1971 and the hold button; the first hold fails against the wall, and the same hold pulls the camera back to
-   the whole chip. The fifty years open on the square, the count and the hold button alone; Moore's law rises along the
-   bottom once the count has begun to double. After the wall a block arrives with its name and its thing to try together, its question
-   after. The last block is your stack, the lab's spine (docs/PATH.md): seven rungs from the atom up to the mind, each a
-   way in, and the last step goes inside it (#/stack), plain navigation; the island is a quieter way on. Nothing 3D is
-   drawn here.
+   Its pace (docs/HOLD.md): #/ lands one doubling short of the wall (#632); the first hold fails there and pulls back to
+   the whole chip. A block arrives with its name and its thing to try (on a phone, one card), its question after. The
+   last block is your stack (docs/PATH.md); the last step goes inside it. Nothing 3D is drawn here.
    createHold(host, ctx) → { show(), hide() }; ctx: still(). For checks: window.__hold.set(v) goes to
    v doublings (99: the wall), .go(id) to a block, .ch(id) to where a challenge is played, .state(). */
 import { hasWords, lang, needWords } from '../core/i18n.js';
@@ -108,14 +104,19 @@ export function createHold(host, ctx = {}) {
     /* the wall: on the right, where the moments were, so the count stays readable beside it */
     const wc = card('r', 0, 'wall'); wc.innerHTML = '<div class="w-k mono viol">' + yearShown(DWALL) + ' · ' + w('rail.wall') + '</div><h2 class="w-h anton">' + w('m.wall.h') + '</h2><p class="w-d">' + w('m.wall.p') + ' ' + src('node-n2', 'design-cost-2nm') + '</p>'; const wb = h('div', 'mom'); wb.appendChild(wc); sec.appendChild(wb); sec._wall = wb; }
   const wc = secs.years._wall.firstChild;
-  /* on a desktop, a card of the fifty years taller than the room above the hold button scrolls (.sc), as its words grow */
+  /* a card of the fifty years taller than its room scrolls (.sc), as its words grow */
   let CMAX = 1e9; const tall = c => c.classList.toggle('sc', (c.classList.contains('sc') ? c.scrollHeight : c.offsetHeight) > CMAX + 1), scRO = new ResizeObserver(es => es.forEach(e => tall(e.target)));
   $$('.card', secs.years).forEach(c => scRO.observe(c));
   /* the pull back: no card on a desktop (the chip says it itself, in its first cell); on a phone, one */
   const pull = h('section', 'sec pull'), pc = card('l', 0, 'pullc'); pc.innerHTML = '<h2 class="w-h anton">' + w('land.title') + '</h2><p class="w-d">' + w('land.line') + '</p><a class="d-yrs" href="#/hold/years">' + w('land.years') + ' →</a>'; $('.d-yrs', pc).onclick = e => { e.preventDefault(); goPlate('years', 0, false, true); }; pull.appendChild(pc); story.appendChild(pull);
+  /* on a phone a card taller than its room scrolls, and fades at its foot */
+  const fade = c => c.classList.toggle('sc', PHONE() && c.scrollHeight > c.clientHeight + 1), fRO = new ResizeObserver(es => es.forEach(e => fade(e.target.closest('.card'))));
   ORDER.slice(1).forEach(id => { const sec = h('section', 'sec'), W = words(id); sec.dataset.id = id; secs[id] = sec; story.appendChild(sec);
     const a = card('l', 1), b = card('r', 2), c = W.q ? card('l', 0, 'q') : null, gap = () => h('div', 'gap'); a.append(W.head, W.cap); b.append(W.try); if (W.ways) b.append(W.ways); if (c) c.append(W.q);
-    pin(a, AT[id][0]); pin(b, AT[id][1]); const g1 = gap(); g1.classList.add('g1'); sec.append(a, g1, b); if (c) sec.append(gap(), c); sec.appendChild(h('div', 'tail')); sec._c = [a, b, c]; });
+    pin(a, AT[id][0]); pin(b, AT[id][1]); const g1 = gap(); g1.classList.add('g1'); sec.append(a, g1, b); if (c) sec.append(gap(), c); sec.appendChild(h('div', 'tail')); sec._c = [a, b, c];
+    sec._w = [W.head, W.cap, W.try]; [W.head, W.cap, W.try, W.ways].forEach(e => e && fRO.observe(e)); W.cap.onclick = e => PHONE() && !e.target.closest('button') && W.cap.classList.toggle('open'); });
+  /* on a phone a block has one card (#636): its name and what it is (three lines; a tap reads all) open its thing to try */
+  const oneCard = ph => ORDER.slice(1).forEach(id => { const s = secs[id], [hd, cp, tr] = s._w, a = s._c[0]; ph ? tr.before(hd, cp) : a.append(hd, cp); a.style.display = ph ? 'none' : ''; fade(s._c[1]); });
   const end = h('div', 'b-end mono', '<span>' + w('b.end') + '</span>'); story.appendChild(end);
   CHAPS.forEach(ch => { const b = h('button', '', '<i></i><span>' + w('tab.' + ch) + '</span>'); b.type = 'button'; b.dataset.ch = ch; b.onclick = () => goPlate(ORDER.find(id => PW[id].ch === ch), null, false, true); rail.appendChild(b); });
 
@@ -147,11 +148,11 @@ export function createHold(host, ctx = {}) {
        upright, a readable column under a square sized from the window; on a phone on its side, the picture at the left
        as tall as the window, and the count, the curve, the hold button and the story at the right (yct: where the
        fifty years' cards stand) */
-    if (ph) { let cw, cl; CMAX = 1e9; bandH = land || vh < 720 ? 64 : 84;
+    if (ph) { let cw, cl; bandH = land || vh < 720 ? 64 : 84;
       if (land) { S1 = Sy = vh - barH - 30; top1 = topY = 22; SH = vh - barH; cl = S1 + 28; cxs = cl / 2; cw = W - cl - 14; yct = barH + 4 + 34 + bandH + 8; R.setProperty('--stageW', cl + 'px'); }
       else { /* a phone's picture is sized from the window's height too, so the words under it keep their room */ S1 = Sy = Math.min(W - 28, Math.round(vh * (W <= 760 ? .45 : .48))); top1 = topY = 66; SH = 44 + S1 + bandH + 12; cxs = W / 2; cw = W <= 760 ? W - 28 : Math.min(W - 28, Math.max(S1, 600)); cl = (W - cw) / 2; SHc = top1 + S1 + 12; yct = barH + Math.max(SH, SHc) + 10; }
       R.setProperty('--stageH', SH + 'px'); R.setProperty('--stageH2', (SHc || SH) + 'px'); R.setProperty('--ctop', (land ? barH + 8 : yct) + 'px'); R.setProperty('--cw', cw + 'px'); R.setProperty('--cl', cl + 'px'); R.setProperty('--ov', '0px');
-      /* the narration ends above the hold button wherever the button would lie over it */
+      CMAX = vh - yct - 10; /* a moment's card ends in the window (#636) */
       /* the narration ends above the hold button where the button would lie over it, or, where the room under the picture
          is short, stands at its left */
       { const over = !land && cl + cw > W - 96, tight = over && vh - yct < 330; ycard.style.setProperty('--ctop', yct + 'px'); ycard.style.setProperty('--yw', (tight ? cw - 84 : cw) + 'px'); ycard.style.setProperty('--yb', (over && !tight ? 92 : 8) + 'px'); }
@@ -168,7 +169,8 @@ export function createHold(host, ctx = {}) {
       bandH = Math.min(Math.max(150 * u, vh * .2, cq.need(cqw) + 24 * u), Math.max(150 * u, vh * .36));
       Sy = Math.floor(Math.min(vh - barH - bandH - 64 * u, Wc * .44)); top1 = barH + (vh - barH - S1) / 2 + 8 * u; topY = barH + (vh - barH - bandH - Sy) / 2 + 8 * u; SH = vh; cxs = W / 2 + rw / 2;
       /* the fifty years' cards stand level with the square and end above the hold button, so it never lies over them */
-      yct = topY; CMAX = vh - bandH - 110 * u - yct; secs.years.style.setProperty('--cmax', CMAX + 'px'); }
+      yct = topY; CMAX = vh - bandH - 110 * u - yct; }
+    secs.years.style.setProperty('--cmax', CMAX + 'px');
     BH = ph ? 0 : bandH;
     R.setProperty('--rw', rw + 'px'); R.setProperty('--S', S1 + 'px'); R.setProperty('--top', top1 + 'px'); R.setProperty('--band', bandH + 'px');
     R.setProperty('--hbB', Math.max(10, (vh - top1 - S1) / 2 - 27 * u) + 'px');
@@ -184,7 +186,7 @@ export function createHold(host, ctx = {}) {
     const pm = M * .21, PP = { lab: [WW / 2, pm], studio: [WW - pm, WH * .3], fab: [WW - pm, WH * .7], test: [WW / 2, WH - pm], port: [pm, WH * .7], datacentre: [pm, WH * .3] }; for (const p in pads) px(pads[p], ...PP[p]);
     F = {}; ORDER.forEach(id => { F[id] = { x: POS[id][0] + S1 / 2, y: POS[id][1] + S1 / 2, k: 1, sx: cxs, sy: top1 + S1 / 2 }; });
     O = { x: WW / 2, y: WH / 2, k: Math.min(uw / WW, uh / WH), sx: cxs, sy: ot + uh / 2 }; world.style.setProperty('--ok', O.k);
-    secs.years.style.height = yOfD(DWALL) + vh * 1.25 + 'px'; rv = rvWant(); layYears();
+    oneCard(ph); secs.years.style.height = yOfD(DWALL) + vh * 1.25 + 'px'; rv = rvWant(); layYears();
     /* a headline as large as its card allows, never wider than it ("L’électricité" is longer than "The power") */
     $$('.card .w-h', story).forEach(e => { e.style.fontSize = ''; fitHead(e, parseFloat(getComputedStyle(e).fontSize), 1e9); });
     $$('.card', secs.years).forEach(c => { c.classList.remove('sc'); tall(c); });

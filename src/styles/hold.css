@@ -296,14 +296,13 @@ body.firstpage .bar .loop{display:none}
 .hold .b-hold{left:auto;right:14px;width:auto;bottom:14px}
 .hold .card{background:var(--paper)}
 .hold .sec:not(.years){display:flex;flex-direction:column}
-.hold .sec:not(.years)>:nth-child(1){order:1;margin-top:var(--ctop)}
-.hold .sec:not(.years)>:nth-child(2){order:2}
+.hold .sec:not(.years)>*{order:4}
+.hold .sec:not(.years)>.card.r{order:1;margin-top:var(--ctop);top:var(--ctop);max-height:calc(100svh - var(--ctop) - 10px);overflow-y:auto}
+.hold .sec:not(.years)>.tail{order:2}
 .hold .sec:not(.years)>.card.q{order:3}
-.hold .sec:not(.years)>:nth-child(4){order:4}
-.hold .sec:not(.years)>.card.r{order:5}
-.hold .sec:not(.years)>.tail{order:6}
 .hold .sec:not(.years) .card.l{position:relative;top:auto!important}
-.hold .sec:not(.years) .card.r{top:var(--ctop)!important}
+/* a block's one card (#636): its name, what it is in three lines (a tap reads it all), then its thing to try */
+.hold .card.r .w-h{font-size:36px}.hold .w-cap:not(.open) .w-d{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.hold .w-cap:not(.open) .w-note{display:none}
 .hold .sec .gap{height:14vh}
 .hold .holdbtn,.hold .b-hold.lands .holdbtn{width:62px;height:62px;font-size:15px}
 .hold .b-hud.lands{display:none}
@@ -314,7 +313,7 @@ body.firstpage .bar .loop{display:none}
 .hold .b-rail,.hold .b-railbg{display:none}
 .hold .b-story{z-index:2}
 .hold .card,.hold .card.l,.hold .card.r{margin-left:var(--cl);width:var(--cw)}
-.hold .card .n{left:auto!important;right:14px!important}
+.hold .card .n{left:auto!important;right:8px!important;top:6px}
 .hold .card .w-h{font-size:46px}
 .hold .card .w-q p{font-size:20px}
 .hold .b-mk{width:18px;height:18px;font-size:11px;opacity:.92}
@@ -333,12 +332,11 @@ body.firstpage .bar .loop{display:none}
 /* on a phone: the bar keeps the small chip and the challenges; the sources are at the end; nothing scrolls above the picture */
 .hold .d-cover{display:block;position:fixed;z-index:4;left:0;right:0;top:0;height:var(--barH);background:var(--paper)}
 .hold .b-hold.chip,.hold .b-hold.quiet{display:none}
-.hold .sec.years .card{max-height:calc(100svh - var(--ctop) - 10px);overflow-y:auto;overscroll-behavior:contain}
-.hold .sec.years .card .n{top:6px;right:8px!important}
+/* a card of the fifty years that scrolls fades where its words go on (#636) */
+.hold .card.sc{overscroll-behavior:contain;-webkit-mask:var(--fd);mask:var(--fd);--fd:linear-gradient(#000 calc(100% - 34px),#0000 calc(100% - 2px),#000 0)}
 /* the frame's words above a picture: no corner marks, tighter, so a long name and its reading both fit */
 .hold .pl-fr{letter-spacing:.02em;gap:8px}.hold .pl-fr span:first-child::before,.hold .pl-fr span:last-child::after{display:none}
-/* on a phone: a block's name, then its thing to try; before Moore's law rises, its place says how to move */
-.hold .sec .gap.g1{display:block}
+/* on a phone, before Moore's law rises, its place says how to move */
 .hold .b-band.wait{transform:none}.hold .b-band.wait .chart{visibility:hidden}
 .hold.fresh .b-band.wait .b-start{display:block;position:absolute;inset:0;padding:16px 2px 0;text-align:center;color:var(--mid);line-height:1.5;text-transform:none;letter-spacing:.02em;font-size:12px}
 .hold .b-end{height:calc(100svh - var(--ctop))}
@@ -353,8 +351,6 @@ body.firstpage .bar .loop{display:none}
 .hold .b-hud{top:calc(var(--barH) + 4px)}.hold .b-band{top:calc(var(--barH) + 38px);padding:0}
 .hold .b-hold{right:auto;left:calc(var(--cl) + var(--cw) - 62px);bottom:auto;top:calc(var(--barH) + 22px)}}
 @media (min-width:761px) and (max-width:1099px){.hold .b-mk{font-size:11px}.hold .mtile b{font-size:max(11px,.92em)!important}}
-/* on a tablet held upright and a phone on its side, a card that stays while you read ends inside the window */
-@media (min-width:761px) and (max-width:1099px) and (max-aspect-ratio:23/20),(min-width:761px) and (max-width:1099px) and (max-height:519px){.hold .sec:not(.years) .card.r{max-height:calc(100svh - var(--ctop) - 10px);overflow-y:auto}.hold .sec .card.r .n{top:6px}}
 /* under the pointer on the chart: the year and the nearest chip; the glass's words say which part of the chip it is over */
 .hold .chart .lab .hv{font-size:max(11px,calc(var(--u)*11));color:var(--ink);white-space:nowrap;transform:translate(8px,0);padding:1px 5px;background:var(--paper);box-shadow:0 0 0 1px var(--hair)}
 .hold .chart .lab .hv.l{transform:translate(calc(-100% - 8px),0)}.hold .chart .lab .hv b{color:var(--red);font-weight:700}
