@@ -209,6 +209,7 @@ export default async function run() {
   await kept();
   await landing();
   await phoneHold();
+  await phoneCards();
   await ownCards();
   await wallCard();
 }
@@ -560,5 +561,31 @@ async function phoneHold() {
   await c.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   if (seen.max < 6.5) problems.push(tag + ': a held finger does not carry the count through several doublings and the first moment (' + seen.max.toFixed(1) + ')');
   if (seen.gone) problems.push(tag + ': the hold button goes away under the finger before the wall');
+  await ctx.close();
+}
+
+/* a phone (#636): each block after the wall arrives with its name in view, in the one card under its picture that also
+   holds its thing to try; a moment's card stays clear of the hold button and ends inside the window (taller, it scrolls) */
+async function phoneCards() {
+  const { browser3d, base, problems } = S, tag = 'home: the cards on a phone';
+  const ctx = await browser3d.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, colorScheme: 'light' });
+  const cp = await ctx.newPage(); cp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+  await cp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.removeItem('osl-hold'); } catch (e) { /* no storage */ } });
+  await cp.goto(base + 'index.html#/hold/years');
+  if (!(await cp.waitForFunction(() => window.__hold && window.__hold.state().laid, null, { timeout: 30000 }).then(() => true, () => false))) { problems.push(tag + ': the page does not open'); await ctx.close(); return; }
+  for (const id of ['leak', 'distance', 'power', 'price', 'next', 'levels', 'eras', 'arr', 'machine', 'island']) {
+    await cp.waitForFunction(id => { const H = window.__hold, s = H.state(); if (s.cur !== id) { if (!s.fly) H.go(id); return false; }
+      const e = document.querySelector('#hd-root .sec[data-id="' + id + '"] .w-h'), t = document.querySelector('#hd-root .sec[data-id="' + id + '"] .w-try'), sec = e && e.closest('.sec');
+      if (!e || !t || e.closest('.card') !== t.closest('.card')) return false;
+      const r = e.getBoundingClientRect(), st = document.querySelector('#hd-root .b-stage').getBoundingClientRect(), b = document.querySelector('#hd-root .b-hold .holdbtn').getBoundingClientRect();
+      return r.height > 10 && r.top >= st.bottom - 1 && r.bottom <= innerHeight && !sec.style.visibility && +getComputedStyle(sec).opacity > .9 && !(b.width && r.left < b.right && b.left < r.right && r.top < b.bottom && b.top < r.bottom); }, id, { timeout: 15000 })
+      .catch(() => problems.push(tag + ': on arriving at ' + id + ' its name is not in view, in the card with its thing to try'));
+  }
+  for (const id of ['gate', 'job', 'bug', 'light']) {
+    await cp.waitForFunction(id => { const H = window.__hold, c = document.querySelector('#hd-root .card[data-mom="' + id + '"]'); if (!c || +getComputedStyle(c).opacity < .9) { if (!H.state().fly) H.ch(id); return false; }
+      const r = c.getBoundingClientRect(), b = document.querySelector('#hd-root .b-hold .holdbtn').getBoundingClientRect(), g = 8;
+      return r.bottom <= innerHeight && (!b.width || r.right <= b.left - g || r.bottom <= b.top - g) && (c.scrollHeight <= c.clientHeight + 1 || getComputedStyle(c).overflowY === 'auto'); }, id, { timeout: 15000 })
+      .catch(() => problems.push(tag + ': at the moment ' + id + ' its card lies under the hold button, or is cut by the window'));
+  }
   await ctx.close();
 }
