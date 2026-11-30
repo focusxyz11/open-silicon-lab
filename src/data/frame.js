@@ -207,7 +207,8 @@ export const FILED = {
 /* where each lens is met on the picture: at every level, the part each question that lives there is about (a part the
    level's scene names, src/app/scenes.js, from the lens's strongest stop there; Emergence by the parts that do together
    what none does alone, Body and world by the senses and the parts that act on the world, the question on time by where
-   a wafer waits or a step is timed: the hand-off shelf, the chamber's slow coat, the flash heater, the loop of layers).
+   a wafer waits or a step is timed: the sealed pod it waits in, the chamber's slow coat, the flash heater, the loop of
+   layers).
    Its mark stands beside that part's name (src/v2/frame.js); two lenses may share a part where a level names fewer
    parts than lenses. A test checks every lens that lives at a level has its mark there, on a part that exists. The
    mind has no picture of its own: its marks are the stack's (stackMarks, src/engines/frame.js) */
@@ -237,7 +238,7 @@ export const MARKS = {
   masks: { moore: 'masks', line: 'reticle', perfect: 'masks', dig: 'reticle' },
   crystal: { perfect: 'melt', physics: 'sand', moore: 'ingot', human: 'furnace', sutton: 'furnace' },
   slice: { moore: 'saw', perfect: 'wafers' },
-  clean: { moore: 'filters', human: 'track', time: 'shelf' },
+  clean: { moore: 'filters', human: 'track', time: 'pod' },
   deposit: { moore: 'gas', physics: 'tool', perfect: 'pod', line: 'efem', human: 'xfer', time: 'tool' },
   print: { moore: 'scanner', perfect: 'pod', physics: 'light', eff: 'efem' },
   etch: { perfect: 'tool', moore: 'plasma', human: 'people', sutton: 'efem', trust: 'pod' },

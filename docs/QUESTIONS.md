@@ -77,8 +77,8 @@ heat, a chip made one lap at a time and the order of a wafer's visits; and the q
 is time (wear, the memory wall, the timing leak, the core that fails later, the room at the top, the power station, the
 car's long-lived chip, Brooks's robot). It joins and never leads where a level already holds six lenses (the chip, the
 block, the board, the switch, the system on a chip, the car keep theirs; a test checks it), so it lives where there was
-room: the clean room, the deposition chamber, the implanter and the wires (its marks by the hand-off shelf where wafers
-wait, the chamber's slow coat, the flash heater and the loop of layers), and the mind on your stack. Letting it lead at
+room: the clean room, the deposition chamber, the implanter and the wires (its marks by the sealed pod a wafer waits in,
+the chamber's slow coat, the flash heater and the loop of layers), and the mind on your stack. Letting it lead at
 the chip, where clocks and latency live, would push *Perfect fails* out; that is the owner's to decide.
 
 `src/engines/frame.js` weighs it (`createLenses`): a question lives at a level through the field questions whose home
