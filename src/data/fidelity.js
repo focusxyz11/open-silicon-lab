@@ -142,7 +142,8 @@ export const GUESSES = {
      as much, is a maker's claim (facts.json in-chip-cooling): from a third of a cold plate to that */
   'heat-limit': GUESS('path', 'HEAT_LIMIT', [50, 450]),
   /* the bits a second one bond between stacked tiers carries (tiers.js BOND_RATE, 1e9, #500): what the links between tiers
-     carry at the Package station. Ranged, not yet a parameter: the Package station (src/engines/stations.js) sets it */
+     carry at the Package station (src/engines/stations.js packageOf), and so the share of their signals the machine's
+     tiers pass. A parameter of the carry since #618 (path.js ASSUMES): from a tenth of today's guess to ten times it */
   'bond-rate': GUESS('tiers', 'BOND_RATE', [1e8, 1e10])
 };
 

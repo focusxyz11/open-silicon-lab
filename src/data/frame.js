@@ -313,6 +313,9 @@ export const RISES = [
   { rung: 'chip', q: 'line', w: 3.4, when: { gene: 'told', is: 'fixed' }, say: 'lineFixed' },
   { rung: 'chip', q: 'line', w: 3.4, when: { gene: 'told', is: 'learns' }, say: 'lineLearns' },
   { rung: 'chip', q: 'line', w: 2, when: { more: 'chip.core.stages', is: 5 }, say: 'line5' },
+  /* heat over the limit (#618, docs/ONE-WORLD.md §5): the chips make more heat than their package sheds, so the machine
+     runs them below their pace; where a chip makes its heat and how it leaves now decide it */
+  { rung: 'chip', q: 'geo', w: 3, when: { more: 'machine.pack.by', is: 'heat' }, say: 'geoHeat' },
   { rung: 'machine', q: 'geo', w: 3, up: { hand: 'machine.moveShare', x: 2 }, when: { hand: 'machine.moveShare', over: 0.5 }, say: 'geo' },
   { rung: 'machine', q: 'eff', w: 3.5, when: { hand: 'mind.energy', below: 0.5 }, say: 'eff' },
   { rung: 'mind', q: 'copy', w: 6.5, when: { gene: 'carrier', is: 'living' }, say: 'copyLive' },

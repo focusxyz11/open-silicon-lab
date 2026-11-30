@@ -293,6 +293,7 @@
  "sk.here.sutton": "Lookahead is a clever human design. Given enough computing, a search finds adders nobody drew.",
  "sk.here.geoMem": "With {n} registers the wires take {p}% of each read. Bigger memory sits further away.",
  "sk.here.geo": "{p}% of the energy goes to moving numbers, not computing. Where the memory sits decides it.",
+ "sk.here.geoHeat": "These chips make more heat than their package can carry away, so the machine slows them down. Where the heat is made, and how it leaves, now sets the pace.",
  "sk.here.trust": "This core has about {n} thousand gates. Nobody can test every state; what does your trust rest on?",
  "sk.here.line5": "A five-stage pipeline is fixed when it is made. A fork that rewires itself would trade speed for change.",
  "sk.here.lineFixed": "Wired for one job, it spends far less and can never do another.",

@@ -18,7 +18,7 @@ test('an agent asks what if a cold plate took 300 W a cm², and gets the engine\
   assert.ok(R.yours.pace.pace < 0.6 && R.yours.pace.by === 'heat', 'the lab\'s carry: held by its heat');
   assert.equal(R.whatIf.pace.pace, 1, 'the what-if: full pace');
   assert.equal(R.whatIf.pace.heatLimit, 300);
-  assert.deepEqual(R.guesses.map(g => g.id), ['gate-wire', 'block-trip', 'heat-limit']);
+  assert.deepEqual(R.guesses.map(g => g.id), ['gate-wire', 'block-trip', 'heat-limit', 'bond-rate']);
   for (const g of R.guesses) assert.deepEqual(g.range, GUESSES[g.id].range, g.id + ': its range, as a dial knows it');
   assert.equal(R.guesses.find(g => g.id === 'heat-limit').assumed, 300);
 });
@@ -27,7 +27,7 @@ test('with no what-if the port gives the lab\'s carry alone; a what-if of nothin
   const R = API.whatIf({});
   assert.equal(R.whatIf, null); assert.equal(R.assumed, null); assert.equal(R.yours.broken, null);
   assert.ok(R.yours.rungs.mind.aps > 0);
-  const N = API.whatIf({ assume: { 'bond-rate': 2e9 } });
+  const N = API.whatIf({ assume: { 'cold-plate': 2e9, 'bond-rate': 'fast' } });
   assert.equal(N.ok, false); assert.ok(N.reason);
 });
 

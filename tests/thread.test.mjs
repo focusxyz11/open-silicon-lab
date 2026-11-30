@@ -97,6 +97,9 @@ test('the test notices a chain that drifts: a wreck that no longer raises Perfec
   /* the what-if asked at today's own heat limit: the machine still waits on its heat */
   const cool = clone(THREAD); cool.find(L => L.id === 'hot').whatIf.assume = { 'heat-limit': 150 };
   assert.ok(play(cool).some(s => s.startsWith('hot what if')));
+  /* the 1 V branch said to raise nothing: Geometry rises at the chip when the heat is over the limit (#618) */
+  const still = clone(THREAD); still.find(L => L.id === 'hot').rises = [];
+  assert.ok(play(still).some(s => s.startsWith('hot: rises geo@chip')));
 });
 
 test('a what-if on the ghost run is asked and never kept: the next link stands on the carry as the lab computes it', () => {

@@ -457,23 +457,23 @@ test('with no what-if, the carry is exactly today\'s, for every recipe and every
   for (const st of stacks) {
     const R = P.carry(st);
     assert.ok(!('assumed' in R), 'today\'s carry holds no what-if');
-    for (const o of [undefined, {}, { assume: null }, { assume: {} }, { assume: { nope: 2, 'bond-rate': 1e9 } }, { assume: { 'heat-limit': 'hot' } }, { assume: [300] }])
+    for (const o of [undefined, {}, { assume: null }, { assume: {} }, { assume: { nope: 2, 'bond-rate': 'fast' } }, { assume: { 'heat-limit': 'hot' } }, { assume: [300] }])
       assert.deepEqual(P.carry(st, o), R, 'no guess it takes: ' + JSON.stringify(o));
     assert.deepEqual(P.carryWith(st, null), R);
   }
   assert.equal(P.guessesOf(undefined), P.GUESSED);
-  assert.deepEqual([P.GUESSED.gateWire, P.GUESSED.trip, P.GUESSED.heatLimit], [P.GATE_WIRE, P.TRIP, P.HEAT_LIMIT], 'today\'s guesses are the engine\'s constants');
+  assert.deepEqual([P.GUESSED.gateWire, P.GUESSED.trip, P.GUESSED.heatLimit, P.GUESSED.bondRate], [P.GATE_WIRE, P.TRIP, P.HEAT_LIMIT, P.guessNow('bond-rate')], 'today\'s guesses are the engine\'s constants');
 });
 
-test('every guess has a range a dial can know, today\'s value inside it, and the carry takes the path\'s three by id', () => {
+test('every guess has a range a dial can know, today\'s value inside it, and the carry takes every one by id', () => {
   for (const [id, G] of Object.entries(GUESSES)) assert.ok(Array.isArray(G.range) && G.range.length === 2 && G.range[0] < G.range[1], id + ' has a range');
-  assert.deepEqual(P.ASSUMES, ['gate-wire', 'block-trip', 'heat-limit']);
+  assert.deepEqual(P.ASSUMES, ['gate-wire', 'block-trip', 'heat-limit', 'bond-rate']);
   for (const id of P.ASSUMES) {
-    assert.equal(GUESSES[id].by, 'path', id + ' is the path\'s');
+    assert.ok(['path', 'tiers'].includes(GUESSES[id].by), id + ' is the path\'s, or the tiers model\'s the path reads (#618)');
     const now = P.guessNow(id), r = GUESSES[id].range;
     for (const v of typeof now === 'object' ? Object.values(now) : [now]) assert.ok(v >= r[0] && v <= r[1], id + ': today\'s ' + v + ' within ' + r);
   }
-  assert.ok(Object.keys(GUESSES).every(id => P.ASSUMES.includes(id) || GUESSES[id].by !== 'path'), 'every guess of the path is a parameter of the carry');
+  assert.ok(Object.keys(GUESSES).every(id => P.ASSUMES.includes(id)), 'every guess the carry leans on is a parameter of it');
 });
 
 test('what if a cold plate took 300 W a cm²: at 1 V the machine runs at full pace, today at 59%, and the answer says it was assumed', () => {
@@ -492,6 +492,27 @@ test('what if a cold plate took 300 W a cm²: at 1 V the machine runs at full pa
   /* a value outside the range is held to it */
   assert.deepEqual(P.carry(st, { assume: { 'heat-limit': 1e6 } }).assumed, { 'heat-limit': GUESSES['heat-limit'].range[1] });
   assert.deepEqual(P.carry(st, { assume: { 'heat-limit': -5 } }).assumed, { 'heat-limit': GUESSES['heat-limit'].range[0] });
+});
+
+test('what if one bond carried more bits a second (#618): a stack on microbumps waits less on its links, today\'s one die not at all, and the line\'s record is packaged again', async () => {
+  const g = Object.assign({}, A.TODAY, { shape: 'stack', where: 'near' }), st = P.stackOf(g, { sink: 'silicon', pitch: 20 });
+  const R = P.carry(st), W = P.carry(st, { assume: { 'bond-rate': 1e10 } }), pk = R.rungs.machine.more.pack, wk = W.rungs.machine.more.pack;
+  assert.ok(pk.by === 'links' && pk.linked < 1, 'today: the tiers wait on their links');
+  assert.ok(wk.linked > pk.linked && wk.pace > pk.pace && W.rungs.machine.hands.ips > R.rungs.machine.hands.ips, 'ten times the rate: more of their signals cross, and the machine runs faster');
+  assert.equal(wk.links, pk.links, 'the bonds a mm² are the pitch\'s, not the rate\'s');
+  assert.deepEqual(W.assumed, { 'bond-rate': 1e10 });
+  assert.ok(P.carry(st, { assume: { 'bond-rate': 1e8 } }).rungs.machine.more.pack.linked < pk.linked, 'a tenth of it: fewer');
+  for (const r of ['atom', 'switch', 'gate', 'block', 'chip']) assert.deepEqual(W.rungs[r], R.rungs[r], r + ': the bond\'s rate changes nothing below the machine');
+  /* today's one die has no tiers to join: every rung as the lab carries it */
+  const one = P.stackOf(A.TODAY, {}), O = P.carry(one, { assume: { 'bond-rate': 1e10 } });
+  assert.deepEqual(O.rungs, P.carry(one).rungs);
+  /* held to its range */
+  assert.deepEqual(P.carry(st, { assume: { 'bond-rate': 1e15 } }).assumed, { 'bond-rate': GUESSES['bond-rate'].range[1] });
+  /* the made chip's own package (its record's line, read by carryWith) is packaged again under the what-if */
+  const { recordOf } = await import('../src/engines/chiprecord.js'), rec = recordOf(st, null), made = rec.made;
+  assert.deepEqual(P.carryWith(st, made).rungs.machine.more.pack, rec.used.rungs.machine.more.pack, 'with no what-if, the record\'s own package');
+  assert.deepEqual(P.carryWith(st, made, { assume: { 'bond-rate': 1e10 } }).rungs.machine.more.pack, wk, 'under it, the same as the carry\'s');
+  assert.equal(P.guessNow('bond-rate'), 1e9);
 });
 
 test('what if the gate\'s wire or the block\'s trip were otherwise: the moving shares follow, and a fork stands on today\'s example under the same what-if', () => {
