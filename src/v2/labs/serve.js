@@ -126,13 +126,18 @@ export default function lab(L) {
     /* a band from the left that turns down and leaves at the bottom, its right edge at xr */
     const turn = (y1, th, xr) => { const R = th + rad; return 'M' + x0 + ' ' + y1.toFixed(1) + 'H' + (xr - R).toFixed(1) + 'A' + R.toFixed(1) + ' ' + R.toFixed(1) + ' 0 0 1 ' + xr + ' ' + (y1 + R).toFixed(1) + 'V' + yb + 'H' + (xr - th).toFixed(1) + 'V' + (y1 + R).toFixed(1) + 'A' + rad + ' ' + rad + ' 0 0 0 ' + (xr - R).toFixed(1) + ' ' + (y1 + th).toFixed(1) + 'H' + x0 + 'Z'; };
     const xC = Math.max(92, x0 + tC + rad + 30), xS = Math.max(212, xC + tS + rad + 30), xA = 262, sh = r.shares;
+    /* the share that reaches the chip, after its name; on a phone, where the words are larger against the bands, the
+       number stands as a word of its own at the band's end and the name a little before it */
+    const accel = (x, y) => typeof matchMedia === 'function' && matchMedia('(max-width: 720px)').matches
+      ? '<text class="nm ta" x="' + (x - 30) + '" y="' + y + '" text-anchor="end">' + esc(t('srv.e.band.accel')) + '</text><text class="pv" x="' + x + '" y="' + y + '" text-anchor="end">' + esc(pct(sh[0])) + '</text>'
+      : '<text class="nm ta" x="' + x + '" y="' + y + '" text-anchor="end">' + esc(t('srv.e.band.accel')) + ' <tspan class="pv">' + esc(pct(sh[0])) + '</tspan></text>';
     const lab = (x, y, a, name, v, cls) => '<text class="nm ' + cls + '" x="' + x + '" y="' + y + '" text-anchor="' + a + '">' + esc(name) + '</text><text class="pv" x="' + x + '" y="' + (y + 12) + '" text-anchor="' + a + '">' + esc(v) + '</text>';
     return '<figure class="srvfig srve" data-f2="instrument"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(t('srv.e.aria', { a: pct(sh[0]), s: pct(sh[1]), c: pct(sh[2]) })) + '">' +
       '<path class="fc" d="' + turn(yC, tC, Math.min(xC, 150)) + '"/><path class="fs" d="' + turn(yS, tS, Math.min(xS, 240)) + '"/>' +
       '<path class="fa" d="M' + x0 + ' ' + yA + 'H' + xA + 'l10 ' + (tA / 2).toFixed(1) + 'l-10 ' + (tA / 2).toFixed(1) + 'H' + x0 + 'Z"/>' +
       '<rect class="was" x="' + (x0 - 9) + '" y="' + top + '" width="5" height="' + (M.start * k).toFixed(1) + '" rx="2.5"/><rect class="now" x="' + (x0 - 9) + '" y="' + top + '" width="5" height="' + (J * k).toFixed(1) + '" rx="2.5"/>' +
       '<text class="ax" x="' + (x0 - 10) + '" y="' + (top - 8) + '">' + esc(t('srv.e.in', { v: num(J) })) + '</text>' +
-      '<text class="nm ta" x="' + (xA + 10) + '" y="' + (top - 8) + '" text-anchor="end">' + esc(t('srv.e.band.accel')) + ' <tspan class="pv">' + esc(pct(sh[0])) + '</tspan></text>' +
+      accel(xA + 10, top - 8) +
       lab(Math.min(xC, 150) - tC / 2, yb + 13, 'middle', t('srv.e.band.cooling'), pct(sh[2]), 'tc') + lab(Math.min(xS, 240) - tS / 2, yb + 13, 'middle', t('srv.e.band.server'), pct(sh[1]), 'ts') +
       '</svg><figcaption class="small muted">' + esc(t('srv.e.legend')) + '</figcaption></figure>';
   }

@@ -70,6 +70,7 @@
  "tier.tierT": "{t} °C",
  "tier.memT": "memory {t} °C",
  "tier.limit": "No tier may pass {t} °C, the most a chip's hottest spot is allowed",
+ "tier.limitP": "No tier may pass {t} °C",
  "tier.legend": "Each slab is a tier: the warmer its colour, the hotter it runs; red is past the limit. The stack is as wide as one tier, against the flat chip under it. Coolant flows along the lines between tiers.",
  "tier.set.tiers": "Tiers of logic",
  "tier.set.mem": "Memory on the logic, as a tier of its own",
