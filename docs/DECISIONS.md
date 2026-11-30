@@ -326,3 +326,12 @@ copied here with the date STATUS gave them.
   leaves it (PR #607, closing #564, #567, #568).
 - **The first page's JavaScript budget is 420 KB** (Nov 29, 2026, the owner; raised from 400 KB when the page sat 25
   bytes under it after the Map's translation, #581; `docs/ARCHITECTURE.md`, "What loads when").
+
+## Nov 30, 2026: the question on time joins, making sixteen
+
+- **The sixteenth core question, `time`** (the owner, 29 November 2026, #624): "How do the timescales of computation,
+  memory, learning, and environmental change shape what a system can do, adapt to, and become?" It replaces the
+  candidate held on 28 November. Built in the night of 30 November (#625 to #627): content filed under it by what it
+  asks, never invented to fill it, and it pushes no lens out of a level that already holds six (`MAX_AT`); its
+  questions from the field are the two best-sourced ones, Gray and Putzolu's five-minute rule and Bennett's logical
+  reversibility, built with the night's default (the owner can change it, #626).

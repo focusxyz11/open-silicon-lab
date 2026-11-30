@@ -24,9 +24,9 @@ const EN = readWords();
 const L = createLenses({ experiments: EXPERIMENTS, stops: STOPS, challenges: CHALLENGES, doHome });
 const DEPTHS = [...new Set(Object.keys(STOPS).map(k => k.split('.')[1]))];
 
-test('fifteen questions, each with its words and an icon', () => {
-  assert.equal(QUESTIONS.length, 15);
-  assert.equal(new Set(IDS).size, 15);
+test('sixteen questions, each with its words and an icon', () => {
+  assert.equal(QUESTIONS.length, 16);
+  assert.equal(new Set(IDS).size, 16);
   for (const q of QUESTIONS) {
     assert.ok(q.word in EN, q.word);
     assert.ok(('frame.q.' + q.id) in EN, 'frame.q.' + q.id);
@@ -117,6 +117,23 @@ test('Body and world and Emergence live at three levels or more, each with its m
   /* the think world's question, where does the understanding live, is Emergence's at every depth it is asked */
   for (const k of ['think.rack', 'think.chip', 'think.atom']) assert.equal(FILED.stops[k][0], 'emerge', k);
   assert.equal(FILED.stops['life.car'][0], 'body');
+});
+
+/* the question on time (#625): filed by what each item asks about a timescale, it lives at three levels or more with
+   its mark there, home to a challenge and an experiment of its own, and it pushed no lens out of a level: where it
+   joins a level already holding six, it stays out (MAX_AT) */
+test('the question on time lives at three levels or more, each with its mark, and takes no level\'s place', () => {
+  const levels = [...new Set(DEPTHS.concat(FIELD.filter(f => f.home.level).map(f => f.home.level)))];
+  const at = levels.filter(d => L.lensesAt(d).includes('time'));
+  assert.ok(at.length >= 3, 'time lives at ' + at.join(', '));
+  for (const d of at.filter(PICTURED)) assert.ok(MARKS[d].time, 'time has no mark at ' + d);
+  assert.equal(FILED.challenges.months[0], 'time'); assert.equal(FILED.experiments['make-months'][0], 'time');
+  /* the full levels it joins keep the six they had: the chip, the block, the board, the switch, the system on a chip,
+     the car */
+  const SIX = { chip: ['geo', 'line', 'eff', 'sutton', 'trust', 'perfect'], block: ['geo', 'copy', 'physics', 'dig', 'emerge', 'perfect'],
+    board: ['geo', 'line', 'eff', 'emerge', 'perfect', 'copy'], switch: ['physics', 'moore', 'nat', 'copy', 'dig', 'sutton'],
+    soc: ['line', 'perfect', 'dig', 'moore', 'vn', 'sutton'], car: ['line', 'body', 'human', 'perfect', 'sutton', 'physics'] };
+  for (const [d, six] of Object.entries(SIX)) assert.deepEqual(L.lensesAt(d).slice().sort(), six.slice().sort(), d + ' keeps its six');
 });
 
 test('where two lenses meet: every pair named, with its shape and its question; every front computed by one engine', () => {

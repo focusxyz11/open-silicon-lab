@@ -1,13 +1,14 @@
 # The core questions as lenses
 
-The lab is framed by fifteen core questions (thirteen until 28 November 2026, when the owner added *Body and world* and
-*Emergence*, `docs/DECISIONS.md`; this file was `FRAME13.md` until 30 November 2026, #622). They are not a page and never a list: they are the way everything else
+The lab is framed by sixteen core questions (thirteen until 28 November 2026, when the owner added *Body and world* and
+*Emergence*, and fifteen until 29 November, when the owner added the question on *Time*, `docs/DECISIONS.md`; this file
+was `FRAME13.md` until 30 November 2026, #622). They are not a page and never a list: they are the way everything else
 is filed and the way it is seen. Each one is a **lens**. A core question is met on the picture, where it lives, one
 at a time: at any level of any view, each question that lives there has a mark beside the part it is about, and the
 one tapped is shown alone. There is no row of their names anywhere. Opening one changes the picture to show what that
 question is about there.
 
-## The fifteen
+## The sixteen
 
 | id | short name (`frame.q.<id>`) | the question (its word key) |
 |---|---|---|
@@ -26,6 +27,7 @@ question is about there.
 | human | Only humans | `home.q.human` |
 | body | Body and world | `home.q.body` |
 | emerge | Emergence | `home.q.emerge` |
+| time | Time | `home.q.time` |
 
 This table is for people building the lab. The site never shows it.
 
@@ -33,7 +35,11 @@ The last two are the owner's own wording, settled: *Body and world* asks "How mu
 computation inside, and how much from the body, its materials, its senses and its interaction with the world?", and
 *Emergence* "Under what conditions do interacting parts give rise to capabilities that none of them has alone, and what
 do scale, organization, information exchange and feedback each contribute?" (emergence in general, not only of
-intelligence). Their cards (`#/q/<id>`) wait for #566: until then the address behaves as for an id it does not know.
+intelligence). Their cards (`#/q/<id>`) came with #566.
+
+The sixteenth is the owner's wording too, decided on 29 November 2026 (#624): *Time* asks "How do the timescales of
+computation, memory, learning, and environmental change shape what a system can do, adapt to, and become?" Its
+document is `content/time.md`, in the form of the eleven worlds but not one of them.
 
 ## How a question lives at a level
 
@@ -61,6 +67,19 @@ eye (much of the seeing happens before the signal leaves it) and to the control 
 decides and the power parts that act; it joins the heartbeat and the bearing a chip senses, and the camera tuned by eye.
 They live at the rack, the board, the gate, the atom and the need (*Emergence*) and at the phone, the car and the control
 unit (*Body and world*), each with its mark.
+
+**The question on time** (#625) was filed the same way, by what each item asks about a timescale. It is home to
+*Through the factory in time* (`months`) and its experiment (`make-months`): how long a wafer waits when the factory
+runs full. It joins where a pace decides: the chip quick to make, the even coat that costs time, the furnace's seconds
+against the laser's flash, the phone's chip living through its years, the prompt read before the answer is written,
+the reversible adder's slower steps; the stops of a chip frozen the day it is made, a crystal repaired by a flash of
+heat, a chip made one lap at a time and the order of a wafer's visits; and the questions from the field whose primitive
+is time (wear, the memory wall, the timing leak, the core that fails later, the room at the top, the power station, the
+car's long-lived chip, Brooks's robot). It joins and never leads where a level already holds six lenses (the chip, the
+block, the board, the switch, the system on a chip, the car keep theirs; a test checks it), so it lives where there was
+room: the clean room, the deposition chamber, the implanter and the wires (its marks by the hand-off shelf where wafers
+wait, the chamber's slow coat, the flash heater and the loop of layers), and the mind on your stack. Letting it lead at
+the chip, where clocks and latency live, would push *Perfect fails* out; that is the owner's to decide.
 
 `src/engines/frame.js` weighs it (`createLenses`): a question lives at a level through the field questions whose home
 is there (its home ones weigh 3, a join 1), the stops there (home 2, join 1), the challenges played there, and the
@@ -206,7 +225,8 @@ front kept in the ledger, each a point on its chart, are a task of their own.
 
 The map of stations (`#/stations`, `src/data/home.js`) draws the questions as threads through its stations, one at a
 time. *Emergence* starts at the gate and climbs to the rack; *Body and world* waits (`THREAD_WAITS`), because it fits
-best where a chip senses the world, in a phone or a car, and the map has no station for either yet.
+best where a chip senses the world, in a phone or a car, and the map has no station for either yet. *Time* starts at
+the deposition station (the clean room is there too) and runs through the implanter and the wires up to the logic.
 
 ## Next
 
