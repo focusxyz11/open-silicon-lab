@@ -1,0 +1,60 @@
+/* #637's prototype (needs-owner), only with ?card=1 (src/v2/holdcard.js): the leak's one card over the picture's free
+   side, the part a sentence is about lit on the picture, and the core question's mark once the leak has been tried.
+   Loaded only then, so the first page's two sheets keep their budget. */
+/* the card: on the free side the picture moved away from (--shift), over its edge as the lab's cards are (--ov) */
+.hold .card.one{--cw1:min(calc((100% - var(--rw) - var(--S))/2 + var(--shift,0px) - var(--u)*36 + var(--ov)),calc(var(--u)*384));gap:calc(var(--u)*13);padding:calc(var(--u)*20) calc(var(--u)*22) calc(var(--u)*18)}
+.hold .sec:not(.years) .card.one.l{top:calc(var(--top) + var(--S)*.05);width:var(--cw1);margin-left:calc(50% + var(--rw)/2 + var(--shift,0px) - var(--S)/2 - var(--cw1) + var(--ov))}
+.hold .card.one .w-head .w-k{margin-bottom:calc(var(--u)*4)}
+.hold .card.one .w-h{line-height:.95}
+/* the one thing true to notice: three short sentences, each lighting its part */
+.hold .card.one .one-d{font-size:calc(var(--u)*16.5);line-height:1.45;text-wrap:pretty}
+.hold .one-d span[data-pt]{border-radius:4px;transition:background .2s,box-shadow .2s;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.hold .one-d span[data-pt]:hover{background:color-mix(in srgb,var(--red) 13%,transparent);box-shadow:0 0 0 2px color-mix(in srgb,var(--red) 13%,transparent)}
+/* the thing to try: its control stays on the picture */
+.hold .one-try{border-top:1px solid var(--hair);padding-top:calc(var(--u)*12)}
+.hold .one-try .w-k{color:var(--red)}
+.hold .one-try .w-p{font-weight:600;font-size:calc(var(--u)*16);line-height:1.3;margin:.35em 0 0}
+.hold .one-try:hover .w-p{color:var(--red)}
+.hold .one-out{margin-top:.55em;font-size:calc(var(--u)*14.5);line-height:1.38}
+.hold .one-out:empty{display:none}
+.hold .one-out b{color:var(--red)}
+.hold .card.one>.lnk{margin-top:0;align-self:flex-start}
+/* what people are trying: one line of chips at the card's foot; a tap says what one is, under them */
+.hold .one-ways{border-top:1px solid var(--hair);padding-top:calc(var(--u)*11)}
+.hold .one-ways>span.mono{margin-bottom:calc(var(--u)*8)}
+.hold .one-ways .chips{display:flex;flex-wrap:wrap;gap:calc(var(--u)*6)}
+.hold .one-ways .chips button{display:inline-flex;align-items:center;width:auto;border:1px solid var(--hair);border-radius:999px;padding:.4em .85em;background:var(--soft);font-size:calc(var(--u)*13.5);white-space:nowrap;transition:border-color .15s,background .15s}
+.hold .one-ways .chips button[hidden]{display:none}
+.hold .one-ways .chips button small,.hold .one-ways .chips button span{display:none}
+.hold .one-ways .chips button:hover,.hold .one-ways .chips button[aria-expanded=true]{border-color:var(--ink)}
+.hold .one-ways .chips button[aria-expanded=true]{background:var(--ink);color:var(--paper)}
+.hold .one-ways .chips button[aria-expanded=true] b{color:inherit}
+.hold .one-ways .chip-d{margin-top:calc(var(--u)*9);font-size:calc(var(--u)*13.5);line-height:1.38;color:var(--mid)}
+.hold .one-ways .chip-d small{font-size:calc(var(--u)*10.5);letter-spacing:.04em;text-transform:uppercase;color:var(--ink);margin-right:.4em}
+/* the light: the part a sentence is about, on the picture; no number, no line */
+.hold .pl-lit{position:absolute;pointer-events:none;border-radius:calc(var(--p,1px)*16);background:color-mix(in srgb,var(--red) 9%,transparent);box-shadow:0 0 0 2px var(--red),0 0 calc(var(--p,1px)*40) color-mix(in srgb,var(--red) 45%,transparent);opacity:0;transition:opacity .25s,left .3s,top .3s,width .3s,height .3s}
+.hold .pl-lit.on{opacity:1}
+/* the question, earned: the lab's lens mark (src/styles/frame.css .mark3), beside its part, its question with it */
+.hold .hq-mk{--qc:var(--warm);position:absolute;z-index:3;width:calc(var(--u)*34);height:calc(var(--u)*34);display:grid;place-items:center;border-radius:50%;border:1.5px solid var(--qc);background:var(--plate);color:var(--ink);text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.22);transform:translate(-50%,-50%) scale(.3);opacity:0;pointer-events:none;transition:opacity .35s,transform .55s cubic-bezier(.3,1.5,.5,1)}
+.hold:not(.night) .hq-mk{--qc:#c46f00}
+.hold .hq-mk.on{opacity:1;transform:translate(-50%,-50%) scale(1);pointer-events:auto}
+.hold .hq-mk svg{width:calc(var(--u)*18);height:calc(var(--u)*18);fill:none;stroke:var(--qc);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hold .hq-mk::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:1.5px solid var(--qc);opacity:0;pointer-events:none}
+.hold .hq-mk.on::after{animation:hqpulse 2.6s 3}
+@keyframes hqpulse{0%{opacity:.7;transform:scale(.85)}70%,100%{opacity:0;transform:scale(1.35)}}
+.hold .hq-mk .tip{position:absolute;left:calc(100% + var(--u)*10);top:50%;transform:translateY(-50%);width:max-content;max-width:calc(var(--u)*262);padding:calc(var(--u)*9) calc(var(--u)*13);border-radius:calc(var(--u)*12);border:1px solid var(--hair);border-left:3px solid var(--qc);background:var(--card);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.2);font-family:var(--serif);font-style:italic;font-size:calc(var(--u)*15.5);line-height:1.25;color:var(--ink);text-wrap:balance}
+.hold .hq-mk:hover .tip,.hold .hq-mk:focus-visible .tip{text-decoration:underline;text-decoration-color:var(--qc);text-underline-offset:.18em}
+.hold .hq-mk:hover,.hold .hq-mk:focus-visible{box-shadow:0 0 0 3px color-mix(in srgb,var(--qc) 35%,transparent),0 4px 14px rgba(0,0,0,.22)}
+@media (prefers-reduced-motion:reduce){.hold .hq-mk{transition:opacity .2s}.hold .hq-mk.on::after{animation:none}}
+/* the phone: the same order in its one card under the picture, the block's name first; the question's words stand above
+   its mark for a few seconds as it is earned, clear of the leak and its readout, then fold into the mark (as the lab's marks on a phone) */
+@media (max-width:760px),(max-width:1099px) and (max-aspect-ratio:23/20),(max-width:1099px) and (max-height:519px){
+  .hold .sec:not(.years) .card.one.l{margin-left:var(--cl);width:var(--cw);top:auto}
+  .hold .card.one{padding:16px 18px 15px;gap:11px}
+  .hold .card.one .w-head .w-k{display:none}
+  .hold .card.one .one-d{font-size:16px}
+  .hold .hq-mk{width:30px;height:30px}
+  .hold .hq-mk svg{width:16px;height:16px}
+  .hold .hq-mk .tip{left:auto;right:calc(22px - var(--S)*.312);top:auto;bottom:calc(100% + 8px);transform:translateY(4px);width:calc(var(--S)*.6);max-width:none;font-size:14px;padding:7px 10px;opacity:0;pointer-events:none;transition:opacity .35s,transform .35s}
+  .hold .hq-mk.say .tip{opacity:1;transform:none}
+}
