@@ -347,3 +347,34 @@ copied here with the date STATUS gave them.
   discussion per core question is planned, shaped so that replies are observations, attempts or questions behind the
   question, never verdicts. The ledger stays the record of contributions; Discussions are where people talk. How the
   threads are presented and guided is designed first, one draft (Emergence) reviewed by the owner before the rest.
+
+## Nov 30, 2026: from a world that checks itself to an instrument checked against reality
+
+The owner brought an outside review of the lab (30 November 2026), noting that not all of it had to be accepted, and
+after a discussion filed six tasks from it (#665 to #670). The decisions behind them:
+
+- **Parts have lasting identity and a lineage** (#665): every part (your switch, a design, a slice, the core, a
+  program, a machine, a chip) has an id, the parts it was made from and the evidence about it, and the same part is the
+  same part in every view and in the ledger. Reason: continuity must reach objects and experimental state, not only the
+  camera, navigation and the look; a transistor designed in one experiment should be the one used in the gates, circuits
+  and chips that follow. One spine, on which inheriting, reproducing, challenging and outside checks all stand.
+- **A Reality Port beside the Open Port** (#666): the first step is to export a design, check it with an independent
+  tool (Yosys) and bring any difference back into the experiment. Reason: the lab must not become a world where every
+  design is generated, judged and confirmed by its own models; the Open Port connects it to intelligence, the Reality
+  Port to reality. *Checked* comes to mean that an outside tool agreed.
+- **One spec, many architectures, shared evidence** (#667) is the shape of the next-architecture work: a common task
+  solved by fundamentally different principles, run on the same input through the same harness, starting with event
+  detection on the lab's RISC-V core and on spiking neurons. Reason: comparing preset genes by the lab's own scores is
+  not enough; the cost of input and output, timing and collective behaviour become measured columns there (Body and
+  world, Time, Emergence).
+- **A dial's position never counts as a success** (#668): only the engine's verdict does, saying whether the limit you
+  are up against moved and what got worse. Reason: an attempted intervention must be told apart from a verified
+  improvement, with its trade-offs (Lever, `docs/ONE-WORLD.md` §4).
+- **Rival models live side by side** (#669): a model shows its assumptions, where it holds, its spread and its
+  sensitivity, and two models may give different answers to the same experiment. Energy per AI answer is shown both
+  ways (one person, about 10,000 J; a served batch, about 860 J); the lens's main line stays as it is for now. Reason:
+  four marks of how true a thing is do not say a model's limits.
+- **Many ways in, one world** (#670): people may enter through a scientific question, a physical phenomenon, an
+  existing chip, a design challenge or an unexpected failure, each leading into connected paths. "Unify the world, not
+  the sequence of exploration." Reason: Your stack, the main thread and the ghost run must not slowly turn the open
+  world into a set journey.
