@@ -296,7 +296,7 @@ export function createHold(host, ctx = {}) {
        window changed shape (the browser's own scroll) */
     if (!flying && !(here.a && performance.now() < here.until && Math.abs(y - here.y) < 2) && (!here.a || (Math.abs(y - here.y) >= 1 && performance.now() - fitAt > 500))) { here.a = anchor(); here.y = y; here.until = 0; } for (const k of ORDER) if (secs[k].offsetTop <= y + 1) id = k;
     if (y > 40) touch();
-    if (y < pull.offsetTop) { if (!flying) { const yy = y - secs.years.offsetTop, d = yy >= yOfD(DWALL) - 2 ? DWALL : dOfY(yy), m = S.cq.maxD; if (lands && d < DLAND - .02) lands = 0; Yr.set(d); if (lands) S.cq.maxD = m; } } else if (!flying && S.d < DWALL) S.d = DWALL; /* past the wall, the square is as the fifty years left it; how far you have come through them (maxD) is only what you held or scrolled through, so landing on the whole chip opens the years quietly (#582), and the page's own landing keeps them quiet (#632) */
+    if (y < pull.offsetTop) { if (!flying) { const yy = y - secs.years.offsetTop, d = yy >= yOfD(DWALL) - 2 ? DWALL : lands && Math.abs(yy - yOfD(DLAND)) < 3 ? DLAND : dOfY(yy), m = S.cq.maxD; if (lands && d < DLAND - .02) lands = 0; Yr.set(d); if (lands) S.cq.maxD = m; } } else if (!flying && S.d < DWALL) S.d = DWALL; /* past the wall, the square is as the fifty years left it; how far you have come through them (maxD) is only what you held or scrolled through, so landing on the whole chip opens the years quietly (#582), and the page's own landing keeps them quiet (#632) */
     /* landed, the wall's card waits for the first full push, or for a scroll on past the wall */
     if (lands && y > wallY() + 8) pushed = 1;
     if (id !== cur) { cur = id; setHolding(false); } if (id !== 'years') more();

@@ -486,7 +486,8 @@ async function landing() {
         if (!matchMedia('(hover:hover)').matches) return true; const o = id => +getComputedStyle(document.querySelector('#hd-root .dblk .plate[data-id="' + id + '"]').closest('.dblk')).opacity; return o('machine') < o('leak') - .3; }))) problems.push(tag + ': it was ' + (await lp.evaluate(() => JSON.stringify([location.hash, window.__hold && window.__hold.state(), document.querySelector('#hd-root .d-world').className, [...document.querySelectorAll('#hd-root .dblk')].map(d => d.className + ' ' + getComputedStyle(d).opacity + (d.matches(':hover') ? ' hover' : '') + (d.matches(':focus-within') ? ' focus' : ''))]))));
       /* the variant for the owner: one doubling earlier */
       await lp.goto(base + 'index.html?land=early#/');
-      await play('?land=early does not land one doubling earlier', () => { const H = window.__hold; if (!H) return false; const s = H.state(), c = document.querySelector(innerWidth < 500 ? '#hd-root .d-ycard .count' : '#hd-root .b-hud .count'); return !s.fly && s.d > 37 && s.d < 37.6 && !!c && /168/.test(c.textContent) && (location.hash || '#/') === '#/'; });
+      if (!(await play('?land=early does not land one doubling earlier', () => { const H = window.__hold; if (!H) return false; const s = H.state(), c = document.querySelector(innerWidth < 500 ? '#hd-root .d-ycard .count' : '#hd-root .b-hud .count'); return !s.fly && s.lands && s.d > 37 && s.d < 37.6 && !!c && /168/.test(c.textContent) && (location.hash || '#/') === '#/'; })))
+        problems.push(tag + ': it was ' + (await lp.evaluate(() => JSON.stringify([location.href, window.__hold && window.__hold.state(), document.getElementById('home').scrollTop, (document.querySelector('#hd-root .b-hud .count') || {}).textContent, (document.querySelector('#hd-root .d-ycard .count') || {}).textContent]))));
     }
     await lp.close();
   }
