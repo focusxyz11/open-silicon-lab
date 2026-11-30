@@ -170,6 +170,26 @@ test('Body and world and Emergence meet three questions each, at a level where b
   }
 });
 
+/* the question on time's questions from the field and meetings (#626, built with the night's default: the two
+   best-sourced). Bennett's leads at the logic, a level with room; Gray's is asked at the data centre, a place. It meets
+   three questions, each at a pictured level where both live with their marks */
+test('the question on time: its questions from the field lead at their homes, and it meets three questions where both live', () => {
+  const want = { gray: ['bet', { place: 'datacentre' }], bennett: ['leak', { level: 'logic' }] };
+  for (const [id, [shape, home]] of Object.entries(want)) {
+    const f = FIELD.find(x => x.id === id);
+    assert.ok(f, id + ' is not in FIELD'); assert.equal(f.shape, shape, id + ' is a ' + shape); assert.deepEqual(f.home, home, id + ': its home');
+    assert.ok(f.prims.includes('time'), id + ': time is among its primitives'); assert.equal(FILED.field[id][0], 'time', id + ' is filed under time');
+    assert.ok(!f.seam, id + ': no seam, so no two leaks share one');
+  }
+  assert.ok(L.lensesAt('logic').includes('time') && L.lensAt('time', 'logic').field[0] === 'bennett', 'Bennett leads the time lens at the logic');
+  const others = ['moore', 'physics', 'perfect'];
+  assert.deepEqual(MEETS.filter(m => m.a === 'time' || m.b === 'time').map(m => (m.a === 'time' ? m.b : m.a)).sort(), others.slice().sort());
+  for (const o of others) {
+    const P = pairOf('time', o); assert.ok(P && P.shape !== 'front', 'time and ' + o + ': a fork or a chain, no front without its engine');
+    assert.ok(Object.keys(MARKS).some(d => MARKS[d].time && MARKS[d][o] && L.lensesAt(d).includes('time') && L.lensesAt(d).includes(o)), 'time and ' + o + ' are held together nowhere');
+  }
+});
+
 test('every level with questions offers a handful of lenses, each holding what it says', () => {
   for (const d of DEPTHS) {
     const here = L.lensesAt(d);

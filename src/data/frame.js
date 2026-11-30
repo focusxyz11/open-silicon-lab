@@ -68,6 +68,11 @@ export const FILED = {
      Filed under Digital meets physical, not physics, so that one keeps the block and Efficiency fuels use leaves it
      (the owner, 29 November 2026; six lenses at most, MAX_AT) */
   hopfield: ['emerge', 'dig'],
+  /* the question on time's own (#626): how long a thing is worth keeping, in memory or fetched again, is a time; and it
+     meets Brain or copy, where memory sits. Bennett: a computation that keeps every bit costs time instead of energy,
+     and joins Fight or use physics, letting physical law run the logic near its floor (it brings that lens to the
+     logic, a level with room) */
+  gray: ['time', 'copy'], bennett: ['time', 'physics']
   },
   stops: {
   'think.rack': ['emerge', 'dig'], 'think.board': ['emerge', 'line', 'eff'], 'think.chip': ['emerge', 'dig'], 'think.block': ['copy', 'dig', 'emerge'],
@@ -225,7 +230,7 @@ export const MARKS = {
   wafer: { perfect: 'defects', moore: 'dies', geo: 'defects' },
   die: { perfect: 'pads', moore: 'cores', geo: 'probes', human: 'scribe', line: 'cores' },
   need: { line: 'ins', human: 'use', moore: 'outs', sutton: 'use', emerge: 'plan' },
-  logic: { dig: 'code', line: 'table', human: 'code', trust: 'code' },
+  logic: { dig: 'code', line: 'table', human: 'code', trust: 'code', time: 'table', physics: 'table' },
   check: { trust: 'waves', dig: 'verdict', vn: 'waves', line: 'verdict', sutton: 'verdict', human: 'verdict' },
   gates: { sutton: 'cells', line: 'outs', perfect: 'pins', vn: 'cells', trust: 'pins', dig: 'outs' },
   layout: { line: 'tile', human: 'shared', geo: 'tile', perfect: 'tile', moore: 'shared' },
@@ -296,7 +301,16 @@ export const MEETS = [
   { a: 'body', b: 'dig', shape: 'chain' },
   { a: 'emerge', b: 'vn', shape: 'fork' },
   { a: 'emerge', b: 'sutton', shape: 'chain' },
-  { a: 'emerge', b: 'geo', shape: 'fork' }
+  { a: 'emerge', b: 'geo', shape: 'fork' },
+  /* the question on time (#626): with The next Moore's law where the factory's months meet the doubling (a chain: the
+     queue a wafer waits in eats into the pace it serves, at the clean room, the chamber, the implanter and the wires);
+     with Fight or use physics where slower steps waste less (a fork: fast and lossy, or slow and thrifty, at the logic,
+     Bennett's, and at the implanter, a furnace's seconds against a laser's flash); with Perfect fails where time works
+     on a copy that passed (a chain: damage, repair and wear, at the implanter and the chamber). No engine computes both
+     measures of any of them yet, so none is a front */
+  { a: 'moore', b: 'time', shape: 'chain' },
+  { a: 'physics', b: 'time', shape: 'fork' },
+  { a: 'perfect', b: 'time', shape: 'chain' }
 ];
 
 /* Your stack (docs/PATH.md, "The core questions in the stack"; src/v2/stack/): the questions are met there as they

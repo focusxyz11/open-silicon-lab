@@ -2795,9 +2795,51 @@
    "url": "https://www.complex-systems.com/abstracts/v15_i01_a01/",
    "value": "Rule 110, eight bits, proved able to compute anything a computer can (2004)",
    "verified": "2026-11-28"
+  },
+  {
+   "id": "five-minute-1986",
+   "topic": "memory",
+   "detail": "Gray and Putzolu, The 5 Minute Rule for Trading Memory for Disc Accesses and the 5 Byte Rule for Trading Memory for CPU Time, Tandem Technical Report 86.1 (1986), published at SIGMOD 1987 (pages 395 to 398, doi 10.1145/38713.38755). Tandem's prices: about 2,000 dollars for one disc access a second (the disc and its share of processor and channel), 5 dollars for a kilobyte of main memory; the break-even interval is 400,000 divided by the record's size in bytes.",
+   "kind": "reported",
+   "label": "The five-minute rule (1986)",
+   "source": "Gray and Putzolu (Tandem TR 86.1; SIGMOD 1987)",
+   "status": "new",
+   "url": "https://dsf.berkeley.edu/cs286/papers/fiveminute-tr1986.pdf",
+   "value": "A record of 1 KB used about every 400 seconds or more often is cheaper kept in memory than read from disc again (1986)",
+   "verified": "2026-11-30"
+  },
+  {
+   "id": "five-minute-1997",
+   "topic": "memory",
+   "detail": "Gray and Graefe, The Five-Minute Rule Ten Years Later, and Other Computer Storage Rules of Thumb, Microsoft Research MSR-TR-97-33, SIGMOD Record 26(4), 1997. Equation 1: break-even = (pages per MB of RAM / accesses per second per disk) x (price per disk drive / price per MB of DRAM), with 128 pages of 8 KB per MB, 64 accesses a second, 2,000 dollars a disk and 15 dollars a MB.",
+   "kind": "reported",
+   "label": "The five-minute rule ten years later (1997)",
+   "source": "Gray and Graefe (MSR-TR-97-33, SIGMOD Record 1997)",
+   "status": "new",
+   "url": "https://arxiv.org/abs/cs/9809005",
+   "value": "Pages of 8 KB used about every 266 seconds or more often are worth keeping in memory (1997)",
+   "verified": "2026-11-30"
+  },
+  {
+   "id": "bennett-1973",
+   "topic": "reversible",
+   "detail": "C. H. Bennett, Logical Reversibility of Computation, IBM Journal of Research and Development 17(6), 525 to 532, November 1973 (doi 10.1147/rd.176.0525): a Turing machine can be made logically reversible at every step; physical computers might then dissipate an arbitrarily small amount of energy per step if operated sufficiently slowly.",
+   "kind": "reported",
+   "label": "Logical reversibility of computation",
+   "source": "IBM J. Res. Dev. (Bennett)",
+   "status": "new",
+   "url": "https://www.cs.princeton.edu/courses/archive/fall06/cos576/papers/bennett73.html",
+   "value": "Any computation can be done without erasing a bit, at as little energy per step as wanted if run slowly enough (1973)",
+   "verified": "2026-11-30"
   }
  ],
  "changes": [
+  {
+   "date": "2026-11-30",
+   "title": "The question on time",
+   "summary": "Three facts for the sixteenth core question: Gray and Putzolu's five-minute rule (1986) and Gray and Graefe's ten years later (1997), and Bennett's logical reversibility (1973).",
+   "url": ""
+  },
   {
    "date": "2026-11-26",
    "title": "The lattice: matter that computes",

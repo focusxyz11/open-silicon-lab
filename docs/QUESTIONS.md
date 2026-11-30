@@ -46,7 +46,7 @@ document is `content/time.md`, in the form of the eleven worlds but not one of t
 `src/data/frame.js` files everything once, in `FILED`: its home question first, then the one or two it joins. A test
 fails if anything is left out, filed twice, or filed under a question that does not exist.
 
-- **The questions from the field lead** (`FILED.field`, the 40 of `src/data/questions.js`): real people stuck at a
+- **The questions from the field lead** (`FILED.field`, every one of `src/data/questions.js`): real people stuck at a
   turning point, with sources. Each is filed by what it asks and where its source leads: *Why does fetching a number
   cost far more than using it?* is Geometry first, and joins Efficiency fuels use and Brain or copy. Where one has its
   home at a level, it is the first form its home question takes there.
@@ -217,7 +217,14 @@ phone), with *Fight or use physics*, "the shape does the work" (a fork, at the c
 has alone" (a fork, at the gate), with *Compute beats cleverness*, "what scale buys" (a chain, at the need), and with
 *Geometry*, "what exchange between parts costs" (a fork, at the rack and the board). Until their lenses paint, each is
 held as its card: where they meet, its shape, its own question and what is still open. The block's other pairs (*Brain or copy* with *Geometry*, *Efficiency fuels use* and *Digital meets physical*, and
-*Efficiency fuels use* with *Fight or use physics*) are forks that show each lens on its side. A test checks every pair
+*Efficiency fuels use* with *Fight or use physics*) are forks that show each lens on its side.
+*Time* meets three (#626), again forks or chains: *The next Moore's law*, "the factory's months against the doubling"
+(a chain, at the clean room, the chamber, the implanter and the wires); *Fight or use physics*, "slower steps that waste
+less" (a fork, at the logic and the implanter); and *Perfect fails*, "what time does to a copy that passed" (a chain,
+at the implanter and the chamber). Its questions from the field are the two best-sourced proposed for it, built with
+the night's default (the owner can change it): Gray and Putzolu's five-minute rule (a bet, at the data centre) and
+Bennett's logical reversibility (a leak with no seam, leading the lens at the logic, which brings *Fight or use
+physics* there too). A test checks every pair
 has a shape and its question, and that every front names an engine function that gives both its measures. Attempts at a
 front kept in the ledger, each a point on its chart, are a task of their own.
 
