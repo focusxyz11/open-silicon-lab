@@ -24,11 +24,11 @@ Decided on 26 November 2026 ([PATH.md](PATH.md)): build a thinking machine from 
 
 One finished slice, so there is one great room to invite people into: is it true (an audit of every claim at the block and in Machines, #324), how true is each thing (one mark for an idea drawn, real numbers, computed, checked against real chips, #325), and the block level taken to the lab's standard, with the bar written down (#326).
 
-## Now: the thirteen questions as the lab's spine
+## Now: the core questions as the lab's spine
 
-The owner decided on 20 November that the whole site is restructured on the thirteen core questions ([FRAME13.md](FRAME13.md)): everything filed under them, met on the picture where it lives, one question at a time. The plan is [reviews/spine.md](reviews/spine.md), tasks #302 to #309:
+The owner decided on 20 November that the whole site is restructured on the thirteen core questions ([QUESTIONS.md](QUESTIONS.md)): everything filed under them, met on the picture where it lives, one question at a time. The plan is [reviews/spine.md](reviews/spine.md), tasks #302 to #309:
 
-- every question filed under the thirteen, with the questions from the field leading (#302);
+- every question filed under the core questions, with the questions from the field leading (#302);
 - marks on the picture open a lens, and the row of question names under Ask goes (#303);
 - lenses repaint the picture, starting with the block level's six (#304);
 - the eleven worlds become reading pages, opened from a lens, no longer a structure a visitor meets (#305);

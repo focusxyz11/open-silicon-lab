@@ -1,4 +1,4 @@
-/* Lenses repaint the picture (#304, docs/FRAME13.md, "Each lens repaints"). One registry: for each core question, how
+/* Lenses repaint the picture (#304, docs/QUESTIONS.md, "Each lens repaints"). One registry: for each core question, how
    it paints a level from its parts' facts (src/data/partfacts.js) and the model of its engine (src/engines/lens.js),
    and the instrument it puts in the lens's card, one control and its measures. A paint is drawn in the level's plan
    (the scene's 1000 by 1000, as src/app/scenes.js draws it) as an SVG layer of its own, and pinned onto the picture by

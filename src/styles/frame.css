@@ -230,7 +230,7 @@ button.link { padding: 0; margin: 2px 14px 8px 0; border: 0; background: none; c
 .modes3 { display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
 .modes3 button { display: flex; align-items: center; gap: 6px; padding: 6px 12px; border: 0; border-radius: 999px; background: transparent; font: 600 13px var(--sans); color: var(--muted); cursor: pointer; }
 .modes3 button[aria-selected=true] { background: var(--ink); color: var(--bg); }
-/* the thirteen as lenses under Ask (src/engines/frame.js): a row of short names, the one chosen shown alone */
+/* the core questions as lenses under Ask (src/engines/frame.js): a row of short names, the one chosen shown alone */
 /* the core questions met on the picture (#303): a mark beside the part each is about, its lens's icon, a slow pulse,
    its short name only on hover or focus (src/v2/frame.js) */
 .marks3 { position: absolute; inset: 0; pointer-events: none; z-index: 2; }

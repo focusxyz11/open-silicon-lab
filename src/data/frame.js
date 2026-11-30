@@ -1,4 +1,4 @@
-/* The fifteen core questions: the frame behind everything the lab shows (docs/FRAME13.md; thirteen until 28 November
+/* The fifteen core questions: the frame behind everything the lab shows (docs/QUESTIONS.md; thirteen until 28 November
    2026, when the owner added Body and world and Emergence).
 
    They are never listed or shown together on the site. Each one is a lens: at any level of any view, the questions
@@ -276,7 +276,7 @@ export const MEETS = [
   { a: 'emerge', b: 'geo', shape: 'fork' }
 ];
 
-/* Your stack (docs/PATH.md, "The thirteen questions in the stack"; src/v2/stack/): the questions are met there as they
+/* Your stack (docs/PATH.md, "The core questions in the stack"; src/v2/stack/): the questions are met there as they
    are everywhere, by marks on the picture, at most three while you look, one opened alone, never listed.
    - RUNG_LENS: the levels whose lenses each rung carries (src/engines/frame.js lensesAt): its levels as used (LEVELS in
      src/data/path.js), and for the mind, where nothing is filed yet, also the data centre's building it stands above.

@@ -3,7 +3,7 @@
    back from a lens (the question at the foot of its card) and you hold the card; tap a lit level on the card and you
    land on that level with the lens on. #/q/<id>, loaded when a card first opens (the first page never loads it).
 
-   One card at a time: no row, list or menu of the thirteen anywhere; the only way from one card to another is It meets.
+   One card at a time: no row, list or menu of the core questions anywhere; the only way from one card to another is It meets.
    Nothing on a card moves by itself: the picture is complete when it opens and changes only under the hand (a drag
    across it, or its sliders, keyboard too).
 

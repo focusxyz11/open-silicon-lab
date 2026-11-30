@@ -1,4 +1,4 @@
-// The fifteen as lenses (src/data/frame.js, src/engines/frame.js): every experiment and challenge is filed under real
+// The core questions as lenses (src/data/frame.js, src/engines/frame.js): every experiment and challenge is filed under real
 // questions, every word a lens shows exists, every level with questions offers a handful of lenses, and each lens holds
 // what it says (its own stops, challenges played at that level, a question it meets that also lives there or by a seam).
 import { test } from 'node:test';
@@ -204,7 +204,7 @@ test('every world opens from a lens, and nothing lists the eleven', async () => 
   assert.ok(!/href="#\/w"/.test(app), 'the first card still links to a list of the worlds');
 });
 
-/* Your stack (docs/PATH.md, "The thirteen questions in the stack"): its marks come from lensesAt, weighed by the carry */
+/* Your stack (docs/PATH.md, "The core questions in the stack"): its marks come from lensesAt, weighed by the carry */
 const stackOf = (F, g) => Path.carry(Path.stackOf(Object.assign({}, TODAY, g || {}), Object.assign({}, EXAMPLE, F || {}), 'any'));
 const marksOn = (F, g) => stackMarks(stackLenses(L.lensesAt, stackOf(F, g), Path.X0));
 

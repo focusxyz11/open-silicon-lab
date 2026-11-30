@@ -18,7 +18,7 @@ The lab is live at https://opensilicon.cc/ (`index.html`): one world, seen by di
 
 **The studio, the factory and your chip** (`src/v2/studio/`, `src/engines/stations.js`, `src/engines/chiprecord.js`, [CHIP.md](CHIP.md)). `#/studio/<level>` is your chip as designed, die to switch with one camera; `#/fab/<step>` is each station of the line inside, your wafer and one switch as made, with the line's care set where it happens, and `#/fab/pkg` the package (hybrid bonds, coolant in the silicon). The bench is a live design from the job to the masks (`src/v2/bench.js`). One record of your chip carries through all of them.
 
-**The core questions as lenses** (`src/data/frame.js`, `src/engines/frame.js`, `src/engines/lens.js`, [FRAME13.md](FRAME13.md)). Fifteen since 28 November (Body and world and Emergence the newest), the hidden framework: everything is filed under them, each is met as a mark on the picture, at most six live at a level (`MAX_AT`), and one is shown at a time. Each has a card (`#/q/<id>`); a level with its lens has an address (`#/on/<lens>/<address>`); questions from the field lead where they are at home (`src/data/questions.js`).
+**The core questions as lenses** (`src/data/frame.js`, `src/engines/frame.js`, `src/engines/lens.js`, [QUESTIONS.md](QUESTIONS.md)). Fifteen since 28 November (Body and world and Emergence the newest), the hidden framework: everything is filed under them, each is met as a mark on the picture, at most six live at a level (`MAX_AT`), and one is shown at a time. Each has a card (`#/q/<id>`); a level with its lens has an address (`#/on/<lens>/<address>`); questions from the field lead where they are at home (`src/data/questions.js`).
 
 **Labs and challenges** (`src/data/labs/`, `src/v2/labs/`, [LABS.md](LABS.md)). Every challenge is played in Do where it lives; `CHALLENGES` in `src/v2/game.js` gathers each lab's from its declaration. They run round the loop: design in the studio and at the Lab (Run your core on your own slice, Change your core), the factory line one lab per step, test, ship, use, and down the dive to Invent a transistor at the switch.
 
@@ -34,7 +34,7 @@ The lab is live at https://opensilicon.cc/ (`index.html`): one world, seen by di
 
 ## Decisions to keep
 
-- Never list the core questions together; they are lenses, one shown at a time (`docs/FRAME13.md`).
+- Never list the core questions together; they are lenses, one shown at a time (`docs/QUESTIONS.md`).
 - No linear path.
 - Visuals over words.
 - Nothing cartoonish.
@@ -80,7 +80,7 @@ Everything still open, checked against the code and the open issues on 30 Novemb
 ### The core questions
 
 - A sixteenth, the question on time: in the frame with its marks (#625), its field questions and meetings (#626), its card and repaint (#627).
-- `docs/FRAME13.md`, comments and some words still say thirteen, and some names no longer say what a thing holds. #622.
+- Some code files' names no longer say what they hold (`src/data/home.js` and `src/engines/home.js` serve the map of stations, `src/v2/home.js` the blueprint): the renames are listed in #622's pull request, for a night when no build runs in parallel.
 
 ### The phone
 

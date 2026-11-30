@@ -184,7 +184,7 @@ export default async function run() {
       .then(h => h.jsonValue(), () => { problems.push(tag + ': the way back does not lead to the map, or the map\'s way back does not lead to the first page'); return null; });
     if (first && back && first === back) problems.push(tag + ': the map\'s way back names the map: ' + back);
     await bp.close(); }
-  /* the core questions are met on the picture (#303, docs/FRAME13.md): at a level, at most three marks while you look,
+  /* the core questions are met on the picture (#303, docs/QUESTIONS.md): at a level, at most three marks while you look,
      one for every lens that lives there with Ask open, each beside its part; a mark tapped opens its lens alone and
      Put it down closes it; no row of their names anywhere */
   for (const [w, h, scheme] of [[1280, 800, 'dark'], [390, 844, 'light']]) {

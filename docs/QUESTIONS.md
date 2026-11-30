@@ -1,7 +1,7 @@
-# The fifteen as lenses
+# The core questions as lenses
 
 The lab is framed by fifteen core questions (thirteen until 28 November 2026, when the owner added *Body and world* and
-*Emergence*, `docs/DECISIONS.md`; the file keeps its name so links hold). They are not a page and never a list: they are the way everything else
+*Emergence*, `docs/DECISIONS.md`; this file was `FRAME13.md` until 30 November 2026, #622). They are not a page and never a list: they are the way everything else
 is filed and the way it is seen. Each one is a **lens**. A core question is met on the picture, where it lives, one
 at a time: at any level of any view, each question that lives there has a mark beside the part it is about, and the
 one tapped is shown alone. There is no row of their names anywhere. Opening one changes the picture to show what that

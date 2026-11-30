@@ -22,7 +22,7 @@ in the bar, places on the island, faces on the stack, steps in the studio and on
 The documents also name three spines: the loop (`WORLD.md`), the path (`PATH.md`) and the core questions (thirteen until 28 November, fifteen since).
 
 Most parts of a system already exist: one record of your chip (`CHIP.md`), *along keeps the level*, the four marks of
-how true (`SYSTEM.md` §4b), the lenses (`FRAME13.md`), the carry and its conditions (`PATH.md`, `RISES`). What was
+how true (`SYSTEM.md` §4b), the lenses (`QUESTIONS.md`), the carry and its conditions (`PATH.md`, `RISES`). What was
 missing is one idea of where you are that every view shares, and one rule for how a picture says what it is, why it
 behaves and how sure we are.
 

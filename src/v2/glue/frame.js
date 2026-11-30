@@ -1,5 +1,5 @@
 /* What every view below the island shares in the frame (src/v2/frame.js, docs/SYSTEM.md): the frame made for a view,
-   the thirteen as lenses under Ask (src/engines/frame.js), something to look for at a level (src/data/seek.js), the
+   the core questions as lenses under Ask (src/engines/frame.js), something to look for at a level (src/data/seek.js), the
    way a picture is fitted beside the card, and the dives' worlds.
    Glue of the shell (src/v2/app.js): create() runs once, when the view first opens; what it shares with the shell and
    the other views is on V (src/v2/shell.js). */
@@ -67,7 +67,7 @@ export function create() {
     return O;
   }
   V.onLand = () => onTry(lastFr);
-  /* ---- the thirteen as lenses (src/data/frame.js, src/engines/frame.js): under Ask, the core questions that live at
+  /* ---- the core questions as lenses (src/data/frame.js, src/engines/frame.js): under Ask, the core questions that live at
      the level in view, one at a time, each lighting on the picture what it is about ---- */
   const Lenses = createLenses({ experiments: Exp.EXPERIMENTS, stops: STOPS, challenges: Game.CHALLENGES, doHome: Way.doHome });
   /* the flights' levels that are a level of the dive by another name */
