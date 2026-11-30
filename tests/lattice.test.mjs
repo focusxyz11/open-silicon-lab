@@ -149,7 +149,9 @@ test('the ledger\'s attempts: each counted once, in one cell, read by what it ca
   const now = past.map(e => { const x = Object.assign({}, e, { season: VERSION }); delete x.past; delete x.ok; return x; });
   const atts = attemptsOf(W.entries.concat(now));
   assert.equal(new Set(atts.map(a => a.id)).size, atts.length, 'an attempt is read once');
-  assert.equal(atts.length, now.length, 'every attempt of this season is read');
+  /* the ledger may already hold this season's attempts (a switch tried, #612): they are read too, once */
+  const base = attemptsOf(W.entries).length;
+  assert.equal(atts.length, base + now.length, 'every attempt of this season is read');
   assert.ok(atts.length >= 2, 'the ledger keeps attempts at an architecture');
   const placed = atts.filter(a => attemptCell(a)), M = mineOf({ attempts: atts });
   const counted = Object.values(M.cells).flatMap(c => c.tried).reduce((n, x) => n + x.n, 0);
