@@ -1,0 +1,39 @@
+name: Post discussions
+
+# Posts the core questions' discussion threads from docs/discuss/<id>.md (#663), started by hand by the owner once the
+# drafts are approved (Actions → Post discussions → Run workflow). It runs only on main, posts nothing unless "post" is
+# ticked (without it, it says what it would do), and skips a thread already posted, so it can be run again safely.
+# The category "Core questions" must exist (created by hand in the repository's Discussions; GitHub has no API for it).
+on:
+  workflow_dispatch:
+    inputs:
+      question:
+        description: 'Which thread: a question id such as emerge, or all'
+        required: true
+        default: emerge
+      post:
+        description: 'Post for real (leave unticked to see what it would do)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  discussions: write
+  issues: write
+
+jobs:
+  post:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Post the threads
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          QUESTION: ${{ inputs.question }}
+          POST: ${{ inputs.post }}
+        run: |
+          if [ "$POST" = "true" ]; then node scripts/post-discussions.mjs "$QUESTION" --post; else node scripts/post-discussions.mjs "$QUESTION"; fi
