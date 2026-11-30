@@ -41,9 +41,16 @@ export default async function run() {
       .catch(() => problems.push(tg + ': the line never finished opening from the island'));
     const zin = await page.evaluate(() => window.ZOOMS.slice());
     if (zin[zin.length - 1] !== 'in+hand') problems.push(tg + ': going inside the factory was not one camera into the line (' + zin.join() + ')');
-    await page.waitForFunction(() => { const a = document.querySelector('#diveui .homebtn'); if (a && location.hash === '#/line/clean') a.click(); return location.hash === '#/place/fab'; }, null, { timeout: 90000, polling: 2000 })
+    /* unsteady on a slow runner (CI, in+hand,out): the island starts from the line's camera only once the line draws in
+       3D (src/app/world.js pose3d; until its 3D has loaded the line is the flat stations, with no camera to hand back),
+       and the way up was taken before that. So the way up is taken once the line's 3D is there and has drawn a frame
+       (a poll later), and the zooms are read once the way out has made its own */
+    const zn = zin.length;
+    await page.waitForFunction(() => { const a = document.querySelector('#diveui .homebtn'), c = document.getElementById('diveCanvas');
+      if (c && c.classList.contains('over3d')) window.lineIn3d = window.lineIn3d || performance.now();
+      if (a && location.hash === '#/line/clean' && window.lineIn3d && performance.now() - window.lineIn3d > 1500) a.click(); return location.hash === '#/place/fab'; }, null, { timeout: 120000, polling: 2000 })
       .catch(() => problems.push(tg + ': the line\'s way up does not come back to the factory'));
-    await page.waitForFunction(() => !document.documentElement.dataset.move && !document.getElementById('mapCanvas').hidden && !!document.querySelector('#sheet:not([hidden]) [data-deeper]'), null, { timeout: 90000, polling: 500 })
+    await page.waitForFunction(zn => window.ZOOMS.length > zn && !document.documentElement.dataset.move && !document.getElementById('mapCanvas').hidden && !!document.querySelector('#sheet:not([hidden]) [data-deeper]'), zn, { timeout: 90000, polling: 500 })
       .catch(() => problems.push(tg + ': back from the line, the factory does not open on the island'));
     const zout = await page.evaluate(() => window.ZOOMS.slice());
     if (zout[zout.length - 1] !== 'out+hand') problems.push(tg + ': coming back out of the line was not one camera onto the island (' + zout.join() + ')');

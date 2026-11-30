@@ -296,7 +296,7 @@ export function create() {
   /* the way into a station of the line (src/data/weave.js DIVES): the machine that prints with light, or what the step makes */
   const cap1 = w => w.charAt(0).toUpperCase() + w.slice(1);
   /* a station of your chip's line goes inside its machine, to your wafer and down to a switch (#512); others to their dive */
-  const FAB = ['crystal', 'deposit', 'print', 'etch', 'implant', 'wires', 'test'];
+  const FAB = ['crystal', 'deposit', 'print', 'etch', 'implant', 'wires', 'test', 'pkg'];  /* FAB_STEPS of the studio glue, written out: importing it would load the studio */
   const lineIn = id => { if (FAB.includes(id)) return '#/fab/' + id; const dv = DiveData && (DiveData.DIVES[id] || [])[0]; return dv ? '#/dive/' + dv[1] + '/' + dv[0] : null; };
   /* while the line is shown, the frame rings the machine the way in starts from, wherever the camera has it now */
   let lineRingT = 0;

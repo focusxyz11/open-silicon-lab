@@ -23,7 +23,10 @@ export const WORDS = ['**/*.md', 'docs/**', 'content/**', 'community/**', 'src/i
 export const CORE = ['src/core/**', 'src/main2.js', 'src/v2/app.js', 'src/v2/game.js', 'src/v2/shell.js', 'src/v2/loop.js',
   'src/v2/beyond.js', 'src/engines/way.js', 'src/v2/labs/loop.js', 'src/v2/labs/bets.js', 'src/styles/base.css', 'src/styles/frame.css', 'src/vendor/**', 'index.html',
   'scripts/smoke.mjs', 'scripts/smoke/shared.mjs', 'scripts/smoke/owners.mjs', 'scripts/ci-plan.mjs', 'package.json',
-  '.github/**'];
+  '.github/**',
+  /* the stage's material, shared by the island (map3d.js, itself core), the stack, the studio and the dive's grain: core on
+     purpose, as a file given to a view may be imported only by files of the same views (tests/owners.test.mjs) */
+  'src/v2/material.js'];
 
 /* the labs section plays every lab to its win; these labs are played in other sections too (their challenges' addresses,
    #/do/<id>, in those sections' checks; the bench lab also beside the bench's own pages) */
