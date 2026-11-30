@@ -253,7 +253,7 @@ export function createFrame(host, o) {
     if (mode === 'look') return o.onLook && o.onLook();
     let h = '<p class="kicker">' + esc(t('frame.' + mode + 'At', { level: depth ? levelName(depth) : '' })) + '</p>';
     if (mode === 'ask') { const ks = depth ? o.askAt(depth) : [], fs = fields(), L = lenses();
-      /* the core questions that live here are met on the picture, by their marks (docs/FRAME13.md): never a row of their
+      /* the core questions that live here are met on the picture, by their marks (docs/QUESTIONS.md): never a row of their
          names. A lens opened from its mark is shown alone, with the way to put it down */
       /* a lens kept on while moving level stays where it lives there too; where it does not, it is put down, saying so */
       if (lens && !L.some(l => l.id === lens)) { down = { q: lens, at: depth }; lens = pair && L.some(l => l.id === pair) ? pair : null; pair = null; }

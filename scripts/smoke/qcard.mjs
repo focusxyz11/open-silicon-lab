@@ -5,7 +5,7 @@
    out (#549): a lit level is one address, that level with the lens on, kept by a reload, and the line at the foot of
    that lens card opens the card again, which then marks the level you have been to; its challenges light the levels
    that hold one and a tap opens that level's Do; a question from the field opens at its home with the lens on; It
-   meets holds the two together; a design kept on Only humans goes to your log; #/q alone is the first page. Desktop at night, phone by day, no sideways scrolling and no row of the thirteen;
+   meets holds the two together; a design kept on Only humans goes to your log; #/q alone is the first page. Desktop at night, phone by day, no sideways scrolling and no row of the core questions;
    the loop in the bar is hidden on a card */
 import { S } from './shared.mjs';
 
@@ -32,7 +32,7 @@ export default async function run() {
       const bad = await qp.evaluate(() => { const el = document.getElementById('qcard'), out = [];
         if (document.documentElement.scrollWidth > innerWidth + 1 || el.scrollWidth > el.clientWidth + 1) out.push('scrolls sideways');
         if (!document.getElementById('mapCanvas').hidden) out.push('the island is drawn behind it');
-        if (el.querySelectorAll('[data-meet]').length >= 12) out.push('it shows a row of the thirteen');
+        if (el.querySelectorAll('[data-meet]').length >= 12) out.push('it shows a row of the core questions');
         if (/\bqc\.|undefined|NaN/.test(el.textContent)) out.push('a word or a number is missing');
         const loop = document.querySelector('.bar .loop'); if (loop && getComputedStyle(loop).visibility !== 'hidden') out.push('the loop shows in the bar');
         return out; });

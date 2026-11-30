@@ -1,8 +1,8 @@
 # What came out of filling the eleven
 
 > **Written under the earlier eleven questions.** This page reads across the eleven worlds as they were written. The lab is being refiled under the fifteen core
-> questions ([docs/FRAME13.md](../docs/FRAME13.md), the plan in [docs/reviews/spine.md](../docs/reviews/spine.md)):
-> every question here is filed under the thirteen (#302), and the eleven worlds become reading pages opened from a
+> questions ([docs/QUESTIONS.md](../docs/QUESTIONS.md), the plan in [docs/reviews/spine.md](../docs/reviews/spine.md)):
+> every question here is filed under the core questions (#302), and the eleven worlds become reading pages opened from a
 > lens, no longer a structure a visitor meets (#305). The documents are kept as they were written, as the source the lab draws on.
 
 The eleven worlds were each written from first principles, in the same twelve sections, without deciding in

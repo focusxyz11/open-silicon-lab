@@ -1,4 +1,4 @@
-/* A lens repaints the whole stack (#449; docs/PATH.md, "The thirteen questions in the stack"): a question opened on the
+/* A lens repaints the whole stack (#449; docs/PATH.md, "The core questions in the stack"): a question opened on the
    stack becomes a vertical story, every one of the seven plates painted from the carry (src/engines/path.js) at once.
    Pure logic, no DOM and no words (ids only); tests in tests/stacklens.test.mjs; painted by src/v2/stack/view.js.
 
@@ -28,7 +28,7 @@
      heat     not a lens of its own, a measure two lenses held can climb by (below): the carry's heat against the most a
               cold plate takes off a chip (path.js HEAT_LIMIT, a guess), painted on a scale of powers of ten around it.
 
-   Two lenses held together (#449; docs/FRAME13.md "Holding two lenses", docs/PATH.md): the pair's shape is the lab's
+   Two lenses held together (#449; docs/QUESTIONS.md "Holding two lenses", docs/PATH.md): the pair's shape is the lab's
    (src/data/frame.js MEETS, pairOf), and on the stack each shape is one thing the stack already is:
      chain    the carry itself. chainOf(R, a, b) climbs the rungs by the pair's measure (measureOf: one of the four
               lenses that repaint, or heat), numbering the rungs it has a number for from the bottom up; a step is lit

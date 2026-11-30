@@ -108,7 +108,7 @@ test('the questions\' marks on the studio and the stations: at most three, each 
   const ids = QUESTIONS.map(q => q.id);
   for (const [at, marks] of Object.entries(STUDIO_MARKS)) {
     assert.ok(marks.length <= 3, at + ': at most three marks');
-    for (const [id, part] of marks) { assert.ok(ids.includes(id), at + ': ' + id + ' is one of the thirteen'); assert.ok(src.includes("part: '" + part + "'") || src.includes('data-word="' + part + '"'), at + ': a part named ' + part + ' is drawn'); }
+    for (const [id, part] of marks) { assert.ok(ids.includes(id), at + ': ' + id + ' is one of the core questions'); assert.ok(src.includes("part: '" + part + "'") || src.includes('data-word="' + part + '"'), at + ': a part named ' + part + ' is drawn'); }
   }
   assert.deepEqual(STUDIO_MARKS.print.map(m => m[0]), ['moore']); assert.deepEqual(STUDIO_MARKS.test.map(m => m[0]), ['eff']);
 });

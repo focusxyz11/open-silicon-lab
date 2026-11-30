@@ -41,7 +41,7 @@ The lab is made of five layers. Each one makes sense from its own angle. They ar
 
 | Layer | In one line | Read more |
 | --- | --- | --- |
-| **Questions** | Fifteen core questions are the hidden frame: everything is filed under them, and they are met on the picture one at a time | [FRAME13.md](FRAME13.md) |
+| **Questions** | Fifteen core questions are the hidden frame: everything is filed under them, and they are met on the picture one at a time | [QUESTIONS.md](QUESTIONS.md) |
 | **World** | One grid, a chip's life across and scale down, seen through a few kinds of camera | [SYSTEM.md](SYSTEM.md), [ONE-WORLD.md](ONE-WORLD.md) |
 | **Spine** | *Your stack*: seven rungs from matter to mind, each made of the one below | [PATH.md](PATH.md) |
 | **Engines** | Small, tested models that check every challenge and compute what the pictures show | [ARCHITECTURE.md](ARCHITECTURE.md), [LABS.md](LABS.md) |
@@ -246,7 +246,7 @@ Every replaced version is kept on a named branch, so nothing is lost and earlier
 | --- | --- |
 | [ONE-WORLD.md](ONE-WORLD.md) | The shared state, the six moves, the design system and the main thread |
 | [PATH.md](PATH.md) | The spine in full: rungs, the carry, forks |
-| [FRAME13.md](FRAME13.md) | How the core questions file everything and work as lenses |
+| [QUESTIONS.md](QUESTIONS.md) | How the core questions file everything and work as lenses |
 | [SYSTEM.md](SYSTEM.md) | The grid, the atlas, the kinds of view, the frame and its card |
 | [MACHINES.md](MACHINES.md) | Machines from shared blocks: the first priority |
 | [DECISIONS.md](DECISIONS.md) | Every decision, dated, with its reason |

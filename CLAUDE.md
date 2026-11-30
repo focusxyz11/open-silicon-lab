@@ -14,7 +14,7 @@ Learners new to chips with basic hardware knowledge, up to engineers. Plain word
 - **One world**, seen by diving (scale) and along the journey (process); the zoom is continuous, each depth inside the previous one's portal (`docs/FRAME.md`, `docs/ONE-WORLD.md`).
 - **Every part explains itself:** a new part needs `part.*` and `what.*` words.
 - **Questions, not answers;** the question behind the question matters more. A stop gives a question, something true to notice, and what people are trying.
-- **The core questions are the hidden framework** (`docs/FRAME13.md`, fifteen since 28 November 2026): everything is filed under them (`src/data/frame.js`); each is a lens, met as a mark on the picture (`MARKS`; at most three while you look, six lenses a level at most). **Never list or show them together.**
+- **The core questions are the hidden framework** (`docs/QUESTIONS.md`, fifteen since 28 November 2026): everything is filed under them (`src/data/frame.js`); each is a lens, met as a mark on the picture (`MARKS`; at most three while you look, six lenses a level at most). **Never list or show them together.**
 - **No linear path:** a visitor can pick any question and go deeper or higher.
 - **Visual first and modern:** lit 3D where you move through places, 2.5D where flat reads better; one palette, night and day. Every element drawn is well designed, or left out. No words drawn into a 3D scene: labels are HTML over projected points (`src/v2/kit3d.js`).
 - **The system** (`docs/SYSTEM.md`, read it before adding anything): one home for every thing (the atlas, `src/data/atlas.js`; views read it and never own content; nothing written twice); six kinds of view; one frame on every view in three modes, Look, Do, Read (`src/v2/frame2.js`); two moves besides the tap, in · out for scale and along for the chip's life (`src/engines/way.js`). The address always says where you are.
@@ -50,7 +50,7 @@ Start with `docs/STATUS.md` (where things stand, what is ready to build) and `do
 - **Hold, the first page:** `src/data/hold.js`, `src/v2/hold*.js`, `src/styles/hold.css`, words `hd.*`; `docs/HOLD.md`.
 - **Your stack** (the lab's spine, seven rungs from atom to mind): `src/v2/stack/`; `docs/PATH.md`, `docs/ONE-WORLD.md`.
 - **The atlas, the dive and the journey:** `src/data/atlas.js`, `src/data/weave.js`, `src/engines/weave.js`, `src/app/`.
-- **The core questions as lenses:** `src/data/frame.js`, `src/engines/frame.js`, `src/engines/lens.js`, `src/v2/lenspaint.js`; the questions from the field `src/data/questions.js`; the cards `#/q/<id>`; `docs/FRAME13.md`.
+- **The core questions as lenses:** `src/data/frame.js`, `src/engines/frame.js`, `src/engines/lens.js`, `src/v2/lenspaint.js`; the questions from the field `src/data/questions.js`; the cards `#/q/<id>`; `docs/QUESTIONS.md`.
 - **The studio, the factory and your chip's record:** `src/v2/studio/`, `src/engines/stations.js`, `docs/CHIP.md`.
 - **The labs,** one file each (`src/data/labs/<lab>.js`, `src/v2/labs/`, `src/styles/labs/`, `scripts/smoke/labs/`); `docs/LABS.md`.
 - **Machines and new architectures:** `src/engines/arch.js`, `src/engines/switch.js`; `docs/MACHINES.md`.

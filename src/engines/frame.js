@@ -1,4 +1,4 @@
-/* The thirteen as lenses (src/data/frame.js): which questions live at a level, and what each one's lens holds there.
+/* The core questions as lenses (src/data/frame.js): which questions live at a level, and what each one's lens holds there.
    A question lives at a level through what is filed under it: the questions from the field whose home is that level
    (they lead: the home one weighs 3, a join 1), the earlier threads' stops at that level (home 2, join 1), the
    experiments that run through it, and the challenges played there. Its lens shows the question alone, its form here
@@ -82,7 +82,7 @@ export function createLenses({ experiments, stops, challenges, doHome }) {
   return { lensesAt, lensAt, questionsOfStop };
 }
 
-/* Your stack (docs/PATH.md, "The thirteen questions in the stack"): the questions that live at each rung, weighed by
+/* Your stack (docs/PATH.md, "The core questions in the stack"): the questions that live at each rung, weighed by
    what you built there (RUNG_LENS and RISES in src/data/frame.js).
    whenOf(c, R, X0): does a carry condition hold on a carry R (src/engines/path.js carry()), X0 today's carry.
    stackLenses(lensesAt, R, X0) -> { rung: [{ id, rung, w, say, level }] }: at every rung, every question that lives

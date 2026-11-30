@@ -195,7 +195,7 @@ Found in the review of 22 November; each needs a decision or a plan, not only a 
 - **Never watched by a learner.** Every decision so far is the owner's and an AI's. Nobody new to chips has been watched using the lab.
 - **Truth at AI speed.** About 500 commits in 17 days, mostly by AI. The tests check that a number has a source, not that a sentence is true; no expert reviews the content.
 - **Rebuilt faster than it settles.** Seven `before-` branches in two weeks; the front page, the frame and the questions changed several times. Nothing holds still long enough to polish or to invite people into.
-- **Thirteen lenses at every level.** Hand-made marks and paints for 13 lenses at about 30 levels would not scale; #304 now asks lenses to paint from facts the parts carry.
+- **Every lens at every level.** Hand-made marks and paints for 15 lenses at about 30 levels would not scale; #304 now asks lenses to paint from facts the parts carry.
 
 ## Removed, and where each went
 

@@ -135,9 +135,9 @@ genome (genes and options are data, so a new carrier, way of telling or shape ca
 and carry contract, a guess until evidence); "worse at first" drawn as missing polish, not as a bad idea; credit for the
 first attempt at an untried recipe, not only for wins; agents explore, people choose.
 
-## The thirteen questions in the stack
+## The core questions in the stack
 
-The questions stay what `docs/FRAME13.md` says: lenses, met as marks on the picture, at most three while you look, one
+The questions stay what `docs/QUESTIONS.md` says: lenses, met as marks on the picture, at most three while you look, one
 opened alone, never listed together. The stack uses the same machinery: `lensesAt(level)` for its seven levels, with a
 table of carry conditions that weighs them (a question rises when what you built makes it real).
 
@@ -153,7 +153,7 @@ table of carry conditions that weighs them (a question rises when what you built
   machine, *Brain or copy* at the mind, *Digital meets physical* at the atom, *Beyond computation* through the chip's
   forks.
 
-**Two lenses held together** keep FRAME13's three shapes: a *chain* is the carry itself (*Fight or use physics* ×
+**Two lenses held together** keep QUESTIONS.md's three shapes: a *chain* is the carry itself (*Fight or use physics* ×
 *Digital meets physical* climbing switch, gate, block); a *fork* is a gene, the same rung built two ways split by a
 line you drag; a *front* is the field of attempts for two needs. On the field itself only *Efficiency fuels use*, *Only
 humans* and *The next Moore's law* live, marked on a niche, never in a legend.

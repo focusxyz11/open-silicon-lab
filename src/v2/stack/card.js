@@ -3,7 +3,7 @@
    the same homes (#433): Look is the stack, its caption at the bottom left (on a phone the sheet at the foot); Do is a
    rung's challenge played on its plate, the rung's controls (.sk-ctl, kept by the view) the card's Do face in the side
    panel at the right; Ask is one question opened alone from its mark, in the same panel; Read is #/read, the question
-   in the caption. The thirteen are met only as marks on the plates (the view draws them, at most three while you look);
+   in the caption. The core questions are met only as marks on the plates (the view draws them, at most three while you look);
    no row of their names anywhere.
    Written by Claude Opus 5.5 in the nightly build, on the frame by the lab's earlier builds.
 
