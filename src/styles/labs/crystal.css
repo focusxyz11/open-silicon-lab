@@ -56,3 +56,12 @@
 }
 
 .lsnlayer svg { display: block; width: 1000px; height: 1000px; overflow: visible; }
+
+/* a phone: the readings beside the crystal stand one to a line, the name and its value side by side, so all six fit
+   beside the picture without scrolling; the band's width is written larger, to read at the picture's small scale */
+@media (max-width: 720px) {
+  main.stage .f2stage .betview[data-f2="instrument"] > .czread { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; align-content: center; justify-content: stretch; }
+  .czread > span { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; column-gap: 6px; padding: 4px 8px; }
+  .czread b { font-size: 13px; }
+  .czfig .ax { font-size: 18px; }
+}

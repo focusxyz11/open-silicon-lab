@@ -142,7 +142,7 @@ export default function lab(L) {
     s += '<line class="tick' + (lost ? ' bad' : '') + (far ? ' far' : '') + '" x1="' + xt.toFixed(1) + '" x2="' + xt.toFixed(1) + '" y1="13" y2="70"/>' +
       '<text class="ax tt' + (lost ? ' bad' : '') + '" x="' + (xt > 230 ? xt - 4 : xt + 4).toFixed(1) + '" y="10" text-anchor="' + (xt > 230 ? 'end' : 'start') + '">' + esc(t(far ? 'ckp.c.tickFar' : 'ckp.c.tick', { v: n0(per) })) + '</text>';
     /* ---- twenty ticks: the clock, the four bits, and the count read at each tick ---- */
-    const WX0 = narrow ? 58 : 46, WX1 = 314, WY = 88, RH = 15, wx = tt => WX0 + (WX1 - WX0) * tt / sim.tEnd, upto = on ? Math.min(T, sim.tEnd) : 0;
+    const WX0 = narrow ? 70 : 46, WX1 = 314, WY = 88, RH = 15, wx = tt => WX0 + (WX1 - WX0) * tt / sim.tEnd, upto = on ? Math.min(T, sim.tEnd) : 0;
     const wave = (w, lim, row) => { const lo = WY + row * RH + 12, hi = lo - 9, y = v => v === 1 ? hi : v === 0 ? lo : (lo + hi) / 2; let d = 'M' + WX0 + ' ' + y(w[0][1]);
       for (let i = 1; i < w.length && w[i][0] <= lim; i++) { d += 'H' + wx(w[i][0]).toFixed(1) + 'V' + y(w[i][1]); }
       return d + 'H' + wx(lim).toFixed(1); };

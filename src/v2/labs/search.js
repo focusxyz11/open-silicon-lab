@@ -45,7 +45,9 @@ export default function lab(L) {
     let h = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(t('srch.aria', { hand: J.hand, best: r.cells == null ? '—' : r.cells })) + '">';
     /* axes: cells up, circuits tried along, a decade per tick */
     for (let k = 0; k <= ymax; k += Math.max(2, ymax / 4)) h += '<line class="srgrid" x1="' + x0 + '" x2="' + x1 + '" y1="' + ly(k).toFixed(1) + '" y2="' + ly(k).toFixed(1) + '"/><text class="ax" x="' + (x0 - 4) + '" y="' + (ly(k) + 3).toFixed(1) + '" text-anchor="end">' + k + '</text>';
-    for (let d = 2; d <= 6; d++) h += '<text class="ax" x="' + lx(10 ** d).toFixed(1) + '" y="' + (y1 + 11) + '" text-anchor="middle">' + short(10 ** d) + '</text>';
+    /* on a phone the words are larger against the picture: the first decade starts at the corner, clear of the 0 beside it */
+    const corner = typeof matchMedia === 'function' && matchMedia('(max-width: 720px)').matches;
+    for (let d = 2; d <= 6; d++) h += '<text class="ax" x="' + lx(10 ** d).toFixed(1) + '" y="' + (y1 + 11) + '" text-anchor="' + (corner && d === 2 ? 'start' : 'middle') + '">' + short(10 ** d) + '</text>';
     h += '<text class="ax" x="' + x0 + '" y="8">' + esc(t('srch.fig.cells')) + '</text><text class="ax" x="' + x1 + '" y="' + (y1 + 22) + '" text-anchor="end">' + esc(t('srch.fig.tried')) + '</text>';
     /* what has not been spent yet, beyond the budget, is shaded */
     h += '<rect class="srbeyond" x="' + lx(B).toFixed(1) + '" y="' + y0 + '" width="' + Math.max(0, x1 - lx(B)).toFixed(1) + '" height="' + (y1 - y0) + '"/>';

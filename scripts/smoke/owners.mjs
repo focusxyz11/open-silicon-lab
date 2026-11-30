@@ -28,10 +28,14 @@ export const CORE = ['src/core/**', 'src/main2.js', 'src/v2/app.js', 'src/v2/gam
 /* the labs section plays every lab to its win; these labs are played in other sections too (their challenges' addresses,
    #/do/<id>, in those sections' checks; the bench lab also beside the bench's own pages) */
 export const LAB_ALSO = {
-  bench: ['frame', 'explore-desktop', 'explore-phone', 'ways', 'slow', 'flights'], bits: ['slow'],
-  clockpower: ['explore-phone', 'frame'], dataflow: ['machines'], evolve: ['explore-phone'], halt: ['flights'],
-  light: ['explore-phone', 'machines'], reversible: ['machines'], rv: ['machines'], switch: ['machines'],
-  teardown: ['explore-phone']
+  bench: ['frame', 'explore-desktop', 'explore-phone', 'ways', 'slow', 'flights'], bits: ['slow', 'explore-phone'],
+  clockpower: ['explore-phone', 'frame'], dataflow: ['machines'], evolve: ['explore-phone'], halt: ['flights', 'explore-phone'],
+  light: ['explore-phone', 'machines'], reversible: ['machines'], rv: ['machines', 'explore-phone'], switch: ['machines'],
+  teardown: ['explore-phone'],
+  /* the labs `readable` opens on a phone (#606) */
+  ...Object.fromEntries(['agent', 'analog', 'crystal', 'implant', 'overlay', 'films', 'cim', 'grover', 'aibuild', 'serve',
+    'vote', 'mortal', 'dies', 'errors', 'pbits', 'thousand', 'search', 'listen', 'corearch', 'spikes', 'bridge', 'tiers', 'trigger',
+    'latch', 'sensor'].map(l => [l, ['explore-phone']]))
 };
 /* the labs' own engines, imported by these labs alone (the crystal and the etch are stations of your chip's record,
    src/engines/stations.js, #505, and the tiers model its Package station, #500: core; the vote's engine, redundancy.js,
