@@ -12,6 +12,10 @@
 @media (max-width: 720px) {
   #studioLabels .sdl { font-size: 12px; }
   #studioLabels .sdl.title { font-size: 16px; }
+  /* a figure's mark of how true it is, its glyph alone (its word said when it is tapped), so the figure keeps to one
+     line inside the screen (#602) */
+  #studioLabels .sdl .fid { padding: 3px 6px; }
+  #studioLabels .sdl .fid > span { display: none; }
 }
 /* the figures under the die, each with its mark (#507) */
 #studioLabels .sdl.figure { transform: none; font: 500 12.5px/1.3 var(--mono); }
@@ -28,22 +32,25 @@
 /* on a phone the strip spans the width (not half of it, as a box set at the middle would) and stands above the ways in
    and along, which stand above the card's peek: the picture's safe area keeps a band for both (src/v2/glue/studio.js) */
 @media (max-width: 720px) {
-  #studioui .sdctl { left: 10px; right: 10px; transform: none; max-width: none; bottom: calc(var(--dockh, 120px) + 128px); padding: 7px 10px 8px; }
+  #studioui .sdctl { left: 10px; right: 10px; transform: none; max-width: none; bottom: calc(var(--dockh, 120px) + 128px); padding: 7px 8px 8px; }
   /* two rows, one a setting: its options in one line that slides sideways under the finger where they are wider */
   #studioui .sdarr { gap: 6px 16px; }
   #studioui .sdgene { flex: 1 1 100%; min-width: 0; }
-  #studioui .sdopts { gap: 5px; margin-top: 3px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
-  #studioui .sdopts::-webkit-scrollbar { display: none; }
-  #studioui .sdopts .chipb { flex: none; }
-  #studioui .sdopts .chipb { padding: 4px 8px; font-size: 12.5px; }
+  /* every choice of a setting in sight (#602): one row, sharing its width, a little smaller than elsewhere; where the
+     words are wider than the row, the last choice wraps under the others rather than hiding beyond the edge */
+  #studioui .sdopts { gap: 4px; margin-top: 3px; }
+  #studioui .sdopts .chipb { flex: 1 1 auto; padding: 4px 6px; font-size: 12px; }
   #studioui .sdctl .sdask { top: 4px; right: 8px; }
   /* the card opened over the picture is read alone: the strip steps aside until it folds to its peek again */
   #studioui:not(.peeked) > .sdctl { display: none; }
   /* room under *Ask an agent* for the question's mark beside it, clear of the options */
-  #studioui .sdctl:has(> .sdask) .sdgene:first-child .sdopts { margin-top: 12px; }
+  #studioui .sdctl:has(> .sdask) .sdgene:first-child .sdopts { margin-top: 16px; }
 }
-/* a figure beside the die's neighbours wraps onto two lines rather than running over them (#509) */
+/* a figure beside the die's neighbours wraps onto two lines rather than running over them (#509); the words under the
+   die wrap at its column's edge (#631), and the masks' arrow on a phone is named under its tip, right-aligned (#602) */
 #studioLabels .sdl.wrap { white-space: normal; width: 210px; }
+#studioLabels .sdl.fit { white-space: normal; }
+#studioLabels .sdl.end { transform: none; text-align: right; }
 /* an agent's proposal, above the card's line of words (#510): what it proposes, what it gains, Take it or Not now */
 #studioui .sdagent { margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--warm); border-radius: 12px; }
 #studioui .sdagent p:not(.kicker) { margin: 4px 0 8px; font: italic 400 15px/1.4 var(--serif); }
