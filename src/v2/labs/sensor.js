@@ -37,7 +37,10 @@ export default function lab(L) {
     if (r.reach === 'frames') for (let k = 0; k < 3; k++) s += '<rect class="snframe" x="' + (226 + k * 6) + '" y="' + (28 + k * 6) + '" width="36" height="28" rx="2"/>';
     else if (r.reach === 'changes') [[230, 32], [246, 40], [238, 56], [262, 30], [270, 50], [254, 62], [280, 40]].forEach(([a, b]) => { s += '<rect class="snbit" x="' + a + '" y="' + b + '" width="5" height="5" rx="1"/>'; });
     else s += '<rect class="snans" x="232" y="34" width="44" height="30" rx="5"/><path class="sntick" d="M243 49l6 6l13-13"/>';
-    s += '<text class="ax" x="254" y="94" text-anchor="middle">' + esc(t('sns.reach.' + r.reach)) + '</text>';
+    /* what reaches it, under it; on a phone, where the words are larger against the picture, flush with its right edge
+       and running left into the free room under the link */
+    const ph = typeof matchMedia === 'function' && matchMedia('(max-width: 720px)').matches;
+    s += '<text class="ax" x="' + (ph ? 294 : 254) + '" y="94" text-anchor="' + (ph ? 'end' : 'middle') + '">' + esc(t('sns.reach.' + r.reach)) + '</text>';
     /* the three ways at your dials, power on a scale of tens, split into sensing, moving and thinking */
     s += '<text class="ax" x="6" y="116">' + esc(t('sns.fig.power')) + '</text>';
     M.WHERE.forEach((w, i) => {

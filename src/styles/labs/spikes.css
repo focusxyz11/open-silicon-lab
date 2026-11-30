@@ -30,6 +30,8 @@ main.stage .f2stage .spkfig svg text { font-size: calc(13px * var(--f2-k, .6)); 
 @media (max-width: 720px) {
   main.stage .f2stage .spkfig[data-f2="instrument"] { height: min(40vh, 330px); gap: 6px; }
   main.stage .f2stage .spkfig svg text { font-size: calc(10px * var(--f2-k, 1)); }
+  /* the inputs' weights in the wide mono a little smaller, clear of the inputs' names beside them */
+  main.stage .f2stage .spkfig svg text.mono { font-size: calc(8.5px * var(--f2-k, 1)); }
   .spktabs { gap: 4px; margin-bottom: 4px; }
   .spktabs .chipb { padding: 4px 7px; }
   .spktabs .chipb b { font-size: 11.5px; }

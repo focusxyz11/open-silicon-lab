@@ -27,6 +27,14 @@ export function drawDie(ctx, P, cam, o) {
   const drafted = (a = 0.9, lw = 1.3) => setStroke(ctx, DESIGNED, C, { a, lw });
   const name = (r, key, vars, kind = 'name', part = key, bad = false) => { if (on(r)) labels.push({ x: X(r.x), y: Y(r.y) - 6, text: words(key, vars), kind, part, bad }); };
   const dieW = DIE * s;
+  /* the masks stand beside the die only where all of them fit in the view; on a phone, where they would stand beyond its
+     right edge, their road is an arrow at the edge saying where it leads (#602) */
+  const masksIn = !!P.masks && !P.empty && dieW >= SHOW.units, whole = masksIn && (W > 720 || X(P.road.to[0]) <= W - 8);
+  /* the words under the die keep to its column, wrapping before the masks' column beside it, so which words stand
+     where never hangs on how wide a font sets them (#631: with the web fonts the trip ran under the shuttle, which
+     was pushed down under the strip and left out); a column too narrow to read in (the die panned to the edge) is no
+     column, its words in one line as before */
+  const col = x => { const m = (whole ? Math.min(W - 8, X(P.sheets[0].x) - 14) : W - 8) - x; return m >= 160 ? m : null; };
   ctx.save();
   /* the die and its pads */
   drafted(0.9, 1.4); ctx.beginPath(); rect({ x: 0, y: 0, w: DIE, h: DIE }); ctx.stroke();
@@ -44,8 +52,8 @@ export function drawDie(ctx, P, cam, o) {
     const N = Math.round(Math.sqrt(P.heat.grid.length)), c = DIE / N;
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = Math.min(0.5, (P.heat.grid[j * N + i] - 0.12) * 0.55); if (a <= 0.01) continue;
       const x0 = Math.round(X(i * c)), y0 = Math.round(Y(j * c)); ctx.fillStyle = alpha(C.bad, a); ctx.fillRect(x0, y0, Math.round(X((i + 1) * c)) - x0, Math.round(Y((j + 1) * c)) - y0); }
-    labels.push({ x: X(0), y: Y(DIE) + 34, text: words('sd.fig.hot', { t: Math.round(P.heat.hottest) }), kind: 'figure', part: 'hottest', fid: P.heat.fid.hottest, bad: P.heat.hottest > 105 });
-    labels.push({ x: X(0), y: Y(DIE) + (W <= 720 ? 66 : 58), text: words('sd.fig.trip', { d: P.heat.trip < 10 ? P.heat.trip.toFixed(1) : Math.round(P.heat.trip) }), kind: 'figure', part: 'trip', fid: P.heat.fid.trip });
+    labels.push({ x: X(0), y: Y(DIE) + 34, text: words('sd.fig.hot', { t: Math.round(P.heat.hottest) }), kind: 'figure', part: 'hottest', fid: P.heat.fid.hottest, bad: P.heat.hottest > 105, max: col(X(0)) });
+    labels.push({ x: X(0), y: Y(DIE) + (W <= 720 ? 66 : 58), text: words('sd.fig.trip', { d: P.heat.trip < 10 ? P.heat.trip.toFixed(1) : Math.round(P.heat.trip) }), kind: 'figure', part: 'trip', fid: P.heat.fid.trip, max: col(X(0)) });
   }
   /* the memory: off the chip (dashed further out), a band, a piece inside every unit, or columns between them */
   drafted(0.8, 1.2); ctx.beginPath(); P.mem.forEach(m => { if (on(m)) rect(m); }); ctx.stroke();
@@ -55,10 +63,11 @@ export function drawDie(ctx, P, cam, o) {
   ctx.beginPath(); P.units.forEach(u => { if (on(u)) rect(u); }); drafted(0.9, 1.3); ctx.stroke();
   /* the trips between them and the memory, dotted */
   if (P.trips.length && dieW >= SHOW.units) { ctx.strokeStyle = alpha(C.accent, 0.4); ctx.lineWidth = 1; ctx.setLineDash([3, 3]); ctx.beginPath(); P.trips.forEach(([a, b]) => { ctx.moveTo(X(a[0]), Y(a[1])); ctx.lineTo(X(b[0]), Y(a[1])); ctx.lineTo(X(b[0]), Y(b[1])); }); ctx.stroke(); }
-  if (dieW >= SHOW.units && dieW < 2400) labels.push({ x: X(0), y: Y(DIE) + 10, text: words(P.layers > 1 ? 'sd.layers' : P.n > 1 ? 'sd.units' : 'sd.unit', { n: P.n.toLocaleString('en'), k: P.layers }), kind: 'aside', part: 'units' });
+  if (dieW >= SHOW.units && dieW < 2400) labels.push({ x: X(0), y: Y(DIE) + 10, text: words(P.layers > 1 ? 'sd.layers' : P.n > 1 ? 'sd.units' : 'sd.unit', { n: P.n.toLocaleString('en'), k: P.layers }), kind: 'aside', part: 'units', max: col(X(0)) });
   /* the masks (#509): four sheets beside the die drawn from the record's masks, on a road leaving for Print with one small
      square travelling it (12% of its length a second; still with reduced motion), and a side road to a shared shuttle */
-  if (dieW >= SHOW.units && P.masks && !P.empty && masksOf(ctx, P, X, Y, s, C, labels, words, o)) labels.moving = true;
+  if (whole && masksOf(ctx, P, X, Y, s, C, labels, words, o)) labels.moving = true;
+  else if (masksIn) towardMasks(ctx, P, X, Y, C, labels, words, W);
   /* the first unit: your block, its registers, its control */
   if (u0.w * s >= SHOW.block) {
     const bad = P.broken === 'design' || P.broken === 'switch';
@@ -110,6 +119,18 @@ function cellsOf(ctx, P, X, Y, s, C, labels, words, on, bad) {
     labels.push({ x: X(r.x), y: Y(r.y + pad + V.rows * ch) + 8, text: words('sd.cover.n', { n: V.tested.size, m: V.cols * V.rows }), kind: 'figure', part: 'cover', fid: V.fid });
     labels.push({ x: X(r.x), y: Y(r.y + pad + V.rows * ch) + 30, text: words(V.found ? 'sd.cover.found' : 'sd.cover.none'), kind: 'aside', part: 'found', bad: V.found });
   }
+}
+/* on a phone, with the masks beyond the view's right edge: their road leaves the die as an arrow that stops short of the
+   edge, named where it leads, under it and right-aligned to its tip (a broken design: the road red, stopping) */
+function towardMasks(ctx, P, X, Y, C, labels, words, W) {
+  const R = P.road, stop = !!P.broken, x0 = X(R.from[0]), x1 = W - 14, y = Y(R.from[1]);
+  if (x1 - x0 < 40) return;
+  ctx.setLineDash(stop ? DESIGNED.dash : [3, 3]); ctx.lineWidth = 1.4; ctx.strokeStyle = stop ? C.bad : alpha(C.accent, 0.8);
+  ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke(); ctx.setLineDash([]); ctx.beginPath();
+  if (stop) { ctx.moveTo(x1, y - 6); ctx.lineTo(x1, y + 6); } else { ctx.moveTo(x1 - 7, y - 5); ctx.lineTo(x1, y); ctx.lineTo(x1 - 7, y + 5); }
+  ctx.stroke();
+  const max = x1 - x0 - 8;
+  labels.push({ x: x1 - max, y: y + 8, end: x1, text: words(stop ? 'sd.road.stop' : 'sd.road.print'), kind: 'name end', part: stop ? 'roadstop' : 'toprint', bad: stop, max });
 }
 /* the four sheets, each a drawing of your block's cells on its layer: silicon, gates, contacts, metal */
 function masksOf(ctx, P, X, Y, s, C, labels, words, o) {

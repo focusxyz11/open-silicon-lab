@@ -1,6 +1,6 @@
 # The lab, written from first principles
 
-> **Written under the earlier eleven questions.** This folder was written as eleven worlds, each with its own visual system. The lab is being refiled under the fifteen core
+> **Written under the earlier eleven questions.** This folder was written as eleven worlds, each with its own visual system. The lab is being refiled under the sixteen core
 > questions ([docs/QUESTIONS.md](../docs/QUESTIONS.md), the plan in [docs/reviews/spine.md](../docs/reviews/spine.md)):
 > every question here is filed under the core questions (#302), and the eleven worlds become reading pages opened from a
 > lens, no longer a structure a visitor meets (#305). The documents are kept as they were written, as the source the lab draws on.
@@ -85,6 +85,12 @@ Every question document has the same sections, in this order, so any world can b
 After all eleven were filled, reading across them showed a structure nobody put there: truths as the unit, shared
 truths as the only connections, two halves (what a chip is, how a chip comes to be), and challenges as four verbs
 (make, find, predict, pass on) that are also the community's verbs. See [STRUCTURE.md](STRUCTURE.md).
+
+## The sixteenth question
+
+The core questions grew past the eleven: [time.md](time.md) is the question on time (decided 29 November 2026), written
+in the same sections so it reads the same way. It is not a world: the lab files under it what it asks
+(`src/data/frame.js`).
 
 ## Puzzles
 

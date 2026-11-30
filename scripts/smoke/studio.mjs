@@ -23,13 +23,27 @@ export default async function run() {
       return !!c && !c.hidden && !u.hidden && c.dataset.level === 'chip' && !c.dataset.flying && !!document.querySelector('#studioLabels .sdl.title') && u.dataset.broken === ''; }, null, { timeout: 60000 }).then(() => true, () => false);
     if (!opened) { problems.push(tag + ': #/studio does not open the die as designed'); await page.close(); continue; }
     if (await page.evaluate(() => !document.getElementById('mapCanvas').hidden)) problems.push(tag + ': the island is drawn behind the studio');
-    /* the masks (#509): the record's, beside the die on their road to Print, with a shared shuttle; on a phone they may
-       stand beyond the edge of the view */
+    /* the masks (#509): the record's, beside the die on their road to Print, with a shared shuttle; on a phone, beyond
+       the edge of the view, their road an arrow at the edge (#602) */
     /* the questions' marks on the die (#514): Geometry by the hot spot, at most three */
     if (!(await page.waitForFunction(() => { const m = [...document.querySelectorAll('#studioui .mark3')]; return m.length >= 1 && m.length <= 3 && m.some(x => x.dataset.lens === 'geo' && x.dataset.mword === 'hottest' && !x.hidden); }, null, { timeout: 20000 }).then(() => true, () => false))) problems.push(tag + ': the die does not carry Geometry by its hot spot');
-    /* polled: on CI's software renderer the labels beside the die come a few frames after it opens (#623) */
+    /* polled: on CI's software renderer the labels beside the die come a few frames after it opens (#623); on CI the web
+       fonts load, wider than the fallback: the words under the die keep to its column, so the shuttle is never pushed
+       down under the strip (#631) */
     if (w > 700 && !(await page.waitForFunction(() => { const m = document.querySelector('#studioLabels [data-part="masks"]'); return !!m && !!m.querySelector('.fid') && !!document.querySelector('#studioLabels [data-part="toprint"]') && !!document.querySelector('#studioLabels [data-part="shuttle"] .fid'); }, null, { timeout: 20000, polling: 500 }).then(() => true, () => false)))
       problems.push(tag + ': the masks, their road to Print and the shared shuttle are not beside the die, marked');
+    /* on a phone (#602): the masks beyond the edge are an arrow named where it leads; no word on the picture past the
+       screen's edge; every choice of the chooser inside its strip; no question's mark over a word (the words' own
+       rectangles, measured as text, against the round mark) */
+    if (w < 700 && !(await page.waitForFunction(() => {
+      const R = e => e.getBoundingClientRect(), T = e => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); };
+      const ls = [...document.querySelectorAll('#studioLabels .sdl')], s = document.querySelector('#studioui .sdctl'), ch = [...document.querySelectorAll('#studioui .sdctl .sdopts .chipb')];
+      if (!document.querySelector('#studioLabels [data-part="toprint"]') || !s || ch.length < 8 || ls.some(e => R(e).left < 0 || R(e).right > innerWidth)) return false;
+      const S = R(s); if (ch.some(e => R(e).left < S.left || R(e).right > S.right || R(e).bottom > S.bottom)) return false;
+      const words = [...ls, ...ch, ...document.querySelectorAll('#studioui .sdctl .kicker, #studioui .sdctl .sdask')].map(T).filter(r => r.width > 0);
+      return [...document.querySelectorAll('#studioui .mark3:not([hidden])')].every(m => { const q = R(m), cx = (q.left + q.right) / 2, cy = (q.top + q.bottom) / 2, rr = q.width / 2 - 2;
+        return !words.some(r => Math.hypot(Math.max(r.left - cx, 0, cx - r.right), Math.max(r.top - cy, 0, cy - r.bottom)) < rr); }); }, null, { timeout: 20000, polling: 500 }).then(() => true, () => false)))
+      problems.push(tag + ': on a phone a word of the studio stands past the screen\'s edge, a choice is hidden, or a mark lies over a word');
     if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) problems.push(tag + ': the studio scrolls sideways');
     if (!(await page.evaluate(() => { const r = document.querySelector('#studioui .rail2 [aria-current]'); return document.querySelectorAll('#studioui .rail2 [data-rail]').length === 4 && (!r || r.dataset.rail === 'chip'); })))
       problems.push(tag + ': the rail does not hold the four levels as designed, the chip lit');

@@ -43,7 +43,9 @@ export function logRoute(move, now, then) { const was = focusAt; focusAt = now;
   needFocus(then).then(m => { V.focus = m.focusOf(now); if (was == null) return;
     V.routes.push({ from: was, to: now, move, route: m.routeFor(move === 'turn' ? 'along' : move, m.focusOf(was), V.focus) }); if (V.routes.length > 40) V.routes.shift(); }).catch(() => { /* fetched again on the next route */ }); }
 if (typeof window !== 'undefined') window.__focus = { now: () => V.focus, routes: () => V.routes.slice(), of: h => (F.m ? F.m.focusOf(h) : null), ready: () => needFocus().then(() => true) };
-/* where along would land, in words (Focus.previewOf): the bar's stage says it before you take it (#578) */
+/* where along would land, in words (Focus.previewOf): the bar's stage says it before you take it (#578). A level is named
+   by the dive's own word for it (depth.<level>.name, in core.json in every language); the machine's is the word the
+   stack names its rung with (sk.machine), so the shell needs none of the stack's area (#616) */
 export const landsWords = P => { if (!P) return null; const v = { stage: t('loop.stage.' + P.stage), as: t('loop.as.' + P.stage) };
   if (P.place) v.place = t('map.' + P.place + '.t'); if (P.level) v.level = t('depth.' + P.level + '.name'); if (P.view) v.view = t('loop.view.' + P.view);
   return t('loop.pv.' + P.kind, v) + (P.carry ? '. ' + t('loop.pv.carry', { level: t('depth.' + P.carry + '.name') }) : ''); };

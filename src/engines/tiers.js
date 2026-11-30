@@ -62,10 +62,11 @@ export function packOf(o) {
 }
 const footprintOf = s => LOGIC / s.tiers + (s.chiplets > 1 ? s.chiplets * LINK : 0);
 /* the links between tiers: bonds a mm² at the pitch, those a tier's footprint offers, those the busiest pair of
-   neighbouring tiers needs at the job's pace, and the share of its signals they carry (1 with no tiers to join) */
-export function links(o) {
-  const s = normal(o), k = packOf(o), perMm2 = 1e6 / (k.pitch * k.pitch), have = footprintOf(s) * perMm2;
-  const joins = s.tiers - 1 + (s.memOn ? 1 : 0), need = joins ? (s.tiers > 1 ? LINK_BITS : MEM_BITS) * JOB_OPS / BOND_RATE : 0;
+   neighbouring tiers needs at the job's pace, and the share of its signals they carry (1 with no tiers to join). rate:
+   the bits a second one bond carries, BOND_RATE unless a what-if gives another (src/engines/path.js ASSUMES, #618) */
+export function links(o, rate = BOND_RATE) {
+  const s = normal(o), k = packOf(o), perMm2 = 1e6 / (k.pitch * k.pitch), have = footprintOf(s) * perMm2, r = rate > 0 ? rate : BOND_RATE;
+  const joins = s.tiers - 1 + (s.memOn ? 1 : 0), need = joins ? (s.tiers > 1 ? LINK_BITS : MEM_BITS) * JOB_OPS / r : 0;
   return { pitch: k.pitch, perMm2, have, need, joins, share: joins ? Math.min(1, have / need) : 1 };
 }
 
@@ -127,8 +128,8 @@ export const packSetting = (n, pitch, sink) => {
 };
 /* the heat a footprint of n tiers may shed with this cooling, against one die under a cold plate */
 export const shedOf = (n, sink) => most(packSetting(n, PACK0.pitch, sink)).perMm2 / most(START).perMm2;
-/* the links of n tiers at a pitch */
-export const linksOf = (n, pitch) => links(packSetting(n, pitch, PACK0.sink));
+/* the links of n tiers at a pitch, each bond carrying rate bits a second (BOND_RATE unless given) */
+export const linksOf = (n, pitch, rate) => links(packSetting(n, pitch, PACK0.sink), rate);
 
 /* the challenge: operations per watt for the large model, under the temperature limit, with at least half the silicon in
    working chips */

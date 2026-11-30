@@ -45,7 +45,7 @@ export function create() {
      level opens it once it is at a level where the lens lives, as soon as its view has drawn (after the view's own
      choice of face), or when the view has landed (V.onLand). While a face opened so stays as it was, the address keeps
      it, so a reload or a shared link comes back to it; changed by hand, the address follows, and put down, it is the
-     level's own again. Elsewhere a mark tapped is as it always was: the address does not change ---- */
+     level's own again. A lens picked by hand anywhere goes into the address the same way (#616): a reload keeps it ---- */
   const wanted = () => (V.onWant && V.onWant.at === location.hash ? V.onWant : null);
   const onTry = fr => { const w = wanted(); if (!w || !fr || !fr.dock.isConnected || fr.dock.closest('[hidden]')) return;
     const [a, b] = w.on.split('+');
@@ -57,12 +57,13 @@ export function create() {
     const level = fr.level; H.fr = fr; fr.level = d => { level(d); lastFr = fr; if (wanted()) Promise.resolve().then(() => onTry(fr)); };
     return fr;
   }
-  /* a face changed on a level reached by its address: the address follows it */
+  /* a face changed on a level: the address follows it. A lens picked (or two held) is written whether or not the level was
+     reached by a face's address; Do is kept only where the address already held a face */
   function onLens(O, H) {
     const was = O.onLens;
     O.onLens = (q, d, q2) => { const r = was ? was(q, d, q2) : undefined, m = /^#\/on\/([^/]+)/.exec(location.hash);
-      if (m && !wanted() && H.fr && H.fr === lastFr) { const now = q ? (q2 ? q + '+' + q2 : q) : H.fr.mode() === 'do' ? 'do' : null;
-        if (now !== m[1]) history.replaceState(null, '', now ? '#/on/' + now + Way.unOn(location.hash).slice(1) : Way.unOn(location.hash)); }
+      if ((m || q) && !wanted() && H.fr && H.fr === lastFr) { const now = q ? (q2 ? q + '+' + q2 : q) : m && H.fr.mode() === 'do' ? 'do' : null;
+        if (now !== (m ? m[1] : null)) history.replaceState(null, '', now ? '#/on/' + now + Way.unOn(location.hash).slice(1) : Way.unOn(location.hash)); }
       return r; };
     return O;
   }

@@ -1,5 +1,5 @@
-/* The fifteen core questions: the frame behind everything the lab shows (docs/QUESTIONS.md; thirteen until 28 November
-   2026, when the owner added Body and world and Emergence).
+/* The sixteen core questions: the frame behind everything the lab shows (docs/QUESTIONS.md; thirteen until 28 November
+   2026, when the owner added Body and world and Emergence; sixteen since 29 November 2026, with the question on time, #624).
 
    They are never listed or shown together on the site. Each one is a lens: at any level of any view, the questions
    that live there are offered by their short names, and the one chosen is shown alone, with its form at that level,
@@ -38,26 +38,41 @@ export const QUESTIONS = [
   /* added 28 November 2026 (docs/DECISIONS.md): a figure standing on the ground; three parts overlapping, and in the
      middle what belongs to none of them alone */
   { id: 'body', word: 'home.q.body', icon: 'M12 3a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5M12 8v6M7 11l5-2 5 2M9 20l3-6 3 6M2 20h20' },
-  { id: 'emerge', word: 'home.q.emerge', icon: 'M7.5 8.5a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0M4 14.5a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0M11 14.5a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0M12 12.3l0 0' }
+  { id: 'emerge', word: 'home.q.emerge', icon: 'M7.5 8.5a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0M4 14.5a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0M11 14.5a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0M12 12.3l0 0' },
+  /* decided 29 November 2026, built 30 November (docs/DECISIONS.md, #624, #625): an hourglass, what is left running
+     into what is spent */
+  { id: 'time', word: 'home.q.time', icon: 'M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9' }
 ];
 
 export const FILED = {
   field: {
+  /* the question on time (#625) joins where a question from the field is asked about a timescale, its primitive time
+     among the ones that meet (src/data/questions.js): wear, how long a wire lasts (Black's equation); wait, the memory
+     too slow for the processor; secret, the time an answer takes leaking what it read; later, a core that passed its
+     tests failing years on; top, software made faster once the chips stopped doing it each year; station, a power
+     station built in years for chips that change in months; dollar, a car's chip kept for fifteen years while the
+     factories move on; brooks, a robot that answers the world at the world's own pace, with no model of it to keep
+     up to date. It joins and never leads there, so no level's lenses change by it but where it has room */
   pinhead: ['moore', 'physics'], heat: ['physics', 'eff'], nature: ['nat'], brain: ['copy', 'physics'], dark: ['geo', 'eff'],
-  wires: ['geo', 'moore'], wear: ['perfect', 'physics'], spare: ['vn'], palm: ['geo', 'eff'], life: ['trust', 'vn'],
-  fetch: ['geo', 'eff', 'copy'], wait: ['geo', 'copy'], secret: ['trust', 'dig'], lid: ['perfect', 'physics'], perfect: ['perfect'],
-  copy: ['trust', 'perfect', 'human'], pins: ['trust'], later: ['perfect', 'trust'], trust: ['trust'], package: ['geo', 'moore'],
+  wires: ['geo', 'moore'], wear: ['perfect', 'physics', 'time'], spare: ['vn'], palm: ['geo', 'eff'], life: ['trust', 'vn'],
+  fetch: ['geo', 'eff', 'copy'], wait: ['geo', 'copy', 'time'], secret: ['trust', 'dig', 'time'], lid: ['perfect', 'physics'], perfect: ['perfect'],
+  copy: ['trust', 'perfect', 'human'], pins: ['trust'], later: ['perfect', 'trust', 'time'], trust: ['trust'], package: ['geo', 'moore'],
   purity: ['perfect', 'physics'], mask: ['physics', 'dig'], oxide: ['moore', 'physics'], batch: ['eff', 'line'], oxen: ['sutton', 'geo'],
   fabless: ['human', 'line'], printer: ['human', 'trust'], anyone: ['human', 'line'], cheaper: ['moore'], general: ['line'],
-  lottery: ['sutton', 'line'], scale: ['sutton'], top: ['moore', 'sutton'], prove: ['trust'], onebad: ['perfect', 'geo'],
-  quartz: ['human', 'trust'], neon: ['human', 'trust'], station: ['eff', 'geo'], jevons: ['eff'], dollar: ['line', 'human'],
+  lottery: ['sutton', 'line'], scale: ['sutton'], top: ['moore', 'sutton', 'time'], prove: ['trust'], onebad: ['perfect', 'geo'],
+  quartz: ['human', 'trust'], neon: ['human', 'trust'], station: ['eff', 'geo', 'time'], jevons: ['eff'], dollar: ['line', 'human', 'time'],
   /* #564: a robot of simple layers is a whole none of them is. Walking is also where the digital meets the physical,
      but filed there it would push Fight or use physics out of the car, the one level where Body and world meets it */
-  moravec: ['body'], brooks: ['body', 'emerge'], anderson: ['emerge'],
+  moravec: ['body'], brooks: ['body', 'emerge', 'time'], anderson: ['emerge'],
   /* Hopfield's memory is held by the cells settling together, not by one part: analog settling read as digital bits.
      Filed under Digital meets physical, not physics, so that one keeps the block and Efficiency fuels use leaves it
      (the owner, 29 November 2026; six lenses at most, MAX_AT) */
-  hopfield: ['emerge', 'dig']
+  hopfield: ['emerge', 'dig'],
+  /* the question on time's own (#626): how long a thing is worth keeping, in memory or fetched again, is a time; and it
+     meets Brain or copy, where memory sits. Bennett: a computation that keeps every bit costs time instead of energy,
+     and joins Fight or use physics, letting physical law run the logic near its floor (it brings that lens to the
+     logic, a level with room) */
+  gray: ['time', 'copy'], bennett: ['time', 'physics']
   },
   stops: {
   'think.rack': ['emerge', 'dig'], 'think.board': ['emerge', 'line', 'eff'], 'think.chip': ['emerge', 'dig'], 'think.block': ['copy', 'dig', 'emerge'],
@@ -66,7 +81,7 @@ export const FILED = {
   'strange.chip': ['physics', 'moore'], 'strange.gate': ['physics'], 'strange.switch': ['physics', 'geo', 'copy'],
   'strange.atom': ['physics', 'nat'], 'strange.crystal': ['physics', 'perfect'],
   'strange.deposit': ['physics', 'moore'],
-  'limit.rack': ['nat'], 'limit.chip': ['line', 'nat'], 'limit.gate': ['nat', 'sutton'],
+  'limit.rack': ['nat'], 'limit.chip': ['line', 'nat', 'time'], 'limit.gate': ['nat', 'sutton'],
   'limit.atom': ['physics', 'nat', 'eff'],
   'fail.building': ['vn', 'perfect', 'eff'], 'fail.board': ['geo', 'perfect', 'eff'],
   'fail.chip': ['perfect', 'dig', 'line'], 'fail.gate': ['perfect', 'vn'],
@@ -74,7 +89,7 @@ export const FILED = {
   'fail.phoneboard': ['geo', 'perfect', 'eff'], 'fail.car': ['perfect'], 'fail.ecu': ['vn', 'perfect', 'trust'],
   'fail.wafer': ['perfect', 'moore', 'geo'], 'fail.check': ['trust', 'dig'], 'fail.gates': ['perfect', 'dig', 'line'],
   'fail.layout': ['perfect'], 'fail.print': ['perfect'], 'fail.etch': ['perfect', 'moore'],
-  'fail.implant': ['perfect'], 'fail.test': ['trust', 'perfect', 'vn'], 'fail.pkg': ['geo', 'perfect', 'eff'],
+  'fail.implant': ['perfect', 'time'], 'fail.test': ['trust', 'perfect', 'vn'], 'fail.pkg': ['geo', 'perfect', 'eff'],
   'fail.ship': ['perfect', 'moore'],
   'idea.chip': ['line', 'eff', 'geo'], 'idea.block': ['sutton', 'human'], 'idea.gate': ['trust', 'line'],
   'idea.soc': ['line', 'human'], 'idea.die': ['human', 'line'], 'idea.need': ['human', 'line'],
@@ -83,7 +98,7 @@ export const FILED = {
   'make.mcu': ['moore', 'human'], 'make.scanner': ['moore', 'nat'], 'make.wafer': ['moore', 'perfect'],
   'make.die': ['moore', 'geo', 'perfect'], 'make.gates': ['moore', 'geo', 'line'], 'make.masks': ['moore', 'dig'],
   'make.crystal': ['moore'], 'make.slice': ['moore'], 'make.clean': ['moore', 'human'], 'make.etch': ['moore'],
-  'make.implant': ['perfect', 'moore'], 'make.wires': ['moore', 'geo'], 'make.pkg': ['moore', 'geo', 'perfect'],
+  'make.implant': ['perfect', 'moore'], 'make.wires': ['moore', 'geo', 'time'], 'make.pkg': ['moore', 'geo', 'perfect'],
   'know.chip': ['human'], 'know.switch': ['sutton', 'human'], 'know.phone': ['human', 'body'], 'know.car': ['human'],
   'know.logic': ['human'], 'know.crystal': ['human', 'sutton'], 'know.etch': ['human', 'sutton'],
   'open.chip': ['trust', 'human'], 'open.block': ['human'], 'open.gate': ['trust', 'human'],
@@ -92,7 +107,7 @@ export const FILED = {
   'divide.building': ['line', 'geo', 'eff'], 'divide.rack': ['line', 'geo', 'eff'], 'divide.board': ['line'],
   'divide.chip': ['line', 'sutton'], 'divide.block': ['geo', 'copy', 'eff'], 'divide.phone': ['geo', 'eff'],
   'divide.soc': ['line', 'geo', 'eff'], 'divide.car': ['line', 'sutton'], 'divide.ecu': ['body', 'line'],
-  'divide.need': ['line', 'moore', 'human'], 'divide.layout': ['line', 'geo'], 'divide.wires': ['moore', 'line'],
+  'divide.need': ['line', 'moore', 'human'], 'divide.layout': ['line', 'geo'], 'divide.wires': ['moore', 'line', 'time'],
   'divide.test': ['geo', 'perfect', 'line'], 'divide.pkg': ['geo', 'copy', 'eff'], 'divide.ship': ['line'],
   'life.building': ['copy', 'eff', 'geo'], 'life.block': ['dig', 'copy', 'physics'],
   'life.switch': ['copy', 'physics'], 'life.atom': ['nat', 'physics', 'moore'], 'life.phone': ['copy', 'eff', 'geo'],
@@ -102,6 +117,10 @@ export const FILED = {
   'scale.mcu': ['moore', 'perfect'], 'scale.scanner': ['moore', 'physics'], 'scale.gates': ['trust', 'sutton'],
   'scale.masks': ['moore'], 'scale.slice': ['moore', 'perfect'], 'scale.clean': ['moore'],
   'scale.print': ['moore', 'physics']
+  /* the question on time (#625) joins four stops that ask about a timescale: limit.chip, a chip frozen the day it is
+     made while what it serves keeps changing; fail.implant, a crystal repaired by a flash of heat lasting milliseconds
+     where a furnace takes seconds; make.wires, a chip made one layer at a time, each a lap of the loop; divide.wires,
+     who orders a wafer's hundreds of visits, which sets how long it waits (the fab's cycle time, fab-cycle-time) */
   },
   experiments: {
   'think-switch': ['physics', 'dig'], 'think-rewire': ['emerge', 'line', 'dig'], 'think-nand': ['dig', 'geo'], 'think-text': ['dig', 'trust'],
@@ -121,7 +140,7 @@ export const FILED = {
   'idea-sure': ['trust', 'line'], 'idea-coverage': ['trust', 'vn'], 'idea-ai': ['sutton', 'human', 'trust'], 'idea-blocks': ['line', 'human'],
   'idea-precise': ['line', 'moore', 'physics'], 'idea-afford': ['human', 'moore'], 'make-light': ['moore', 'nat'], 'make-nomask': ['moore', 'dig'],
   'make-grow': ['moore', 'physics'], 'make-atoms': ['moore', 'physics'], 'make-etch': ['moore'], 'make-impure': ['perfect', 'moore'],
-  'make-quick': ['moore', 'human'], 'make-layers': ['moore', 'geo'], 'make-package': ['moore', 'geo', 'perfect'], 'make-months': ['moore'],
+  'make-quick': ['moore', 'human', 'time'], 'make-layers': ['moore', 'geo'], 'make-package': ['moore', 'geo', 'perfect'], 'make-months': ['time', 'moore'],
   'make-room': ['moore', 'human'], 'make-crystal': ['moore'], 'make-round': ['moore', 'perfect'], 'make-cheap': ['moore', 'human'],
   'make-gates': ['moore', 'geo', 'line'], 'make-order': ['moore', 'perfect'], 'know-teams': ['human'], 'know-copy': ['human', 'trust'],
   'know-taste': ['human'], 'know-laser': ['human'], 'know-hands': ['human', 'sutton'], 'know-handover': ['human'], 'know-cheap': ['human'],
@@ -139,18 +158,21 @@ export const FILED = {
   'scale-older': ['moore', 'perfect'], 'scale-afford': ['moore'], 'scale-fab': ['moore'], 'scale-wafer': ['moore', 'perfect'],
   'scale-double': ['moore'], 'scale-curve': ['moore'], 'scale-up': ['moore', 'geo'], 'scale-big': ['trust', 'sutton'], 'scale-forecast': ['moore'],
   'scale-planet': ['eff', 'moore', 'geo']
+  /* the question on time (#625): make-months is its own, wafers through the factory in under sixty days while it runs
+     nearly full (the months a chip takes against the pace of what it is for); make-quick joins it, a chip that is
+     quick to make because it needs fewer laps */
   },
   challenges: {
-  'half': ['dig', 'line'], 'vote': ['vn', 'dig'], 'full': ['dig', 'line', 'emerge'], 'prove': ['trust', 'vn'], 'months': ['moore', 'human'],
-  'quick': ['moore', 'human'], 'cheaper': ['perfect', 'geo', 'moore'], 'onebad': ['perfect', 'geo'], 'spot': ['trust', 'perfect'],
-  'cores': ['perfect', 'line'], 'phone': ['perfect', 'vn'], 'car': ['perfect', 'vn', 'trust'], 'dclife': ['vn', 'perfect', 'eff'],
+  'half': ['dig', 'line'], 'vote': ['vn', 'dig'], 'full': ['dig', 'line', 'emerge'], 'prove': ['trust', 'vn'], 'months': ['time', 'moore', 'human'],
+  'quick': ['moore', 'human', 'time'], 'cheaper': ['perfect', 'geo', 'moore'], 'onebad': ['perfect', 'geo'], 'spot': ['trust', 'perfect'],
+  'cores': ['perfect', 'line'], 'phone': ['perfect', 'vn', 'time'], 'car': ['perfect', 'vn', 'trust'], 'dclife': ['vn', 'perfect', 'eff'],
   'fed': ['geo', 'line'], 'fast': ['line', 'sutton'], 'oxen': ['line', 'sutton'], 'jevons': ['eff', 'moore'], 'agent': ['trust', 'sutton', 'human'],
   'batch': ['eff', 'geo', 'sutton'], 'newest': ['moore', 'human'], 'sig-heart': ['dig', 'body', 'physics'], 'sig-bearing': ['dig', 'body', 'physics'],
   'reg-jobs': ['human', 'eff'], 'jobs': ['line', 'human'], 'evolve': ['sutton', 'nat', 'human'], 'crystal': ['perfect', 'physics'],
-  'furnace': ['physics', 'perfect'], 'shallow': ['moore', 'physics'], 'vias': ['perfect', 'moore'], 'etch': ['perfect', 'moore'],
-  'bottom': ['perfect', 'moore'], 'litho-finest': ['moore', 'physics'], 'cim': ['copy', 'geo', 'physics'], 'grover': ['nat', 'physics'],
+  'furnace': ['physics', 'perfect', 'time'], 'shallow': ['moore', 'physics'], 'vias': ['perfect', 'moore'], 'etch': ['perfect', 'moore'],
+  'bottom': ['perfect', 'moore', 'time'], 'litho-finest': ['moore', 'physics'], 'cim': ['copy', 'geo', 'physics'], 'grover': ['nat', 'physics'],
   'euv-1000': ['moore', 'eff'], 'too-hot': ['physics', 'perfect', 'dig'], 'ai-chip': ['moore', 'line'], piece: ['human', 'line'], floor: ['geo', 'line'], maskof: ['line', 'moore'], 'power-curve': ['eff', 'physics'],
-  'counter': ['perfect', 'vn', 'dig'], 'flaky': ['vn', 'perfect', 'trust'], 'dieread': ['geo', 'trust', 'line'], 'silent': ['trust', 'vn', 'perfect'], 'rvrun': ['line', 'dig', 'human'], 'mortal': ['copy', 'physics', 'eff'], 'quantize': ['eff', 'sutton', 'physics'], 'token-energy': ['eff', 'geo'], 'prefill': ['geo', 'eff'],
+  'counter': ['perfect', 'vn', 'dig'], 'flaky': ['vn', 'perfect', 'trust'], 'dieread': ['geo', 'trust', 'line'], 'silent': ['trust', 'vn', 'perfect'], 'rvrun': ['line', 'dig', 'human'], 'mortal': ['copy', 'physics', 'eff'], 'quantize': ['eff', 'sutton', 'physics'], 'token-energy': ['eff', 'geo'], 'prefill': ['geo', 'eff', 'time'],
   'chef': ['geo', 'physics', 'eff'],
   'noise': ['physics', 'nat', 'emerge'], 'noise-big': ['physics', 'nat', 'emerge'], 'thousand': ['human', 'sutton'],
   'search': ['sutton', 'human'], 'halt': ['nat', 'trust'],
@@ -164,7 +186,7 @@ export const FILED = {
   /* one spec, two matters: the same logic in silicon and in DNA strands, and a tube that sorts shapes (#412) */
   'bridge': ['physics', 'dig', 'nat'], 'dnawta': ['emerge', 'physics', 'dig'],
   /* new ways to compute: reversible logic at the switch, dataflow at the chip (#323) */
-  'reversible': ['physics', 'nat'], 'dataflow': ['geo', 'eff'],
+  'reversible': ['physics', 'nat', 'time'], 'dataflow': ['geo', 'eff'],
   /* the first labs of the two questions added on 28 November (#568): memory out of a loop of two gates, at the gate; the
      camera that thinks before its data moves, at the phone's chip */
   'latch': ['emerge', 'dig', 'vn'], 'sensor': ['body', 'geo', 'eff'],
@@ -173,16 +195,23 @@ export const FILED = {
   /* trust it or not: an agent's adder that may hide a trigger, checked within a budget (#497) */
   'trigger': ['trust', 'dig', 'human'],
   /* spiking neurons and light, new ways to compute (#322) */
-  'spikes': ['physics', 'copy'], 'light': ['physics', 'geo']
+  'spikes': ['physics', 'copy'], 'light': ['physics', 'geo'],
+  /* the question on time (#625): Through the factory in time is its own (months, at the clean room: how long a wafer
+     waits when the factory runs full). It joins the challenges that turn on a timescale: quick, a chip needed fast;
+     phone, a phone's chip living through its years; bottom, what an even coat costs in time; furnace, a furnace's
+     seconds against a laser's flash; prefill, how long a prompt is before reading it takes as long as writing the
+     answer; reversible, the slower steps at which an adder loses less energy (Bennett's trade, #626) */
   }
 };
 
 /* where each lens is met on the picture: at every level, the part each question that lives there is about (a part the
    level's scene names, src/app/scenes.js, from the lens's strongest stop there; Emergence by the parts that do together
-   what none does alone, Body and world by the senses and the parts that act on the world). Its mark stands beside that part's name
-   (src/v2/frame.js); two lenses may share a part where a level names fewer parts than lenses. A test checks every lens
-   that lives at a level has its mark there, on a part that exists. The mind has no picture of its own: its marks are the
-   stack's (stackMarks, src/engines/frame.js) */
+   what none does alone, Body and world by the senses and the parts that act on the world, the question on time by where
+   a wafer waits or a step is timed: the sealed pod it waits in, the chamber's slow coat, the flash heater, the loop of
+   layers).
+   Its mark stands beside that part's name (src/v2/frame.js); two lenses may share a part where a level names fewer
+   parts than lenses. A test checks every lens that lives at a level has its mark there, on a part that exists. The
+   mind has no picture of its own: its marks are the stack's (stackMarks, src/engines/frame.js) */
 export const MARKS = {
   rack: { dig: 'servers', line: 'switch', nat: 'power', eff: 'switch', geo: 'power', emerge: 'servers' },
   board: { geo: 'bigchip', line: 'memory', emerge: 'bigchip', eff: 'connectors', perfect: 'bigchip', copy: 'memory' },
@@ -202,19 +231,19 @@ export const MARKS = {
   wafer: { perfect: 'defects', moore: 'dies', geo: 'defects' },
   die: { perfect: 'pads', moore: 'cores', geo: 'probes', human: 'scribe', line: 'cores' },
   need: { line: 'ins', human: 'use', moore: 'outs', sutton: 'use', emerge: 'plan' },
-  logic: { dig: 'code', line: 'table', human: 'code', trust: 'code' },
+  logic: { dig: 'code', line: 'table', human: 'code', trust: 'code', time: 'table', physics: 'table' },
   check: { trust: 'waves', dig: 'verdict', vn: 'waves', line: 'verdict', sutton: 'verdict', human: 'verdict' },
   gates: { sutton: 'cells', line: 'outs', perfect: 'pins', vn: 'cells', trust: 'pins', dig: 'outs' },
   layout: { line: 'tile', human: 'shared', geo: 'tile', perfect: 'tile', moore: 'shared' },
   masks: { moore: 'masks', line: 'reticle', perfect: 'masks', dig: 'reticle' },
   crystal: { perfect: 'melt', physics: 'sand', moore: 'ingot', human: 'furnace', sutton: 'furnace' },
   slice: { moore: 'saw', perfect: 'wafers' },
-  clean: { moore: 'filters', human: 'track' },
-  deposit: { moore: 'gas', physics: 'tool', perfect: 'pod', line: 'efem', human: 'xfer' },
+  clean: { moore: 'filters', human: 'track', time: 'pod' },
+  deposit: { moore: 'gas', physics: 'tool', perfect: 'pod', line: 'efem', human: 'xfer', time: 'tool' },
   print: { moore: 'scanner', perfect: 'pod', physics: 'light', eff: 'efem' },
   etch: { perfect: 'tool', moore: 'plasma', human: 'people', sutton: 'efem', trust: 'pod' },
-  implant: { perfect: 'beam', moore: 'pod', physics: 'efem' },
-  wires: { moore: 'loop', geo: 'polish', line: 'pod' },
+  implant: { perfect: 'beam', moore: 'pod', physics: 'efem', time: 'heater' },
+  wires: { moore: 'loop', geo: 'polish', line: 'pod', time: 'loop' },
   test: { trust: 'needles', perfect: 'map', line: 'pod', geo: 'efem', vn: 'shelf' },
   pkg: { geo: 'memory', perfect: 'lid', moore: 'substrate', eff: 'die', physics: 'substrate', copy: 'memory' },
   ship: { perfect: 'trays', vn: 'tray', trust: 'boxes', human: 'datacentre', line: 'phone', moore: 'car' }
@@ -273,7 +302,16 @@ export const MEETS = [
   { a: 'body', b: 'dig', shape: 'chain' },
   { a: 'emerge', b: 'vn', shape: 'fork' },
   { a: 'emerge', b: 'sutton', shape: 'chain' },
-  { a: 'emerge', b: 'geo', shape: 'fork' }
+  { a: 'emerge', b: 'geo', shape: 'fork' },
+  /* the question on time (#626): with The next Moore's law where the factory's months meet the doubling (a chain: the
+     queue a wafer waits in eats into the pace it serves, at the clean room, the chamber, the implanter and the wires);
+     with Fight or use physics where slower steps waste less (a fork: fast and lossy, or slow and thrifty, at the logic,
+     Bennett's, and at the implanter, a furnace's seconds against a laser's flash); with Perfect fails where time works
+     on a copy that passed (a chain: damage, repair and wear, at the implanter and the chamber). No engine computes both
+     measures of any of them yet, so none is a front */
+  { a: 'moore', b: 'time', shape: 'chain' },
+  { a: 'physics', b: 'time', shape: 'fork' },
+  { a: 'perfect', b: 'time', shape: 'chain' }
 ];
 
 /* Your stack (docs/PATH.md, "The core questions in the stack"; src/v2/stack/): the questions are met there as they
@@ -313,6 +351,9 @@ export const RISES = [
   { rung: 'chip', q: 'line', w: 3.4, when: { gene: 'told', is: 'fixed' }, say: 'lineFixed' },
   { rung: 'chip', q: 'line', w: 3.4, when: { gene: 'told', is: 'learns' }, say: 'lineLearns' },
   { rung: 'chip', q: 'line', w: 2, when: { more: 'chip.core.stages', is: 5 }, say: 'line5' },
+  /* heat over the limit (#618, docs/ONE-WORLD.md §5): the chips make more heat than their package sheds, so the machine
+     runs them below their pace; where a chip makes its heat and how it leaves now decide it */
+  { rung: 'chip', q: 'geo', w: 3, when: { more: 'machine.pack.by', is: 'heat' }, say: 'geoHeat' },
   { rung: 'machine', q: 'geo', w: 3, up: { hand: 'machine.moveShare', x: 2 }, when: { hand: 'machine.moveShare', over: 0.5 }, say: 'geo' },
   { rung: 'machine', q: 'eff', w: 3.5, when: { hand: 'mind.energy', below: 0.5 }, say: 'eff' },
   { rung: 'mind', q: 'copy', w: 6.5, when: { gene: 'carrier', is: 'living' }, say: 'copyLive' },

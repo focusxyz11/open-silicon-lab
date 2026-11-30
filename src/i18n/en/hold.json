@@ -430,6 +430,8 @@
  "hd.land.title": "One chip, <em>twelve challenges</em>",
  "hd.land.line": "Fifty years of computing as one chip. Tap any block: each wears its challenges on its lower edge.",
  "hd.land.years": "Fifty years under one finger",
+ "hd.land.say": "On one chip, in 2026. One more doubling: hold.",
+ "hd.land.early": "Hold, and the count on one chip doubles once more.",
  "hd.carry.hint": "Hold to carry the square into your stack",
  "hd.carry.say": "The square you held lies down on your chip’s plate, and your stack unfolds around it."
 }

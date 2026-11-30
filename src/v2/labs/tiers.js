@@ -39,7 +39,7 @@ export default function lab(L) {
       s += '<text class="ax trt' + (hot ? ' over' : '') + '" x="' + (W - 6) + '" y="' + (y + th / 2 + 3.5).toFixed(1) + '" text-anchor="end">' + esc(t(mem ? 'tier.memT' : 'tier.tierT', { t: n0(B.T[i]) })) + '</text>';
     }
     /* the limit, said once */
-    s += '<text class="ax" x="' + X0 + '" y="16">' + esc(t('tier.limit', { t: Z.T_MAX })) + '</text></svg>';
+    s += '<text class="ax" x="' + X0 + '" y="16">' + esc(t(phone() ? 'tier.limitP' : 'tier.limit', { t: Z.T_MAX })) + '</text></svg>';
     return '<figure class="trfig" data-f2="instrument">' + s + '<figcaption class="small muted">' + esc(t('tier.legend')) + '</figcaption></figure>';
   }
   const seg = (key, opts, cur, label) => '<div class="trdial"><span class="lab"><b>' + esc(label) + '</b></span><div class="seg" role="group" aria-label="' + esc(label) + '">' + opts.map(v => '<button type="button" data-tr="' + key + ':' + v + '" aria-pressed="' + (v === cur) + '">' + esc(String(v)) + '</button>').join('') + '</div></div>';

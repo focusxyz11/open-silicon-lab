@@ -34,7 +34,7 @@ import { mark, statusMark, grainOf, horizonAt } from '../fid.js';
 import * as MT from '../material.js';
 import { heart } from '../sound.js';
 import { FINE_OF, CHOICES, V_RANGE, ARRANGE } from '../../data/path.js';
-import { A, SW, RUNGS, EXAMPLE, GENE_AT, GENE_OF, RUNG_DIR, clamp, carry, see, stoneOf, marksOf, stackMarks, rungName, RECIPES, RIDX, BLOCK, NEEDS, POT, CAN, CELLCAN, fxOf, bestNeed, recipeName, population, census, times, pct, X0, beatOf, cracksOf } from './model.js';
+import { A, SW, P, G, RUNGS, EXAMPLE, GENE_AT, GENE_OF, RUNG_DIR, clamp, carry, see, stoneOf, marksOf, stackMarks, rungName, RECIPES, RIDX, BLOCK, NEEDS, POT, CAN, CELLCAN, fxOf, bestNeed, recipeName, population, census, times, pct, X0, beatOf, cracksOf } from './model.js';
 import { holder, credit, plotCard, sinceVisit, sinceLine, seasonLine, portCard, champWords, pointEv, evWords, landmarksHtml, factOf } from './field.js';
 import { facts } from '../../core/facts.js';
 import { proposedHtml, openWords } from './genome.js';
@@ -44,7 +44,7 @@ import { PIC, passedPic, makePen, glyph } from './pics.js';
 import * as FX from './faces.js';
 import * as GR from './grow.js';
 import { unOn } from '../../engines/way.js';
-import { tailFor } from '../../engines/focus.js';
+import { tailFor, mapOf } from '../../engines/focus.js';
 import { diffsOf, diffHtml, SHOW_MS } from './diffs.js';
 
 const NR = RUNGS.length, KEY = 'osl-stack';
@@ -76,7 +76,7 @@ export function createStack(host, opts = {}) {
   const still = () => !!(opts.still && opts.still());
   host.innerHTML = '<canvas class="sk-world" role="img"></canvas>' +
     '<header class="sk-head"><h1 class="sk-ttl"></h1><nav class="sk-rail"></nav><select class="sk-railsel"></select><div class="sk-faces" role="group"></div><div class="sk-tools"><button type="button" class="sk-snd lnk" aria-pressed="false"></button><span class="sk-fid"></span><button type="button" class="sk-reset lnk"></button></div></header>' +
-    '<nav class="sk-sr"></nav><div class="sk-genes"></div><div class="sk-marks"></div><div class="sk-diffs" role="status" aria-live="polite"></div><button type="button" class="sk-horiz" hidden></button><button type="button" class="sk-beat" hidden><canvas aria-hidden="true"></canvas><span></span></button><button type="button" class="sk-split" role="slider" aria-valuemin="5" aria-valuemax="95" hidden><i></i></button><section class="sk-ctl" hidden></section><div class="sk-pop" hidden></div>' +
+    '<nav class="sk-sr"></nav><div class="sk-genes"></div><div class="sk-marks"></div><div class="sk-diffs" role="status" aria-live="polite"></div><button type="button" class="sk-ghost away" hidden></button><button type="button" class="sk-horiz" hidden></button><button type="button" class="sk-beat" hidden><canvas aria-hidden="true"></canvas><span></span></button><button type="button" class="sk-split" role="slider" aria-valuemin="5" aria-valuemax="95" hidden><i></i></button><section class="sk-ctl" hidden></section><div class="sk-pop" hidden></div>' +
     '<footer class="sk-foot"><p class="sk-since" hidden></p><p class="sk-say" role="status" aria-live="polite"></p><div class="sk-cards" hidden></div><div class="sk-card" hidden></div><div class="sk-dock"></div></footer>';
   const root = host, $ = s => root.querySelector(s), $$ = s => [...root.querySelectorAll(s)];
   const cv = $('.sk-world'), ctx = cv.getContext('2d'), CTL = $('.sk-ctl');
@@ -204,10 +204,11 @@ export function createStack(host, opts = {}) {
   /* the address says where you are: the field (and a niche on it), your stack, or one rung */
   /* the whole focus (#579, src/engines/focus.js): the face (the stage) and the rung in the path; in its tail what you
      carry (thing: the square carried in from the first page), the question you hold (q), the year (time), and which
-     machine (version: another attempt's recipe, none for yours), so a shared link opens exactly that */
+     machine (version: the recipe shown, another attempt's or yours once it is not today's: #616), so a shared link opens
+     exactly that */
   const tailNow = () => new URLSearchParams(unOn(location.hash).split('?')[1] || '');
   function address() { if (!on) return; const fp = face === 'use' ? '' : '/' + face, T = tailNow(), other = view.level !== 'field' && view.r !== mineRi() && RECIPES[view.r];
-    const h = (view.level === 'field' ? '#/stack/field' : view.level === 'rung' ? '#/stack' + fp + '/' + RUNGS[view.i] : '#/stack' + fp) + (view.level === 'field' ? '' : tailFor({ thing: T.get('thing'), time: T.get('time'), q: T.get('q'), version: other ? other.key : null })); if (unOn(location.hash) !== h) { history.replaceState(null, '', h); if (opts.moved) opts.moved(); } }   /* a face opened by its address (#/on/…/stack/<rung>, #549) is kept while the rung is */
+    const h = (view.level === 'field' ? '#/stack/field' : view.level === 'rung' ? '#/stack' + fp + '/' + RUNGS[view.i] : '#/stack' + fp) + (view.level === 'field' ? '' : tailFor({ thing: T.get('thing'), time: T.get('time'), q: T.get('q'), version: other ? other.key : A.novelty(S.g) ? mineKey() : null })); if (unOn(location.hash) !== h) { history.replaceState(null, '', h); if (opts.moved) opts.moved(); } }   /* a face opened by its address (#/on/…/stack/<rung>, #549) is kept while the rung is */
   /* the moves */
   function goField() { view.level = 'field'; view.i = -1; closeAll(); fly(poseField(), 1100); ui(); }
   function goNear(n, ri) { view.level = 'field'; view.i = -1; view.n = n; view.r = ri; closeAll(); fly(poseNear(n, ri), 900); ui(); }
@@ -297,6 +298,7 @@ export function createStack(host, opts = {}) {
     QB = marksOf(R(), lensesAt);
     if (from != null && !still()) wave = { k: from, t0: performance.now() };
     if (stoneOf(S.F, S.g) && !S.stones.device) { S.stones.device = A.KEPT_SWITCH; S.A = A.bring(S.A, { device: A.KEPT_SWITCH }); if (S.A.year) changeH({ at: S.A.year, stone: A.KEPT_SWITCH }); else restartH(); if (A.novelty(S.g)) say(t('sk.say.stone')); }
+    if (!ghosting) ghostAway();
     recount(); save(); dirty = true; ui(); if (card().changed) card().changed();
   }
   const sayOnce = {};
@@ -316,6 +318,40 @@ export function createStack(host, opts = {}) {
     DF = diffsOf(b4, R()); dfT = performance.now(); box.innerHTML = DF.map(diffHtml).join(''); box.classList.toggle('on', DF.length > 0);
     if (DF.length) dfTimers = [setTimeout(() => { box.classList.remove('on'); dirty = true; }, SHOW_MS), setTimeout(() => { if (!box.classList.contains('on')) { box.innerHTML = ''; DF = []; } }, SHOW_MS + 900)];
     dirty = true;
+  }
+  /* the lab's ghost run (#615, docs/ONE-WORLD.md §5; src/engines/thread.js): the next link of the lab's own chain,
+     computed from where your stack is, stands faintly beside the rung it touches as a dotted copy of the control it
+     moves (the voltage's dial, the line's care), never a sentence. Taken, it plays through the same setFine as your own
+     hand, so what moves (the beat, the cracks, what moved most, the questions RISES raises) is what the engines answer;
+     any change of your own puts it away, and after a pause it comes back from where your machine is now, if a later
+     link still applies. Never the default: the stack opens on the lab's example and the ghost only stands beside it */
+  const GHOST_BACK = 2600; let GH = null, ghTaken = [], ghosting = false, ghTimer = 0, ghKey = null;
+  const ghostNow = () => { GH = G.nextLink(P.stackOf(S.g, S.F, S.aim), ghTaken); dirty = true; };
+  function ghostAway() { GH = null; clearTimeout(ghTimer); ghTimer = setTimeout(() => { ghostNow(); if (on) place(); }, still() ? 0 : GHOST_BACK); dirty = true; }
+  /* a setting as its control says it: the voltage in volts, a choice by its name */
+  const CHOICE_WORD = { care: 'sk.care.', lib: 'sk.lib.', adder: 'sk.adder.', vote: 'sk.vote.', stages: 'sk.stages.', mat: 'sw.mat.', shape: 'sw.shape.', mech: 'sw.mech.' };
+  const ghostWord = c => (c.gene ? optName(c.gene, c.value) : c.fine === 'V' ? (+c.value).toFixed(2) + ' V' : CHOICE_WORD[c.fine] ? t(CHOICE_WORD[c.fine] + c.value) : String(c.value));
+  const ghostCtl = c => (c.gene ? t('ar.gene.' + c.gene) : c.fine === 'care' ? t('sk.face.care') : t('sk.ctl.' + (c.fine === 'ui' ? 'units' : c.fine)));
+  /* one dotted dial: the voltage's track with your setting and the lab's, or a choice's pips, and the value it goes to */
+  function ghostDial(c) {
+    const was = String(c.was), to = String(c.value);
+    if (c.fine === 'V') { const x = v => clamp((v - V_RANGE[0]) / (V_RANGE[1] - V_RANGE[0]), 0, 1) * 100, a = x(+c.was), b = x(+c.value);
+      return '<span class="sk-gd"><span class="tr"><i style="left:' + Math.min(a, b).toFixed(1) + '%;width:' + Math.abs(b - a).toFixed(1) + '%"></i><b class="you" style="left:' + a.toFixed(1) + '%"></b><b class="to" style="left:' + b.toFixed(1) + '%"></b></span><em>' + esc(ghostWord(c)) + '</em></span>'; }
+    const opts = (c.gene ? A.OPTIONS[c.gene] : CHOICES[c.fine]) || [c.value];
+    return '<span class="sk-gd"><span class="pp">' + opts.map(o => '<b class="' + (String(o) === to ? 'to' : String(o) === was ? 'you' : '') + '"></b>').join('') + '</span><em>' + esc(ghostWord(c)) + '</em></span>';
+  }
+  function takeGhost() {
+    const n = GH; if (!n || !onMine() || view.level === 'field') return false;
+    const L = n.link, b4 = R(); ghosting = true;
+    try { for (const c of n.changes) { if (c.gene) setGene(c.gene, c.value); else setFine(c.fine, c.value); } } finally { ghosting = false; }
+    ghTaken.push(L.id); settle(b4);
+    const al = L.at.stage ? P.alongTo(L.at.rung, L.at.stage) : null; setFace(al && al.face ? al.face : 'use', true);
+    /* taken on your stack whole, the camera stays, so the whole change is seen (the beat, the cracks, what moved most) and the
+       ghost moves on beside the next rung; taken with a rung open, the camera goes to the rung the link is about */
+    if (view.level === 'rung') goRung(RUNGS.indexOf(L.at.rung));
+    const v = L.do.fine || L.do.gene ? ghostWord(Object.assign({ value: L.do.value }, L.do)) : '';
+    say(t('sk.ghost.say.' + L.id, { v })); ghostNow(); ui();
+    return true;
   }
   function setAim(n, quiet) { if (!NEEDS.includes(n) || n === S.aim) return; S.aim = n; if (!quiet) { refresh(NR - 1); say(t('sk.say.aimSet', { need: asNeed(n) })); if (view.level !== 'field' && onMine()) goStack(aimN(), mineRi(), 1000); } }
   function fixAim() { if (A.potentialOf(S.g, S.aim) > 0) return null; const b = bestNeed(S.g); if (b < 0) return null; const m = A.missesOf(S.g, S.aim)[0], what = m ? t('ar.cant.' + m) : ''; S.aim = NEEDS[b]; return t('sk.say.aim', { what, need: need(S.aim) }); }
@@ -349,7 +385,7 @@ export function createStack(host, opts = {}) {
     grewAt = performance.now(); proposals = null; recount(); save(); say(msg); goals(); dirty = true; ui(); if (card().changed) card().changed();
   }
   function restart() { S.A = A.start(S.g, S.stones); S.T = A.treeStart(S.T, S.g); restartH(); proposals = null; recount(); save(); dirty = true; ui(); }
-  function resetAll() { settle(null); Object.assign(S, fresh()); proposals = null; if (card().putDown) card().putDown(); refresh(0); say(t('sk.say.reset')); goStack(aimN(), mineRi(), 1000); }
+  function resetAll() { settle(null); ghTaken = []; Object.assign(S, fresh()); proposals = null; if (card().putDown) card().putDown(); refresh(0); say(t('sk.say.reset')); goStack(aimN(), mineRi(), 1000); }
   function takeOver() {
     const sh = shown(); if (sh.mine) return;
     S.g = Object.assign({}, sh.g); S.A = sh.att ? JSON.parse(JSON.stringify(sh.att.st)) : A.start(sh.g, S.stones); S.T = A.treeStart(S.T, sh.g); if (S.A.year) S.H = null; else restartH();
@@ -384,7 +420,7 @@ export function createStack(host, opts = {}) {
   }
 
   /* ---------- drawing ---------- */
-  let LBL = [], hover = null, hoverRung = -1, hoverDir = null, PL = [], RB = [], HZ = null;
+  let LBL = [], hover = null, hoverRung = -1, hoverDir = null, PL = [], RB = [], FR = [], FL = [], HZ = null;
   /* the outline each built point was last drawn with, by recipe (#495; for the lab's checks) */
   const OUTL = {};
   function label(x, y, text, font, px, color, o = {}) { LBL.push({ x, y, text, font, px, color, align: o.align || 'left', pri: o.pri || 0, bg: o.bg, force: o.force, max: o.max }); }
@@ -520,7 +556,7 @@ export function createStack(host, opts = {}) {
   }
 
   function drawStack(now, tm) {
-    PL = []; RB = []; const ex = cam.ex, fade = smooth((ex - 0.12) / 0.5); if (fade <= 0) return;
+    PL = []; RB = []; FR = []; FL = []; const ex = cam.ex, fade = smooth((ex - 0.12) / 0.5); if (fade <= 0) return;
     const sh = shown(), rc = stackAt || plotRect(view.n, view.r), Rn = sh.Y.R, Vn = sh.Y.V, nov = A.novelty(sh.g), mat = A.maturityOf(sh.st), sc = A.scoreOf(sh.st), ph = phone();
     const race = NEEDS.map(n => ({ can: sc[n].can, now: sc[n].now, could: sc[n].could, wins: sc[n].wins && nov > 0, aim: n === sh.need }));
     const bi = Rn.broken ? RUNGS.indexOf(Rn.broken) : 9, wl = wave && sh.mine ? wave.k + (now - wave.t0) / 95 : 99; if (wave && wl > NR + 1.5) wave = null;
@@ -615,8 +651,10 @@ export function createStack(host, opts = {}) {
       if (ph) { const f0 = figs[0]; if (f0) { ctx.font = fMono(11, 500); const vx = a[0] + wpx - 8 + skew * ((a[1] - yN) / dpx), w = ctx.measureText(f0[1]).width; ctx.font = fSans(11); RB[i] = [vx - w - 9 - ctx.measureText(f0[0]).width - 8, yN - 14, vx + 6, yN + 6]; label(vx, yN, f0[1], fMono(11, 500), 11, f0[2] ? C.bad(al) : C.ink(al), { align: 'right', pri: 50, bg: true }); label(vx - w - 9, yN, f0[0], fSans(11), 11, f0[2] && !f0[1] ? C.bad(al) : C.mut(al), { align: 'right', pri: 49, bg: true }); } continue; }
       const X = a[0] + wpx + Math.max(skew, 0) + 20, big = focus === i, top = rung === 'mind' && face === 'use' ? 2 : 0, n = figs.length, rowH = Math.min(17 * U, (cam.G * cam.sinT * cam.s - 9) / (n + 1)), y0 = a[1] - dpx / 2 - ((n + 1) * rowH) / 2 + 11 - top * rowH - (top ? 6 : 0);
       if (rung === 'mind' && !dead && face === 'use') { const s = sc[sh.need], ms = A.missesOf(sh.g, sh.need)[0], head = !nov ? t('sk.race.level') : s.can ? t('sk.race.times', { x: times(s.now) }) : t('sk.race.cannot', { what: ms ? t('ar.cant.' + ms) : '' });
-        label(X, y0, head, fSerif(15.5 * U, 600), 15.5 * U, s.can || !nov ? C.ink(al) : C.bad(al), { pri: 86, force: true });
+        label(X, y0, head, fSerif(15.5 * U, 600), 15.5 * U, s.can || !nov ? C.ink(al) : C.bad(al), { pri: 86, force: true }); ctx.font = fSerif(15.5 * U, 600); FR[i] = X + ctx.measureText(head).width;
         label(X, y0 + rowH, asNeed(sh.need) + (nov && s.can ? ' · ' + t('sk.field.could', { x: times(s.could) }) : ''), fSans(12 * U), 12 * U, C.mut(al), { pri: 85 }); }
+      /* where the rung's readouts end, for what stands beside them (the ghost run's dial) */
+      ctx.font = fSans(12 * U); FR[i] = Math.max(FR[i] || 0, X + Math.max(vwid + Math.max(0, ...figs.map(f => ctx.measureText(f[0]).width)), 120)); FL[i] = [X, y0 + (n + top) * rowH + 6];
       figs.forEach((f, k) => { const y = y0 + (k + top) * rowH; label(X, y, f[1], fMono(12.5 * U, 500), 12.5 * U, f[2] ? C.bad(al) : C.ink(al), { pri: 80 - k }); label(X + (f[1] ? vwid : 0), y, f[0], fSans(12 * U), 12 * U, f[2] && !f[1] ? C.bad(al) : C.mut(al), { pri: 78 - k }); });
       const fc = face !== 'use' && !passed ? FX.faceAt(Rn, rung, face) : null;
       if (!dead && !(fc && (fc.none || fc.fork))) { const y = y0 + (n + top) * rowH + 1, f = fc ? FX.fidOf(Rn, rung, face) : Vn.fid[rung]; fidGlyph(X, y, fidN(f), a2 => C.mut(a2 * al)); label(X + 19, y, fidWord(f) + (nov && big ? ' · ' + t('sk.tag.polish', { p: pct(m) }) : ''), fMono(10.5 * U), 10.5 * U, C.mut(al), { pri: 40 }); }
@@ -894,6 +932,25 @@ export function createStack(host, opts = {}) {
       y = clamp(y, lo, hi); el.classList.toggle('at', at);
       if (ys.length && Math.abs(y - ys[0]) < 30) { y = y < ys[0] ? ys[0] - 30 : ys[0] + 30; if (y < lo || y > hi) y = 2 * ys[0] - y; }
       ys.push(y); x = Math.min(x, vw - ins().r - 8); el.style.left = x + 'px'; el.style.top = y + 'px'; el.classList.toggle('ph', ph); el.dataset.off = off; }); }
+    /* the lab's ghost run: beside the rung its next link touches, right of that rung's readouts, or under them when the
+       card's panel leaves no room (on a phone, in the plate's back corner at the right, over its readout and under the
+       corner where what moved most stands); a rung out of the picture holds it at the edge it lies beyond, an arrow
+       saying which way */
+    { const GB = $('.sk-ghost'), gi = GH ? RUNGS.indexOf(GH.link.at.rung) : -1, gv = !!(ok && GH && lvl !== 'field' && onMine() && PL[gi]);
+      const gk = GH ? GH.link.id + JSON.stringify(GH.changes) : null;
+      if (GH && gk !== ghKey) { ghKey = gk; GB.hidden = false; GB.innerHTML = GH.changes.map(ghostDial).join('');
+        GB.setAttribute('aria-label', t('sk.ghost.aria', { what: GH.changes.map(c => ghostCtl(c) + ' ' + ghostWord(c)).join(' · '), rung: rungName(GH.link.at.rung).toLowerCase() })); }
+      let gaway = !gv;
+      if (gv) { const p = PL[gi], lo = chrome().top + 16, hi = vh - chrome().bot - 6, w = GB.offsetWidth, h = GB.offsetHeight;
+        let x = ph ? p.x + p.w + p.skew - 8 : (FR[gi] || p.x + p.w + Math.max(p.skew, 0) + 140) + 16, y = ph ? p.y - p.d + 4 : p.y - p.d / 2, off = '';
+        /* no room right of the readouts (the card's side panel): under them */
+        if (!ph && x + w > vw - ins().r - 10) { if (FL[gi]) { x = FL[gi][0]; y = FL[gi][1] + h / 2; } x = Math.min(x, vw - ins().r - w - 10); }
+        const top = lo + (ph ? 0 : h / 2), bot = hi - (ph ? h : h / 2);
+        if (y < top) { off = 'up'; y = top; } else if (y > bot) { off = 'down'; y = bot; }
+        GB.style.left = x + 'px'; GB.style.top = y + 'px'; GB.dataset.off = off; GB.classList.toggle('ph', ph);
+        /* with a rung open, a link about a rung out of the picture waits until you are back on your stack whole */
+        if (off && lvl === 'rung') gaway = true; }
+      GB.classList.toggle('away', gaway); }
     /* a fork held: the line's handle over the top plate, for the hand and the keyboard */
     const SPL = $('.sk-split'), sp = ok && PS && PS.shape === 'fork' && lvl !== 'field' && PL[NR - 1];
     SPL.hidden = !sp; if (sp) { const p = PL[NR - 1]; SPL.style.left = (p.x + p.w * split + p.skew) + 'px'; SPL.style.top = (p.y - p.d - 16) + 'px'; SPL.setAttribute('aria-valuenow', String(Math.round(split * 100))); SPL.setAttribute('aria-label', t('sk.pair.lineAria')); }
@@ -957,6 +1014,8 @@ export function createStack(host, opts = {}) {
     if (e.target.closest && e.target.closest('input,textarea,select,.sk-pop,.sk-ctl,.sk-dock,.dockwrap,.bar,.breakp')) return;
     if (e.key === '-' || e.key === '_') goOut(); else if (e.key === '+' || e.key === '=') { if (view.level === 'field') goStack(view.n, view.r); else if (view.level === 'stack') goRung(1); }
     else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && view.level !== 'field') { e.preventDefault(); turn(e.key === 'ArrowRight' ? 1 : -1); }
+    /* ↑ at the mind, the top of your stack: the world pulled back, as the bar's Map does (#578, #616) */
+    else if (e.key === 'ArrowUp' && view.level === 'rung' && view.i === NR - 1) { e.preventDefault(); location.hash = mapOf(location.hash); }
     else if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && view.level !== 'field') { e.preventDefault(); goRung(clamp((view.i < 0 ? (e.key === 'ArrowUp' ? -1 : NR) : view.i) + (e.key === 'ArrowUp' ? 1 : -1), 0, NR - 1)); }
   };
   document.addEventListener('keydown', onKey);
@@ -983,6 +1042,7 @@ export function createStack(host, opts = {}) {
     if (d.skneed) { setNeedB(d.skneed); return; }
     if (b.hasAttribute('data-sk-keep')) { keepAttempt(b); return; }
     if (b.classList.contains('sk-horiz') && HZ) { const by = HZ.below && HZ.below.by ? t('fid.by.' + HZ.below.by) : t('fid.computed.t').toLowerCase(); say(t('fid.horizon.line', { below: rungName(RUNGS[HZ.k - 1]).toLowerCase(), above: rungName(RUNGS[HZ.k]).toLowerCase(), by })); return; }
+    if (b.classList.contains('sk-ghost')) { takeGhost(); return; }
     if (b.classList.contains('sk-beat')) { const B = life.beat; say(t('sk.beat.why', { n: fmtNum(Math.round(B.aps)), p: pct(B.right), today: pct(BEAT0.right) })); return; }
     if (b.classList.contains('sk-snd')) { const o = heart.set(!heart.on()); b.setAttribute('aria-pressed', String(heart.on())); b.textContent = t(heart.on() ? 'sk.beat.soundOn' : 'sk.beat.sound'); if (heart.on()) say(t(o ? 'sk.beat.hear' : 'sk.beat.mute')); return; }
     if (d.face) setFace(d.face);
@@ -1053,7 +1113,7 @@ export function createStack(host, opts = {}) {
     if (dirty || amb) { dirty = false; draw(now); place(); }
     raf = requestAnimationFrame(loop);
   }
-  setTheme(); build(); recount(); QB = marksOf(R(), lensesAt);
+  setTheme(); build(); recount(); QB = marksOf(R(), lensesAt); ghostNow();
   /* the landmarks' facts (#495): their evidence is drawn as each one's outline, weakest until they arrive */
   facts().then(() => { dirty = true; if (on) { const sk = $('.sk-card'); sk.dataset.k = ''; ui(); } });
   new ResizeObserver(() => { if (on) { resize(); ui(); } }).observe(root);
@@ -1075,6 +1135,29 @@ export function createStack(host, opts = {}) {
     const go = () => { const P = PL[ci]; if ((!P || anim) && n++ < 300) { requestAnimationFrame(go); return; } const b = root.getBoundingClientRect();
       ov.dispatchEvent(new CustomEvent('land', { detail: P ? { x: P.x + b.left, y: P.y + b.top, w: P.w, d: P.d, skew: P.skew } : null })); };
     requestAnimationFrame(go); }
+  /* the question carried in (#616, ?q=: the question open on the first page as you held, or any link that holds one): its
+     lens on, once, at the rung where it bites, its card's Ask open there. The rung opened if the question lives there;
+     else, once the camera is at rest (and the square carried in has landed on your chip), the camera goes to the rung
+     where it bites most. A question that lives at no rung of your stack stays in the address only */
+  let qAsked = null;
+  function askCarried(q, carried) {
+    if (!q || q === qAsked || !onMine() || view.level === 'field') return; qAsked = q;
+    const here = view.level === 'rung' ? RUNGS[view.i] : null, at = r => (QB[r] || []).find(x => x.id === q);
+    let m = here && at(here);
+    /* where it bites most: highest among the rung's own questions (so its card offers it), then by weight */
+    const rank = x => (QB[x.rung] || []).indexOf(x);
+    if (!m) for (const r of RUNGS) { const x = at(r); if (x && (!m || rank(x) < rank(m) || (rank(x) === rank(m) && x.w > m.w))) m = x; }
+    if (!m) return;
+    const i = RUNGS.indexOf(m.rung), t0 = performance.now();
+    const go = () => { if (!on || qAsked !== q) return;
+      if (anim || (carried && document.getElementById('hd-carry') && performance.now() - t0 < 4000)) { requestAnimationFrame(go); return; }
+      if (view.level !== 'rung' || view.i !== i) { goRung(i); requestAnimationFrame(go); return; }
+      const k = card().key ? card().key() : null;
+      if (card().mark && k !== m.rung && performance.now() - t0 < 6000) { requestAnimationFrame(go); return; }
+      if (card().mark && k === m.rung) { if (!(card().mode && card().mode() === 'ask' && lens && lens.id === q)) card().mark(m); }
+      else setLens({ rung: m.rung, id: q }); };
+    requestAnimationFrame(go);
+  }
   /* hold means carry (#579, docs/ONE-WORLD.md §3): press and hold on your stack picks up your chip; it comes with the
      pointer, and dropped on a rung the camera goes there and asks what your chip would do at it */
   let held = null;
@@ -1089,7 +1172,7 @@ export function createStack(host, opts = {}) {
     ctx.fillStyle = C.ink(0.12); ctx.fillRect(x + 4, y + 8, s, s); ctx.fillStyle = MC.panel; ctx.fillRect(x, y, s, s);
     ctx.strokeStyle = C.ink(0.35); ctx.lineWidth = 1; ctx.beginPath(); for (let k = 1; k < 3; k++) { ctx.moveTo(x + k * s / 3, y); ctx.lineTo(x + k * s / 3, y + s); ctx.moveTo(x, y + k * s / 3); ctx.lineTo(x + s, y + k * s / 3); } ctx.stroke();
     ctx.fillStyle = C.acc(0.95); ctx.fillRect(x + 2 * s / 3, y, s / 3, s / 3); ctx.strokeStyle = C.acc(0.95); ctx.lineWidth = 2; ctx.strokeRect(x, y, s, s); }
-  const api = { S, view, cam, A, setLens, outlines: () => Object.assign({}, OUTL), landmarks: () => POP.filter(a => a.built).map(a => ({ key: a.key, ids: a.landmarks.map(k => k.id), ev: pointEv(a), waits: !!a.waits })), card: () => $('.sk-card').hidden ? '' : $('.sk-card').textContent, plotOf: key => ({ n: aimN(), ri: RIDX.get(key) }), paintNow: () => (lens && SL.REPAINT.includes(lens.id) ? SL.paint(R(), lens.id, whoAt) : null), pair: () => { const P = pairNow(shown()); return P && { shape: P.shape, measure: P.measure, gene: P.gene || null, option: P.option || null, chain: P.chain || null, left: P.left, right: P.right || null, split, front: P.shape === 'front' ? frontNow() : null }; }, setSplit, setForkOpt, setNeedB, grown: () => ({ st: S.A, tree: S.T, hist: S.H, slip: S.slip }), backTo, face: () => face, setFace, setStep, step: r => stepAt(r), goField, goNear, goStack, goRung, goOut, setGene, setFine, setAim, grow, port, propose, purpose: () => ({ col: COL, form: PFORM, on: purposeOn }), field: () => ({ POP, CEN, since: SINCE }), ask: () => { proposals = A.agentForks(S.A); ui(); }, busy: () => !!anim, mine: () => [aimN(), mineRi()], at: (n, ri) => { const rc = plotRect(n, ri), b = root.getBoundingClientRect(), a = proj(rc.x + PW / 2, rc.y + PD / 2); return [a[0] + b.left, a[1] + b.top]; }, plates: () => PL, readouts: () => RB.slice(), carry: () => Y, materials: () => TURN.vals.slice(), horizon: () => (HZ ? { k: HZ.k, below: RUNGS[HZ.k - 1], above: RUNGS[HZ.k], y: HZ.y } : null), grains: () => { const sh = shown(); return Object.fromEntries(RUNGS.map(r => [r, grainOf(face === 'use' ? sh.Y.V.fid[r] : FX.fidOf(sh.Y.R, r, face))])); }, beat: () => { const b = life.beat; return { bpm: b.bpm, clean: b.clean, falters: b.falters, wreck: b.wreck, right: b.right, pitch: b.pitch, from: life.cracks[0] || null, cracks: life.cracks.slice(), pulses: life.pulses.reduce((o, q) => (o[q.k] = (o[q.k] || 0) + 1, o), {}), at: life.at && life.at.where, sound: heart.on() }; }, marks: () => marks, diffs: () => ({ on: $('.sk-diffs').classList.contains('on') && !$('.sk-diffs').classList.contains('away'), since: performance.now() - dfT, items: $$('.sk-diffs .sk-diff').map(el => { const r = el.getBoundingClientRect(); return { rung: el.dataset.rung, text: el.textContent, x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, off: el.dataset.off || '', opacity: +getComputedStyle(el.parentNode).opacity }; }) }), top: () => stackMarks(QB, 3), lens: () => lens, held: () => !!(held && held.on), RECIPES, RIDX };
+  const api = { S, view, cam, A, setLens, outlines: () => Object.assign({}, OUTL), landmarks: () => POP.filter(a => a.built).map(a => ({ key: a.key, ids: a.landmarks.map(k => k.id), ev: pointEv(a), waits: !!a.waits })), card: () => $('.sk-card').hidden ? '' : $('.sk-card').textContent, plotOf: key => ({ n: aimN(), ri: RIDX.get(key) }), paintNow: () => (lens && SL.REPAINT.includes(lens.id) ? SL.paint(R(), lens.id, whoAt) : null), pair: () => { const P = pairNow(shown()); return P && { shape: P.shape, measure: P.measure, gene: P.gene || null, option: P.option || null, chain: P.chain || null, left: P.left, right: P.right || null, split, front: P.shape === 'front' ? frontNow() : null }; }, setSplit, setForkOpt, setNeedB, grown: () => ({ st: S.A, tree: S.T, hist: S.H, slip: S.slip }), backTo, face: () => face, setFace, setStep, step: r => stepAt(r), goField, goNear, goStack, goRung, goOut, setGene, setFine, setAim, grow, port, propose, purpose: () => ({ col: COL, form: PFORM, on: purposeOn }), field: () => ({ POP, CEN, since: SINCE }), ask: () => { proposals = A.agentForks(S.A); ui(); }, busy: () => !!anim, mine: () => [aimN(), mineRi()], at: (n, ri) => { const rc = plotRect(n, ri), b = root.getBoundingClientRect(), a = proj(rc.x + PW / 2, rc.y + PD / 2); return [a[0] + b.left, a[1] + b.top]; }, plates: () => PL, readouts: () => RB.slice(), carry: () => Y, materials: () => TURN.vals.slice(), horizon: () => (HZ ? { k: HZ.k, below: RUNGS[HZ.k - 1], above: RUNGS[HZ.k], y: HZ.y } : null), grains: () => { const sh = shown(); return Object.fromEntries(RUNGS.map(r => [r, grainOf(face === 'use' ? sh.Y.V.fid[r] : FX.fidOf(sh.Y.R, r, face))])); }, beat: () => { const b = life.beat; return { bpm: b.bpm, clean: b.clean, falters: b.falters, wreck: b.wreck, right: b.right, pitch: b.pitch, from: life.cracks[0] || null, cracks: life.cracks.slice(), pulses: life.pulses.reduce((o, q) => (o[q.k] = (o[q.k] || 0) + 1, o), {}), at: life.at && life.at.where, sound: heart.on() }; }, marks: () => marks, diffs: () => ({ on: $('.sk-diffs').classList.contains('on') && !$('.sk-diffs').classList.contains('away'), since: performance.now() - dfT, items: $$('.sk-diffs .sk-diff').map(el => { const r = el.getBoundingClientRect(); return { rung: el.dataset.rung, text: el.textContent, x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, off: el.dataset.off || '', opacity: +getComputedStyle(el.parentNode).opacity }; }) }), top: () => stackMarks(QB, 3), lens: () => lens, questions: () => Object.fromEntries(RUNGS.map(r => [r, (QB[r] || []).map(m => m.id)])), ghost: () => { const el = $('.sk-ghost'), r = el.getBoundingClientRect(); return GH ? { id: GH.link.id, rung: GH.link.at.rung, changes: GH.changes.map(c => Object.assign({}, c)), on: !el.hidden && !el.classList.contains('away'), x: r.left + r.width / 2, y: r.top + r.height / 2, off: el.dataset.off || '' } : null; }, takeGhost, taken: () => ghTaken.slice(), held: () => !!(held && held.on), RECIPES, RIDX };
   /* the questions on the stack, for the card: the strongest at a rung (or across the stack), the one marked at a rung */
   const marksAt = (key, n = 6) => (view.level === 'field' || !onMine() ? [] : stackMarks(QB, n, RUNGS.includes(key) ? [key] : null));
   return {
@@ -1129,6 +1212,7 @@ export function createStack(host, opts = {}) {
       if (vr >= 0 && vr !== view.r && view.level !== 'field') { const i = view.level === 'rung' ? view.i : -1; goStack(aimN(), vr, 0); if (i >= 0) goRung(i, 0); }
       if (carried) takeCarry(carried);
       ui(); if (!raf) raf = requestAnimationFrame(loop);
+      if (T.get('q')) askCarried(T.get('q'), !!carried); else qAsked = null;
       window.__stack = api;
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { dirty = true; });
     },

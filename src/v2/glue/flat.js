@@ -15,7 +15,8 @@ import { diveWord, sizeOf } from '../../data/atlas.js';
 import { SEEK, foundAt, seekAt } from '../../data/seek.js';
 import { studioLook } from '../studio-look.js';
 import { V, $, showStage, esc, follow } from '../shell.js';
-import { mark as fidMark } from '../fid.js';
+import { mark as fidMark, grainOf, horizonAt } from '../fid.js';
+import { grainTile } from '../material.js';
 import { LEVELS as FID_LEVELS } from '../../data/fidelity.js';
 
 export function create() {
@@ -196,13 +197,57 @@ export function create() {
      the portal of the flat picture (the model lies in the same square). Read while the dive is on screen */
   let ringRaf = 0;
   function diveRing() {
-    ringRaf = 0; if (V.vui.hidden || !V.dive || !V.diveFrame) return;
+    ringRaf = 0; if (V.vui.hidden || !V.dive || !V.diveFrame) return diveGrain(false);
     ringRaf = requestAnimationFrame(diveRing);
+    diveGrain(V.flatKind === 'dive' && !dip);
     if (V.flatKind !== 'dive') return;   /* the line rings its own machine (lineRing) */
     if (riseEl) { const on = !!riseTo() && !dip && !V.benchCh && V.diveFrame.mode() === 'look' && Math.abs(V.dive.z - V.WE.IDS.indexOf('chip')) < 0.04; if (riseEl.hidden === on) riseEl.hidden = !on; }
     if (dip) return V.diveFrame.inwardAt(null);
     const a = l3Active(), p = a ? a.obj.portal() : undefined;   /* undefined: the level has no door of its own */
     V.diveFrame.inwardAt(p === undefined ? V.dive.portal : p);
+  }
+  /* how sure, as grain on the dive's levels (#574, #618; docs/ONE-WORLD.md §4), as the stack's plates wear it: the level
+     at rest, flat or in 3D, is grained as strongly as its mark says (src/data/fidelity.js LEVELS, src/v2/fid.js grainOf):
+     an idea drawn grainy, a level an engine computes faint, real numbers clean. The grain lies over the plan of the level
+     in view (lensWhere), cut to its four corners; a level with no plan (a 3D model drawn whole) wears it over the square
+     it fills, fading out to its edges. It goes while the dive moves. Its texture is the stack's (src/v2/material.js
+     grainTile), a mask over the ink, so it follows day and night (src/styles/flat.css .divegrain) */
+  let grainEl = null, grainAt = '', grainUrl = null;
+  const squareNow = () => {
+    if (!V.dive || Math.abs(V.dive.z - Math.round(V.dive.z)) > 0.04) return null;
+    const r = $('diveCanvas').getBoundingClientRect(), f = V.dive.frame, h = f.B * 0.46;
+    return h > 20 ? [[-h, -h], [h, -h], [h, h], [-h, h]].map(([x, y]) => [r.left + f.cx + x, r.top + f.cy + y]) : null;
+  };
+  function diveGrain(on) {
+    const W = on && lensWhere(), C = W && (W.corners || squareNow()), id = C && V.diveId(), g = id ? grainOf(FID_LEVELS[id]) : 0;
+    if (!(g > 0)) { if (grainEl) grainEl.hidden = true; return; }
+    if (!grainEl || grainEl.parentNode !== W.host) {
+      if (grainEl) grainEl.remove();
+      if (grainUrl == null) { const tile = grainTile('#000000'); grainUrl = tile ? tile.toDataURL() : ''; }
+      grainEl = document.createElement('div'); grainEl.className = 'divegrain'; grainEl.hidden = true; grainEl.setAttribute('aria-hidden', 'true');
+      if (grainUrl) grainEl.style.setProperty('--grain-tile', 'url(' + grainUrl + ')');
+      W.host.insertBefore(grainEl, W.before || null); grainAt = '';
+    }
+    const o = W.host.getBoundingClientRect(), P = C.map(([x, y]) => [x - o.left, y - o.top]), xs = P.map(p => p[0]), ys = P.map(p => p[1]);
+    const l = Math.min(...xs), tp = Math.min(...ys), w = Math.max(...xs) - l, h = Math.max(...ys) - tp, key = id + ' ' + P.flat().map(v => v.toFixed(1)).join(' ');
+    if (key !== grainAt && w > 1 && h > 1) {
+      grainAt = key; const st = grainEl.style;
+      st.left = l.toFixed(1) + 'px'; st.top = tp.toFixed(1) + 'px'; st.width = w.toFixed(1) + 'px'; st.height = h.toFixed(1) + 'px';
+      st.clipPath = 'polygon(' + P.map(([x, y]) => (x - l).toFixed(1) + 'px ' + (y - tp).toFixed(1) + 'px').join(',') + ')';
+      st.setProperty('--grain', String(g)); grainEl.dataset.level = id; grainEl.classList.toggle('sq', !W.corners);
+    }
+    if (grainEl.hidden && w > 1 && h > 1) grainEl.hidden = false;
+  }
+  /* the model horizon on the dive's rail (#574, #618): between the last level an engine computes and the first above it
+     drawn as an idea (src/v2/fid.js horizonAt, the levels from the bottom up), a dotted line; its words, the stack's
+     (fid.horizon.*), say what lies on either side of it */
+  function railHorizon(L) {
+    const up = L.slice().reverse(), hk = horizonAt(up.map(k => FID_LEVELS[k] || null)), rail = V.diveFrame && V.vui.querySelector(':scope > .rail2');
+    if (hk <= 0 || !rail) return;
+    const above = up[hk], below = up[hk - 1], b = rail.querySelector('[data-rail="' + above + '"]'), li = b && b.closest('li'), by = FID_LEVELS[below].by;
+    if (!li) return;
+    li.classList.add('hz');
+    li.title = t('fid.horizon.line', { below: t('depth.' + below + '.name').toLowerCase(), above: t('depth.' + above + '.name').toLowerCase(), by: by ? t('fid.by.' + by) : t('fid.computed.t').toLowerCase() });
   }
   /* out and up from the dive's chip onto your stack (#450, docs/PATH.md): the machine the chip is part of, then the mind
      it runs. On the picture while the chip is at rest, and in the card; the stack opens on its chip's rung and rises to
@@ -353,6 +398,7 @@ export function create() {
         /* how true a level's picture of the dive is (#325, src/data/fidelity.js): its mark in the caption */
         fidAt: kind === 'dive' ? d => fidMark(FID_LEVELS[d]) : null,
         onRail: k => { const s = rowsOf(kind) ? Way.stepOfLevel(kind, k, V.diveId()) : k; if (s) w.flyTo(V.WE.IDS.indexOf(s)); }, onLook: () => { if (V.benchCh) { V.benchCh = null; const dk = V.diveFrame.dock; dk.classList.remove('benchdock'); dk.onclick = null; dk.oninput = null; dk.onpointerdown = dk.onpointermove = dk.onpointerup = null; if (V.Bench && V.flatKind === 'bench') V.Bench.challenge(null); } drawDive(); }, caption: true }); V.watchDock();
+      if (kind === 'dive') railHorizon(L);
       /* the data centre's dive wears the lens of the energy puzzle: Follow the joule */
       V.vui.classList.remove('jouling');
       V.Joule = kind === 'dive' && V.diveWorld === 'datacentre' ? createJoule(V.vui, { S: V.S, save: V.save,

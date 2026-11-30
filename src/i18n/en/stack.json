@@ -293,6 +293,7 @@
  "sk.here.sutton": "Lookahead is a clever human design. Given enough computing, a search finds adders nobody drew.",
  "sk.here.geoMem": "With {n} registers the wires take {p}% of each read. Bigger memory sits further away.",
  "sk.here.geo": "{p}% of the energy goes to moving numbers, not computing. Where the memory sits decides it.",
+ "sk.here.geoHeat": "These chips make more heat than their package can carry away, so the machine slows them down. Where the heat is made, and how it leaves, now sets the pace.",
  "sk.here.trust": "This core has about {n} thousand gates. Nobody can test every state; what does your trust rest on?",
  "sk.here.line5": "A five-stage pipeline is fixed when it is made. A fork that rewires itself would trade speed for change.",
  "sk.here.lineFixed": "Wired for one job, it spends far less and can never do another.",
@@ -450,5 +451,11 @@
  "sk.diff.was": "was {v}",
  "sk.diff.times": "×{x}",
  "sk.diff.rise": "↑ {p}%",
- "sk.diff.fall": "↓ {p}%"
+ "sk.diff.fall": "↓ {p}%",
+ "sk.ghost.aria": "The lab's next try, at the {rung}: {what}. Take it",
+ "sk.ghost.say.lower": "The lab's try: the switch at {v}. Which falls more, the chip's energy for an instruction or the mind's for an answer?",
+ "sk.ghost.say.edge": "The lab's try: {v}. Copies of a gate begin to fail. Does the mind notice yet?",
+ "sk.ghost.say.wreck": "The lab's try: {v}. How far up does a wrong copy climb?",
+ "sk.ghost.say.careful": "The lab's try: the same voltage, made with more care. Can the factory buy back what the voltage took?",
+ "sk.ghost.say.hot": "The lab's other branch: back to its example, then {v}. What holds back a machine that runs hot?"
 }

@@ -6,7 +6,9 @@
      rung      how close: world (a place on the island), mind, machine, chip, block, gate, switch, atom
      stage     when in the chip's life: open, design, make, test, ship, use (src/engines/way.js STAGES)
      time      the field's time: a year of the first page's fifty years, where there is a scrubber
-     version   which machine: yours, today's, another attempt (written by the views that hold one; none does yet)
+     version   which machine: a recipe's key (src/engines/arch.js keyOf). Your stack writes it for the recipe it shows:
+               another attempt's, or yours once it is not today's (#616); none is today's. The studio's Arrange does
+               not write it yet
      question  the question picked up: a lens (#/on/<lens>/...), a thread followed (#/ask/<thread>/...), a core
                question's card (#/q/<id>), or a thread picked on the picture (?q=)
    How sure a picture is stays a layer, never a part. The view that shows them, the camera, keeps the rest: which view,
@@ -127,7 +129,7 @@ export const fromOf = address => { const f = focusOf(address); return f.camera.v
      ask     picks up a question by its mark, or puts it down
    and the ways in that change more than one part, each flown by the camera:
      hold-stack  the first page's last block to your stack: its years and its block left for a rung, the square carried
-                 (?thing=square, #579)
+                 (?thing=square, #579), and the question open on the page as you held (?q=, #616)
      hold-years  on the first page, the whole chip (#/, where it opens, #582) to the fifty years and back: a block left
                  for a year (#/hold/years, their start; #/hold/years/<year>)
      go-inside   a place's Go inside: from the place to its first level (or a station to its machine)
@@ -148,7 +150,7 @@ export const ROUTES = {
   scrub: { parts: ['time'] },
   hold: { parts: ['thing'] },
   ask: { parts: ['question'] },
-  'hold-stack': { from: ['hold'], to: ['stack'], parts: ['time', 'thing', 'rung', 'stage'] },
+  'hold-stack': { from: ['hold'], to: ['stack'], parts: ['time', 'thing', 'rung', 'stage', 'question'] },
   'hold-years': { from: ['hold'], to: ['hold'], parts: ['thing', 'time'] },
   'go-inside': { from: ['place', 'island'], parts: ['thing', 'rung', 'stage'] },
   'lit-level': { from: ['q'], parts: ['rung', 'stage', 'thing'] },

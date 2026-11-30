@@ -7,7 +7,7 @@ import { w, sw, Q, $, h, clamp, lerp, ss, mix, rnd, nf, sig, xOf, S, done, tried
 import { money } from './figures.js';
 import { FIG } from '../data/figures.js';
 import { CHALS, CH_AT, MOMENTS } from '../data/hold.js';
-import { AHEAD, ARR, BEHIND, CHIPS, COST, DWALL, ERAS, FCOST, FDIV, FORMS, KNEE, LIGHTS, MOORE65, NEEDS, RUNGS, SERIES, STOCK, TRIP, dAt, formAt, rule, trend, yearAt } from '../data/hold.js';
+import { AHEAD, ARR, BEHIND, CHIPS, COST, DWALL, ERAS, FCOST, FDIV, FORMS, GEN, KNEE, LIGHTS, MOORE65, NEEDS, RUNGS, SERIES, STOCK, TRIP, dAt, formAt, rule, trend, yearAt } from '../data/hold.js';
 
 /* ================= the plates =================
    Each plate is drawn in a square of 1000 units and carries its own controls (HTML over it, placed in per cent), so
@@ -178,7 +178,7 @@ function drawNand(c, A, B, a) {
   fet(c, xa, yp, !A, a); fet(c, xb, yp, !B, a); fet(c, xn, ya, A, a); fet(c, xn, yb, B, a);
   bit(c, 300, 170, 1, 'right'); bit(c, 300, 850, 0, 'right'); bit(c, 140, ya, A); bit(c, 140, yb, B); bit(c, 880, 450, out); c.lineCap = 'butt';
 }
-function paintDie(c, T, d, pl) {
+function paintDie(c, T, d, pl, ga = 1) {
   const L = Math.min(Math.floor(d), LMAX), f = d >= LMAX ? 0 : d - Math.floor(d), aF = ss(10, 13, d);
   if (aF < 1) drawField(c, L, f, T, 'planar');
   if (aF > 0) { c.globalAlpha = aF; c.drawImage(floorFor(c.canvas.width), 0, 0, 1000, 1000); c.globalAlpha = 1;
@@ -186,7 +186,7 @@ function paintDie(c, T, d, pl) {
   const kNot = ss(.85, 1, d) * (1 - ss(1.45, 1.65, d)); if (kNot > .01) { c.globalAlpha = kNot; c.fillStyle = K.plate; c.fillRect(0, 0, 1000, 1000); drawNot(c, Math.floor(T / 1.1) % 2, kNot); c.globalAlpha = 1; }
   /* the glass: you can no longer see them, so it shows what is there, in the form the years gave the transistor; it
      follows the pointer (or the finger that holds), and says which part of the chip it is over */
-  const G = pl && pl.gl, gr = 148, aG = Math.max(ss(14, 16, d), G ? G.a * ss(9.5, 11, d) : 0); if (G) G.aG = aG;
+  const G = pl && pl.gl, gr = 148, aG = Math.max(ss(14, 16, d), G ? G.a * ss(9.5, 11, d) : 0) * ga; if (G) G.aG = aG;
   if (aG > .01) { const gx = G ? G.x : 705, gy = G ? G.y : 300, form = formAt(d), type = G ? G.type : 'core'; c.save(); c.globalAlpha = aG; c.beginPath(); c.arc(gx, gy, gr, 0, 7); c.fillStyle = K.plate; c.fill(); c.clip();
     c.strokeStyle = K.ink; c.lineWidth = 2; c.beginPath(); for (let i = -2; i <= 2; i++) { c.moveTo(gx + i * 74 - 37, gy - gr); c.lineTo(gx + i * 74 - 37, gy + gr); c.moveTo(gx - gr, gy + i * 74 - 37); c.lineTo(gx + gr, gy + i * 74 - 37); } c.stroke();
     for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) glyph(c, gx + i * 74, gy + j * 74, 17, isOn(mix(i * 31 + j + Math.round(gx / 37) * 977 + Math.round(gy / 37) * 131, 77), T, type) ? 1 : 0, aG, 2.6, form);
@@ -211,20 +211,26 @@ function paintLight(c, T) { const l = LIGHTS[S.light], lam = l === 'euv' ? 23 : 
   else for (let i = 0; i < 16; i++) { const x = gx + i * pitch, p = i % 3;
     if (l === 'euv' || p === 0) { c.fillStyle = K.ink; c.fillRect(x, gy, 25, gh); } else if (p === 1) { c.fillStyle = fg(.55); c.fillRect(x + 2.5, gy, 25, gh); } else { hatch(c, x - 2, gy, 25, gh, 9, K.ink, 2.4); c.strokeStyle = K.ink; c.lineWidth = 2; c.strokeRect(x - 2, gy, 25, gh); } }
   c.strokeStyle = K.ink; c.lineWidth = 2; c.strokeRect(gx - 14, gy - 14, 828, gh + 28); }
-function paintWall(c, T) {
-  const j = Yr.wallPush * 5 * Math.sin(T * 60); c.save(); c.translate(j, 0);
-  c.drawImage(floorFor(c.canvas.width), 0, 0, 1000, 1000);
-  c.fillStyle = K.plate; c.globalAlpha = .9; c.fillRect(250, 260, 500, 500); c.globalAlpha = 1;
-  const cx = 500, cy = 510; hatch(c, cx - 110, cy - 110, 220, 220, 14, fg(.3), 2); c.strokeStyle = K.ink; c.lineWidth = 4; c.strokeRect(cx - 110, cy - 110, 220, 220);
-  const s1 = 220 * Math.sqrt(1.15); c.strokeStyle = K.red; c.lineWidth = 4; c.strokeRect(cx - 110, cy + 110 - s1, s1, s1);
-  const s2 = 220 * Math.SQRT2; c.strokeStyle = K.ink; c.lineWidth = 2.5; c.setLineDash([10, 9]); c.strokeRect(cx - 110, cy + 110 - s2, s2, s2); c.setLineDash([]);
-  c.restore(); c.fillStyle = K.red; c.fillRect(972, 0, 28, 1000); if (Yr.wallPush > .02) { c.globalAlpha = Yr.wallPush * .35; c.fillRect(0, 0, 1000, 1000); c.globalAlpha = 1; } }
+/* the wall is the same square: the die, until the push opens what a generation gives (Yr.open, from hold.js: at once
+   when the wall is reached through the years, with the first push where the page lands, #632), the next doubling
+   dashed and out of reach, and the red square growing from now to ×1.15 (Yr.gen) */
+function paintWall(c, T, pl) {
+  const o = Yr.open ?? 1, e = o * o * (3 - 2 * o), j = Yr.wallPush * 5 * Math.sin(T * 60); c.save(); c.translate(j, 0);
+  if (e < 1) paintDie(c, T, DWALL, pl, 1 - e); else c.drawImage(floorFor(c.canvas.width), 0, 0, 1000, 1000);
+  const cx = 500, cy = 510; if (e > .002) { c.save(); c.translate(cx, cy); c.scale(e, e); c.translate(-cx, -cy);
+    c.fillStyle = K.plate; c.globalAlpha = .9; c.fillRect(250, 260, 500, 500); c.globalAlpha = 1;
+    hatch(c, cx - 110, cy - 110, 220, 220, 14, fg(.3), 2); c.strokeStyle = K.ink; c.lineWidth = 4; c.strokeRect(cx - 110, cy - 110, 220, 220);
+    const s2 = 220 * Math.SQRT2; c.strokeStyle = K.ink; c.lineWidth = 2.5; c.setLineDash([10, 9]); c.strokeRect(cx - 110, cy + 110 - s2, s2, s2); c.setLineDash([]);
+    const s1 = 220 * Math.sqrt(lerp(1, 1.15, Yr.gen ?? 1)); c.strokeStyle = K.red; c.lineWidth = 4 + 3 * Yr.wallPush; c.strokeRect(cx - 110, cy + 110 - s1, s1, s1); c.restore(); }
+  c.restore(); if (Yr.wallPush > .02) { c.fillStyle = K.red; c.globalAlpha = Yr.wallPush * .35; c.fillRect(0, 0, 1000, 1000); c.globalAlpha = 1; } }
 
 PL.years = {
   frame: () => { const v = viewAt(S.d); return v === 'one' ? [w('pl.one'), S.press > .5 ? w('bit.1') : w('bit.0')] : v === 'die' || v === 'wall' ? [w('die.same'), w('dens', { n: sig(Math.sqrt(Math.pow(2, S.d)), 2) })] : [w('mo.' + v + '.k') + ' · ' + w('mo.try'), '']; },
   paint(c, T, dt, pl) { const v = viewAt(S.d), G = pl.gl; if (G) { const k = Math.min(1, (dt || .016) * 12); G.x += (G.tx - G.x) * k; G.y += (G.ty - G.y) * k; G.a += ((G.on ? 1 : 0) - G.a) * Math.min(1, (dt || .016) * (G.on ? 8 : 2)); G.type = regionAt(G.x, G.y); }
     if (pl.view !== v) { if (pl.view && !(pl.view === 'one' && v === 'die') && !(pl.view === 'die' && v === 'one')) pl.fade = 1; pl.view = v; }
-    if (v === 'gate') drawNand(c, S.gate.a, S.gate.b, 1); else if (v === 'job') paintJob(c); else if (v === 'bug') paintBug(c, T); else if (v === 'light') paintLight(c, T); else if (v === 'wall') paintWall(c, T); else paintDie(c, T, S.d, pl); },
+    if (v === 'gate') drawNand(c, S.gate.a, S.gate.b, 1); else if (v === 'job') paintJob(c); else if (v === 'bug') paintBug(c, T); else if (v === 'light') paintLight(c, T); else if (v === 'wall') paintWall(c, T, pl); else paintDie(c, T, S.d, pl);
+    /* the wall itself, at the square's edge: there from the last doubling on */
+    const ww = v === 'die' || v === 'wall' ? 28 * ss(DWALL - .7, DWALL - .03, S.d) : 0; if (ww > .2) { c.fillStyle = K.red; c.fillRect(1000 - ww, 0, ww, 1000); } },
   ui(host, pl) {
     const L = {}; for (const v of ['one', 'die', 'gate', 'job', 'bug', 'light', 'wall']) { L[v] = h('div', 'layer'); host.appendChild(L[v]); }
     /* one transistor: its three parts named, and the bit it holds */
@@ -256,7 +262,7 @@ PL.years = {
     /* the wall */
     lbl(L.wall, w('g.now'), 39.5, 62.5, 'hot'); lbl(L.wall, w('g.gets'), 39.5, 66.8, 'hot wrap').style.maxWidth = '36%'; lbl(L.wall, w('g.twice'), 62, 30.2, 'up');
     btn(L.wall, w('m.wall.go') + ' →', [27, 82, 46], () => S.onWallGo && S.onWallGo());
-    pl.sync = () => { const v = viewAt(S.d); for (const k in L) L[k].classList.toggle('on', k === v);
+    pl.sync = () => { const v0 = viewAt(S.d), v = v0 === 'wall' && (Yr.open ?? 1) <= .75 ? 'die' : v0; for (const k in L) L[k].classList.toggle('on', k === v);
       if (v === 'one') put(bitE, (S.press > .5 ? '1' : '0') + '<small>' + (S.press > .5 ? w('bit.1') : w('bit.0')) + '</small>');
       else if (v === 'die') { const below = G.y + 148 < 840; glass.style.opacity = G.aG; glass.style.left = G.x / 10 + '%'; glass.style.top = (below ? G.y + 148 + 16 : G.y - 148 - 16) / 10 + '%'; glass.style.transform = below ? 'translate(-50%,0)' : 'translate(-50%,-100%)'; glass.style.whiteSpace = 'nowrap'; put(glass, '<b>' + w('reg.' + G.type) + '</b> · ' + w('form.' + formAt(S.d))); }
       else if (v === 'job') { put(jb, w('mo.job.' + S.job + '.v')); if (+jr.value !== S.job) jr.value = S.job; }
@@ -577,8 +583,12 @@ export function mkChart(o = {}) {
   if (window.ResizeObserver) new ResizeObserver(() => fit()).observe(el);
   return { el, fit, paint, X: y => X(y), Yv: v => Y(v), geo: () => g };
 }
-/* the chart's questions, one at a time: the first not yet answered, and what the last answer gave */
-const cqStage = () => (S.cq.stage && !S.done[S.cq.stage] ? S.cq.stage : ['fit', 'knee', 'guess'].find(id => !S.done[id]) || 'done');
+/* the chart's questions, one at a time, and what the last answer gave. They move on with time even unanswered (#635):
+   the pace until the clock's knee (KNEE, 2002), the year the clock stopped from there, guess 2026 in the last
+   generations before the wall (GEN(4), 2020); the one shown is the first not yet answered from there (an answer still
+   moves it on at once), and one chosen with Another › stays until the count passes the next of those years */
+const CQS = ['fit', 'knee', 'guess'], cqFloor = () => (S.d >= GEN(4) ? 2 : S.d >= dAt(KNEE[0]) ? 1 : 0);
+export const cqStage = () => { const f = cqFloor(); return S.cq.stage && !S.done[S.cq.stage] && S.cq.at === f ? S.cq.stage : CQS.slice(f).find(id => !S.done[id]) || CQS.find(id => !S.done[id]) || 'done'; };
 function guessOut(q = S.cq) { const real = 336e9, gv = q.guess || 1, f = gv > real ? gv / real : real / gv, xx = xOf(f), hi = f > 10 && gv > real;
   return { n: sig(gv, 2), x: xx, verdict: w(f <= 2 ? 'cq.guess.v1' : f <= 10 ? 'cq.guess.v2' : hi ? 'cq.guess.v4' : 'cq.guess.v3', { x: xx }) + (hi ? ' ' + src('cerebras-cs4') : '') }; }
 const everyW = e => (e === 1 ? w('cq.every1') : w('cq.every', { n: e }));
@@ -613,9 +623,9 @@ export function mkCQ() {
   el.addEventListener('change', e => { if (e.target.dataset.a !== 'every') return; clearTimeout(ftm); fitYes(); });
   el.addEventListener('click', e => { const a = e.target.closest('[data-a]'); if (!a) return; const k = a.dataset.a, q = S.cq;
     if (k === 'hz') { q.hz = true; q.pick = 'knee'; } else if (k === 'guess') q.pick = q.pick === 'guess' ? null : 'guess';
-    else if (k === 'skip') { const order = ['fit', 'knee', 'guess'].filter(id => !S.done[id]), i = order.indexOf(cqStage()); q.stage = order[(i + 1) % order.length] || null; q.msg = ''; q.pick = q.stage === 'knee' && q.hz ? 'knee' : null; } else return;
+    else if (k === 'skip') { const order = ['fit', 'knee', 'guess'].filter(id => !S.done[id]), i = order.indexOf(cqStage()); q.stage = order[(i + 1) % order.length] || null; q.at = cqFloor(); q.msg = ''; q.pick = q.stage === 'knee' && q.hz ? 'knee' : null; } else return;
     changed('cq'); });
-  onChange(draw); draw(); return el;
+  onChange(draw); draw(); TICK.push(() => { const f = cqFloor(); if (el._f !== f) { el._f = f; draw(); } }); return el;
 }
 /* the guess comes out when 2026 is reached; the clock's question waits for a tap once the clock is on the chart */
 TICK.push(() => { const q = S.cq; if (q.guess && q.maxD >= DWALL - 1e-4 && !S.done.guess) { q.msg = 'guess'; done('guess'); changed('cq'); }

@@ -1,11 +1,11 @@
 import { explore } from './walk.mjs';
 import { S } from './shared.mjs';
 
-export const about = 'the same walk at 390 px, dark; your chip carried by touch; the bench and four labs readable';
+export const about = 'the same walk at 390 px, dark; your chip carried by touch; the bench and the labs readable';
 
 export default async () => { await explore('explore phone', { width: 390, height: 844 }, 'dark'); await carryByTouch(); await readable(); await studioSteps(); await phoneViews(); };
 
-/* the bench and four labs readable on a phone (#374): in each instrument every word stays inside the boxes that hold it
+/* the bench and the labs readable on a phone (#374, #606): in each instrument every word stays inside the boxes that hold it
    (a box that scrolls may hide what is under it, never what is beside it), no word lies over another (figures in a
    drawing keep a little room between them), and the bench stands clear above the card. One move per page, done again
    at every poll: a lab's guess or run, so its figures show */
@@ -57,7 +57,20 @@ async function readable() {
   const BK = '.bsurf:not([hidden]) .bk-r', INST = '.player [data-f2="instrument"]';
   for (const c of [['#/bench/logic/half', BK, '.bsurf .bk-logic .bk-ln'], ['#/bench/check/vote', BK, '.bsurf .bk-check .bk-say'], ['#/bench/check/full', BK, '.bsurf .bk-check .bk-say'],
     ['#/do/prove', BK, '.bsurf .bk-check .bk-say'], ['#/do/evolve', BK, '.bsurf .bk-gates .bk-g'], ['#/do/jobs', INST, '.fitline .fitk'],
-    ['#/do/counter', INST, '.ckpc text.num:not(.want)', '[data-ckp-run]'], ['#/do/light', INST, '.lgtfig text.num ~ text.num ~ text.num ~ text.num', '[data-lgt-guess="bottom"]']]) {
+    ['#/do/counter', INST, '.ckpc text.num:not(.want)', '[data-ckp-run]'], ['#/do/light', INST, '.lgtfig text.num ~ text.num ~ text.num ~ text.num', '[data-lgt-guess="bottom"]'],
+    /* every other lab with an instrument of its own, as it opens (#606); the labs played on a place, the two whose
+       powers of ten are raised in their own text, and the lanes' example of a lab alone are walked by hand (docs/PHONE.md) */
+    ['#/do/agent', INST, INST], ['#/do/sig-heart', INST, INST], ['#/do/piece', INST, INST],
+    ['#/do/floor', INST, INST], ['#/do/maskof', INST, INST], ['#/do/crystal', INST, INST],
+    ['#/do/furnace', INST, INST], ['#/do/vias', INST, INST], ['#/do/etch', INST, INST], ['#/do/bottom', INST, INST],
+    ['#/do/cim', INST, INST], ['#/do/grover', INST, INST], ['#/do/ai-chip', INST, INST], ['#/do/power-curve', INST, INST],
+    ['#/do/quantize', INST, INST], ['#/do/token-energy', INST, INST], ['#/do/prefill', INST, INST],
+    ['#/do/chef', INST, INST], ['#/do/flaky', INST, INST], ['#/do/mortal', INST, INST], ['#/do/dieread', INST, INST],
+    ['#/do/silent', INST, INST], ['#/do/rvrun', INST, INST], ['#/do/noise', INST, INST],
+    ['#/do/thousand', INST, INST], ['#/do/search', INST, INST], ['#/do/halt', INST, INST], ['#/do/ear', INST, INST],
+    ['#/do/corearch', INST, INST], ['#/do/spikes', INST, INST], ['#/do/bridge', INST, INST],
+    ['#/do/dnawta', INST, INST], ['#/do/tiers', INST, INST], ['#/do/trigger', INST, INST], ['#/do/latch', INST, INST],
+    ['#/do/sensor', INST, INST]]) {
     S.at = tag + ' ' + c[0];
     await page.goto(base + 'index.html' + c[0]);
     const ok = await page.waitForFunction(look, c, { timeout: 60000, polling: 1000 }).then(() => true, () => false);

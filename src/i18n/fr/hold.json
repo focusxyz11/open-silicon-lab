@@ -430,6 +430,8 @@
  "hd.land.title": "Une puce, <em>douze défis</em>",
  "hd.land.line": "Cinquante ans d’informatique en une seule puce. Touchez un bloc : ses défis sont marqués sur son bord inférieur.",
  "hd.land.years": "Cinquante ans sous un doigt",
+ "hd.land.say": "Sur une seule puce, en 2026. Encore un doublement : maintenez.",
+ "hd.land.early": "Maintenez, et le compte d’une seule puce double encore une fois.",
  "hd.carry.hint": "Maintenez pour emporter le carré dans votre pile",
  "hd.carry.say": "Le carré que vous teniez se couche sur l’étage de votre puce, et votre pile se déplie autour de lui."
 }

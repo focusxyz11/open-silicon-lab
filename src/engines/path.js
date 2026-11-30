@@ -86,7 +86,8 @@
      The stack computes no second one.
 
    - What if (#572, docs/ONE-WORLD.md §4): a guess the model leans on (src/data/fidelity.js GUESSES: the gate's wire,
-     gate-wire; the block's trip, block-trip; the heat limit, heat-limit) is a parameter of the carry, never a setting:
+     gate-wire; the block's trip, block-trip; the heat limit, heat-limit; the bits a second one bond carries between
+     stacked tiers, bond-rate, #618) is a parameter of the carry, never a setting:
      carry(stack, { assume }) and carryWith(stack, made, { assume }) take any of them by its id, held to its range
      (GUESSES range; block-trip one share wherever it computes, or one for each place it can, by its name: far, near,
      in, flow), and
@@ -102,6 +103,7 @@ import * as SW from './switch.js';
 import { E16 } from './paradigms.js';
 import { runLine, bareChip, fabOf, dieAt, packageOf } from './stations.js';
 import { AREA_FIXED } from './bet.js';
+import { BOND_RATE } from './tiers.js';
 import { RUNGS, HANDS, BY, FID, FORK_BY, GENE_RUNGS, FINE_OF, CHOICES, V_RANGE, EXAMPLE, AIM, FACES, FACE_OF, FACE_STAGE, CARE, DENSITY, LAYER } from '../data/path.js';
 import { PLACED } from '../data/lattice.js';
 import { GUESSES } from '../data/fidelity.js';
@@ -148,10 +150,10 @@ export const TIERS = { few: 1, grid: 1, stack: 4, swarm: 1 };   // the stack: th
 /* the guesses as the carry takes them (#572): today's, and a what-if's. assume sets any guess the carry takes by its id
    (ASSUMES), each held to its range in GUESSES; anything else is today's. A what-if keeps what it set (assumed), and
    its forks stand on today's example carried under it (base), cached by what it set */
-export const ASSUMES = ['gate-wire', 'block-trip', 'heat-limit'];
-export const GUESSED = { gateWire: GATE_WIRE, trip: TRIP, heatLimit: HEAT_LIMIT, assumed: null, base: null };
+export const ASSUMES = ['gate-wire', 'block-trip', 'heat-limit', 'bond-rate'];
+export const GUESSED = { gateWire: GATE_WIRE, trip: TRIP, heatLimit: HEAT_LIMIT, bondRate: BOND_RATE, assumed: null, base: null };
 /* the value a guess has today, by its id */
-export const guessNow = id => ({ 'gate-wire': GATE_WIRE, 'block-trip': Object.assign({}, TRIP), 'heat-limit': HEAT_LIMIT })[id];
+export const guessNow = id => ({ 'gate-wire': GATE_WIRE, 'block-trip': Object.assign({}, TRIP), 'heat-limit': HEAT_LIMIT, 'bond-rate': BOND_RATE })[id];
 const held = (id, v) => { const r = GUESSES[id] && GUESSES[id].range; return Number.isFinite(v) && r ? clamp(v, r[0], r[1]) : null; };
 const BASES = new Map();
 export function guessesOf(assume) {
@@ -171,7 +173,7 @@ export function guessesOf(assume) {
   if (BASES.size >= 64) BASES.clear();   /* a port asked many what-ifs: keep the cache small */
   /* a share of the trip, given as one number, is the trip wherever the stack computes */
   const bt = set['block-trip'], trip = bt == null ? TRIP : typeof bt === 'number' ? Object.fromEntries(Object.keys(TRIP).map(w => [w, bt])) : Object.assign({}, TRIP, bt);
-  const Gs = { gateWire: set['gate-wire'] ?? GATE_WIRE, trip, heatLimit: set['heat-limit'] ?? HEAT_LIMIT, assumed: set, base: null };
+  const Gs = { gateWire: set['gate-wire'] ?? GATE_WIRE, trip, heatLimit: set['heat-limit'] ?? HEAT_LIMIT, bondRate: set['bond-rate'] ?? BOND_RATE, assumed: set, base: null };
   Gs.base = carryOf(A.TODAY, normalFine(EXAMPLE), AIM, REF_COST, null, Object.assign({}, Gs, { assumed: null }));
   BASES.set(key, Gs);
   return Gs;
@@ -305,8 +307,10 @@ function carryOf(g, F, aim, ref, made, Gs = GUESSED) {
   const stall = MISS * lat * fq, full = units * fq / (K.cpi + stall), Ef = 2 * E16.dram * 1e-12;
   const think = K.energy / eS, move = MISS * Ef / (eW * eS), Emi = think + move, tiers = TIERS[g.shape] || 1;
   /* the package (#500): the line's Package station, or (with no record) the same function for your stack's settings. Its
-     tiers run as fast as their links carry their signals and their cooling sheds their heat, the lower of the two */
-  const heat = K.heat * K.cpi / (K.cpi + stall) / eS * tiers, pk = (L.pack && L.pack.tiers === tiers) ? L.pack : packageOf({ pitch: F.pitch, sink: F.sink, tiers });
+     tiers run as fast as their links carry their signals and their cooling sheds their heat, the lower of the two. A
+     what-if on the bond's rate packages the same tiers again at that rate (the line's record holds today's) */
+  const packed = L.pack && L.pack.tiers === tiers, rate = Gs.bondRate ?? BOND_RATE;
+  const heat = K.heat * K.cpi / (K.cpi + stall) / eS * tiers, pk = packed && rate === BOND_RATE ? L.pack : packageOf(packed ? L.pack : { pitch: F.pitch, sink: F.sink, tiers }, rate);
   const limit = Gs.heatLimit * pk.shed, pace = Math.min(1, pk.linked, limit / heat), ips = full * pace;
   const Mh = put('machine', { ips, energy: Emi, power: ips * Emi, moveShare: move / Emi, fetch: Ef * 0.25 / (eW * eS), wrong: K.wrong,
     moving: (move + think * K.moving) / Emi, heat }, { units, latency: lat, think, move, tiers,

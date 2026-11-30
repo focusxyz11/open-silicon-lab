@@ -1,9 +1,9 @@
 /* The twelve challenges of the first page, met on its own picture, never in a window of their own (src/v2/hold.js
-   loads this with the page, which opens on the whole chip, #582; styles: src/styles/holdnotes.css, asked for by the
+   loads this with the page, the whole chip one hold from where it lands, #632; styles: src/styles/holdnotes.css, asked for by the
    shell once the page has drawn, the marks hidden until then by src/styles/hold.css). On the whole chip each block
    wears the challenges played on it as marks on its lower edge: square where one is played on the picture, round where
    on Moore's law, filled once done, the next one not yet done ringed, each with its short name (the fifty years carry
-   seven: their ticks in a row and one name at a time; on a phone, the next of them and how many are done). A tap flies there (go, the page's own goChallenge). In the rail
+   seven: their ticks in a row and one name at a time; on a phone, the next of them and how many are done). A tap flies there (go, the page's own goChallenge). Only the four walls are loud: on the other blocks the marks come up under the pointer or the keyboard's focus (src/styles/hold.css, #632). In the rail
    at the left each chapter carries its ticks beside its name. What a challenge asks, its question and its lab are on
    its block's cards already, so they are not said again here.
    marks({ blks, rail, go }): blks, the chip's blocks by id; rail, the chapters' nav; go(id) flies to a challenge. */

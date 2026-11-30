@@ -46,7 +46,8 @@ export const ENGINES = {
   switch: 'src/engines/switch.js', strands: 'src/engines/strands.js',
   timing: 'src/engines/timing.js', rules: 'src/engines/rules.js', arch: 'src/engines/arch.js', path: 'src/engines/path.js',
   floorplan: 'src/engines/floorplan.js', placer: 'src/engines/placer.js',
-  latch: 'src/engines/latch.js', sensor: 'src/engines/sensor.js', body: 'src/engines/body.js', emerge: 'src/engines/emerge.js'
+  latch: 'src/engines/latch.js', sensor: 'src/engines/sensor.js', body: 'src/engines/body.js', emerge: 'src/engines/emerge.js',
+  time: 'src/engines/time.js'
 };
 
 const C = by => ({ f: 'computed', by });
@@ -118,7 +119,9 @@ export const LEVELS = {
 export const LENSES = {
   geo: C('plan'), eff: C('budget'), copy: C('mortal'), perfect: C('chip'), dig: C('noise'), physics: C('paradigms'), human: C('bench'),
   /* where the first work is done: the seeing engine's frames and E16's energies; what parts do together: gate by gate */
-  body: C('body'), emerge: C('emerge')
+  body: C('body'), emerge: C('emerge'),
+  /* the memory wall: two paces compounded from Wulf and McKee's figures (facts.json memory-wall), the time engine's */
+  time: C('time')
 };
 /* two lenses held, where one model computes the pair (the key is pairOf's: a.b) */
 export const PAIRS = { 'eff.geo': C('lens'), 'dig.physics': C('lens'), 'copy.physics': C('paradigms') };
@@ -142,7 +145,8 @@ export const GUESSES = {
      as much, is a maker's claim (facts.json in-chip-cooling): from a third of a cold plate to that */
   'heat-limit': GUESS('path', 'HEAT_LIMIT', [50, 450]),
   /* the bits a second one bond between stacked tiers carries (tiers.js BOND_RATE, 1e9, #500): what the links between tiers
-     carry at the Package station. Ranged, not yet a parameter: the Package station (src/engines/stations.js) sets it */
+     carry at the Package station (src/engines/stations.js packageOf), and so the share of their signals the machine's
+     tiers pass. A parameter of the carry since #618 (path.js ASSUMES): from a tenth of today's guess to ten times it */
   'bond-rate': GUESS('tiers', 'BOND_RATE', [1e8, 1e10])
 };
 

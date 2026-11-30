@@ -1,5 +1,5 @@
 /* A card for each core question (#517, src/v2/qcard.js at #/q/<id>): every question has its card and its words, every
-   number in a True line has its fact, a card shows one question only (never a row of the fifteen), and the two
+   number in a True line has its fact, a card shows one question only (never a row of the sixteen), and the two
    small engines its pictures need: an elementary cellular automaton and fixed or fluid. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -16,7 +16,7 @@ const EN = readWords();
 useTexts(EN);
 const FACTS = Object.fromEntries(JSON.parse(readFileSync(new URL('../src/data/facts.json', import.meta.url), 'utf8')).facts.map(f => [f.id, f]));
 const ALL = QUESTIONS.map(q => q.id);
-/* every core question has its card (the two added on 28 November got theirs with #566) */
+/* every core question has its card (the two added on 28 November got theirs with #566, the question on time with #627) */
 const IDS = ALL;
 
 test('every core question has a card, and every card is a core question', () => {
@@ -54,9 +54,10 @@ test('every number in a True line is in one of its facts (years aside), and ever
   }
   assert.ok(/2004/.test(FACTS['rule110-cook'].value) && /Cook/.test(FACTS['rule110-cook'].source), 'Rule 110: Cook 2004');
   assert.ok(/1980/.test(FACTS['emerge-kesten-1980'].value) && /Kesten/.test(FACTS['emerge-kesten-1980'].source), 'a way across at half: Kesten 1980');
+  assert.ok(/Gray/.test(FACTS['five-minute-1986'].source) && /Gray/.test(FACTS['five-minute-1997'].source), 'the five-minute rule: Gray, 1986 and 1997');
 });
 
-test('a card renders one question only: never a row, list or menu of the fifteen', async () => {
+test('a card renders one question only: never a row, list or menu of the sixteen', async () => {
   const { cardHtml, footOf, risesOf, meetsOf } = await import('../src/v2/qcard.js');
   for (const id of IDS) {
     const h = cardHtml(id);
@@ -66,7 +67,7 @@ test('a card renders one question only: never a row, list or menu of the fifteen
     assert.deepEqual(others, [], id + ': another question written on its card');
     const marks = (h.match(/data-meet="/g) || []).length;
     assert.equal(marks, meetsOf(id).length, id + ': only the questions it meets, as marks');
-    assert.ok(marks < ALL.length - 1, id + ': it meets fewer than all the others, so its marks are never the fifteen');
+    assert.ok(marks < ALL.length - 1, id + ': it meets fewer than all the others, so its marks are never the sixteen');
     /* where it lives is read from the frame's data: a lit cell for each level with its mark, each rung where it rises */
     const lit = footOf(id).reduce((s, p) => s + p.levels.filter(l => l.on).length, 0);
     assert.equal(lit, footOf(id).reduce((s, p) => s + p.levels.filter(l => MARKS[l.d] && MARKS[l.d][id]).length, 0));
