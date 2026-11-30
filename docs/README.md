@@ -24,7 +24,7 @@ Six documents describe the shape, at different heights. Start with CONCEPT for t
 | [WORLD.md](WORLD.md) | What the chip world holds: a chip's life round the loop, every place's inside, the card's three faces, the island that grows |
 | [INTERACTION.md](INTERACTION.md) | What moving through the lab feels like: one world, one camera, one card; its moves and the continuity contract now live in ONE-WORLD §3 |
 | [FRAME.md](FRAME.md) | The dive's data model (depths, portals, threads, stops) and where each core question has a form; partly *history* (its framing became SYSTEM's grid, its eleven threads the earlier framework) |
-| [QUESTIONS.md](QUESTIONS.md) | The core questions (fifteen since 28 November 2026; FRAME13.md until 30 November): the hidden framework, met as lenses one at a time |
+| [QUESTIONS.md](QUESTIONS.md) | The core questions (sixteen since 30 November 2026; FRAME13.md until 30 November): the hidden framework, met as lenses one at a time |
 | [PATH.md](PATH.md) | The spine, from matter to mind: seven rungs, *Your stack*, architectures as forks ([prototype](prototypes/stack/)); the studio and the fab as its faces ([prototype](prototypes/faces/)) |
 | [WAYS-IN.md](WAYS-IN.md) | Every way into the lab, where it lands and how much a newcomer must understand there ([prototype](prototypes/ways-in/)) |
 | [CHIP.md](CHIP.md) | One record of your chip: how the studio, the line and its machines, the simulations and the carry share one chip ([prototype](prototypes/studio-fab/)) |

@@ -41,7 +41,7 @@ The lab is made of five layers. Each one makes sense from its own angle. They ar
 
 | Layer | In one line | Read more |
 | --- | --- | --- |
-| **Questions** | Fifteen core questions are the hidden frame: everything is filed under them, and they are met on the picture one at a time | [QUESTIONS.md](QUESTIONS.md) |
+| **Questions** | Sixteen core questions are the hidden frame: everything is filed under them, and they are met on the picture one at a time | [QUESTIONS.md](QUESTIONS.md) |
 | **World** | One grid, a chip's life across and scale down, seen through a few kinds of camera | [SYSTEM.md](SYSTEM.md), [ONE-WORLD.md](ONE-WORLD.md) |
 | **Spine** | *Your stack*: seven rungs from matter to mind, each made of the one below | [PATH.md](PATH.md) |
 | **Engines** | Small, tested models that check every challenge and compute what the pictures show | [ARCHITECTURE.md](ARCHITECTURE.md), [LABS.md](LABS.md) |
@@ -104,7 +104,7 @@ flowchart LR
 
 ## 6. The questions: a hidden frame
 
-The lab is framed by fifteen core questions. **They are never shown as a list on the site.** Each is a **lens**: at any level, a question that lives there leaves a small mark beside the part it is about (at most three while you look). Tap one and the world drains to grey while what the question is about rises. A question also rises by itself when your stack makes it real.
+The lab is framed by sixteen core questions. **They are never shown as a list on the site.** Each is a **lens**: at any level, a question that lives there leaves a small mark beside the part it is about (at most three while you look). Tap one and the world drains to grey while what the question is about rises. A question also rises by itself when your stack makes it real.
 
 A core question must be open (no preset answer), hold up the whole framework, go beyond chips, pull people in, and lead deeper. The benchmark is the first one.
 
@@ -230,7 +230,7 @@ Every replaced version is kept on a named branch, so nothing is lost and earlier
 
 ## 11. Where it is heading, and what is still open
 
-**Now:** one world (the shared state, the six moves and a design system for how a picture explains), the fifteen questions as the spine, the studio and the factory as two faces of the same rungs, and a simpler phone version.
+**Now:** one world (the shared state, the six moves and a design system for how a picture explains), the sixteen questions as the spine, the studio and the factory as two faces of the same rungs, and a simpler phone version.
 
 **First priority:** the next generation of computer architecture: machines built from shared blocks for each need, inventing a transistor, growing architectures that do not exist yet, and new ways to compute (light, spikes, reversible logic, dataflow) as matter for the stack. See [ROADMAP.md](ROADMAP.md).
 

@@ -1,6 +1,6 @@
 # Status
 
-Where the lab stands now, and what is still open. Read this first when starting a new session. The direction is in [ROADMAP.md](ROADMAP.md), ideas not yet picked are in [IDEAS.md](IDEAS.md), how we work is in [WORKFLOW.md](WORKFLOW.md), and the map of every document is [README.md](README.md). What each night built and left open, with its numbers, is history in [FINISHED.md](FINISHED.md) (*The nights*); the owner's decisions and their reasons are in [DECISIONS.md](DECISIONS.md). Last updated 30 November 2026 (#621), after the nightly build of 28–29 November.
+Where the lab stands now, and what is still open. Read this first when starting a new session. The direction is in [ROADMAP.md](ROADMAP.md), ideas not yet picked are in [IDEAS.md](IDEAS.md), how we work is in [WORKFLOW.md](WORKFLOW.md), and the map of every document is [README.md](README.md). What each night built and left open, with its numbers, is history in [FINISHED.md](FINISHED.md) (*The nights*); the owner's decisions and their reasons are in [DECISIONS.md](DECISIONS.md). Last updated 30 November 2026, after the nightly build of 29–30 November (eighteen tasks in three waves on three trains, #650, #655 and #657; see *The nights* in FINISHED.md).
 
 ## Where it stands
 
@@ -10,19 +10,19 @@ The lab is live at https://opensilicon.cc/ (`index.html`): one world, seen by di
 
 **One frame, three modes** (`src/v2/frame2.js`, `src/styles/frame.css`). Look: the picture is the stage and its words a caption at the bottom left. Do: a lab's instrument is the stage, its goal as meters across the top and its controls in the side panel (under it on a phone). Read: a column of about 70 characters with its picture pinned beside it. A place's card has one home per mode whatever the way in. The way in (*Go inside*) and the way along (*Next →*) are buttons on the picture; levels are in · out, steps are along (`src/engines/way.js`). On a phone the card is a sheet at three heights.
 
-**The first page, Hold** (`#/`, `src/v2/hold*.js`, `src/data/hold.js`, [HOLD.md](HOLD.md)). Fifty years of computing under one finger: one square of silicon that splits at every doubling while you hold, four moments to try on the way, then past the wall one chip of twelve blocks, each a wall or a way past it with its challenges as marks, and your stack as the way on. It opens on the whole chip (`#/hold/chip`, decided 28 November); the next landing, one doubling short of the wall, is decided and waits for #632. Translated into Chinese, French and Spanish. It loads only `base.css` and `hold.css` and stays inside its budgets ([ARCHITECTURE.md](ARCHITECTURE.md), "What loads when").
+**The first page, Hold** (`#/`, `src/v2/hold*.js`, `src/data/hold.js`, [HOLD.md](HOLD.md)). Fifty years of computing under one finger: one square of silicon that splits at every doubling while you hold, four moments to try on the way, then past the wall one chip of twelve blocks, each a wall or a way past it with its challenges as marks, and your stack as the way on. `#/` lands one doubling short of the wall (decided 29 November, built #632): the full square at 336 billion, one line, the way back to 1971 and the hold; the first hold fails against the wall, then pulls back to the whole chip (`#/hold/chip`, quieter: only the four walls loud), and a failing block keeps its red edge until you try it (#617). Once the camera lands on a block only its own cards are in view (#634), the wall card shows only at the wall (#635), and on a phone each block's one card opens with its name (#636). `?land=early` lands one doubling earlier, for the owner to compare. Translated into Chinese, French and Spanish. It loads only `base.css` and `hold.css` and stays inside its budgets ([ARCHITECTURE.md](ARCHITECTURE.md), "What loads when").
 
-**Your stack, the spine** (`#/stack`, `src/v2/stack/`, [PATH.md](PATH.md), [ONE-WORLD.md](ONE-WORLD.md)). Seven rungs from atom to mind, each made of the one below; every rung's carry hands up what it costs (`src/engines/path.js`, `carry()`). Along turns every plate between as designed, as made and as used (`#/stack/<face>/<rung>`). A lens repaints all seven plates, and two can be held as a chain, a fork or a front (`src/engines/stacklens.js`). The stage is a material, how sure each thing is shows as grain with the model horizon, the mind has a heartbeat, and after every dial the stack says what moved most. *Grow an architecture* is played in its Do; the island's Lab, the lattice and the dive's chip all lead into it.
+**Your stack, the spine** (`#/stack`, `src/v2/stack/`, [PATH.md](PATH.md), [ONE-WORLD.md](ONE-WORLD.md)). Seven rungs from atom to mind, each made of the one below; every rung's carry hands up what it costs (`src/engines/path.js`, `carry()`). Along turns every plate between as designed, as made and as used (`#/stack/<face>/<rung>`). A lens repaints all seven plates, and two can be held as a chain, a fork or a front (`src/engines/stacklens.js`). The stage is a material, how sure each thing is shows as grain with the model horizon, the mind has a heartbeat, and after every dial the stack says what moved most. The lab's ghost run stands beside it: the next link of `THREAD`, computed from your stack (`src/engines/thread.js`), drawn as a dotted dial to take or ignore (#615). Your switch from *Invent a transistor* can be your chip's switch, carried in the address (`version` = `<recipe>@<switch>`) and up the carry (#611). *Grow an architecture* is played in its Do; the island's Lab, the lattice and the dive's chip all lead into it.
 
-**The dive, the flights and one chip** (`src/app/`, `src/v2/level3d.js`, [FRAME.md](FRAME.md)). The dive (`#/dive/<level>`) is the one way down through a chip, to the atom; the chip's layers (`#/chip/<row>/build`) are the same levels as made. The data centre, a phone and a car are flown through in 3D, each handing over to the dive's chip where the flight ended. Every level of a flight and a dive has something to look for (`src/data/seek.js`), except the car's flight.
+**The dive, the flights and one chip** (`src/app/`, `src/v2/level3d.js`, [FRAME.md](FRAME.md)). The dive (`#/dive/<level>`) is the one way down through a chip, to the atom; the chip's layers (`#/chip/<row>/build`) are the same levels as made. The data centre, a phone and a car are flown through in 3D, each handing over to the dive's chip where the flight ended. Every level of a flight and a dive has something to look for (`src/data/seek.js`), except the car's flight. The dive's levels wear grain (how sure) and the rail draws the model horizon (#618).
 
 **The studio, the factory and your chip** (`src/v2/studio/`, `src/engines/stations.js`, `src/engines/chiprecord.js`, [CHIP.md](CHIP.md)). `#/studio/<level>` is your chip as designed, die to switch with one camera; `#/fab/<step>` is each station of the line inside, your wafer and one switch as made, with the line's care set where it happens, and `#/fab/pkg` the package (hybrid bonds, coolant in the silicon). The bench is a live design from the job to the masks (`src/v2/bench.js`). One record of your chip carries through all of them.
 
-**The core questions as lenses** (`src/data/frame.js`, `src/engines/frame.js`, `src/engines/lens.js`, [QUESTIONS.md](QUESTIONS.md)). Fifteen since 28 November (Body and world and Emergence the newest), the hidden framework: everything is filed under them, each is met as a mark on the picture, at most six live at a level (`MAX_AT`), and one is shown at a time. Each has a card (`#/q/<id>`); a level with its lens has an address (`#/on/<lens>/<address>`); questions from the field lead where they are at home (`src/data/questions.js`).
+**The core questions as lenses** (`src/data/frame.js`, `src/engines/frame.js`, `src/engines/lens.js`, [QUESTIONS.md](QUESTIONS.md)). Sixteen since 30 November (the question on time the newest, #625 to #627; Body and world and Emergence on 28 November), the hidden framework: everything is filed under them, each is met as a mark on the picture, at most six live at a level (`MAX_AT`), and one is shown at a time. Each has a card (`#/q/<id>`); a level with its lens has an address (`#/on/<lens>/<address>`); questions from the field lead where they are at home (`src/data/questions.js`).
 
 **Labs and challenges** (`src/data/labs/`, `src/v2/labs/`, [LABS.md](LABS.md)). Every challenge is played in Do where it lives; `CHALLENGES` in `src/v2/game.js` gathers each lab's from its declaration. They run round the loop: design in the studio and at the Lab (Run your core on your own slice, Change your core), the factory line one lab per step, test, ship, use, and down the dive to Invent a transistor at the switch.
 
-**The next architecture** (the owner's first priority, labelled `priority`; [MACHINES.md](MACHINES.md), ROADMAP "First"). Machines from shared blocks (`#/machines`): a machine for one need, each block software, a circuit or new matter, an agent assembling and the person deciding. New ways to compute each have a lab (`src/engines/paradigms.js`: compute in memory, spikes, light, reversible logic, dataflow, p-bits, quantum search). Grow an architecture that does not exist yet (`src/engines/arch.js`), with stepping stones, a family tree and an open genome; the field of every attempt is read from the ledger, in season 2 since 28 November (`src/data/field.js`). Invent a transistor (`#/do/transistor`, `src/engines/switch.js`) keeps your switch as matter for Machines. The lattice of matter and layers (`#/log/lattice`) shows what exists in each cell.
+**The next architecture** (the owner's first priority, labelled `priority`; [MACHINES.md](MACHINES.md), ROADMAP "First"). Machines from shared blocks (`#/machines`): a machine for one need, each block software, a circuit or new matter, an agent assembling and the person deciding. New ways to compute each have a lab (`src/engines/paradigms.js`: compute in memory, spikes, light, reversible logic, dataflow, p-bits, quantum search). Grow an architecture that does not exist yet (`src/engines/arch.js`), with stepping stones, a family tree and an open genome; the field of every attempt is read from the ledger, in season 2 since 28 November (`src/data/field.js`). Invent a transistor (`#/do/transistor`, `src/engines/switch.js`) makes your switch your chip's switch (#611); everyone's switch attempts are ledger `try` entries drawn as points on the 60 mV front, and the open port can try one (`try_switch`, #612). The stack's race draws this season's ledger attempts at your recipe as other runs, and the port's answers equal the lab's (#613). The lattice of matter and layers (`#/log/lattice`) shows what exists in each cell, what you made there and how many attempts the ledger holds, with your stack's path (#614).
 
 **Puzzles, the ledger and the open port** (`community/ledger/`, `src/engines/ledger.js`, `src/engines/api.js`, [MCP.md](MCP.md)). Two puzzles run through every level: where the energy of one AI answer goes (`src/engines/budget.js`, *Follow the joule*) and how a chip is right when its parts are not (`src/engines/errors.js`, *Catch the silent errors*). Attempts, choices, genes and purposes are ledger entries, one file each, replayed, and guarded in CI (`scripts/ledger-guard.mjs`); agents join through the open port (`npm run mcp`).
 
@@ -30,7 +30,7 @@ The lab is live at https://opensilicon.cc/ (`index.html`): one world, seen by di
 
 **Listen** (`src/v2/sound.js`, `src/engines/listen.js`). At the block one second of sound is one nanosecond of the chip, with the ear test *Listen and tell*; on for everyone, off until tapped.
 
-**The phone** ([PHONE.md](PHONE.md)): a simpler design on purpose, written down per view; the global pass of 28–29 November filed what is left as tasks (below).
+**The phone** ([PHONE.md](PHONE.md)): a simpler design on purpose, written down per view; every row of the global pass of 28–29 November now says *Yes* (the last ones built on 29–30 November: your stack, the blueprint, What if?, the studio, every lab, the first page).
 
 ## Decisions to keep
 
@@ -46,57 +46,54 @@ The lab is live at https://opensilicon.cc/ (`index.html`): one world, seen by di
 
 ## Open
 
-Everything still open, checked against the code and the open issues on 30 November 2026, grouped by part. An item an issue covers cites it; the issue is labelled `task`, and its pull request says `Closes #<number>`. The nightly plan of 29 November is #638.
+Everything still open, checked against the code and the open issues on 30 November 2026, grouped by part. An item an issue covers cites it; the issue is labelled `task`, and its pull request says `Closes #<number>`. The nightly plan of 29 November is #638, with the night's report.
+
+### For the owner
+
+- **#637, one card per block after the wall:** prototyped on `claude/proto-637` (the leak in both forms, `?card=1#/hold/leak`, screenshots on the issue). Pick A or B there; a later night builds it for all ten blocks.
+- **#631, the studio's smoke section on CI:** fixed in the view (the cause was the web fonts, not the renderer). Adding `studio` back to CI is yours: take it out of `NOT_IN_CI` in `scripts/smoke/owners.mjs` and add it to the `stack and cards` line of `.github/workflows/ci.yml` in one change.
+- **#626's field questions:** built with the default (Gray and Putzolu's five-minute rule, Bennett's logical reversibility); RAIDR and Wirth's lean software are proposed in #646, not built.
+- **The question on time** only joins levels that already hold six lenses (`MAX_AT`); at the chip it would push out Perfect fails, and its repaint at the block cannot be opened in the dive until a lens there makes room.
 
 ### The next architecture (`priority`)
 
-- Your switch is not yet your chip's switch and does not climb your stack: *Invent a transistor* keeps it only as matter for Machines (`plan.sw`, `src/v2/labs/switch.js`). #611.
-- Switch attempts are not ledger entries: a `try` has no switch field (`src/engines/ledger.js`). #612.
-- Grow an architecture: its attempts as runs on the race, and port tools to try a recipe and read the attempts. #613.
-- The lattice does not yet show what you made and what was grown in each cell (`src/v2/lattice.js`). #614.
 - Machines' challenges (`GOALS` in `src/data/blocks.js`) are not in the game's `CHALLENGES`, so a win grows nothing on the island.
 - A question asked at mind is refused by the ledger, which checks `DEPTHS` (`src/engines/ledger.js`), and the open port does not list it.
 - Engines with no view yet: the cluster's network (`clusterNetwork` in `src/engines/aiserve.js`), the pipeline and its stalls (`schedule` in `src/engines/clockpower.js`), the junction (`junction` in `src/engines/dope.js`). Light is one interferometer, not a mesh; the blueprint's spikes station still leads to Machines (`src/data/blueprint.js`), not to the spikes lab.
+- The ledger's architecture attempts are all of the closed season 1, so the race's other runs and the lattice's attempt counts show nothing until someone keeps an attempt this season.
+- Grow an architecture on the open port with agents proposing forks (ROADMAP "First", after #613): not filed.
 
 ### The main thread and one world (`priority`)
 
-- The lab's ghost run beside your stack (`THREAD` in `src/data/thread.js` is data, not yet drawn). #615.
-- What the One World night left in the address and the carry: typed addresses and plain links log as undeclared routes, no view writes `version`, ↑ at a view's top does not pull back into the Map, a lens picked by hand stays out of the address, the Map lights no stage, holding carries your chip but not a question. #616.
-- The first sixty seconds, and the 90-second test on the live site. #617 (waits for #616 and #632).
-- Engine gaps: nothing rises at 1 V (no `RISES` row for heat over the limit); `bond-rate` is still a guess, not a parameter (`src/data/fidelity.js`); the dive's levels wear no grain (`grainOf` and `horizonAt` in `src/v2/fid.js` are not used by `src/v2/glue/flat.js`). #618.
+- The 90-second test with three real newcomers is still to do (`docs/ONE-WORLD.md` §7 has the walk of 30 November).
+- The engines' guesses (`heat-limit`, `bond-rate`) have no dial drawn in a view yet; the port's `carryOut` (`src/engines/api.js`) gives pace and `by` but not `linked`, and `docs/MCP.md`'s `what_if` row does not list `bond-rate`.
+- The studio's Arrange does not write `version` yet (#616 left it to the studio).
+- A carry from the first page's last block moves the camera to the gate with the question's lens open; whether it should stay on the chip is the owner's call.
 
 ### The first page
 
-- The first view lands one doubling short of the wall (decided 29 November). #632.
-- After the wall: only a block's own cards in view (#634); the wall card only at the wall, clear of the hold button (#635); every block names itself on a phone (#636); one card per block, no numbered badges (#637, held for the owner in #638).
-- The styles are nearly spent: `base.css` + `hold.css` are 61,296 of 61,440 bytes. #619.
-
-### The studio, the factory and the line
-
-- `#/line/pkg` still leads to its dive: `FAB` in `src/v2/glue/flat.js` lacks `pkg`. #619.
-- On a phone the studio should frame its die and memory together, and its chooser fit. #602.
-- The studio's smoke section does not run on CI (the masks beside the die are not found on the software renderer). #631.
+- On a phone the landing leaves an empty strip between the square and the count, where Moore's law will rise; the source mark after the landing line can wrap alone in Spanish and French.
+- On a phone the way back to the chip is the small chip in the bar, which a newcomer may not find; the phone's block buttons say "the leak" where the desktop says "The leak".
+- The four moments in the fifty years still carry numbered badges (#637 is about the blocks after the wall).
 
 ### The core questions
 
-- A sixteenth, the question on time: in the frame with its marks (#625), its field questions and meetings (#626), its card and repaint (#627).
 - Some code files' names no longer say what they hold (`src/data/home.js` and `src/engines/home.js` serve the map of stations, `src/v2/home.js` the blueprint): the renames are listed in #622's pull request, for a night when no build runs in parallel.
-
-### The phone
-
-- Your stack as full-width plates (#603); the blueprint's wheel readable, its stations as a list (#604); What if? folds its sheet while a lever moves (#605); every lab and challenge walked at 390 px (#606).
+- The question on time is not yet on the stack's repaint (`src/engines/stacklens.js`) and has no `RISES` row.
 
 ### The ledger, the port, facts and words
 
 - The engines `timing`, `rules`, `verilog` and `bits` are not in the open port (`src/engines/api.js`, `scripts/mcp.mjs`).
 - The purpose form (`.github/ISSUE_TEMPLATE/purpose.yml`) does not ask for a season.
 - No fact in `src/data/facts.json` is of kind `peer` yet, so no landmark draws as peer-reviewed; `hala-point` is kinded `reported` though its source is Intel.
-- Your stack's words are English only (no `stack.json` under `src/i18n/<lang>/`).
+- Your stack's words are English only (no `stack.json` under `src/i18n/<lang>/`; the ghost run's `sk.ghost.*` too).
 - Energy per token is played in the island's place card, not at the rack in the flight (`doHome` in `src/engines/way.js` knows only the bench, the dive and the line).
 
 ### Checks and tools
 
-- `src/v2/material.js` has no entry in `scripts/smoke/owners.mjs`, so CI treats a change to it as core; some smoke checks are unsteady on CI (`flights`, `home`, `frame`). #619.
+- Local smoke runs use fallback fonts (Google Fonts is blocked in the cloud sandbox) and miss overflows that CI's real web fonts show; serve the fonts from npm's `@fontsource` packages to reproduce CI.
+- `explore-phone` now opens every lab (#606) and takes about 370 s on CI instead of 69 s.
+- `ways`' studio steps (`#/bench/check`) and `flights`' hand-back failed once each on a slow CI runner tonight and passed on a rerun.
 
 ### For the owner: models to decide
 
@@ -111,7 +108,7 @@ Everything still open, checked against the code and the open issues on 30 Novemb
 
 ## Know before you start
 
-- **The first page's budgets:** under 420 KB of JavaScript before its idle preload, and `base.css` + `hold.css` under 60 KB, which has about 150 bytes left. Anything new on the first page loads after it has drawn, as `src/v2/holdisle.js` and `src/v2/holdnotes.js` do, or takes something out first.
+- **The first page's budgets:** under 420 KB of JavaScript before its idle preload, which has only about 500 bytes left, and `base.css` + `hold.css` under 60 KB, which has about 2.5 KB left (#619 freed it from `base.css`). Anything new on the first page loads after it has drawn, as `src/v2/holdisle.js` and `src/v2/holdnotes.js` do, or takes something out first.
 - The smoke test plays every lab to its win (`playLab` in `scripts/smoke/labs.mjs`, each lab's own moves in `scripts/smoke/labs/<lab>.mjs`): it polls with `evaluate`, because `waitForFunction` does not wait for an async predicate, and it reads the challenge's own card (`.player[data-ch="<id>"]`).
 - Run `npm test` before every push. CI also runs the browser smoke test (`npm run test:browser`) on desktop and phone with a software renderer. It is slow (on CI it runs as five groups side by side, about 4 to 9 minutes each; one run alone takes far longer on a small machine), so its checks poll instead of waiting fixed times.
 - Locally, install Playwright with `npm install --no-save playwright` (never commit `node_modules`). `localStorage['osl-quality']` set to `'flat'` skips 3D for speed; `'keep'` forces it.
