@@ -19,7 +19,7 @@ the design state, the scale and the question whenever it can.
 The code shows the same thing. *Where you are* is said five ways, each added when its view was built: the loop's stages
 in the bar, places on the island, faces on the stack, steps in the studio and on the line, and years on Hold.
 `docs/WAYS-IN.md` measures the cost: the same *Design* button lands on five kinds of place, depending on where you stand.
-The documents also name three spines: the loop (`WORLD.md`), the path (`PATH.md`) and the core questions (thirteen until 28 November, fifteen since).
+The documents also name three spines: the loop (`WORLD.md`), the path (`PATH.md`) and the core questions (thirteen until 28 November, fifteen until 30 November, sixteen since).
 
 Most parts of a system already exist: one record of your chip (`CHIP.md`), *along keeps the level*, the four marks of
 how true (`SYSTEM.md` §4b), the lenses (`QUESTIONS.md`), the carry and its conditions (`PATH.md`, `RISES`). What was
