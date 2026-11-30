@@ -37,7 +37,7 @@ export default async function run() {
         }
         return bad.slice(0, 4); }; });
     const play = (what, fn, arg, timeout = 15000) => hp.waitForFunction(fn, arg, { timeout }).catch(() => problems.push(tag + ': ' + what));
-    /* the fifty years from their own start (the page itself opens on the whole chip: landing(), at the end) */
+    /* the fifty years from their own start (the page itself lands one doubling short of the wall: landing(), at the end) */
     await hp.goto(base + 'index.html#/hold/years');
     await play('the first page does not open as one chip, with its small chip and its twelve challenges in the bar', () => !document.getElementById('home').hidden && !!window.__hold && document.querySelectorAll('#hd-root .dblk .plate').length === 11 &&
       document.querySelectorAll('.bar .hbar .d-map button').length === 12 && document.querySelectorAll('.bar .hbar .tally [data-ch]').length === 12, null, 20000);
@@ -212,7 +212,7 @@ export default async function run() {
 
 /* the address says where the camera is, and what you did is kept (#418, #419): a block and a year are written into the
    address in place, as the camera settles, and a reload, day or night, or a new language lands there again; a challenge
-   done is still counted after a reload, and the Map shows it with the lab's; #/ alone opens at the start. Readable
+   done is still counted after a reload, and the Map shows it with the lab's; #/hold/years alone opens at the start. Readable
    without seeing it, playable without a mouse (#420): one heading, every picture named, one polite voice, and from the
    top of the page "skip to the story" first, then the story */
 async function kept() {
@@ -266,7 +266,7 @@ async function kept() {
   await play('the Map does not show the first page\'s challenges, with the one done', () => document.querySelectorAll('#page:not([hidden]) .wm-first .wm-dots a').length === 12 && document.querySelectorAll('#page .wm-first .wm-dots a.on[href="#/hold/eras"]').length === 1, null, 60000);
   await kp.evaluate(() => { location.hash = '#/you'; });
   await play('your log does not list the first page\'s challenges, with the one done', () => document.querySelectorAll('#page:not([hidden]) [data-first] .dochip').length === 12 && document.querySelectorAll('#page [data-first] .dochip.done').length === 1, null, 60000);
-  /* #/hold/years opens at the start of the fifty years; #/ alone on the whole chip (landing()) */
+  /* #/hold/years opens at the start of the fifty years; #/ alone one doubling short of the wall (landing()) */
   await kp.goto(base + 'index.html?lang=en#/hold/years'); await open();
   await play('#/hold/years does not open at the start', () => window.__hold.state().d < .1 && !window.__hold.state().chip && document.getElementById('home').scrollTop < 5 && location.hash === '#/hold/years');
   await kp.close();
@@ -444,9 +444,12 @@ async function fetched() {
   await fp.close();
 }
 
-/* the landing (#582): #/ opens on the whole chip with its twelve challenges, with no flight and no sweep (the four walls
-   shown failed, quietly), and a reload keeps it; one tap on the way into the fifty years reaches 1971 (#/hold/years);
-   #/hold/chip means the same as #/. On a desktop and a phone, by night and by day */
+/* the landing (#632): #/ opens on now, one doubling short of the wall: the full square at 336 billion, the count, one
+   line and the blue way back to 1971, the hold button; Moore's law and the wall's card wait, and a reload keeps it. The
+   first hold fails against the wall (what a generation gives opens, the card arrives) and the same hold pulls the camera
+   back to the whole chip, its four walls failed (#/hold/chip); the blue way, and scrolling back up, reach 1971
+   (#/hold/years). #/hold/chip opens the whole chip, quiet but for its four walls; ?land=early lands one doubling
+   earlier. On a desktop and a phone, by night and by day */
 async function landing() {
   const { browser3d, base, problems } = S;
   for (const [w, h, scheme] of [[1280, 800, 'dark'], [390, 844, 'light'], [1280, 800, 'light'], [390, 844, 'dark']]) {
@@ -454,15 +457,33 @@ async function landing() {
     lp.on('pageerror', e => problems.push(tag + ': ' + e.message));
     await lp.addInitScript(sc => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-theme', sc); localStorage.removeItem('osl-hold'); } catch (e) { /* no storage */ } }, scheme);
     const play = (what, fn, arg, timeout = 20000) => lp.waitForFunction(fn, arg, { timeout }).then(() => true, () => { problems.push(tag + ': ' + what); return false; });
-    const onChip = () => { const H = window.__hold; if (!H) return false; const s = H.state(), sc = document.querySelector('#hd-root .d-scan'), t = document.querySelector('#hd-root .d-title .d-yrs');
-      return s.chip && !s.fly && (location.hash || '#/') === '#/' && document.querySelectorAll('#hd-root .dblk.viol.found').length === 4 && !!sc && +getComputedStyle(sc).opacity === 0 &&
-        document.querySelectorAll('#hd-root .dblk .h-chm .hc-t').length === 12 && !!t && t.getBoundingClientRect().width > 0 && +getComputedStyle(t.closest('.d-title')).opacity > .5; };
+    const landed = () => { const H = window.__hold; if (!H) return false; const s = H.state(), seen = e => { for (let p = e; p && p.id !== 'hd-root'; p = p.parentElement) { const c = getComputedStyle(p); if (c.display === 'none' || c.visibility === 'hidden' || +c.opacity < .05) return false; } return true; };
+      const ph = innerWidth < 500, cnt = document.querySelector(ph ? '#hd-root .d-ycard .count' : '#hd-root .b-hud .count'), a = document.querySelector(ph ? '#hd-root .d-ycard .d-yrs' : '#hd-root .b-hud .d-yrs'), b = document.querySelector('#hd-root .b-hold .holdbtn'), wc = document.querySelector('#hd-root .card.wall');
+      return !s.chip && !s.fly && s.d > 38.2 && (location.hash || '#/') === '#/' && !!cnt && /336/.test(cnt.textContent) && seen(cnt) && !!a && a.getAttribute('href') === '#/hold/years' && seen(a) && seen(b) && b.getBoundingClientRect().bottom <= innerHeight
+        && document.querySelector('#hd-root .b-band').classList.contains('wait') && !seen(wc); };
     await lp.goto(base + 'index.html');
-    if (await play('the page does not open on the whole chip with its twelve challenges and its four walls failed, quietly', onChip)) {
-      await lp.reload(); await play('a reload does not keep the whole chip', onChip);
-      await play('the way into the fifty years does not reach 1971 (#/hold/years)', () => { const H = window.__hold, s = H.state(); if (s.chip && !s.fly) document.querySelector('#hd-root .d-title .d-yrs').click(); return !s.chip && !s.fly && s.d < .1 && location.hash === '#/hold/years'; });
+    if (await play('the page does not land one doubling short of the wall: the square at 336 billion, one line, the blue way back and the hold, with no curve and no wall card', landed)) {
+      await lp.reload(); await play('a reload does not keep the landing', landed);
+      /* one hold: the wall pushes back, its card arrives, and the same hold pulls back to the whole chip */
+      const press = () => { const b = document.querySelector('#hd-root .b-hold .holdbtn'); if (!window.__hold.state().holding && b && b.getBoundingClientRect().width) b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' })); };
+      await play('the first hold does not bring the wall\'s card', `(${press})(), (() => { const c = document.querySelector('#hd-root .card.wall'); return +getComputedStyle(c).opacity > .5 && getComputedStyle(c).visibility === 'visible'; })()`);
+      await play('the same hold does not pull back to the whole chip with its four walls failed (#/hold/chip)', `(${press})(), (() => { const s = window.__hold.state(); return s.chip && document.querySelectorAll('#hd-root .dblk.viol.found').length === 4 && location.hash === '#/hold/chip'; })()`, null, 30000);
+      await lp.evaluate(() => window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })));
+      /* the blue way back reaches 1971 */
+      await lp.goto(base + 'index.html#/'); await play('#/ does not land short of the wall', landed);
+      await play('the way back does not reach 1971 (#/hold/years)', () => { const s = window.__hold.state(), a = document.querySelector(innerWidth < 500 ? '#hd-root .d-ycard .d-yrs' : '#hd-root .b-hud .d-yrs'); if (s.d > 1 && !s.fly && a && location.hash === '#/') a.click(); return !s.fly && s.d < .1 && !s.chip && location.hash === '#/hold/years'; });
+      /* scrolling back up runs the same square back, Moore's law rising once it moves in time, to 1971 */
+      await lp.reload(); await play('a reload of #/hold/years does not open at 1971', () => !!window.__hold && window.__hold.state().d < .1 && location.hash === '#/hold/years');
+      await lp.goto(base + 'index.html#/'); await play('#/ does not land short of the wall again', landed);
+      await play('scrolling up from the landing does not run the fifty years back', () => { const e = document.getElementById('home'); e.scrollTop = Math.max(0, e.scrollTop - 400); return window.__hold.state().d < 37 && !document.querySelector('#hd-root .b-band').classList.contains('wait'); });
+      await play('scrolling up from the landing does not reach 1971 (#/hold/years)', () => { const e = document.getElementById('home'); e.scrollTop = 0; return window.__hold.state().d < .1 && location.hash === '#/hold/years'; });
+      /* the whole chip at its own address, quiet but for its four walls */
       await lp.goto(base + 'index.html#/hold/chip');
-      await play('#/hold/chip does not open the whole chip', () => { const H = window.__hold; return !!H && H.state().chip && !H.state().fly; });
+      await play('#/hold/chip does not open the whole chip, quiet but for its four walls', () => { const H = window.__hold; if (!H || !H.state().chip || H.state().fly || document.querySelectorAll('#hd-root .dblk.viol.found').length !== 4) return false;
+        if (!matchMedia('(hover:hover)').matches) return true; const o = id => +getComputedStyle(document.querySelector('#hd-root .dblk .plate[data-id="' + id + '"]').closest('.dblk')).opacity; return o('machine') < .6 && o('leak') > .9; });
+      /* the variant for the owner: one doubling earlier */
+      await lp.goto(base + 'index.html?land=early#/');
+      await play('?land=early does not land one doubling earlier', () => { const H = window.__hold; if (!H) return false; const s = H.state(), c = document.querySelector(innerWidth < 500 ? '#hd-root .d-ycard .count' : '#hd-root .b-hud .count'); return !s.fly && s.d > 37 && s.d < 37.6 && !!c && /168/.test(c.textContent) && (location.hash || '#/') === '#/'; });
     }
     await lp.close();
   }
