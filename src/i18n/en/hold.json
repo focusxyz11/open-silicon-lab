@@ -433,5 +433,14 @@
  "hd.land.say": "On one chip, in 2026. One more doubling: hold.",
  "hd.land.early": "Hold, and the count on one chip doubles once more.",
  "hd.carry.hint": "Hold to carry the square into your stack",
- "hd.carry.say": "The square you held lies down on your chip’s plate, and your stack unfolds around it."
+ "hd.carry.say": "The square you held lies down on your chip’s plate, and your stack unfolds around it.",
+ "hd.first.skip": "Skip",
+ "hd.first.c.q": "How many switches fit on <em>one chip,</em> today?",
+ "hd.first.c.hint": "Drag the ruler to place your bet. The red square is its size against the real one.",
+ "hd.first.c.bet": "Your bet",
+ "hd.first.c.lock": "Lock it in",
+ "hd.first.c.go": "Go on",
+ "hd.first.c.off": "You said {you}. The chip has {real}. That is {n} doublings off.",
+ "hd.first.c.close": "You said {you}. The chip has {real}. Within one doubling.",
+ "hd.first.c.then": "It took {k} doublings to get here from the first microprocessor. One more is the question."
 }
