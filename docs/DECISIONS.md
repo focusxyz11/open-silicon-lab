@@ -335,3 +335,15 @@ copied here with the date STATUS gave them.
   asks, never invented to fill it, and it pushes no lens out of a level that already holds six (`MAX_AT`); its
   questions from the field are the two best-sourced ones, Gray and Putzolu's five-minute rule and Bennett's logical
   reversibility, built with the night's default (the owner can change it, #626).
+
+## Nov 30, 2026: the core questions may be shown together, never answered; Discussions open
+
+- **The core questions may be listed together** (the owner, 30 November 2026). They stay the hidden framework and, on
+  the picture, lenses met one at a time; but the strict rule "never list or show them together" is lifted. It came from
+  the earlier stage, to stop a shortcut past the picture. What holds instead is the deeper rule: **a core question is
+  never answered directly.** Wherever one appears it brings why it matters, where it lives, something to try, the
+  field's open threads and the questions behind it (`docs/QUESTIONS.md`). Reverses that part of the Nov 20 framing.
+- **GitHub Discussions are on** (the owner, 30 November 2026), reversing "Discussions left out for now" of Nov 27: one
+  discussion per core question is planned, shaped so that replies are observations, attempts or questions behind the
+  question, never verdicts. The ledger stays the record of contributions; Discussions are where people talk. How the
+  threads are presented and guided is designed first, one draft (Emergence) reviewed by the owner before the rest.

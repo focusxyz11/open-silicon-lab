@@ -138,7 +138,7 @@ first attempt at an untried recipe, not only for wins; agents explore, people ch
 ## The core questions in the stack
 
 The questions stay what `docs/QUESTIONS.md` says: lenses, met as marks on the picture, at most three while you look, one
-opened alone, never listed together. The stack uses the same machinery: `lensesAt(level)` for its seven levels, with a
+opened alone (on the picture; elsewhere they may be listed since 30 November 2026, never answered). The stack uses the same machinery: `lensesAt(level)` for its seven levels, with a
 table of carry conditions that weighs them (a question rises when what you built makes it real).
 
 **A lens repaints the whole stack.** This is what the stack adds: a question becomes a vertical story.

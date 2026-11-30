@@ -2,11 +2,18 @@
 
 The lab is framed by sixteen core questions (thirteen until 28 November 2026, when the owner added *Body and world* and
 *Emergence*, and fifteen until 29 November, when the owner added the question on *Time*, `docs/DECISIONS.md`; this file
-was `FRAME13.md` until 30 November 2026, #622). They are not a page and never a list: they are the way everything else
-is filed and the way it is seen. Each one is a **lens**. A core question is met on the picture, where it lives, one
-at a time: at any level of any view, each question that lives there has a mark beside the part it is about, and the
-one tapped is shown alone. There is no row of their names anywhere. Opening one changes the picture to show what that
-question is about there.
+was `FRAME13.md` until 30 November 2026, #622). They are the way everything else is filed and the way it is seen. Each one
+is a **lens**. On the picture a core question is met where it lives, one at a time: at any level of any view, each
+question that lives there has a mark beside the part it is about, and the one tapped is shown alone. Opening one changes
+the picture to show what that question is about there.
+
+**Shown together, never answered (the owner, 30 November 2026).** Until then they were never listed together, so that
+a visitor could not take a shortcut past the picture. That rule is lifted: the questions may be shown together where it
+helps (the community's discussions, one per question, an index), while the lenses on the picture stay one at a time.
+What holds is the deeper rule: **a core question is never answered directly.** Wherever it appears it brings why it
+matters, where it lives in the lab, something to try, the field's open threads, and the questions behind it; a reply
+is welcome as an observation, an attempt (what was tried, what happened, what would change your mind) or a question
+behind the question, never as a verdict.
 
 ## The sixteen
 

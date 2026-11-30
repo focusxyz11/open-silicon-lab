@@ -34,7 +34,7 @@ The lab is live at https://opensilicon.cc/ (`index.html`): one world, seen by di
 
 ## Decisions to keep
 
-- Never list the core questions together; they are lenses, one shown at a time (`docs/QUESTIONS.md`).
+- The core questions are lenses, one at a time on the picture; they may be shown together elsewhere (discussions, an index) since 30 November 2026, and are never answered directly (`docs/QUESTIONS.md`).
 - No linear path.
 - Visuals over words.
 - Nothing cartoonish.

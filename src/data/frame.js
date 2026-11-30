@@ -1,7 +1,8 @@
 /* The sixteen core questions: the frame behind everything the lab shows (docs/QUESTIONS.md; thirteen until 28 November
    2026, when the owner added Body and world and Emergence; sixteen since 29 November 2026, with the question on time, #624).
 
-   They are never listed or shown together on the site. Each one is a lens: at any level of any view, the questions
+   On the picture they are never shown together (since 30 November 2026 they may be listed elsewhere, as in the
+   community's discussions, but never answered directly: docs/QUESTIONS.md). Each one is a lens: at any level of any view, the questions
    that live there are offered by their short names, and the one chosen is shown alone, with its form at that level,
    something true there, what can be played there, the question it meets there, and the way on (src/engines/frame.js,
    drawn by the card's Ask face in src/v2/frame.js).
