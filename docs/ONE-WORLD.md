@@ -116,8 +116,26 @@ Every core visual system answers four things, and may show them at once or one a
 | --- | --- | --- |
 | **Form** | what it is | shapes, names on the parts, containment by rung |
 | **Flow** | why it behaves as it does | what moves: charge, bits, heat, errors; limits drawn as walls you can hit |
-| **Lever** | what changes when you intervene | dials on the thing; the consequence travels and lands where it is felt; what moved most says so |
+| **Lever** | what changes when you intervene | dials on the thing; the consequence travels and lands where it is felt; what moved most says so; whether the limit moved and what it cost says if it worked (a dial's position never does) |
 | **Ground** | how we know | grain and touch on every element; the model horizon |
+
+**Tried is not verified** (#668, from the review the owner brought on 30 November 2026). A dial's position never counts
+as a success; only the engine's verdict does. Changing a control is an attempt. Whether it improved anything is a
+comparison of two carries, made by the engine: `verdictOf(before, after, aim)` in `src/engines/verdict.js`. It names the
+limit you are up against before and after. The carry has only two: a wreck at its rung (`R.broken`), or the machine's
+pace, held by its links or by its heat, the lower of the two (`rungs.machine.more.pack.by`). It also lists the figures
+that improved, and the trade-off: the figures more than 5% worse. A chance is judged by its direction only, never by a
+ratio. Then it gives one verdict, the first of these that holds: *aim met* (the stack's need is met now and was not
+before), *the limit moved* (the wall itself moved: it is gone, another one binds, or it moved more than 5% out),
+*moved, but the limit did not*, *no effect*. Backing away from a wall is not moving it. A lower clock makes less heat, so
+the pace against the same cooling rises, but the wall stays where it was. The lab's ghost run shows why this matters:
+at 1 V the clock doubles, and the machine does 10% less, because its heat now binds (`hot` in `THREAD`). A what-if's
+verdict says it was assumed. The same rule holds for the challenges: each check of the engines' `CHECKS`
+(`src/engines/paradigms.js`, `src/engines/grover.js`) is tested in `tests/verdict.test.mjs` against its engine's own
+measure, over states that move its dials across the goal. A new check needs its row there. Only `CHECKS` is tested
+this way. The labs that keep their own verdict in `src/v2/labs/` are not tested yet. How the verdict looks on the stack
+waits for the owner's pick between two prototypes, on the branch `claude/proto-668`: the limit drawn as the wall you are
+against, or the cost drawn where it is felt.
 
 **One meaning per channel.** Outside a lens, each visual channel carries one meaning, everywhere:
 
