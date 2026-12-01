@@ -219,7 +219,7 @@ not hold. The file holds the chain and what each link says; this document no lon
 
 The first draft of this chain had four links the carry does not compute. Fable's review caught them. Moving memory near
 does not make heat; stacking tiers does (`shape`, `PATH.md`). *Whole beats parts* rises at the gate when the block
-votes, not at the block. *Efficiency fuels use* lives at the machine and the field, not the mind. Lowering the voltage
+votes, not at the block. *Efficiency and use* lives at the machine and the field, not the mind. Lowering the voltage
 breaks speed before it breaks correctness. Writing the chain as data and checking it found two more (29 November):
 0.40 V is already within 0.1 V of the lowest clean voltage (0.34 V), so *Fight or use physics* rises at the switch in
 the first link, not in a second one below 0.44 V; and nothing then raised a question for heat over the limit at 1 V

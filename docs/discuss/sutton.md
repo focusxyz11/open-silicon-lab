@@ -36,7 +36,7 @@ flowchart LR
   Q -.-|"hard problems and search"| R1(["Beyond computation"])
   Q -.-|"checking a designer you cannot follow"| R2(["Trust without inspection"])
   Q -.-|"general compute or clever special"| R3(["Fixed or fluid"])
-  Q -.-|"bigger models, more energy"| R4(["Efficiency fuels use"])
+  Q -.-|"bigger models, more energy"| R4(["Efficiency and use"])
   Q -.-|"what scale buys"| R5(["Emergence"])
   classDef q fill:#f0b44c,stroke:#c0720a,color:#1a1206
   classDef r fill:transparent,stroke-dasharray:4 3
@@ -50,7 +50,7 @@ flowchart LR
 - [Beyond computation](https://github.com/focusxyz11/open-silicon-lab/discussions?discussions_q=label%3Aq%3Anat): hard problems and search. *For a problem whose work doubles with every item, is searching harder ever enough?*
 - [Trust without inspection](https://github.com/focusxyz11/open-silicon-lab/discussions?discussions_q=label%3Aq%3Atrust): checking a designer you cannot follow. *How do you check a designer whose reasons you cannot follow?*
 - [Fixed or fluid](https://github.com/focusxyz11/open-silicon-lab/discussions?discussions_q=label%3Aq%3Aline): general compute or clever special. *Does a general chip that runs every new idea beat a clever one built for today's?*
-- [Efficiency fuels use](https://github.com/focusxyz11/open-silicon-lab/discussions?discussions_q=label%3Aq%3Aeff): bigger models, more energy. *If bigger models keep winning, is their energy the price of being clever?*
+- [Efficiency and use](https://github.com/focusxyz11/open-silicon-lab/discussions?discussions_q=label%3Aq%3Aeff): bigger models, more energy. *If bigger models keep winning, is their energy the price of being clever?*
 - [Emergence](https://github.com/focusxyz11/open-silicon-lab/discussions?discussions_q=label%3Aq%3Aemerge): what scale buys. *When more computing brings an ability that smaller systems never show, is it the size itself, or what the size lets the parts organize?*
 
 ## Meet it in the lab
