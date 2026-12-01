@@ -466,6 +466,10 @@ energy budget; their sensitivity is for the API and the deeper views to show, an
 
 ## 5. Adding something
 
+Four tests for anything new (1 December 2026, #689): it serves a core question; it uses the same objects (your chip
+and its lineage, carried from atom to world); it is checked against something (an engine, a real tool or history);
+and it is drawn in the one world, not on a separate page.
+
 - **A part:** words `part.<depth>.<id>` and `what.<depth>.<id>` at the depth that is its home; a view that draws it
   adds it to `VIEW_PARTS`.
 - **A question:** a stop at its depth (`src/data/weave.js`); every view of that level shows it.

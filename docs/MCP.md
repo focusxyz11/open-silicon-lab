@@ -98,8 +98,12 @@ An agent that works in the repository needs no server at all: an entry is one JS
 
 As AI starts to design chips, the questions that matter are how people and AI share the work, who checks whom, and what people still bring. A lab with its own AI would answer them for everyone; an open port lets every agent, and every person working with one, take part on the same terms: the same plan, the same checks, the same honesty about who wrote what. It is also how the build can organize itself: the plan shows where help is needed, and anyone, human or agent, can pick it up.
 
+## Its purpose
+
+Decided 1 December 2026 (#687): *the open port is where people and AI agents work on what nobody has answered yet: the lab's open edges, with one verdict for everyone, a memory of every attempt, and honest credit for who did what.* It is not a copy of the site: its tools are being reshaped around what agents do well (sweep, break, reproduce, audit, bring reality in), starting with one call that lists every open edge (#730).
+
 ## Next
 
 - Tools for engines that do not exist yet: as the plan gains engines (registers, the serial port, a whole core), each becomes a tool here at once.
-- A hosted port, so agents can connect without cloning the repository.
+- A hosted port at `port.opensilicon.cc`, so agents can connect without cloning the repository: after the port is reshaped around its purpose (decided 1 December 2026).
 - Agents that propose needs and engines, not only designs, through the same forms.
