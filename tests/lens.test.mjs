@@ -51,6 +51,12 @@ test('each control moves what its lens says it moves', () => {
   const F = factsOf('block'), at = (q, v) => MODELS[q].run(F, v).measures, ends = q => [MODELS[q].control.values[0], MODELS[q].control.values.at(-1)];
   { const [a, b] = ends('geo'); assert.ok(at('geo', b).trip < at('geo', a).trip, 'packing shortens the trip'); assert.ok(at('geo', b).heat > at('geo', a).heat, 'packing concentrates the heat'); }
   { const [a, b] = ends('eff'); assert.ok(at('eff', b).energy < at('eff', a).energy); assert.ok(at('eff', b).power > at('eff', a).power, 'cheaper answers, more power drawn: the rebound'); }
+  /* Efficiency's rival (#669): served together, an answer costs less than one at a time, at every step alike, and its
+     line runs from the main measure down to the served answer */
+  for (const v of MODELS.eff.control.values) { const m = MODELS.eff.run(F, v), S = m.served, L = S.line;
+    assert.ok(S.energy > 0 && S.energy < m.measures.energy, 'served together is cheaper at step ' + v);
+    assert.ok(Math.abs(L[0].energy - m.measures.energy) / m.measures.energy < 0.05 && Math.abs(L.at(-1).energy - S.energy) / S.energy < 0.05, 'the line joins the two at step ' + v);
+    assert.ok(L.every((p, i) => !i || p.energy < L[i - 1].energy), 'more people sharing each reading, less energy an answer'); }
   { const [a, b] = ends('copy'); assert.ok(at('copy', b).energy < at('copy', a).energy); assert.ok(at('copy', b).copied < at('copy', a).copied, 'memory in the logic does not copy'); }
   { const [a, b] = ends('dig'); assert.equal(at('dig', a).wrong, 0); assert.ok(at('dig', b).wrong > 0.01); }
   { const [a, b] = ends('physics'); assert.ok(at('physics', b).off > at('physics', a).off, 'hotter, more answers off'); assert.ok(at('physics', a).use < at('physics', a).fight, 'using physics is cheaper per sum'); }
