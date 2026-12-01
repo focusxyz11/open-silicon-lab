@@ -38,10 +38,10 @@ export default async function run() {
         }
         return bad.slice(0, 4); }; });
     const play = (what, fn, arg, timeout = 15000) => hp.waitForFunction(fn, arg, { timeout }).catch(() => problems.push(tag + ': ' + what));
-    /* the fifty years from their own start (the page itself lands one doubling short of the wall: landing(), at the end) */
+    /* the fifty years from their own start (the page itself lands there from the whole chip: landing(), at the end) */
     await hp.goto(base + 'index.html#/hold/years');
-    await play('the first page does not open as one chip, with its small chip and its twelve challenges in the bar', () => !document.getElementById('home').hidden && !!window.__hold && document.querySelectorAll('#hd-root .dblk .plate').length === 11 &&
-      document.querySelectorAll('.bar .hbar .d-map button').length === 12 && document.querySelectorAll('.bar .hbar .tally [data-ch]').length === 12, null, 20000);
+    await play('the first page does not open as one chip, with its one count of twelve challenges in the bar', () => !document.getElementById('home').hidden && !!window.__hold && document.querySelectorAll('#hd-root .dblk .plate').length === 11 &&
+      !document.querySelector('.bar .hbar .d-map') && !document.querySelector('.bar .hbar .b-chap') && document.querySelectorAll('.bar .hbar .tally [data-ch]').length === 12 && /^\d+\/12$/.test(document.querySelector('.bar .hbar .tally .tl-s').textContent), null, 20000);
     if (await hp.evaluate(() => !document.getElementById('mapCanvas').hidden)) problems.push(tag + ': the island is drawn behind the first page');
     if (!(await hp.evaluate(() => document.body.classList.contains('firstpage') && getComputedStyle(document.getElementById('loop')).display === 'none'))) problems.push(tag + ': the loop shows on the first page');
     /* it opens quietly, on the square, the count and the hold button: Moore's law waits under the window (on a phone its
@@ -145,13 +145,12 @@ export default async function run() {
       const ok = await hp.waitForFunction(([k, a]) => { window.__hold[k](a); return window.__over().length === 0; }, [k, a], { timeout: 6000 }).then(() => true, () => false);
       if (!ok) problems.push(tag + ' ' + lang + ': at ' + a + ', ' + (await hp.evaluate(() => window.__over().join('; ')))); } };
     await sweep('en');
-    /* the small chip in the bar flies to a block (on a phone, to the whole chip); the chapters at the left lead to each chapter */
+    /* the chapters at the left lead to each chapter (the bar's small chip left it for one count, #739) */
     if (!phone) {
-      await play('the small chip in the bar does not fly to its block', () => { if (window.__hold.state().cur !== 'arr') document.querySelector('.bar .hbar .d-map button[data-id="arr"]').click(); return window.__hold.state().cur === 'arr'; });
       await play('the chapters at the left do not lead to a chapter', () => { if (window.__hold.state().cur !== 'next') document.querySelector('#hd-root .b-rail button[data-ch="next"]').click(); return window.__hold.state().cur === 'next'; });
-    } else { await play('the small chip in the bar does not open the whole chip', () => { document.querySelector('.bar .hbar .d-map button[data-id="arr"]').click(); return window.__hold.state().chip && document.querySelector('#hd-root .d-world').classList.contains('far'); });
-      /* on a phone the twelve squares are one count, large enough to tap */
-      if (!(await hp.evaluate(() => { const c = document.querySelector('.bar .hbar .tally .tl-c'), r = c.getBoundingClientRect(); return r.height >= 36 && r.width >= 36 && /^\d+$/.test(c.querySelector('.tl-x').textContent) && c.querySelectorAll('.tl-r [data-ch]').length === 12 && getComputedStyle(c.querySelector('.tl-t')).display === 'none'; }))) problems.push(tag + ': the count of challenges in the bar is not one count, large enough to tap'); }
+    } else {
+      /* on a phone the twelve are one count, large enough to tap */
+      if (!(await hp.evaluate(() => { const c = document.querySelector('.bar .hbar .tally .tl-c'), r = c.getBoundingClientRect(); return r.height >= 36 && r.width >= 36 && /^\d+\/12$/.test(c.querySelector('.tl-s').textContent) && c.querySelectorAll('.tl-r [data-ch]').length === 12 && getComputedStyle(c.querySelector('.tl-t')).display === 'none'; }))) problems.push(tag + ': the count of challenges in the bar is not one count, large enough to tap'); }
     /* the count in the bar flies to the whole chip, where every block wears its challenges as marks (all twelve, lit
        once done, each chapter's ticks in the rail at the left on a desktop); a mark takes you to its challenge. No
        window of their own */
@@ -217,7 +216,6 @@ export default async function run() {
   await wallCard();
   await mended();
   await earned();
-  await firstMoment();
 }
 
 /* the address says where the camera is, and what you did is kept (#418, #419): a block and a year are written into the
@@ -238,8 +236,8 @@ async function kept() {
   if (!(await kp.evaluate(() => document.activeElement && document.activeElement.classList.contains('hskip')))) problems.push(tag + ': the first Tab stop is not "skip to the story"');
   await kp.keyboard.press('Enter'); await kp.keyboard.press('Tab');
   if (!(await kp.evaluate(() => !!document.activeElement.closest('#hd-root') && document.getElementById('home').scrollTop < 5))) problems.push(tag + ': the third Tab stop is not inside the story, or skipping moved the camera');
-  /* the small chip is one stop, the arrows inside; the tally is one button */
-  if (await kp.evaluate(() => ['.d-map', '.tally'].some(s => [...document.querySelectorAll('.bar .hbar ' + s + ' button')].filter(b => b.tabIndex >= 0).length !== 1))) problems.push(tag + ': the small chip or the tally is more than one stop of the keyboard');
+  /* the tally is one button, and its words (what comes next) show when it has the keyboard's focus */
+  if (await kp.evaluate(() => [...document.querySelectorAll('.bar .hbar .tally button')].filter(b => b.tabIndex >= 0).length !== 1)) problems.push(tag + ': the tally is more than one stop of the keyboard');
   /* one heading, every picture named, one polite voice that speaks while you hold */
   if (await kp.evaluate(() => [...document.querySelectorAll('h1')].filter(e => !e.closest('[hidden]')).length) !== 1) problems.push(tag + ': the first page has not one main heading');
   if (await kp.evaluate(() => [...document.querySelectorAll('#hd-root .dblk .plate canvas')].some(c => c.getAttribute('role') !== 'img' || !(c.getAttribute('aria-label') || '').trim()))) problems.push(tag + ': a picture has no text alternative');
@@ -276,7 +274,7 @@ async function kept() {
   await play('the Map does not show the first page\'s challenges, with the one done', () => document.querySelectorAll('#page:not([hidden]) .wm-first .wm-dots a').length === 12 && document.querySelectorAll('#page .wm-first .wm-dots a.on[href="#/hold/eras"]').length === 1, null, 60000);
   await kp.evaluate(() => { location.hash = '#/you'; });
   await play('your log does not list the first page\'s challenges, with the one done', () => document.querySelectorAll('#page:not([hidden]) [data-first] .dochip').length === 12 && document.querySelectorAll('#page [data-first] .dochip.done').length === 1, null, 60000);
-  /* #/hold/years opens at the start of the fifty years; #/ alone one doubling short of the wall (landing()) */
+  /* #/hold/years opens at the start of the fifty years; #/ lands there from the whole chip (landing()) */
   await kp.goto(base + 'index.html?lang=en#/hold/years'); await open();
   await play('#/hold/years does not open at the start', () => window.__hold.state().d < .1 && !window.__hold.state().chip && document.getElementById('home').scrollTop < 5 && location.hash === '#/hold/years');
   await kp.close();
@@ -463,12 +461,12 @@ async function fetched() {
   await fp.close();
 }
 
-/* the landing (#632): #/ opens on now, one doubling short of the wall: the full square at 336 billion, the count, one
-   line and the blue way back to 1971, the hold button; Moore's law and the wall's card wait, and a reload keeps it. The
-   first hold fails against the wall (what a generation gives opens, the card arrives) and the same hold pulls the camera
-   back to the whole chip, its four walls failed (#/hold/chip); the blue way, and scrolling back up, reach 1971
-   (#/hold/years). #/hold/chip opens the whole chip, quiet but for its four walls; ?land=early lands one doubling
-   earlier. On a desktop and a phone, by night and by day */
+/* the landing (#739): #/ opens on the whole chip, one chip and its twelve challenges, and after a beat the camera flies
+   slowly down to the one transistor, where the fifty years begin; the address stays #/ all the way, and a reload
+   lands again. A tap while it waits ends it on the whole chip (#/hold/chip); a browser set for the checks
+   (osl-quality) lands on the one transistor at once unless asked (?intro=1). Holding from there runs the years, and the
+   address leaves #/. #/hold/chip opens the whole chip, quiet but for its four walls. On a desktop and a phone, by
+   night and by day */
 async function landing() {
   const { browser3d, base, problems } = S;
   for (const [w, h, scheme] of [[1280, 800, 'dark'], [390, 844, 'light'], [1280, 800, 'light'], [390, 844, 'dark']]) {
@@ -476,35 +474,31 @@ async function landing() {
     lp.on('pageerror', e => problems.push(tag + ': ' + e.message));
     await lp.addInitScript(sc => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-theme', sc); localStorage.removeItem('osl-hold'); } catch (e) { /* no storage */ } }, scheme);
     const play = (what, fn, arg, timeout = 20000) => lp.waitForFunction(fn, arg, { timeout }).then(() => true, () => { problems.push(tag + ': ' + what); return false; });
-    const landed = () => { const H = window.__hold; if (!H) return false; const s = H.state(), seen = e => { for (let p = e; p && p.id !== 'hd-root'; p = p.parentElement) { const c = getComputedStyle(p); if (c.display === 'none' || c.visibility === 'hidden' || +c.opacity < .05) return false; } return true; };
-      const ph = innerWidth < 500, cnt = document.querySelector(ph ? '#hd-root .d-ycard .count' : '#hd-root .b-hud .count'), a = document.querySelector(ph ? '#hd-root .d-ycard .d-yrs' : '#hd-root .b-hud .d-yrs'), b = document.querySelector('#hd-root .b-hold .holdbtn'), wc = document.querySelector('#hd-root .card.wall');
-      return !s.chip && !s.fly && s.d > 38.2 && (location.hash || '#/') === '#/' && !!cnt && /336/.test(cnt.textContent) && seen(cnt) && !!a && a.getAttribute('href') === '#/hold/years' && seen(a) && seen(b) && b.getBoundingClientRect().bottom <= innerHeight
-        && document.querySelector('#hd-root .b-band').classList.contains('wait') && !seen(wc); };
+    const landed = () => { const H = window.__hold; if (!H) return false; const s = H.state(), b = document.querySelector('#hd-root .b-hold .holdbtn');
+      return !s.chip && !s.fly && !s.intro && s.home && s.d < .01 && (location.hash || '#/') === '#/' && !!b && b.getBoundingClientRect().width > 0 && b.getBoundingClientRect().bottom <= innerHeight; };
+    /* the checks' browser: on the one transistor at once */
     await lp.goto(base + 'index.html');
-    if (await play('the page does not land one doubling short of the wall: the square at 336 billion, one line, the blue way back and the hold, with no curve and no wall card', landed)) {
-      await lp.reload(); await play('a reload does not keep the landing', landed);
-      /* one hold: the wall pushes back, its card arrives, and the same hold pulls back to the whole chip */
-      const press = () => { const b = document.querySelector('#hd-root .b-hold .holdbtn'); if (!window.__hold.state().holding && b && b.getBoundingClientRect().width) b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' })); };
-      await play('the first hold does not bring the wall\'s card', `(${press})(), (() => { const c = document.querySelector('#hd-root .card.wall'); return +getComputedStyle(c).opacity > .5 && getComputedStyle(c).visibility === 'visible'; })()`);
-      await play('the same hold does not pull back to the whole chip with its four walls failed (#/hold/chip)', `(${press})(), (() => { const s = window.__hold.state(); return s.chip && document.querySelectorAll('#hd-root .dblk.viol.found').length === 4 && location.hash === '#/hold/chip'; })()`, null, 30000);
-      await lp.evaluate(() => window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })));
-      /* the blue way back reaches 1971 */
-      await lp.goto(base + 'index.html#/'); await play('#/ does not land short of the wall', landed);
-      await play('the way back does not reach 1971 (#/hold/years)', () => { const s = window.__hold.state(), a = document.querySelector(innerWidth < 500 ? '#hd-root .d-ycard .d-yrs' : '#hd-root .b-hud .d-yrs'); if (s.d > 1 && !s.fly && a && location.hash === '#/') a.click(); return !s.fly && s.d < .1 && !s.chip && location.hash === '#/hold/years'; });
-      /* scrolling back up runs the same square back, Moore's law rising once it moves in time, to 1971 */
-      await lp.reload(); await play('a reload of #/hold/years does not open at 1971', () => !!window.__hold && window.__hold.state().d < .1 && location.hash === '#/hold/years');
-      await lp.goto(base + 'index.html#/'); await play('#/ does not land short of the wall again', landed);
-      await play('scrolling up from the landing does not run the fifty years back', () => { const e = document.getElementById('home'); e.scrollTop = Math.max(0, e.scrollTop - 400); return window.__hold.state().d < 37 && !document.querySelector('#hd-root .b-band').classList.contains('wait'); });
-      await play('scrolling up from the landing does not reach 1971 (#/hold/years)', () => { const e = document.getElementById('home'); e.scrollTop = 0; return window.__hold.state().d < .1 && location.hash === '#/hold/years'; });
-      /* the whole chip at its own address, quiet but for its four walls */
-      await lp.goto(base + 'index.html#/hold/chip');
-      if (!(await play('#/hold/chip does not open the whole chip, quiet but for its four walls', () => { const H = window.__hold; if (!H || !H.state().chip || H.state().fly || document.querySelectorAll('#hd-root .dblk.viol.found').length !== 4) return false;
-        if (!matchMedia('(hover:hover)').matches) return true; const o = id => +getComputedStyle(document.querySelector('#hd-root .dblk .plate[data-id="' + id + '"]').closest('.dblk')).opacity; return o('machine') < o('leak') - .3; }))) problems.push(tag + ': it was ' + (await lp.evaluate(() => JSON.stringify([location.hash, window.__hold && window.__hold.state(), document.querySelector('#hd-root .d-world').className, [...document.querySelectorAll('#hd-root .dblk')].map(d => d.className + ' ' + getComputedStyle(d).opacity + (d.matches(':hover') ? ' hover' : '') + (d.matches(':focus-within') ? ' focus' : ''))]))));
-      /* the variant for the owner: one doubling earlier */
-      await lp.goto(base + 'index.html?land=early#/');
-      if (!(await play('?land=early does not land one doubling earlier', () => { const H = window.__hold; if (!H) return false; const s = H.state(), c = document.querySelector(innerWidth < 500 ? '#hd-root .d-ycard .count' : '#hd-root .b-hud .count'); return !s.fly && s.lands && s.d > 37 && s.d < 37.6 && !!c && /168/.test(c.textContent) && (location.hash || '#/') === '#/'; })))
-        problems.push(tag + ': it was ' + (await lp.evaluate(() => JSON.stringify([location.href, window.__hold && window.__hold.state(), document.getElementById('home').scrollTop, (document.querySelector('#hd-root .b-hud .count') || {}).textContent, (document.querySelector('#hd-root .d-ycard .count') || {}).textContent]))));
+    await play('in a browser set for the checks, #/ does not land on the one transistor at once', landed);
+    /* asked for: the whole chip first, then the slow flight down, the address #/ throughout */
+    await lp.goto(base + 'index.html?intro=1#/');
+    if (await play('?intro=1 does not open on the whole chip, one chip and its twelve challenges', () => { const H = window.__hold; if (!H) return false; const s = H.state(), t = document.querySelector('#hd-root .d-title h2'); return s.chip && s.intro === 1 && (location.hash || '#/') === '#/' && !!t && t.getBoundingClientRect().width > 0; })) {
+      await play('the landing does not fly down from the whole chip', () => { const s = window.__hold.state(); return s.intro === 2 && s.fly && (location.hash || '#/') === '#/'; });
+      await play('the landing does not end on the one transistor, at #/', landed, null, 20000);
+      /* a reload lands again */
+      await lp.reload(); await play('a reload does not land again from the whole chip', () => !!window.__hold && window.__hold.state().intro === 1);
+      /* a tap while it waits ends it where it is */
+      await play('a tap on the whole chip does not end the landing there (#/hold/chip)', () => { const s = window.__hold.state(); if (s.intro === 1) document.getElementById('home').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); return !s.intro && s.chip && !s.fly && location.hash === '#/hold/chip'; });
     }
+    /* holding from the landing runs the fifty years */
+    await lp.goto(base + 'index.html#/'); await play('#/ does not land on the one transistor', landed);
+    const press = () => { const b = document.querySelector('#hd-root .b-hold .holdbtn'); if (!window.__hold.state().holding && b && b.getBoundingClientRect().width) b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' })); };
+    await play('holding from the landing does not run the fifty years', `(${press})(), window.__hold.state().d > 2`, null, 30000);
+    await lp.evaluate(() => window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })));
+    await play('once the hold is let go, the address does not leave #/ for the year it reached', () => /^#\/hold\/(years|[a-z]+)/.test(location.hash));
+    /* the whole chip at its own address, quiet but for its four walls */
+    await lp.goto(base + 'index.html#/hold/chip');
+    if (!(await play('#/hold/chip does not open the whole chip, quiet but for its four walls', () => { const H = window.__hold; if (!H || !H.state().chip || H.state().fly || document.querySelectorAll('#hd-root .dblk.viol.found').length !== 4) return false;
+      if (!matchMedia('(hover:hover)').matches) return true; const o = id => +getComputedStyle(document.querySelector('#hd-root .dblk .plate[data-id="' + id + '"]').closest('.dblk')).opacity; return o('machine') < o('leak') - .3; }))) problems.push(tag + ': it was ' + (await lp.evaluate(() => JSON.stringify([location.hash, window.__hold && window.__hold.state()]))));
     await lp.close();
   }
 }
@@ -655,44 +649,4 @@ async function earned() {
     if (!ok) problems.push(tag + ': once ' + id + ' is tried, its picture does not show ' + (want ? 'its question\'s one mark' : 'no mark'));
   }
   await ctx.close();
-}
-
-/* the first moment (#685): a first visit to #/ opens on the drag through scale, which ends on the landing and is not
-   shown again; a browser set for the checks (osl-quality) sees it only when asked (?first=1). In four languages, at a
-   phone's width, its question, ruler and words stand clear of the square and of each other, with no sideways scroll */
-async function firstMoment() {
-  const { browser3d, base, problems } = S, tag = 'home: the first moment';
-  const ctx = await browser3d.newContext({ viewport: { width: 1280, height: 800 }, colorScheme: 'dark', reducedMotion: 'reduce' });
-  const fp = await ctx.newPage(); fp.on('pageerror', e => problems.push(tag + ': ' + e.message));
-  await fp.addInitScript(() => { try { localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } });
-  await fp.goto(base + 'index.html#/');
-  if (!(await fp.waitForFunction(() => !!window.__first && !!document.querySelector('#hd-root .hf .hf-q h2') && document.querySelector('#hd-root .hf .hf-q h2').textContent.length > 8, null, { timeout: 30000 }).then(() => true, () => false))) problems.push(tag + ': a first visit to #/ does not open on the drag through scale');
-  else {
-    if (!(await fp.waitForFunction(() => { window.__first.set(5); return !document.querySelector('#hd-root .hf') && window.__hold.state().lands; }, null, { timeout: 20000 }).then(() => true, () => false))) problems.push(tag + ': dragged down to the atoms, it does not end on the landing');
-    await fp.reload();
-    const again = await fp.waitForFunction(() => window.__hold && window.__hold.state().laid && document.documentElement.dataset.preload ? { wait: document.getElementById('hd-root').classList.contains('hf-wait'), hf: !!document.querySelector('#hd-root .hf') } : null, null, { timeout: 30000 }).then(h => h.jsonValue(), () => null);
-    if (!again || again.wait || again.hf) problems.push(tag + ': once finished, it comes back on the next visit');
-  }
-  await ctx.close();
-  for (const l of ['en', 'fr', 'es', 'zh']) {
-    const pc = await browser3d.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, colorScheme: 'light' });
-    const pp = await pc.newPage(); pp.on('pageerror', e => problems.push(tag + ' ' + l + ': ' + e.message));
-    await pp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.removeItem('osl-hold'); } catch (e) { /* no storage */ } });
-    await pp.goto(base + 'index.html?lang=' + l + '&first=1#/');
-    const laid = await pp.waitForFunction(() => { const q = document.querySelector('#hd-root .hf .hf-q h2'), t = document.querySelectorAll('#hd-root .hf .hf-tick'), r = document.querySelector('#hd-root .hf .hf-read span');
-      if (!q || t.length !== 6 || !r || !r.textContent) return null; const hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom, bad = [];
-      const box = e => e.getBoundingClientRect(), sq = document.querySelector('#hd-root .dblk.cur .plate'), s = sq && box(sq);
-      if (document.documentElement.scrollWidth > innerWidth + 1) bad.push('it scrolls sideways');
-      if (s && hit(box(q), s)) bad.push('the question lies over the square');
-      const tb = [...t].map(e => [...e.childNodes].filter(n => n.nodeType === 3).map(n => { const g = document.createRange(); g.selectNodeContents(n); return g.getBoundingClientRect(); })[0]).filter(b => b && b.width > 1);
-      for (let i = 1; i < tb.length; i++) if (hit(tb[i - 1], tb[i])) bad.push('two of the ruler\'s levels touch');
-      for (const b of tb) if (b.left < 0 || b.right > innerWidth) bad.push('a level of the ruler is cut by the window');
-      return bad; }, null, { timeout: 30000 }).then(h => h.jsonValue(), () => ['it does not open with ?first=1']);
-    if (laid.length) problems.push(tag + ' ' + l + ' at 390 px: ' + [...new Set(laid)].join('; '));
-    if (l === 'en') { /* Skip ends it, and the visit remembers */
-      const skipped = await pp.waitForFunction(() => { const b = document.querySelector('#hd-root .hf .hf-skip'); if (b) { b.click(); return false; } try { return !!(JSON.parse(localStorage.getItem('osl-hold') || '{}').first); } catch (e) { return false; } }, null, { timeout: 15000 }).then(() => true, () => false);
-      if (!skipped) problems.push(tag + ': Skip does not end it, or the visit does not remember it');
-    }
-    await pc.close();
-  }
 }

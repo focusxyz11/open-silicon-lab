@@ -19,7 +19,8 @@
   "aib": "two dials of the first version's AI chip builder: FP4 math, and AI design agents",
   "ana": "the four missions of the signal chain (a heartbeat patch, a thermostat, earbuds, a motor sensor) and their signals",
   "ckp": "the clock and power topics the lab does not play yet: process corners, pipeline stalls, the latch and the flip-flop, and their challenges",
-  "srv": "the cluster's network (its switch layers and optics) and the AI chip architectures of the timeline"
+  "srv": "the cluster's network (its switch layers and optics) and the AI chip architectures of the timeline",
+  "hd.first": "the first page's drag down through scale (#685), retired on 1 December 2026 when the page went back to the fifty years (#739); the view is kept on claude/before-hold11-2026-12"
  },
  "keys": [
   "xray.title",
@@ -405,6 +406,23 @@
   "fab.inspect.text.prompt",
   "fab.inspect.text.compared",
   "fab.inspect.text.found",
-  "fab.inspect.text.miss"
+  "fab.inspect.text.miss",
+  "hd.first.skip",
+  "hd.first.a.q",
+  "hd.first.a.hint",
+  "hd.first.a.rule",
+  "hd.first.a.phone",
+  "hd.first.a.chip",
+  "hd.first.a.block",
+  "hd.first.a.cell",
+  "hd.first.a.switch",
+  "hd.first.a.atoms",
+  "hd.first.a.phone.s",
+  "hd.first.a.chip.s",
+  "hd.first.a.block.s",
+  "hd.first.a.cell.s",
+  "hd.first.a.switch.s",
+  "hd.first.a.atoms.s",
+  "hd.first.a.of"
  ]
 }

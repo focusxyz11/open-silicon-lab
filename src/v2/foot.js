@@ -23,7 +23,7 @@ export function footHtml(o = {}) {
   const meter = Number.isFinite(o.of) && o.of > 0 ? '<span class="lf-m" aria-hidden="true"><i style="width:' + (100 * Math.min(1, (o.done || 0) / o.of)).toFixed(1) + '%"></i></span><span class="lf-n">' + esc(t('foot.logN', { n: o.done || 0, of: o.of })) + '</span>' : '';
   const col = (k, links) => '<div class="lf-col"><h2>' + esc(t('foot.' + k)) + '</h2>' + links.join('') + '</div>';
   return '<footer class="labfoot" aria-label="' + esc(t('foot.aria')) + '"><div class="lf-in">' +
-    '<div class="lf-me"><a class="lf-brand" href="#/"><svg class="mark" viewBox="0 0 60 60" aria-hidden="true"><path class="mk-fr" d="M30 5H5v50h50V30"/><rect class="mk-cell" x="40" width="20" height="20"/></svg><b>' + esc(t('ui.lab')) + '</b></a>' +
+    '<div class="lf-me"><a class="lf-brand" href="#/"><svg class="mark" viewBox="0 0 60 60" aria-hidden="true"><path class="mk-t" d="M30 28L52 39L30 50L8 39Z"/><path d="M8 39L30 50V57L8 46Z"/><path class="mk-r" d="M30 50L52 39V46L30 57Z"/><path class="mk-cell" d="M30 32L43 38.5L30 45L17 38.5Z"/><path class="mk-lid" d="M8 39L30 28L39.3 10.2L17.3 21.2Z"/><path d="M17.3 21.2L39.3 10.2V7.2L17.3 18.2Z"/><path class="mk-h" d="M8 39L30 28"/></svg><b>' + esc(t('ui.lab')) + '</b></a>' +
       '<p>' + esc(t('foot.line')) + '</p>' +
       '<a class="lf-log" href="#/you"' + cur('#/you') + '><b>' + esc(t('foot.log')) + '</b>' + meter + '<span class="lf-go" aria-hidden="true">→</span></a></div>' +
     col('ways', WAYS.map(([k, h]) => inner(h, t('foot.' + k)))) +

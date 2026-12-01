@@ -99,9 +99,9 @@ export function mkTop(mid, onTap) {
   const bar = h('div', 'hbar');
   if (mid) bar.appendChild(mid);
   bar.appendChild(h('span', 'sp'));
-  const tl = h('div', 'tally mono'), c = h('button', 'tl-c', '<span class="tl-r">' + CHALS.map((id, i) => '<i data-ch="' + id + '" style="--i:' + i + '"></i>').join('') + '<b class="tl-x"></b></span><span class="tl-t"><span class="tl-k"></span><span class="tl-nm"></span></span>'); c.type = 'button'; c.onclick = onTap; tl.appendChild(c);
+  const tl = h('div', 'tally mono'), c = h('button', 'tl-c', '<span class="tl-r">' + CHALS.map((id, i) => '<i data-ch="' + id + '" style="--i:' + i + '"></i>').join('') + '</span><b class="tl-s"></b><span class="tl-t" role="tooltip"><span class="tl-k"></span><span class="tl-nm"></span></span>'); c.type = 'button'; c.onclick = onTap; tl.appendChild(c);
   const paintTally = () => { const n = Object.keys(S.done).length, k = w('rail.chals', { n, of: CHALS.length }), next = CHALS.find(id => !S.done[id]), say = next ? w('rail.next', { what: w('ch.' + next) }) : w('rail.all');
-    $('.tl-x', tl).textContent = n; $('.tl-k', tl).innerHTML = k; $('.tl-nm', tl).textContent = say; c.setAttribute('aria-label', k.replace(/<[^>]+>/g, '') + ' · ' + say);
+    $('.tl-s', tl).textContent = n + '/' + CHALS.length; $('.tl-k', tl).innerHTML = k; $('.tl-nm', tl).textContent = say; c.setAttribute('aria-label', k.replace(/<[^>]+>/g, '') + ' · ' + say);
     $$('[data-ch]', tl).forEach(b => { b.classList.toggle('on', !!S.done[b.dataset.ch]); b.classList.toggle('nx', b.dataset.ch === next); }); };
   onChange(paintTally); paintTally(); bar.appendChild(tl);
   return bar;
