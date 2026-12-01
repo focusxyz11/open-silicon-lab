@@ -130,8 +130,8 @@ clock 731 → 29 MHz, energy an answer 97 → 105 nJ, since 96% of it moves data
 logic, energy an answer falls 32% (66 nJ) and answers a second rise 55%; with the sums in that memory (*where* in), 65%
 (34 nJ). Not yet counted, left to the next tasks: the memory tier's own heat and its bond layer in the heat's path (#695,
 #697), the memory device a tier holds and its endurance (#697), the bond route and pitch of a memory tier at the package
-(#698), and the tier's matter changing the memory's speed or energy (it is the near place's today). No view draws it yet
-(#694); the open port (`whatIf` in `src/engines/api.js`) takes it as any fine setting.
+(#698), and the tier's matter changing the memory's speed or energy (it is the near place's today). Your stack draws it as
+the ripple (#694, below); the open port (`whatIf` in `src/engines/api.js`) takes it as any fine setting.
 
 **Heat: average and hotspot, and a ladder of coolers** (#695, 1 December 2026; from the frontier research). Heat was one
 number, about what a cold plate takes off a chip (150 W a cm²). That is right for a lidded plate (Lightmatter measured
