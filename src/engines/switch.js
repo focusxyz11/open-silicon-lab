@@ -61,17 +61,34 @@ const trapLoad = dit => Q * dit / COX;
 
 /* the known materials: band gap (eV), electron and hole mobility (cm2/Vs; null: holes not usable), traps at its
    insulator (per cm2 per eV, the lab's simplification), the form it comes in, the stage of the line it goes in at,
-   its melting point (°C), how ready it is for logic, and its source (facts.json) */
+   its melting point (°C), how ready it is for logic, and its source (facts.json).
+   Three more, so a tier of the chip can be made of it (#692, src/engines/tiers.js tierOf):
+     make     the hottest step its own making needs, °C, where a source says (makeOf). A crystal made at the front
+              meets the front end's anneal (fabline.js heatAfter('front'), 1,050 °C: dopants are switched on above
+              1,000 °C, facts.json cnt-200c); a channel laid on a finished chip needs only its own step: molybdenum
+              disulfide grown below 300 °C (mat-mos2), nanotubes transferred at 200 °C (cnt-200c), an oxide made at
+              room temperature (mat-oxide). null: no source gives it (graphene).
+     ioff     the least current it leaks when off, A per µm of width, where a source measured it (an oxide's, the
+              lowest known: igzo-ioff); null elsewhere, where the band gap's floor (below) is the model's.
+     partner  how it gets its partner switch, the other carrier: 'both' (holes and electrons in the one material),
+              'doping' (both, set by the gate's field rather than by implanted dopants: nanotubes), 'weak' (holes
+              there but poor or hard to contact: 2D sheets, gallium nitride), 'second' (holes too slow: the partner
+              is another material), 'none' (no hole switch at all: oxides, facts.json mat-oxide). */
 export const MATERIALS = [
-  { id: 'si', eg: 1.12, me: 1400, mh: 450, dit: 1e10, form: 'bulk', stage: 'front', melt: 1412, status: 'product', fact: 'mat-si' },
-  { id: 'ge', eg: 0.66, me: 3900, mh: 1900, dit: 1e12, form: 'bulk', stage: 'front', melt: 937, status: 'lab', fact: 'mat-ge' },
-  { id: 'ingaas', eg: 0.74, me: 12000, mh: 300, dit: 3e12, form: 'bulk', stage: 'front', melt: 1100, status: 'lab', fact: 'mat-ingaas' },
-  { id: 'gan', eg: 3.39, me: 2000, mh: 31, dit: 1e12, form: 'bulk', stage: 'front', melt: 2500, status: 'product', fact: 'mat-gan' },
-  { id: 'mos2', eg: 1.8, me: 36, mh: null, dit: 1e12, form: 'sheet', stage: 'back', melt: null, status: 'lab', fact: 'mat-mos2' },
-  { id: 'cnt', eg: 0.7, me: 100000, mh: 100000, dit: 1e12, form: 'tube', stage: 'back', melt: null, status: 'lab', fact: 'mat-cnt' },
-  { id: 'graphene', eg: 0, me: 10000, mh: 10000, dit: 1e12, form: 'sheet', stage: 'back', melt: null, status: 'lab', fact: 'graphene-off' }
+  { id: 'si', eg: 1.12, me: 1400, mh: 450, dit: 1e10, form: 'bulk', stage: 'front', melt: 1412, status: 'product', fact: 'mat-si', make: null, ioff: null, partner: 'both' },
+  { id: 'ge', eg: 0.66, me: 3900, mh: 1900, dit: 1e12, form: 'bulk', stage: 'front', melt: 937, status: 'lab', fact: 'mat-ge', make: null, ioff: null, partner: 'both' },
+  { id: 'ingaas', eg: 0.74, me: 12000, mh: 300, dit: 3e12, form: 'bulk', stage: 'front', melt: 1100, status: 'lab', fact: 'mat-ingaas', make: null, ioff: null, partner: 'second' },
+  { id: 'gan', eg: 3.39, me: 2000, mh: 31, dit: 1e12, form: 'bulk', stage: 'front', melt: 2500, status: 'product', fact: 'mat-gan', make: null, ioff: null, partner: 'weak' },
+  { id: 'mos2', eg: 1.8, me: 36, mh: null, dit: 1e12, form: 'sheet', stage: 'back', melt: null, status: 'lab', fact: 'mat-mos2', make: 300, ioff: null, partner: 'weak' },
+  { id: 'cnt', eg: 0.7, me: 100000, mh: 100000, dit: 1e12, form: 'tube', stage: 'back', melt: null, status: 'lab', fact: 'mat-cnt', make: 200, ioff: null, partner: 'doping' },
+  { id: 'graphene', eg: 0, me: 10000, mh: 10000, dit: 1e12, form: 'sheet', stage: 'back', melt: null, status: 'lab', fact: 'graphene-off', make: null, ioff: null, partner: 'both' },
+  { id: 'oxide', eg: 3.0, me: 10, mh: null, dit: 1e12, form: 'sheet', stage: 'back', melt: null, status: 'lab', fact: 'mat-oxide', make: 25, ioff: 3e-19, partner: 'none' }
 ];
 export const MATERIAL_IDS = MATERIALS.map(m => m.id);
+export const PARTNERS = ['both', 'doping', 'weak', 'second', 'none'];
+/* the hottest step a material's own making needs, °C: its own where a source gives it, else a crystal made at the front
+   meets the front end's anneal; null when nothing says (an invented material, graphene) */
+export const makeOf = m => (!m || m.own ? null : m.make != null ? m.make : m.stage === 'front' ? heatAfter('front') : null);
 /* the shapes: the body factor m, the spread of the copies' thresholds (mV), the forms of material each holds, how
    ready it is (gate all around is in volume production: facts.json tsmc-n2), and the area a gate of it takes against a
    gate of fins side by side (area).

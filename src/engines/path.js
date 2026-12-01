@@ -85,6 +85,12 @@
      the need once as polished as today's computer (could), and, given a state grown in it, where it stands now (now).
      The stack computes no second one.
 
+   - Each tier its own matter (#692): the block's memory may be a tier built on the logic, of a material of the switch
+     engine (tier) and built in place or bonded on (route), judged by the tiers model (src/engines/tiers.js tierOf: in
+     place only under the back end's 400 °C). One that can be made is the near place built (its trip, distance and
+     energy, a guess, so marked one from the block up); bonded, its join lowers the chip's yield and its bond adds to
+     every fetch. One that cannot be made is left out and R.refused says why. The tiers, bottom first: machine more.stack.
+
    - What if (#572, docs/ONE-WORLD.md §4): a guess the model leans on (src/data/fidelity.js GUESSES: the gate's wire,
      gate-wire; the block's trip, block-trip; the heat limit, heat-limit; the bits a second one bond carries between
      stacked tiers, bond-rate, #618) is a parameter of the carry, never a setting:
@@ -103,7 +109,7 @@ import * as SW from './switch.js';
 import { E16 } from './paradigms.js';
 import { runLine, bareChip, fabOf, dieAt, packageOf } from './stations.js';
 import { AREA_FIXED } from './bet.js';
-import { BOND_RATE } from './tiers.js';
+import { BOND_RATE, tierOf, tiersOf, FETCH_BITS } from './tiers.js';
 import { RUNGS, HANDS, BY, FID, FORK_BY, GENE_RUNGS, FINE_OF, CHOICES, V_RANGE, EXAMPLE, AIM, FACES, FACE_OF, FACE_STAGE, CARE, DENSITY, LAYER } from '../data/path.js';
 import { PLACED } from '../data/lattice.js';
 import { GUESSES } from '../data/fidelity.js';
@@ -119,6 +125,8 @@ export function normalFine(F) {
   const out = { mat: spec.mat, shape: spec.shape, mech: spec.mech, V };
   if (spec.own) out.own = Object.assign({}, spec.own);
   for (const k of Object.keys(CHOICES)) out[k] = CHOICES[k].find(c => c === f[k] || String(c) === String(f[k])) ?? EXAMPLE[k];
+  /* the memory tier's matter: none, or a known material of the switch engine (an invented one has no making heat) */
+  out.tier = f.tier !== 'none' && SW.materialOf(f.tier) ? f.tier : EXAMPLE.tier;
   return out;
 }
 export function stackOf(recipe, fine, aim) {
@@ -228,8 +236,15 @@ function forkHands(rung, factor, slow, ref) {
 }
 function carryOf(g, F, aim, ref, made, Gs = GUESSED) {
   const L = made ? fabOf(made, F.care) : { fab: lineOf(F.care), die: null }, line = L.fab, R = { recipe: g, fine: F, aim, broken: null, traits: A.traitsOf(g, aim), rungs: {}, fab: line };
-  const e = k => A.forkEnergy(k, g[k], aim), eC = e('carrier'), eW = e('where'), eT = e('told'), eS = e('shape');
+  const e = k => A.forkEnergy(k, g[k], aim), e2 = (k, o) => A.forkEnergy(k, o, aim), eC = e('carrier'), eW = e('where'), eT = e('told'), eS = e('shape');
   const C = A.CARRY.carrier[g.carrier], charge = !A.isFork('carrier', g.carrier), skips = C.skips || [];
+  /* the memory tier (#692): a tier of memory built on the logic, of its own matter, bonded on or built in place
+     (tiers.js tierOf). One that can be made puts the memory a short trip from the sums: a stack computing far from its
+     memory now computes near it, with the near place's trip, distance and energy (TRIP, arch.js CARRY.where and
+     forkEnergy: a tier and the where gene share one factor, a guess, so every rung from the block up is marked one). One
+     that cannot be made is refused and left out, and the carry says why (R.refused); the rest carries as without it */
+  const TR = F.tier && F.tier !== 'none' ? tierOf(F.tier, F.route) : null, memOn = !!(TR && TR.ok), place = memOn && g.where === 'far' ? 'near' : g.where;
+  if (TR && !TR.ok) R.refused = { rung: 'block', part: 'memory', mat: TR.mat, route: TR.route, why: TR.why, make: TR.make, limit: TR.limit };
   let guessed = false;
   const put = (r, hands, more, how = {}) => {
     const forks = forksAt(g, r);
@@ -282,10 +297,11 @@ function carryOf(g, F, aim, ref, made, Gs = GUESSED) {
     const RG = F.regs, fileG = RG * 32 * 10 + 2 * 32 * (RG - 1), lg = Math.log2(RG), wire = 0.02 * Math.sqrt(fileG) * tg, readD = (2 * lg + 2) * tg + wire;
     const readE = (32 * lg * 2 + 32 * 10 * 0.1) * 0.25 * Eg + Math.sqrt(fileG) * 0.04 * Eg, Pr = fails(p, 32 * lg * 2 * 0.5);
     /* moving bits: the gates' own wires, and the trip between the memory and the sums (where it computes sets it) */
-    const tr = Gs.trip[g.where] ?? Gs.trip.far, gw = G.moving, bMove = gw * (aluE + 3 * readE * (1 - tr)) + 3 * readE * tr;
+    if (place !== g.where) guessed = true;
+    const tr = Gs.trip[place] ?? Gs.trip.far, gw = G.moving, bMove = gw * (aluE + 3 * readE * (1 - tr)) + 3 * readE * tr;
     B = put('block', { aluDelay: aluD * 1e-12, aluEnergy: aluE * 1e-15, aluWrong: Pw, readDelay: readD * 1e-12, readEnergy: readE * 1e-15, readWrong: Pr, wireShare: wire / readD, gates: aluG + fileG,
       moving: bMove / (aluE + 3 * readE), heat: (aluE + readE) * 1e-3 / Math.max(aluD, readD) / cm2(aluG + fileG, G) },
-      { sums: { gates: aluG, adder: F.adder, vote: F.vote }, memory: { gates: fileG, regs: RG } });
+      { sums: { gates: aluG, adder: F.adder, vote: F.vote }, memory: { gates: fileG, regs: RG }, tier: TR, place });
 
     /* the chip: one core of that block and its control, told what to do one way or another */
     const SG = A.CARRY.told[g.told].stages ? F.stages : 1, path = readD + 6 * tg + aluD + 2 * tg, period = Math.max(SG === 1 ? path : path / SG + 6 * tg, 12 * tg);
@@ -297,23 +313,27 @@ function carryOf(g, F, aim, ref, made, Gs = GUESSED) {
     /* its die, cut from a wafer of your line: how many come out whole, and what a good one costs */
     const area = areaOf(coreG, G.switches, G.area), T = L.die && Math.abs(L.die.area - area) <= 1e-12 * area ? L.die : null;
     const die = T ? { area: T.area, defects: line.defects, dies: T.dies, yield: T.yield, wafer: T.wafer, cost: T.cost } : dieAt(area, line.defects, line.pace);
-    K = put('chip', { clock: 1e12 / period, cpi: CPI[SG], energy: Ei * 1e-15, wrong: q, gates: coreG, area: die.area, yield: die.yield, cost: die.cost / (ref || die.cost),
+    /* a memory tier bonded on holds with the bond's join: fewer chips whole, each good one dearer */
+    const join = memOn ? TR.join : 1;
+    K = put('chip', { clock: 1e12 / period, cpi: CPI[SG], energy: Ei * 1e-15, wrong: q, gates: coreG, area: die.area, yield: die.yield * join, cost: die.cost / join / (ref || die.cost),
       moving: (bMove + gw * (Eall - aluE - 3 * readE)) / Eall, heat: Ei * 1e-15 * (1e12 / period) / CPI[SG] / cm2(coreG, G) },
       { core: { stages: SG, period: period * 1e-12 }, die });
   } else K = R.rungs.chip.hands;
 
   /* the machine: units of that chip, and memory near or far */
-  const units = A.CARRY.shape[g.shape].units[F.ui], lat = A.CARRY.where[g.where].latency, fq = K.clock;
-  const stall = MISS * lat * fq, full = units * fq / (K.cpi + stall), Ef = 2 * E16.dram * 1e-12;
-  const think = K.energy / eS, move = MISS * Ef / (eW * eS), Emi = think + move, tiers = TIERS[g.shape] || 1;
+  /* memory on a tier is as far as its place (near, once a tier is made) and its fetches cross the tier's bond, if any */
+  const units = A.CARRY.shape[g.shape].units[F.ui], lat = A.CARRY.where[place].latency, fq = K.clock, eP = place === g.where ? eW : e2('where', place);
+  const stall = MISS * lat * fq, full = units * fq / (K.cpi + stall), Ef = 2 * E16.dram * 1e-12, Eb = memOn ? FETCH_BITS * TR.pj * 1e-12 : 0;
+  const think = K.energy / eS, move = MISS * (Ef / (eP * eS) + Eb), Emi = think + move, tiers = TIERS[g.shape] || 1;
   /* the package (#500): the line's Package station, or (with no record) the same function for your stack's settings. Its
      tiers run as fast as their links carry their signals and their cooling sheds their heat, the lower of the two. A
      what-if on the bond's rate packages the same tiers again at that rate (the line's record holds today's) */
   const packed = L.pack && L.pack.tiers === tiers, rate = Gs.bondRate ?? BOND_RATE;
   const heat = K.heat * K.cpi / (K.cpi + stall) / eS * tiers, pk = packed && rate === BOND_RATE ? L.pack : packageOf(packed ? L.pack : { pitch: F.pitch, sink: F.sink, tiers }, rate);
   const limit = Gs.heatLimit * pk.shed, pace = Math.min(1, pk.linked, limit / heat), ips = full * pace;
-  const Mh = put('machine', { ips, energy: Emi, power: ips * Emi, moveShare: move / Emi, fetch: Ef * 0.25 / (eW * eS), wrong: K.wrong,
-    moving: (move + think * K.moving) / Emi, heat }, { units, latency: lat, think, move, tiers,
+  const Mh = put('machine', { ips, energy: Emi, power: ips * Emi, moveShare: move / Emi, fetch: Ef * 0.25 / (eP * eS) + Eb, wrong: K.wrong,
+    moving: (move + think * K.moving) / Emi, heat }, { units, latency: lat, think, move, tiers, place,
+    stack: tiersOf(F.mat, tiers, TR ? { mat: TR.mat, route: TR.route } : null),
     pack: { pitch: pk.pitch, sink: pk.sink, links: pk.links, linked: pk.linked, shed: pk.shed, limit, pace, full, by: pace >= 1 ? null : pk.linked <= limit / heat ? 'links' : 'heat' } });
 
   /* the mind: a small network on that machine */

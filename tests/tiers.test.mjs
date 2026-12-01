@@ -123,3 +123,45 @@ test('the package\'s figures are facts with their sources, or marked guesses', a
   const { GUESSES } = await import('../src/data/fidelity.js');
   assert.equal(GUESSES['bond-rate'].at, 'BOND_RATE');
 });
+
+/* ---- each tier its own matter (#692) ---- */
+test('a tier built in place must stay under the back end\'s 400 °C: silicon is refused, a cold sheet, tubes or an oxide go', async () => {
+  const W = await import('../src/engines/switch.js'), { heatAfter } = await import('../src/engines/fabline.js');
+  assert.equal(Z.BACK_HEAT, 400); assert.equal(Z.BACK_HEAT, heatAfter('back'));
+  assert.deepEqual(Z.ROUTES, ['bond', 'mono']);
+  const si = Z.tierOf('si', 'mono');
+  assert.ok(!si.ok && si.why === 'heat' && si.make === 1050 && si.limit === 400, 'silicon needs its 1,050 °C anneal: ' + JSON.stringify(si));
+  for (const mat of ['ge', 'ingaas', 'gan']) assert.equal(Z.tierOf(mat, 'mono').why, 'heat', mat + ' is made at the front end');
+  for (const mat of ['mos2', 'cnt', 'oxide']) { const x = Z.tierOf(mat, 'mono'); assert.ok(x.ok && x.make <= 400 && x.join === 1 && x.pj === 0, mat + ' is made cold, with no bond'); }
+  /* bonded: any matter that switches, at the price of a bond and its join */
+  for (const mat of W.MATERIAL_IDS.filter(m => m !== 'graphene')) { const x = Z.tierOf(mat, 'bond'); assert.ok(x.ok && x.join === 0.99 && x.pj === Z.BOND_PJ, mat + ' bonded'); }
+  /* a matter that never turns off makes no tier; an unknown one is refused, never let through */
+  assert.equal(Z.tierOf('graphene', 'bond').why, 'off'); assert.equal(Z.tierOf('graphene', 'mono').why, 'off');
+  assert.equal(Z.tierOf('unobtainium', 'bond').why, 'mat');
+  const S = Z.tiersOf('si', 4, { mat: 'oxide', route: 'mono' });
+  assert.ok(S.ok && S.list.length === 5 && S.list[0].route === 'front' && S.list[4].role === 'memory');
+  assert.ok(Math.abs(S.join - Math.pow(0.99, 3)) < 1e-12, 'three bonded logic tiers, the oxide built in place');
+  const bad = Z.tiersOf('si', 1, { mat: 'si', route: 'mono' });
+  assert.ok(!bad.ok && bad.refused.length === 1 && bad.refused[0].why === 'heat');
+});
+
+test('every material says how hot its making is, how little it leaks and how it gets a partner, each from a source', async () => {
+  const W = await import('../src/engines/switch.js');
+  const fact = id => facts.find(f => f.id === id), has = (id, ...ns) => ns.forEach(n => assert.ok(fact(id) && fact(id).detail.includes(n), id + ' says ' + n));
+  for (const m of W.MATERIALS) {
+    assert.ok(W.PARTNERS.includes(m.partner), m.id + ': partner ' + m.partner);
+    assert.ok(m.make === null || (m.stage === 'back' && m.make > 0), m.id + ': a making heat of its own only for what is laid on a finished chip');
+    assert.ok(m.ioff === null || m.ioff > 0, m.id);
+    assert.equal(m.partner === 'none', m.mh === null && m.id !== 'mos2', m.id + ': no partner, no holes');
+  }
+  const ox = W.materialOf('oxide');
+  assert.ok(ox && ox.mh === null && ox.stage === 'back' && ox.partner === 'none' && ox.ioff === 3e-19 && ox.status === 'lab');
+  has('mat-oxide', '3.0 eV', '10 cm²/V·s', 'room temperature', 'no p-channel'); has('igzo-ioff', '3×10^-19 A/µm');
+  has('mat-mos2', '300 °C'); has('cnt-200c', '200 °C', '1,000 °C');
+  assert.equal(W.makeOf(W.materialOf('mos2')), 300); assert.equal(W.makeOf(W.materialOf('cnt')), 200);
+  assert.equal(W.makeOf(W.materialOf('si')), 1050); assert.equal(W.makeOf(W.materialOf('graphene')), null); assert.equal(W.makeOf(W.ownOf()), null);
+  for (const id of ['mat-oxide', 'igzo-ioff', 'cnt-200c']) assert.ok(['reported', 'claim', 'estimate', 'projection'].includes(fact(id).kind), id + ' carries its kind');
+  /* the oxide switch turns off, slowly: a memory switch, not a logic one */
+  const r = W.switchOf({ mat: 'oxide' });
+  assert.ok(r.clean && r.survives && !r.pair && r.speed < 0.05 && !r.goals.factory);
+});
