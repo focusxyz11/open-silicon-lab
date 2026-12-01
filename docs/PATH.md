@@ -238,6 +238,23 @@ stack does not move: along turns every plate at once (owner, 27 November 2026; g
   gate's rules and checks; *Fight or use physics* at Print; *The next Moore's law* in the line's care; *Only humans* in
   Arrange; *Efficiency fuels use* in yield and cost.
 
+**The ripple** (#694, 1 December 2026; plan #691: connect, don't add). An innovation applied is a dial let go on the rung
+it enters, and what moved most is its ripple: no new page, no new picture. Built for the block's memory tier (#692): the
+block's controls (as used and as made) hold *How it is made* (bonded on, built in place) and *Memory built on the logic*
+(none, or any matter the switch engine knows, dropped where you like). Letting go is the same `setFine` as every dial,
+so the carry rises from the block (the wave, off under reduced motion) and what moved most names the figures that moved
+(MoS₂ built in place: the machine's and the mind's pace up 55%), each with a bar, better or worse by the verdict engine's
+directions (`BETTER` in `src/engines/verdict.js`). Three things were added, all in `src/v2/stack/diffs.js` and `faces.js`:
+a tier the engine refuses (`carry().refused`) is named first, on the block, with why (silicon's 1,050 °C anneal against the
+wiring's 400 °C); the evidence the change rests on hangs under the first figure as badges by kind (the matter's fact and
+the route's, from `facts.json`; the trip to the memory marked a guess); and the block as made draws the cross-section with
+the tier on its wiring (bonds beneath it when bonded, dashed red and crossed out when refused) and its making's heat as a
+gauge against the back end's limit, its figures the tier's matter and that heat. The phone keeps what moved most without
+the bar or the badges (`docs/PHONE.md`). Not yet a dial: the entries of `src/data/inventions.js` whose changes the carry
+cannot take yet (backside power's clock, energy and area at the chip waits on #696 making it a choice of the carry; the
+line's print routes are computed at their station); each becomes one more row of its rung's controls once the carry
+takes it.
+
 All of it shares **one record of your chip** (`docs/CHIP.md`): the design, the chip after each step of the line, and
 the carry, read and written by every part; the studio's drafted die and the line's stations are designed in
 `docs/prototypes/studio-fab/` (27 November 2026).
