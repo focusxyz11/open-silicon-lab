@@ -65,15 +65,18 @@ export const FORK_BY = 'arch';
 export const GENE_RUNGS = { carrier: ['atom', 'switch', 'gate'], where: ['block', 'machine'], told: ['chip'], shape: ['machine'] };
 
 /* the fine settings, rung by rung: what you change on a rung without changing the recipe */
-export const FINE_OF = { atom: ['mat'], switch: ['shape', 'mech', 'V', 'care'], gate: ['lib'], block: ['adder', 'vote', 'regs'], chip: ['stages'], machine: ['ui', 'pitch', 'sink'], mind: ['bits'] };
-/* the choices of each fine setting but the switch engine's three (mat, shape, mech: its MATERIALS, SHAPES and MECHS) */
-export const CHOICES = { care: [0, 1, 2], lib: ['nand', 'rich'], adder: ['ripple', 'look'], vote: [0, 1], regs: [8, 16, 32], stages: [1, 3, 5], ui: [0, 1, 2], bits: [1, 2, 4, 8], pitch: [20, 9, 6, 4.5], sink: ['plate', 'silicon'] };
+export const FINE_OF = { atom: ['mat'], switch: ['shape', 'mech', 'V', 'care'], gate: ['lib'], block: ['adder', 'vote', 'regs', 'tier', 'route'], chip: ['stages'], machine: ['ui', 'pitch', 'sink'], mind: ['bits'] };
+/* the choices of each fine setting but the switch engine's three (mat, shape, mech: its MATERIALS, SHAPES and MECHS) and
+   the memory tier's matter (tier: 'none', memory beside the chip, or one of the same MATERIALS, a tier of memory built on
+   the logic; #692). route: how that tier is made, bonded on or built in place (src/engines/tiers.js ROUTES) */
+export const CHOICES = { care: [0, 1, 2], lib: ['nand', 'rich'], adder: ['ripple', 'look'], vote: [0, 1], regs: [8, 16, 32], stages: [1, 3, 5], ui: [0, 1, 2], bits: [1, 2, 4, 8], pitch: [20, 9, 6, 4.5], sink: ['plate', 'silicon'], route: ['bond', 'mono'] };
 /* the supply voltage, volts: least and most */
 export const V_RANGE = [0.15, 1];
 /* the lab's example: today's silicon fin at 0.70 V on a line run with today's care, a library of NAND gates, a ripple
-   adder with no vote, 32 registers, one stage, the middle number of units, eight-bit weights; the package (#500, set at
-   the line's Package station: src/engines/tiers.js) bonds stacked tiers at 9 µm and cools them with a cold plate */
-export const EXAMPLE = { mat: 'si', shape: 'fin', mech: 'therm', V: 0.70, care: 1, lib: 'nand', adder: 'ripple', vote: 0, regs: 32, stages: 1, ui: 1, bits: 8, pitch: 9, sink: 'plate' };
+   adder with no vote, 32 registers and its memory beside the chip (no tier of memory on the logic), one stage, the
+   middle number of units, eight-bit weights; the package (#500, set at the line's Package station: src/engines/tiers.js)
+   bonds stacked tiers at 9 µm and cools them with a cold plate */
+export const EXAMPLE = { mat: 'si', shape: 'fin', mech: 'therm', V: 0.70, care: 1, lib: 'nand', adder: 'ripple', vote: 0, regs: 32, tier: 'none', route: 'bond', stages: 1, ui: 1, bits: 8, pitch: 9, sink: 'plate' };
 /* the line's care: 0 hurried, 1 today's (the example), 2 careful. Each is a setting of the fab's engines:
      dose   the EUV print's dose, mJ/cm² (litho.js euv: the example is its default). Fewer photons, a noisier print, so
             wider-spread copies; more photons, a slower scanner, so dearer wafers.

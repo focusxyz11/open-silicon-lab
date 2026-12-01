@@ -52,7 +52,7 @@ built.
 | Atom → switch | the material: gap, electron and hole mobility, traps |
 | Switch → gate | lowest clean voltage, threshold, swing, spread of the copies, on-current, both carriers or not, survives the line |
 | Gate → block | delay and energy per gate at your voltage, the chance a copy fails, switches per gate, the area a gate takes against a gate of fins (a stacked pair about half, #499) |
-| Block → chip | ALU delay, energy an operation, wrong operations; register read delay, energy, wire share |
+| Block → chip | ALU delay, energy an operation, wrong operations; register read delay, energy, wire share; its memory beside the chip or on a tier of its own matter (#692) |
 | Chip → machine | clock, cycles an instruction, energy an instruction, wrong instructions |
 | Machine → mind | instructions a second, energy an instruction with memory, power, share spent moving data |
 | Every rung | **moving**, the share of its energy spent moving bits, and **heat**, its power over its own area (W a cm², #494) |
@@ -99,6 +99,39 @@ die, so a stacked machine computing near memory runs at about 40% of its pace; c
 full pace, and then microbumps hold it to 75% (its tiers wait on their links) where hybrid bonds do not. Today's one die
 has no tiers to bond and sheds all it makes: neither setting changes it. The stacked shape's season-2 numbers assume
 coolant between its tiers (`SHAPE_AT`) and the package's defaults leave them where they are (`tests/arch.test.mjs`).
+
+**Each tier its own matter** (#692, 1 December 2026; from the frontier research, `docs/reviews/frontier-2026-12.md`, and
+the MoS₂ prototype, plan #691). The carry used to hold one material per stack, so the most important pattern of 2026,
+memory or logic of oxide or a 2D sheet built *above* finished silicon, could only be faked with the *where* gene. Now the
+block's memory may be built as a tier of its own matter, on the logic: two fine settings of the block (`tier`, a material
+of `MATERIALS` in `src/engines/switch.js` or `none`, memory beside the chip as today; `route`), judged by `tierOf` in
+`src/engines/tiers.js`:
+
+| Route | What it allows | What it costs |
+| --- | --- | --- |
+| Built in place (`mono`) | only matter whose own making stays under the back end's 400 °C (`beol-heat`): MoS₂ grown below 300 °C (`mat-mos2`), nanotubes laid at 200 °C (`cnt-200c`), an oxide made at room temperature (`mat-oxide`). Silicon needs its 1,050 °C anneal: refused | nothing to join |
+| Bonded (`bond`) | any matter that switches, made on its own wafer | a bond for every bit that crosses (`BOND_PJ`, `hybrid-bond-pjbit`) and one join that holds 99 times in 100 (the split bet's `JOIN`): the chip's yield falls and its cost rises |
+
+A tier that can be made puts the memory a short trip from the sums: a stack computing *far* now computes *near*, with
+the near place's trip, distance and energy (`TRIP`, `CARRY.where`, `forkEnergy` in `src/engines/arch.js`), so a tier and
+the *where* gene share one factor and cannot drift apart. That factor is a guess, so every rung from the block up is
+marked one. A tier that cannot be made (silicon in place, graphene that never turns off, a matter no source gives a
+making heat for) is refused and left out: the rest carries as without it, and `carry().refused` says why
+(`{ rung: 'block', part: 'memory', mat, route, why: 'heat', make: 1050, limit: 400 }`). The whole stack of tiers, bottom
+first, is `carry().rungs.machine.more.stack` (`tiersOf`): the logic made at the front end, any more logic tiers bonded on
+(the stacked shape's four), then the memory tier. The switch engine gained an eighth material, **oxide** (IGZO, In₂O₃:
+gap above 3 eV, electrons above 10 cm²/V·s, no holes, `mat-oxide`), and three fields for every material: `make`, the
+hottest step its own making needs (`makeOf`: a crystal made at the front meets the 1,050 °C anneal); `ioff`, the least
+current it leaks where measured (an oxide's 3×10⁻¹⁹ A/µm, `igzo-ioff`); and `partner`, how it gets its partner switch
+(`both`, `doping` for nanotubes, `weak` for 2D sheets and gallium nitride, `second`, `none` for oxides).
+
+The prototype's cases come out of the engine (`tests/path.test.mjs`): as a swap, MoS₂ is worse at every rung (the
+clock 731 → 29 MHz, energy an answer 97 → 105 nJ, since 96% of it moves data); above the wiring as memory near the
+logic, energy an answer falls 32% (66 nJ) and answers a second rise 55%; with the sums in that memory (*where* in), 65%
+(34 nJ). Not yet counted, left to the next tasks: the memory tier's own heat and its bond layer in the heat's path (#695,
+#697), the memory device a tier holds and its endurance (#697), the bond route and pitch of a memory tier at the package
+(#698), and the tier's matter changing the memory's speed or energy (it is the near place's today). No view draws it yet
+(#694); the open port (`whatIf` in `src/engines/api.js`) takes it as any fine setting.
 
 Every rung opens on the lab's example and becomes *yours* when changed. Any rung can be entered: a spine, not a
 corridor. Every figure carries the lab's mark of how true it is (`src/data/fidelity.js`): the switch is computed by its

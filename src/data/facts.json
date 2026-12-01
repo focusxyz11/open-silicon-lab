@@ -536,15 +536,14 @@
   {
    "id": "high-na-hvm",
    "topic": "litho",
-   "detail": "Yields matched to standard EUV, per ASML.",
+   "detail": "Intel Foundry and ASML, 7 September 2026: High-NA EUV is in high-volume manufacturing at Intel Foundry, on select layers for a subset of Intel Core Ultra Series 3 processors (Panther Lake, made on Intel 18A), with those layers performing at least as well as layers printed with standard EUV. The source is Intel's own release, not a secondhand report.",
    "kind": "reported",
    "label": "High-NA EUV in volume production",
-   "source": "ASML",
+   "source": "Intel Newsroom",
    "status": "current",
-   "unchecked": "Not re-checked on 2026-11-25: the source's site blocks automated reads (a bot challenge). It needs a person with a browser, or a newer source (#378).",
-   "url": "https://www.asml.com/news/press-releases/2026/high-na-euv-reaches-new-readiness-milestone",
-   "value": "Select Intel 18A layers on some Panther Lake chips, since July 2026",
-   "verified": "2026-10-27"
+   "url": "https://www.intel.com/content/www/us/en/newsroom/news/intel-foundry/intel-foundry-asml-accelerate-industry-readiness-for-high-na-euv.html",
+   "value": "Select layers of some Intel 18A Panther Lake chips, in volume production by September 2026",
+   "verified": "2026-12-01"
   },
   {
    "id": "high-na-price",
@@ -982,14 +981,14 @@
   {
    "id": "tsmc-a16",
    "topic": "transistor",
-   "detail": "Delayed from 2H 2026, per TSMC's April 2026 roadmap. A16 adds Super Power Rail backside power delivery for AI and HPC chips.",
+   "detail": "Two dates, kept side by side. TSMC's own technology page says A16, nanosheet transistors with its Super Power Rail backside power delivery, is targeting to be production ready in 2026 (https://www.tsmc.com/english/dedicatedfoundry/technology/platform_HPC_tech_advancedTech; it gives no half-year). TrendForce reported TSMC's April 2026 roadmap moving A16 volume production to 2027.",
    "kind": "reported",
    "label": "TSMC N2P and A16 (backside power)",
-   "source": "TrendForce",
+   "source": "TSMC; TrendForce",
    "status": "current",
    "url": "https://www.trendforce.com/news/2026/04/23/news-tsmc-unveils-latest-roadmap-a12-a13-set-for-2029-without-high-na-euv-a16-volume-production-delayed-to-2027/",
-   "value": "Volume production now planned for 2027",
-   "verified": "2026-11-25"
+   "value": "TSMC's page: production ready in 2026; its April 2026 roadmap, as reported: volume production in 2027",
+   "verified": "2026-12-01"
   },
   {
    "id": "tsmc-capex",
@@ -2511,14 +2510,14 @@
   {
    "id": "quantinuum-helix",
    "topic": "quantum",
-   "detail": "Quantinuum's Helix code on Helios (October 2026), about 10 physical qubits per logical one: two-qubit randomized benchmarking across its two logical qubits gave a logical Clifford error of 2.8 × 10^-4 per gate, against 1.2 × 10^-3 for the same gates on unencoded physical qubits.",
+   "detail": "Helix is a compact quantum error-correcting code ([[20,2,6]]: 20 physical qubits hold 2 logical ones, so about 10 a logical qubit), run on Quantinuum's Helios machine, a 98-qubit trapped-ion computer whose two-qubit gates are 99.921% faithful across all pairs (Quantinuum, November 2025). Benchmarking the full Clifford group on the two logical qubits of one code block under active error correction gave an error of 2.8 × 10^-4 per two-qubit logical Clifford, against about 1.2 × 10^-3 per Clifford on the physical qubits (arXiv 2609.03194, September 2026).",
    "kind": "claim",
-   "label": "A compact quantum code below threshold",
+   "label": "Helix, an error-correcting code on Quantinuum's Helios (98 qubits, 99.921% two-qubit fidelity)",
    "source": "Quantum Computing Report",
    "status": "new",
    "url": "https://quantumcomputingreport.com/quantinuum-demonstrates-helix-quantum-error-correction-architecture-on-helios-hardware/",
    "value": "Logical error 2.8 × 10^-4 per gate against 1.2 × 10^-3 physical, with about 10 physical qubits per logical one",
-   "verified": "2026-11-28"
+   "verified": "2026-12-01"
   },
   {
    "id": "quantinuum-color",
@@ -2831,6 +2830,43 @@
    "url": "https://www.cs.princeton.edu/courses/archive/fall06/cos576/papers/bennett73.html",
    "value": "Any computation can be done without erasing a bit, at as little energy per step as wanted if run slowly enough (1973)",
    "verified": "2026-11-30"
+  },
+  {
+   "id": "mat-oxide",
+   "topic": "transistor",
+   "detail": "Amorphous oxide semiconductors such as indium gallium zinc oxide (IGZO): Kamiya and Hosono (NPG Asia Materials 2, 15, 2010) give a wide band gap above 3.0 eV, transistor mobilities above 10 cm²/V·s, satisfactory transistors even when made at room temperature, and no p-channel operation (only electrons carry current). Nomura et al. (Nature 432, 488, 2004) first made such transistors at room temperature, with mobilities of 6 to 9 cm²/V·s.",
+   "kind": "reported",
+   "label": "Oxide semiconductors (IGZO): gap, mobility, made cold, electrons only",
+   "source": "NPG Asia Materials (Kamiya and Hosono); Nature (Nomura et al.)",
+   "status": "new",
+   "url": "https://www.nature.com/articles/am201025",
+   "value": "Gap above 3.0 eV; electrons above 10 cm²/V·s; made at room temperature; no hole switch",
+   "verified": "2026-12-01"
+  },
+  {
+   "id": "igzo-ioff",
+   "topic": "memory",
+   "detail": "imec (IEDM, December 2020): a DRAM cell of two IGZO transistors and no capacitor kept its bit for over 400 s, thanks to an extremely low extracted off-current of 3×10^-19 A/µm; the transistors can be made in the back end, above the logic. Its 2021 cell, fully 300 mm back-end compatible, reported retention over 1,000 s and over 10^11 cycles. The research report of 30 November 2026 cites imec for a later floor below 3×10^-21 A/µm; that page could not be read on 1 December 2026.",
+   "kind": "reported",
+   "label": "How little an oxide transistor leaks when off",
+   "source": "imec (via EE Journal)",
+   "status": "new",
+   "unchecked": "The lower floor (below 3×10^-21 A/µm) is from imec's article on capacitor-less IGZO DRAM, which this run could not open; only the 3×10^-19 figure was read.",
+   "url": "https://www.eejournal.com/industry_news/imec-demonstrates-capacitor-less-igzo-based-dram-cell-with-400s-retention-time/",
+   "value": "3×10^-19 A/µm off, so a bit kept over 400 s without a capacitor",
+   "verified": "2026-12-01"
+  },
+  {
+   "id": "cnt-200c",
+   "topic": "transistor",
+   "detail": "Shulaker et al., Nature 547, 74 (2017), as reported by Physics Today (September 2017): layers of carbon nanotube transistors, with resistive memory, were stacked on one chip atop a layer of silicon CMOS, each nanotube layer transferred onto the growing stack at just 200 °C; silicon cannot be stacked that way, since temperatures over 1,000 °C are needed to anneal and switch on its dopants, which would ruin the circuits below.",
+   "kind": "reported",
+   "label": "Nanotube transistors stacked on silicon at 200 °C",
+   "source": "Physics Today (Shulaker et al., Nature)",
+   "status": "new",
+   "url": "https://physicstoday.aip.org/news/the-carbon-nanotube-integrated-circuit-goes-three-dimensional",
+   "value": "Nanotube layers added at 200 °C on top of silicon logic; silicon needs over 1,000 °C",
+   "verified": "2026-12-01"
   }
  ],
  "changes": [

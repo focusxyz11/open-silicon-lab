@@ -30,6 +30,8 @@
    that is not a fact a choice of the model. */
 import { CLEAN, JOIN, LOGIC, LINK } from './bet.js';
 import { CHOICES, EXAMPLE } from '../data/path.js';
+import { materialOf, switchOf, makeOf } from './switch.js';
+import { heatAfter } from './fabline.js';
 
 export const JOB_OPS = 1e15;                         // operations a second: a large model served at a steady pace
 export const E_OP = 0.25, E_WIRE1 = 0.25;            // pJ an operation: switching, and wires on one tier
@@ -151,4 +153,42 @@ export const SHAPE_AT = { tiers: 4, memOn: true, cool: true, chiplets: 1 };
 export function stackShape() {
   const flat = build(START), st = build(SHAPE_AT);
   return { energy: st.topsPerW / flat.topsPerW, rugged: Math.max(0, (T_MAX - st.hot) / (T_MAX - flat.hot)), at: st.s };
+}
+
+/* ---- each tier its own matter (#692; docs/PATH.md, "Each tier its own matter") ----
+   A tier is a layer of switches of one matter (src/engines/switch.js MATERIALS), made one of two ways (ROUTES):
+     mono   monolithic: built in place on the finished chip, above its wiring. Every step of it must stay under the back
+            end's limit (BACK_HEAT, fabline.js heatAfter('back'), facts.json beol-heat: 400 °C), or it cooks the wiring
+            and the switches below. Silicon needs its 1,050 °C anneal, so it is refused; a sheet, tubes or an oxide made
+            cold can go. No bond: nothing to join, nothing lost in joining.
+     bond   bonded: made on a wafer of its own (any matter, at any heat) and joined on: a bond layer in the heat's path
+            (R_BOND), BOND_PJ for every bit that crosses it (facts.json hybrid-bond-pjbit) and one join that holds with the
+            split bet's JOIN.
+   A tier must also switch: a matter whose switch never turns off (graphene) makes no tier, whichever the route. A matter
+   no source gives a making heat for cannot be judged monolithic (unknown) and is refused that way, never let through.
+   tierOf(mat, route) -> { mat, route, ok, why, make, limit, join, pj }: why is null, 'heat', 'unknown', 'off' or 'mat'.
+   FETCH_BITS: the bits a fetch from memory carries across the bond (a 32-bit word, as the carry's mind counts them). */
+export const ROUTES = ['bond', 'mono'];
+export const BACK_HEAT = heatAfter('back');
+export const FETCH_BITS = 32;
+export function tierOf(mat, route) {
+  const M = materialOf(mat), r = ROUTES.includes(route) ? route : ROUTES[0], make = makeOf(M), bond = r === 'bond';
+  const out = { mat: M ? M.id : null, route: r, make, limit: bond ? null : BACK_HEAT, join: bond ? JOIN : 1, pj: bond ? BOND_PJ : 0, ok: false, why: null };
+  if (!M) out.why = 'mat';
+  else if (!switchOf({ mat: M.id }).clean) out.why = 'off';
+  else if (!bond && make == null) out.why = 'unknown';
+  else if (!bond && make > BACK_HEAT) out.why = 'heat';
+  else out.ok = true;
+  return out;
+}
+/* a whole stack of tiers, bottom first: the logic's tiers, of the matter the switch engine judged (the first made at the
+   front end, any more bonded on, as this lab bonds them), and a memory tier, if one is named (mem: { mat, route }), judged
+   here. ok when every tier can be made; refused: those that cannot, each with why; join: the share of stacks whose
+   joins all hold */
+export function tiersOf(logic, n = 1, mem = null) {
+  const list = [];
+  for (let i = 0; i < Math.max(1, n); i++) list.push({ role: 'logic', mat: logic, route: i ? 'bond' : 'front', join: i ? JOIN : 1, pj: i ? BOND_PJ : 0, ok: true, why: null });
+  if (mem && mem.mat) list.push(Object.assign(tierOf(mem.mat, mem.route), { role: 'memory' }));
+  const refused = list.filter(x => !x.ok);
+  return { list, ok: !refused.length, refused, join: list.filter(x => x.ok).reduce((j, x) => j * x.join, 1) };
 }
