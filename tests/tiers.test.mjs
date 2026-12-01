@@ -112,13 +112,16 @@ test('coolant in the silicon raises the heat a tier may carry, and the default c
   assert.ok(Z.shedOf(4, 'plate') < 1 && Z.shedOf(4, 'silicon') > 2, 'four tiers under a plate shed less than one die; cooled through the silicon, more than twice');
   /* the package's defaults are the model's own: the stacked shape's numbers (season 2) do not move */
   assert.deepEqual(Z.build(Object.assign({}, Z.SHAPE_AT, Z.PACK0)).T, Z.build(Z.SHAPE_AT).T);
-  assert.deepEqual(Z.packOf({ pitch: '4.5', sink: 'ice' }), { pitch: 4.5, sink: Z.PACK0.sink });
+  /* since #698 the package also names its bond route: die-to-wafer, today's, at every pitch a die is placed at */
+  assert.deepEqual(Z.packOf({ pitch: '4.5', sink: 'ice' }), { pitch: 4.5, sink: Z.PACK0.sink, bond: 'd2w' });
 });
 
 test('the package\'s figures are facts with their sources, or marked guesses', async () => {
   const val = id => facts.find(x => x.id === id);
   for (const k of ['bump', 'cooling', 'memory']) assert.ok(val(Z.FACTS[k]), k);
-  for (const p of Z.PITCHES) assert.match(val(p === 20 ? Z.FACTS.bump : Z.FACTS.pitch).value, new RegExp(String(p) + ' µm'), p + ' µm is the fact\'s');
+  /* each pitch on its own fact (#698: the lab's finest on pack-lab-pitch); 20 µm still the bump kit's, the others TSMC's */
+  for (const p of Z.PITCHES) assert.match(val(Z.PITCH_FACTS[p][0]).value, new RegExp(String(p) + ' µm'), p + ' µm is the fact\'s');
+  assert.equal(Z.PITCH_FACTS[20][0], Z.FACTS.bump); assert.equal(Z.PITCH_FACTS[9][0], Z.FACTS.pitch);
   assert.match(val(Z.FACTS.cooling).value, new RegExp(Z.IN_SILICON + '×'));
   const { GUESSES } = await import('../src/data/fidelity.js');
   assert.equal(GUESSES['bond-rate'].at, 'BOND_RATE');
@@ -202,4 +205,42 @@ test('imec\'s HBM on a GPU comes out of the solver within a few degrees: 70, the
   assert.ok(Math.abs(C.eased - 70.8) < 3, 'half the clock and a second plate: ' + C.eased.toFixed(1) + ' °C against imec\'s 70.8');
   assert.ok(C.top < C.stacked, 'the heat crosses the memory to the plate: the GPU at the bottom runs hottest');
   assert.ok(facts.find(x => x.id === 'heat-hbm-on-gpu' && x.kind === 'projection'), 'a simulation, held as one');
+});
+
+/* ---- the package's bond route, link ladder and substrate (#698) ---- */
+test('wafer-to-wafer at a fine pitch wins on links and loses on yield; die-to-wafer the reverse', () => {
+  const four = { tiers: 4, memOn: true, cool: true, chiplets: 1 }, w2w = Object.assign({ pitch: 0.2 }, four), d2w = Object.assign({ pitch: 1 }, four);
+  assert.equal(Z.packOf(w2w).bond, 'w2w', 'no die is placed at 0.2 µm: only whole wafers are joined that finely');
+  assert.equal(Z.packOf(d2w).bond, 'd2w');
+  assert.ok(Z.links(w2w).perMm2 > 20 * Z.links(d2w).perMm2, 'wafer-to-wafer: 25 times the bonds a mm²');
+  assert.ok(Z.yieldOf(w2w).good < Z.yieldOf(d2w).good / 2, 'and one bad die ruins the stack: ' + Z.yieldOf(w2w).good.toFixed(2) + ' against ' + Z.yieldOf(d2w).good.toFixed(2));
+  /* asked for die-to-wafer, the finest pitch is held at the finest a die is placed at; asked for wafers at 9 µm, only the yield is lost */
+  assert.equal(Z.packOf(Object.assign({}, w2w, { bond: 'd2w' })).pitch, Z.BONDS.d2w.finest);
+  const coarse = Object.assign({ pitch: 9, bond: 'w2w' }, four);
+  assert.equal(Z.links(coarse).perMm2, Z.links(Object.assign({ pitch: 9 }, four)).perMm2);
+  assert.ok(Z.yieldOf(coarse).good < Z.yieldOf(Object.assign({ pitch: 9 }, four)).good);
+  /* yᴺ: 14 untested parts at 95% are whole about 49% of the time (derived); tested, only the joins count */
+  assert.ok(Math.abs(Z.wholeOf(0.95, 14, 'w2w', 1) - 0.4877) < 1e-3);
+  assert.equal(Z.wholeOf(0.95, 14, 'd2w', 1), 0.95);
+  assert.equal(Z.wholeOf(0.9, 1, 'w2w'), Z.wholeOf(0.9, 1, 'd2w'), 'one piece: nothing to join');
+  /* today's is unchanged: the lab's dials name no pitch, so its yield is die-to-wafer's as before */
+  for (const o of Z.ALL) assert.equal(Z.yieldOf(o).bond, 'd2w');
+  assert.ok(Z.ALL.some(Z.met), 'the tiers lab still plays to a win');
+});
+
+test('the link ladder: a bit across a link, from a substrate to a bond, each rung on its fact; optics a factor', () => {
+  const pj = id => Z.linkOf(id).pj;
+  assert.ok(pj('substrate') > pj('interposer') && pj('interposer') > pj('fo-bridge') && pj('fo-bridge') > pj('bond'), 'down the ladder: substrate, interposer, bridge, bond');
+  assert.equal(Z.linkOf('interposer').pj, Z.LINK_PJ, 'today\'s link is the ladder\'s interposer');
+  assert.equal(Z.linkOf('bond').pj, Z.BOND_PJ);
+  assert.equal(Z.linkOf('ucie-3').pj, 0.75, 'a range read at its cautious end');
+  assert.equal(Z.linkOf('cpo').pj, null, 'no source gives co-packaged optics a pJ a bit');
+  assert.ok(Math.abs(Z.linkOf('cpo').x - 0.3) < 1e-12, 'an interface from 30 W to 9 W (a claim)');
+  for (const L of Z.LINK_LADDER.map(Z.linkOf)) assert.ok(facts.find(f => f.id === L.fact && f.url), L.id + ': on ' + L.fact);
+  assert.equal(facts.find(f => f.id === 'pack-cpo').kind, 'claim');
+  assert.deepEqual(Z.energy({ chiplets: 4 }), Z.energy({ chiplets: 4, link: 'interposer' }), 'today\'s is the interposer');
+  assert.ok(Z.energy({ chiplets: 4, link: 'fo-bridge' }).link < Z.energy({ chiplets: 4 }).link, 'a bridge: less energy a link');
+  assert.deepEqual(Z.energy({ chiplets: 4, link: 'cpo' }), Z.energy({ chiplets: 4 }), 'optics with no pJ a bit keeps today\'s');
+  /* glass: reported for its density, a projection for when */
+  assert.equal(facts.find(f => f.id === 'pack-glass').kind, 'reported'); assert.equal(facts.find(f => f.id === 'pack-glass-when').kind, 'projection');
 });

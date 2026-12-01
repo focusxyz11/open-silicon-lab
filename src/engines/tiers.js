@@ -33,13 +33,13 @@ import { CLEAN, JOIN, LOGIC, LINK } from './bet.js';
 import { CHOICES, EXAMPLE } from '../data/path.js';
 import { materialOf, switchOf, makeOf } from './switch.js';
 import { heatAfter } from './fabline.js';
-import { innovationFor } from '../data/inventions.js';
+import { innovationFor, innovationOf } from '../data/inventions.js';
 
 export const JOB_OPS = 1e15;                         // operations a second: a large model served at a steady pace
 export const E_OP = 0.25, E_WIRE1 = 0.25;            // pJ an operation: switching, and wires on one tier
 export const MEM_BITS = 0.04;                        // bits from memory an operation
 export const MEM_BESIDE = 7, MEM_CORE = 2, BOND_PJ = 0.02;   // pJ a bit: beside the chip (hbm-pjbit), the array alone, a bond (hybrid-bond-pjbit)
-export const LINK_BITS = 0.5, LINK_PJ = 0.29;        // bits an operation crossing between chiplets, pJ a bit (ucie-pjbit)
+export const LINK_BITS = 0.5, LINK_PJ = 0.29;        // bits an operation crossing between chiplets, pJ a bit (ucie-pjbit; the ladder's interposer, LINKS)
 export const PUMP = 0.05;                            // pumping coolant between tiers, as a share of the heat it carries
 export const T_COOL = 35, T_MAX = 110;               // °C: the coolant, and the hottest a tier may run (junction-limit)
 export const R_SINK = 50, R_BOND = 8, R_BOARD = 400, R_IC = 160;  // K·mm²/W: cold plate, a bond layer, to the board, coolant between tiers
@@ -49,6 +49,46 @@ export const FACTS = { limit: 'junction-limit', pitch: 'hybrid-bond-pitch', link
   besideModel: 'mem-hbm4-eth', besideClaim: 'mem-hbm4-hynix', channel: 'mem-channel' };
 /* the package's choices (#500): the bonds' pitch in µm and the cooling, kept as fine settings of your stack */
 export const PITCHES = CHOICES.pitch, SINKS = CHOICES.sink;
+/* ---- the bond route, the pitch's evidence and the link ladder (#698; docs/PATH.md, "The package: bond route, link
+   ladder and substrate") ----
+   The pitch is the machine rung's main dial: bonds a mm² grow as one over its square. Each pitch rests on its own fact
+   (PITCH_FACTS): microbumps at 20 µm (imec's open kit; products run 36 to 45 µm, pack-microbump), hybrid bonds at 9 and
+   6 µm in products and 4.5 µm on TSMC's roadmap (hybrid-bond-pitch), 1 µm die-to-wafer and 0.2 µm wafer-to-wafer in labs
+   (pack-lab-pitch; each an innovation of src/data/inventions.js, the pitch's choice).
+   Two routes join the tiers (BONDS, pack-bond-route):
+     d2w   die-to-wafer: dies tested first (known-good dies) are placed on a wafer one by one. A bad die is thrown away
+           before it is joined, so a stack is lost only when a join fails (the split bet's JOIN). No die is placed
+           finer than 1 µm yet (finest).
+     w2w   wafer-to-wafer: two whole wafers joined untested, at the finest pitch (0.2 µm). One bad die ruins the pair, so
+           yield compounds: a stack of N pieces is whole with the chance a piece is whole to the N (yᴺ: 14 parts at 95%,
+           about 49%, derived), times its joins.
+   The route is die-to-wafer unless asked, or unless the pitch is finer than any die is placed (then only wafers can be
+   joined); a pitch finer than the route reaches is held at its finest (bondOf). The lab's example (9 µm, d2w) is today's.
+   LINKS, the ladder of a bit's energy across a link, pJ (LINK_PJ, the chiplets' link, is its interposer rung): an
+   organic substrate 0.52 and a silicon interposer 0.29 (ucie-pjbit, measured), UCIe 3.0 under 0.5 to 0.75 (the
+   cautious end read), a fan-out bridge 0.24 (a lab), a hybrid bond 0.02 (BOND_PJ, hybrid-bond-pjbit); co-packaged
+   optics has no pJ a bit from any source, only an interface cut from about 30 W to 9 W (a claim: x, the factor on an
+   interface). The innovations' numbers live in their entries (src/data/inventions.js link), read here. */
+export const PITCH_FACTS = { 20: ['imec-interposer-kit', 'pack-microbump'], 9: ['hybrid-bond-pitch'], 6: ['hybrid-bond-pitch'], 4.5: ['hybrid-bond-pitch'], 1: ['pack-lab-pitch'], 0.2: ['pack-lab-pitch'] };
+export const BONDS = { d2w: { finest: 1, tested: true, fact: 'pack-bond-route' }, w2w: { finest: 0.2, tested: false, fact: 'pack-bond-route' } };
+export const BOND0 = 'd2w';
+/* the route a pitch is bonded by (asked, or by the pitch) and the pitch it reaches */
+export function bondOf(pitch, asked) {
+  const p = Number.isFinite(+pitch) && +pitch > 0 ? +pitch : EXAMPLE.pitch, route = BONDS[asked] ? asked : p < BONDS[BOND0].finest ? 'w2w' : BOND0;
+  return { route, pitch: Math.max(p, BONDS[route].finest), tested: BONDS[route].tested };
+}
+/* a stack of n pieces whole by route: tested dies lose only to their joins; untested wafers compound (yᴺ) */
+export const wholeOf = (piece, n, route = BOND0, join = JOIN) => (BONDS[route] && !BONDS[route].tested ? Math.pow(piece, n) : piece) * Math.pow(join, Math.max(0, n - 1));
+const pjOf = v => (Array.isArray(v) ? Math.max(...v) : v);
+export const LINK_LADDER = ['substrate', 'interposer', 'ucie-3', 'fo-bridge', 'bond', 'cpo'];
+const LINK_TODAY = { substrate: { pj: 0.52, fact: 'ucie-pjbit' }, interposer: { pj: LINK_PJ, fact: 'ucie-pjbit' }, bond: { pj: BOND_PJ, fact: 'hybrid-bond-pjbit' } };
+/* one rung of the ladder: { id, pj (null where no source gives one), x (a factor on an interface), fact, entry } */
+export function linkOf(id) {
+  const k = LINK_LADDER.includes(id) ? id : 'interposer', T = LINK_TODAY[k];
+  if (T) return { id: k, pj: T.pj, x: null, fact: T.fact, entry: null };
+  const e = innovationOf(k), L = (e && e.link) || {}, note = ((e && e.changes) || []).find(c => c.fact);
+  return { id: k, pj: L.pj == null ? null : pjOf(L.pj), x: L.x ?? null, fact: note ? note.fact : null, entry: e ? e.id : null };
+}
 export const IN_SILICON = 3;                         // coolant in the silicon against a cold plate (in-chip-cooling, up to)
 /* heat: average and hotspot, and a ladder of coolers (#695; docs/PATH.md, "Heat: average and hotspot"). The heat a chip
    makes is not even: TSMC's direct-to-silicon test held a reticle die at 320 W a cm² on average with hotspots near
@@ -96,8 +136,8 @@ export function normal(o) {
 
 /* the package's choices, read safely */
 export function packOf(o) {
-  const x = o || {};
-  return { pitch: PITCHES.find(p => String(p) === String(x.pitch)) ?? PACK0.pitch, sink: SINKS.includes(x.sink) ? x.sink : PACK0.sink };
+  const x = o || {}, B = bondOf(PITCHES.find(p => String(p) === String(x.pitch)) ?? PACK0.pitch, x.bond);
+  return { pitch: B.pitch, sink: SINKS.includes(x.sink) ? x.sink : PACK0.sink, bond: B.route };
 }
 const footprintOf = s => LOGIC / s.tiers + (s.chiplets > 1 ? s.chiplets * LINK : 0);
 /* the links between tiers: bonds a mm² at the pitch, those a tier's footprint offers, those the busiest pair of
@@ -110,8 +150,10 @@ export function links(o, rate = BOND_RATE) {
 }
 
 /* energy of one operation, part by part, in pJ */
+/* the chiplets' link a rung of the ladder (o.link, LINKS; the interposer's LINK_PJ unless named; one with no pJ a bit
+   from any source, co-packaged optics, keeps the interposer's) */
 export function energy(o) {
-  const s = normal(o), wire = E_WIRE1 / Math.sqrt(s.tiers), mem = MEM_BITS * (s.memOn ? MEM_CORE + BOND_PJ : MEM_BESIDE), link = LINK_BITS * (1 - 1 / s.chiplets) * LINK_PJ;
+  const s = normal(o), L = linkOf(o && o.link), wire = E_WIRE1 / Math.sqrt(s.tiers), mem = MEM_BITS * (s.memOn ? MEM_CORE + BOND_PJ : MEM_BESIDE), link = LINK_BITS * (1 - 1 / s.chiplets) * (L.pj ?? LINK_PJ);
   return { op: E_OP, wire, mem, link, chip: E_OP + wire + link, total: E_OP + wire + mem + link };
 }
 
@@ -134,21 +176,23 @@ export function heat(powers, footprint, cool, sink, rb = R_BOND, rd = R_BOARD) {
 }
 
 /* the good chips: the share of the silicon made that ends in working chips */
+/* by the bond route (#698, packOf: die-to-wafer unless asked or the pitch is finer than a die is placed): tested dies
+   lose only to their joins, wafers joined untested compound (wholeOf) */
 export function yieldOf(o) {
-  const s = normal(o), pieces = s.chiplets * s.tiers, area = LOGIC / pieces + (s.chiplets > 1 ? LINK : 0);
+  const s = normal(o), bond = packOf(o).bond, pieces = s.chiplets * s.tiers, area = LOGIC / pieces + (s.chiplets > 1 ? LINK : 0);
   const piece = Math.exp(-DEFECTS * area / 100), joins = Math.pow(JOIN, pieces - 1);
-  return { pieces, area, piece, joins, good: piece * joins };
+  return { pieces, area, piece, joins, bond, good: wholeOf(piece, pieces, bond) };
 }
 
 /* one setting, whole: its energy, power, tiers and their temperatures, footprint, wires, operations per watt, good chips */
 export function build(o) {
-  const s = normal(o), k = packOf(o), E = energy(s), logicW = JOB_OPS * E.chip * 1e-12, memW = JOB_OPS * E.mem * 1e-12;
+  const s = normal(o), k = packOf(o), E = energy(Object.assign({ link: o && o.link }, s)), logicW = JOB_OPS * E.chip * 1e-12, memW = JOB_OPS * E.mem * 1e-12;
   /* the footprint: the logic split over its tiers, each chiplet with its links; the memory tier, when on logic, as wide */
   const footprint = footprintOf(s);
   const powers = (s.memOn ? [memW] : []).concat(new Array(s.tiers).fill(logicW / s.tiers));
   const T = heat(powers, footprint, s.cool, k.sink, bondR(k.pitch)), hot = Math.max(...T), heatW = logicW + (s.memOn ? memW : 0), pumpW = s.cool ? PUMP * heatW : 0;
   /* memory beside the chip is its own package, cooled on its own: its power counts, its heat is not in the tiers */
-  const watts = logicW + memW + pumpW, Y = yieldOf(s);
+  const watts = logicW + memW + pumpW, Y = yieldOf(Object.assign({}, s, { pitch: k.pitch, bond: k.bond }));
   return { s, E, watts, logicW, memW, pumpW, footprint, density: heatW / footprint, T, hot, hotAt: T.indexOf(hot), memTier: s.memOn,
     wire: 1 / Math.sqrt(s.tiers), topsPerW: JOB_OPS / watts / 1e12, good: Y.good, Y, ok: hot <= T_MAX, pack: k, links: links(o) };
 }
