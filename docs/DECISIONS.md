@@ -388,3 +388,25 @@ after a discussion filed six tasks from it (#665 to #670). The decisions behind 
   being thought through (the first: #687, the open port's purpose); nothing is built from it and no default is taken.
 - **"Not sure yet" is an answer:** the next evening gathers evidence or prototypes the options, then asks again; the
   night keeps the default meanwhile.
+
+## Nov 30, 2026: innovation across every layer
+
+- **The lab lacks innovation across technologies, and closing that gap is work to do now** (the owner). Reason: material
+  innovation and others would fundamentally change how chips are made today, yet the lab shows them only as options
+  inside separate engines, and whole layers (wires, power delivery, memory devices, cooling, substrates, printing and
+  bonding) are missing.
+- **Prototype one innovation's ripple through the stack first, with MoS₂** (`docs/prototypes/ripple-mos2/`). Reason: to
+  see by looking what "an innovation changes a rung's contract" means before building it. What it found: as a swap
+  MoS₂ is worse at every rung, but grown cold above the wiring it cuts energy an answer by about a third; the carry
+  holds one material per stack.
+- **Research every area of innovation, not only materials, and file the findings as open issues.** The research:
+  `docs/reviews/frontier-2026-12.md` (seven areas, each innovation placed on a rung with its evidence and fab station).
+  The issues: #691–#703. Not decided yet: the shape of the work itself, left as `to-decide` in #691 (default: an
+  innovation is a change to a rung's contract, filtered so one that changes no carry number is a note); the monthly
+  frontier sweep (#702, `to-decide`); AI in design and the fab (#703, `to-discuss`).
+- **Connect, don't add** (the owner): integrate into the system and make connections instead of creating new pages
+  and new systems. Reason: the lab is one world (`docs/ONE-WORLD.md`, `docs/SYSTEM.md`); each new page or system splits
+  it. Applied at once to the innovation work: no frontier page (#691 option 2 ruled out); an innovation lives in one
+  home and shows where it already belongs (the rungs and faces, what moved most, the lattice's cells, the dive's stops,
+  the fab line, the core questions); the ripple (#694) is the stack's existing "what moved most" and *as made* face,
+  not a new view; #693 tests that no entry is an orphan.
