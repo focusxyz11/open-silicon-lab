@@ -93,8 +93,6 @@ Everything still open, checked against the code and the open issues on 1 Decembe
 ### The ledger, the port, facts and words
 
 - The engines `timing`, `rules`, `verilog` and `bits` are not in the open port (`src/engines/api.js`, `scripts/mcp.mjs`).
-- The purpose form (`.github/ISSUE_TEMPLATE/purpose.yml`) does not ask for a season.
-- No fact in `src/data/facts.json` is of kind `peer` yet, so no landmark draws as peer-reviewed; `hala-point` is kinded `reported` though its source is Intel.
 - Your stack's words are English only (no `stack.json` under `src/i18n/<lang>/`; the ghost run's `sk.ghost.*` too).
 - Energy per token is played in the island's place card, not at the rack in the flight (`doHome` in `src/engines/way.js` knows only the bench, the dive and the line).
 
