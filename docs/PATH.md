@@ -292,13 +292,13 @@ table of carry conditions that weighs them (a question rises when what you built
 - *Fixed or fluid:* fixed rungs solid, rungs that can rewire themselves outlined.
 - *Only humans:* each rung tinted by who chose it: you, the lab's example, or an agent.
 - The others where they bite: *Fight or use physics* and *The next Moore's law* at the switch, *Whole beats parts*
-  and *Compute beats cleverness* at the block, *Trust without inspection* at the chip, *Efficiency fuels use* at the
+  and *Compute beats cleverness* at the block, *Trust without inspection* at the chip, *Efficiency and use* at the
   machine, *Brain or copy* at the mind, *Digital meets physical* at the atom, *Beyond computation* through the chip's
   forks.
 
 **Two lenses held together** keep QUESTIONS.md's three shapes: a *chain* is the carry itself (*Fight or use physics* ×
 *Digital meets physical* climbing switch, gate, block); a *fork* is a gene, the same rung built two ways split by a
-line you drag; a *front* is the field of attempts for two needs. On the field itself only *Efficiency fuels use*, *Only
+line you drag; a *front* is the field of attempts for two needs. On the field itself only *Efficiency and use*, *Only
 humans* and *The next Moore's law* live, marked on a niche, never in a legend.
 
 ## How it joins the lab
@@ -346,7 +346,7 @@ stack does not move: along turns every plate at once (owner, 27 November 2026; g
 - Questions on the faces: *Perfect fails* at the switch and gate as made and the block as designed (a late path);
   *Geometry* at the chip as designed; *Compute beats cleverness* at place and route; *Trust without inspection* at the
   gate's rules and checks; *Fight or use physics* at Print; *The next Moore's law* in the line's care; *Only humans* in
-  Arrange; *Efficiency fuels use* in yield and cost.
+  Arrange; *Efficiency and use* in yield and cost.
 
 **The ripple** (#694, 1 December 2026; plan #691: connect, don't add). An innovation applied is a dial let go on the rung
 it enters, and what moved most is its ripple: no new page, no new picture. Built for the block's memory tier (#692): the
@@ -409,7 +409,7 @@ Each line is meant to become one task issue, in order.
    chosen in the card); a *front* is the field for two needs, drawn in the card: every attempt by its figure for your
    need across and a second up, the best compromises as a line, the corner nobody has reached shaded, your stack a dot.
    A pair climbs or splits by one measure: a lens of the pair that repaints, else heat for *The next Moore's law*,
-   *Efficiency fuels use* and *Fight or use physics*, copies going wrong for *Digital meets physical*, *Whole beats parts*,
+   *Efficiency and use* and *Fight or use physics*, copies going wrong for *Digital meets physical*, *Whole beats parts*,
    *Trust without inspection* and *Compute beats cleverness*.)
 8. **The ways in:** from the Lab, Hold's last block and the dive's chip; the lattice as an arrangement of the ladder;
    *Grow an architecture*'s race and map retired into the stack.

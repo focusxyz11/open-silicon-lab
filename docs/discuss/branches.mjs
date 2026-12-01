@@ -182,7 +182,7 @@ export const BRANCHES = {
     notice: 'What the exact logic has to do to stay exact, and what the physical answer does instead.'
   },
   eff: {
-    short: 'why does efficiency fuel consumption?',
+    short: 'when does greater efficiency cut what we use, and when does it fuel more?',
     branches: [
       { name: 'How eagerly the world asks', q: 'When answers get cheaper, how much more does the world ask?', more: [
         'Can that eagerness be measured before it happens?',

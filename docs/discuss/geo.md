@@ -32,7 +32,7 @@ flowchart LR
   Q --> B1["How many parts"]
   Q --> B2["The cost of a trip"]
   Q --> B3["Shape"]
-  Q -.-|"moving data costs the energy"| R0(["Efficiency fuels use"])
+  Q -.-|"moving data costs the energy"| R0(["Efficiency and use"])
   Q -.-|"where the work sits"| R1(["Fixed or fluid"])
   Q -.-|"up when you cannot go smaller"| R2(["The next Moore's law"])
   Q -.-|"heat makes copies fail"| R3(["Perfect fails"])
@@ -46,7 +46,7 @@ flowchart LR
 
 **It meets** (each opens that question's thread):
 
-- [Efficiency fuels use](https://github.com/focusxyz11/open-silicon-lab/discussions?discussions_q=label%3Aq%3Aeff): moving data costs the energy. *If fetching a number costs more than using it, should the work move to the data, instead of the data to the work?*
+- [Efficiency and use](https://github.com/focusxyz11/open-silicon-lab/discussions?discussions_q=label%3Aq%3Aeff): moving data costs the energy. *If fetching a number costs more than using it, should the work move to the data, instead of the data to the work?*
 - [Fixed or fluid](https://github.com/focusxyz11/open-silicon-lab/discussions?discussions_q=label%3Aq%3Aline): where the work sits. *Should a job sit where its data is, even if that means building a part only that job can use?*
 - [The next Moore's law](https://github.com/focusxyz11/open-silicon-lab/discussions?discussions_q=label%3Aq%3Amoore): up when you cannot go smaller. *When parts cannot get smaller, is stacking them upward the same kind of progress?*
 - [Perfect fails](https://github.com/focusxyz11/open-silicon-lab/discussions?discussions_q=label%3Aq%3Aperfect): heat makes copies fail. *When packing parts closer heats them, how much of the difference between copies is heat?*
