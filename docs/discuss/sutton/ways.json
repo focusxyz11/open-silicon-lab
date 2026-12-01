@@ -1,0 +1,17 @@
+{
+ "card": "#/q/sutton",
+ "level": {
+  "href": "#/on/sutton/dive/switch",
+  "name": "Switch",
+  "place": "inside every chip"
+ },
+ "rung": {
+  "href": "#/stack/chip",
+  "name": "Chip"
+ },
+ "asks": [
+  "#/on/sutton/place/datacentre/5",
+  "#/place/lab",
+  "#/on/sutton/place/datacentre/0"
+ ]
+}

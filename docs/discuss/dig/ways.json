@@ -1,0 +1,15 @@
+{
+ "card": "#/q/dig",
+ "level": {
+  "href": "#/on/dig/dive/block",
+  "name": "Block",
+  "place": "inside every chip"
+ },
+ "rung": {
+  "href": "#/stack/atom",
+  "name": "Atom"
+ },
+ "asks": [
+  "#/on/trust/place/datacentre/5"
+ ]
+}

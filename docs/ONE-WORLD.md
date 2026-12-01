@@ -278,6 +278,40 @@ three waves:
 | 2 | #571 `focus` in the address, every route declared → #578 the Map as the world pulled back; #576 what moved most |
 | 3 | #579 *hold* means carry: Hold's square carried into the stack, which takes `focus` |
 
+## 8. One card language
+
+Wherever the lab shows a card (a core question's card, a block's card on the first page, a challenge in Do, the lens
+card under Ask), it is one card with **six parts, in this order, named and styled the same everywhere** (chosen by the
+owner on 1 December 2026 from #661's prototype, `docs/prototypes/cards2/DESIGN.md` on `claude/proto-cards`; built for
+the core-question card first, #686):
+
+| Part | Is | A question card | A challenge card |
+| --- | --- | --- | --- |
+| 1 Kind | one mono line: the kind, then where | *Question · Emergence*, the lens's amber ring | *Challenge · …*, the kind word in the lab's blue |
+| 2 Ask | the one thing the card is for | the question whole, serif italic | the challenge's name, bold sans |
+| 3 Why it matters | at most three short sentences | one sentence under the question | the lab's why, three lines at most |
+| 4 Try | what to do; its control stays on the picture | *Try · Drag on the picture*, its sliders | *Try*, then the goal; the lab's controls follow |
+| 5 Source | one line: known from what, how sure | the facts, each with its kind | *How true*, the fidelity mark |
+| 6 Ways in | at most three pills | where it lives, its challenges, its experiments | the lab, what people are trying |
+
+- **A question card and a challenge card differ in three things only:** the ask's type, the kind word's colour, and
+  part 6 (a question leads outward to where it lives, a challenge to a place to play). Same shell, spacing and motion.
+- **Shell, type, motion** are tokens (`--c2-*`), shared so that every card can follow (in `src/styles/qcard.css` until a second
+  view wears the language, then in a sheet of their own):
+  the lab's glass, radius 18, padding 20 to 24, parts 12 to 16 apart, a hairline above Try and above Source; kind 11 mono
+  caps, ask 22 to 26, body 15/1.5, try 16 semibold, meta 12.5; one arrival (0.3 s fade, 6 px rise), nothing moves after,
+  none under reduced motion.
+- **On the picture** the card takes the picture's free side and overlaps its edge by 30 px at most; the picture draws
+  44 px in from that edge, so nothing it is about is under the card. Everything long (why it matters in three parts,
+  True, Still open, the lab) waits below, in bands, never in a window beside the picture.
+- **The phone** gets the reading form: one column in the same order, the picture under the ask (`docs/PHONE.md`).
+- **Never:** a number or wire from text to picture, a long-text window beside a picture, a "question behind it" line,
+  words drawn into a 3D scene.
+
+Built so far: the core-question card (`#/q/<id>`, `src/v2/qcard.js`: picture first above 1080 px, reading first below).
+Next: the block cards (#637) take the kind and source lines; the moments take the block card; challenges in Do take the
+head (each lab's long intro shortened first); the lens card under Ask takes parts 1, 2, 4 and 6.
+
 ## Open
 
 - **Lit and yours share the lab's blue.** In the prototype, what is lit in use and the dial you set are both blue. One of
