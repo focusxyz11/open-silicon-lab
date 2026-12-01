@@ -277,7 +277,9 @@ export default async function run() {
         .catch(() => problems.push(tag + ': the stack\'s Do does not hold Grow an architecture\'s two goals'));
       await gp.waitForFunction(G => { const v = window.__stack, A = v.A, st = v.S.A;
         if (document.querySelector(G + '[data-sk-goal="archniche"][data-won]')) return true;
-        if (st.g.where !== 'in' || st.g.told !== 'graph' || st.g.shape !== 'stack') { v.setGene('where', 'in'); v.setGene('told', 'graph'); v.setGene('shape', 'stack'); return false; }
+        /* flow, not in: since season 3 (#700) computing in the memory runs on its measured 1.63, and in/charge/graph/stack
+           no longer wins a need within 25 years this way; flow/charge/graph/stack wins a large model in 15 */
+        if (st.g.where !== 'flow' || st.g.told !== 'graph' || st.g.shape !== 'stack') { v.setGene('where', 'flow'); v.setGene('told', 'graph'); v.setGene('shape', 'stack'); return false; }
         if (st.year >= 25) { v.setGene('shape', 'few'); v.setGene('shape', 'stack'); return false; }
         const sug = A.suggest(st, 'archniche').dirs; v.S.focus = (st.year < 10 ? ['people'] : []).concat(sug).slice(0, 2); v.grow(5);
         return false; }, G, { timeout: 60000, polling: 1000 })
@@ -374,6 +376,7 @@ export default async function run() {
   await ghost();
   await yourSwitch();
   await ripple();
+  await evidence();
 }
 
 /* hold means carry (#579): from the first page's last block, holding its picture carries the square into your stack with
@@ -568,4 +571,36 @@ async function ripple() {
   if (!made) problems.push(tag + ': the block as made does not show the refused tier\'s making heat: ' + await rp.evaluate(() => (document.querySelector('#stackv .sk-sr [data-rung="3"]') || {}).ariaLabel));
   if (await rp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) problems.push(tag + ': the stack scrolls sideways');
   await rp.close();
+}
+
+/* measured against claimed, and number formats at the mind (#700): on the atom, light as the carrier shows its energy as
+   two numbers apart (measured solid, the one the stack runs on; claimed dashed beside it); on the mind, MXFP4 cast straight
+   says the network collapses and hides the bits, MXINT8 says its measured rule, and the plate names the format. Desktop
+   at night */
+async function evidence() {
+  const { browser3d, base, problems } = S;
+  const tag = 'stack: measured against claimed', ep = await browser3d.newPage({ viewport: { width: 1280, height: 820 }, colorScheme: 'dark', reducedMotion: 'reduce' });
+  ep.on('pageerror', e => problems.push(tag + ': ' + e.message));
+  await ep.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-stack'); localStorage.removeItem('osl-lang'); } catch (e) { /* no storage */ } });
+  await ep.goto(base + 'index.html#/stack/mind');
+  const fmt = await ep.waitForFunction(i => { const v = window.__stack; if (!v || v.busy()) return false;
+    if (v.view.level !== 'rung' || v.view.i !== i) { v.goRung(i); return false; }
+    { const d = document.querySelector('#stackv .skframe .modes3 [data-mode="do"]'); if (d && d.getAttribute('aria-selected') !== 'true') { d.click(); return false; } }
+    const q = x => document.querySelector('#stackv .sk-ctl [data-k="format"][data-v="' + x + '"]');
+    if (v.S.F.format !== 'mxfp4') { const b = q('mxfp4'); if (b) b.click(); return false; }
+    return !!document.querySelector('#stackv .sk-ctl .warn.sk-fmtsay') && !document.querySelector('#stackv .sk-ctl [data-k="bits"]') && v.carry().R.rungs.mind.more.collapsed === true; }, 6, { timeout: 40000, polling: 700 }).then(() => true, () => false);
+  if (!fmt) problems.push(tag + ': MXFP4 at the mind does not say the network collapses, or still offers bits');
+  const rule = await ep.waitForFunction(() => { const v = window.__stack, b = document.querySelector('#stackv .sk-ctl [data-k="format"][data-v="mxint8"]');
+    if (v.S.F.format !== 'mxint8') { if (b && !v.busy()) b.click(); return false; }
+    return !document.querySelector('#stackv .sk-ctl .warn.sk-fmtsay') && document.querySelectorAll('#stackv .sk-ctl .quiet.sk-fmtsay').length === 2; }, null, { timeout: 20000, polling: 700 }).then(() => true, () => false);
+  if (!rule) problems.push(tag + ': MXINT8 at the mind does not say its measured rule and the two boundaries');
+  const ev = await ep.waitForFunction(i => { const v = window.__stack; if (!v || v.busy()) return false;
+    if (v.view.level !== 'rung' || v.view.i !== i) { v.goRung(i); return false; }
+    { const d = document.querySelector('#stackv .skframe .modes3 [data-mode="do"]'); if (d && d.getAttribute('aria-selected') !== 'true') { d.click(); return false; } }
+    if (v.S.g.carrier !== 'light') { const b = document.querySelector('#stackv .sk-ctl [data-k="g:carrier"][data-v="light"]'); if (b && !v.busy()) b.click(); return false; }
+    const m = document.querySelector('#stackv .sk-ctl .sk-evs .sk-evm.runs'), c = document.querySelector('#stackv .sk-ctl .sk-evs .sk-evc');
+    return !!m && !!c && getComputedStyle(c).borderTopStyle === 'dashed' && getComputedStyle(m).borderTopStyle === 'solid'; }, 0, { timeout: 30000, polling: 700 }).then(() => true, () => false);
+  if (!ev) problems.push(tag + ': light as the carrier does not show measured (solid, run on) against claimed (dashed)');
+  if (await ep.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) problems.push(tag + ': the stack scrolls sideways');
+  await ep.close();
 }

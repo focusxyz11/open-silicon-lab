@@ -19,6 +19,8 @@
               busy, ACTIVITY below) or 'switch' (your switch's energy per switch against silicon, and its status, from
               the machine's plan: src/engines/machine.js claimsOf);
      fact     the entry of src/data/facts.json it rests on, or engine, the file of the lab that computes it;
+     claimed  beside a measured energy, what its makers claim or plan, { value, fact } (#700): it counts only if the
+              guesses hold, and the verdict (if they fail, what the agent counts by default) runs on the measured one;
    and lab, when a lab models it: the challenge it opens from Machines (src/data/labs/).
    A guess's number is the guess itself, written down so it can be argued with; it is never shown as a figure.
    ACTIVITY: how much of the time a need has something to do (a choice of the model).
@@ -71,7 +73,7 @@ export const MATTERS = [
   /* reversible logic erases nothing on the way, so its floor is the answer's 16 bits alone; the test chip recovered
      energy by 1.41 in a shift register and 1.77 in a capacitor array (facts.json vaire-ice-river): the lower is used */
   { id: 'reversible', rung: 'machine', shows: { rung: 'machine', face: 'use', cells: ['silicon.switch'], questions: ['physics', 'nat', 'time'] }, on: ['adder', 'counter', 'voter', 'parity'], changes: false, exact: true, floor: 16, lab: 'reversible', claims: [
-    { id: 'revChip', status: 'lab', fid: 'figures', kind: 'gain', energy: 1 / 1.41, fact: 'vaire-ice-river' },
+    { id: 'revChip', status: 'lab', fid: 'figures', kind: 'gain', energy: 1 / 1.41, fact: 'vaire-ice-river', claimed: { value: 1 / 4000, fact: 'carrier-vaire-goal' } },
     { id: 'revFree', status: 'guess', fid: 'idea', kind: 'gain', energy: 0 }] },
   /* living matter is grown from cells, not made in a fab (src/data/fabs.js): how long a try takes is not known */
   { id: 'living', rung: 'machine', shows: { rung: 'machine', face: 'use', cells: ['neurons.intelligence'], questions: ['body', 'nat'] }, on: ['learner'], changes: true, exact: false, floor: 'op', grown: true, claims: [
@@ -236,6 +238,33 @@ export const ENTRIES = [
     shows: { rung: 'machine', face: 'use', cells: ['silicon.machine'], station: 'pkg', questions: ['geo', 'eff'] },
     changes: [{ kind: 'note', fact: 'pack-glass' }, { kind: 'note', fact: 'pack-glass-when' }] }
 ];
+/* ---- the carriers, measured against claimed (#700) ----
+   What carries a value in an architecture (src/engines/arch.js OPTIONS.carrier) and where it computes change its energy
+   per answer against today's computer by a factor (arch.js EFFECT, above 1 better). Each such factor carries two
+   numbers, kept apart and never one correcting the other: measured (a fact of kind reported) and claimed (a maker's
+   claim, a road map or a simulation), each { value, fact } in the form of a change above (a range [a, b] read at its
+   cautious end: the smaller factor). The carry and the field's scores run on measured where it exists (arch.js EFFECT
+   takes it, rounded to two places, carrierEnergy below); where nothing is measured they run on the model's guess, and the
+   claim is only shown beside it. without: what a claim leaves out (superconducting logic's figure counts no coolers).
+   Against GPUs (facts.json carrier-gpu-band: 3.1 to 6 TOPS/W) where the source gives operations per watt, so the
+   cautious end divides by the GPU's best, 6; against the maker's own circuit or CMOS where that is what it gives.
+   Learners meet a ratio of about ten to one between the two (docs/MACHINES.md). Keyed gene.option */
+export const GPU_TOPS_W = [3.1, 6];
+const vsGpu = tw => [tw / GPU_TOPS_W[1], tw / GPU_TOPS_W[0]];
+export const CARRIERS = {
+  'where.in': { measured: { value: vsGpu(9.76), fact: 'carrier-hermes' }, claimed: { value: vsGpu(120), fact: 'carrier-mythic' } },
+  'carrier.light': { measured: { value: vsGpu(0.8), fact: 'carrier-lightmatter' }, claimed: { value: 30, fact: 'carrier-qant-claim' } },
+  'carrier.spikes': { claimed: { value: [10 / 0.6, 100 / 0.6], fact: 'carrier-innatera' } },
+  'carrier.reversible': { measured: { value: [1.41, 1.77], fact: 'vaire-ice-river' }, claimed: { value: 4000, fact: 'carrier-vaire-goal' } },
+  'carrier.pbit': { claimed: { value: 10000, fact: 'carrier-extropic' } },
+  'carrier.superconducting': { claimed: { value: 100, fact: 'carrier-imec-sfq', without: 'cooling' } }
+};
+/* a factor at its cautious end: a number as it is, a range's smaller end */
+export const cautious = v => (Array.isArray(v) ? Math.min(...v) : v);
+/* the energy factor the scores run on for gene.option: its measured value at the cautious end, rounded to two places (so a
+   season's print never hangs on a last digit), or the model's guess where nothing is measured */
+export const carrierEnergy = (key, guess) => (CARRIERS[key] && CARRIERS[key].measured ? Math.round(100 * cautious(CARRIERS[key].measured.value)) / 100 : guess);
+
 /* every innovation, one list: the kinds of new matter first, then the others */
 export const INNOVATIONS = MATTERS.concat(ENTRIES);
 export const innovationOf = id => INNOVATIONS.find(e => e.id === id) || null;

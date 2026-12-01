@@ -138,12 +138,12 @@ is both steeper and spends less, a guess drawn dotted and beating nothing (`swit
 
 **The architecture (the third scale).** *Grow an architecture that does not exist yet* (`#/do/archniche`, then
 `#/do/archspread`, at the Lab; `src/engines/arch.js`, `src/v2/labs/arch.js`; reached from Machines by *One scale up*). Today's
-computer is one recipe of four genes out of 400: where it computes (memory far, near, in the memory, values flowing
-through a mesh), what carries a value (charge, light, spikes, reversible charge, living cells), how it is told what to do (a
+computer is one recipe of four genes out of 560 (400 until season 3): where it computes (memory far, near, in the memory, values flowing
+through a mesh), what carries a value (charge, light, spikes, reversible charge, living cells, p-bits, superconducting logic), how it is told what to do (a
 program, a graph laid out once, events, learning, one job) and its shape (a few big cores, a grid, stacked layers, a swarm).
 Ten recipes have been built (each resting on an entry of `facts.json`: the graphics chip, a custom chip, a tensor chip, a
 wafer-scale chip, a photonic processor, a neuromorphic system, a compute-in-memory chip, a living-neuron computer, a
-reversible test chip); the map in the lab shows them among the 390 nobody has tried. The lesson is a shape, so the lab is
+reversible test chip); the map in the lab shows them among the hundreds nobody has tried. The lesson is a shape, so the lab is
 marked an idea drawn: a new recipe starts far behind (its directions of improvement start low where its genes differ from
 today's), and grows only with attempts, each doubling multiplying a direction by the same factor (Wright's law's shape,
 `facts.json wright-law`); attempts come from people, people come from investing in them and from winning (others join a
@@ -283,14 +283,44 @@ MXINT8, MXFP6, MXFP4 or NVFP4, each with its shared scale fetched and its accura
 MXFP6 about FP32 once finetuned; MXFP4 cast directly collapses the lab's small network to a guess, and the mind says so,
 `more.collapsed`; NVFP4 about FP8 with its recipe: `fmt-mx`, `fmt-nvfp4`), and every answer's energy is given at
 Google's two boundaries, the chips' and the whole system's 2.4 times (`more.boundary`, `fmt-google-answer`, a claim).
-**Left from #700**, on purpose: measured against claimed on every carrier, and the thermodynamic (p-bit) and
-superconducting carriers. The carriers' energy factors live in `src/engines/arch.js` (`EFFECT`, `CARRY`), which the
-engine's fingerprint covers (`tablesPrint`): any change there opens a new season of the field's scores, and new carriers
-also need the lattice's columns (`src/data/lattice.js`) and the machines view's verdict (`src/engines/machine.js`). That
-is a decision for the owner, not a nightly change; the figures to file are in the frontier research (Hermes 9.76 TOPS/W
-measured and the GPU band 3.1 to 6 against Mythic's claimed 120; Lightmatter about 0.8 measured; Vaire 1.3× measured;
-Extropic's 10,000× simulated; imec's superconducting ~100× an initial calculation without its cryocoolers). No view
-draws the formats yet (the stack view's mind row shows `bits` only).
+The stack view's mind row draws the formats (#700, part 2): a choice of format beside the bits (the bits only for plain
+integers, since a format sets its own width), its measured rule said under it, a direct cast to MXFP4 said as a warning
+with how often the network is still right, one answer's energy at the two boundaries, and the plate names the format.
+
+**Measured against claimed on every carrier; season 3** (#700, the owner's decision of 1 December 2026). Every carrier's
+energy factor, and computing in the memory's, carries two numbers in the one home for innovations
+(`src/data/inventions.js` `CARRIERS`): measured (a fact of kind reported) and claimed (a claim, a road map or a
+simulation), never one correcting the other. The scores and the carry run on measured at its cautious end
+(`carrierEnergy`, read by `EFFECT` in `src/engines/arch.js`); where nothing is measured they run on the model's guess, and a
+claim is only shown beside it: changing a claim changes no score and no season's print.
+
+| Option | Measured (the scores run on it) | Claimed (shown beside) | Seasons 1–2 |
+| --- | --- | --- | --- |
+| Computing in the memory (`where: in`) | IBM Hermes 9.76 TOPS/W against GPUs' 3.1–6: ×1.63 | Mythic 120 TOPS/W: ×20–39 | ×3, a guess |
+| Light | Lightmatter about 0.8 TOPS/W: ×0.13, not yet better than today's chips | Q.ANT 30× CMOS | ×2, a guess |
+| Reversible charge | Vaire's test chip recovered 1.41–1.77: ×1.41 | Vaire's road map, 4,000× in 10–15 years | ×1.8, a guess |
+| Spikes | nothing yet (guess ×1.5, and its idle gain) | Innatera 600 µW against 10–100 mW: ×17–167 | the same |
+| P-bits (new) | nothing yet (guess ×2) | Extropic about 10,000× a sample, simulated | — |
+| Superconducting logic (new) | nothing yet (guess ×2, its coolers counted) | imec about 100×, its cryocoolers left out | — |
+| Living cells | nothing yet (guess ×8) | — | the same |
+
+The two new carriers: **p-bits** (bits that flip at random by thermal noise, steered toward likely answers; made in silicon,
+Extropic's Z1 in plain CMOS; good at sampling, never exact, so no need that must be exact takes them) and
+**superconducting logic** (Josephson junctions in niobium at a few kelvin: exact and fast, but it bears faults and harsh
+places badly; the lattice's new column, *Cold metals* (superconductors), with imec's measured switch and its claim). The stack shows
+both numbers on the carrier's own row (the gene's choice on the atom, switch and gate, and where it computes on the block):
+measured solid and marked as the one the stack runs on, claimed dashed beside it, the model's guess dotted where nothing
+is measured, each with its source, and how many times apart the two are. The machines' verdict follows the same rule
+(`costOf` in `src/engines/machine.js`): a gain measured with a maker's claim beside it counts the claim only if the
+guesses hold, so the agent, which counts only what is shown, runs on what was measured.
+
+Because the scores read these tables, the change opened **season 3** of the field: season 2's standings were written into
+`src/data/field.js` `PAST` first (`scripts/season.mjs`), never edited after. Measured, the hardest goal (three needs within
+40 years) is no longer reached on the engine's suggestions alone, as it was by light and computing in the memory on their
+guesses: it now takes the stepping stones won in the labs too (`tests/arch.test.mjs`).
+**Left:** the machines view's kinds of new matter do not include p-bits or superconducting logic yet (a new kind is a new
+form for every learner and needs its pictures in `src/v2/machines.js`); the field's landmark cards do not repeat the
+carrier's two numbers (`src/v2/stack/field.js`).
 
 ## Not yet
 

@@ -13,6 +13,8 @@ import { useLedger } from '../src/engines/ledger.js';
 import { collect } from './ledger.mjs';
 import { readWords } from './words.mjs';
 import { GUESSES } from '../src/data/fidelity.js';
+import * as MB from '../src/engines/bits.js';
+import TC from '../src/engines/tinychip.js';
 
 const root = new URL('..', import.meta.url);
 const EN = readWords();
@@ -39,13 +41,15 @@ const RANGE = id => ({ type: 'number', minimum: GUESSES[id].range[0], maximum: G
 const RECIPE_ARG = { type: 'object', description: EN['api.arg.recipe'], properties: ARCH_ARGS.start.properties };
 const ASSUME_ARG = { type: 'object', description: EN['api.arg.assume'], properties: { 'heat-limit': RANGE('heat-limit'), 'gate-wire': RANGE('gate-wire'), 'bond-rate': RANGE('bond-rate'),
   'block-trip': { type: ['number', 'object'], minimum: GUESSES['block-trip'].range[0], maximum: GUESSES['block-trip'].range[1], properties: Object.fromEntries(['far', 'near', 'in', 'flow'].map(w => [w, RANGE('block-trip')])) } } };
+/* a design, as check_design takes it: the four engines of the studio read it the same way (#677) */
+const DESIGN_ARGS = { job: str(EN['api.arg.job']), code: str(EN['api.arg.code']), slice: str(EN['api.arg.slice']), regbit: str(EN['api.arg.regbit']), select: str(EN['api.arg.select']) };
 const TOOLS = [
   { name: 'look', fn: a => API.look(a || {}), description: EN['api.tool.look'], inputSchema: { type: 'object', properties: { at: str(EN['api.arg.lookAt']) } } },
   { name: 'list_plan', fn: () => API.listPlan(), description: EN['api.tool.plan'], inputSchema: { type: 'object', properties: {} } },
   { name: 'get_job', fn: a => API.getJob(a.job), description: EN['api.tool.job'], inputSchema: { type: 'object', properties: { job: str(EN['api.arg.job']) }, required: ['job'] } },
   { name: 'check_design', fn: a => API.checkDesign(a), description: EN['api.tool.check'], inputSchema: { type: 'object', properties: { job: str(EN['api.arg.job']), code: str(EN['api.arg.code']), slice: str(EN['api.arg.slice']), regbit: str(EN['api.arg.regbit']), select: str(EN['api.arg.select']) }, required: ['job', 'code'] } },
   { name: 'at_factory', fn: a => API.atFactory(a), description: EN['api.tool.factory'], inputSchema: { type: 'object', properties: { job: str(EN['api.arg.job']), code: str(EN['api.arg.code']), slice: str(EN['api.arg.slice']), seed: { type: 'integer', description: EN['api.arg.seed'] } }, required: ['job', 'code'] } },
-  { name: 'life_of', fn: a => API.lifeOf(a), description: EN['api.tool.life'], inputSchema: { type: 'object', properties: { job: str(EN['api.arg.job']), code: str(EN['api.arg.code']), slice: str(EN['api.arg.slice']), where: { type: 'string', enum: ['phone', 'car', 'datacentre'], description: EN['api.arg.where'] },
+  { name: 'life_of', fn: a => API.lifeOf(a), description: EN['api.tool.life'], inputSchema: { type: 'object', properties: { job: str(EN['api.arg.job']), code: str(EN['api.arg.code']), slice: str(EN['api.arg.slice']), where: { type: 'string', enum: ['phone', 'car', 'datacentre'], description: EN['api.arg.lifeWhere'] },
     choices: { type: 'object', description: EN['api.arg.choices'], properties: { margin: { type: 'integer', minimum: 0, maximum: 6 }, grid: { type: 'boolean' }, protect: { type: 'string', enum: ['none', 'memory', 'logic'] }, hot: { type: 'boolean' }, burn: { type: 'boolean' } } } }, required: ['job', 'code', 'where'] } },
   { name: 'propose_design', fn: a => API.proposeDesign(a), description: EN['api.tool.propose'], inputSchema: { type: 'object', properties: { need: str(EN['api.arg.need']), code: str(EN['api.arg.code']), title: str(EN['api.arg.title']), words: str(EN['api.arg.words']), from: str(EN['api.arg.from']), ...WHO }, required: ['need', 'code', 'kind'] } },
   { name: 'list_ledger', fn: () => API.listLedger(), description: EN['api.tool.ledger'], inputSchema: { type: 'object', properties: {} } },
@@ -59,7 +63,7 @@ const TOOLS = [
   { name: 'try_switch', fn: a => API.trySwitch(a || {}), description: EN['api.tool.trySwitch'], inputSchema: { type: 'object', properties: { sw: str(EN['api.arg.sw']), mat: { type: 'string', enum: ['si', 'ge', 'ingaas', 'gan', 'mos2', 'cnt', 'graphene', 'own'], description: EN['api.arg.swMat'] },
     shape: { type: 'string', enum: ['planar', 'fin', 'gaa', 'sheet', 'cfet'], description: EN['api.arg.swShape'] }, mech: { type: 'string', enum: ['therm', 'tunnel', 'nc'], description: EN['api.arg.swMech'] },
     own: { type: 'object', description: EN['api.arg.swOwn'], properties: { eg: { type: 'number', minimum: 0, maximum: 3.4 }, me: { type: 'number', minimum: 10, maximum: 100000 }, mh: { type: 'number', minimum: 1, maximum: 100000 }, dit: { type: 'number', minimum: 1e10, maximum: 1e13 } } }, words: str(EN['api.arg.words']), ...WHO } } },
-  { name: 'propose_question', fn: a => API.proposeQuestion(a), description: EN['api.tool.question'], inputSchema: { type: 'object', properties: { at: str(EN['api.arg.at']), under: str(EN['api.arg.under']), question: str(EN['api.arg.question']), noticed: str(EN['api.arg.noticed']), ...WHO }, required: ['at', 'question', 'kind'] } },
+  { name: 'propose_question', fn: a => API.proposeQuestion(a), description: EN['api.tool.question'], inputSchema: { type: 'object', properties: { at: { type: 'string', enum: API.DEPTHS.slice(), description: EN['api.arg.at'] }, under: str(EN['api.arg.under']), question: str(EN['api.arg.question']), noticed: str(EN['api.arg.noticed']), ...WHO }, required: ['at', 'question', 'kind'] } },
   { name: 'choose_design', fn: a => API.chooseDesign(a || {}), description: EN['api.tool.choose'], inputSchema: { type: 'object', properties: { need: { type: 'string', enum: ['phone'], description: EN['api.arg.chooseNeed'] }, pick: str(EN['api.arg.pick']), reason: str(EN['api.arg.reason']),
     author: str(EN['api.arg.author']), kind: { type: 'string', enum: ['person', 'ai'], description: EN['api.arg.chooser'] }, ai: str(EN['api.arg.ai']), about: str(EN['api.arg.about']) } } },
   { name: 'grow_architecture', fn: a => API.growArchitecture(a || {}), description: EN['api.tool.grow'], inputSchema: { type: 'object', properties: ARCH_ARGS } },
@@ -78,7 +82,13 @@ const TOOLS = [
     aim: { type: 'string', enum: ['any', 'model', 'hearing', 'wildfire', 'rover', 'radio'], description: EN['api.arg.aim'] }, assume: ASSUME_ARG } } },
   { name: 'part_lineage', fn: a => API.partLineage(a || {}), description: EN['api.tool.lineage'], inputSchema: { type: 'object', properties: { id: str(EN['api.arg.partId']), recipe: RECIPE_ARG, fine: { type: 'object', description: EN['api.arg.fine'] },
     aim: { type: 'string', enum: ['any', 'model', 'hearing', 'wildfire', 'rover', 'radio'], description: EN['api.arg.aim'] },
-    design: { type: 'object', description: EN['api.arg.partDesign'], properties: { p: { type: 'string' }, code: { type: 'string' }, slice: { type: 'string' }, regs: { type: 'object', properties: { bit: { type: 'string' }, select: { type: 'string' } } } } } } } }
+    design: { type: 'object', description: EN['api.arg.partDesign'], properties: { p: { type: 'string' }, code: { type: 'string' }, slice: { type: 'string' }, regs: { type: 'object', properties: { bit: { type: 'string' }, select: { type: 'string' } } } } } } } },
+  { name: 'check_timing', fn: a => API.checkTiming(a || {}), description: EN['api.tool.timing'], inputSchema: { type: 'object', properties: { ...DESIGN_ARGS, mhz: { type: 'number', exclusiveMinimum: 0, maximum: 10000, description: EN['api.arg.mhz'] }, node: { type: 'string', enum: Object.keys(TC.NODE), description: EN['api.arg.node'] } }, required: ['job', 'code'] } },
+  { name: 'check_rules', fn: a => API.checkRules(a || {}), description: EN['api.tool.rules'], inputSchema: { type: 'object', properties: DESIGN_ARGS, required: ['job', 'code'] } },
+  { name: 'get_verilog', fn: a => API.getVerilog(a || {}), description: EN['api.tool.verilog'], inputSchema: { type: 'object', properties: DESIGN_ARGS, required: ['job', 'code'] } },
+  { name: 'moving_bits', fn: a => API.movingBits(a || {}), description: EN['api.tool.bits'], inputSchema: { type: 'object', properties: { level: { type: 'string', enum: MB.LEVEL_IDS.slice(), description: EN['api.arg.chefLevel'] },
+    plan: { type: 'object', description: EN['api.arg.chefPlan'], properties: Object.fromEntries(MB.LEVERS.map(l => [l.id, { enum: l.values.slice() }])) },
+    trip: { type: 'string', enum: MB.TRIP_IDS.slice(), description: EN['api.arg.trip'] }, ghz: { type: 'number', minimum: 0.1, maximum: 10, description: EN['api.arg.ghz'] } } } }
 ];
 
 const send = m => process.stdout.write(JSON.stringify(m) + '\n');

@@ -215,6 +215,7 @@
  "page.lat.m.molecules.t": 11,
  "page.lat.m.neurons.t": 10,
  "page.lat.m.silicon.t": 10,
+ "page.lat.m.superconductors.t": 14,
  "page.lat.m.yours.t": 15,
  "page.lat.open": 9,
  "page.lat.past": 9,
@@ -235,5 +236,15 @@
  "qc.c2.kind": 12,
  "qc.c2.lives": 18,
  "qc.c2.src": 10,
- "qc.c2.try": 8
+ "qc.c2.try": 8,
+ "ckp.pl.st.IF": 11,
+ "ckp.pl.st.ID": 11,
+ "ckp.pl.st.EX": 11,
+ "ckp.pl.st.MEM": 11,
+ "ckp.pl.st.WB": 11,
+ "ckp.pl.s.IF": 2,
+ "ckp.pl.s.ID": 2,
+ "ckp.pl.s.EX": 2,
+ "ckp.pl.s.MEM": 2,
+ "ckp.pl.s.WB": 2
 }

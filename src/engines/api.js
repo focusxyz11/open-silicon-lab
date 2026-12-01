@@ -14,7 +14,7 @@ import { STAGES, STAGE_PLACE, stageOfPlace, nextPlace, whereOf, alongTo } from '
 import { viewOfDepth, CHALLENGES, PLACES } from '../v2/game.js';
 import { NEEDS, GOAL } from '../data/build.js';
 import { plan, progress, needOf, needForProject, childrenOf } from './build.js';
-import { settled, frontier, draft, tryEntry, fileOf, proposeUrl, runCase, caseOk, attemptsAt, choicesAt, frontAttemptsAt, archAttempts, purposesOf, ARCH_AGENTS, switchAttemptsAt, switchFacts, builtOn, evidenceOn } from './ledger.js';
+import { settled, frontier, draft, tryEntry, fileOf, proposeUrl, runCase, caseOk, attemptsAt, choicesAt, frontAttemptsAt, archAttempts, purposesOf, ARCH_AGENTS, switchAttemptsAt, switchFacts, builtOn, evidenceOn, DEPTHS } from './ledger.js';
 import * as SW from './switch.js';
 import * as Arch from './arch.js';
 import * as Pop from './population.js';
@@ -28,11 +28,21 @@ import * as Placer from './placer.js';
 import { TESTS, START_PROGRAM } from './core.js';
 import { live, MISSION_IDS, PERFECT } from './life.js';
 import { carry, stackOf, ASSUMES, guessNow } from './path.js';
-import { GUESSES } from '../data/fidelity.js';
+import { GUESSES, labFid } from '../data/fidelity.js';
+import { RUNGS } from '../data/path.js';
+import TC from './tinychip.js';
+import { timeDesign, chained, periodOf } from './timing.js';
+import { rulesOf, allKept, maskSet, RULES } from './rules.js';
+import { verilogOf } from './verilog.js';
+import * as MB from './bits.js';
+import { checkable, partIdOf, realityOf, checkedBy } from './reality.js';
 import { partsOf } from './chiprecord.js';
 import { partOf, partById, lineageOf, usersOf, isPart } from './lineage.js';
 
 const KINDS = ['person', 'ai', 'both', 'program'];
+/* where a question can be asked: the ledger's own list (every level of the lab and every rung of the stack, #675); the
+   port lists it to agents (scripts/mcp.mjs) and a test holds the two together */
+export { DEPTHS };
 /* an agent's argument as words for an entry's file name: a string, or nothing (an object or a list is never turned
    into a string here: its form is the ledger's to refuse, with a reason) */
 const txt = s => (typeof s === 'string' ? s : '');
@@ -61,11 +71,12 @@ export function getJob(id) {
   return out;
 }
 
+const errsOf = B => B.errs.map(e => ({ line: e.l, message: t('design.err.' + e.k, { l: e.l, n: e.n || '' }) }));
 /* check a design: does it read, is it right, and what it becomes (gates, layout, test coverage, masks) */
 export function checkDesign({ job, code, slice, regbit, select }) {
   const p = jobOf(job); if (!p) return { error: t('api.noJob', { id: txt(job), jobs: PROJECTS.join(', ') }) };
   const B = build({ p, code: typeof code === 'string' ? code : undefined, slice, regs: { bit: regbit || null, select: select || null } });
-  const out = { job: p, reads: !B.errs.length, errors: B.errs.map(e => ({ line: e.l, message: t('design.err.' + e.k, { l: e.l, n: e.n || '' }) })) };
+  const out = { job: p, reads: !B.errs.length, errors: errsOf(B) };
   if (p === 'core') {
     const C = B.core;
     return Object.assign(out, { right: B.ok, sliceRight: C.sliceOk, registers: { yours: C.regs.yours, right: C.regs.right }, tests: C.tests.map(T => ({ name: t('core.test.' + T.id + '.t'), right: T.ok, cases: T.cases })), result: C.result, cycles: C.cycles, transistors: C.budget });
@@ -128,6 +139,7 @@ const whoOk = (kind, ai) => !KINDS.includes(kind) ? t('api.kind') : (ai != null 
    leads: in and out for scale, along for the chip's life. With nothing, the island and its loop. ---- */
 /* the questions from the field at a level or a place: their shape, the primitives that meet, who asked, where to read it */
 const fieldOut = qs => qs.map(q => ({ id: q.id, shape: q.shape, meets: q.prims, question: t('field.' + q.id + '.q'), askedBy: t('field.' + q.id + '.who'), opened: t('field.' + q.id + '.opened'), stillOpen: t('field.' + q.id + '.open'), seam: q.seam || null, source: q.src }));
+const askedAt = at => settled().entries.filter(e => e.kind === 'question' && e.at === at).map(e => ({ id: e.id, by: e.by, under: e.under || null, question: e.q }));
 const levelOut = (d, extra) => Object.assign({ level: d, name: t('depth.' + d + '.name') }, extra);
 export function look({ at } = {}) {
   const moves = t('api.look.moves');
@@ -140,6 +152,10 @@ export function look({ at } = {}) {
     field: fieldOut(fieldAtPlace(at)),
     out: 'island', in: ((INSIDE[at] || [])[0] || {}).depth || null, along: nextPlace(at), ...(stageOfPlace(at) === 'open' ? { record: ['list_plan', 'list_ledger'] } : {}) };
   const W = has('depth.' + at + '.name') ? whereOf(viewOfDepth(at)) : null, L = W && INSIDE[W.place], i = L ? L.findIndex(l => l.depth === at) : -1;
+  /* a rung of the stack that no level of the dive draws (the machine, the mind): seen on the stack, and a home for
+     questions all the same (#675) */
+  if (i < 0 && RUNGS.includes(at)) { const k = RUNGS.indexOf(at);
+    return levelOut(at, { where: at, rung: at, what: has('depth.' + at + '.see') ? t('depth.' + at + '.see') : t('api.look.rung'), stack: '#/stack/' + at, moves, out: RUNGS[k + 1] || null, in: RUNGS[k - 1] || null, asked: askedAt(at), note: t('api.untrusted') }); }
   if (i < 0) return { ok: false, reason: t('api.look.none') };
   /* the steps of a line (the factory, the studio) follow each other; the levels of a dive are one inside the next */
   const steps = ['journey', 'design'].includes(L[i].world) && (!L[i + 1] || L[i + 1].world === L[i].world), prev = i ? L[i - 1].depth : W.place, next = L[i + 1] ? L[i + 1].depth : null;
@@ -148,7 +164,7 @@ export function look({ at } = {}) {
   return Object.assign(levelOut(at, { where: at, place: W.place, stage: W.stage, what: t('depth.' + at + '.see'), moves }), steps ? { back: prev, on: next } : { out: prev, in: next }, { along, parts,
     field: fieldOut(fieldAtLevel(at)),
     questions: stopsAt(at).map(k => ({ id: k, question: t('stop.' + k + '.q'), noticed: t('stop.' + k + '.note') })),
-    asked: settled().entries.filter(e => e.kind === 'question' && e.at === at).map(e => ({ id: e.id, by: e.by, under: e.under || null, question: e.q })),
+    asked: askedAt(at),
     challenges: CHALLENGES.filter(c => c.at === at).map(c => ({ id: c.id, goal: t('game.ch.' + c.id + '.goal') })), note: t('api.untrusted') });
 }
 export function listLedger() {
@@ -464,4 +480,67 @@ export function partLineage({ id, recipe, fine, aim, design } = {}) {
   return { ok: true, parts, asked: ask, part: partOut(found), lineage: found ? lineageOf(key).map(partOut) : [], users: found ? usersOf(key).map(partOut) : [],
     builtOn: builtOn(W, ask).concat(own ? builtOn(W, own.id) : []).map(traceOut), evidence: evidenceOn(W, ask).concat(own ? evidenceOn(W, own.id) : []).map(traceOut),
     isPart: isPart(ask), how: t('api.lineage.how'), note: t('api.untrusted') };
+}
+
+/* ---- the studio's engines and moving bits as tools (#677): timing (src/engines/timing.js: will the answers arrive in
+   time?), the factory's design rules and the masks (rules.js), the description as Verilog (verilog.js), and moving bits
+   (bits.js: one bit's trip, and Keep the chef busy). Thin: the arguments the lab takes, the engine's own result exactly
+   as the lab computes it, and its mark of how true it is (src/data/fidelity.js FIDS). Read-only: nothing is kept ---- */
+/* the clock the studio's card times against (src/v2/studio-look.js CLOCK_MHZ: the fastest a Tiny Tapeout chip's pins
+   carry, facts tt-clock), and the one Keep the chef busy measures a trip against (src/v2/labs/bits.js GHZ); the tests
+   hold each to the lab's */
+export const CLOCK_MHZ = 66, GHZ = 3;
+const NODES = Object.keys(TC.NODE);
+/* how true each is: the engines' models, never one real chip (src/data/fidelity.js ENGINES); the rules and masks as the
+   chip record marks them (src/engines/chiprecord.js fid); a design's Verilog is the design engine's, lifted to checked
+   when a tool from outside the lab agreed on that very design (src/engines/reality.js, as markOf does for the bench) */
+const FID = { timing: { f: 'computed', by: 'timing' }, rules: { f: 'computed', by: 'rules' }, design: { f: 'computed', by: 'design' } };
+/* a design as check_design builds it, or the refusal: no such job, or a description that does not read */
+function designFor({ job, code, slice, regbit, select } = {}) {
+  const p = jobOf(job); if (!p) return { no: { ok: false, reason: t('api.noJob', { id: txt(job), jobs: PROJECTS.join(', ') }) } };
+  const B = build({ p, code: typeof code === 'string' ? code : undefined, slice, regs: { bit: regbit || null, select: select || null } });
+  return B.errs.length ? { no: { ok: false, job: p, reason: t('api.eng.reads'), errors: errsOf(B) } } : { p, B };
+}
+const noneYet = p => ({ ok: false, job: p, reason: t('api.eng.none') });
+/* timing: the longest chain of gates between two flip-flops, the time a tick must allow, the slack at a clock (MHz; the
+   studio's when left out) and a process (nm), the fastest clock it could run at; a slice with a carry also copied 32 in
+   a row, as the studio's card shows it (times in ps) */
+export function checkTiming(a = {}) {
+  const x = a || {}, R = designFor(x); if (R.no) return R.no;
+  const mhz = x.mhz == null ? CLOCK_MHZ : x.mhz, node = x.node == null ? '130' : x.node;
+  if (typeof mhz !== 'number' || !(mhz > 0 && mhz <= 10000) || !NODES.includes(node)) return { ok: false, job: R.p, reason: t('api.timing.no', { nodes: NODES.join(', ') }) };
+  const { p, B } = R, period = periodOf(mhz), T = timeDesign(B, period, node); if (!T) return noneYet(p);
+  const row = !T.copies && B.ins.includes('cin') && B.outs.includes('cout') ? chained(B, 32, 'cin', 'cout', period, node) : null;
+  return { ok: true, job: p, clockMHz: mhz, node, timing: T, row, fidelity: FID.timing, how: t('api.timing.how'), model: t('api.timing.model') };
+}
+/* the factory's rules on the design's tile, each kept or broken and where, and the masks it needs against SKY130's own */
+export function checkRules(a = {}) {
+  const R = designFor(a || {}); if (R.no) return R.no;
+  const { p, B } = R, rules = rulesOf(B); if (!rules) return noneYet(p);
+  const masks = maskSet(B);
+  return { ok: true, job: p, allKept: allKept(rules), rules, ruleNames: Object.fromEntries(RULES.map(r => [r.id, t('studio.rule.' + r.id)])),
+    masks, maskGroups: Object.fromEntries(masks.groups.map(g => [g.id, t('studio.mask.' + g.id)])), fidelity: FID.rules, how: t('api.rules.how') };
+}
+/* the description as Verilog, what an open synthesis program such as Yosys reads (for the core, its ALU slice); for a job
+   a tool from outside can check, the design's part and the checks from outside the ledger keeps on it */
+const realityOut = e => ({ id: e.id, tool: e.tool, version: e.version, agrees: e.agrees, cellsLab: e.lab, cellsOutside: e.outside, by: e.by });
+export function getVerilog(a = {}) {
+  const R = designFor(a || {}); if (R.no) return R.no;
+  const { p, B } = R, V = verilogOf(B); if (!V || !V.text) return noneYet(p);
+  const W = settled(), part = checkable(p) ? partIdOf(p, B.code) : null, O = part ? realityOf(W, part) : { agree: [], differ: [] }, by = part ? checkedBy(W, part) : null;
+  return { ok: true, job: p, verilog: V.text, lines: V.lines, part, outside: { agree: O.agree.map(realityOut), differ: O.differ.map(realityOut) },
+    fidelity: by ? { f: 'checked', by: 'design', reality: { id: by.id, tool: by.tool, version: by.version, lab: by.lab, outside: by.outside } } : FID.design, how: t('api.verilog.how'), note: t('api.untrusted') };
+}
+/* moving bits: Keep the chef busy at a level under a plan of its six levers (every round, the catches, the walls, whether
+   it clears), the lever to pull next, one bit's trip from a memory at a place, and the attempts the ledger keeps there */
+export function movingBits(a = {}) {
+  const x = a || {}, level = x.level == null ? MB.LEVEL_IDS[0] : x.level, plan = x.plan == null ? {} : x.plan, at = x.trip == null ? 'board' : x.trip, ghz = x.ghz == null ? GHZ : x.ghz;
+  const base = { levels: MB.LEVELS.map(l => ({ id: l.id, name: t('mb.lv.' + l.id + '.t'), question: t('mb.lv.' + l.id + '.q') })),
+    levers: MB.LEVERS.map(l => ({ id: l.id, values: l.values, name: t('mb.lever.' + l.id + '.t'), catch: t('mb.lever.' + l.id + '.catch') })), trips: MB.TRIP_IDS,
+    fidelity: labFid({ id: 'chef' }), how: t('api.bits.how'), note: t('api.untrusted') };
+  const K = MB.kitchen(level, plan);
+  if (!K.ok || !MB.TRIP_IDS.includes(at) || typeof ghz !== 'number' || !(ghz >= 0.1 && ghz <= 10)) return Object.assign({ ok: false, reason: t('api.bits.no') }, base);
+  const W = settled(), ids = W.chef && Object.hasOwn(W.chef, K.level) ? W.chef[K.level] : [];
+  return Object.assign({ ok: true, level: K.level, kitchen: K, hint: MB.hint(K.level, plan), trip: MB.trip(at, ghz), ghz,
+    attempts: ids.map(id => W.byId[id]).map(e => ({ id: e.id, by: e.by, made: e.made, plan: e.plan, waiting: sig(e.facts.wait), joulesPerAnswer: sig(e.facts.energy), cleared: e.facts.cleared, best: (W.bestChef || {})[K.level] === e.id })) }, base);
 }

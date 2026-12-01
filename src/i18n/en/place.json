@@ -837,5 +837,6 @@
  "society.does.reality": {
   "one": "checked {n} design with a tool from outside the lab",
   "other": "checked {n} designs with a tool from outside the lab"
- }
+ },
+ "grow.studio-pipeline": "five stages in a row beside the studio, a block in each and none left empty"
 }

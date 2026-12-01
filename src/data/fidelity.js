@@ -97,7 +97,9 @@ export const LABS = {
   bridge: C('strands'), dnawta: C('strands'),
   /* two gates that remember, gate delay by gate delay; the camera that thinks, on the 45 nm table the engines share
      with round guesses for the rest (#568) */
-  latch: C('latch'), sensor: C('sensor')
+  latch: C('latch'), sensor: C('sensor'),
+  /* the pipeline and its stalls: the engine's schedule of the textbook five stages, and the power curve's chip (#676) */
+  pipeline: C('clockpower')
 };
 /* the challenges the ledger makes: a design someone kept, to be broken */
 export const KINDS = { break: C('design'), design: C('design') };
