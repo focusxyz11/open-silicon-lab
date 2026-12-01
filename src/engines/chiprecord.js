@@ -14,7 +14,12 @@
    - keepOf(record) and fromKept(kept): the record kept as its inputs and made again from them.
    - A what-if is never kept (#572, docs/ONE-WORLD.md §4): a carry run with a guess assumed (path.js carry(stack,
      { assume }), its R.assumed set) is the engine's answer to a question, not your chip. recordOf refuses to be built on
-     one (null), keepOf refuses a record that holds one (null), and fromKept refuses a kept record that names one. */
+     one (null), keepOf refuses a record that holds one (null), and fromKept refuses a kept record that names one.
+   - Lineage (#665, src/engines/lineage.js, docs/CHIP.md "Lineage"): partsOf(stack, design) the parts your chip is made of
+     (your switch, your design and, for a core, its slice and program, and the chip itself), each with its id; the
+     record's designed names them (from: the ids it was made from, part: the chip's own id). They are derived, never
+     kept: keepOf keeps the inputs, and the same inputs make the same ids. figuresOf(stack, design) every figure the
+     carry hands up, with the part it was read off and every id below it. */
 import { build, normalDesign } from './design.js';
 import { maskSet, checkRules } from './rules.js';
 import { floorplanOf, heatOf } from './floorplan.js';
@@ -22,6 +27,8 @@ import { handOf, normalPlace, timeLayout, clocksOf, wireOf, CLOCKS, CLOCK_EXAMPL
 import { stackOf, recipeOf, fineOf, aimOf, carry, carryWith, areaOf, TIERS } from './path.js';
 import { STATION_FNS, runLine, bareChip, careOf } from './stations.js';
 import { KIND, VERSION, STEPS } from '../data/chiprecord.js';
+import { RUNGS } from '../data/path.js';
+import { partOf, designParts, lineIds } from './lineage.js';
 
 export { STATION_FNS as stationFns };
 
@@ -54,9 +61,38 @@ function cellNear(B, p) {
   return best;
 }
 
+/* ---- the parts your chip is made of (#665) ----
+   Your switch, when the carry builds the chip of it (a charge carrier: the switch rung's spec is the switch engine's);
+   a carrier that replaces the atom, the switch and the gate is made of no switch, so its chip names none. Your design
+   (lineage.js designParts: the ALU's is the slice, the core's is the core made of its slice, with its program). The chip:
+   its own settings (the recipe, the aim, the fine settings but the switch's, your placement and clock), made from those
+   parts. R, if given, is the stack's carry already run */
+const SWITCH_KEYS = ['mat', 'shape', 'mech', 'own'];
+export function partsOf(stack, design, R) {
+  const st = stack || stackOf(), C = R || carry(st), F = fineOf(st), d = designIn(design);
+  const spec = C.rungs.switch && C.rungs.switch.more && C.rungs.switch.more.spec;
+  const sw = spec ? partOf({ kind: 'switch', of: spec }) : null, D = designParts(d);
+  const own = Object.fromEntries(Object.entries(F).filter(([k]) => !SWITCH_KEYS.includes(k)));
+  const chip = partOf({ kind: 'chip', of: { recipe: recipeOf(st), aim: aimOf(st), fine: own, place: (d && d.place) || null, clock: d && d.clock != null ? d.clock : null },
+    from: [sw, D.design, D.program].filter(Boolean).map(p => p.id) });
+  return { switch: sw, design: D.design, slice: D.slice, program: D.program, chip };
+}
+/* every figure the carry hands up (R: the stack's carry, or a record's used), rung by rung: its value, the part it was
+   read off (the atom's figures are the switch's material; every rung above is the chip's) and the ids it comes from,
+   that part's first */
+export function figuresOf(stack, design, R) {
+  const st = stack || stackOf(), C = R || carry(st), P = partsOf(st, design, C), out = [];
+  for (const r of RUNGS) {
+    const h = C.rungs[r] && C.rungs[r].hands; if (!h) continue;
+    const part = r === 'atom' && P.switch ? P.switch : P.chip, lineage = lineIds(part.id);
+    for (const [field, value] of Object.entries(h)) if (typeof value === 'number' || typeof value === 'boolean') out.push({ rung: r, field, value, part: part.id, lineage });
+  }
+  return out;
+}
+
 /* ---- as designed ---- */
 export function designedOf(stack, design) {
-  const st = stack || stackOf(), R = carry(st), d = designIn(design), B = d ? build(d) : null;
+  const st = stack || stackOf(), R = carry(st), d = designIn(design), B = d ? build(d) : null, P = partsOf(st, design, R);
   const K = R.rungs.chip && R.rungs.chip.hands, G = R.rungs.gate && R.rungs.gate.hands;
   const die = K && Number.isFinite(K.gates) && G && Number.isFinite(G.switches) ? { gates: K.gates, switches: G.switches, area: areaOf(K.gates, G.switches, G.area) } : null;
   const built = !!(B && B.M);
@@ -74,6 +110,8 @@ export function designedOf(stack, design) {
   const fp = floorplanOf(recipeOf(st), fineOf(st)), heat = heatOf(fp);
   return {
     recipe: recipeOf(st), fine: fineOf(st), aim: aimOf(st), design: d, ok: !broken, broken, errs: B ? B.errs.slice() : [],
+    /* the ids it was made from (your switch in fine, your design in design) and its own (#665): derived, never kept */
+    from: { switch: P.switch ? P.switch.id : null, design: P.design ? P.design.id : null, slice: P.slice ? P.slice.id : null, program: P.program ? P.program.id : null }, part: P.chip.id,
     cells, vias: built && B.RT ? B.RT.vias : 0, coverage: built && Number.isFinite(B.coverage) ? B.coverage : null,
     transistors: built && Number.isFinite(B.transistors) ? B.transistors : null, area: built ? B.area : null, masks, die, floorplan: fp, heat,
     rules, place, wire: built ? { now: wireOf(B, place), hand: wireOf(B, handOf(B)) } : null, clock: ck,

@@ -11,6 +11,7 @@
    Each model: (facts, control) -> { measures: { id: value }, ...what its paint needs }. */
 import { E16, crossbar, cimEnergy, rng, gauss } from './paradigms.js';
 import { budget, JOB, PLAN } from './budget.js';
+import { RIVALS } from '../data/models.js';
 import { jevons, EFF, CAP } from './bet.js';
 import { evaluate, fleet, rng as mrng, SHARES } from './mortal.js';
 import { CIM_ERR } from './bits.js';
@@ -56,7 +57,20 @@ export function efficiency(F, step = 0) {
   const blk = base.levels.block || { move: 0, compute: 0 }, moving = blk.move / Math.max(1e-30, blk.move + blk.compute);
   return { step, moving, measures: { energy: round(base.total * J.e, 2), answers: round(J.answers, 2), power: round(J.energy, 2) },
     /* what the picture carries: a fetch from memory is a big pulse, a sum a small spark, about as many as there are answers */
-    pulses: Math.min(40, Math.round(6 * Math.sqrt(J.answers))) };
+    pulses: Math.min(40, Math.round(6 * Math.sqrt(J.answers))),
+    /* the rival model (#669, src/data/models.js RIVALS.energy): the same answer served together, the prompts of several
+       people sharing each reading of the weights. Kept beside the main measure, which stays one person at a time (the
+       owner's choice, docs/STATUS.md): its energy, made cheaper by the same steps, how many share each reading (batch),
+       and the line between the two, the energy of an answer at each batch from one person to that many */
+    served: servedOf(J.e) };
+}
+const RIVAL = RIVALS.energy;
+/* the line at today's price, run once: the budget does not change with the steps, which scale every answer alike */
+let LINE = null;
+function servedOf(e) {
+  const batch = RIVAL.served[RIVAL.differs];
+  LINE = LINE || Array.from({ length: batch }, (_, i) => budget(JOB, { ...PLAN, ...RIVAL.alone, [RIVAL.differs]: i + 1 }).total);
+  return { energy: round(LINE[batch - 1] * e, 2), batch, why: RIVAL.why, line: LINE.map((j, i) => ({ batch: i + 1, energy: j * e })) };
 }
 
 /* ---- Brain or copy: where memory lives. Control: the share of the network's numbers kept inside the logic as analog

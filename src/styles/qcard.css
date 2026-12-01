@@ -129,3 +129,114 @@ body:has(#qcard:not([hidden])) .bar .loop { visibility: hidden; }
   .qc-say { grid-template-columns: 1fr; gap: 16px; margin: 18px 16px 0; padding-bottom: 20px; }
   .qc-inlab { padding: 16px; grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ================= One card language (#686) =================
+   Chosen by the owner on 1 December 2026 from #661's prototype (docs/ONE-WORLD.md §8). The same six parts in the same
+   order on every card: 1 the kind, 2 the ask, 3 why it matters, 4 the thing to try, 5 the source, 6 the ways in. A
+   question's ask is set in the serif italic with the lens's amber; a challenge's in bold sans with the lab's blue;
+   nothing else tells them apart. One shell (20 to 24 px padding, 18 px corners, the lab's glass), one scale (11 / 12.5 /
+   15 / 16 / 22 to 26), one motion (a card arrives with one fade and a 6 px rise; nothing on it moves after; none under
+   reduced motion). The tokens (--c2-*) and the shared parts come first so that the other cards can follow; they live
+   here until a second view wears the language, then move to a sheet of their own that every such view asks for
+   (src/v2/app.js, tests/styles.test.mjs). Then the core question's card: the picture first on a desktop (the card a
+   glass over the picture's left edge, the picture drawn 44 px in from it, qcard.js INSET), the reading first below
+   1081 px (one column), the phone's form below 641 px. */
+:root {
+  --c2-pad: 20px; --c2-gap: 12px; --c2-r: 18px;
+  --c2-kick: 500 11px/1.2 var(--mono);
+  --c2-ask-q: italic 400 clamp(22px, 1.9vw, 26px)/1.24 var(--serif);
+  --c2-ask-c: 700 clamp(20px, 1.6vw, 22px)/1.2 var(--sans);
+  --c2-body: 400 15px/1.5 var(--sans);
+  --c2-try: 600 16px/1.38 var(--sans);
+  --c2-meta: 400 12.5px/1.45 var(--sans);
+  --c2-q: var(--warm); --c2-c: var(--accent);
+}
+:root[data-theme=light] { --c2-q: #c0720a; }
+@media (prefers-color-scheme: light) { :root:not([data-theme]) { --c2-q: #c0720a; } }
+@keyframes c2in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.c2 { animation: c2in .3s ease both; }
+@media (prefers-reduced-motion: reduce) { .c2 { animation: none; } }
+.still .c2 { animation: none; }
+
+/* ---- the shared parts, named once ---- */
+.c2-kind { color: var(--c2-q); }
+.c2-k { margin: 0; font: var(--c2-kick); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.c2-in { display: flex; flex-wrap: wrap; gap: 8px; }
+.c2-chip { font: 400 13px/1.2 var(--sans); color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 7px 13px; cursor: pointer; }
+.c2-chip b { font: 500 12.5px var(--mono); color: var(--ink); }
+.c2-chip:first-child { color: var(--ink); border-color: color-mix(in srgb, var(--c2-q) 70%, transparent); }
+.c2-chip:hover, .c2-chip:focus-visible { border-color: var(--ink); color: var(--ink); outline: none; }
+.c2-src { font: var(--c2-meta); color: var(--muted); }
+.c2-src .qc-src { display: block; margin: 4px 0 0; font: var(--c2-meta); color: var(--ink); }
+
+/* ================= the core question's card ================= */
+.c2q .qc-kick { font: var(--c2-kick); gap: 8px; }
+.c2q .qc-kick .c2-kind::after { content: '·'; margin-left: 8px; color: var(--muted); }
+.c2q .qc-ring { width: 28px; height: 28px; }
+.c2q .qc-q { font: var(--c2-ask-q); max-width: none; }
+.c2q .qc-stand { font: var(--c2-body); color: color-mix(in srgb, var(--ink) 82%, var(--muted)); max-width: none; }
+.c2q .qc-hint { font: var(--c2-kick); }
+.c2q .qc-hs label { font: var(--c2-try); }
+.c2q .qc-cap { font: var(--c2-meta); }
+.qc-talk { margin: 14px 0 0; }
+
+/* the picture first: the card is the lab's glass over the picture's left edge (overlapping it by 30 px); the picture
+   keeps its own room clear of it, and everything long waits below, in two bands: the reading, then the lab */
+@media (min-width: 1081px) {
+  .qc-wrap:has(.c2q) { max-width: 1360px; }
+  .qc-card.c2q { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'alone' 'text' 'inlab'; background: none; border: 0; box-shadow: none; overflow: visible; }
+  .c2q .qc-alone { display: grid; grid-template-columns: 424px minmax(0, 1fr); grid-template-rows: auto auto auto auto 1fr; padding: 0; position: relative; }
+  .c2q .qc-alone::before { content: ''; grid-column: 1; grid-row: 1 / 5; margin-right: -30px; z-index: 2; border-radius: var(--c2-r); background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+  .c2q .qc-head, .c2q .qc-ctl, .c2q .c2-src, .c2q .c2-in { grid-column: 1; position: relative; z-index: 3; }
+  .c2q .qc-head { grid-row: 1; padding: 22px 24px 0; gap: 12px; }
+  .c2q .qc-band { display: contents; }
+  .c2q .qc-ctl { grid-row: 2; margin: 16px 24px 0; padding-top: 14px; border-top: 1px solid var(--line); gap: 10px; }
+  .c2q .c2-src { grid-row: 3; margin: 14px 24px 0; padding-top: 12px; border-top: 1px solid var(--line); }
+  .c2q .c2-in { grid-row: 4; margin: 14px 24px 22px; align-self: start; }
+  .c2q .qc-fig { grid-column: 2; grid-row: 1 / 5; margin: 0; }
+  .c2q .qc-pic { min-height: 540px; max-height: none; border-radius: var(--c2-r); }
+  .c2q .qc-cap { margin: 10px 4px 0 44px; }
+  .c2q .qc-reads { grid-column: 2; grid-row: 5; margin: 14px 4px 0 44px; }
+  .c2q .qc-text { margin-top: 28px; border: 1px solid var(--line); border-radius: var(--c2-r); background: var(--panel); }
+  .c2q .qc-inlab { margin-top: 16px; border: 1px solid var(--line); border-radius: var(--c2-r); background: var(--panel); display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 28px; }
+}
+
+/* the reading first: one column, the way a long read sits; the question large, the picture under it, the card's parts
+   in order, then the reading and the lab */
+@media (max-width: 1080px) {
+  .qc-wrap:has(.c2q) { max-width: 920px; }
+  .c2q .qc-head { padding: 34px 40px 0; gap: 14px; }
+  .c2q .qc-q { font-size: clamp(28px, 3.1vw, 38px); line-height: 1.2; }
+  .c2q .qc-stand { font-size: 17.5px; max-width: 36em; }
+  .c2q .qc-fig { margin: 22px 40px 0; }
+  .c2q .qc-pic { min-height: clamp(320px, 44vh, 440px); }
+  .c2q .qc-band { margin: 18px 40px 0; }
+  .c2q .c2-src { margin: 18px 40px 0; padding-top: 14px; border-top: 1px solid var(--line); }
+  .c2q .c2-in { margin: 14px 40px 0; }
+  .c2q .qc-alone { padding-bottom: 30px; }
+  .c2q .qc-why { padding: 26px 40px 0; }
+  .c2q .qc-say { margin: 24px 40px 0; }
+  .c2q .qc-inlab { border-left: 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 26px; padding: 24px 40px 28px; }
+}
+
+/* the phone: the reading first, simpler on purpose (docs/PHONE.md): one column in the card's order, the question, the
+   picture, Try, Source, Ways in; then the reading and the lab, each a quiet panel */
+@media (max-width: 640px) {
+  .qc-card.c2q { background: none; border: 0; box-shadow: none; overflow: visible; }
+  .c2q .qc-q { font-size: 22px; }
+  .c2q .qc-stand { font-size: 15.5px; }
+  .c2q .qc-alone { background: var(--panel); border: 1px solid var(--line); border-radius: var(--c2-r); padding-bottom: 20px; }
+  .c2q .qc-head { padding: 18px 18px 0; }
+  .c2q .qc-fig { margin: 14px 10px 0; }
+  .c2q .qc-band { margin: 14px 18px 0; padding-top: 14px; }
+  .c2q .qc-reads { margin: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .c2q .c2-src { margin: 16px 18px 0; padding-top: 12px; }
+  .c2q .c2-in { margin: 14px 18px 0; }
+  .c2q .qc-cap { margin: 8px 6px 0; }
+  .c2q .qc-pic { min-height: 300px; }
+  .c2q .qc-pic.tall { min-height: 480px; }
+  .c2q .qc-text, .c2q .qc-inlab { margin-top: 12px; border: 1px solid var(--line); border-radius: var(--c2-r); background: var(--panel); }
+  .c2q .qc-why { padding: 18px 16px 0; }
+  .c2q .qc-say { margin: 18px 16px 0; }
+  .c2q .qc-inlab { padding: 16px; grid-template-columns: minmax(0, 1fr); }
+}

@@ -103,3 +103,70 @@ program counter, and one for the memory cells; the memory would lower the share 
 transistors than anything counted here. Two things to keep honest: `buildCore`'s own `budget.regs` assumes 24
 transistors per register bit, while the register bit design synthesizes to 48, so the budget and the coverage disagree
 (the coverage reads the design); and the share is only as true as the 6,000 estimate for the rest.
+
+## Lineage: every part has an id (1 December 2026, #665)
+
+Continuity goes further than the camera and the look: the switch you invent is the switch in the gates, the core, the
+chip and the machine that follow, and a ledger entry can say so. The floor is `src/engines/lineage.js` (tests in
+`tests/lineage.test.mjs`).
+
+**The rule.** Every part has an id, says what it was made from, and is never kept as a copy of what is below it.
+
+- **A part** is plain data, `{ id, kind, of, from, by, made }`. `kind` is one of `switch`, `design` (a block of the
+  bench), `slice` (the ALU slice the core copies), `core`, `program` (what the core runs), `machine` or `chip`; `of` is
+  what it is, as data; `from` the ids of the parts it was made from; `by` and `made` who made it and how, as a ledger
+  entry says it (null for yours).
+- **The id is a hash of the content alone** (`kind`, `of` and `from`, written as canonical JSON with sorted keys; never
+  `by` or `made`), two FNV-1a passes, 48 bits: `p-` and 12 hex digits (`PART`). So the same part has the same id in
+  every view, in every browser and in the ledger, whoever made it, and the bench's ALU is the very slice the core copies.
+  An id once written in the ledger names that part for good: the hash never changes (a test holds silicon's fin switch
+  at `p-2c4f78070682`). It is not `hashOf` (`src/engines/stations.js`), a noise of about 17 bits made for wavy edges.
+- **What exists has its ids** (`partsOf(stack, design)` in `src/engines/chiprecord.js`): your switch (`{ sw }`, the
+  switch engine's short word, from the stack's fine settings), your design (`designParts`: the ALU's is the slice; the
+  core's is a core made of its slice, with its program beside it), and the chip, made of them, whose own content is
+  the recipe, the aim, the fine settings but the switch's, your placement and your clock. A carrier that replaces the
+  atom, the switch and the gate (light, spikes, living cells) makes a chip of no switch, so it names none. The record's
+  `designed` names them: `from: { switch, design, slice, program }` and `part`, the chip's own id. They are derived,
+  never kept: `keepOf` keeps the inputs as before (`osl-chip`, `v` 1), and the same inputs make the same ids.
+- **Down and up.** `lineageOf(id)` is every part a part was made from, all the way down, nearest first; `usersOf(id)`
+  every part made from it. Parts are computed, never stored, so each page keeps a book of the parts it has made
+  (`partOf` adds to it); both take a book of their own as a second argument.
+- **One change, every view.** `figuresOf(stack, design)` is every figure the carry hands up with the part it was read
+  off (the atom's from the switch; every rung above from the chip) and the ids below it. Change your switch, and every
+  figure that moves names the new switch's id and not the old one (`tests/lineage.test.mjs`).
+- **The ledger names parts** (`docs/reviews/community.md`, "Lineage in the ledger"): a design's `from` may name any
+  part as well as a design; a new field `on` names the entry or the part an entry is evidence about, for reproduce,
+  challenge and the checks from outside the lab (#666). The ledger checks a part's id by its form alone.
+- **The open port** reads it: `part_lineage` (`docs/MCP.md`).
+- **No view shows it yet:** drawing the lineage on screen is a later task.
+
+## The print route, the bond and the cost of a transistor (1 December 2026, #699)
+
+Cost, not resolution, now limits the print station (the frontier research of 30 November 2026, PR #690). Three things join
+the line, inside it and with no new page:
+
+- **The print route** (`ROUTES` and `routeOf` in `src/engines/litho.js`): the finest layers printed by one standard
+  (Low-NA) exposure, today's line; by standard EUV three times over (multipatterning, about 40 more steps a layer: a
+  claim); or by High-NA once (8 nm, a tool about twice the price, half a field: a die over 26 × 16.5 mm is stitched from
+  two exposures, more slowly). A route sets the masks, steps and days of the finest layers, the scanner's pace (High-NA at
+  its measured 135 wafers an hour, its rated 175 kept beside it), the tool's price and the die-size cap. The plan names
+  it (`bareChip({ route })`); Print reads it, and Test prices the good die with its scanner hours and steps. The model
+  around the figures is written in `litho.js` as ideas drawn (the route prints 2 of about 20 EUV layers; every step costs
+  the same; each further mask adds a twentieth to the spread). With no route, the line is exactly today's.
+- **The dose's sweet spot** (`doseDefects`, `SWEET`, `RESISTS`): an independent model's fewest defects near 60 mJ/cm²
+  (an estimate), and two helpers that move it lower: dry resist (3–5x the light caught) and directed self-assembly (a
+  3–4x lower dose), both claims, read at their cautious end. A resist chosen narrows the copies' spread at the same dose.
+- **The bond** (`BOND` in `src/engines/stations.js`): a named station between the wires and Test, at a 200–300 °C anneal
+  that must stay under the 400 °C the wires allow. It runs for a design that passes through it (the plan's `through`:
+  innovations whose station is the bond in `src/data/inventions.js`, today backside power). It is not yet one of the
+  record's `STATIONS` (`src/data/chiprecord.js`), so a record does not pass through it until that list names it, and it
+  has no picture yet (the studio-fab guide draws it later).
+- **The cost of a transistor** (`NODES`, `perTransistor` in `stations.js`): wafer prices (`wafer-price` to 5 nm, then the
+  rumoured `line-wafer-price` for N3, N2 and A16, estimates) over densities (`logic-density-n5`, `line-density-n3`,
+  `node-n2`, `bspdn-a16-gains`, claims). On the filed prices a transistor at N2 is no cheaper than at N3, nor at A16
+  than at N2, as Google's flat curve since 28 nm says (`line-cost-per-transistor`, reported). Test now also says a good
+  die in dollars at a 5 nm wafer's price (`usd`) and per billion transistors its area holds (`perBillion`).
+
+What is left: the record's own plan (`src/engines/chiprecord.js`) passing a route, a resist and `through` from your
+stack to the line, the bond in the record's `STATIONS`, and the chip rung of the carry reading `perBillion`; the tests are
+`tests/stations.test.mjs`.

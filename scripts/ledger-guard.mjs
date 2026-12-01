@@ -3,7 +3,8 @@
 // ledger entry adds exactly one new file under community/ledger/ and changes no existing one (entries are never
 // edited); the date in its name is the day the pull request was opened (UTC, a day either side allowed); and its
 // `github` field names the pull request's author (an entry `made: example` comes only from the owner). A pull request
-// that mixes an entry with code is allowed only from the owner or the nightly build. Merging stays by hand.
+// that mixes an entry with code is allowed only from the owner or the nightly build. Its traces (#665), `from` and `on`,
+// when present, name an entry (its id's form) or a part (PART, 'p-' and 12 hex digits). Merging stays by hand.
 //
 // Safe with forks: it reads the list of changed files and the entry as data. It runs none of the pull request's code,
 // needs no token that can write, and never puts an entry's words into a shell command.
@@ -19,6 +20,12 @@ export const DIR = 'community/ledger/';
 export const OWNER = 'focusxyz11';
 export const NIGHTLY = /^claude\/(task|train)-/;
 const DAY = 86400000;
+/* the forms an entry's traces take: another entry's id, or a part's (src/engines/lineage.js PART, repeated here because
+   this script runs none of the lab's code; tests/lineage.test.mjs keeps the two the same) */
+export const ENTRY = /^\d{4}-\d{2}-\d{2}-[a-z]+-[a-z0-9]+(?:-[a-z0-9]+)*$/;
+export const PART = /^p-[0-9a-f]{12}$/;
+export const LINKS = ['from', 'on'];
+const linkOk = v => typeof v === 'string' && v.length <= 120 && (ENTRY.test(v) || PART.test(v));
 const login = s => (typeof s === 'string' ? s.trim().toLowerCase() : '');
 
 /* the changed files as `git diff --name-status` prints them: [{ status, path }] (a rename keeps its new path) */
@@ -51,6 +58,9 @@ export function guard({ changes, author, opened, entry, owner = OWNER, branch = 
   const named = Date.parse(m[1] + 'T00:00:00Z'), at = new Date(opened).getTime(), day = Math.floor(at / DAY) * DAY;
   if (!Number.isFinite(named) || !Number.isFinite(at) || Math.abs(named - day) > DAY) return no('date', 'the file is dated ' + m[1] + ' but the pull request was opened on ' + new Date(day).toISOString().slice(0, 10));
   if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return no('read', 'the entry could not be read as one record');
+  /* its traces name an entry or a part, in their form (the ledger checks that the entry stands) */
+  const bad = LINKS.filter(k => entry[k] != null && !linkOk(entry[k]));
+  if (bad.length) return no('link', 'the entry\'s ' + bad.join(' and ') + ' must name an entry (<date>-<kind>-<name>) or a part (p- and 12 hex digits)');
   /* who sent it: an example only from the owner; any other entry names its author's GitHub account */
   if (entry.made === 'example') return isOwner ? { ok: true, ledger: true } : no('example', 'only the lab\'s owner adds entries made: example');
   if (login(entry.github) !== login(author)) return no('who', 'the entry\'s github field (' + (entry.github || 'missing') + ') is not the pull request\'s author (' + author + ')');

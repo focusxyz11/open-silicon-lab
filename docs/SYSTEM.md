@@ -432,6 +432,38 @@ battery and screen) is an idea drawn even when an engine sets one of its numbers
 drawn to a sourced figure. Most pictures of the dive are ideas drawn today; the chip, the gate and the wafer are
 computed from your chip. Something marked checked has its comparison run in the test, so it cannot quietly drift.
 
+**Checked from outside: the Reality Port** (#666, 1 December 2026). The Open Port connects the lab to intelligence; the
+Reality Port connects it to reality, so that no design is generated, judged and confirmed only by the lab's own models.
+For a design of the bench, *checked* now means one more thing: **a tool from outside the lab agreed with the lab's
+engine on it.** The first tool is Yosys, the open synthesis program, run as WebAssembly by `scripts/reality.mjs <job>`
+(installed once with `npm install --no-save @yowasp/yosys`, never a dependency, never run by the site, the tests or CI).
+It checks two things: the **function** (after its own synthesis, a SAT proof that the design gives the job's truth table
+on every input, against a reference written from the table alone) and the **size** (its count of cells against the
+lab's). Only a difference in function is a disagreement: the two cell libraries differ, so the size is kept as a ratio
+(`delta`, Yosys's cells over the lab's: 1 for the half and full adders, 0.68 for the ALU slice). The result is a ledger
+entry of the kind `reality` (`src/engines/reality.js`, `src/engines/ledger.js`): the job, the description, `on` its part
+id (which the replay works out again), the tool and its version, `agrees`, `lab`, `outside` and `delta`. The replay never
+runs the tool again; the entry records what the tool said and which version said it. No table in `fidelity.js` marks a
+design checked: a challenge on a job of the bench is lifted to checked when an agreeing entry is on the lab's answer to
+its job and none disagrees (`markOf`), and its tap names the tool, its version and the two counts. **A disagreement is
+never hidden:** the challenge keeps the lab's own mark, and one line beside it says which tool disagreed. Clocked jobs and
+the core are not checked from outside yet, and running the check in CI is a later change.
+
+**What a model card holds** (#669). A mark says how far a picture goes; a card says where a model's answer can be
+trusted. Each engine has one card in `src/data/models.js` (data only, the words `model.*`), or is listed in `NOT_YET`
+(`tests/models.test.mjs` fails on an engine in neither). A card holds: what the model **assumes** (each a sentence);
+where it **holds** (a sentence of conditions, beside its inputs' ranges, which stay the engine's own and are read, never
+copied); the inputs that are numbers (**keys**) and those that are choices (**fixed**, not nudged); the outputs; and its
+**rival**, when there is one. Two things on a card are never typed: its **sensitivity** and its **band**.
+`src/engines/sensitivity.js` nudges each key a tenth either way through the engine (a whole number at least one whole
+step, a value held to its range, a side the engine refuses counted as no answer) and ranks, output by output, which
+input moved it most; the band is the least and most each output reached. **Rival models** of the same question are both
+kept and both shown, with the one assumption that differs: the first pair is the energy of one AI answer, one person at
+a time (the Efficiency lens's main measure, the owner's choice until decided) against a served batch, the prompts of
+several people sharing each reading of the weights (fitted to Google's measured prompt, so a guess, not a check). The
+lens shows them as two lines that start together and split. The first cards are the carry (`path`), the switch and the
+energy budget; their sensitivity is for the API and the deeper views to show, and nothing of it reaches the first page.
+
 ## 5. Adding something
 
 - **A part:** words `part.<depth>.<id>` and `what.<depth>.<id>` at the depth that is its home; a view that draws it

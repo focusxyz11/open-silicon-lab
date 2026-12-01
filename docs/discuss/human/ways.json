@@ -1,0 +1,14 @@
+{
+ "card": "#/q/human",
+ "level": {
+  "href": "#/on/human/dive/scanner/made",
+  "name": "Machine",
+  "place": "The factory"
+ },
+ "rung": null,
+ "asks": [
+  "#/place/fab",
+  "#/on/human/dive/scanner/made",
+  "#/place/studio"
+ ]
+}

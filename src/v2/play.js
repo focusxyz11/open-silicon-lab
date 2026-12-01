@@ -20,7 +20,8 @@ import { CLOCKS, SIDES, LOADS, REUSES, MEMS, GENS, x2 } from '../engines/chip.js
 import { MISSIONS, MARGINS, PROTECT, normalLife } from '../engines/life.js';
 import { titleOf, goalOf } from './loop.js';
 import { TAPS, turnGate, hasPiece, togglePiece, checkDesign, checkChip, checkLife, chipGoal, starter, ownStarter, aiProposal, spotCase, spotCode, spotAnswer, SPOT, next, INSIDE, challengeOf, GAUGES, gauge, world, opensOf, askHref } from './game.js';
-import { runCase } from '../engines/ledger.js';
+import { runCase, settled } from '../engines/ledger.js';
+import { markOf as realityMark } from '../engines/reality.js';
 import { STAGES, stageOfChallenge } from '../engines/way.js';
 import { projectOf, patterns as testOf } from '../engines/design.js';
 import { signHtml, signOf, keep, refusal, slipHtml, slipClick, draftOf } from './commons.js';
@@ -58,7 +59,16 @@ function headOf(ch) {
   return '<p class="kicker">' + esc(ch.step ? stageK() + ' · ' + t('map.' + ch.place + '.t') : t(ch.kind === 'break' ? 'game.break.kicker' : 'game.jobKicker')) + '</p>' +
     where + '<h3 class="ch-t">' + esc(titleOf(ch)) + '</h3>' +
     /* how true the lab is: one mark, tapped for what it means here (#325, src/data/fidelity.js) */
-    '<p class="fidrow">' + fidMark(labFid(ch)) + '</p><p class="goal">' + esc(goalOf(ch)) + '</p>';
+    '<p class="fidrow">' + fidRow(ch) + '</p><p class="goal">' + esc(goalOf(ch)) + '</p>';
+}
+/* the mark of a challenge on a job of the bench: the lab's own, lifted to checked when a tool from outside the lab agreed on
+   the lab's answer to the job, and a tool that disagreed said beside it, never hidden (#666, src/engines/reality.js: the
+   ledger's reality entries on the design's part) */
+function fidRow(ch) {
+  const base = labFid(ch);
+  if (ch.kind !== 'design' || !ch.p) return fidMark(base);
+  const R = realityMark(settled(), ch.p, base), d = R.differ;
+  return fidMark(R.rec) + (d ? ' <span class="small muted">' + esc(t('fid.disagree.line', { tool: t('fid.tool.' + d.tool), version: d.version, lab: d.lab, outside: d.outside })) + '</span>' : '');
 }
 /* the card while its lab loads: the head, and a back to the place's challenges (data-door, the shell's), as the player's
    own back does */
