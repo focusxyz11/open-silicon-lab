@@ -388,3 +388,12 @@ after a discussion filed six tasks from it (#665 to #670). The decisions behind 
   being thought through (the first: #687, the open port's purpose); nothing is built from it and no default is taken.
 - **"Not sure yet" is an answer:** the next evening gathers evidence or prototypes the options, then asks again; the
   night keeps the default meanwhile.
+
+## Dec 1, 2026
+
+- **Season 3 opens: carriers measured against claimed (#700), the owner's decision.** Season 2's standings stay as its
+  history (`PAST` in `src/data/field.js`, written by `scripts/season.mjs` before the tables changed). Season 3 scores every
+  carrier's energy (and computing in the memory's) on what was measured, at its cautious end, with the claim kept beside
+  it and never read by the scores (`CARRIERS` in `src/data/inventions.js`), and adds two carriers, p-bits and
+  superconducting logic, as the model's guesses until something is measured. Why: learners meet about ten to one between
+  makers' multipliers and measured ones, and the field's standings move only through a new season.

@@ -127,3 +127,18 @@ test('an innovation a fine setting takes names a real choice, and the carry read
   assert.equal(hotOf(innovationOf('ru-airgap')), 1, 'an entry with no heat catch leaves the hotspots');
   for (const s of CHOICES.sink.filter(k => k !== 'plate')) assert.ok(innovationFor('sink', s), s + ': each cooler above the plate is an innovation with its evidence');
 });
+
+/* measured against claimed in the machines' verdict (#700): a gain measured with a maker's claim beside it counts the claim
+   only if the guesses hold; the verdict (if they fail, what the agent counts by default) runs on the measured one.
+   Written by Claude Opus 5.5, 1 December 2026 */
+test('the machines\' verdict runs on what was measured; a claim beside it counts only if the guesses hold', () => {
+  const rev = MATTERS.find(m => m.id === 'reversible'), chip = rev.claims.find(c => c.id === 'revChip');
+  assert.ok(chip.claimed && chip.claimed.value < chip.energy && factOf(chip.claimed.fact).kind !== 'reported', 'a road map beside the test chip');
+  assert.deepEqual(M.problemsOf(rev), []);
+  const c = M.costOf('matter:reversible', null);
+  /* the verdict: the measured recovery, as before (seasons 1 and 2) */
+  assert.ok(Math.abs(c.high - Math.max(1 / 1.41, M.floorOf(rev))) < 1e-12);
+  /* a lone claimed gain: high on measured, low on the claim */
+  const save = rev.claims; rev.claims = [chip];
+  try { const k = M.costOf('matter:reversible', null); assert.ok(Math.abs(k.high - 1 / 1.41) < 1e-12 && k.low === Math.max(1 / 4000, M.floorOf(rev)) && k.low < k.high); } finally { rev.claims = save; }
+});

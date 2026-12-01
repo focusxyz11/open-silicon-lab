@@ -348,7 +348,9 @@ test('a bad entry of any kind is refused with a reason, never thrown on, and the
 /* an attempt at an architecture (#410): its history is grown again by the architecture engine, so a true claim is kept and
    a false one refused with a reason; standings come from the entries alone */
 test('an attempt at an architecture is a try with its history: the replay keeps a true claim, refuses a false one, and marks the first to win', async () => {
-  const day = '2026-11-26', hist = { start: 'in/charge/graph/stack', years: [] };
+  /* flow, where seasons 1 and 2 started in: since season 3 (#700) computing in the memory runs on its measured 1.63, and
+     in/charge/graph/stack no longer wins a need within 25 years this way */
+  const day = '2026-11-26', hist = { start: 'flow/charge/graph/stack', years: [] };
   /* grown the way a person plays: people first for ten years, then the engine's suggestion, until a need is won */
   let s = Arch.start(Arch.recipeOf(hist.start));
   while (!Arch.winsOf(s).length && s.year < 25) { const F = s.year < 10 ? ['people', Arch.suggest(s, 'archniche').dirs[0]] : Arch.suggest(s, 'archniche').dirs; hist.years.push(F); s = Arch.year(s, F); }
@@ -386,7 +388,7 @@ test('an attempt at an architecture is a try with its history: the replay keeps 
   for (const n of won) assert.equal(W.archFirst[n], first(n) || a.id, 'the first to win ' + n);
   if (!won.some(n => first(n))) { assert.equal(W.byId[a.id].state, 'first'); assert.deepEqual(W.byId[a.id].firstIn, won); }
   assert.ok(['won', 'tried'].includes(W.byId[later.id].state), 'a later win of the same need with the same recipe stands');
-  assert.equal(W.archSquare['in/charge/graph/stack'], base.square['in/charge/graph/stack'] || a.id, 'the first to win with the recipe marks its square');
+  assert.equal(W.archSquare[hist.start], base.square[hist.start] || a.id, 'the first to win with the recipe marks its square');
   /* a recipe someone has built (the TPU) never takes a first, whatever it wins */
   assert.equal(W.byId[kn.id].facts.built, 'tpu'); assert.deepEqual(W.byId[kn.id].firstIn, []);
   /* people's and agents' attempts apart */

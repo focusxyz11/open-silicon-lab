@@ -1,4 +1,4 @@
-// Grow an architecture that does not exist yet (src/engines/arch.js, played by src/v2/labs/arch.js): the 400 recipes,
+// Grow an architecture that does not exist yet (src/engines/arch.js, played by src/v2/labs/arch.js): the 560 recipes (400 before season 3),
 // what each could become, how a new one starts far behind and grows with attempts, forks, the agents' proposals,
 // people who join a win, and the two goals.
 import { test } from 'node:test';
@@ -20,10 +20,11 @@ function play(g, goal, peopleYears = 10) {
   return null;
 }
 
-test('four genes make 400 recipes; today\'s computer is one of them, and a few others have been built', () => {
-  assert.equal(A.RECIPES, 400);
-  assert.equal(A.allRecipes().length, 400);
-  assert.equal(new Set(A.allRecipes().map(A.keyOf)).size, 400);
+/* 4 x 7 x 5 x 4: p-bits and superconducting logic joined the carriers in season 3 (#700), so 560 where there were 400 */
+test('four genes make 560 recipes; today\'s computer is one of them, and a few others have been built', () => {
+  assert.equal(A.RECIPES, 560);
+  assert.equal(A.allRecipes().length, 560);
+  assert.equal(new Set(A.allRecipes().map(A.keyOf)).size, 560);
   assert.equal(A.novelty(A.TODAY), 0);
   assert.ok(A.KNOWN.length >= 8 && A.KNOWN.length < 20, 'a few built, the rest open');
   assert.equal(new Set(A.KNOWN.map(k => A.keyOf(k.g))).size, A.KNOWN.length, 'each built recipe once');
@@ -90,9 +91,12 @@ test('a fork keeps what it can: only the directions the changed gene leads lose 
   assert.equal(c.year, 0); assert.equal(c.g.carrier, 'light');
 });
 
+/* since season 3 (#700) computing in the memory runs on what was measured (IBM Hermes, 1.63) and light on Lightmatter's
+   0.13, where seasons 1 and 2 guessed 3 and 2: no recipe spreads to three needs on the suggestions alone any more, so the
+   suggestions are followed with the stepping stones won (one challenge a direction), by a recipe of charge */
 test('the engine suggests the need to work on and the directions that raise it most', () => {
-  const g = { where: 'in', carrier: 'charge', told: 'graph', shape: 'stack' };
-  let s = A.start(g);
+  const g = { where: 'flow', carrier: 'charge', told: 'graph', shape: 'swarm' }, stones = Object.fromEntries(Object.entries(A.STONES).map(([d, l]) => [d, l[0]]));
+  let s = A.start(g, stones);
   const sg = A.suggest(s, 'archspread');
   assert.ok(A.NEEDS.includes(sg.need) && sg.dirs.length >= 1 && sg.dirs.every(d => A.DIRS.includes(d)));
   /* following it, five years at a time, people first, spreads to three needs in time */
@@ -259,7 +263,7 @@ test('the stacked shape takes its numbers from the tiers lab\'s model, and its m
 /* seasons (#480): a season's print is kept here once its season is open. Changing the engine's tables changes the
    print: raise VERSION, add the new season to SEASONS with its print (after closing the old one with
    scripts/season.mjs), and add its print here. A past season's print never changes */
-const PRINTS = ['65fe208e', '86784a8d'];
+const PRINTS = ['65fe208e', '86784a8d', '75096409'];
 test('the engine\'s tables are fingerprinted: changing them without raising VERSION fails here', () => {
   assert.equal(A.VERSION, A.SEASONS.length);
   A.SEASONS.forEach((s, i) => { assert.equal(s.v, i + 1); assert.equal(s.print, PRINTS[i], 'season ' + s.v + '\'s print never changes'); assert.match(s.from, /^\d{4}-\d{2}-\d{2}$/); });
@@ -268,4 +272,55 @@ test('the engine\'s tables are fingerprinted: changing them without raising VERS
   /* the print notices a change in any table, and not the order keys were written in */
   const was = A.WANT.model.w.energy; A.WANT.model.w.energy = was + 0.01; const changed = A.tablesPrint(); A.WANT.model.w.energy = was;
   assert.notEqual(changed, A.tablesPrint()); assert.equal(A.tablesPrint(), PRINTS[A.VERSION - 1]);
+});
+
+/* ---- measured against claimed, and two new carriers (#700, season 3) ----
+   Every carrier's energy factor carries two numbers, kept apart (src/data/inventions.js CARRIERS): the scores run on what
+   was measured, at its cautious end, and on the model's guess where nothing is measured; a claim is only shown beside it.
+   Written by Claude Opus 5.5, 1 December 2026 */
+test('every carrier\'s energy: measured and claimed apart, the scores on measured, a claim never read by them', async () => {
+  const { CARRIERS, cautious } = await import('../src/data/inventions.js');
+  const MEASURED = ['reported'], CLAIMED = ['claim', 'estimate', 'projection'];
+  for (const [key, E] of Object.entries(CARRIERS)) {
+    const [g, o] = key.split('.');
+    assert.ok(A.GENES.includes(g) && A.OPTIONS[g].includes(o) && A.isFork(g, o), key + ': a fork of the engine');
+    assert.ok(E.measured || E.claimed, key + ': at least one side');
+    for (const [side, kinds] of [['measured', MEASURED], ['claimed', CLAIMED]]) if (E[side]) {
+      const f = factOf(E[side].fact); assert.ok(f, key + ' ' + side + ': no fact ' + E[side].fact);
+      assert.ok(kinds.includes(f.kind), key + ' ' + side + ' rests on a fact of kind ' + f.kind);
+      const v = [].concat(E[side].value); assert.ok(v.length <= 2 && v.every(x => Number.isFinite(x) && x > 0), key + ' ' + side + ': a factor or a range');
+    }
+    const ev = A.energyEvidence(g, o), e = A.EFFECT[g][o].energy;
+    assert.equal(ev.value, e);
+    if (E.measured) { assert.equal(ev.runs, 'measured'); assert.equal(e, Math.round(100 * cautious(E.measured.value)) / 100, key + ': the scores run on measured, at its cautious end'); }
+    else assert.equal(ev.runs, 'guess', key + ': nothing measured, so the guess');
+    if (E.claimed) assert.notEqual(e, cautious(E.claimed.value), key + ': a claim is never the number the scores read');
+    /* the lesson learners meet: where both exist, the claim is many times what was measured */
+    if (E.measured && E.claimed) assert.ok(ev.claimed.lo / ev.measured.lo >= 10, key + ': claimed against measured');
+  }
+  /* the figures behind it: light measured below today's chips, computing in the memory 1.63, reversible 1.41 */
+  assert.deepEqual([A.EFFECT.carrier.light.energy, A.EFFECT.where.in.energy, A.EFFECT.carrier.reversible.energy], [0.13, 1.63, 1.41]);
+  /* a claim moves no score: changing one leaves the print alone */
+  const was = A.tablesPrint(), keep = CARRIERS['carrier.light'].claimed.value;
+  CARRIERS['carrier.light'].claimed.value = 9000; assert.equal(A.tablesPrint(), was); CARRIERS['carrier.light'].claimed.value = keep;
+  /* today's own options have no evidence row: they are the yardstick */
+  for (const g of A.GENES) assert.equal(A.energyEvidence(g, A.TODAY[g]), null);
+});
+
+test('p-bits and superconducting logic join the carriers: guesses until measured, their claims beside them, made of a lattice column', async () => {
+  const { MATTERS } = await import('../src/data/lattice.js');
+  for (const o of ['pbit', 'superconducting']) {
+    assert.ok(A.OPTIONS.carrier.includes(o)); const ev = A.energyEvidence('carrier', o);
+    assert.equal(ev.runs, 'guess', o + ': nothing measured yet'); assert.ok(ev.claimed && ev.claimed.lo >= 100, o + ': a large claim beside it');
+    assert.ok(ev.value <= 3, o + ': the guess stays within what new physics has measured (3 to 10 times at best)');
+    assert.deepEqual(A.effectFid('carrier', o), { f: 'idea', by: 'arch', status: 'guess' });
+  }
+  assert.equal(A.CARRY.carrier.pbit.matter, 'silicon', 'p-bits are made in silicon (Extropic Z1, plain CMOS)');
+  assert.equal(A.CARRY.carrier.superconducting.matter, 'superconductors'); assert.ok(MATTERS.includes('superconductors'));
+  assert.equal(A.energyEvidence('carrier', 'superconducting').claimed.without, 'cooling', 'its claim leaves out the coolers, and says so');
+  /* p-bits sample: never exact enough for a need that must be exact; superconducting logic is exact but fragile when warm */
+  for (const n of ['any', 'rover', 'radio']) assert.ok(A.missesOf({ where: 'far', carrier: 'pbit', told: 'program', shape: 'few' }, n).includes('exact'), n);
+  assert.ok(A.traitsOf(Object.assign({}, A.TODAY, { carrier: 'superconducting' })).exact === 1 && A.EFFECT.carrier.superconducting.rugged < 1);
+  /* the goals still play: a recipe of each new carrier reaches the first goal */
+  for (const o of ['pbit', 'superconducting']) assert.ok(fresh().some(g => g.carrier === o && play(g, 'archniche')), o + ' can win a need');
 });
