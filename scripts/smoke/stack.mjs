@@ -373,6 +373,7 @@ export default async function run() {
   await phonePlates();
   await ghost();
   await yourSwitch();
+  await ripple();
 }
 
 /* hold means carry (#579): from the first page's last block, holding its picture carries the square into your stack with
@@ -528,4 +529,43 @@ async function yourSwitch() {
   await yp.waitForFunction(() => { const v = window.__stack; if (!v || v.busy()) return false; if (v.S.F.mat !== 'ge') { v.setFine('mat', 'ge'); return false; } return v.beat().cracks[0] === 'switch' && /%40ge%2F/.test(location.hash); }, null, { timeout: 20000, polling: 700 })
     .catch(() => problems.push(tag + ': germanium, melted by the anneal, does not crack the switch rung'));
   await yp.close();
+}
+
+/* the ripple (#694): an innovation applied is a dial let go on the rung it enters. On the block, its memory built in place
+   on the logic as a tier of molybdenum disulfide: what moved most names the ripple (the machine's and the mind's pace up,
+   each marked better) and the evidence it rests on, a guess among it; silicon in the same place is refused (its anneal
+   cooks the wiring), said on its rung, and the block as made shows the tier's making against the back end's 400 °C.
+   Desktop at night */
+async function ripple() {
+  const { browser3d, base, problems } = S;
+  const tag = 'stack: the ripple', rp = await browser3d.newPage({ viewport: { width: 1280, height: 820 }, colorScheme: 'dark', reducedMotion: 'reduce' });
+  rp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+  await rp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-stack'); localStorage.removeItem('osl-lang'); } catch (e) { /* no storage */ } });
+  await rp.goto(base + 'index.html#/stack/block');
+  /* the block's controls in the card's Do, with the tier's two rows */
+  const open = await rp.waitForFunction(() => { const v = window.__stack; if (!v || v.busy()) return false;
+    if (v.view.level !== 'rung' || v.view.i !== 3) { v.goRung(3); return false; }
+    const d = document.querySelector('#stackv .skframe .modes3 [data-mode="do"]'); if (d && d.getAttribute('aria-selected') !== 'true') { d.click(); return false; }
+    return !!document.querySelector('#stackv .sk-ctl [data-k="tier"][data-v="mos2"]') && !!document.querySelector('#stackv .sk-ctl [data-k="route"][data-v="mono"]'); }, null, { timeout: 40000, polling: 500 }).then(() => true, () => false);
+  if (!open) { problems.push(tag + ': the block rung does not offer a memory tier on the logic and how it is made in its controls'); await rp.close(); return; }
+  /* built in place, of molybdenum disulfide (redone until what moved most stands) */
+  const mos2 = await rp.waitForFunction(() => { const v = window.__stack, D = v.diffs(), q = (k, x) => document.querySelector('#stackv .sk-ctl [data-k="' + k + '"][data-v="' + x + '"]');
+    if (v.S.F.route !== 'mono') { const b = q('route', 'mono'); if (b && !v.busy()) b.click(); return null; }
+    if (v.S.F.tier !== 'mos2' || !D.on || !D.items.length) { if (v.S.F.tier === 'mos2') v.setFine('tier', 'none'); const b = q('tier', 'mos2'); if (b && !v.busy()) b.click(); return null; }
+    const R = v.carry().R, first = D.items[0];
+    return !R.refused && D.items.some(d => d.rung === 'mind' && d.better === 'true') && first.ev.includes('guess') && first.ev.length >= 2 && D.items.every(d => d.x > 0 && d.x < innerWidth && d.y > 0 && d.y < innerHeight) ? D.items.map(d => d.rung) : null; }, null, { timeout: 30000, polling: 700 }).then(r => r.jsonValue(), () => null);
+  if (!mos2) problems.push(tag + ': a tier of molybdenum disulfide built in place does not show what moved most, the mind better, with its evidence and a guess among it: ' + await rp.evaluate(() => JSON.stringify(window.__stack.diffs())));
+  /* silicon in place: refused, on the block, with why */
+  const si = await rp.waitForFunction(() => { const v = window.__stack, D = v.diffs();
+    if (v.S.F.tier !== 'si') { const b = document.querySelector('#stackv .sk-ctl [data-k="tier"][data-v="si"]'); if (b && !v.busy()) b.click(); return false; }
+    const R = v.carry().R, d = D.items[0];
+    return !!R.refused && R.refused.why === 'heat' && D.on && !!d && d.refused && d.rung === 'block' && /1,050/.test(d.text) && /400/.test(d.text); }, null, { timeout: 30000, polling: 700 }).then(() => true, () => false);
+  if (!si) problems.push(tag + ': silicon built in place on the wiring is not refused on the block with its making\'s heat against the limit: ' + await rp.evaluate(() => JSON.stringify(window.__stack.diffs())));
+  /* the block as made: its figures name the tier and its making's heat, marked bad */
+  const made = await rp.waitForFunction(() => { const v = window.__stack; if (v.face() !== 'make') { v.setFace('make'); return false; }
+    const sr = document.querySelector('#stackv .sk-sr [data-rung="3"]'), l = sr ? sr.getAttribute('aria-label') : '';
+    return /1,050 °C/.test(l); }, null, { timeout: 20000, polling: 700 }).then(() => true, () => false);
+  if (!made) problems.push(tag + ': the block as made does not show the refused tier\'s making heat: ' + await rp.evaluate(() => (document.querySelector('#stackv .sk-sr [data-rung="3"]') || {}).ariaLabel));
+  if (await rp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) problems.push(tag + ': the stack scrolls sideways');
+  await rp.close();
 }

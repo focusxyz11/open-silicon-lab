@@ -42,6 +42,9 @@ export function fidOf(R, rung, face) {
   return face === 'make' && m[rung] ? m[rung] : { f: 'idea', by: 'path' };
 }
 const mm2 = cm2 => (cm2 * 100).toFixed(cm2 < 0.1 ? 2 : 1) + ' mm²';
+/* the block's memory tier as the engine judged it (src/engines/tiers.js tierOf, kept by the carry on the block: more.tier),
+   or null when the memory stands beside the chip; made or refused (ok), why, its making's heat and the back end's limit */
+export const tierOf = R => { const b = R && R.rungs && R.rungs.block, T = b && b.more && b.more.tier; return T && T.mat ? T : null; };
 /* what a face hands up or asks, in place of the plate's figures as used: [label, value, bad] */
 export function figsOf(R, rung, face, k) {
   const f = faceAt(R, rung, face); if (f.none || f.fork || R.broken && R.rungs[rung].broken) return [];
@@ -58,7 +61,11 @@ export function figsOf(R, rung, face, k) {
     if (rung === 'switch' && R.broken === 'switch') return [[t('sk.f.turnsOff'), t('sk.f.never'), true]];
     if (rung === 'switch') { const s = r.switch.hands, G = r.gate.hands; return [[L('spread'), s.sigma.toFixed(1) + ' mV', R.fab.spread > 1.2], [t('sk.f.vmin'), s.vmin.toFixed(2) + ' V', F.V < s.vmin], G ? [t('sk.f.wrong'), oneIn(G.fail), G.fail > 1e-12] : null].filter(Boolean); }
     if (rung === 'gate' && r.gate.hands) return [[L('specks'), R.fab.defects.toFixed(2) + ' /cm²', R.fab.defects > 0.5], [t('sk.f.wrong'), oneIn(r.gate.hands.fail), r.gate.hands.fail > 1e-12]];
-    if (rung === 'block' && r.block.hands) { const B = r.block.hands; return [[t('sk.f.read', { p: Math.round(100 * B.wireShare) }), fmtT(B.readDelay), B.wireShare > 0.2], [L('gates'), fmtN(B.gates)]]; }
+    if (rung === 'block' && r.block.hands) { const B = r.block.hands, T = tierOf(R);
+      /* a memory tier on the logic (#692, #694): its matter and how it is made, and its making's heat against the back
+         end's budget when built in place (refused above it); bonded on, it is made on its own wafer */
+      if (T) return [[L('tier'), t('sw.mat.' + T.mat), !T.ok], T.route === 'mono' ? [L('heat', { limit: fmtNum(T.limit) }), T.make == null ? '—' : fmtNum(T.make) + ' °C', !T.ok] : [L('bonded'), t('sk.route.bond'), !T.ok], [t('sk.f.read', { p: Math.round(100 * B.wireShare) }), fmtT(B.readDelay), B.wireShare > 0.2]];
+      return [[t('sk.f.read', { p: Math.round(100 * B.wireShare) }), fmtT(B.readDelay), B.wireShare > 0.2], [L('gates'), fmtN(B.gates)]]; }
     if (rung === 'chip' && r.chip.hands) { const K = r.chip.hands, die = r.chip.more.die;
       return k === 1 ? [[L('cost'), times(K.cost), K.cost > 1.5], [L('yield'), pct(K.yield), K.yield < 0.6], [L('area'), mm2(K.area)]]
         : [[L('yield'), pct(K.yield), K.yield < 0.6], [L('good'), die ? fmtN(die.dies * die.yield) : '—'], [L('area'), mm2(K.area)]]; }
@@ -197,6 +204,21 @@ const MAKE = {
     p.begin(); for (let i = 0; i < 18; i++) p.seg(196 + i * 38, 22, 196 + i * 38, 178, lv[1]); p.stroke(C.ink(0.55 * a), 1.2, []);
     p.begin(); for (let i = 0; i < 18; i++) for (let j = 0; j < 8; j++) if (H(i * 8 + j) < 0.3) p.dot(196 + i * 38, 28 + j * 20, 2.6, lv[1]); p.fill(C.ink(0.85 * a));
     p.begin(); p.seg(404, 100, AX(0) - 4, 100, lv[2]); p.seg(188, 60, 878, 60, lv[2]); p.seg(188, 140, 878, 140, lv[2]); p.stroke(B.hands.wireShare > 0.2 ? C.bad(0.9) : C.ink(0.9 * a), 2.2, []);
+    /* the memory tier (#694): built on the wiring, its own matter, as a cross-section shows it: the front end's logic at the
+       bottom, the back end's wires over it, the tier on top. Built in place, it stands straight on the wires; bonded on, a
+       row of bonds joins it. A tier the engine refused is drawn where it would go, dashed in red and crossed out. Its
+       making's heat stands at the right as a gauge, the back end's limit (400 °C) a line across it: the budget */
+    const T = tierOf(R); if (!T) return;
+    const zt = 34 * kf, th = 12 * kf, bad = !T.ok, mono = T.route === 'mono', col = bad ? C.bad : C.acc;
+    if (!mono) { p.begin(); for (let i = 0; i < 34; i++) p.dot(196 + i * 20, 100, 2.2, zt - 4 * kf); p.fill(C.ink(0.8 * a)); }
+    p.begin(); p.quad(188, 20, 640, 160, zt); p.quad(188, 20, 640, 160, zt + th); p.fill(col(bad ? 0.06 : 0.16 * a)); p.stroke(col(0.95 * a), 1.4, bad ? [6, 4] : []);
+    if (!bad) { p.begin(); for (let i = 1; i < 16; i++) p.seg(188 + i * 40, 20, 188 + i * 40, 180, zt + th); for (let j = 1; j < 4; j++) p.seg(188, 20 + j * 40, 828, 20 + j * 40, zt + th); p.stroke(C.acc(0.45 * a), 1, []); }
+    else { p.begin(); p.seg(188, 20, 828, 180, zt + th); p.seg(188, 180, 828, 20, zt + th); p.stroke(C.bad(0.95), 2, []); }
+    /* the gauge: 0 to 1,100 °C up the plate's depth, filled to its making's heat; the limit only where it binds (in place) */
+    const H0 = 1100, y = v => 180 - 160 * Math.min(1, Math.max(0, v) / H0), mk = T.make == null ? H0 : T.make, gx = 846;
+    p.begin(); p.quad(gx, 20, 18, 160); p.stroke(C.ink(0.6 * a), 1, []);
+    p.begin(); p.quad(gx + 2, y(mk), 14, 180 - y(mk)); p.fill(bad ? C.bad(0.85) : C.warm(0.8 * a));
+    if (mono && T.limit) { p.begin(); p.seg(gx - 8, y(T.limit), gx + 26, y(T.limit)); p.stroke(C.ink(0.95 * a), 1.6, [4, 3]); }
   },
   /* the chip as made: at Test, the wafer it is cut from, the dies a speck landed on in red: the yield; at Package, one
      good die closed in its package, wired to the pins */
