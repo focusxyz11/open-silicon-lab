@@ -170,3 +170,6 @@ the line, inside it and with no new page:
 What is left: the record's own plan (`src/engines/chiprecord.js`) passing a route, a resist and `through` from your
 stack to the line, the bond in the record's `STATIONS`, and the chip rung of the carry reading `perBillion`; the tests are
 `tests/stations.test.mjs`.
+
+## The studio's arrangement is in the address (1 December 2026, #681)
+The studio writes `version` (`<recipe>@<switch>`, as the stack does: `docs/PATH.md`, #616, #611) in its address once your arrangement is not today's computer or today's switch: `#/studio/chip?version=far/charge/program/stack`. Arrange, Take it on an agent's proposal and a level change all keep it. A link with a `version` that differs from yours is **drawn, not kept**: the record is made the same way from that recipe and switch (`recNow` in `src/v2/glue/studio.js`, your design and your line's care unchanged), the card says "From a link", and *Keep it as mine* writes it into your stack (`keepGene`, `keepSwitch`); *Back to mine* drops it. Arranging while a link is shown keeps it first, since you are working from it. Only the studio's levels carry it; the stations of the line (`#/fab/...`) do not yet.

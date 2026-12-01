@@ -14,7 +14,11 @@ import { build } from '../../engines/design.js';
 import * as Now from '../studio/now.js';
 import * as PL from '../../engines/placer.js';
 import { proposeArrangement } from '../../engines/floorplan.js';
-import { keepGene, keepFine } from '../stack/keep.js';
+import { keepGene, keepFine, keepSwitch, switchOfFine } from '../stack/keep.js';
+import { tailFor, versionOf, versionKey } from '../../engines/focus.js';
+import { stackOf, recipeOf, fineOf, aimOf } from '../../engines/path.js';
+import { recordOf } from '../../engines/chiprecord.js';
+import * as SW from '../../engines/switch.js';
 import { CARE, CHOICES } from '../../data/path.js';
 import { STUDIO_MARKS } from '../../data/frame.js';
 import { questionOf } from '../../engines/frame.js';
@@ -42,7 +46,7 @@ function inset() {
      strip changes: the strip is never over the part in focus or its figures */
   /* on a phone the strip stands above the ways in and along, which stand above the card (studio.css); the package's
      strip has two rows of settings */
-  I.b = innerWidth >= 1100 ? Math.max(I.b, 160) : innerWidth > 720 ? I.b + 150 : I.b + (stripless ? 106 : tallStrip ? 290 : 234);
+  I.b = innerWidth >= 1100 ? Math.max(I.b, 160) : innerWidth > 720 ? I.b + 150 : I.b + (stripless ? 106 : tallStrip ? 290 : 234) + (linked ? 64 : 0);
   return I;
 }
 /* the stations where the line's care is set (#513); one with none has no strip at any level, and on a phone its band
@@ -51,7 +55,8 @@ const CARE_AT = ['print', 'deposit'];
 /* the package's two settings (#500), set at Package: the bonds' pitch and the cooling, fine settings of your stack's
    machine (src/data/path.js CHOICES), each read by the tiers model (src/engines/tiers.js) */
 const PACK = ['pitch', 'sink'];
-let stripless = false, tallStrip = false;
+/* the arrangement a shared link carries (#681), drawn and written in the address but not yours until you keep it: { recipe, g, sw } or null; its card stands above the strip, so the picture's room grows */
+let stripless = false, tallStrip = false, linked = null;
 /* the frame's own things the words on the picture keep clear of (src/v2/studio/view.js): the bar, the way out and the
    path, the rail, the strip, the ways in and along, the card */
 function busy() {
@@ -66,9 +71,43 @@ export function create() {
   /* an agent's proposal waiting for the person (#510): shown, never applied until Take it */
   let proposal = null;
   const extra = () => ({ cover, settled });
+  /* ---- the arrangement in the address (#681): version = <recipe>@<switch>, as the stack writes it (#616, #611). Yours is
+     written once it is not today's computer or today's switch; a link's is drawn as it says, and kept only when you ask ---- */
+  const START_SW = SW.specKey(SW.START);
+  const keptNow = () => { const st = Now.stackNow(); return { g: recipeOf(st), F: fineOf(st), aim: aimOf(st) }; };
+  const mineVersion = () => { const k = keptNow(), sw = SW.specKey(switchOfFine(k.F)), own = sw !== START_SW; return A.novelty(k.g) || own ? versionKey(A.keyOf(k.g), own ? sw : null) : null; };
+  const versionNow = () => (linked ? versionKey(linked.recipe, linked.sw !== START_SW ? linked.sw : null) : mineVersion());
+  const studioAt = l => '#/studio/' + l + tailFor({ version: versionNow() });
+  const setAddress = () => { if (!fab && V.sui && !V.sui.hidden) history.replaceState(null, '', studioAt(lv)); };
+  /* a link's version read against what you keep: null when it says what you already have, or nothing the engines know */
+  function linkOf(v) {
+    const VS = versionOf(v), g = VS.recipe ? A.allRecipes().find(r => A.keyOf(r) === VS.recipe) || null : null, k = keptNow();
+    if (!VS.recipe && !VS.sw) return null;
+    if (VS.recipe && !g) return null;
+    const sw = VS.sw ? SW.specKey(SW.specOf(VS.sw)) : START_SW, mine = SW.specKey(switchOfFine(k.F));
+    if (VS.sw && SW.specKey(SW.specOf(VS.sw)) !== VS.sw) return null;
+    const rg = g || k.g; return A.keyOf(rg) === A.keyOf(k.g) && sw === mine ? null : { recipe: A.keyOf(rg), g: rg, sw };
+  }
+  /* the record of the chip shown: yours, or the link's arrangement made the same way (the same design, the same care) */
+  function recNow() {
+    if (!linked) return recordNow();
+    const k = keptNow(), spec = SW.specOf(linked.sw);
+    return recordOf(stackOf(linked.g, Object.assign({}, k.F, { mat: spec.mat, shape: spec.shape, mech: spec.mech, own: spec.own }), k.aim), designNow(), null);
+  }
+  /* the link's arrangement becomes yours: its genes and its switch, kept in your stack */
+  function keepLinked() {
+    const L = linked; if (!L) return; linked = null;
+    for (const gene of A.GENES) keepGene(localStorage, gene, L.g[gene]);
+    keepSwitch(localStorage, SW.specOf(L.sw));
+  }
+  const linkCard = () => (!linked || proposal ? '' : '<div class="sdagent" role="group" aria-label="' + esc(t('sd.link.k')) + '"><p class="kicker">' + esc(t('sd.link.k')) + '</p><p>' +
+    esc(t('sd.link.say', { shape: t('ar.opt.shape.' + linked.g.shape), where: t('ar.opt.where.' + linked.g.where) })) + '</p><div class="sdopts"><button type="button" class="chipb on" data-linkkeep="1">' +
+    esc(t('sd.link.keep')) + '</button><button type="button" class="chipb" data-linkkeep="0">' + esc(t('sd.link.drop')) + '</button></div></div>');
+  /* after a change of the arrangement, the die and the address follow */
+  function remakeArrangement() { rec = recNow(); if (view) view.update(rec, extra()); V.sui.dataset.recipe = A.keyOf(rec.designed.recipe); setAddress(); drawCard(); V.hud(); }
   const ensure = () => viewP || (viewP = import('../studio/view.js').then(m => {
     view = m.createStudio($('studioCanvas'), $('studioLabels'), { words: t, mark, still, inset, busy,
-      level: (l, pos) => { if (V.swFrame) { V.swFrame.rail(l, null, pos); if (l !== lv) { lv = l; V.swFrame.level(l === 'station' ? fab : l); history.replaceState(null, '', fab ? '#/fab/' + fab + '/' + l : '#/studio/' + l); V.here(); if (V.swFrame.mode() === 'look') (fab ? drawFabCard : drawCard)(); } } },
+      level: (l, pos) => { if (V.swFrame) { V.swFrame.rail(l, null, pos); if (l !== lv) { lv = l; V.swFrame.level(l === 'station' ? fab : l); history.replaceState(null, '', fab ? '#/fab/' + fab + '/' + l : studioAt(l)); V.here(); if (V.swFrame.mode() === 'look') (fab ? drawFabCard : drawCard)(); } } },
       tap: l => go(l), swap: (a, b) => fab ? null : placeTo(PL.swapOf(B(), placeNow(), +a.slice(1), +b.slice(1))) });
     return view;
   }));
@@ -103,7 +142,7 @@ export function create() {
     const clocks = built ? PL.clocksOf(B()) : [];
     const gate = lv !== 'gate' || !built ? '' : '<div class="sdarr"><div class="sdgene"><p class="kicker">' + esc(t('sd.ctl.clock')) + '</p><div class="sdopts">' +
       PL.CLOCKS.map((k, i) => '<button type="button" class="chipb' + (D.clock === i ? ' on' : '') + '" data-clock="' + i + '" aria-pressed="' + (D.clock === i) + '">' + esc(t('sd.ctl.clockOpt', { ps: clocks[i], mhz: Math.round(1e6 / clocks[i]) })) + '</button>').join('') + '</div></div></div>';
-    const strip = arrange || block || gate; controls(strip ? agentCard() + strip : '');
+    const strip = arrange || block || gate; controls(linkCard() + (strip ? agentCard() + strip : ''));
     V.swFrame.dock.innerHTML = V.lineHtml(t('sd.k') + ' · ' + nm(lv), line, null, V.aroundRow(
       i > 0 ? '<button type="button" class="chipb" data-key="back" data-sdgo="' + STUDIO_LEVELS[i - 1] + '">↑ ' + esc(nm(STUDIO_LEVELS[i - 1])) + '</button>' : '',
       i < STUDIO_LEVELS.length - 1 ? '<button type="button" class="chipb" data-key="next" data-in data-inname="' + esc(nm(STUDIO_LEVELS[i + 1])) + '" data-sdgo="' + STUDIO_LEVELS[i + 1] + '">↓ ' + esc(nm(STUDIO_LEVELS[i + 1])) + '</button>' : '',
@@ -119,13 +158,15 @@ export function create() {
     V.loading(true); V.lastPlace = 'studio';
     const rn = V.routeN, fromIsland = V.arriving; V.arriving = false;
     lv = STUDIO_LEVELS.includes(level) ? level : 'chip';
+    linked = linkOf(new URLSearchParams(location.hash.split('?')[1] || '').get('version'));
     return Promise.all([V.withFrame(), ensure()]).then(([, d]) => { if (rn !== V.routeN) return;
-      rec = recordNow(); cover = null; settled = null; proposal = null;
+      rec = recNow(); cover = null; settled = null; proposal = null;
       V.swFrame = V.frameOf(V.sui, { up: { href: '#/place/studio', label: t('place.back') }, path: [{ href: '#/island', label: t('place.back') }, { href: '#/place/studio', label: t('map.studio.t') }, { label: t('sd.k') }],
         rail: { label: t('sd.rail'), items: STUDIO_LEVELS.map(k => ({ id: k, label: t('depth.' + k + '.name'), size: sizeOf(k) })) },
         onRail: k => go(k), onLook: drawCard, scroll: true, caption: true, marksAt: studioMarks });
       V.sui.onclick = e => { const g = e.target.closest('[data-sdgo]'); if (g) { e.preventDefault(); go(g.dataset.sdgo); }
         const a = e.target.closest('[data-gene]'); if (a) { e.preventDefault(); arrangeTo(a.dataset.gene, a.dataset.opt); }
+        const lk = e.target.closest('[data-linkkeep]'); if (lk) { e.preventDefault(); if (lk.dataset.linkkeep === '1') keepLinked(); else linked = null; remakeArrangement(); }
         const p = e.target.closest('[data-place]'); if (p) { e.preventDefault(); placeBy(p.dataset.place); }
         const k = e.target.closest('[data-tests]'); if (k) { e.preventDefault(); testBy(k.dataset.tests); }
         const ag = e.target.closest('[data-agent]'); if (ag) { e.preventDefault(); askAgent(ag.dataset.agent); }
@@ -143,6 +184,7 @@ export function create() {
   /* ---- inside a station (#512, GUIDE.md §3): the machine at work and your wafer, then your die as made down to one
      switch, one camera; ← → slide to the next station at the same depth, holding the part ---- */
   function showFab(step, level, from) {
+    linked = null;
     V.hideAll();
     $('studioCanvas').hidden = $('studioLabels').hidden = false; V.sui.hidden = false; showStage(true); document.body.classList.add('immersive');
     V.loading(true); V.lastPlace = 'fab';
@@ -218,14 +260,13 @@ export function create() {
   }
   /* a gene set in Arrange: kept in your stack, the record made again, the die drawn again where the camera is */
   function arrangeTo(gene, opt) {
-    keepGene(localStorage, gene, opt); rec = recordNow(); if (view) view.update(rec, extra());
-    V.sui.dataset.recipe = A.keyOf(rec.designed.recipe); drawCard(); V.hud();
+    keepLinked(); keepGene(localStorage, gene, opt); remakeArrangement();
   }
   /* ---- your block (#508) ---- */
   const B = () => build(designNow());
   const placeNow = () => { const D = rec.designed; return Object.fromEntries(D.cells.map((c, i) => [i, c.slot])); };
   /* the record made again after a change to the design's placement or clock, drawn where the camera is */
-  function remake() { rec = recordNow(); if (view) view.update(rec, extra()); tellBlock(); drawCard(); V.hud(); }
+  function remake() { rec = recNow(); if (view) view.update(rec, extra()); tellBlock(); drawCard(); V.hud(); }
   function placeTo(place, more) { const d = designNow(); d.place = Object.fromEntries(Object.entries(place).map(([i, p]) => [i, { x: p.x, r: p.r }])); keepDesign(d, more); remake(); }
   /* by hand (the lab's example: no placement kept), scrambled, or settled while you watch (at once with reduced motion) */
   function placeBy(how) {
@@ -269,7 +310,7 @@ export function create() {
   /* the person takes it: only here does the record change */
   function takeProposal() {
     const p = proposal; proposal = null; if (!p) return;
-    if (p.kind === 'arr' && p.P.proposed) { keepGene(localStorage, 'shape', p.P.proposed.shape); keepGene(localStorage, 'where', p.P.proposed.where); rec = recordNow(); if (view) view.update(rec, extra()); V.sui.dataset.recipe = A.keyOf(rec.designed.recipe); drawCard(); V.hud(); }
+    if (p.kind === 'arr' && p.P.proposed) { keepLinked(); keepGene(localStorage, 'shape', p.P.proposed.shape); keepGene(localStorage, 'where', p.P.proposed.where); remakeArrangement(); }
     else if (p.kind === 'place' && p.R.better) { settled = null; placeTo(p.R.place); }
     else drawCard();
     V.sui.dataset.proposal = '';
