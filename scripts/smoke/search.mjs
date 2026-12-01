@@ -46,12 +46,13 @@ export default async function run() {
     await sp.close(); }
   /* the Map's second arrangement, the lattice (#411): kinds of matter across, layers up, every cell something; what the
      lab has is linked, what is real elsewhere has its source; a path lit numbers its cells, wires them, and is in the
-     address. Each move is done again inside its poll */
+     address. Each move is done again inside its poll. Eight kinds of matter since season 3 (#700: cold metals, the
+     superconductors), so 56 cells */
   { const tag = 'lattice', lp = await browser.newPage({ viewport: { width: 1280, height: 800 } }); lp.on('pageerror', e => problems.push(tag + ': ' + e.message));
     await lp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'flat'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } });
     await lp.goto(base + 'index.html#/log');
     await lp.waitForFunction(() => { const a = document.querySelector('#page .cwmap .wm-arr a[href="#/log/lattice"]'); if (a && !document.querySelector('#page .lat')) a.click();
-      const L = document.querySelector('#page .lat'); return !!L && location.hash === '#/log/lattice' && L.querySelectorAll('.lat-c').length === 49 && L.querySelectorAll('.lat-mh').length === 7 && L.querySelectorAll('.lat-lh').length === 7 &&
+      const L = document.querySelector('#page .lat'); return !!L && location.hash === '#/log/lattice' && L.querySelectorAll('.lat-c').length === 56 && L.querySelectorAll('.lat-mh').length === 8 && L.querySelectorAll('.lat-lh').length === 7 &&
         L.querySelectorAll('.lat-ch a[href^="#/"]').length >= 60 && L.querySelectorAll('.lat-lv a[href^="#/"]').length >= 20 && L.querySelectorAll('.lat-fact a[href^="https://"]').length >= 15 &&
         L.querySelectorAll('.lat-c.k-open').length >= 10 && L.querySelectorAll('.lat-c.k-past').length >= 4; }, null, { timeout: 30000, polling: 500 })
       .catch(() => problems.push(tag + ': the Map arranged by matter and layers does not show every cell, link what the lab has, or give what is real elsewhere with its source'));
@@ -94,7 +95,7 @@ export default async function run() {
       .catch(() => problems.push(tag + ': the Map does not read in French on a phone, or its language menu is not in the bar'));
     await mp.goto(base + 'index.html?lang=zh#/log/lattice');
     await mp.waitForFunction(() => { const L = document.querySelector('#page .lat'), h = document.querySelector('#page .cwmap .lead');
-      return document.documentElement.lang === 'zh' && !!L && L.querySelectorAll('.lat-mh').length === 7 && !!h && /[一-鿿]/.test(h.textContent) && !/[A-Za-z]{6}/.test(L.querySelector('.lat-mh').textContent); }, null, { timeout: 20000, polling: 500 })
+      return document.documentElement.lang === 'zh' && !!L && L.querySelectorAll('.lat-mh').length === 8 && !!h && /[一-鿿]/.test(h.textContent) && !/[A-Za-z]{6}/.test(L.querySelector('.lat-mh').textContent); }, null, { timeout: 20000, polling: 500 })
       .catch(() => problems.push(tag + ': the Map arranged by matter and layers does not read in Chinese'));
     await mp.close(); }
   /* the Map is the world pulled back (#578): from a level, the bar's Map pulls back to the grid with you lit where you
@@ -122,7 +123,7 @@ export default async function run() {
     await yp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'flat'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.setItem('osl-switch-v1', JSON.stringify({ sw: 'gan/fin/therm' })); } catch (e) { /* no storage */ } });
     await yp.goto(base + 'index.html#/log/lattice/yours');
     await yp.waitForFunction(() => { const L = document.querySelector('#page .lat'); if (!L) return false; const lit = [...L.querySelectorAll('.lat-c.lit')];
-      return L.querySelectorAll('.lat-c').length === 49 && !!L.querySelector('.lat-c[data-cell="yours.switch"] .lat-yr[href$="/transistor"]') && L.querySelectorAll('.lat-yr').length === 1 &&
+      return L.querySelectorAll('.lat-c').length === 56 && !!L.querySelector('.lat-c[data-cell="yours.switch"] .lat-yr[href$="/transistor"]') && L.querySelectorAll('.lat-yr').length === 1 &&
         !!L.querySelector('[data-latpath="yours"][aria-pressed="true"]') && lit.length === 7 && lit.every(c => c.dataset.m === 'silicon' && c.querySelector('.lat-n')) && L.querySelectorAll('.lat-wire path[marker-end]').length === 6; }, null, { timeout: 30000, polling: 500 })
       .catch(() => problems.push(tag + ': a switch kept does not stand in its cell, or your path does not light the cells your stack crosses'));
     await yp.waitForFunction(() => { const b = document.querySelector('#page .lat [data-latpath="yours"]'); if (b && b.getAttribute('aria-pressed') === 'true') b.click();

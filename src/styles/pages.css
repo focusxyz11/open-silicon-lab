@@ -1080,7 +1080,7 @@ main.stage .page .ylog .yl-step[open] > summary .num { background: var(--ink); b
 .lat-pd { margin: 0 0 8px; color: var(--muted); max-width: 62em; min-height: 2.9em; }
 .lat.pathon .lat-pd { color: var(--ink); }
 .lat-tabs { display: none; }
-.lat-grid { position: relative; display: grid; grid-template-columns: 9.2rem minmax(0, 1.55fr) repeat(6, minmax(0, 1fr)); column-gap: 14px; row-gap: 12px; align-items: stretch; }
+.lat-grid { position: relative; display: grid; grid-template-columns: 9.2rem minmax(0, 1.55fr) repeat(7, minmax(0, 1fr)); column-gap: 14px; row-gap: 12px; align-items: stretch; }
 .lat-corner { align-self: end; color: var(--muted); padding-bottom: 6px; }
 .lat-mh { display: flex; flex-direction: column; gap: 2px; padding: 6px 2px; border-bottom: 2px solid var(--ink); min-width: 0; }
 .lat-mh b { font: 700 15px/1.2 var(--sans); }

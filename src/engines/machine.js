@@ -29,7 +29,8 @@
      fails is no better than an FPGA;
    - new matter: the product of its claims (src/data/inventions.js). If the guesses hold, every gain counts and only
      the catches shown in a lab or in products; if they fail, only the gains shown in a lab or in products count and
-     every catch does. Neither can go below the floor: erasing a bit costs at least kT ln 2 (src/engines/floor.js,
+     every catch does. A gain measured with a maker's claim beside it (claimed, #700) counts the claim only if the
+     guesses hold: the verdict runs on what was measured, and the two numbers stay apart. Neither can go below the floor: erasing a bit costs at least kT ln 2 (src/engines/floor.js,
      facts.json landauer-measured), against a 16-bit multiply-add's energy in the 45 nm table (E16).
    A part's work (its share of the work per answer) is a choice of the model in src/data/blocks.js, so the engine
    only ever speaks of a machine against itself, never in joules.
@@ -114,7 +115,8 @@ export function costOf(f, need, sw) {
   const value = c => (c.energy === 'cim' ? MATTER_COST : c.energy === 'activity' ? ACTIVITY[(need && need.activity) || 'steady'] : c.energy === 'switch' ? c.value : c.energy);
   let low = 1, high = 1;
   claimsOf(m, sw).forEach(c => {
-    if (c.kind === 'gain') { low *= value(c); if (c.status !== 'guess') high *= value(c); }
+    /* measured against claimed (#700): a claim beside a measured gain counts only if the guesses hold */
+    if (c.kind === 'gain') { low *= c.claimed && c.status !== 'guess' ? c.claimed.value : value(c); if (c.status !== 'guess') high *= value(c); }
     if (c.kind === 'catch') { high *= value(c); if (c.status !== 'guess') low *= value(c); }
   });
   const floor = floorOf(m), wall = low < floor || high < floor;

@@ -121,6 +121,15 @@
 .sk-ctl output { font: 500 13.5px/1 var(--mono); font-stretch: 80%; min-width: 54px; }
 .sk-ctl .warn, .sk-ctl .quiet { flex-basis: 100%; text-align: center; margin: 0; font-size: 13.5px; color: var(--bad); }
 .sk-ctl .quiet { color: var(--muted); }
+/* measured against claimed (#700): two numbers drawn apart, measured solid, claimed dashed, a guess dotted; the one the
+   stack runs on in ink, the other muted */
+.sk-evs { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.sk-evs > span { display: inline-flex; align-items: baseline; gap: 6px; padding: 5px 9px; border: 1.5px solid var(--line); border-radius: 5px; font: 500 13px/1.2 var(--mono); font-stretch: 85%; color: var(--muted); }
+.sk-evs small { font: 400 11.5px/1 var(--sans); color: var(--muted); }
+.sk-evs .sk-evm { border-color: var(--accent); }
+.sk-evs .sk-evc { border-style: dashed; }
+.sk-evs .sk-evg { border-style: dotted; }
+.sk-evs .runs { color: var(--ink); }
 .sk-stones { gap: 6px; justify-content: center; }
 .sk-stones .sk-lbl { flex-basis: 100%; text-align: center; }
 .sk-stones a { display: inline-flex; align-items: center; gap: 6px; font: 500 12.5px/1 var(--sans); color: var(--accent); text-decoration: none; border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line)); border-radius: 4px; padding: 6px 9px; background: color-mix(in srgb, var(--bg) 88%, transparent); }

@@ -190,6 +190,8 @@
  "page.lat.m.neurons.d": "living ones, and silicon that imitates them",
  "page.lat.m.yours.t": "Your matter",
  "page.lat.m.yours.d": "what else could compute?",
+ "page.lat.m.superconductors.t": "Cold metals",
+ "page.lat.m.superconductors.d": "superconductors, near absolute zero",
  "page.lat.l.physics.t": "Physics",
  "page.lat.l.physics.d": "what the matter does by itself",
  "page.lat.l.switch.t": "Switch",
@@ -257,6 +259,7 @@
  "page.lat.q.cells.machine": "A bacterium that senses, decides and acts for one need: what would you ask it to do?",
  "page.lat.q.cells.intelligence": "Could a colony of cells learn from what happens to it?",
  "page.lat.q.yours": "What else could compute here? Every column began as someone’s strange idea.",
+ "page.lat.q.superconductors": "Current flows through a cold metal with no loss at all. What would a computer gain if its wires never warmed, and what would it pay to stay that cold?",
  "page.build.askK": {
   "one": "A question from {by} · {n} piece of work so far",
   "other": "A question from {by} · {n} pieces of work so far"

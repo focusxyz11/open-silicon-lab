@@ -13,7 +13,8 @@
              scripts/season.mjs when VERSION is raised, never edited afterwards and never deleted: a champion of season
              1 stays the champion of season 1. Season 1 closed on 28 November 2026 at the owner's decision, when the
              stacked shape took its numbers from the tiers lab's model (#482) and Taalas HC1's recipe joined the
-             scores. */
+             scores. Season 2 closed on 1 December 2026 at the owner's decision, when every carrier's energy took what
+             was measured against what is claimed and p-bits and superconducting logic joined the carriers (#700). */
 export const DAY_CAP = 10;
 export const PAST = {
   "1": {
@@ -186,6 +187,146 @@ export const PAST = {
         "built": false,
         "who": "Claude",
         "now": 0.562
+      }
+    ],
+    "purposes": {
+      "2026-11-27-purpose-lab-deep-sea-1rqg": {
+        "purpose": "deep-sea",
+        "wonBy": null
+      }
+    }
+  },
+  "2": {
+    "closed": "2026-12-01",
+    "facts": {},
+    "champ": [
+      {
+        "need": "any",
+        "d": 1,
+        "id": "gpu",
+        "built": true,
+        "who": "",
+        "now": 0.63
+      },
+      {
+        "need": "any",
+        "d": 3,
+        "id": "wafer",
+        "built": true,
+        "who": "",
+        "now": 0.099
+      },
+      {
+        "need": "model",
+        "d": 1,
+        "id": "gpu",
+        "built": true,
+        "who": "",
+        "now": 0.883
+      },
+      {
+        "need": "model",
+        "d": 3,
+        "id": "tpu",
+        "built": true,
+        "who": "",
+        "now": 0.719
+      },
+      {
+        "need": "hearing",
+        "d": 1,
+        "id": "gpu",
+        "built": true,
+        "who": "",
+        "now": 0.804
+      },
+      {
+        "need": "hearing",
+        "d": 3,
+        "id": "cim",
+        "built": true,
+        "who": "",
+        "now": 0.833
+      },
+      {
+        "need": "hearing",
+        "d": 4,
+        "id": "living",
+        "built": true,
+        "who": "",
+        "now": 1.375
+      },
+      {
+        "need": "wildfire",
+        "d": 1,
+        "id": "asic",
+        "built": true,
+        "who": "",
+        "now": 2.753
+      },
+      {
+        "need": "wildfire",
+        "d": 2,
+        "id": "reversible",
+        "built": true,
+        "who": "",
+        "now": 1.412
+      },
+      {
+        "need": "wildfire",
+        "d": 3,
+        "id": "hc1",
+        "built": true,
+        "who": "",
+        "now": 3.366
+      },
+      {
+        "need": "wildfire",
+        "d": 4,
+        "id": "photonic",
+        "built": true,
+        "who": "",
+        "now": 1.04
+      },
+      {
+        "need": "rover",
+        "d": 1,
+        "id": "gpu",
+        "built": true,
+        "who": "",
+        "now": 0.978
+      },
+      {
+        "need": "rover",
+        "d": 2,
+        "id": "reversible",
+        "built": true,
+        "who": "",
+        "now": 0.239
+      },
+      {
+        "need": "rover",
+        "d": 3,
+        "id": "tpu",
+        "built": true,
+        "who": "",
+        "now": 0.658
+      },
+      {
+        "need": "radio",
+        "d": 1,
+        "id": "gpu",
+        "built": true,
+        "who": "",
+        "now": 0.876
+      },
+      {
+        "need": "radio",
+        "d": 3,
+        "id": "wafer",
+        "built": true,
+        "who": "",
+        "now": 0.366
       }
     ],
     "purposes": {
