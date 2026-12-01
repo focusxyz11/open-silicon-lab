@@ -142,7 +142,7 @@ export function carryIn(auto) {
   if (still()) { fromHere(); location.hash = carryTo(); return; }
   if (CA && CA.gone) return;
   if (!CA) { CA = mkCarry(); const rw = document.querySelector('#hd-root .sk-r[data-rung=chip]'); C0(rw); CA.ov.addEventListener('land', e => landOn(CA, e.detail)); }
-  CA.on = true; CA.auto = CA.auto || auto; cancelAnimationFrame(CA.raf); CA.t = 0; CA.raf = requestAnimationFrame(frame);
+  CA.on = true; CA.auto = CA.auto || auto; cancelAnimationFrame(CA.raf); CA.t = 0; frame(performance.now()); /* laid out at once, so the square is never on the screen unsized */
 }
 /* where it rises from: the chip's rung on the ladder, its drawing at the left of the row */
 function C0(rw) { if (!rw) return; const r = rw.getBoundingClientRect(); if (!r.width) return; const s = Math.min(r.height * .8, r.width * .2); CA.from = { left: r.left + r.height * .1, top: r.top + r.height * .1, width: s, height: s }; }
