@@ -100,8 +100,6 @@ body.firstpage .bar .loop{display:none}
 .hold .w-k i{width:.75em;height:.75em;background:var(--red);display:inline-block}
 .hold .w-h{margin:0;font-size:calc(var(--u)*72)}
 .hold .w-d{font-size:calc(var(--u)*16.5);line-height:1.4}
-.hold .w-note{color:var(--mid);margin-top:.7em;font-size:calc(var(--u)*10.5)}
-.hold .w-note i,.hold .w-note em{text-transform:none;letter-spacing:.02em}.hold .w-note em{font-style:normal}
 .hold .w-try .w-k{color:var(--red)}
 .hold .w-try .w-p{font-weight:600;font-size:calc(var(--u)*16.5);margin:.35em 0 .5em;line-height:1.3}
 .hold .w-out{min-height:2.8em;font-size:calc(var(--u)*14.5);line-height:1.4}
@@ -114,16 +112,13 @@ body.firstpage .bar .loop{display:none}
 .hold .lnk{font-weight:700;text-decoration:none;border-bottom:1.5px solid var(--go);padding-bottom:1px;display:inline-block;margin-top:.7em;font-size:calc(var(--u)*14)}
 .hold .lnk::after{content:" →";color:var(--go)}
 .hold .lnk:hover{color:var(--go)}
-.hold .w-q .mono{color:var(--mid);display:block;margin-bottom:.6em}
-.hold .w-q p{font-family:var(--serif);font-style:italic;font-size:calc(var(--u)*22);line-height:1.2}
-.hold .w-ways .mono{color:var(--mid);display:block;margin-bottom:.5em}
-.hold .w-ways button{display:block;width:100%;border-top:1px solid var(--hair);padding:.55em 0 .5em}
-.hold .w-ways button b{font-weight:600}
-.hold .w-ways button small{font-family:var(--mono);font-size:calc(var(--u)*10.5);letter-spacing:.03em;text-transform:uppercase;color:var(--mid);float:right;margin-top:.25em}
-.hold .w-ways button small.product{color:var(--red)}
-.hold .w-ways button span{display:none;color:var(--mid);font-size:calc(var(--u)*13.5);padding-top:.25em;line-height:1.35}
-.hold .w-ways button.open span{display:block}
-.hold .w-ways button:hover b{color:var(--red)}
+.hold .w-ways>.mono{color:var(--mid);display:block;margin-bottom:.6em}
+.hold .chips{display:flex;flex-wrap:wrap;gap:calc(var(--u)*6)}
+.hold .chips button{border:1px solid var(--hair);border-radius:999px;padding:.35em .8em;font-size:calc(var(--u)*13.5);background:var(--soft)}
+.hold .chips button[aria-expanded=true]{background:var(--ink);color:var(--paper)}
+.hold .chips small,.hold .chips span,.hold .chips [hidden]{display:none}
+.hold .chip-d{margin-top:.6em;font-size:calc(var(--u)*13.5);line-height:1.38;color:var(--mid)}
+.hold .chip-d small{font-family:var(--mono);font-size:.8em;text-transform:uppercase;color:var(--ink);margin-right:.3em}
 .hold .count{font-size:calc(var(--u)*104);font-family:Anton,sans-serif;line-height:.9;white-space:nowrap;letter-spacing:.005em}
 .hold .count small{display:block;font-size:.27em;letter-spacing:.03em;margin-top:.3em;text-transform:uppercase}
 .hold .count small em{color:var(--red);font-style:normal}
@@ -204,13 +199,12 @@ body.firstpage .bar .loop{display:none}
 .hold .b-rail button.on i{background:var(--red);border-color:var(--red);transform:scale(1.2)}
 .hold .b-story{position:relative;z-index:3;pointer-events:none}
 .hold .sec{position:relative}
-.hold .sec .gap{height:58vh}
-.hold .sec .gap.g1{display:none}
 .hold .sec .tail{height:52vh}
 .hold .card{position:sticky;top:var(--ctop);width:var(--cw);pointer-events:auto;background:var(--card);border:1px solid var(--hair);border-radius:calc(var(--u)*14);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 14px 40px rgba(0,0,0,.22);padding:calc(var(--u)*18) calc(var(--u)*20) calc(var(--u)*17);display:flex;flex-direction:column;gap:calc(var(--u)*11);container-type:inline-size}
 .hold:not(.night) .card{box-shadow:0 14px 40px rgba(30,50,80,.14)}
-.hold .sec:not(.years) .card.l{top:17vh}
-.hold .sec:not(.years) .card.r{top:21vh}
+/* a block's one card (#637): over the picture's free side, which the picture moved away from (--shift) */
+.hold .card.one{--w:min(calc((100% - var(--rw) - var(--S))/2 + var(--shift) - var(--u)*36 + var(--ov)),calc(var(--u)*384));top:calc(var(--top) + var(--S)*.05);width:var(--w);margin-left:calc(50% + var(--rw)/2 + var(--shift) - var(--S)/2 - var(--w) + var(--ov));max-height:calc(100vh - var(--top) - var(--S)*.05 - 12px);overflow-y:auto;gap:calc(var(--u)*13)}
+.hold .w-say{text-wrap:pretty}
 .hold .card.l{margin-left:calc(50% + var(--rw)/2 - var(--S)/2 - var(--cw) + var(--ov))}
 .hold .card.r{margin-left:calc(50% + var(--rw)/2 + var(--S)/2 - var(--ov))}
 .hold .card .n{position:absolute;top:calc(var(--u)*-11);width:calc(var(--u)*22);height:calc(var(--u)*22);border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:700;letter-spacing:0}
@@ -218,9 +212,6 @@ body.firstpage .bar .loop{display:none}
 .hold .card.r .n{left:calc(var(--u)*-11)}
 .hold .card .w-h{font-size:min(calc(var(--u)*70),22cqw)}
 .hold .card .w-d{font-size:calc(var(--u)*15.5)}
-.hold .card.q{background:var(--ink);color:var(--paper);border-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
-.hold .card.q .lnk{border-bottom-color:currentColor;color:var(--paper)}.hold .card.q .lnk::after{color:inherit}.hold .card.q .lnk:hover{color:inherit;opacity:.75}
-.hold .card.q .w-q .mono{color:var(--red)}
 .hold .card .w-ways{border-top:1px solid var(--hair);padding-top:calc(var(--u)*10)}
 .hold .card .mq{font-family:var(--serif);font-style:italic;font-size:calc(var(--u)*18);line-height:1.22;color:var(--mid);border-top:1px solid var(--hair);padding-top:calc(var(--u)*10)}
 .hold .card.wall .w-h{font-size:min(calc(var(--u)*56),17cqw)}.hold .card.wall{top:var(--ctop);transition:opacity .4s,visibility .4s}
@@ -299,13 +290,10 @@ body.firstpage .bar .loop{display:none}
 .hold .card{background:var(--paper)}
 .hold .sec:not(.years){display:flex;flex-direction:column}
 .hold .sec:not(.years)>*{order:4}
-.hold .sec:not(.years)>.card.r{order:1;margin-top:var(--ctop);top:var(--ctop);max-height:calc(100svh - var(--ctop) - 10px);overflow-y:auto}
+.hold .sec:not(.years)>.card{order:1;margin-top:var(--ctop);top:var(--ctop);max-height:calc(100svh - var(--ctop) - 10px);overflow-y:auto}
 .hold .sec:not(.years)>.tail{order:2}
-.hold .sec:not(.years)>.card.q{order:3}
-.hold .sec:not(.years) .card.l{position:relative;top:auto!important}
-/* a block's one card (#636): its name, what it is in three lines (a tap reads it all), then its thing to try */
-.hold .card.r .w-h{font-size:36px}.hold .w-cap:not(.open) .w-d{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.hold .w-cap:not(.open) .w-note{display:none}
-.hold .sec .gap{height:14vh}
+/* a block's one card under the picture, its name first (#636, #637) */
+.hold .card.one .w-h{font-size:36px}.hold .card.one .w-head .w-k{display:none}
 .hold .holdbtn,.hold .b-hold.lands .holdbtn{width:62px;height:62px;font-size:15px}
 .hold .b-hud.lands{display:none}
 .hold .b-hold .hint{display:none}
@@ -314,10 +302,9 @@ body.firstpage .bar .loop{display:none}
 .hold .b-band.off{transform:none;display:none}
 .hold .b-rail,.hold .b-railbg{display:none}
 .hold .b-story{z-index:2}
-.hold .card,.hold .card.l,.hold .card.r{margin-left:var(--cl);width:var(--cw)}
+.hold .card,.hold .card.l,.hold .card.r,.hold .card.one{margin-left:var(--cl);width:var(--cw)}
 .hold .card .n{left:auto!important;right:8px!important;top:6px}
 .hold .card .w-h{font-size:46px}
-.hold .card .w-q p{font-size:20px}
 .hold .b-mk{width:18px;height:18px;font-size:11px;opacity:.92}
 .hold .sec .tail{height:100vh}
 .hold .d-ycard{display:block;position:fixed;z-index:3;left:var(--cl);width:var(--yw,var(--cw));top:var(--ctop);background:var(--card);border:1px solid var(--hair);border-radius:14px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);padding:10px 14px;max-height:calc(100vh - var(--ctop) - var(--yb,8px));overflow-y:auto}

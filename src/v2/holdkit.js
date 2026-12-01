@@ -119,16 +119,16 @@ export const ORDER = ['years', 'leak', 'distance', 'power', 'price', 'next', 'le
 export const WALL_OF = { leak: 0, distance: 1, power: 2, price: 3 }, WID = ['switch', 'memory', 'power', 'cost'];
 export const PW = {
   years: { ch: 'years', name: () => w('tab.years') },
-  leak: { ch: 'walls', name: () => w('wall.switch.s'), k: () => w('walls.n', { n: 1 }), viol: 1, h: 'wall.switch.t', sd: 'wall.switch.d', note: 'wall.switch.phys', tryq: 'w.switch.q', q: 'physics', facts: [], ways: [['switches', 'lab', '#/dive/switch'], ['pbits', 'lab', '#/dive/switch']], lab: ['w.switch.lab', '#/dive/switch'] },
-  distance: { ch: 'walls', name: () => w('wall.memory.s'), k: () => w('walls.n', { n: 2 }), viol: 2, h: 'wall.memory.t', sd: 'wall.memory.d', tryq: 'w.memory.q', q: 'geo', facts: ['energy-moving-data'], ways: [['stack', 'product', '#/dive/chip'], ['cim', 'product', '#/dive/block']], lab: ['w.memory.lab', '#/dive/block'] },
-  power: { ch: 'walls', name: () => w('wall.power.s'), k: () => w('walls.n', { n: 3 }), viol: 3, h: 'wall.power.t', sd: 'wall.power.d', tryq: 'w.power.q', q: 'eff', facts: ['dc-electricity'], ways: [['living', 'product', '#/machines']], lab: ['w.power.lab', '#/place/power'] },
-  price: { ch: 'walls', name: () => w('wall.cost.s'), k: () => w('walls.n', { n: 4 }), viol: 4, h: 'wall.cost.t', sd: 'wall.cost.d', tryq: 'w.cost.q', q: 'moore', facts: ['design-cost-older', 'design-cost-2nm', 'fab-module-cost'], ways: [['smallfab', 'lab', '#/machines'], ['liquid', 'product', '#/machines']], lab: ['w.cost.lab', '#/dive/wafer/made'] },
-  next: { ch: 'next', name: () => w('tab.next'), k: () => w('next.n'), h: 'next.h', d: 'next.d', tryq: 'next.q', q: 'sutton', facts: ['energy-moving-data', 'landauer-measured'] },
-  levels: { ch: 'arch', name: () => w('pl.levels'), k: () => w('arch.n'), h: 'arch.h', d: 'arch.d', tryq: 'arch.q1' },
-  eras: { ch: 'arch', name: () => w('era.k'), k: () => w('era.k'), hx: 'eras.h', dx: 'eras.d', tryq: 'arch.q3' },
-  arr: { ch: 'arch', name: () => w('pl.arr'), k: () => w('ways.k'), hx: 'arr.h', dx: 'arr.d', tryq: 'arch.ch.q', q: 'copy', field: true },
-  machine: { ch: 'machine', name: () => w('tab.machine'), k: () => w('mach.n'), h: 'mach.h', dx: 'mach.d', tryq: 'mach.try', q: 'human', facts: ['asic-vs-cpu', 'fpga-asic-gap'] },
-  island: { ch: 'island', name: () => w('tab.island'), k: () => w('isle.n'), h: 'isle.h', dx: 'isle.d', tryq: 'isle.try', q: 'vn' }
+  leak: { ch: 'walls', name: () => w('wall.switch.s'), k: () => w('walls.n', { n: 1 }), viol: 1, h: 'wall.switch.t', tryq: 'w.switch.q', q: 'physics', facts: [], ways: [['switches', 'lab', '#/dive/switch'], ['pbits', 'lab', '#/dive/switch']], lab: ['w.switch.lab', '#/dive/switch'] },
+  distance: { ch: 'walls', name: () => w('wall.memory.s'), k: () => w('walls.n', { n: 2 }), viol: 2, h: 'wall.memory.t', tryq: 'w.memory.q', q: 'geo', facts: ['energy-moving-data'], ways: [['stack', 'product', '#/dive/chip'], ['cim', 'product', '#/dive/block']], lab: ['w.memory.lab', '#/dive/block'] },
+  power: { ch: 'walls', name: () => w('wall.power.s'), k: () => w('walls.n', { n: 3 }), viol: 3, h: 'wall.power.t', tryq: 'w.power.q', q: 'eff', facts: ['dc-electricity'], ways: [['living', 'product', '#/machines']], lab: ['w.power.lab', '#/place/power'] },
+  price: { ch: 'walls', name: () => w('wall.cost.s'), k: () => w('walls.n', { n: 4 }), viol: 4, h: 'wall.cost.t', tryq: 'w.cost.q', q: 'moore', facts: ['design-cost-older', 'design-cost-2nm', 'fab-module-cost'], ways: [['smallfab', 'lab', '#/machines'], ['liquid', 'product', '#/machines']], lab: ['w.cost.lab', '#/dive/wafer/made'] },
+  next: { ch: 'next', name: () => w('tab.next'), k: () => w('next.n'), h: 'next.h', tryq: 'next.q', q: 'sutton', facts: ['energy-moving-data', 'landauer-measured'] },
+  levels: { ch: 'arch', name: () => w('pl.levels'), k: () => w('arch.n'), h: 'arch.h', tryq: 'arch.q1' },
+  eras: { ch: 'arch', name: () => w('era.k'), k: () => w('era.k'), hx: 'eras.h', tryq: 'arch.q3' },
+  arr: { ch: 'arch', name: () => w('pl.arr'), k: () => w('ways.k'), hx: 'arr.h', tryq: 'arch.ch.q', q: 'copy', field: true },
+  machine: { ch: 'machine', name: () => w('tab.machine'), k: () => w('mach.n'), h: 'mach.h', tryq: 'mach.try', q: 'human', facts: ['asic-vs-cpu', 'fpga-asic-gap'] },
+  island: { ch: 'island', name: () => w('tab.island'), k: () => w('isle.n'), h: 'isle.h', tryq: 'isle.try', q: 'vn' }
 };
 /* what people are trying: told once, in the blueprint's words (bp.next.*, loaded when the page is first touched),
    except where this page says it its own way */
@@ -139,17 +139,20 @@ export function fillShared() { if (!hasWords('shared')) return; $$('[data-sw]').
 export function fillWays() { if (!hasWords('blueprint')) return; $$('.w-ways button[data-way]').forEach(b => { b.querySelector('b').innerHTML = wayW(b.dataset.way, 't'); b.querySelector('span').innerHTML = wayW(b.dataset.way, 'd'); b.hidden = false; }); }
 /* a way into the lab: the place where it is played for real */
 export const lab = (key, href, cls) => '<a class="' + (cls || 'lnk') + '" href="' + href + '">' + key + '</a>';
-/* the words of a plate, as pieces a shell can place: head (kicker and headline), cap, try (the question to try, what
-   came out, where it is played for real), q (the core question behind it, alone), ways (what people are trying) */
+/* the words of a plate, as pieces a shell can place: head (kicker and headline), say (the one thing true to notice),
+   try (the question to try, what came out, where it is played for real), ways (what people are trying). Its core
+   question (q) is not said here: it is earned on the picture (src/v2/holdcard.js) */
 export function words(id) {
   const p = PW[id], o = {};
   o.head = h('div', 'w-head', '<div class="w-k mono' + (p.viol ? ' viol' : '') + '">' + (p.viol ? '✕ 0' + p.viol + ' · ' : '') + p.k() + '</div><h2 class="w-h anton">' + w(p.h || p.hx) + '</h2>');
-  /* a wall says what it is in the words the blueprint uses too (wall.*, shared.json): told once */
-  o.cap = h('div', 'w-cap', '<p class="w-d">' + (p.sd ? '<span data-sw="' + p.sd + '">' + sw(p.sd) + '</span>' : w(p.d || p.dx)) + ' ' + src(...(p.facts || [])) + '</p>' + (p.note ? '<p class="w-note mono">' + w(p.note) + '</p>' : ''));
-  o.try = h('div', 'w-try', '<div class="w-k mono"><i></i>' + w('try.k') + '</div><p class="w-p">' + w(p.tryq) + '</p><div class="w-out" data-out="' + id + '">' + (S.out[id] || '') + '</div>' + (p.lab ? lab(w('play') + ': ' + w(p.lab[0]), p.lab[1]) : '') + (p.field ? '<p class="w-field" data-field hidden></p>' : ''));
-  if (p.q) o.q = h('div', 'w-q', '<span class="mono">' + w('q.label') + '</span><p>' + Q(p.q) + '</p>' + lab(w('q.meet'), (p.lab && p.lab[1]) || '#/log'));
-  if (p.ways && p.ways.length) { o.ways = h('div', 'w-ways', '<span class="mono">' + w('ways.k') + '</span>' + p.ways.map(([wid, st]) => '<button type="button" data-way="' + wid + '" hidden><small class="' + st + '">' + w('status.' + st) + '</small><b></b><span></span></button>').join(''));
-    o.ways.onclick = e => { const b = e.target.closest('button'); if (b) b.classList.toggle('open'); }; }
+  /* the one thing true to notice (#637): three short sentences, each about one part of the picture, which lights while
+     the sentence is under the pointer (src/v2/holdcard.js) */
+  o.say = h('p', 'w-d w-say', [1, 2, 3].map(n => '<span data-pt="' + n + '">' + w('card.' + id + '.' + n) + '</span>').join(' ') + ' ' + src(...(p.facts || [])));
+  o.try = h('div', 'w-try', '<div class="w-k mono" data-pt="try"><i></i>' + w('try.k') + '</div><p class="w-p" data-pt="try">' + w(p.tryq) + '</p><div class="w-out" data-out="' + id + '">' + (S.out[id] || '') + '</div>' + (p.lab ? lab(w('play') + ': ' + w(p.lab[0]), p.lab[1]) : '') + (p.field ? '<p class="w-field" data-field hidden></p>' : ''));
+  /* what people are trying: one line of chips at the card's foot; a tap says what that one is, under them */
+  if (p.ways && p.ways.length) { o.ways = h('div', 'w-ways', '<span class="mono">' + w('card.ways') + '</span><div class="chips">' + p.ways.map(([wid, st]) => '<button type="button" data-way="' + wid + '" data-st="' + st + '" aria-expanded="false" hidden><small class="' + st + '">' + w('status.' + st) + '</small><b></b><span></span></button>').join('') + '</div><p class="chip-d" hidden></p>');
+    const cd = o.ways.lastChild; o.ways.onclick = e => { const b = e.target.closest('button'); if (!b) return; const on = b.getAttribute('aria-expanded') !== 'true';
+      $$('button', o.ways).forEach(x => x.setAttribute('aria-expanded', String(x === b && on))); cd.hidden = !on; if (on) cd.innerHTML = b.querySelector('small').outerHTML + ' ' + b.querySelector('span').innerHTML; }; }
   return o;
 }
 

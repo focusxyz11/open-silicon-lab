@@ -6,12 +6,12 @@
    inside a moment), holding scrolls for you, and Moore's law runs live along the bottom. Past the wall the same scroll
    (or the same hold) pulls the camera back until that square is one block among twelve; a check sweeps across and four
    blocks fail it (the four walls). Then it flies from block to block (what comes next, how a computer works, your
-   machine, your stack), and short cards pass over the picture with numbered marks that also sit on the part they are
-   about. The chip is also the map: tap a block, the small chip in the bar or a chapter at the left, and the camera
+   machine, your stack), each block with one card over its picture's free side, the part a sentence speaks of lit on
+   the picture and its core question earned by a try (#637). The chip is also the map: tap a block, the small chip in the bar or a chapter at the left, and the camera
    flies there. Nothing is swapped, faded in or cut. Designed with Claude Fable 5.2 (prototype D: B's story on A's
    chip) and brought into the lab with Claude Opus 5.5.
    Its pace (docs/HOLD.md): #/ lands one doubling short of the wall (#632); the first hold fails there and pulls back to
-   the whole chip. A block arrives with its name and its thing to try (on a phone, one card), its question after. The
+   the whole chip. A block arrives with one card, its name and its thing to try; its question comes once it is tried. The
    last block is your stack (docs/PATH.md); the last step goes inside it. Nothing 3D is drawn here.
    createHold(host, ctx) → { show(), hide() }; ctx: still(). For checks: window.__hold.set(v) goes to
    v doublings (99: the wall), .go(id) to a block, .ch(id) to where a challenge is played, .state(). */
@@ -81,7 +81,7 @@ export function createHold(host, ctx = {}) {
   const holdOn = () => { touch(); setHolding(true); }, holdOff = () => setHolding(false);
   for (const e of [hud, ycard]) e.addEventListener('click', ev => { if (ev.target.closest('.d-yrs')) { ev.preventDefault(); goPlate('years', 0, false, true); } });
   bindHold(hb, holdOn, holdOff); bindHold(plates.years.el, holdOn, holdOff);
-  let lands = 0, pushed = 0, cur = 'years', vh = 800, VW = 1280, S1 = 500, Sy = 500, u = 1, WW = 1, WH = 1, F = {}, O = null, KF = [], p0 = 0, flying = 0, C = null, yrs = true, fr = 0, top1 = 0, topY = 0, sized = false, BH = 150, rv = 0, yct = 0, BEATS = [], anim = null, goIn = null;
+  let CX = 0, lands = 0, pushed = 0, cur = 'years', vh = 800, VW = 1280, S1 = 500, Sy = 500, u = 1, WW = 1, WH = 1, F = {}, O = null, KF = [], p0 = 0, flying = 0, C = null, yrs = true, fr = 0, top1 = 0, topY = 0, sized = false, BH = 150, rv = 0, yct = 0, BEATS = [], anim = null, goIn = null;
 
   /* ---- scroll and time: a doubling is a length of page, three times longer inside a moment ---- */
   const BR = [0]; MOMENTS.forEach(m => BR.push(m.at, m.at + m.span)); BR.push(DWALL);
@@ -89,12 +89,11 @@ export function createHold(host, ctx = {}) {
   function yOfD(d) { let y = 0; for (let i = 0; i < BR.length - 1; i++) { const a = BR[i], b = BR[i + 1]; if (d <= a) break; y += (Math.min(d, b) - a) * wt(i) * base(); } return y; }
   function dOfY(y) { let d = 0; for (let i = 0; i < BR.length - 1; i++) { const len = (BR[i + 1] - BR[i]) * wt(i) * base(); if (y <= len) return d + y / (wt(i) * base()); y -= len; d = BR[i + 1]; } return DWALL; }
 
-  /* ---- the cards: short words passing over the picture, each beside the part it is about, with its number on it ---- */
-  /* where each card's number sits on its block: on the drawing it names ([x, y] in per cent), or beside the control it
-     asks you to use ([a selector in the plate, the side]: l, in the margin left of it, level with its first row; t, just
-     above its left end; r, just right of its top), never on a word */
-  const secs = {}, AT = { leak: [[50, 47], [50, 8.5]], distance: [[58, 47], ['.seg', 'l']], power: [[25.5, 58], [50, 50]], price: [[60, 24.5], ['.seg', 'l']], next: [[86, 88], ['.pbtn', 'r']], levels: [[50, 45], ['.seg', 'l']], eras: [[50, 50], ['.seg', 'l']], arr: [[50, 55], ['.seg', 't']], machine: [[50, 40], ['.seg', 'l']], island: [['.sk-r[data-rung=atom]', 't'], ['.goin', 'l']] },
-    MAT = { gate: [14, 58], job: [50, 20.5], bug: ['.layer.on .pbtn', 'l'], light: ['.layer.on .seg', 'l'] };
+ /* ---- the cards: short words passing over the picture. A moment of the fifty years has a card beside the part it is
+     about, with its number on it: on the drawing it names ([x, y] in per cent), or beside the control it asks you to use
+     ([a selector in the plate, the side]: l, in the margin left of it, level with its first row; t, just above its left
+     end; r, just right of its top), never on a word. A block after the wall has one card (#637), with no number ---- */
+  const secs = {}, MAT = { gate: [14, 58], job: [50, 20.5], bug: ['.layer.on .pbtn', 'l'], light: ['.layer.on .seg', 'l'] };
   const pin = (c, [x, y]) => { if (typeof x === 'string') { c.dataset.sel = x; c.dataset.side = y; } else { c.dataset.x = x; c.dataset.y = y; } };
   const card = (side, n, cls) => { const c = h('div', 'card ' + side + (cls ? ' ' + cls : '')); if (n) c.appendChild(h('span', 'n mono', n)); return c; };
   { const sec = h('section', 'sec years'); sec.dataset.id = 'years'; secs.years = sec; story.appendChild(sec);
@@ -109,14 +108,14 @@ export function createHold(host, ctx = {}) {
   $$('.card', secs.years).forEach(c => scRO.observe(c));
   /* the pull back: no card on a desktop (the chip says it itself, in its first cell); on a phone, one */
   const pull = h('section', 'sec pull'), pc = card('l', 0, 'pullc'); pc.innerHTML = '<h2 class="w-h anton">' + w('land.title') + '</h2><p class="w-d">' + w('land.line') + '</p><a class="d-yrs" href="#/hold/years">' + w('land.years') + ' →</a>'; $('.d-yrs', pc).onclick = e => { e.preventDefault(); goPlate('years', 0, false, true); }; pull.appendChild(pc); story.appendChild(pull);
-  /* on a phone a card taller than its room scrolls, and fades at its foot */
+  /* a block's one card (#637), over the picture's free side: its name, the one thing true to notice in three short
+     sentences, its thing to try (the control stays on the picture) and what people are trying as a line of chips. The
+     part a sentence is about lights on the picture, and the block's core question comes as a mark on the picture once
+     it has been tried (src/v2/holdcard.js, fetched with the first touch or past the wall). On a phone a card taller than
+     its room scrolls, and fades at its foot */
   const fade = c => c.classList.toggle('sc', PHONE() && c.scrollHeight > c.clientHeight + 1), fRO = new ResizeObserver(es => es.forEach(e => fade(e.target.closest('.card'))));
-  ORDER.slice(1).forEach(id => { const sec = h('section', 'sec'), W = words(id); sec.dataset.id = id; secs[id] = sec; story.appendChild(sec);
-    const a = card('l', 1), b = card('r', 2), c = W.q ? card('l', 0, 'q') : null, gap = () => h('div', 'gap'); a.append(W.head, W.cap); b.append(W.try); if (W.ways) b.append(W.ways); if (c) c.append(W.q);
-    pin(a, AT[id][0]); pin(b, AT[id][1]); const g1 = gap(); g1.classList.add('g1'); sec.append(a, g1, b); if (c) sec.append(gap(), c); sec.appendChild(h('div', 'tail')); sec._c = [a, b, c];
-    sec._w = [W.head, W.cap, W.try]; [W.head, W.cap, W.try, W.ways].forEach(e => e && fRO.observe(e)); W.cap.onclick = e => PHONE() && !e.target.closest('button') && W.cap.classList.toggle('open'); });
-  /* on a phone a block has one card (#636): its name and what it is (three lines; a tap reads all) open its thing to try */
-  const oneCard = ph => ORDER.slice(1).forEach(id => { const s = secs[id], [hd, cp, tr] = s._w, a = s._c[0]; ph ? tr.before(hd, cp) : a.append(hd, cp); a.style.display = ph ? 'none' : ''; fade(s._c[1]); });
+  ORDER.slice(1).forEach(id => { const sec = h('section', 'sec'), W = words(id), c = card('one', 0); sec.dataset.id = id; secs[id] = sec; story.appendChild(sec);
+    c.append(W.head, W.say, W.try); if (W.ways) c.append(W.ways); sec.append(c, h('div', 'tail')); sec._c = [c, c, null]; [W.head, W.say, W.try].forEach(e => fRO.observe(e)); });
   const end = h('div', 'b-end mono', '<span>' + w('b.end') + '</span>'); story.appendChild(end);
   CHAPS.forEach(ch => { const b = h('button', '', '<i></i><span>' + w('tab.' + ch) + '</span>'); b.type = 'button'; b.dataset.ch = ch; b.onclick = () => goPlate(ORDER.find(id => PW[id].ch === ch), null, false, true); rail.appendChild(b); });
 
@@ -129,7 +128,7 @@ export function createHold(host, ctx = {}) {
   /* landed (#/), the page is as quiet as the fifty years' start, until the visitor moves in time */
   const rvWant = () => (lands ? 0 : S.cq.maxD >= RISE || host.scrollTop > secs.years.offsetTop + yOfD(RISE) ? 1 : 0);
   function layYears() { const ph = PHONE(), Sx = lerp(S1, Sy, rv), tx = lerp(top1, topY, rv), yc = ph ? yct : tx;
-    F.years = { x: POS.years[0] + S1 / 2, y: POS.years[1] + S1 / 2, k: Sx / S1, sx: F.leak.sx, sy: tx + Sx / 2 };
+    F.years = { x: POS.years[0] + S1 / 2, y: POS.years[1] + S1 / 2, k: Sx / S1, sx: CX, sy: tx + Sx / 2 };
     for (const e of [hud, band, secs.years]) { e.style.setProperty('--S', Sx + 'px'); e.style.setProperty('--top', tx + 'px'); }
     secs.years.style.setProperty('--ctop', yc + 'px');
     MOMENTS.forEach(m => { m._box.style.top = yOfD(m.at) + yc - (ph ? 20 : 0) + 'px'; m._box.style.height = yOfD(m.at + m.span) - yOfD(m.at) + (ph ? 0 : vh * .7) + 'px'; });
@@ -184,9 +183,11 @@ export function createHold(host, ctx = {}) {
     CELLS.forEach(([id, c, r]) => { const x = M + c * pX + (pX - S1) / 2, y = M + r * pY + S1 * .225; POS[id] = [x, y]; if (id === 'title') px(title, x, y - S1 * .1, S1, S1 * 1.1); else { px(blks[id], x, y, S1, S1); plates[id].fit(); } });
     { const xs = ['leak', 'distance', 'power', 'price'].map(k => POS[k][0]), ys = ['leak', 'distance', 'power', 'price'].map(k => POS[k][1]), x0 = Math.min(...xs), y0 = Math.min(...ys); px(reg, x0 - S1 * .06, y0 - S1 * .2, Math.max(...xs) - x0 + S1 * 1.12, Math.max(...ys) - y0 + S1 * 1.25); reg.style.display = ph ? 'none' : ''; }
     const pm = M * .21, PP = { lab: [WW / 2, pm], studio: [WW - pm, WH * .3], fab: [WW - pm, WH * .7], test: [WW / 2, WH - pm], port: [pm, WH * .7], datacentre: [pm, WH * .3] }; for (const p in pads) px(pads[p], ...PP[p]);
-    F = {}; ORDER.forEach(id => { F[id] = { x: POS[id][0] + S1 / 2, y: POS[id][1] + S1 / 2, k: 1, sx: cxs, sy: top1 + S1 / 2 }; });
+    F = {}; ORDER.forEach(id => { F[id] = { x: POS[id][0] + S1 / 2, y: POS[id][1] + S1 / 2, k: 1, sx: cxs, sy: top1 + S1 / 2 }; }); CX = cxs;
+    /* after the wall, on a desktop, each block's picture moves aside so its one card has the free side (#637) */
+    { const sh = ph ? 0 : Math.round(S1 * .14); ORDER.slice(1).forEach(id => { F[id].sx += sh; }); R.setProperty('--shift', sh + 'px'); }
     O = { x: WW / 2, y: WH / 2, k: Math.min(uw / WW, uh / WH), sx: cxs, sy: ot + uh / 2 }; world.style.setProperty('--ok', O.k);
-    oneCard(ph); secs.years.style.height = yOfD(DWALL) + vh * 1.25 + 'px'; rv = rvWant(); layYears();
+    ORDER.slice(1).forEach(id => fade(secs[id]._c[0])); secs.years.style.height = yOfD(DWALL) + vh * 1.25 + 'px'; rv = rvWant(); layYears();
     /* a headline as large as its card allows, never wider than it ("L’électricité" is longer than "The power") */
     $$('.card .w-h', story).forEach(e => { e.style.fontSize = ''; fitHead(e, parseFloat(getComputedStyle(e).fontSize), 1e9); });
     $$('.card', secs.years).forEach(c => { c.classList.remove('sc'); tall(c); });
@@ -217,15 +218,11 @@ export function createHold(host, ctx = {}) {
      [where on the page, what the camera frames there, whether it pulls back a little on the way in] */
   function plan() {
     if (!sized) return; if (stale()) return fit(); const ph = PHONE();
-    /* a block's name and its thing to try arrive together, one each side (on a phone, in turn); its question after */
-    ORDER.slice(1).forEach(id => { const [a, b, c] = secs[id]._c; b.style.marginTop = ph ? '' : vh * .04 - a.offsetHeight + 'px'; if (c) c.style.top = ph ? '' : vh * .17 + a.offsetHeight + 14 * u + 'px';
-      /* a long question is set smaller, never cut by the window */
-      const q = c && c.querySelector('.w-q p'); if (q) { q.style.fontSize = ''; const over = ph ? 0 : parseFloat(c.style.top) + c.offsetHeight - (vh - 10); if (over > 0) q.style.fontSize = parseFloat(getComputedStyle(q).fontSize) * Math.max(.66, 1 - over / q.offsetHeight) + 'px'; } });
     const T = vh * .75; p0 = pull.offsetTop - vh * .2; KF = [[0, F.years, 0], [p0, F.years, 0], [p0 + vh * .85, O, 0], [p0 + vh * 1.4, O, 0]];
     ORDER.slice(1).forEach(id => { const s = secs[id]; s._out = s.offsetTop + s.offsetHeight - T; KF.push([s.offsetTop, F[id], id === 'leak' ? 0 : 1], [s._out, F[id], 0]); });
     /* the end: the camera stays on the last block, your stack, with its ways in */
     KF.push([1e9, F.island, 0]);
-    BEATS = [[p0 + vh * 1.1, w('a.chip')]]; if (!ph) ORDER.slice(1).forEach(id => { const s = secs[id]; BEATS.push([s.offsetTop + 2, PW[id].name()]); if (s._c[2]) BEATS.push([fullY(s), w('q.label')]); });
+    BEATS = [[p0 + vh * 1.1, w('a.chip')]]; if (!ph) ORDER.slice(1).forEach(id => { const s = secs[id]; BEATS.push([s.offsetTop + 2, PW[id].name()]); });
     if (here.a && performance.now() < here.until && Math.abs(host.scrollTop - here.y) < 2) { const y = Math.round(yOf(here.a)); if (Math.abs(y - here.y) > 1) { here.y = y; host.scrollTo({ top: y, behavior: 'instant' }); } }
     /* later, the story above the part you are at may still grow (a font that arrives late, words filled in): the camera
        stays on that part, unless you have moved since */
@@ -264,7 +261,7 @@ export function createHold(host, ctx = {}) {
     else if (ph) top = full ? sec.offsetTop + sec._c[1].offsetTop - parseFloat(getComputedStyle(sec._c[1]).top) + 6 : top;
     else if (full) top = fullY(sec);
     fly(top, smooth); }
-  /* where a block's last card (its question, or else its thing to try) has come to rest */
+  /* where a block's card has come to rest */
   function fullY(sec) { const c = sec._c[2] || sec._c[1], st = parseFloat(getComputedStyle(c).top) || 0; c.style.position = 'static'; const nat = c.offsetTop; c.style.position = ''; return Math.max(sec.offsetTop + 2, sec.offsetTop + nat - st + 40); }
   const goOver = () => { touch(); fresh(); lands = 0; fly(p0 + vh * 1.1, true); };
   function goChallenge(id) { const [pid, d] = CH_AT[id]; goPlate(pid, d, false, true); }
@@ -301,7 +298,7 @@ export function createHold(host, ctx = {}) {
     if (y < pull.offsetTop) { if (!flying) { const yy = y - secs.years.offsetTop, d = yy >= yOfD(DWALL) - 2 ? DWALL : lands && Math.abs(yy - yOfD(DLAND)) < 3 ? DLAND : dOfY(yy), m = S.cq.maxD; if (lands && d < DLAND - .02) lands = 0; Yr.set(d); if (lands) S.cq.maxD = m; } } else if (!flying && S.d < DWALL) S.d = DWALL; /* past the wall, the square is as the fifty years left it; how far you have come through them (maxD) is only what you held or scrolled through, so landing on the whole chip opens the years quietly (#582), and the page's own landing keeps them quiet (#632) */
     /* landed, the wall's card waits for the first full push, or for a scroll on past the wall */
     if (lands && y > wallY() + 8) pushed = 1;
-    if (id !== cur) { cur = id; setHolding(false); } if (id !== 'years') more();
+    if (id !== cur) { cur = id; setHolding(false); } if (id !== 'years') { more(); cards(); }
     const was = yrs; yrs = y < p0; C = anim && anim.c1 ? flyCam(anim) : camAt(y); const over = C.a === O || C.b === O, kf = C.b === O || C.a === F.years ? (C.a === F.years ? F.years.k : 1) : 1, dim = yrs ? 1 : clamp((C.k / kf - .6) / .3, 0, 1);
     /* the rest of the chip: there all along, faint around the square in the later years, and whole as the camera pulls back */
     const revx = ss(p0, p0 + vh * .3, y), rev = Math.max(revx, yrs ? .55 * ss(9, 14, S.d) : 0);
@@ -399,10 +396,12 @@ export function createHold(host, ctx = {}) {
   const more = () => moreP || (moreP = import('./holdisle.js').then(m => { const pl = plates.island; Object.assign(PL.island, m.ISLAND); PL.island.ui(pl.ui, pl); pl.paint(S.T, 0); goIn = m.landing(end, () => sheet(true)); out('island'); onScroll(); }, () => { moreP = null; }));
   /* the twelve challenges as marks on the whole chip and in the rail (src/v2/holdchals.js): asked for with the page,
      since the whole chip is one hold from where the page lands (#632) */
+  /* a block's card: what lights on its picture and the core question it earns (src/v2/holdcard.js, with its sheet) */
+  let cardP = null; const cards = () => cardP || (cardP = import('./holdcard.js').then(m => m.cards({ secs, plates }), () => { cardP = null; }));
   let chmP = null; const chm = () => chmP || (chmP = import('./holdchals.js').then(m => m.marks({ blks, rail, go: goChallenge }), () => { chmP = null; }));
   chm();
   let touched = false;
-  function touch() { if (touched || !document.documentElement.dataset.preload) return; touched = true; loadFacts(); more(); chm();
+  function touch() { if (touched || !document.documentElement.dataset.preload) return; touched = true; loadFacts(); more(); chm(); cards();
     /* words that did not come (the page was left, the connection dropped) are asked for again at the next touch; once
        in, the story above may grow, and the camera stays where it was (plan) */
     if (ctx.field) ctx.field().then(s => import('./holdisle.js').then(m => m.fillField(s)), () => 0);
