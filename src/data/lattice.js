@@ -58,6 +58,7 @@ export const PLACED = [
   ['ch:newest', 'silicon', 'machine'], ['ch:sig-heart', 'silicon', 'machine'], ['ch:sig-bearing', 'silicon', 'machine'], ['ch:reg-jobs', 'silicon', 'machine'],
   ['ch:jevons', 'silicon', 'machine'],
   ['ch:sensor', 'silicon', 'machine'],
+  ['ch:machine-hearing', 'silicon', 'machine'], ['ch:machine-wildfire', 'silicon', 'machine'], ['ch:machine-rover', 'silicon', 'machine'], ['ch:machine-radio', 'silicon', 'machine'],
   /* the pipeline and its stalls (#676): how a core overlaps its instructions */
   ['ch:pipeline', 'silicon', 'processor'],
   ['lv:studio/need', 'silicon', 'machine'], ['lv:datacentre/board', 'silicon', 'machine'], ['lv:datacentre/rack', 'silicon', 'machine'],

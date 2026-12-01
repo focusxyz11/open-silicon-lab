@@ -233,7 +233,7 @@ export function start() {
   }
   /* a challenge by its id: the loop's, an open job, or a break the ledger offers (the last two once the game is in) */
   const chOf = id => (B ? B.Game.anyChallenge(id, S) : Game.challengeOf(id));
-  const doHref = c => c.kind === 'design' && !c.need ? '#/bench/' + c.at + '/' + c.id : '#/do/' + c.id;
+  const doHref = c => c.machine ? '#/machines/' + c.machine + '/do' : c.kind === 'design' && !c.need ? '#/bench/' + c.at + '/' + c.id : '#/do/' + c.id;   /* a need's challenge is played on its machine (#674) */
   /* a design of the ledger: who made it, where it stands, and (for a clocked one) the way to try to break it */
   function designCard(d) {
     const ch = chOf('break:' + d.id), st = d.draft ? 'draft' : d.state;
@@ -286,7 +286,7 @@ export function start() {
   const withLabs = (f, ch) => { const k = ++playTok; if (B && B.labsLoaded(ch)) return f(); loading(true); return beyond().then(b => b.labsReady(ch)).then(() => { loading(false); if (k === playTok) f(); }); };
   /* a challenge, played in the sheet: its card says it at once, while the camera flies behind it and its lab loads (#375) */
   function openChallenge(ch) {
-    if (!ch) return;
+    if (!ch) return; if (ch.machine) { location.hash = doHref(ch); return; }
     const placeId = ch.kind === 'break' ? 'village' : ch.need ? 'lab' : ch.place;
     if (!V.cur || V.cur.place !== placeId) { V.cur = { place: placeId, tab: 'do' }; V.map && V.map.focus(placeId); }
     $('hero').classList.add('away'); sheet.hidden = false; sheet.scrollTop = 0; const wait = !B.labsLoaded(ch) && B.waitHtml(ch); if (wait) sheet.innerHTML = wait;

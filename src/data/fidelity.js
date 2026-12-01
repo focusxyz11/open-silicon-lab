@@ -99,7 +99,9 @@ export const LABS = {
      with round guesses for the rest (#568) */
   latch: C('latch'), sensor: C('sensor'),
   /* the pipeline and its stalls: the engine's schedule of the textbook five stages, and the power curve's chip (#676) */
-  pipeline: C('clockpower')
+  pipeline: C('clockpower'),
+  /* each need's machine (#674): its goals' least energy is the machine engine's, over every plan (src/engines/machine.js) */
+  'machine-hearing': C('machine'), 'machine-wildfire': C('machine'), 'machine-rover': C('machine'), 'machine-radio': C('machine')
 };
 /* the challenges the ledger makes: a design someone kept, to be broken */
 export const KINDS = { break: C('design'), design: C('design') };

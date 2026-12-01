@@ -191,6 +191,8 @@ export const FILED = {
   /* the first labs of the two questions added on 28 November (#568): memory out of a loop of two gates, at the gate; the
      camera that thinks before its data moves, at the phone's chip */
   'latch': ['emerge', 'dig', 'vn'], 'sensor': ['body', 'geo', 'eff'],
+  /* machines from shared blocks: each need's machine, its two goals won (#674) */
+  'machine-hearing': ['line', 'human', 'body'], 'machine-wildfire': ['time', 'eff', 'line'], 'machine-rover': ['vn', 'trust', 'line'], 'machine-radio': ['time', 'line', 'physics'],
   /* build up, not out: tiers stacked until the heat stops you, chiplets against the dust (#482) */
   'tiers': ['geo', 'physics', 'eff'],
   /* trust it or not: an agent's adder that may hide a trigger, checked within a budget (#497) */

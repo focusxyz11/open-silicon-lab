@@ -34,7 +34,8 @@ test('each lab names files that are there: the lab, its growers, its styles, its
   /* a smoke check is a lab's own: named for a lab in the list */
   for (const f of readdirSync(at('scripts/smoke/labs/'))) assert.ok(LABS.some(l => l.name + '.mjs' === f), 'scripts/smoke/labs/' + f + ' is named for a lab');
   for (const f of readdirSync(at('src/styles/labs/'))) assert.ok(LABS.some(l => l.name + '.css' === f), 'src/styles/labs/' + f + ' is named for a lab');
-  for (const f of readdirSync(at('src/v2/growers/'))) assert.ok(LABS.some(l => l.name + '.js' === f), 'src/v2/growers/' + f + ' is named for a lab');
+  /* and each need's machine grows from src/v2/growers/machines.js (src/data/blocks.js NEED_CHALLENGES, tests/needs.test.mjs) */
+  for (const f of readdirSync(at('src/v2/growers/'))) assert.ok(LABS.some(l => l.name + '.js' === f) || f === 'machines.js', 'src/v2/growers/' + f + ' is named for a lab');
 });
 
 test('a lab plays its own kinds, none of the loop\'s and none another lab plays', () => {

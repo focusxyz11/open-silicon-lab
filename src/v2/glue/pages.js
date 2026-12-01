@@ -291,7 +291,9 @@ export function create() {
     const draw = () => { const el = V.page.querySelector('[data-machines]'); if (el && V.partsOf(location.hash)[0] === 'machines') machinesView(el, { need, sub, FACT, go: (id, to) => { location.hash = '#/machines/' + id + (to ? '/' + to : ''); },
       /* an attempt of yours joins the lab's curve as a draft, with its slip into the ledger */
       world: () => Game.world(V.S), keep: (id, plan, box) => keep(V.S, { kind: 'try', machine: id, plan, words: '' }, 'machine ' + id, signOf(box)),
-      slip: id => slipHtml(V.S, id), slipClick: (ev, done) => slipClick(ev, V.S, () => { V.save(); V.refresh(true); done(); }), refusal, signHtml: () => signHtml(V.S) }); };
+      slip: id => slipHtml(V.S, id), slipClick: (ev, done) => slipClick(ev, V.S, () => { V.save(); V.refresh(true); done(); }), refusal, signHtml: () => signHtml(V.S),
+      /* a need's every goal won: its challenge is won, the island grows (#674) */
+      won: id => { const c = Game.CHALLENGES.find(x => x.machine === id); if (!c || V.S.done[c.id]) return; V.S.done[c.id] = true; V.save(); V.won(c); } }); };
     draw(); if (!FACT) facts().then(draw);
   }
   /* a world (src/v2/worlds.js): one core question, a reading page made from its document, opened from a lens's Read more or

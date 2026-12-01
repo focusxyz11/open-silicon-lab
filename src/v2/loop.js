@@ -11,6 +11,7 @@ import { fieldOf, fieldAtLevel, fieldAtPlace } from '../data/questions.js';
 import { DEBATES } from '../data/debates.js';
 import { normalLooked } from '../data/seek.js';
 import { LAB_CHALLENGES, challengeOnly } from '../data/labs/index.js';
+import { NEED_CHALLENGES } from '../data/blocks.js';
 
 /* the loop, in order, and the station of each step on the island */
 export const STEPS = ['design', 'make', 'test', 'ship', 'use'];
@@ -47,11 +48,14 @@ const LOOP_CHALLENGES = [
   { id: 'jevons', step: 'use', place: 'power', kind: 'bet', bet: 'jevons', grows: 'power-store' },
   { id: 'batch', step: 'use', place: 'datacentre', at: 'chip', kind: 'bet', bet: 'batch', grows: 'dc-batch' }
 ];
-/* every challenge: the loop's own, then each lab's in the order of src/data/labs/index.js, a challenge with an `after`
-   placed right after the challenge it names (the order the next thing to do and the lists by step follow) */
+/* the challenges declared outside the loop, each read the same way: each lab's (src/data/labs/), then each need's
+   machine (src/data/blocks.js NEED_CHALLENGES, played on the machine, #674) */
+const DECLARED = LAB_CHALLENGES.concat(NEED_CHALLENGES);
+/* every challenge: the loop's own, then each lab's in the order of src/data/labs/index.js, then each need's, a challenge
+   with an `after` placed right after the challenge it names (the order the next thing to do and the lists by step follow) */
 export const CHALLENGES = (() => {
   const L = LOOP_CHALLENGES.slice(), later = [];
-  LAB_CHALLENGES.forEach(c => (c.after ? later : L).push(c));
+  DECLARED.forEach(c => (c.after ? later : L).push(c));
   later.forEach(c => { const i = L.findIndex(x => x.id === c.after); L.splice(i < 0 ? L.length : i + 1, 0, c); });
   return L.map(challengeOnly);
 })();
@@ -67,7 +71,7 @@ export const placeChallenges = place => CHALLENGES.filter(c => c.place === place
 /* where a growth stands when it is not at its challenge's place; a lab's say so themselves (growAt in src/data/labs/):
    the other ways to compute grow at the Lab, and the clock and the power budget, design decisions, at the studio */
 const GROW_AT = Object.assign({ onebad: 'test', half: 'studio', phone: 'phones', car: 'cars', dclife: 'datacentre', fast: 'lab' },
-  Object.fromEntries(LAB_CHALLENGES.filter(c => c.growAt).map(c => [c.id, c.growAt])));
+  Object.fromEntries(DECLARED.filter(c => c.growAt).map(c => [c.id, c.growAt])));
 export const GROWTH = CHALLENGES.map(c => ({ id: c.grows, by: c.id, at: GROW_AT[c.id] || c.place }));
 
 /* Inside: every place's levels, one inside the next (src/data/places.js). These hold the earlier site's
@@ -132,7 +136,7 @@ export function grown(s) { return new Set(GROWTH.filter(g => isDone(s, g.by)).ma
 export const OPENS = Object.assign({ half: 'fail.check', vote: 'idea.check', full: 'make.gates', months: 'make.clean', quick: 'scale.clean', spot: 'fail.test', cores: 'divide.test',
   phone: 'life.phone', car: 'fail.car', dclife: 'fail.ship', fed: 'divide.board', fast: 'fail.chip' },
   /* each lab's challenges say what they open (src/data/labs/) */
-  Object.fromEntries(LAB_CHALLENGES.filter(c => c.opens).map(c => [c.id, c.opens])));
+  Object.fromEntries(DECLARED.filter(c => c.opens).map(c => [c.id, c.opens])));
 /* and where the open things of the ledger sit: a break under "is the design right?", a piece to build under
    "could anyone design a chip?", a missing check under "who checks, and with what?" */
 export const FRONT_ASK = { break: 'fail.check', build: 'open.need', engine: 'idea.check' };
