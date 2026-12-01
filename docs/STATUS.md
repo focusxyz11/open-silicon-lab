@@ -76,7 +76,6 @@ Everything still open, checked against the code and the open issues on 1 Decembe
 
 - The 90-second test with three real newcomers is still to do (`docs/ONE-WORLD.md` §7 has the walk of 30 November).
 - The engines' guesses (`heat-limit`, `bond-rate`) have no dial drawn in a view yet; the port's `carryOut` (`src/engines/api.js`) gives pace and `by` but not `linked`, and `docs/MCP.md`'s `what_if` row does not list `bond-rate`.
-- The studio's Arrange does not write `version` yet (#616 left it to the studio).
 - A carry from the first page's last block moves the camera to the gate with the question's lens open; whether it should stay on the chip is the owner's call.
 
 ### The first page
