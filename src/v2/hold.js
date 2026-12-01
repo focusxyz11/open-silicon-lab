@@ -10,9 +10,7 @@
    the picture and its core question earned by a try (#637). The chip is also the map: tap a block, the count in the bar or a chapter at the left, and the camera
    flies there. Nothing is swapped, faded in or cut. Designed with Claude Fable 5.2 (prototype D: B's story on A's
    chip) and brought into the lab with Claude Opus 5.5.
-   Its pace (docs/HOLD.md): #/ opens on the whole chip, one chip and its twelve challenges, and the camera flies slowly
-   down into the fifty years, to the one transistor, where holding begins (#739); any move of the visitor's own ends the
-   flight where they are. A block arrives with one card, its name and its thing to try; its question comes once it is tried. The
+   Its pace: docs/HOLD.md (#/ lands from the whole chip on the one transistor, #739). A block arrives with one card, its name and its thing to try; its question comes once it is tried. The
    last block is your stack (docs/PATH.md); the last step goes inside it. Nothing 3D is drawn here.
    createHold(host, ctx) → { show(), hide() }; ctx: still(). For checks: window.__hold.set(v) goes to
    v doublings (99: the wall), .go(id) to a block, .ch(id) to where a challenge is played, .state(). */
@@ -31,8 +29,7 @@ const FONTS = 'https://fonts.googleapis.com/css2?family=Anton&display=swap';
 const FONTS_ZH = 'https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;900&family=Noto+Serif+SC:wght@500&display=swap';
 
 export function createHold(host, ctx = {}) {
-  /* the landing (#739): #/ opens on the whole chip and flies down to the one transistor; not in a browser set for the
-     checks (osl-quality) or with reduced motion, which open on the one transistor at once, unless asked (?intro=1) */
+  /* the landing (#739, docs/HOLD.md) */
   const INTRO_WAIT = 1800, INTRO_MS = 4800;
   const reduce = ctx.still || still;
   /* what the visitor did here before, kept in this browser (src/v2/holdkit.js) */
@@ -41,9 +38,7 @@ export function createHold(host, ctx = {}) {
   S.night = theme() === 'dark';
   host.classList.add('holdhome'); host.classList.toggle('hold-night', S.night);
   const root = h('div', 'hold' + (S.night ? ' night' : '')); root.id = 'hd-root'; host.replaceChildren(root); setRoot(root); initOuts();
-  /* the page's part of the lab's bar (in the loop's place, which waits on the first page): one count of the twelve
-     challenges (#739); the small chip and the chapter are still made, for the keyboard's map and the rail, but no
-     longer stand in the bar */
+  /* the page's part of the lab's bar: one count of the twelve (#739); the small chip and chapter are made, not shown */
   const chapL = h('div', 'b-chap mono'), map = h('div', 'd-map'), mid = h('div', 'd-mid'); mid.append(map, chapL);
   const top = mkTop(null, () => { goOver(); chm(); });
   /* it fits the room the bar leaves it: as the room runs out, the chapter's name goes, then the tally's words, then the
@@ -248,8 +243,7 @@ export function createHold(host, ctx = {}) {
   TICK.push(() => { if (!anim) return; const k = clamp((performance.now() - anim.t0) / anim.ms, 0, 1); anim.e = (1 - Math.cos(Math.PI * k)) / 2;
     if (k >= 1) land0(); onScroll(true); });
   for (const ev of ['wheel', 'touchstart', 'pointerdown']) host.addEventListener(ev, () => { endIntro(); if (anim) { land0(); onScroll(); } }, { passive: true });
-  /* the landing: the whole chip, a beat, then the slow flight down to the one transistor; a move of the visitor's own
-     (a scroll, a tap, a key) ends it where they are */
+  /* the landing: the whole chip, a beat, the slow flight down; any move of the visitor's own ends it */
   let intro = 0, home = 0, introTm = 0;
   const endIntro = () => { if (!intro) return; clearTimeout(introTm); intro = 0; home = 0; };
   addEventListener('keydown', endIntro);
@@ -272,8 +266,7 @@ export function createHold(host, ctx = {}) {
   function goChallenge(id) { const [pid, d] = CH_AT[id]; goPlate(pid, d, false, true); }
   S.onWallGo = goOver;
 
-  /* ---- the address says where the camera is: #/ while the page lands and on the one transistor where it lands
-     (#739), until the visitor moves; #/hold/chip on the whole chip; #/hold/<block> on a block (#/hold/end at the end), #/hold/years/<year> in the fifty years (#/hold/years at
+  /* ---- the address says where the camera is: #/ while it lands and on the one transistor, until the visitor moves; #/hold/chip on the whole chip; #/hold/<block> on a block (#/hold/end at the end), #/hold/years/<year> in the fifty years (#/hold/years at
      their start, 1971 and the one transistor), #/hold/<moment> at a moment. It is written as
      the camera settles, in place (never an entry of the history per block), and opening it, or reloading (day or night
      and the language reload the page), puts the camera there with no flight. A challenge's address is #/hold/<id> ---- */
@@ -300,14 +293,14 @@ export function createHold(host, ctx = {}) {
        window changed shape (the browser's own scroll) */
     if (!flying && !(here.a && performance.now() < here.until && Math.abs(y - here.y) < 2) && (!here.a || (Math.abs(y - here.y) >= 1 && performance.now() - fitAt > 500))) { here.a = anchor(); here.y = y; here.until = 0; } for (const k of ORDER) if (secs[k].offsetTop <= y + 1) id = k;
     if (y > 40) touch();
-    if (y < pull.offsetTop) { if (!flying) { const yy = y - secs.years.offsetTop, d = yy >= yOfD(DWALL) - 2 ? DWALL : lands && Math.abs(yy - yOfD(DLAND)) < 3 ? DLAND : dOfY(yy), m = S.cq.maxD; if (lands && d < DLAND - .02) lands = 0; Yr.set(d); if (lands) S.cq.maxD = m; } } else if (!flying && S.d < DWALL) S.d = DWALL; /* past the wall, the square is as the fifty years left it; how far you have come through them (maxD) is only what you held or scrolled through, so landing on the whole chip opens the years quietly (#582), and the page's own landing keeps them quiet (#632) */
+    if (y < pull.offsetTop) { if (!flying) { const yy = y - secs.years.offsetTop, d = yy >= yOfD(DWALL) - 2 ? DWALL : lands && Math.abs(yy - yOfD(DLAND)) < 3 ? DLAND : dOfY(yy), m = S.cq.maxD; if (lands && d < DLAND - .02) lands = 0; Yr.set(d); if (lands) S.cq.maxD = m; } } else if (!flying && S.d < DWALL) S.d = DWALL; /* past the wall, the square is as the fifty years left it; how far you have come (maxD) is only what you held or scrolled through (#582) */
     /* landed, the wall's card waits for the first full push, or for a scroll on past the wall */
     if (lands && y > wallY() + 8) pushed = 1;
     if (home && !flying && (y > secs.years.offsetTop + yOfD(0) + 3 || y < secs.years.offsetTop - 3)) home = 0;
     if (id !== cur) { cur = id; setHolding(false); } if (id !== 'years') { more(); cards(); }
     const was = yrs; yrs = y < p0; C = anim && anim.c1 ? flyCam(anim) : camAt(y); const over = C.a === O || C.b === O, kf = C.b === O || C.a === F.years ? (C.a === F.years ? F.years.k : 1) : 1, dim = yrs ? 1 : clamp((C.k / kf - .6) / .3, 0, 1);
     /* the rest of the chip: there all along, faint around the square in the later years, and whole as the camera pulls back */
-    const revx = ss(p0, p0 + vh * .3, y), rev = Math.max(revx, yrs ? .55 * ss(9, 14, S.d) : 0, intro === 2 && anim ? 1 - ss(.5, .95, anim.e) : 0); /* on the landing's flight the chip fades only as the camera arrives */
+    const revx = ss(p0, p0 + vh * .3, y), rev = Math.max(revx, yrs ? .55 * ss(9, 14, S.d) : 0, intro === 2 && anim ? 1 - ss(.5, .95, anim.e) : 0);
     /* its words (the other blocks' labels, the pads', the chip's title) only where the camera sees the whole chip: around
        the block you are on, and on the way between blocks, the neighbours are drawings, never words cut by the window */
     const wds = yrs ? 0 : revx * (1 - ss(O.k * 1.2, O.k * 1.7, C.k));
@@ -369,7 +362,7 @@ export function createHold(host, ctx = {}) {
     if (yrs) holdBox.style.setProperty('--pr', (S.d / DWALL).toFixed(4));
     root.classList.toggle('at0', yrs && ((S.d < .5 && S.press < .5) || !!lands)); root.classList.toggle('fresh', S.cq.maxD < .9 && !lands);
     if (!C) return; const far = !yrs || S.d > 9;
-    ORDER.forEach((id, i) => { const f = F[id], main = f === C.a || f === C.b || (!!anim && id === cur); /* on a flight, the block it flies to is painted all the way */ if (main || (far && fr % 4 === i % 4 && seen(id))) plates[id].paint(T, main ? dt : dt * 4); });
+    ORDER.forEach((id, i) => { const f = F[id], main = f === C.a || f === C.b || (!!anim && id === cur); if (main || (far && fr % 4 === i % 4 && seen(id))) plates[id].paint(T, main ? dt : dt * 4); });
     const d = S.d, mom = momAt(d), wall = d >= DWALL - 1e-4, wcOn = wall && (!lands || pushed);
     /* the wall: what a generation gives opens with the push (holdplates.js paintWall), and its card only at the wall, once
        holding has stopped working, never while the count still doubles (#635); on a desktop it ends above the hold button */
@@ -401,7 +394,7 @@ export function createHold(host, ctx = {}) {
   let moreP = null;
   const more = () => moreP || (moreP = import('./holdisle.js').then(m => { const pl = plates.island; Object.assign(PL.island, m.ISLAND); PL.island.ui(pl.ui, pl); pl.paint(S.T, 0); goIn = m.landing(end, () => sheet(true)); out('island'); onScroll(); }, () => { moreP = null; }));
   /* the twelve challenges as marks on the whole chip and in the rail (src/v2/holdchals.js): asked for with the page,
-     since the whole chip is one hold from where the page lands (#632) */
+     since the page lands from the whole chip (#739) */
   let cardP = null; const cards = () => cardP || (cardP = import('./holdcard.js').then(m => m.cards({ secs, plates }), () => { cardP = null; }));
   let chmP = null; const chm = () => chmP || (chmP = import('./holdchals.js').then(m => m.marks({ blks, rail, go: goChallenge }), () => { chmP = null; }));
   chm();
@@ -411,8 +404,8 @@ export function createHold(host, ctx = {}) {
        in, the story above may grow, and the camera stays where it was (plan) */
     if (ctx.field) ctx.field().then(s => import('./holdisle.js').then(m => m.fillField(s)), () => 0);
     needWords('blueprint', 'shared').then(() => { fillWays(); fillShared(); out('machine'); if (!hasWords('blueprint') || !hasWords('shared')) touched = false; }, () => { touched = false; }); }
-  /* where the preload is off and the page opened away from the top of the fifty years (where it lands, one doubling
-     short of the wall, #632, or on a block by its address), the camera has already moved there: that counts as the first touch */
+  /* where the preload is off and the page opened away from the fifty years' start (on a block by its address), the
+     camera has already moved there: that counts as the first touch */
   const idleTouch = () => { if (touched || !LIVE.on) return; if (document.documentElement.dataset.preload === 'off') { if (host.scrollTop > 40) touch(); return; } if (document.documentElement.dataset.preload) (window.requestIdleCallback ? requestIdleCallback(touch, { timeout: 1500 }) : setTimeout(touch, 1500)); else setTimeout(idleTouch, 600); };
 
   /* for checks */
