@@ -19,7 +19,7 @@ If `main`'s latest CI run failed, fix the root cause in a PR of your own first, 
 
 ## Phase 1: the groups
 - An issue **waits for** the issue numbers on its `Waits for:` line (or under its `### Waits for` heading, as the Task form writes it). Read them from the issue's body.
-- An issue is **ready** when it is open, labelled `task`, not labelled `needs-owner`, has no open PR saying `Closes #<n>`, and every issue it waits for is closed, or is in the same group and comes earlier in it.
+- An issue is **ready** when it is open, labelled `task`, not labelled `to-discuss` (and not labelled `to-decide` until its decision is applied or its default is taken, as the night's prompt says), has no open PR saying `Closes #<n>`, and every issue it waits for is closed, or is in the same group and comes earlier in it.
 - An issue that an open PR already builds without closing it (`Refs #<n>`) is not built again; say so in the report.
 - **What each issue touches, checked, not guessed.** Before grouping, list the files each ready issue will change: its `Touches:` line (or `### Touches`, as the Task form writes it), else the files and views its *Where it lives* names, else read the code it names. Write what each issue will change, not what it only reads. A view maps to its files through `OWNERS` in `scripts/smoke/owners.mjs`.
 - **The shared files** (where branches meet, Phase 3): the words (`src/i18n/en/<area>.json`, `AREAS` in `src/core/i18n.js`), `src/data/frame.js`, the labs' list `src/data/labs/index.js`, `src/styles/base.css`, `src/styles/frame.css`, `src/v2/app.js`, `src/v2/game.js`, `src/core/**`, `scripts/smoke.mjs`.
@@ -64,10 +64,10 @@ After each train merges, read the issues again: merging closed some, so others a
 - Remove the worktrees.
 
 ## Never
-Push to `main`, close issues by hand, edit `.github/workflows`, delete others' branches, weaken a check, or build or edit an issue labelled `needs-owner` (it waits for the owner's decision or review, not for code), or remove that label.
+Push to `main`, close issues by hand, edit `.github/workflows`, delete others' branches, weaken a check, or build or edit an issue labelled `to-discuss` (an idea still being thought through: no default is built from it), or remove `to-discuss` or `to-decide`, except removing `to-decide` from the part you built with an answer or a default.
 
 ## Report
-1. **Decide these** first: each open issue labelled `needs-owner`, and how many issues wait behind it (waiting for it directly, or through an issue that waits for it); then any other thing only the owner can unblock (a workflow step, an open PR the night's issues meet).
+1. **Decide these** first: each open issue labelled `to-decide`, and how many issues wait behind it (waiting for it directly, or through an issue that waits for it); then the `to-discuss` issues still open (a line each, no default), then any other thing only the owner can unblock (a workflow step, an open PR the night's issues meet).
 2. Per wave: its groups and their issues (which were independent and why, and the core group), its train PR, and whether it merged (for a red train, the PR that broke it and what fails).
 3. The night's numbers: issues closed, waves, trains, failed trains, CI minutes (the sum of the night's `test` runs, from `actions_list`), and the helpers on Sonnet and on Opus; set the issues closed beside the nights before (26 November: 11, 27 November: 8).
 4. What is left and why, naming for each waiting issue what it waits for (an issue, or the owner); `main`'s state at the start and the end; what the owner should look at first on the live site.

@@ -378,3 +378,13 @@ after a discussion filed six tasks from it (#665 to #670). The decisions behind 
   existing chip, a design challenge or an unexpected failure, each leading into connected paths. "Unify the world, not
   the sequence of exploration." Reason: Your stack, the main thread and the ghost run must not slowly turn the open
   world into a set journey.
+
+## Nov 30, 2026: decisions are named by their state, not by a person
+
+- **`needs-owner` is renamed `to-decide`, and `to-discuss` joins it** (`docs/WORKFLOW.md`). Reason (the owner): the old
+  name made every decision rest on one person, who may not have the information and will not always choose well. A
+  decision should arrive prepared, with options, evidence, a recommendation and a default that can be undone.
+- **`to-decide`** is a prepared choice; the night takes its default when no answer has come. **`to-discuss`** is still
+  being thought through (the first: #687, the open port's purpose); nothing is built from it and no default is taken.
+- **"Not sure yet" is an answer:** the next evening gathers evidence or prototypes the options, then asks again; the
+  night keeps the default meanwhile.
