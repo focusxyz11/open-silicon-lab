@@ -326,7 +326,12 @@ export function createStack(host, opts = {}) {
   /* what moved most (#576, src/v2/stack/diffs.js): a dial let go compares the carry before it with the carry now; the two
      figures stand beside their rungs for SHOW_MS, then fade (still: they go without fading) */
   let dB4 = null, DF = [], dfT = -1e9, dfTimers = [];
+  /* prototype #668 (branch claude/proto-668 only): the engine's verdict on the stack, ?verdict=wall|cost
+     (docs/prototypes/verdict/). Without it nothing loads */
+  const VMODE = (/[?&]verdict=(wall|cost)\b/.exec(location.search) || [])[1] || null; let VP = null;
+  if (VMODE) { import('../../../docs/prototypes/verdict/verdict.js').then(m => { VP = m.mount(root, VMODE); dirty = true; }); window.__verdict = { tryFine: (k, v) => { const b4 = R(); setFine(k, v); if (R() !== b4) settle(b4); }, now: () => VP && VP.now() }; }
   function settle(b4) {
+    if (VP) VP.judge(b4, R(), S.aim);
     const box = $('.sk-diffs'); dfTimers.forEach(clearTimeout); dfTimers = [];
     DF = diffsOf(b4, R()); dfT = performance.now(); box.innerHTML = DF.map(diffHtml).join(''); box.classList.toggle('on', DF.length > 0);
     if (DF.length) dfTimers = [setTimeout(() => { box.classList.remove('on'); dirty = true; }, SHOW_MS), setTimeout(() => { if (!box.classList.contains('on')) { box.innerHTML = ''; DF = []; } }, SHOW_MS + 900)];
@@ -946,6 +951,7 @@ export function createStack(host, opts = {}) {
       y = clamp(y, lo, hi); el.classList.toggle('at', at);
       if (ys.length && Math.abs(y - ys[0]) < 30) { y = y < ys[0] ? ys[0] - 30 : ys[0] + 30; if (y < lo || y > hi) y = 2 * ys[0] - y; }
       ys.push(y); x = Math.min(x, vw - ins().r - 8); el.style.left = x + 'px'; el.style.top = y + 'px'; el.classList.toggle('ph', ph); el.dataset.off = off; }); }
+    if (VP) VP.place({ PL, FR, ph, vw, ok, lvl, top: chrome().top, right: ins().r });
     /* the lab's ghost run: beside the rung its next link touches, right of that rung's readouts, or under them when the
        card's panel leaves no room (on a phone, in the plate's back corner at the right, over its readout and under the
        corner where what moved most stands); a rung out of the picture holds it at the edge it lies beyond, an arrow
