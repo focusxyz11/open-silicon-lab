@@ -151,7 +151,9 @@ const unit = { trip: v => t('lp.um', { v: fmtNum(v) }), heat: v => t('lp.times',
   cpu: v => t('lp.times', { v: fmtNum(v) }), mem: v => t('lp.times', { v: fmtNum(v) }), gap: v => t('lp.times', { v: fmtNum(v) }) };
 /* one measure, its name and its value (id: the measure it shows, kept in step as the instrument moves) */
 const meter = (label, value, id) => '<div class="lpm"><span class="lpml">' + esc(label) + '</span><b' + (id ? ' data-lpm="' + id + '"' : '') + '>' + esc(value) + '</b></div>';
-const measuresHtml = (q, m) => MODELS[q].measures.map(id => meter(t('lp.' + q + '.m.' + id), unit[id](m.measures[id], q), id)).join('');
+const measuresHtml = (q, m) => MODELS[q].measures.map(id => meter(t('lp.' + q + '.m.' + id), unit[id](m.measures[id], q), id) +
+  /* Efficiency's energy per answer stands beside its rival's, served together (#669) */
+  (q === 'eff' && id === 'energy' && m.served ? meter(t('lp.eff.served'), unit.energy(m.served.energy, q), 'served') : '')).join('');
 /* where a control stands, in words (a share as a percentage) */
 const atText = (q, v) => t('lp.' + q + '.at', { v: fmtNum(['geo', 'copy', 'dig', 'body'].includes(q) ? Math.round(v * 100) : v) });
 /* the control: a slider over its values, its two ends said; Only humans' is a button that draws one more layout */
@@ -169,6 +171,23 @@ const scopeHtml = m => {
   return '<svg class="lpscope" viewBox="0 0 300 90" aria-hidden="true"><line x1="0" x2="300" y1="' + Y(0.5) + '" y2="' + Y(0.5) + '" class="lpline"/>' +
     '<polyline points="' + m.reads.map((r, i) => X(i).toFixed(0) + ',' + Y(r.v).toFixed(1)).join(' ') + '" class="lptrace"/>' +
     m.reads.map((r, i) => '<circle cx="' + X(i).toFixed(0) + '" cy="' + Y(r.v).toFixed(1) + '" r="3.5" class="' + (r.read !== r.bit ? 'lpbad' : 'lpok') + '"/>').join('') + '</svg>';
+};
+/* Efficiency's two models of one answer (#669, src/data/models.js RIVALS): two lines that start together, one person at
+   a time, and split as more people's prompts share each reading of the weights (from one to the served batch, across);
+   the energy of an answer up, on a scale of powers of ten. One at a time stays flat: it assumes nobody shares. Under
+   them, the assumption that differs, as a question */
+const rivalHtml = m => {
+  const S = m.served, L = S.line, n = L.length, hi = L[0].energy, lo = L[n - 1].energy;
+  const X = b => 16 + 268 * Math.log(b) / Math.log(n), Y = v => 76 - 60 * Math.log(v / lo) / Math.log(hi / lo), xe = X(n).toFixed(0);
+  const pts = L.map(p => X(p.batch).toFixed(1) + ',' + Y(p.energy).toFixed(1)).join(' ');
+  const keys = [['<line x1="2" y1="8" x2="26" y2="8" stroke="var(--warm)" stroke-width="3" stroke-linecap="round"/>', t('lp.eff.rival.alone')],
+    ['<line x1="2" y1="4" x2="26" y2="13" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>', t('lp.eff.rival.served', { n: S.batch })]];
+  return '<div class="lprival" data-lprival><ul class="lpkeys">' + keys.map(([g, w]) => '<li>' + sw(g) + '<span>' + esc(w) + '</span></li>').join('') + '</ul>' +
+    '<svg class="lpscope" viewBox="0 0 300 90" aria-hidden="true"><line x1="' + xe + '" x2="' + xe + '" y1="' + Y(hi).toFixed(1) + '" y2="' + Y(lo).toFixed(1) + '" class="lpline"/>' +
+    '<line x1="16" x2="' + xe + '" y1="' + Y(hi).toFixed(1) + '" y2="' + Y(hi).toFixed(1) + '" stroke="var(--warm)" stroke-width="3" stroke-linecap="round"/>' +
+    '<polyline points="' + pts + '" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<circle cx="16" cy="' + Y(hi).toFixed(1) + '" r="4.5" fill="var(--ink)"/><circle cx="' + xe + '" cy="' + Y(hi).toFixed(1) + '" r="4.5" fill="var(--warm)"/><circle cx="' + xe + '" cy="' + Y(lo).toFixed(1) + '" r="4.5" fill="var(--accent)"/></svg>' +
+    '<p class="small muted">' + esc(t(S.why, { r: fmtNum(Math.round(hi / lo)) })) + '</p></div>';
 };
 /* Only humans' layouts: one small mark each, its wire, every one passing; the one chosen is yours */
 let chosen = null;
@@ -196,11 +215,19 @@ const keyHtml = q => KEYS[q] ? '<ul class="lpkeys" aria-label="' + esc(t('lp.key
 const run = (q, level) => (q === 'emerge' && MODELS.emerge ? MODELS.emerge.run(factsOf(level), valueOf(q), LOOP) : MODELS[q].run(factsOf(level), valueOf(q)));
 /* the instrument a lens puts in its card at a level: its control, then its measures (and the scope, the layouts) */
 export function instrument(q, level) {
-  if (!paints(q, level)) return '';
+  if (!paints(q, level)) return q === 'eff' && MODELS.eff ? rivalInstrument() : '';
   const m = run(q, level);
   /* how true its measures are: one mark, tapped for what it means here (#325) */
   return '<div class="lpinst" data-lpinst="' + q + '" data-lplevel="' + esc(level) + '"><p class="fidrow">' + fidMark(LENSES[q]) + '</p>' + keyHtml(q) + controlHtml(q) + '<div class="lpms">' + measuresHtml(q, m) + '</div>' +
-    (q === 'dig' ? scopeHtml(m) : q === 'human' ? layoutsHtml(m) : '') + '</div>';
+    (q === 'dig' ? scopeHtml(m) : q === 'human' ? layoutsHtml(m) : q === 'eff' && m.served ? rivalHtml(m) : '') + '</div>';
+}
+
+/* Efficiency where it lives but has no plan to paint (the data centre, its rack and board, the chip): no control and no
+   layer, only the energy of one answer both ways, its two models side by side (#669), today's, before any step */
+function rivalInstrument() {
+  const m = MODELS.eff.run(null, MODELS.eff.control.start);
+  return '<div class="lpinst"><p class="fidrow">' + fidMark(LENSES.eff) + '</p><div class="lpms">' + meter(t('lp.eff.m.energy'), unit.energy(m.measures.energy, 'eff'), 'energy') +
+    meter(t('lp.eff.served'), unit.energy(m.served.energy, 'eff'), 'served') + '</div>' + rivalHtml(m) + '</div>';
 }
 
 /* ---- the layer on the picture ---- */
@@ -429,6 +456,7 @@ export function wire(onChange) {
 function refresh(box) {
   if (!box) return; const q = box.dataset.lpinst, level = box.dataset.lplevel, m = run(q, level);
   box.querySelector('.lpms').innerHTML = measuresHtml(q, m);
-  const extra = box.querySelector('.lpscope, .lplays'); if (extra) { const tail = q === 'dig' ? scopeHtml(m) : layoutsHtml(m), wrap = document.createElement('div'); wrap.innerHTML = tail;
+  /* Efficiency's two lines keep their shape as the steps scale both alike: only its measures follow */
+  const extra = q === 'dig' || q === 'human' ? box.querySelector('.lpscope, .lplays') : null; if (extra) { const tail = q === 'dig' ? scopeHtml(m) : layoutsHtml(m), wrap = document.createElement('div'); wrap.innerHTML = tail;
     box.querySelectorAll('.lpscope, .lplays, .lpyours').forEach(el => el.remove()); [...wrap.childNodes].forEach(n => box.appendChild(n)); }
 }
