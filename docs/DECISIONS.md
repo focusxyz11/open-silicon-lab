@@ -404,3 +404,9 @@ after a discussion filed six tasks from it (#665 to #670). The decisions behind 
   The issues: #691–#703. Not decided yet: the shape of the work itself, left as `to-decide` in #691 (default: an
   innovation is a change to a rung's contract, filtered so one that changes no carry number is a note); the monthly
   frontier sweep (#702, `to-decide`); AI in design and the fab (#703, `to-discuss`).
+- **Connect, don't add** (the owner): integrate into the system and make connections instead of creating new pages
+  and new systems. Reason: the lab is one world (`docs/ONE-WORLD.md`, `docs/SYSTEM.md`); each new page or system splits
+  it. Applied at once to the innovation work: no frontier page (#691 option 2 ruled out); an innovation lives in one
+  home and shows where it already belongs (the rungs and faces, what moved most, the lattice's cells, the dive's stops,
+  the fab line, the core questions); the ripple (#694) is the stack's existing "what moved most" and *as made* face,
+  not a new view; #693 tests that no entry is an orphan.
