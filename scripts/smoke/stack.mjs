@@ -277,7 +277,9 @@ export default async function run() {
         .catch(() => problems.push(tag + ': the stack\'s Do does not hold Grow an architecture\'s two goals'));
       await gp.waitForFunction(G => { const v = window.__stack, A = v.A, st = v.S.A;
         if (document.querySelector(G + '[data-sk-goal="archniche"][data-won]')) return true;
-        if (st.g.where !== 'in' || st.g.told !== 'graph' || st.g.shape !== 'stack') { v.setGene('where', 'in'); v.setGene('told', 'graph'); v.setGene('shape', 'stack'); return false; }
+        /* flow, not in: since season 3 (#700) computing in the memory runs on its measured 1.63, and in/charge/graph/stack
+           no longer wins a need within 25 years this way; flow/charge/graph/stack wins a large model in 15 */
+        if (st.g.where !== 'flow' || st.g.told !== 'graph' || st.g.shape !== 'stack') { v.setGene('where', 'flow'); v.setGene('told', 'graph'); v.setGene('shape', 'stack'); return false; }
         if (st.year >= 25) { v.setGene('shape', 'few'); v.setGene('shape', 'stack'); return false; }
         const sug = A.suggest(st, 'archniche').dirs; v.S.focus = (st.year < 10 ? ['people'] : []).concat(sug).slice(0, 2); v.grow(5);
         return false; }, G, { timeout: 60000, polling: 1000 })
