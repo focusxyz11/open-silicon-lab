@@ -462,5 +462,22 @@
  "hd.land.say": "Sur une seule puce, en 2026. Encore un doublement : maintenez.",
  "hd.land.early": "Maintenez, et le compte d’une seule puce double encore une fois.",
  "hd.carry.hint": "Maintenez pour emporter le carré dans votre pile",
- "hd.carry.say": "Le carré que vous teniez se couche sur l’étage de votre puce, et votre pile se déplie autour de lui."
+ "hd.carry.say": "Le carré que vous teniez se couche sur l’étage de votre puce, et votre pile se déplie autour de lui.",
+ "hd.first.skip": "Passer",
+ "hd.first.a.q": "Combien d’atomes faut-il pour faire un <em>interrupteur ?</em>",
+ "hd.first.a.hint": "Faites glisser vers le bas, à travers les échelles. Trouvez celui du milieu.",
+ "hd.first.a.rule": "L’échelle, d’un téléphone aux atomes",
+ "hd.first.a.phone": "Téléphone",
+ "hd.first.a.chip": "Puce",
+ "hd.first.a.block": "Bloc",
+ "hd.first.a.cell": "Cellule",
+ "hd.first.a.switch": "Transistor",
+ "hd.first.a.atoms": "Atomes",
+ "hd.first.a.phone.s": "Un téléphone. Quelque part en son milieu, une puce.",
+ "hd.first.a.chip.s": "La puce : douze blocs, chacun avec sa tâche.",
+ "hd.first.a.block.s": "Un bloc : la même petite cellule, encore et encore.",
+ "hd.first.a.cell.s": "Une cellule : quelques interrupteurs reliés entre eux.",
+ "hd.first.a.switch.s": "Un interrupteur, un transistor. C’est celui-là.",
+ "hd.first.a.atoms.s": "Des atomes. Comptez combien font un interrupteur.",
+ "hd.first.a.of": "Vu de loin, c’est un parmi"
 }

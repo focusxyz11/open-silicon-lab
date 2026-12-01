@@ -462,5 +462,22 @@
  "hd.land.say": "En un solo chip, en 2026. Una duplicación más: mantén pulsado.",
  "hd.land.early": "Mantén pulsado y la cuenta de un solo chip se duplica una vez más.",
  "hd.carry.hint": "Mantén pulsado para llevar el cuadrado a tu pila",
- "hd.carry.say": "El cuadrado que sostenías se tumba sobre el piso de tu chip, y tu pila se despliega a su alrededor."
+ "hd.carry.say": "El cuadrado que sostenías se tumba sobre el piso de tu chip, y tu pila se despliega a su alrededor.",
+ "hd.first.skip": "Saltar",
+ "hd.first.a.q": "¿Cuántos átomos hacen falta para hacer un <em>interruptor?</em>",
+ "hd.first.a.hint": "Arrastra hacia abajo a través de la escala. Encuentra el del centro.",
+ "hd.first.a.rule": "La escala, de un teléfono a los átomos",
+ "hd.first.a.phone": "Teléfono",
+ "hd.first.a.chip": "Chip",
+ "hd.first.a.block": "Bloque",
+ "hd.first.a.cell": "Celda",
+ "hd.first.a.switch": "Transistor",
+ "hd.first.a.atoms": "Átomos",
+ "hd.first.a.phone.s": "Un teléfono. En algún lugar de su interior, un chip.",
+ "hd.first.a.chip.s": "El chip: doce bloques, cada uno con su tarea.",
+ "hd.first.a.block.s": "Un bloque: la misma celda pequeña, una y otra vez.",
+ "hd.first.a.cell.s": "Una celda: unos pocos interruptores, conectados.",
+ "hd.first.a.switch.s": "Un interruptor, un transistor. Es este.",
+ "hd.first.a.atoms.s": "Átomos. Cuenta cuántos forman un interruptor.",
+ "hd.first.a.of": "Visto de lejos, es uno de"
 }

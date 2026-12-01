@@ -217,6 +217,7 @@ export default async function run() {
   await wallCard();
   await mended();
   await earned();
+  await firstMoment();
 }
 
 /* the address says where the camera is, and what you did is kept (#418, #419): a block and a year are written into the
@@ -654,4 +655,44 @@ async function earned() {
     if (!ok) problems.push(tag + ': once ' + id + ' is tried, its picture does not show ' + (want ? 'its question\'s one mark' : 'no mark'));
   }
   await ctx.close();
+}
+
+/* the first moment (#685): a first visit to #/ opens on the drag through scale, which ends on the landing and is not
+   shown again; a browser set for the checks (osl-quality) sees it only when asked (?first=1). In four languages, at a
+   phone's width, its question, ruler and words stand clear of the square and of each other, with no sideways scroll */
+async function firstMoment() {
+  const { browser3d, base, problems } = S, tag = 'home: the first moment';
+  const ctx = await browser3d.newContext({ viewport: { width: 1280, height: 800 }, colorScheme: 'dark', reducedMotion: 'reduce' });
+  const fp = await ctx.newPage(); fp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+  await fp.addInitScript(() => { try { localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } });
+  await fp.goto(base + 'index.html#/');
+  if (!(await fp.waitForFunction(() => !!window.__first && !!document.querySelector('#hd-root .hf .hf-q h2') && document.querySelector('#hd-root .hf .hf-q h2').textContent.length > 8, null, { timeout: 30000 }).then(() => true, () => false))) problems.push(tag + ': a first visit to #/ does not open on the drag through scale');
+  else {
+    if (!(await fp.waitForFunction(() => { window.__first.set(5); return !document.querySelector('#hd-root .hf') && window.__hold.state().lands; }, null, { timeout: 20000 }).then(() => true, () => false))) problems.push(tag + ': dragged down to the atoms, it does not end on the landing');
+    await fp.reload();
+    const again = await fp.waitForFunction(() => window.__hold && window.__hold.state().laid && document.documentElement.dataset.preload ? { wait: document.getElementById('hd-root').classList.contains('hf-wait'), hf: !!document.querySelector('#hd-root .hf') } : null, null, { timeout: 30000 }).then(h => h.jsonValue(), () => null);
+    if (!again || again.wait || again.hf) problems.push(tag + ': once finished, it comes back on the next visit');
+  }
+  await ctx.close();
+  for (const l of ['en', 'fr', 'es', 'zh']) {
+    const pc = await browser3d.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, colorScheme: 'light' });
+    const pp = await pc.newPage(); pp.on('pageerror', e => problems.push(tag + ' ' + l + ': ' + e.message));
+    await pp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.removeItem('osl-hold'); } catch (e) { /* no storage */ } });
+    await pp.goto(base + 'index.html?lang=' + l + '&first=1#/');
+    const laid = await pp.waitForFunction(() => { const q = document.querySelector('#hd-root .hf .hf-q h2'), t = document.querySelectorAll('#hd-root .hf .hf-tick'), r = document.querySelector('#hd-root .hf .hf-read span');
+      if (!q || t.length !== 6 || !r || !r.textContent) return null; const hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom, bad = [];
+      const box = e => e.getBoundingClientRect(), sq = document.querySelector('#hd-root .dblk.cur .plate'), s = sq && box(sq);
+      if (document.documentElement.scrollWidth > innerWidth + 1) bad.push('it scrolls sideways');
+      if (s && hit(box(q), s)) bad.push('the question lies over the square');
+      const tb = [...t].map(e => [...e.childNodes].filter(n => n.nodeType === 3).map(n => { const g = document.createRange(); g.selectNodeContents(n); return g.getBoundingClientRect(); })[0]).filter(b => b && b.width > 1);
+      for (let i = 1; i < tb.length; i++) if (hit(tb[i - 1], tb[i])) bad.push('two of the ruler\'s levels touch');
+      for (const b of tb) if (b.left < 0 || b.right > innerWidth) bad.push('a level of the ruler is cut by the window');
+      return bad; }, null, { timeout: 30000 }).then(h => h.jsonValue(), () => ['it does not open with ?first=1']);
+    if (laid.length) problems.push(tag + ' ' + l + ' at 390 px: ' + [...new Set(laid)].join('; '));
+    if (l === 'en') { /* Skip ends it, and the visit remembers */
+      const skipped = await pp.waitForFunction(() => { const b = document.querySelector('#hd-root .hf .hf-skip'); if (b) { b.click(); return false; } try { return !!(JSON.parse(localStorage.getItem('osl-hold') || '{}').first); } catch (e) { return false; } }, null, { timeout: 15000 }).then(() => true, () => false);
+      if (!skipped) problems.push(tag + ': Skip does not end it, or the visit does not remember it');
+    }
+    await pc.close();
+  }
 }

@@ -18,7 +18,7 @@
 import { hasWords, lang, needWords } from '../core/i18n.js';
 import { still, theme } from '../core/ui.js';
 import { w, $, $$, h, clamp, ss, PHONE, LAND, S, LIVE, setRoot, fitU, CHAPS, mkTop, ORDER, WALL_OF, WID, PW, lab, words, fillWays, loadFacts,
-  momAt, viewAt, countParts, countSay, statsHTML, momOut, yearsWordsHTML, Yr, TICK, lerp, loop, bindHold, setHolding, onChange, Q, src, sheet, fitHead, fillShared, restore as kept, rove } from './holdkit.js';
+  momAt, viewAt, countParts, countSay, statsHTML, momOut, yearsWordsHTML, Yr, TICK, lerp, loop, bindHold, setHolding, onChange, Q, src, sheet, fitHead, fillShared, restore as kept, keep, rove } from './holdkit.js';
 import { mkPlate, put, out, LIT, mkChart, mkCQ, initOuts, PL, cqStage } from './holdplates.js';
 import { CH_AT, D2011, DWALL, LOOP, MOMENTS, WALLS, dAt, yearShown } from '../data/hold.js';
 
@@ -403,6 +403,14 @@ export function createHold(host, ctx = {}) {
      short of the wall, #632, or on a block by its address), the camera has already moved there: that counts as the first touch */
   const idleTouch = () => { if (touched || !LIVE.on) return; if (document.documentElement.dataset.preload === 'off') { if (host.scrollTop > 40) touch(); return; } if (document.documentElement.dataset.preload) (window.requestIdleCallback ? requestIdleCallback(touch, { timeout: 1500 }) : setTimeout(touch, 1500)); else setTimeout(idleTouch, 600); };
 
+  /* the first moment (#685): at #/, on a first visit, a drag down through scale before the landing (holdfirst.js, once
+     the page has drawn); not in a browser set for the checks (osl-quality), unless asked (?first=1) */
+  let first = null;
+  { let chk = 1; try { chk = localStorage.getItem('osl-quality'); } catch (e) { /* none */ }
+    if (/^#?\/?$/.test(location.hash) && (/[?&]first=1(&|$)/.test(location.search) || (!S.first && !chk))) { root.classList.add('hf-wait'); const off = () => root.classList.remove('hf-wait');
+      const go = () => { if (!document.documentElement.dataset.preload) return void setTimeout(go, 60);
+        import('./holdfirst.js').then(m => { first = window.__first = m.run({ root, still: reduce, done: () => { first = null; off(); S.first = 1; keep(); } }); off(); }, off); }; go(); } }
+
   /* for checks */
   window.__hold = { set: v => goPlate('years', v === 99 ? DWALL : v, false, false), go: (id, d) => goPlate(id, d === 99 ? DWALL : d, true), ch: goChallenge, at: id => (id === 'pull' ? p0 + vh * 1.1 : secs[id].offsetTop), chartX: y => chart.el.getBoundingClientRect().left + chart.X(y),
     state: () => ({ d: S.d, cur, stage: cqStage(), lands: !!lands, laid: !stale(), chip: !yrs, fly: !!anim, holding: S.holding, done: Object.keys(S.done), tried: Object.keys(S.tried), place: S.place, kept: S.kept, ways: !!$('.w-ways button[data-way]:not([hidden])', story) }), S };
@@ -418,6 +426,6 @@ export function createHold(host, ctx = {}) {
       const b = bar(), lp = b && b.querySelector('#loop'); if (lp && top.parentNode !== b) lp.after(top); if (b) b.prepend(skip);
       LIVE.on = true; fit(); chipState(); loop(true); idleTouch(); fromAddr();
       return prepare().then(() => { if (LIVE.on) fit(); }); },
-    hide() { host.hidden = true; LIVE.on = false; loop(false); setHolding(false); top.remove(); skip.remove(); clearTimeout(sayTm); }
+    hide() { if (first) first.finish(); host.hidden = true; LIVE.on = false; loop(false); setHolding(false); top.remove(); skip.remove(); clearTimeout(sayTm); }
   };
 }

@@ -275,6 +275,7 @@ body.firstpage .bar .loop{display:none}
 .hbar .d-map{grid-template-columns:repeat(4,8px);grid-auto-rows:6px;gap:1px;padding:2px}
 }
 .hold .b-step{display:none}
+.hold.hf-wait .b-hud,.hold.hf-wait .b-hold,.hold.hf-wait .d-ycard{visibility:hidden}
 /* the end of the page (its words and footer are styled by the late sheet, holdnotes.css) */
 .hold .b-end{height:150vh;display:flex}
 .hold .b-hold.off{opacity:0;pointer-events:none}.hold .b-hold.off>*{pointer-events:none}

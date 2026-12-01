@@ -30,7 +30,7 @@ export let ROOT = null;
 export const LIVE = { on: false };
 
 /* ---- what the visitor has set and done ---- */
-export const S = { night: false, d: 0, press: 0, holding: false, done: {}, tried: {}, out: {}, T: 0,
+export const S = { night: false, first: 0, d: 0, press: 0, holding: false, done: {}, tried: {}, out: {}, T: 0,
   gate: { a: 0, b: 0 }, job: 2, bug: { n: 0, worst: false, run: 0 }, light: 0,
   leak: 0, dist: 0, distK: 0, power: { g: 600, shown: 0 }, price: 0, next: { pos: 0, at: 0, goal: 0 },
   lv: 0, lvK: 0, era: 0, eraSeen: {}, arr: 0, arrSeen: {}, need: 0, forms: {}, kept: false, agent: null, place: null,
@@ -41,13 +41,13 @@ const subs = []; export const onChange = f => subs.push(f); export const changed
 const num = (v, a, b, d) => (typeof v === 'number' && v >= a && v <= b ? v : d), obj = v => (v && typeof v === 'object' ? v : {});
 let keepTm = 0;
 export function keep() { clearTimeout(keepTm); keepTm = 0; const q = S.cq;
-  try { localStorage.setItem(HOLD_KEY, JSON.stringify({ done: S.done, tried: S.tried, kept: S.kept, place: S.place, need: S.need, forms: S.forms, agent: S.agent, eraSeen: S.eraSeen, arrSeen: S.arrSeen,
+  try { localStorage.setItem(HOLD_KEY, JSON.stringify({ first: S.first, done: S.done, tried: S.tried, kept: S.kept, place: S.place, need: S.need, forms: S.forms, agent: S.agent, eraSeen: S.eraSeen, arrSeen: S.arrSeen,
     gate: S.gate, job: S.job, light: S.light, leak: S.leak, dist: S.dist, price: S.price, power: S.power, cq: { every: q.every, guess: q.guess, hz: q.hz, cores: q.cores, w: q.w } })); } catch (e) { /* no storage */ } }
 const keepSoon = () => { clearTimeout(keepTm); keepTm = setTimeout(keep, 300); };
 addEventListener('pagehide', () => { if (keepTm) keep(); });
 export function restore() { let o = null; try { o = JSON.parse(localStorage.getItem(HOLD_KEY) || 'null'); } catch (e) { o = null; } if (!o || typeof o !== 'object') return;
   const pick = (v, ok) => Object.fromEntries(Object.keys(obj(v)).filter(ok).map(k => [k, 1]));
-  S.done = heldDone(o); S.tried = pick(o.tried, k => ['switch', 'memory', 'power', 'cost', 'mgate'].includes(k));
+  S.first = o.first ? 1 : 0; S.done = heldDone(o); S.tried = pick(o.tried, k => ['switch', 'memory', 'power', 'cost', 'mgate'].includes(k));
   S.eraSeen = pick(o.eraSeen, k => +k >= 0 && +k < ERAS.length); S.arrSeen = pick(o.arrSeen, k => ARR.some(a => a[0] === k));
   S.need = Math.round(num(o.need, 0, NEEDS.length - 1, 0)); S.forms = Object.fromEntries(Object.entries(obj(o.forms)).filter(([k, v]) => k.length < 40 && FORMS.includes(v)));
   S.place = LOOP.some(l => l[1] === o.place) ? o.place : null; S.kept = o.kept === true; S.agent = o.agent && Number.isFinite(o.agent.n) ? { n: o.agent.n, ok: !!o.agent.ok } : null;

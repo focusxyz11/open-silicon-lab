@@ -462,5 +462,22 @@
  "hd.land.say": "一颗芯片上，2026 年。再翻一倍：按住。",
  "hd.land.early": "按住，一颗芯片上的数目就再翻一倍。",
  "hd.carry.hint": "按住，把这个方块带进你的栈",
- "hd.carry.say": "你按住的方块躺到你的芯片那一层上，你的栈在它周围展开。"
+ "hd.carry.say": "你按住的方块躺到你的芯片那一层上，你的栈在它周围展开。",
+ "hd.first.skip": "跳过",
+ "hd.first.a.q": "做一个<em>开关</em>需要多少个原子？",
+ "hd.first.a.hint": "向下拖动，穿过各个尺度。找到正中间的那一个。",
+ "hd.first.a.rule": "尺度：从手机到原子",
+ "hd.first.a.phone": "手机",
+ "hd.first.a.chip": "芯片",
+ "hd.first.a.block": "模块",
+ "hd.first.a.cell": "单元",
+ "hd.first.a.switch": "开关",
+ "hd.first.a.atoms": "原子",
+ "hd.first.a.phone.s": "一部手机。在它中间的某处，有一颗芯片。",
+ "hd.first.a.chip.s": "芯片：十二个模块，各有各的工作。",
+ "hd.first.a.block.s": "一个模块：同样的小单元，一遍又一遍。",
+ "hd.first.a.cell.s": "一个单元：几个开关，连在一起。",
+ "hd.first.a.switch.s": "一个开关，一个晶体管。就是它。",
+ "hd.first.a.atoms.s": "原子。数一数，多少个原子组成一个开关。",
+ "hd.first.a.of": "退远一看，它只是这么多中的一个："
 }
