@@ -36,7 +36,7 @@ flowchart LR
   Q -.-|"making a clean 1"| R1(["Digital meets physical"])
   Q -.-|"computing with physical law"| R2(["Beyond computation"])
   Q -.-|"memory that computes"| R3(["Brain or copy"])
-  Q -.-|"lower voltage, slower clock"| R4(["Efficiency fuels use"])
+  Q -.-|"lower voltage, slower clock"| R4(["Efficiency and use"])
   Q -.-|"atoms out of place"| R5(["Perfect fails"])
   Q -.-|"the shape does the work"| R6(["Body and world"])
   Q -.-|"slower steps that waste less"| R7(["Time"])
@@ -52,7 +52,7 @@ flowchart LR
 - [Digital meets physical](https://github.com/focusxyz11/open-silicon-lab/discussions?discussions_q=label%3Aq%3Adig): making a clean 1. *How much noise could a computer live with if it stopped insisting on a clean 1?*
 - [Beyond computation](https://github.com/focusxyz11/open-silicon-lab/discussions?discussions_q=label%3Aq%3Anat): computing with physical law. *If physical law can compute some answers by itself, which answers still need logic?*
 - [Brain or copy](https://github.com/focusxyz11/open-silicon-lab/discussions?discussions_q=label%3Aq%3Acopy): memory that computes. *If the memory itself does the computing, what is left to copy: the program, or the chip?*
-- [Efficiency fuels use](https://github.com/focusxyz11/open-silicon-lab/discussions?discussions_q=label%3Aq%3Aeff): lower voltage, slower clock. *Running slower at a lower voltage saves energy. When is waiting worth it?*
+- [Efficiency and use](https://github.com/focusxyz11/open-silicon-lab/discussions?discussions_q=label%3Aq%3Aeff): lower voltage, slower clock. *Running slower at a lower voltage saves energy. When is waiting worth it?*
 - [Perfect fails](https://github.com/focusxyz11/open-silicon-lab/discussions?discussions_q=label%3Aq%3Aperfect): atoms out of place. *When a few atoms out of place change how a switch behaves, can any two switches be the same?*
 - [Body and world](https://github.com/focusxyz11/open-silicon-lab/discussions?discussions_q=label%3Aq%3Abody): the shape does the work. *When a body's shape or material does part of a task by itself, is that physics computing, or the body thinking?*
 - [Time](https://github.com/focusxyz11/open-silicon-lab/discussions?discussions_q=label%3Aq%3Atime): slower steps that waste less. *Could physical law do the computing for almost no energy, if it were given the time?*
