@@ -228,6 +228,21 @@ Intel's fine-grain wafer-to-wafer at about 60% have no source URL in the researc
 not separate pitches (the Package station's fact for a pitch reads the first choice as the bumps', `src/engines/stations.js`);
 a route the player picks apart from the pitch, the link ladder and the substrate are not shown in a view yet.
 
+**Number formats at the mind** (#700, 1 December 2026; from the frontier research). Formats moved fastest at the mind in
+2026, so the mind's weights take a **number format** (`format`, a fine setting of the mind beside `bits`;
+`src/data/path.js` `FORMATS`): `int`, plain integers at the width `bits` sets (today's, unchanged), or a format with one
+scale shared by each block of weights, which sets its own width and adds that scale to every weight fetched (8 bits for
+32 weights in MX, for 16 in NVFP4). Each has its accuracy rule as measured (preprints, `fmt-mx`, `fmt-nvfp4`): MXINT8 is
+right as often as full width; MXFP6 too, once finetuned (`after`); NVFP4 as often as eight bits, with its recipe
+(Hadamard transforms, stochastic rounding, a few layers wide); MXFP4 cast directly **collapses** a small network
+(MobileNet v2 fell to 0.25%), and the lab's network is small, so the mind falls to a guess and says so
+(`more.collapsed`). Six-bit arithmetic costs `IPM[6]` = 2.5 instructions a multiply-add, between four and eight bits (a
+choice of the model). Every answer's energy is also given at **Google's two boundaries** (`more.boundary`: the chips',
+the carry's own, and the whole system's, 0.24 / 0.10 = 2.4 times; `fmt-google-answer`, a claim). The carry's mind is a
+small network, so only the ratio is borrowed, never Google's watt-hours. Left: the stack view's mind row still shows
+`bits` only (`src/v2/stack/view.js`), and measured against claimed on the carriers waits for a new season
+(`docs/MACHINES.md`).
+
 Every rung opens on the lab's example and becomes *yours* when changed. Any rung can be entered: a spine, not a
 corridor. Every figure carries the lab's mark of how true it is (`src/data/fidelity.js`): the switch is computed by its
 engine; the rungs above are an idea drawn; forks are guesses until evidence.

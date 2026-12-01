@@ -120,7 +120,7 @@ import { AREA_FIXED } from './bet.js';
 import { BOND_RATE, memTierOf, tiersOf, FETCH_BITS, coolerOf, HOT, memOver, bondOf, wholeOf } from './tiers.js';
 import { innovate, factorOf } from './machine.js';
 import { innovationFor } from '../data/inventions.js';
-import { RUNGS, HANDS, BY, FID, FORK_BY, GENE_RUNGS, FINE_OF, CHOICES, V_RANGE, EXAMPLE, AIM, FACES, FACE_OF, FACE_STAGE, CARE, DENSITY, LAYER } from '../data/path.js';
+import { RUNGS, HANDS, BY, FID, FORK_BY, GENE_RUNGS, FINE_OF, CHOICES, V_RANGE, EXAMPLE, AIM, FACES, FACE_OF, FACE_STAGE, CARE, DENSITY, LAYER, FORMATS, ANSWER_WH } from '../data/path.js';
 import { PLACED } from '../data/lattice.js';
 import { GUESSES } from '../data/fidelity.js';
 
@@ -157,7 +157,7 @@ export const forksAt = (g, rung) => A.GENES.filter(k => GENE_RUNGS[k].includes(r
 /* ---- the model's constants (an idea drawn: the header says what each stands for) ---- */
 export const T0 = 15, EG0 = 1, VREF = 0.70;                 // ps and fJ, one gate of today's silicon fin at 0.70 V
 export const MACS = 64 * 16 + 16 * 10;                     // a small network: 8 x 8 pixels, 16 hidden, 10 digits
-export const IPM = { 1: 0.15, 2: 0.6, 4: 1.5, 8: 3.5 };    // instructions a multiply-add, with no multiplier
+export const IPM = { 1: 0.15, 2: 0.6, 4: 1.5, 6: 2.5, 8: 3.5 };   // instructions a multiply-add, with no multiplier (6: a format's, #700, between)
 export const ACC = [[1, 0.86], [2, 0.93], [4, 0.965], [8, 0.972]];   // how often right, at each width of weights
 export const MISS = 0.01, CTRL = 1200, CPI = { 1: 1, 3: 1.12, 5: 1.25 };
 export const FA = { nand: [9, 9], rich: [5, 8] };          // gates of a full adder, and gates switching in one
@@ -376,9 +376,15 @@ function carryOf(g, F, aim, ref, made, Gs = GUESSED) {
       hot: heat * fHot, hotLimit: limit * CO.hotRatio, heatBy: hs < 1 ? 'hotspot' : 'average', bond: BR.route, whole } });
 
   /* the mind: a small network on that machine */
-  const bits = F.bits, instr = MACS * IPM[bits] + 200, fetches = Math.ceil(MACS * bits / 32);
-  const Ea1 = instr * Mh.energy * (1 - Mh.moveShare), Ea = Ea1 + fetches * Mh.fetch, lam = Mh.wrong * instr, bEff = Math.max(1, bits + Math.log2(R.traits.exact));
-  put('mind', { aps: Mh.ips / instr, energy: Ea, right: 0.1 + (baseAcc(bEff) - 0.1) * Math.exp(-lam / 8), moving: (Ea1 * K.moving + fetches * Mh.fetch) / Ea, heat: Mh.heat }, { bits, instructions: instr, lam, bitsInEffect: bEff });
+  /* its number format (#700, FORMATS): plain integers at bits (today's), or a format that sets its own width and adds its
+     block's shared scale to every weight fetched; how often it is right follows the format's rule (full: as at full
+     width; fp8: as at eight bits; collapse: a direct cast falls to a guess) */
+  const FM = FORMATS[F.format] || FORMATS.int, bits = FM.bits || F.bits, wbits = bits + FM.scale / FM.block, instr = MACS * IPM[bits] + 200, fetches = Math.ceil(MACS * wbits / 32);
+  const Ea1 = instr * Mh.energy * (1 - Mh.moveShare), Ea = Ea1 + fetches * Mh.fetch, lam = Mh.wrong * instr, exactBits = Math.log2(R.traits.exact);
+  const bEff = Math.max(1, (FM.rule === 'full' || FM.rule === 'fp8' ? 8 : bits) + exactBits), acc = FM.rule === 'collapse' ? 0.1 : baseAcc(bEff);
+  put('mind', { aps: Mh.ips / instr, energy: Ea, right: 0.1 + (acc - 0.1) * Math.exp(-lam / 8), moving: (Ea1 * K.moving + fetches * Mh.fetch) / Ea, heat: Mh.heat },
+    Object.assign({ bits, instructions: instr, lam, bitsInEffect: bEff }, F.format && F.format !== 'int' ? { format: F.format, rule: FM.rule, after: FM.after || null, collapsed: FM.rule === 'collapse', weightBits: wbits } : {},
+      { boundary: { chips: Ea, system: Ea * ANSWER_WH.system / ANSWER_WH.chips } }));
   R.against = againstOf(g, aim);
   if (Gs.assumed) R.assumed = Object.assign({}, Gs.assumed);
   return R;
