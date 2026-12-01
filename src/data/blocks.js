@@ -75,3 +75,18 @@ export const GOALS = {
   rover: [{ id: 'least' }, { id: 'exact', exact: ['nav'] }],
   radio: [{ id: 'least' }, { id: 'week', days: 7 }]
 };
+/* NEED_CHALLENGES: each need's challenge as the loop reads it, a win like any other (#674): gathered into the game's
+   challenges as each lab's are (src/v2/loop.js CHALLENGES, with opens, exp and growAt read the same way), so a win is
+   recorded, counted on the Map and grows the island. machine: the need. It is played on the machine itself
+   (#/machines/<need>/do, src/v2/machines.js) and won when every goal of the need is won, as the engine says
+   (src/engines/machine.js play: the least energy over every plan, never the position of a dial). It stands at the Lab,
+   where Machines is entered, and grows there (src/v2/growers/machines.js). */
+export const NEED_CHALLENGES = [
+  { id: 'machine-hearing', step: 'design', place: 'lab', kind: 'machine', machine: 'hearing', grows: 'lab-hearing', opens: 'divide.need', exp: 'divide-need' },
+  { id: 'machine-wildfire', step: 'design', place: 'lab', kind: 'machine', machine: 'wildfire', grows: 'lab-wildfire', opens: 'life.block', exp: 'life-event' },
+  { id: 'machine-rover', step: 'design', place: 'lab', kind: 'machine', machine: 'rover', grows: 'lab-rover', opens: 'fail.gate', exp: 'fail-margin' },
+  { id: 'machine-radio', step: 'design', place: 'lab', kind: 'machine', machine: 'radio', grows: 'lab-radio', opens: 'idea.need', exp: 'idea-job' }
+];
+/* a need's challenge, and whether a need is won: every one of its goals won (won: { '<need>.<goal>': true }) */
+export const needChallengeOf = need => NEED_CHALLENGES.find(c => c.machine === need) || null;
+export const needWon = (need, won) => (GOALS[need] || []).length > 0 && GOALS[need].every(g => !!(won || {})[need + '.' + g.id]);

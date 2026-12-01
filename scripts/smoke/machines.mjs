@@ -1,6 +1,6 @@
 import { S } from './shared.mjs';
 
-export const about = 'machines from shared blocks, a place: the machine drawn as a block diagram that changes with a form, the agent\'s offers on the front and a pick used, where it is made, liquid hardware keeping up with a radio, the lab\'s curve and an attempt kept, new matter\'s claims and the guesses switch, a block made of your switch, two challenges won in Do, a kind of new matter leading into its lab, desktop and phone';
+export const about = 'machines from shared blocks, a place: the machine drawn as a block diagram that changes with a form, the agent\'s offers on the front and a pick used, where it is made, liquid hardware keeping up with a radio, the lab\'s curve and an attempt kept, new matter\'s claims and the guesses switch, a block made of your switch, two challenges won in Do, a need\'s every goal won counting as a challenge done on the Map, a kind of new matter leading into its lab, desktop and phone';
 
 export default async function run() {
   const { browser, browser3d, base, problems } = S;
@@ -111,5 +111,28 @@ export default async function run() {
     }
     await fp.waitForFunction(() => { const a = document.querySelector('.mach a.mlabway[href="#/do/light"]'); if (a) a.click(); return !!document.querySelector('.player[data-ch="light"]'); }, null, { timeout: 60000, polling: 1000 })
       .catch(() => problems.push(tag + ': the lab of light does not open from its matter'));
+    await fp.close(); }
+  /* a need's challenge is a win like any other (#674, src/data/blocks.js NEED_CHALLENGES): the hearing aid's two goals
+     won on the machine (the engine says when) win its challenge; the island says what grew, and the Map counts it, its
+     dot filled, of every challenge with the needs' */
+  { const tag = 'machines need won', fp = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+    fp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await fp.addInitScript(() => { if (sessionStorage.getItem('osl-smoke-need')) return; sessionStorage.setItem('osl-smoke-need', '1');
+      localStorage.setItem('osl-quality', 'flat'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); });
+    await fp.goto(base + 'index.html#/machines/hearing/do');
+    const goal = (i, form) => fp.waitForFunction(([i, form]) => { const d = document.querySelector('[data-mmode="do"]'); if (d && d.getAttribute('aria-selected') !== 'true') d.click();
+      const g = document.querySelector('[data-mgoal="' + i + '"]'); if (g && g.getAttribute('aria-selected') !== 'true') g.click();
+      const f = document.querySelector('[data-mform="' + form + '"]'); if (f && f.getAttribute('aria-pressed') !== 'true') f.click();
+      return (document.querySelector('[data-mgoal="' + i + '"]') || {}).getAttribute?.('aria-selected') === 'true' && !!document.querySelector('.mach .mstage.mwin'); }, [i, form], { timeout: 30000, polling: 300 });
+    await goal(0, 'filter:matter:cim').catch(() => problems.push(tag + ': the hearing aid\'s first goal is not won'));
+    await goal(1, 'filter:liquid:fpga').catch(() => problems.push(tag + ': the hearing aid\'s second goal is not won'));
+    await fp.waitForFunction(() => { const s = JSON.parse(localStorage.getItem('osl-world-v1') || '{}'); const toast = document.getElementById('toast');
+      return !!(s.done || {})['machine-hearing'] && !!toast && !toast.hidden && toast.textContent.length > 10; }, null, { timeout: 30000, polling: 300 })
+      .catch(() => problems.push(tag + ': both goals won, but the need\'s challenge is not recorded or nothing says what grew'));
+    await fp.evaluate(() => { location.hash = '#/log'; });
+    await fp.waitForFunction(() => { if (location.hash !== '#/log') location.hash = '#/log';
+      const n = document.querySelector('.labfoot .lf-n'), dot = document.querySelector('.wm-dots a.on[href="#/machines/hearing/do"]');
+      return !!n && /\b1\b/.test(n.textContent) && !!dot; }, null, { timeout: 30000, polling: 500 })
+      .catch(() => problems.push(tag + ': the Map does not count the need\'s challenge as done'));
     await fp.close(); }
 }

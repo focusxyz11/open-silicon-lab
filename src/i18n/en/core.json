@@ -1276,5 +1276,17 @@
  "game.ch.latch.why": "A gate has no memory: give it the same inputs and it gives the same output. Yet every register and every fast memory on a chip is made of gates. The memory appears only when two gates are wired into each other, and it belongs to the loop, not to either gate.",
  "game.ch.sensor.t": "Think before the data moves",
  "game.ch.sensor.goal": "Keep a phone's camera on to wake the phone when a face looks at it: catch at least 9 faces in 10 on at most 40 microwatts.",
- "game.ch.sensor.why": "Moving a number from one chip to another costs far more energy than computing with it. A camera that sends every pixel to the processor spends most of its energy on the trip. Your eye does not work that way: it condenses what it sees before anything leaves it. Chips that think beside the pixels try the same."
+ "game.ch.sensor.why": "Moving a number from one chip to another costs far more energy than computing with it. A camera that sends every pixel to the processor spends most of its energy on the trip. Your eye does not work that way: it condenses what it sees before anything leaves it. Chips that think beside the pixels try the same.",
+ "game.ch.machine-hearing.t": "A machine for a hearing aid",
+ "game.ch.machine-hearing.goal": "Build the hearing aid's machine from shared blocks and win both its goals: keep its rules with the least energy any machine can, then the same with every try back within a week.",
+ "game.ch.machine-hearing.why": "A hearing aid runs all day on a tiny battery, and its filter must be retuned to each person's ears. Which parts can be fixed in a circuit, and which must stay changeable?",
+ "game.ch.machine-wildfire.t": "A machine for a wildfire sensor",
+ "game.ch.machine-wildfire.goal": "Build the wildfire sensor's machine from shared blocks and win both its goals: keep its rules with the least energy any machine can, then the same with every try back within a week.",
+ "game.ch.machine-wildfire.why": "A sensor in a forest waits for years and has something to do only when smoke comes. What should a machine spend while nothing happens?",
+ "game.ch.machine-rover.t": "A machine for a Mars rover",
+ "game.ch.machine-rover.goal": "Build the rover's machine from shared blocks and win both its goals: keep its rules with the least energy any machine can, then the same with its guide exact too.",
+ "game.ch.machine-rover.why": "Far from Earth, nobody can fix a part that answers wrong, yet the rover's guide must still take updates. How do you trust a machine you can never reach?",
+ "game.ch.machine-radio.t": "A machine for a radio that listens everywhere",
+ "game.ch.machine-radio.goal": "Build the radio's machine from shared blocks and win both its goals: keep its rules with the least energy any machine can, then the same with every try back within a week.",
+ "game.ch.machine-radio.why": "The signals around a radio change in nanoseconds, so the parts that find and pull one out must reshape as fast. What does hardware look like when its job changes faster than software can?"
 }

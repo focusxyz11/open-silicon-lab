@@ -830,6 +830,10 @@
  "grow.way-dnawta": "three tubes at the Lab, one lit brighter than the others",
  "grow.way-latch": "two gate blocks at the Lab, joined by two crossing bars, keeping a lamp lit",
  "grow.phone-sensor": "a camera on a post on the phones' island, its lens lit, and a small processor beside it left asleep",
+ "grow.lab-hearing": "a hearing aid's machine as a model at the Lab, its filter lit beside an ear's curve",
+ "grow.lab-wildfire": "a wildfire sensor's machine as a model at the Lab, beside a lookout mast and its beacon",
+ "grow.lab-rover": "a rover's machine as a model at the Lab, on six wheels, its camera on a mast",
+ "grow.lab-radio": "a radio's machine as a model at the Lab, beside a mast with three bars",
  "society.does.reality": {
   "one": "checked {n} design with a tool from outside the lab",
   "other": "checked {n} designs with a tool from outside the lab"

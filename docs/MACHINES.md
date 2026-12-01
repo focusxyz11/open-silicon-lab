@@ -84,6 +84,18 @@ hearing aid, the wildfire sensor and the radio: a try within a week; the rover: 
 checks it (`play`): the least energy is worked out over every plan in every place, as the agent tries them, counting
 only what is shown, so the scoring is unchanged. Goals won are kept in this browser only.
 
+**A need won is a challenge won (#674).** Each need's challenge is one of the game's challenges, declared beside the
+goals (`NEED_CHALLENGES` in `src/data/blocks.js`: its id, `machine-<need>`, the need, the question it opens and the
+experiment it puts a target on) and gathered into `CHALLENGES` the way each lab's declaration is (`src/v2/loop.js`). It
+stands at the Lab, where Machines is entered, and is won when every goal of its need is won, which only the engine says
+(`play`: the least energy over every plan, never the position of a dial; `needWon`). The win is recorded like any other
+(the machine's view tells the shell, which keeps it, counts it on the Map's "challenges done" and its dot, and says what
+grew), and its address everywhere is the machine itself (`#/machines/<need>/do`). It grows the need's own machine as a
+model at the Lab (`src/v2/growers/machines.js`): one block per part of the need, taller the more of the work it does,
+the learner lit, the wires between them, and what the machine is for at one end (an ear's curve, a lookout mast, six
+wheels, a radio's mast). The four stand south of the computer's floors, each on a spot no other growth at the Lab takes
+(`tests/needs.test.mjs`).
+
 ## Beyond today's chip (Invent)
 
 The core idea *Invent* (simulate machines and kinds of matter that don't exist yet, and see where they break) starts
