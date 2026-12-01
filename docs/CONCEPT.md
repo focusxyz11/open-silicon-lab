@@ -118,7 +118,7 @@ A core question must be open (no preset answer), hold up the whole framework, go
 | Fixed or fluid | Where should the line fall between fixed structure and fluid adaptation? |
 | Trust without inspection | What can trust rest on when a system is too complex to inspect or test? |
 | Fight or use physics | Should we fight physics to keep logic exact, or let physical law do the computing? |
-| Efficiency fuels use | Why does efficiency fuel consumption? |
+| Efficiency and use | When does greater efficiency cut what we use, and when does it fuel more? |
 | Beyond computation | If almost anything in nature can compute, what if anything remains beyond computation? |
 | Geometry | Is the ceiling of intelligence fundamentally a geometry problem: packing parts close to communicate, while spreading them apart to stay cool? |
 | Brain or copy | To think efficiently as a brain, must a machine give up the power to copy its mind? |
