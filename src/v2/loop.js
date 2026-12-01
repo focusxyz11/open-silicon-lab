@@ -48,11 +48,9 @@ const LOOP_CHALLENGES = [
   { id: 'jevons', step: 'use', place: 'power', kind: 'bet', bet: 'jevons', grows: 'power-store' },
   { id: 'batch', step: 'use', place: 'datacentre', at: 'chip', kind: 'bet', bet: 'batch', grows: 'dc-batch' }
 ];
-/* the challenges declared outside the loop, each read the same way: each lab's (src/data/labs/), then each need's
-   machine (src/data/blocks.js NEED_CHALLENGES, played on the machine, #674) */
+/* every challenge: the loop's own, then each lab's in the order of src/data/labs/index.js, then each need's (#674), a
+   challenge with an `after` placed right after the challenge it names (the order the next thing to do and the lists by step follow) */
 const DECLARED = LAB_CHALLENGES.concat(NEED_CHALLENGES);
-/* every challenge: the loop's own, then each lab's in the order of src/data/labs/index.js, then each need's, a challenge
-   with an `after` placed right after the challenge it names (the order the next thing to do and the lists by step follow) */
 export const CHALLENGES = (() => {
   const L = LOOP_CHALLENGES.slice(), later = [];
   DECLARED.forEach(c => (c.after ? later : L).push(c));

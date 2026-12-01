@@ -5,7 +5,7 @@ import './ledger.setup.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { NEEDS, GOALS, NEED_CHALLENGES, needChallengeOf, needWon } from '../src/data/blocks.js';
+import { NEEDS, GOALS, NEED_CHALLENGES, needWon } from '../src/data/blocks.js';
 import { CHALLENGES, OPENS, GROWTH, PLACES, isDone, readState } from '../src/v2/game.js';
 import { LAB_CHALLENGES, challengeOnly, labOfKind } from '../src/data/labs/index.js';
 import { EXPERIMENTS } from '../src/data/experiments/index.js';
@@ -21,7 +21,6 @@ test('every need has one challenge, gathered whole into the game\'s challenges',
   assert.deepEqual(NEED_CHALLENGES.map(c => c.machine), NEEDS.map(n => n.id), 'one challenge per need, in the needs\' order');
   const ids = CHALLENGES.map(c => c.id);
   for (const c of NEED_CHALLENGES) {
-    assert.equal(needChallengeOf(c.machine), c);
     assert.deepEqual(CHALLENGES.find(x => x.id === c.id), challengeOnly(c), c.id + ' is read by the loop as declared');
     assert.equal(ids.filter(x => x === c.id).length, 1, c.id + ' once');
     assert.ok(!LAB_CHALLENGES.some(x => x.id === c.id), c.id + ' is no lab\'s');

@@ -233,7 +233,7 @@ export function start() {
   }
   /* a challenge by its id: the loop's, an open job, or a break the ledger offers (the last two once the game is in) */
   const chOf = id => (B ? B.Game.anyChallenge(id, S) : Game.challengeOf(id));
-  const doHref = c => c.machine ? '#/machines/' + c.machine + '/do' : c.kind === 'design' && !c.need ? '#/bench/' + c.at + '/' + c.id : '#/do/' + c.id;   /* a need's challenge is played on its machine (#674) */
+  const doHref = c => c.machine ? '#/machines/' + c.machine + '/do' : c.kind === 'design' && !c.need ? '#/bench/' + c.at + '/' + c.id : '#/do/' + c.id;
   /* a design of the ledger: who made it, where it stands, and (for a clocked one) the way to try to break it */
   function designCard(d) {
     const ch = chOf('break:' + d.id), st = d.draft ? 'draft' : d.state;
