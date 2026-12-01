@@ -3,6 +3,7 @@
  "nextCheck": "2026-12-25",
  "kinds": {
   "reported": "Reported",
+  "peer": "Peer-reviewed",
   "claim": "Vendor claim",
   "estimate": "Estimate",
   "projection": "Projection"
@@ -513,13 +514,13 @@
    "id": "hala-point",
    "topic": "neuro",
    "detail": "Delivered to Sandia National Laboratories in 2024; the largest neuromorphic system Intel has built.",
-   "kind": "reported",
+   "kind": "claim",
    "label": "Intel Hala Point",
    "source": "Intel",
    "status": "current",
    "url": "https://www.intc.com/news-events/press-releases/detail/1691/intel-builds-worlds-largest-neuromorphic-system-to",
    "value": "1,152 Loihi 2 chips, 1.15 billion neurons, 2,600 W maximum",
-   "verified": "2026-11-26"
+   "verified": "2026-12-01"
   },
   {
    "id": "hbm4",
@@ -2222,14 +2223,14 @@
   {
    "id": "alexnet-gpu",
    "topic": "reality",
-   "detail": "AlexNet, which won the ImageNet challenge in 2012, was trained for five to six days on two NVIDIA GTX 580 graphics chips.",
-   "kind": "reported",
+   "detail": "AlexNet, which won the ImageNet challenge in 2012, was trained for five to six days on two NVIDIA GTX 580 graphics chips. A refereed paper (NIPS 2012; reprinted in the Communications of the ACM, 2017).",
+   "kind": "peer",
    "label": "Deep learning on graphics chips",
    "source": "Krizhevsky, Sutskever and Hinton (Communications of the ACM)",
    "status": "new",
    "url": "https://cacm.acm.org/research/imagenet-classification-with-deep-convolutional-neural-networks",
    "value": "Two GTX 580 GPUs, 2012",
-   "verified": "2026-11-24"
+   "verified": "2026-12-01"
   },
   {
    "id": "epyc-chiplets",
