@@ -172,12 +172,13 @@ export default async function run() {
         if (P.some(p => !p) || !el.querySelector('[data-qcsrc]').textContent.trim()) return null;
         const box = s => { const r = el.querySelector(s).getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; };
         return { order: P.every((p, i) => !i || !!(P[i - 1].compareDocumentPosition(p) & Node.DOCUMENT_POSITION_FOLLOWING)), chips: el.querySelectorAll('.c2-in .c2-chip').length,
-          talk: [...el.querySelectorAll('a[href*="/discussions"]')].map(a => a.target), head: box('.qc-head'), pic: box('.qc-pic'), ctl: box('.qc-ctl'), q: box('h1.qc-q') }; }, null, { timeout: 30000 }).then(h => h.jsonValue(), () => null);
+          talk: [...el.querySelectorAll('a[href*="/discussions"]')].map(a => a.target), add: el.querySelectorAll('.qc-talk [data-qmopen]').length, head: box('.qc-head'), pic: box('.qc-pic'), ctl: box('.qc-ctl'), q: box('h1.qc-q') }; }, null, { timeout: 30000 }).then(h => h.jsonValue(), () => null);
       if (!six) problems.push(tag + ': #/q/emerge does not show the card\'s six parts (kind, ask, why, Try, Source, Ways in)');
       else {
         if (!six.order) problems.push(tag + ': the card\'s six parts are not in their order');
         if (six.chips < 1 || six.chips > 3) problems.push(tag + ': Ways in holds ' + six.chips + ' pills, not one to three');
-        if (six.talk.length !== 1 || six.talk[0] !== '_blank') problems.push(tag + ': the card has no single Discuss link opening apart (' + six.talk.length + ')');
+        /* the living map's prototype (#684): Emergence has Add to this question in the Discuss link's place, its prefilled post opened apart once chosen */
+        if (six.add !== 1 && (six.talk.length !== 1 || six.talk[0] !== '_blank')) problems.push(tag + ': the card has no single Discuss link opening apart (' + six.talk.length + ')');
         if (w > 1080 && !(six.pic.l > six.head.l && six.head.r - six.pic.l <= 31)) problems.push(tag + ': on a desktop the card does not sit over the picture\'s left edge, or covers more than 30 px of it');
         if (w <= 640 && !(six.pic.t >= six.q.b && six.pic.b <= six.ctl.t)) problems.push(tag + ': on a phone the picture is not between the ask and Try');
       }
