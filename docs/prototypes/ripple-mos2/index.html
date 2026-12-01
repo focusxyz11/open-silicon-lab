@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ripple: a cold switch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700&family=Martian+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: the lab's own: calm, exact, a scientific instrument.
+   IDEA: a chip's cross-section on the bench beside its stack; drop matter into a layer and watch the contract ripple up.
+   PICTURE: the cross-section (as made) left, the seven rungs (as designed) right, one world, one camera.
+   COLOUR and TYPE: the lab's tokens (docs/prototypes/one-world): blue-grey ground, accent blue, signal red, warm amber.
+   LAYOUT: two panels side by side above 900px, stacked below; the verdict runs under both. */
+:root{color-scheme:light dark;--bg:light-dark(#dfe8f2,#0b1120);--solid:light-dark(#fff,#111a2b);--line:light-dark(rgba(40,60,90,.2),rgba(160,180,210,.22));--ink:light-dark(#16202e,#eef2f8);--muted:light-dark(#5b6a80,#9aa8bd);--accent:light-dark(#2f7de1,#5aa9ff);--sig:light-dark(#e5401a,#ff6a45);--warm:light-dark(#b86f0c,#ffb347);--good:light-dark(#1f8a5b,#4fd39a);--cu:light-dark(#c9773a,#e0955a);--si:light-dark(#8592a6,#4b5870);--mos:light-dark(#7a4fd0,#a98bff);--sans:"Atkinson Hyperlegible Next",system-ui,sans-serif;--mono:"Martian Mono",ui-monospace,Menlo,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip}
+.band{padding:clamp(24px,3.5vw,52px) max(4vw,16px);max-width:1320px;margin:0 auto}
+h1{font-size:clamp(30px,4vw,46px);line-height:1.05;margin:0 0 8px;font-weight:700;text-wrap:balance}
+.lede{color:var(--muted);max-width:68ch;margin:0}
+.world{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px;margin-top:22px}
+@media(max-width:900px){.world{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--solid);border:1px solid var(--line);border-radius:18px;padding:18px}
+.ph{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}
+.ph b{font-size:17px}.ph span{color:var(--muted);font-size:13px}
+.fig{position:relative;aspect-ratio:560/430;max-height:470px;width:100%}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.zone{cursor:pointer}.zone rect.hit{fill:transparent;stroke:var(--accent);stroke-width:1.5;stroke-dasharray:6 5;opacity:0;transition:opacity .2s}
+.armed .zone rect.hit{opacity:.9}.zone:hover rect.hit,.zone:focus rect.hit{opacity:1}
+.zone:focus{outline:none}
+.pieces{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;align-items:center}
+.piece{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 14px 8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 15px var(--sans);cursor:grab;touch-action:none}
+.piece[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.piece i{width:26px;height:18px;border-radius:4px;display:block}
+.piece small{display:block;color:var(--muted);font-size:12px;font-weight:400}
+.ghost{position:fixed;pointer-events:none;z-index:9;opacity:.85}
+button.plain{min-height:44px;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:12px;padding:0 14px;font:15px var(--sans);cursor:pointer}
+button:focus-visible,.piece:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hold{display:none;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center;color:var(--muted);font-size:14px}
+.hold.on{display:flex}
+.hold button{min-height:40px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:0 12px;font:14px var(--sans);cursor:pointer}
+.hold button[aria-pressed=true]{border-color:var(--mos);box-shadow:0 0 0 2px var(--mos) inset}
+.rungs{display:flex;flex-direction:column;gap:6px}
+.rung{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;align-items:center;padding:9px 12px;border-radius:12px;background:var(--bg);border:1px solid transparent;transition:border-color .3s,background .3s}
+.rung .n{font-weight:700;font-size:15px}.rung .n small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.rung.hit{animation:pulse .9s ease-out}
+@keyframes pulse{0%{border-color:var(--accent);transform:translateX(4px)}100%{border-color:transparent;transform:none}}
+@media(prefers-reduced-motion:reduce){.rung.hit{animation:none}}
+.m{display:grid;grid-template-columns:minmax(0,8.5em) minmax(0,1fr) minmax(0,8.5em);gap:8px;align-items:center;font-size:13px}
+.m+.m{margin-top:4px}
+.m .k{color:var(--muted)}
+.m .v{font:500 12px var(--mono);text-align:right;white-space:nowrap}
+.bar{position:relative;height:8px;border-radius:4px;background:var(--line)}
+.bar::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--muted)}
+.bar i{position:absolute;top:0;bottom:0;border-radius:4px;transition:all .5s}
+.same .v{color:var(--muted)}
+.rung.broken{opacity:.45}
+.verdict{margin-top:18px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px}
+@media(max-width:900px){.verdict{grid-template-columns:minmax(0,1fr)}}
+.verdict h2{font-size:24px;line-height:1.15;margin:0 0 8px;text-wrap:balance}
+.verdict p{margin:0 0 8px;max-width:70ch}
+.ev{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.ev li{font-size:14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start}
+.tag{font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.t-product{color:var(--good)}.t-lab{color:var(--accent)}.t-guess{color:var(--warm);border-style:dashed}.t-proj{color:var(--muted);border-style:dotted}
+.ev a{color:var(--ink)}
+.note{color:var(--muted);font-size:13px;margin-top:10px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:8px}
+.legend span::before{content:"";display:inline-block;width:12px;height:8px;border-radius:3px;margin-right:6px;vertical-align:middle;background:var(--c)}
+</style></head><body>
+<main class="band">
+<h1>What does a new material change?</h1>
+<p class="lede">Put a material into a layer of the chip, then watch what each rung of the stack hands up. The numbers come from the lab's own engines (switch.js and path.js, run 30 Nov 2026), with the guesses marked.</p>
+
+<div class="world">
+<section class="panel" aria-labelledby="madeT">
+<div class="ph"><b id="madeT">As made: the chip in cross-section</b><span>pick a material, then a layer</span></div>
+<div class="fig" id="madeFig"><svg id="made" viewBox="0 0 560 430" role="img" aria-label="Chip cross-section with a transistor layer, wiring and a free layer above"></svg></div>
+<div class="pieces" id="pieces">
+<button class="piece" data-mat="si" aria-pressed="false"><i style="background:var(--si)"></i><span>Silicon crystal<small>made at 1,050 °C</small></span></button>
+<button class="piece" data-mat="mos2" aria-pressed="false"><i style="background:var(--mos)"></i><span>MoS₂ sheet<small>grown below 300 °C</small></span></button>
+<button class="plain" id="reset">Back to today</button>
+</div>
+<div class="hold" id="hold" role="group" aria-label="What the new layer holds"><span>The layer above holds</span>
+<button data-w="near" aria-pressed="true">memory, a short trip from the sums</button>
+<button data-w="in" aria-pressed="false">sums inside the memory</button></div>
+</section>
+
+<section class="panel" aria-labelledby="desT">
+<div class="ph"><b id="desT">As designed: your stack</b><span>today → now</span></div>
+<div class="rungs" id="rungs"></div>
+<div class="legend"><span style="--c:var(--good)">better than today</span><span style="--c:var(--sig)">worse than today</span><span style="--c:var(--line)">unchanged</span></div>
+</section>
+</div>
+
+<section class="panel verdict" aria-live="polite">
+<div><h2 id="vT"></h2><div id="vB"></div></div>
+<div><b style="font-size:15px">What it rests on</b><ul class="ev" id="ev" style="margin-top:8px"></ul></div>
+</section>
+<p class="note">Prototype for Open Silicon Lab: an innovation enters as a change to one rung's contract and the stack recomputes. Silicon logic with a MoS₂ layer above is drawn with the engine's <code>where</code> gene, because the carry holds one material per stack today: holding two in one stack is the gap this prototype found.</p>
+</main>
+<script>
+{
+const S = {
+ today:{atom:[['Electrons move','1,400','cm²/V·s',0],['Holes','450','yes',0]],switch:[['On-current','100%','',0],['Partner switch','yes','',0]],gate:[['Delay','15 ps','',0],['Energy','1.0 fJ','',0]],block:[['Adder delay','1.0 ns','',0],['Energy moving bits','59%','',0]],chip:[['Clock','731 MHz','',0],['Energy an instruction','0.58 pJ','',0]],machine:[['Energy with memory','13.4 pJ','',0],['Heat','82 W/cm²','',0]],mind:[['Answers a second','425 k','',0],['Energy an answer','97 nJ','',0]]},
+ swap:{atom:[['Electrons move','36','',-1.59],['Holes','none','',-2]],switch:[['On-current','4%','',-1.4],['Partner switch','none','',-0.6]],gate:[['Delay','363 ps','',-1.38],['Energy','4.0 fJ','',-0.6]],block:[['Adder delay','25 ns','',-1.38],['Energy moving bits','59%','',0]],chip:[['Clock','30 MHz','',-1.38],['Energy an instruction','2.3 pJ','',-0.6]],machine:[['Energy with memory','15.1 pJ','',-0.05],['Heat','21 W/cm²','',0.6]],mind:[['Answers a second','27 k','',-1.19],['Energy an answer','105 nJ','',-0.035]]},
+ near:{atom:null,switch:null,gate:null,block:[['Adder delay','1.0 ns','',0],['Energy moving bits','47%','',0.1]],chip:[['Clock','731 MHz','',0],['Energy an instruction','0.58 pJ','',0]],machine:[['Energy with memory','9.1 pJ','',0.17],['Heat','127 W/cm²','',-0.19]],mind:[['Answers a second','659 k','',0.19],['Energy an answer','66 nJ','',0.17]]},
+ in:{atom:null,switch:null,gate:null,block:[['Adder delay','1.0 ns','',0],['Energy moving bits','34%','',0.24]],chip:[['Clock','731 MHz','',0],['Energy an instruction','0.58 pJ','',0]],machine:[['Energy with memory','4.8 pJ','',0.44],['Heat','127 W/cm²','',-0.19]],mind:[['Answers a second','659 k','',0.19],['Energy an answer','34 nJ','',0.46]]}
+};
+const RUNGS=[['mind','what it does'],['machine','chips + memory'],['chip','one core'],['block','sums, memory'],['gate','of your switch'],['switch','a transistor'],['atom','the matter']];
+const F={
+ mos2:['lab','Molybdenum disulfide: gap 1.8 eV; grown below 300 °C on 200 mm wafers, electrons about 36 cm²/V·s; hole switches hard to make.','Mak et al. 2010; Zhu et al. 2023; Wang et al. 2022','https://pubmed.ncbi.nlm.nih.gov/37106051/'],
+ beol:['product','Once a chip\'s transistors are made, every step above them must stay below 400 °C.','Nature Nanotechnology (Zhu et al.)','https://pubmed.ncbi.nlm.nih.gov/37106051/'],
+ anneal:['product','A crystal goes in at the front of the line and meets the 1,050 °C anneal.','the lab\'s line (fabline.js)',''],
+ cmos300:['lab','imec, ASML and TSMC: MoS₂ n-type and WSe₂ p-type transistors on one 300 mm wafer, 94% working (VLSI 2026).','imec','https://www.imec-int.com/en/press/asml-tsmc-and-imec-bring-industry-ready-2d-material-transistors-closer-breakthrough-300mm'],
+ wuji:['lab','RV32-WUJI: a 32-bit RISC-V processor of 5,900 MoS₂ transistors, n-type only, at kilohertz clocks (2025).','Nature 640 (Ao et al.)','https://www.semiconductor-today.com/news_items/2025/apr/fudan-170425.shtml'],
+ mol:['lab','Magnetic memory built in columns above finished logic: a 16 nm pre-production chip with imec (Nov 2026).','Bits&Chips','https://bits-chips.com/?p=234313'],
+ trip:['guess','How much of a memory trip is saved when memory moves near or sums move in: the lab\'s guessed shares (TRIP in path.js).','the lab\'s guess',''],
+ road:['proj','imec places 2D channels in its logic roadmap around the A2 node, about 2043.','Wccftech (imec)','https://wccftech.com/sub-1nm-process-node-technology-wont-arrive-till-2034-logic-roadmap-2dfets-sub-0-2nm-2046/'],
+ moving:['guess','96% of today\'s energy with memory goes to moving data, not switching: the carry\'s moving share.','path.js, from energy-moving-data','']
+};
+const V={
+ today:['Today: silicon all the way up','<p>Silicon has fast electrons and holes for a partner switch, but it has to be made at 1,050 °C, so it can only go at the bottom of the chip. Everything else gets built on top of it.</p><p>Pick MoS₂ and try both layers.</p>',['anneal','beol','moving']],
+ swap:['As a swap, it is worse at every rung','<p>Its electrons move about 40 times slower and it has no hole partner, so the clock drops from 731 to 30 MHz and each instruction costs four times the energy.</p><p>But look at the mind: energy per answer rises only 8%. Today 96% of that energy goes to <i>moving</i> data, not switching it. A worse switch hardly matters there, and a better one wouldn\'t help much either.</p>',['mos2','wuji','moving','road']],
+ bad:['Silicon cannot go there','<p>Growing a silicon crystal takes 1,050 °C. The copper wiring below can only take 400 °C, so the chip underneath would be ruined. That is why chips are built in one layer of transistors and stacks of chips are glued together, not grown.</p>',['anneal','beol']],
+ near:['Built up, not across: 32% less energy per answer','<p>The logic stays silicon. MoS₂ grows below 300 °C, so it can be laid on top of a finished chip, and the memory moves a short trip from the sums. Answers per second rise 55%, and heat stays under what a cold plate can shed (150 W/cm²).</p><p>The innovation is not a better switch. It is a switch that can be <i>grown cold</i>, which opens a new place to build.</p>',['mos2','beol','mol','cmos300','trip']],
+ in:['Sums inside the memory: 65% less energy per answer','<p>Put the sums in the layer above, inside the memory, and most of the trip disappears: 97 nJ falls to 34 nJ per answer. Moving data is still the biggest share (88%), so the next innovation to try is a shorter wire.</p><p>This rests on the lab\'s guessed trip shares. Change the guess and the verdict changes with it.</p>',['mos2','beol','cmos300','trip','road']]
+};
+const TAG={product:'in products',lab:'shown in a lab',guess:'a guess',proj:'a projection'};
+let st={front:'si',top:null,w:'near',armed:null};
+
+const svg=document.getElementById('made');
+function drawMade(){
+ const frontMat=st.front,top=st.top;
+ const fc=frontMat==='mos2'?'var(--mos)':'var(--si)';
+ let s='';
+ s+='<rect x="40" y="350" width="400" height="60" rx="6" fill="var(--si)" opacity=".55"/>';
+ s+='<text x="56" y="384" fill="var(--ink)" font-size="13">silicon wafer</text>';
+ s+='<g class="zone" data-z="front" tabindex="0" role="button" aria-label="Transistor layer, front of the line">';
+ s+='<rect x="40" y="300" width="400" height="48" rx="6" fill="var(--bg)" stroke="var(--line)"/>';
+ for(let i=0;i<10;i++){const x=58+i*38;s+='<rect x="'+x+'" y="'+(frontMat==='mos2'?322:308)+'" width="'+(frontMat==='mos2'?28:10)+'" height="'+(frontMat==='mos2'?4:34)+'" rx="2" fill="'+fc+'"/>';}
+ s+='<text x="56" y="296" fill="var(--muted)" font-size="12">transistors (front of the line)</text>';
+ s+='<rect class="hit" x="36" y="282" width="408" height="70" rx="8"/></g>';
+ for(let l=0;l<5;l++){const y=262-l*34,h=6+l*2;for(let i=0;i<(10-l*1.5);i++){const w=18+l*8,x=50+i*(400/(10-l*1.5));s+='<rect x="'+x.toFixed(1)+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="2" fill="var(--cu)" opacity="'+(0.95-l*.08)+'"/>';}
+ if(l<4)for(let i=0;i<7;i++)s+='<rect x="'+(66+i*55)+'" y="'+(y-28+h)+'" width="3" height="'+(28-h+2)+'" fill="var(--cu)" opacity=".6"/>';}
+ s+='<text x="56" y="119" fill="var(--muted)" font-size="12">copper wiring (back of the line, under 400 °C)</text>';
+ s+='<g class="zone" data-z="top" tabindex="0" role="button" aria-label="Free layer above the wiring">';
+ s+='<rect x="40" y="40" width="400" height="56" rx="6" fill="'+(top?'var(--bg)':'transparent')+'" stroke="var(--line)" stroke-dasharray="'+(top?'0':'5 5')+'"/>';
+ if(top==='mos2'){for(let i=0;i<10;i++)s+='<rect x="'+(58+i*38)+'" y="64" width="28" height="4" rx="2" fill="var(--mos)"/>';
+  s+='<text x="56" y="56" fill="var(--mos)" font-size="12">'+(st.w==='in'?'MoS₂: sums inside the memory':'MoS₂: memory above the logic')+'</text>';
+  for(let i=0;i<5;i++)s+='<rect x="'+(90+i*70)+'" y="96" width="3" height="8" fill="var(--mos)" opacity=".7"/>';}
+ else if(top==='si'){s+='<rect x="52" y="54" width="376" height="30" rx="4" fill="var(--sig)" opacity=".18"/><text x="240" y="74" text-anchor="middle" fill="var(--sig)" font-size="13">1,050 °C would ruin the copper below</text>';}
+ else s+='<text x="240" y="73" text-anchor="middle" fill="var(--muted)" font-size="13">free: above the finished chip</text>';
+ s+='<rect class="hit" x="36" y="36" width="408" height="64" rx="8"/></g>';
+ const tH=top==='si'?1:0, x0=478;
+ s+='<rect x="'+x0+'" y="40" width="14" height="370" rx="7" fill="var(--bg)" stroke="var(--line)"/>';
+ s+='<rect x="'+(x0+3)+'" y="300" width="8" height="108" rx="4" fill="var(--sig)" opacity=".75"/>';
+ s+='<rect x="'+(x0+3)+'" y="'+(tH?44:110)+'" width="8" height="'+(tH?256:190)+'" rx="4" fill="'+(tH?'var(--sig)':'var(--warm)')+'" opacity="'+(tH?.75:.6)+'"/>';
+ s+='<text x="'+(x0+22)+'" y="330" fill="var(--sig)" font-size="12">1,050</text><text x="'+(x0+22)+'" y="345" fill="var(--sig)" font-size="12">°C</text>';
+ s+='<text x="'+(x0+22)+'" y="200" fill="var(--warm)" font-size="12">400</text><text x="'+(x0+22)+'" y="215" fill="var(--warm)" font-size="12">°C</text>';
+ s+='<text x="'+(x0+22)+'" y="68" fill="'+(top==='mos2'?'var(--mos)':'var(--muted)')+'" font-size="12">'+(top==='mos2'?'300':'')+'</text><text x="'+(x0+22)+'" y="83" fill="var(--mos)" font-size="12">'+(top==='mos2'?'°C':'')+'</text>';
+ svg.innerHTML=s;
+ svg.querySelectorAll('.zone').forEach(z=>{z.addEventListener('click',()=>place(z.dataset.z));z.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();place(z.dataset.z)}})});
+}
+function scen(){if(st.top==='si')return 'bad';if(st.front==='mos2')return 'swap';if(st.top==='mos2')return st.w;return 'today'}
+const rungsEl=document.getElementById('rungs');
+rungsEl.innerHTML=RUNGS.map(([id,sub])=>'<div class="rung" id="r-'+id+'"><div class="n">'+id[0].toUpperCase()+id.slice(1)+'<small>'+sub+'</small></div><div class="ms"></div></div>').join('');
+let last='today';
+function arrow(a,b){const ua=a.split(' '),ub=b.split(' ');if(ua.length>1&&ub.length>1&&ua.slice(1).join(' ')===ub.slice(1).join(' '))return ua[0]+' → '+ub[0]+' '+ua.slice(1).join(' ');return a+' → '+b}
+function drawStack(){
+ const k=scen(),cur=k==='bad'?null:S[k];
+ RUNGS.slice().reverse().forEach(([id],i)=>{
+  const el=document.getElementById('r-'+id),T=S.today[id],C=cur?(cur[id]||T):null;
+  el.classList.toggle('broken',k==='bad');
+  el.querySelector('.ms').innerHTML=T.map((t,j)=>{const c=C?C[j]:null,d=c?c[3]:0,w=Math.min(48,Math.sqrt(Math.abs(d))*30);
+   const bar=d===0?'':'<i style="'+(d>0?'left:50%':'right:50%')+';width:'+w+'%;background:'+(d>0?'var(--good)':'var(--sig)')+'"></i>';
+   const val=!c?'—':d===0?t[1]:arrow(t[1],c[1]);
+   return '<div class="m'+(d===0?' same':'')+'"><span class="k">'+t[0]+'</span><span class="bar">'+bar+'</span><span class="v">'+val+'</span></div>'}).join('');
+  if(k!==last){el.classList.remove('hit');setTimeout(()=>{void el.offsetWidth;el.classList.add('hit')},i*110)}
+ });
+ last=k;
+ const v=V[k];document.getElementById('vT').textContent=v[0];document.getElementById('vB').innerHTML=v[1];
+ document.getElementById('ev').innerHTML=v[2].map(id=>{const f=F[id];return '<li><span class="tag t-'+f[0]+'">'+TAG[f[0]]+'</span><span>'+f[1]+' '+(f[3]?'<a href="'+f[3]+'">'+f[2]+'</a>':'<span style="color:var(--muted)">'+f[2]+'</span>')+'</span></li>'}).join('');
+ document.getElementById('hold').classList.toggle('on',st.top==='mos2'&&st.front==='si');
+}
+function arm(m){st.armed=st.armed===m?null:m;document.querySelectorAll('.piece').forEach(p=>p.setAttribute('aria-pressed',String(p.dataset.mat===st.armed)));document.getElementById('madeFig').classList.toggle('armed',!!st.armed)}
+function place(z,m){m=m||st.armed;if(!m)return;
+ if(z==='front'){st.front=m;if(st.top==='si')st.top=null}else{st.top=m;}
+ arm(null);if(m==='mos2'&&z==='front')st.top=null;if(z==='top'&&m==='mos2')st.front='si';drawMade();drawStack()}
+document.querySelectorAll('.piece').forEach(p=>{
+ p.addEventListener('click',()=>{if(p._dragged){p._dragged=false;return}arm(p.dataset.mat)});
+ p.addEventListener('pointerdown',e=>{const sx=e.clientX,sy=e.clientY;let g=null;
+  const mv=ev=>{if(!g&&Math.hypot(ev.clientX-sx,ev.clientY-sy)>8){g=p.cloneNode(true);g.classList.add('ghost');document.body.appendChild(g);document.getElementById('madeFig').classList.add('armed')}
+   if(g){g.style.left=(ev.clientX-30)+'px';g.style.top=(ev.clientY-22)+'px'}};
+  const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);
+   if(g){g.remove();p._dragged=true;document.getElementById('madeFig').classList.remove('armed');const el=document.elementFromPoint(ev.clientX,ev.clientY),z=el&&el.closest&&el.closest('.zone');if(z)place(z.dataset.z,p.dataset.mat)}};
+  addEventListener('pointermove',mv);addEventListener('pointerup',up)})});
+document.querySelectorAll('#hold button').forEach(b=>b.addEventListener('click',()=>{st.w=b.dataset.w;document.querySelectorAll('#hold button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));drawMade();drawStack()}));
+document.getElementById('reset').addEventListener('click',()=>{st={front:'si',top:null,w:'near',armed:null};arm(null);document.querySelectorAll('#hold button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.w==='near')));drawMade();drawStack()});
+drawMade();drawStack();
+}
+</script>
+</body></html>
