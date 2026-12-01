@@ -75,7 +75,10 @@ const TOOLS = [
     w: { type: 'object', description: EN['api.arg.purposeW'], properties: { energy: { type: 'number' }, flex: { type: 'number' }, exact: { type: 'number' }, rugged: { type: 'number' }, adapt: { type: 'number' } } },
     must: { type: 'object', description: EN['api.arg.purposeMust'], properties: { energy: { type: 'number' }, flex: { type: 'number' }, exact: { type: 'number' }, rugged: { type: 'number' }, adapt: { type: 'number' } } }, words: str(EN['api.arg.words']), ...WHO }, required: ['purpose', 'name', 'what', 'w', 'kind'] } },
   { name: 'what_if', fn: a => API.whatIf(a || {}), description: EN['api.tool.whatIf'], inputSchema: { type: 'object', properties: { recipe: RECIPE_ARG, fine: { type: 'object', description: EN['api.arg.fine'] },
-    aim: { type: 'string', enum: ['any', 'model', 'hearing', 'wildfire', 'rover', 'radio'], description: EN['api.arg.aim'] }, assume: ASSUME_ARG } } }
+    aim: { type: 'string', enum: ['any', 'model', 'hearing', 'wildfire', 'rover', 'radio'], description: EN['api.arg.aim'] }, assume: ASSUME_ARG } } },
+  { name: 'part_lineage', fn: a => API.partLineage(a || {}), description: EN['api.tool.lineage'], inputSchema: { type: 'object', properties: { id: str(EN['api.arg.partId']), recipe: RECIPE_ARG, fine: { type: 'object', description: EN['api.arg.fine'] },
+    aim: { type: 'string', enum: ['any', 'model', 'hearing', 'wildfire', 'rover', 'radio'], description: EN['api.arg.aim'] },
+    design: { type: 'object', description: EN['api.arg.partDesign'], properties: { p: { type: 'string' }, code: { type: 'string' }, slice: { type: 'string' }, regs: { type: 'object', properties: { bit: { type: 'string' }, select: { type: 'string' } } } } } } } }
 ];
 
 const send = m => process.stdout.write(JSON.stringify(m) + '\n');

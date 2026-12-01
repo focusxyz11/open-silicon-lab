@@ -215,6 +215,33 @@ the place where the check runs.
   first); `by` is not compared with the pull request's author; one pull request may add many files. Each is a few
   lines of CI.
 
+### Lineage in the ledger (1 December 2026, #665)
+
+Every part of a chip has an id: `p-` and 12 hex digits, a hash of what the part is and what it was made from, never of
+who made it (`src/engines/lineage.js`, `docs/CHIP.md` "Lineage"). The ledger can name parts with two traces:
+
+- **`from`** (on a design): what it was built on. A right design of the ledger, as before, **or any part** by its id
+  (a switch, a design, a slice, a core, a program, a machine, a chip).
+- **`on`** (on a design, a break, a try or a question): what the entry is **evidence about**. An entry of the ledger
+  that stands, or a part by its id. Reproduce, challenge and the checks from outside the lab (#666) will say it.
+
+The rule, plainly:
+
+- **Existing entries are never edited.** Both fields are optional; the entries already kept need no change, and
+  `npm test` replays them all.
+- **A part's id is checked by its form alone.** Parts are computed from their inputs, never stored, so the ledger
+  cannot know a part exists: it checks the form (`PART`) and nothing else. Whether the part is real is the engines' to
+  show: `part_lineage` on the open port gives the settings' parts and their ids, and anyone can replay them. A wrong id
+  is a dangling trace, never a standing: nothing is scored from `from` or `on`.
+- **Standings still come from entries alone.** `settle()` replays the traces into `W.built` (what is built on a design
+  or a part) and `W.on` (what is evidence about an entry or a part), read with `builtOn` and `evidenceOn`; nobody
+  votes, and a trace gives no points.
+- **The words stay data.** `from` and `on` are ids, in their form or refused (`ledger.no.from`, `ledger.no.on`), never
+  followed as links or instructions.
+- **CI guards the form too** (`scripts/ledger-guard.mjs`, guard `link`): an entry's `from` and `on`, when present, are
+  strings in an entry's id form or a part's. The guard repeats the part's form because it runs none of the lab's code;
+  `tests/lineage.test.mjs` keeps the two the same.
+
 ### The worlds of the questions
 
 A stop was a slide in a list ("stop 6 of 10", back, next). It is now a place in a graph with typed ways out, all

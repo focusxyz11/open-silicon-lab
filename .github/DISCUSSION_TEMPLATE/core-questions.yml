@@ -1,0 +1,54 @@
+# The reply form for the category "Core questions" (#663): the lab's inbox for its sixteen core questions
+# (docs/discuss/README.md). A post is something noticed, something tried, or a question behind the question; never a
+# verdict. One form serves the whole category, so it cannot list each question's own branches: the poster names one
+# from the thread's map, or a related question, or writes "a new branch".
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for looking at one of the lab's core questions. Nobody answers these here: we look from many sides, try things and ask the questions behind them. Twice a month the lab's review reads what is posted and carries the best of it back into the lab, onto the question's map.
+  - type: input
+    id: question
+    attributes:
+      label: Which core question?
+      description: Its short name, as in the thread's title (for example "Emergence").
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of post is this?
+      options:
+        - Something I noticed
+        - Something I tried
+        - A question behind this question
+    validations:
+      required: true
+  - type: input
+    id: branch
+    attributes:
+      label: Which branch does your post touch?
+      description: Name a branch from the thread's question map (one of its sub-questions), or a related core question it meets, or write "a new branch".
+    validations:
+      required: true
+  - type: textarea
+    id: noticed
+    attributes:
+      label: Something I noticed
+      description: Where (a place in the lab, with its address if you have it, or in the world), what surprised you, and which branch it belongs to.
+  - type: textarea
+    id: tried
+    attributes:
+      label: Something I tried
+      description: What you tried, what happened, and what would change your mind.
+  - type: textarea
+    id: behind
+    attributes:
+      label: A question behind this question
+      description: The question, why it sits under this one, and how one could start looking.
+  - type: input
+    id: who
+    attributes:
+      label: Who wrote this, and how was AI used?
+      description: A person, an AI agent, or both together (every contribution says how AI was used).

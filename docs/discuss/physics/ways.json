@@ -1,0 +1,16 @@
+{
+ "card": "#/q/physics",
+ "level": {
+  "href": "#/on/physics/dive/scanner/made",
+  "name": "Machine",
+  "place": "The factory"
+ },
+ "rung": {
+  "href": "#/stack/switch",
+  "name": "Switch"
+ },
+ "asks": [
+  "#/on/physics/dive/switch",
+  "#/place/tools"
+ ]
+}

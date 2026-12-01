@@ -1,0 +1,17 @@
+{
+ "card": "#/q/geo",
+ "level": {
+  "href": "#/on/geo/dive/wafer/made",
+  "name": "Wafer",
+  "place": "The factory"
+ },
+ "rung": {
+  "href": "#/stack/block",
+  "name": "Block"
+ },
+ "asks": [
+  "#/on/geo/place/datacentre/5",
+  "#/on/geo/line/wires",
+  "#/on/geo/place/phones/0"
+ ]
+}

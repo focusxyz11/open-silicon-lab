@@ -1,0 +1,17 @@
+{
+ "card": "#/q/trust",
+ "level": {
+  "href": "#/on/trust/dive/scanner/made",
+  "name": "Machine",
+  "place": "The factory"
+ },
+ "rung": {
+  "href": "#/stack/chip",
+  "name": "Chip"
+ },
+ "asks": [
+  "#/on/trust/place/cars/2",
+  "#/on/trust/place/datacentre/5",
+  "#/place/fab"
+ ]
+}

@@ -39,7 +39,17 @@
    specKey; none: today's silicon fin), so a machine and a ledger entry are scored the same everywhere. Its claim takes
    the switch's energy per switch against silicon and its status (an invented material is a guess); a switch that
    never turns off cleanly, or a known material the line melts or that has no holes for a pair, cannot be made, so the
-   fab's rule breaks (claimsOf, yours). */
+   fab's rule breaks (claimsOf, yours).
+
+   Innovations on every rung (#693, src/data/inventions.js INNOVATIONS): an innovation is a change to a rung's contract,
+   the carry numbers each rung hands up (src/data/path.js HANDS). innovate(rung, hands, entry, opts) applies an entry's
+   changes to a rung's contract as one side of its evidence: what was measured, or what is claimed, never one corrected
+   by the other (a change with no number on that side leaves its number alone; a guess counts only when told to count
+   guesses). A change that waits on an engine (the line's, computed at its station) or on a guess the carry takes as a
+   parameter (assume:<id>) is handed back, not applied: assumeOf(entry, side, now) turns the latter into a what-if the
+   carry takes as it is (carry(stack, { assume }), src/engines/path.js), so the engine runs it without a line of its own.
+   problemsOf(entry) is the filter: every change says which number it moves and on what evidence, and an entry that
+   moves no number is a note (the lab is not a catalogue). */
 
 import { BLOCKS, NEEDS, FORMS, PORTS, SOFTWARE_COST, blockOf, needOf } from '../data/blocks.js';
 import { MATTERS, ACTIVITY, matterOf, mattersFor } from '../data/inventions.js';
@@ -49,6 +59,9 @@ import { landauer, bitsErased, T_ROOM } from './floor.js';
 import { FABS, TRY_DAYS, YEAR, fabOf } from '../data/fabs.js';
 import { LIQUIDS, RESHAPE, FALLBACK, liquidOf, liquidsFor } from '../data/liquid.js';
 import { forMachines, specOf } from './switch.js';
+import { RUNGS, HANDS } from '../data/path.js';
+import { GUESSES, ENGINES } from '../data/fidelity.js';
+import { KINDS, ENTRIES } from '../data/inventions.js';
 
 export { SOFTWARE_COST };                                           // facts.json asic-vs-cpu, said in src/data/blocks.js
 const CIM = cimEnergy(CIM_ARRAY, CIM_ARRAY, CIM_ADC);
@@ -284,6 +297,81 @@ export function checkOf(blockId, P) {
   const b = blockOf(blockId); if (!b) return null;
   if (b.need) return { by: 'plan', need: b.need, state: (P && P[b.need] && P[b.need].state) || 'open' };
   return { by: 'lab', lab: b.lab, state: 'lab' };
+}
+
+/* ---- innovations on every rung (#693) ---- */
+export { ENTRIES };
+/* where a change lands: { rung, field } for a carry number, { assume } for a guess the carry takes, or null */
+export function atOf(at) {
+  const m = /^assume:([\w-]+)$/.exec(at || '');
+  if (m) return GUESSES[m[1]] ? { assume: m[1] } : null;
+  const [r, f] = String(at || '').split('.');
+  return RUNGS.includes(r) && (HANDS[r] || []).some(h => h[0] === f) ? { rung: r, field: f } : null;
+}
+/* does a change move a number (on any evidence)? a kind of new matter's claim moves its part's energy (its engine is
+   the lab that computes it, not a change of its own) */
+export const moves = c => !!c && (c.energy !== undefined || !!c.measured || !!c.claimed || c.guess !== undefined || (!!c.engine && !!c.at));
+/* a kind of new matter's changes are its claims (its own changes says whether it can change after it is made) */
+const listed = e => !!e && Array.isArray(e.changes);
+const changesOf = e => (listed(e) ? e.changes : (e && e.claims) || []);
+export const movesAny = e => changesOf(e).some(moves);
+/* a factor, or the cautious end of a range: the smaller gain, the larger catch (the end further from 1) */
+export function factorOf(v, kind) {
+  if (!Array.isArray(v)) return v;
+  const d = x => Math.abs(Math.log(x));
+  return v.reduce((a, b) => ((kind === 'catch' ? d(b) > d(a) : d(b) < d(a)) ? b : a));
+}
+const fine = v => (Array.isArray(v) ? v.length === 2 && v.every(x => Number.isFinite(x) && x > 0) : Number.isFinite(v) && v >= 0);
+/* the filter: what is wrong with an entry, [{ rule, change? }] (empty: it passes). Rules: 'kind' (a change's kind is not
+   gain, catch or note), 'note' (a note moves a number, or a gain or catch moves none), 'filter' (an entry that moves no
+   number does not say kind 'note', or one that says it moves one), 'at' (a change lands on no carry number and no guess
+   of the carry), 'evidence' (a side without its value or its fact, an engine the lab does not have) */
+export function problemsOf(e) {
+  const out = [], C = changesOf(e);
+  if (!e || !e.id) return [{ rule: 'id' }];
+  C.forEach((c, i) => {
+    const at = c.id || i;
+    if (!KINDS.includes(c.kind)) out.push({ rule: 'kind', change: at });
+    if ((c.kind === 'note') === moves(c)) out.push({ rule: 'note', change: at });
+    if (listed(e) && moves(c) && !atOf(c.at)) out.push({ rule: 'at', change: at });
+    for (const side of ['measured', 'claimed']) if (c[side] && !(fine(c[side].value) && c[side].fact)) out.push({ rule: 'evidence', change: at });
+    if (c.guess !== undefined && !fine(c.guess)) out.push({ rule: 'evidence', change: at });
+    if (c.engine && listed(e) && !(ENGINES[c.engine] && (c.facts || []).length)) out.push({ rule: 'evidence', change: at });
+    if (c.kind === 'note' && listed(e) && !c.fact) out.push({ rule: 'evidence', change: at });
+  });
+  if (!C.length || (e.kind === 'note') === movesAny(e)) out.push({ rule: 'filter' });
+  return out;
+}
+/* the ways an entry may be read (or): the first is the one read unless another is asked */
+export const waysOf = e => [...new Set(changesOf(e).map(c => c.or).filter(Boolean))];
+/* an entry's changes to one rung's contract, on one side of the evidence. opts: { side: 'measured' | 'claimed'
+   (default), way (one of waysOf), guesses (count the guesses too) }. Returns { hands, applied: [at], waits: [change] } */
+export function innovate(rung, hands, e, opts = {}) {
+  const side = opts.side === 'measured' ? 'measured' : 'claimed', way = opts.way || waysOf(e)[0] || null, out = Object.assign({}, hands), applied = [], waits = [];
+  for (const c of listed(e) ? e.changes : []) {
+    if (!moves(c) || (c.or && c.or !== way)) continue;
+    const A = atOf(c.at);
+    if (!A || A.assume || c.engine) { waits.push(c); continue; }
+    if (A.rung !== rung || !(A.field in out)) continue;
+    const v = c[side] ? c[side].value : opts.guesses && c.guess !== undefined ? c.guess : undefined;
+    if (v === undefined) continue;
+    out[A.field] = out[A.field] * factorOf(v, c.kind);
+    applied.push(c.at);
+  }
+  return { hands: out, applied, waits, side, way };
+}
+/* the what-if an entry asks of the carry: { <guess id>: today's value times the change's factor }, from its changes on
+   guesses the carry takes (assume:<id>) on one side of the evidence; now(id) is today's value (src/engines/path.js
+   guessNow). Null when it asks none */
+export function assumeOf(e, side = 'claimed', now = () => undefined) {
+  const set = {};
+  for (const c of listed(e) ? e.changes : []) {
+    const A = atOf(c.at), ev = c[side === 'measured' ? 'measured' : 'claimed'];
+    if (!A || !A.assume || !ev) continue;
+    const base = now(A.assume);
+    if (Number.isFinite(base)) set[A.assume] = (set[A.assume] ?? base) * factorOf(ev.value, c.kind);
+  }
+  return Object.keys(set).length ? set : null;
 }
 
 export { BLOCKS, NEEDS };

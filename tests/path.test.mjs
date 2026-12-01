@@ -102,12 +102,14 @@ test('below the lowest clean voltage, wrong answers rise at the gate, the block,
 });
 
 test('each rung is made of the rungs below: a rung\'s fine setting changes nothing beneath it', () => {
-  const other = { mat: 'ge', shape: 'gaa', mech: 'nc', V: 0.55, care: 0, lib: 'rich', adder: 'look', vote: 1, regs: 8, stages: 5, ui: 2, bits: 2, pitch: 20, sink: 'silicon' };
+  const other = { mat: 'ge', shape: 'gaa', mech: 'nc', V: 0.55, care: 0, lib: 'rich', adder: 'look', vote: 1, regs: 8, tier: 'oxide', route: 'mono', stages: 5, ui: 2, bits: 2, pitch: 20, sink: 'silicon' };
   /* the package's two (#500) bite where tiers are bonded and heat is shed: on the stacked shape, computing near its
      memory, the bonds once the heat is shed (on today's one die they change nothing, a test below) */
   const STACKED = { pitch: { sink: 'silicon' }, sink: {} }, gOf = k => (STACKED[k] ? Object.assign({}, A.TODAY, { shape: 'stack', where: 'near' }) : A.TODAY);
+  /* the memory tier's route bites once a tier is named (#692) */
+  const BASE = Object.assign({ route: { tier: 'mos2' } }, STACKED);
   for (const r of D.RUNGS) for (const k of D.FINE_OF[r]) {
-    const g = gOf(k), base = STACKED[k] || {}, R = ex(Object.assign({}, base, { [k]: other[k] }), g), R0 = ex(base, g);
+    const g = gOf(k), base = BASE[k] || {}, R = ex(Object.assign({}, base, { [k]: other[k] }), g), R0 = ex(base, g);
     for (const below of D.RUNGS.slice(0, D.RUNGS.indexOf(r))) assert.deepEqual(H(R, below), H(R0, below), k + ' (at ' + r + ') changed ' + below);
     assert.notDeepEqual(D.RUNGS.slice(D.RUNGS.indexOf(r)).map(x => H(R, x)), D.RUNGS.slice(D.RUNGS.indexOf(r)).map(x => H(R0, x)), k + ' changes its rung or one above');
   }
@@ -120,6 +122,8 @@ test('fine settings are made whole: every setting on one rung, unknown values ba
   assert.deepEqual(P.normalFine({ lib: 'gold', regs: 7, bits: '4', V: 9 }), Object.assign({}, D.EXAMPLE, { bits: 4, V: D.V_RANGE[1] }));
   assert.equal(P.normalFine({ V: -1 }).V, D.V_RANGE[0]);
   assert.equal(P.normalFine({ mat: 'mos2' }).shape, 'gaa', 'a shape the material comes in');
+  assert.equal(P.normalFine({ tier: 'unobtainium' }).tier, 'none'); assert.equal(P.normalFine({ tier: 'own' }).tier, 'none', 'an invented matter has no making heat');
+  assert.equal(P.normalFine({ tier: 'oxide', route: 'glue' }).route, 'bond');
 });
 
 test('an invented material carries, a guess from the atom up', () => {
@@ -581,4 +585,57 @@ test('what barely moved: from 0.70 V to 0.40 V the chip\'s energy an instruction
   assert.ok(!P.movesOf(a, b).some(x => x.chance && x.score >= P.MOVED_MIN), 'copies wrong stays never at 0.40 V');
   const fk = P.carry(P.stackOf(Object.assign({}, A.TODAY, { carrier: A.OPTIONS.carrier.find(o => o !== A.TODAY.carrier) }), D.EXAMPLE));
   for (const x of P.movedMost(a, fk, 2)) assert.ok(Number.isFinite(x.score), 'a fork compares cleanly');
+});
+
+/* ---- each tier its own matter (#692; docs/PATH.md, "Each tier its own matter") ---- */
+const near = x => Math.abs(x[0] / x[1] - 1) <= 0.1;
+test('silicon logic with a tier of memory built cold above it carries, and the machine moves less of its energy', () => {
+  for (const tier of ['mos2', 'oxide', 'cnt']) for (const route of ['mono', 'bond']) {
+    const R = ex({ tier, route });
+    assert.equal(R.broken, null); assert.equal(R.refused, undefined, tier + '/' + route);
+    assert.deepEqual(P.recipeOf(P.stackOf(A.TODAY, R.fine)), A.TODAY, 'the recipe is today\'s: the tier is how it is built');
+    assert.ok(H(R, 'machine').moving < H(P.X0, 'machine').moving && H(R, 'machine').moveShare < H(P.X0, 'machine').moveShare, tier + '/' + route + ': the machine moves less');
+    assert.ok(H(R, 'mind').energy < H(P.X0, 'mind').energy * 0.75, tier + '/' + route + ': energy an answer falls by over a quarter');
+    assert.equal(H(R, 'chip').clock, H(P.X0, 'chip').clock, 'the logic is today\'s silicon');
+    for (const r of ['atom', 'switch', 'gate']) assert.deepEqual(H(R, r), H(P.X0, r), r + ' is untouched');
+    for (const r of ['block', 'chip', 'machine', 'mind']) assert.equal(R.rungs[r].fid.status, 'guess', r + ': the near place\'s factor is a guess');
+    const st = R.rungs.machine.more.stack;
+    assert.ok(st.ok && st.list.at(-1).role === 'memory' && st.list.at(-1).mat === tier && st.list.at(-1).route === route);
+    assert.equal(R.rungs.block.more.place, 'near');
+  }
+  /* bonded pays its join and its bond; built in place pays neither */
+  const mono = ex({ tier: 'mos2', route: 'mono' }), bond = ex({ tier: 'mos2', route: 'bond' });
+  assert.equal(H(mono, 'chip').yield, H(P.X0, 'chip').yield);
+  close(H(bond, 'chip').yield, H(P.X0, 'chip').yield * 0.99, 'a bonded tier holds with the join');
+  assert.ok(H(bond, 'chip').cost > H(mono, 'chip').cost && H(bond, 'mind').energy > H(mono, 'mind').energy, 'and costs a little more');
+  /* a tier is the near place built: the same trip, distance and energy as the where gene's near */
+  const gNear = ex({}, Object.assign({}, A.TODAY, { where: 'near' }));
+  for (const r of ['block', 'chip', 'machine', 'mind']) assert.deepEqual(H(mono, r), H(gNear, r), r + ': a tier and the where gene share one factor');
+  /* a stack already computing in its memory keeps its place */
+  const gIn = Object.assign({}, A.TODAY, { where: 'in' });
+  assert.deepEqual(H(ex({ tier: 'oxide', route: 'mono' }, gIn), 'mind'), H(ex({}, gIn), 'mind'));
+});
+
+test('a silicon tier built in place above the wiring is refused, and the carry says why: its 1,050 °C against the back end\'s 400 °C', () => {
+  const R = ex({ tier: 'si', route: 'mono' });
+  assert.deepEqual(R.refused, { rung: 'block', part: 'memory', mat: 'si', route: 'mono', why: 'heat', make: 1050, limit: 400 });
+  assert.equal(R.broken, null, 'the rest of the stack still stands');
+  for (const r of D.RUNGS) assert.deepEqual(H(R, r), H(P.X0, r), r + ': carried as without the tier');
+  assert.equal(R.rungs.machine.more.stack.refused[0].why, 'heat');
+  /* bonded on instead, silicon memory goes: made on its own wafer */
+  assert.equal(ex({ tier: 'si', route: 'bond' }).refused, undefined);
+  assert.equal(ex({ tier: 'graphene', route: 'mono' }).refused.why, 'off');
+});
+
+test('the MoS2 prototype\'s cases come out of the engine (docs/prototypes/ripple-mos2, 30 November 2026)', () => {
+  const X = P.X0, swap = ex({ mat: 'mos2' }), up = ex({ tier: 'mos2', route: 'mono' }), inn = ex({ tier: 'mos2', route: 'mono' }, Object.assign({}, A.TODAY, { where: 'in' }));
+  /* today: 731 MHz, 13.4 pJ with memory, 82 W/cm², 425 k answers a second, 97 nJ an answer */
+  for (const x of [[H(X, 'chip').clock, 731e6], [H(X, 'machine').energy, 13.4e-12], [H(X, 'machine').heat, 82], [H(X, 'mind').aps, 425e3], [H(X, 'mind').energy, 97e-9]]) assert.ok(near(x), 'today ' + x);
+  /* as a swap, worse at every rung: 30 MHz, 2.3 pJ an instruction, 15.1 pJ with memory, 27 k answers, 105 nJ */
+  for (const x of [[H(swap, 'chip').clock, 30e6], [H(swap, 'chip').energy, 2.3e-12], [H(swap, 'machine').energy, 15.1e-12], [H(swap, 'mind').aps, 27e3], [H(swap, 'mind').energy, 105e-9]]) assert.ok(near(x), 'swap ' + x);
+  /* above the wiring as memory near the logic: 9.1 pJ, 127 W/cm², 659 k answers, 66 nJ (32% less) */
+  for (const x of [[H(up, 'machine').energy, 9.1e-12], [H(up, 'machine').heat, 127], [H(up, 'mind').aps, 659e3], [H(up, 'mind').energy, 66e-9]]) assert.ok(near(x), 'above ' + x);
+  assert.ok(near([1 - H(up, 'mind').energy / H(X, 'mind').energy, 0.32]), 'about 32% less energy an answer');
+  /* with the sums in that memory: 4.8 pJ, 34 nJ (65% less) */
+  for (const x of [[H(inn, 'machine').energy, 4.8e-12], [H(inn, 'mind').energy, 34e-9]]) assert.ok(near(x), 'in ' + x);
 });

@@ -1,0 +1,15 @@
+{
+ "card": "#/q/copy",
+ "level": {
+  "href": "#/on/copy/dive/block",
+  "name": "Block",
+  "place": "inside every chip"
+ },
+ "rung": {
+  "href": "#/stack/mind",
+  "name": "Mind"
+ },
+ "asks": [
+  "#/on/copy/dive/gate"
+ ]
+}

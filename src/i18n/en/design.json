@@ -510,5 +510,11 @@
  "ar.gene.where": "Where it computes",
  "ar.gene.carrier": "What carries a value",
  "ar.gene.told": "How it is told what to do",
- "ar.gene.shape": "Its shape"
+ "ar.gene.shape": "Its shape",
+ "ledger.no.on": "What it says it is evidence about is neither an entry that stands in the ledger nor a part's id (p- and 12 hex digits).",
+ "api.tool.lineage": "The lineage of a part of your chip (read-only). Every part has an id, a hash of what it is and what it was made from, so the same part has the same id in every view and in the ledger: your switch, your design (the ALU's is the slice; the core is made of its slice, and runs its program) and the chip made of them. Give your stack (recipe, fine, aim) and your design, and perhaps a part's id: gives your chip's parts with their ids, the parts the one asked for was made from all the way down, the parts made from it, and the ledger's entries built on it (from) or that are evidence about it (on).",
+ "api.arg.partId": "A part's id (p- and 12 hex digits) or a ledger entry's id; left out, your chip's own.",
+ "api.arg.partDesign": "Your design in the studio: p (the job, such as half, alu or core), code, and for the core its slice and regs (bit, select); the job's starter where the code is left out, and no design if left out.",
+ "api.lineage.how": "A part is { id, kind, of, from, by, made }: kind is switch, design, slice, core, program, machine or chip; of is what it is, as data; from the ids of the parts it was made from. Its id is a hash of kind, of and from alone, never of who made it. Parts are computed, never stored: the same settings make the same ids anywhere. A ledger entry may name a part as what it was built on (from) or what it is evidence about (on); the ledger checks a part's id by its form, and this tool shows which settings make it.",
+ "api.lineage.none": "No part with that id is made from these settings, and no entry of the ledger has that id. Parts are computed, never stored: give the stack and the design that make it."
 }

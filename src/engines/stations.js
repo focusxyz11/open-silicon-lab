@@ -20,10 +20,27 @@
      by a cold plate or by coolant in the silicon: the links between tiers and the share of their signals they carry,
      the heat a tier may carry and the heat its footprint may shed against one die under a cold plate (packageOf, which
      the carry reads when it has no record).
-   A design whose path misses its clock (the record's late, #508) is made anyway, and Test fails every die for speed. */
+   A design whose path misses its clock (the record's late, #508) is made anyway, and Test fails every die for speed.
+
+   The print route, the bond and the cost of a transistor (#699, docs/CHIP.md):
+   - print takes the plan's route (route: litho.js ROUTES; none: one standard exposure, today's line) and resist
+     (resist: litho.js RESISTS; none: today's): the route sets the masks and steps of the finest layers, the days they
+     add, the scanner's pace and the copies' spread; the resist the photons a feature catches (the spread) and where
+     the dose's sweet spot lies (doseDefects). With neither, print is exactly today's;
+   - bond (BOND), between the wires and Test, runs only for a design that passes through it (the plan's through: the
+     innovations of src/data/inventions.js whose station is the bond, such as backside power): the wafer is bonded face
+     down to a carrier at a 200 to 300 °C anneal (facts.json line-bond-anneal), which must stay under the heat the
+     wires above the transistors allow (fabline.js heatAfter). It is not yet one of the record's STATIONS
+     (src/data/chiprecord.js), so a design's record does not pass through it until that list names it;
+   - test prices a good die with the route's scanner hours and steps, and says it in dollars at a 5 nm wafer's price
+     (usd, NODES) and per billion transistors its area holds at the line's density (perBillion);
+   - NODES and perTransistor(node): what a transistor costs at the newest processes, from their wafer prices and
+     densities (facts.json wafer-price, line-wafer-price, logic-density-n5, line-density-n3, node-n2, bspdn-a16-gains),
+     each a range with its facts, so their kinds can be shown. */
 import { pullRun } from './crystal.js';
-import { depoRun, isoLimit, overlay, OVERLAY_DEFAULTS } from './fabline.js';
-import { euv } from './litho.js';
+import { depoRun, isoLimit, overlay, OVERLAY_DEFAULTS, heatAfter } from './fabline.js';
+import { euv, routeOf, gainOf, doseDefects, sweetOf, ROUTE0, RESIST0 } from './litho.js';
+import { innovationsAt } from '../data/inventions.js';
 import { etchRun } from './etch.js';
 import { implant } from './dope.js';
 import { dieOf, defectsOf, START as CHIP_START } from './chip.js';
@@ -62,7 +79,8 @@ export function bareChip(plan) {
 }
 
 const step = (chip, id, add) => Object.assign({}, chip, add, { done: chip.done.concat(id) });
-const report = (id, o) => Object.assign({ step: id, adds: [], wrong: [], cost: null, figures: {}, fid: {} }, STATIONS.find(s => s.id === id).mark ? { mark: STATIONS.find(s => s.id === id).mark } : {}, o);
+const markOf = id => (STATIONS.find(s => s.id === id) || {}).mark;
+const report = (id, o) => Object.assign({ step: id, adds: [], wrong: [], cost: null, figures: {}, fid: {} }, markOf(id) ? { mark: markOf(id) } : {}, o);
 
 /* ---- the stations ---- */
 function crystal(chip) {
@@ -78,13 +96,26 @@ function deposit(chip, care) {
       figures: { coveragePct: film.coveragePct, specks }, fid: { coveragePct: C('fabline'), perM3: C('fabline'), specks: C('fabline') } }) };
 }
 function print(chip, care) {
-  const c = careOf(care), e = euv({ dose: CARE.dose[c] }), spread = e.noisePct / TODAY.print.noisePct, pace = e.wph / TODAY.print.wph;
-  const P = chip.plan, stopped = P.broken || null;
+  const P = chip.plan, c = careOf(care), e = euv({ dose: CARE.dose[c] });
+  /* the route and the resist (#699): none, today's print exactly */
+  const chosen = (P.route && P.route !== ROUTE0) || (P.resist && P.resist !== RESIST0), Rt = chosen ? routeOf(P.route, P.area) : null;
+  const spread = e.noisePct / Math.sqrt(chosen ? gainOf(P.resist) : 1) / TODAY.print.noisePct * (Rt ? Rt.spread : 1), pace = e.wph / TODAY.print.wph * (Rt ? Rt.pace : 1);
+  const stopped = P.broken || null;
   const cells = stopped ? [] : P.cells.map(x => { const jit = (hashOf(x.id) - 0.5) * spread; return { id: x.id, type: x.type, width: 1 + jit * WIDTH, jit }; });
   const masks = stopped || !P.masks ? null : { drawn: P.masks.drawn, total: P.masks.total };
-  return { chip: step(chip, 'print', { print: { dose: e.dose, noisePct: e.noisePct, wph: e.wph }, spread, pace, masks, cells, stopped }),
+  const base = { chip: step(chip, 'print', { print: { dose: e.dose, noisePct: e.noisePct, wph: e.wph }, spread, pace, masks, cells, stopped }),
     report: report('print', { adds: ['print', 'spread', 'pace', 'masks', 'cells'], wrong: stopped ? [{ what: stopped }] : [], cost: { wph: e.wph },
       figures: { spread, pace, noisePct: e.noisePct }, fid: { dose: IDEA('path'), noisePct: C('litho'), wph: C('litho'), spread: C('litho'), pace: C('litho'), width: IDEA('litho') } }) };
+  if (!chosen) return base;
+  /* a route or a resist chosen: what it adds, said beside today's figures */
+  const resist = P.resist || RESIST0, route = Object.assign({}, Rt, { resist, sweet: sweetOf(resist), defects: doseDefects(e.dose, resist) });
+  base.chip.route = route; base.report.adds.push('route');
+  if (!stopped && !Rt.fits) base.report.wrong.push({ what: 'field' }); else if (!stopped && Rt.stitched) base.report.wrong.push({ what: 'stitch' });
+  base.report.cost = { wph: e.wph, scanner: Rt.wph.used, tool: Rt.tool };
+  Object.assign(base.report.figures, { masks: Rt.masks, steps: Rt.steps, days: Rt.days, defects: route.defects });
+  Object.assign(base.report.fid, { masks: IDEA('litho'), steps: { f: 'figures', fact: 'litho-multi-steps' }, days: IDEA('litho'), scanner: { f: 'figures', fact: Rt.wph.measured ? 'high-na-fleet' : 'litho-na-specs' },
+    tool: { f: 'figures', fact: Rt.id === 'high' ? 'high-na-price' : 'litho-na-specs' }, defects: { f: 'idea', by: 'litho', fact: 'litho-dose-sweet' } });
+  return base;
 }
 function etch(chip) {
   const s = ETCHED(), et = { depthNm: s.depthNm, undercutNm: s.undercutNm, maskPct: s.maskPct };
@@ -107,15 +138,36 @@ function wires(chip) {
 /* the die the Test station finds for an area on a line with these specks and pace: the chip engine's, read by the
    carry too when it has no record (src/engines/path.js) */
 export const dieAt = (area, specks, pace) => dieOf(area, specks, pace);
+/* the price of a wafer at the newest processes and their density against a 5 nm line's (the dies' own: DENSITY), each
+   a range with the facts it rests on; A16's density is against N2P, taken as N2's */
+const N3 = 1.6, N2 = N3 * 1.15;
+export const NODES = [
+  { id: 'n5', usd: [16988, 16988], density: [1, 1], facts: ['wafer-price', 'logic-density-n5'] },
+  { id: 'n3', usd: [18000, 20000], density: [N3, N3], facts: ['line-wafer-price', 'line-density-n3'] },
+  { id: 'n2', usd: [30000, 30000], density: [N2, N2], facts: ['line-wafer-price', 'line-density-n3', 'node-n2'] },
+  { id: 'a16', usd: [45000, 45000], density: [N2 * 1.07, N2 * 1.10], facts: ['line-wafer-price', 'line-density-n3', 'node-n2', 'bspdn-a16-gains'] }
+];
+const WAFER_MM2 = Math.PI * 150 * 150;
+/* what a billion transistors cost at a process, in dollars: [least, most] (a whole 300 mm wafer at the process's
+   density, its edge counted as used: the same for every process, so the ratios hold), and the facts behind it */
+export function perTransistor(id) {
+  const N = NODES.find(n => n.id === id); if (!N) return null;
+  const per = (usd, dens) => usd / (WAFER_MM2 * DENSITY.perMm2 * dens) * 1e9;
+  return { id, perBillion: [per(N.usd[0], N.density[1]), per(N.usd[1], N.density[0])], usd: N.usd.slice(), density: N.density.slice(), facts: N.facts.slice() };
+}
 function test(chip) {
   const A = chip.plan.area;
   if (!(A > 0)) return { chip: step(chip, 'test', { test: null }), report: report('test', { wrong: [{ what: 'noDie' }] }) };
-  /* a design whose path misses its clock is made anyway, and every die fails Test for speed (GUIDE.md §7, Late) */
-  const late = !!chip.plan.late && !chip.stopped, d = dieAt(A, chip.specks, chip.pace), good = Array.from({ length: WAFER_DIES }, (_, i) => !late && hashOf('die' + i) < d.yield);
-  const strays = (chip.cells || []).filter(x => x.stray).length, t = { area: d.area, dies: d.dies, yield: d.yield, cost: d.cost, wafer: d.wafer, good, strays, slow: late };
+  /* a design whose path misses its clock is made anyway, and every die fails Test for speed (GUIDE.md §7, Late). A
+     route chosen at Print prices the scanner's hours by its tool and adds its steps to the wafer (#699) */
+  const Rt = chip.route || null, d0 = dieAt(A, chip.specks, Rt ? chip.pace / Rt.pace * Rt.costPace : chip.pace), k = Rt ? Rt.stepsCost : 1;
+  const d = Rt ? Object.assign({}, d0, { wafer: d0.wafer * k, cost: d0.cost * k }) : d0;
+  const late = !!chip.plan.late && !chip.stopped, good = Array.from({ length: WAFER_DIES }, (_, i) => !late && hashOf('die' + i) < d.yield);
+  const usd = d.cost * NODES[0].usd[0], perBillion = isFinite(usd) ? usd / (d.area * 100 * DENSITY.perMm2) * 1e9 : Infinity;
+  const strays = (chip.cells || []).filter(x => x.stray).length, t = { area: d.area, dies: d.dies, yield: d.yield, cost: d.cost, wafer: d.wafer, good, strays, slow: late, usd, perBillion };
   return { chip: step(chip, 'test', { test: t }),
     report: report('test', { adds: ['test'], wrong: late ? [{ what: 'speed', n: WAFER_DIES }] : good.some(g => !g) ? [{ what: 'dies', n: good.filter(g => !g).length }] : [], cost: { goodDie: d.cost },
-      figures: { good: good.filter(Boolean).length, yield: d.yield, cost: d.cost }, fid: { area: IDEA('bet'), dies: C('chip'), yield: C('chip'), cost: C('chip'), good: C('chip') } }) };
+      figures: { good: good.filter(Boolean).length, yield: d.yield, cost: d.cost }, fid: { area: IDEA('bet'), dies: C('chip'), yield: C('chip'), cost: C('chip'), good: C('chip'), usd: { f: 'figures', by: 'chip', fact: 'wafer-price' }, perBillion: { f: 'figures', by: 'chip', fact: 'logic-density-n5' } } }) };
 }
 
 /* the package of n tiers (#500): the links its bonds offer between tiers, the share of their signals they carry, the heat
@@ -141,8 +193,23 @@ function pkg(chip) {
       fid: { pitch: { f: 'figures', fact: p.pitch === PITCHES[0] ? FACTS.bump : FACTS.pitch }, links: C('tiers'), linked: { f: 'idea', by: 'tiers', status: 'guess' }, shed: C('tiers'), tierW: C('tiers') } }) };
 }
 
-/* every station that has a function, by its id */
+/* ---- the bond (#699): a named station between the wires and Test, for a design that passes through it ----
+   The wafer is bonded face down to a carrier and its back thinned (backside power), or two wafers are joined (stacked
+   transistors, memory over its logic, stacked chips): an anneal of 200 to 300 °C (facts.json line-bond-anneal) after
+   the transistors are made, so it must stay under what the wires above them allow (fabline.js heatAfter('back')). */
+export const BOND = { id: 'bond', after: 'wires', by: 'fabline', anneal: [200, 300], fact: 'line-bond-anneal' };
+/* the innovations of the plan that pass through the bond */
+export const throughBond = plan => { const at = innovationsAt({ station: BOND.id }).map(e => e.id); return ((plan && plan.through) || []).filter(id => at.includes(id)); };
+function bond(chip) {
+  const through = throughBond(chip.plan), budget = heatAfter('back'), hot = BOND.anneal[1] > budget;
+  return { chip: step(chip, 'bond', { bonded: { through, anneal: BOND.anneal.slice(), budget } }),
+    report: report('bond', { adds: ['bonded'], wrong: hot ? [{ what: 'heat' }] : [], figures: { anneal: BOND.anneal[1], budget },
+      fid: { anneal: { f: 'figures', fact: BOND.fact }, budget: { f: 'figures', fact: 'beol-heat' } } }) };
+}
+
+/* every station that has a function, by its id (the bond's runs only when a design passes through it) */
 export const STATION_FNS = { crystal, deposit, print, etch, implant: implantSt, wires, test, pkg };
+export const BOND_FN = bond;
 
 /* the line run on a chip with a care: every station with a function, in order, up to and including upTo; one
    { step, chip, report } per station */
@@ -156,6 +223,12 @@ export function runLine(chip, care, upTo) {
     out.push({ step: s.id, chip: r.chip, report: r.report });
     c = r.chip;
     if (s.id === upTo) break;
+    if (s.id === BOND.after && throughBond(c.plan).length) {
+      const b = bond(c);
+      out.push({ step: BOND.id, chip: b.chip, report: b.report });
+      c = b.chip;
+      if (upTo === BOND.id) break;
+    }
   }
   return out;
 }
@@ -171,5 +244,6 @@ export function fabOf(made, care) {
     iso: D.air.iso, air: D.air.perM3, defects: D.specks,
     fid: { spread: C('litho'), pace: C('litho'), defects: C('fabline'), density: { f: 'figures', fact: DENSITY.fact }, area: IDEA('bet'), yield: C('chip'), cost: C('chip') }
   };
+  if (P.route) fab.route = P.route;
   return { fab, die: T.test || null, pack: K.pack || null };
 }
