@@ -61,6 +61,7 @@ src/engines/design.js   your design: one circuit run through the tiny-chip engin
 src/engines/tinychip.js the earlier site's tiny-chip engine: parse, check, synthesize, place, route, fault-test
 src/engines/core.js     the RISC-V core engine: the earlier site's simulator, its ALU made of your slice, checked by test programs
 src/engines/riscv.js    the earlier site's RISC-V assembler and simulator (RV32I)
+src/engines/spec.js     one spec, many architectures: a seeded task (src/data/specs/), one harness, a RISC-V program and spiking neurons measured on the same input (docs/SPECS.md; tested)
 src/engines/alu.js      a slice copied 32 times into a 32-bit ALU; a factory defect in one slice
 src/engines/life.js     your chip's life: why a perfect design still fails (variation, heat, supply dips, ageing, missed defects, weak spots, wear, radiation) in a phone, a car or a data centre (tested)
 src/engines/xray.js     chip X-ray: each dive's chip read as a die photo, where its area goes, and its kinds of block to find (blocks drawn in scenes.js; tested)

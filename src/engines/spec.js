@@ -1,0 +1,245 @@
+/* One spec, many architectures (#667, docs/SPECS.md): a task set once, solved by machines built on different
+   principles, all run on the same input through the same harness and measured the same way. Pure logic, no DOM, no
+   words; tests in tests/spec.test.mjs.
+
+   The first spec is `event` (src/data/specs/event.js): a synthetic sensor stream, seeded, with labelled events.
+   Two implementations so far:
+     core  a program for the lab's RISC-V core (riscv.js), every add, subtract, compare and branch through 32 copies of
+           the ALU slice (alu.js, the plan's right slice from design.js). It takes one sample every tick from the
+           converter's register, keeps a fast and a slow running average, and reports an event when the two part by
+           more than a threshold. Its instructions and cycles are counted by the simulator.
+     snn   a send-on-delta encoder (two comparators: a spike up or down when the signal has moved a step since the
+           last spike) feeding six leaky integrate-and-fire neurons (paradigms.js lif) that differ only in their gain,
+           and one readout neuron that fires when enough of them fire together. Its spikes are counted.
+
+   The harness measures, with NeuroBench's split of correctness and complexity: precision, recall and F1 against the
+   labels; latency from onset to detection (ticks, and the core's cycles inside the tick); footprint (bytes),
+   operations and activation sparsity; energy (operations times the lab's energy per operation, E16 in paradigms.js);
+   the cost of input and output (conversions and the converter's energy, FOM below); adaptability (what
+   has to change when the event's shape changes, variant B, and the F1 before and after).
+
+   Every figure carries its mark of how true it is ({ f, by, fact? }, src/data/fidelity.js): the signal is an idea
+   (synthetic), the runs are computed by their engines, the energies by the lab's model of each part. The rule: each
+   implementation is tuned on the first half of variant A only and scored on the second half, never on what it was
+   tuned on. */
+import RV from './riscv.js';
+import { buildSlice, makeALU } from './alu.js';
+import { solutionOf } from './design.js';
+import { rng, gauss, lif, E16 } from './paradigms.js';
+import { SPECS } from '../data/specs/event.js';
+
+export { SPECS };
+
+/* ---------- the input: one seeded signal, the same for every implementation ---------- */
+/* the onsets and heights of the events, drawn once from the seed (the same for every variant) */
+function eventsOf(spec) {
+  const r = rng(spec.seed), half = spec.length / 2, H = spec.halves, out = [];
+  for (const start of [0, half]) {
+    let t = start + H.lead;
+    while (t <= start + half - H.tail) {
+      out.push({ at: t, amp: spec.amp[0] + r() * (spec.amp[1] - spec.amp[0]) });
+      t += H.gap[0] + Math.floor(r() * (H.gap[1] - H.gap[0] + 1));
+    }
+  }
+  return out;
+}
+/* the stream for a variant: { x: values 0..2^bits-1, one per tick, labels: the onsets (ticks), half } */
+export function signalOf(spec, variant = 'A') {
+  const V = spec.variants[variant], N = spec.length, ev = eventsOf(spec), top = 2 ** spec.bits - 1;
+  const r = rng(spec.seed * 7919 + 1), s = new Float64Array(N);
+  for (let t = 0; t < N; t++) s[t] = spec.baseline + spec.drift.amp * Math.sin(2 * Math.PI * t / spec.drift.period) + spec.noise * gauss(r);
+  for (const e of ev) for (let t = e.at; t < N; t++) {
+    const k = t - e.at, h = k < V.rise ? e.amp * (k + 1) / V.rise : e.amp * Math.exp(-(k - V.rise + 1) / V.decay);
+    if (k >= V.rise && h < 0.01) break;
+    s[t] += h;
+  }
+  const x = Array.from(s, v => Math.max(0, Math.min(top, Math.round(v))));
+  return { x, labels: ev.map(e => e.at), amps: ev.map(e => e.amp), half: N / 2, window: V.window, variant };
+}
+
+/* ---------- correctness: each detection matches at most one label, the earliest unmatched one it can ---------- */
+/* a detection d finds onset L when L <= d <= L + window */
+export function score(detections, labels, window) {
+  const used = new Set(), pairs = [];
+  for (const d of [...detections].sort((a, b) => a - b)) {
+    const L = labels.find(l => !used.has(l) && l <= d && d <= l + window);
+    if (L !== undefined) { used.add(L); pairs.push([L, d]); }
+  }
+  const tp = pairs.length, fp = detections.length - tp, fn = labels.length - tp;
+  const precision = detections.length ? tp / detections.length : 0, recall = labels.length ? tp / labels.length : 0;
+  const f1 = precision + recall ? 2 * precision * recall / (precision + recall) : 0;
+  return { tp, fp, fn, precision, recall, f1, pairs };
+}
+/* the score on one part of the stream: labels from lo to hi, and the detections from lo to hi plus a window */
+function scorePart(dets, sig, lo, hi) {
+  return score(dets.filter(d => d >= lo && d < hi + sig.window), sig.labels.filter(l => l >= lo && l < hi), sig.window);
+}
+
+/* ---------- implementation 1: a program on the lab's RISC-V core ---------- */
+let ALU = null;
+/* the core's ALU: the plan's right slice, 32 copies chained carry to carry */
+export const coreALU = () => ALU || (ALU = makeALU(buildSlice(solutionOf('alu')).table));
+/* the program, its settings written in: th the threshold, kf and kb the shifts of the fast and slow averages (each
+   average is kept scaled by 2^k, so it loses nothing: A += x - (A >> k)). It waits for each sample with ebreak, which
+   the harness takes as "wait for the next tick" (the simulator has no wfi). The first sample sets both averages; after
+   a detection it waits until the averages come back within half the threshold before it can detect again. */
+export function coreSource(p, C) {
+  return [
+    'li s0, ' + C.adc, 'li s1, ' + C.mail, 'li s2, ' + p.th, 'li s3, ' + (p.th >> 1), 'li s4, 0', 'li s5, 1',
+    'ebreak',
+    'lbu t0, 0(s0)', 'slli s6, t0, ' + p.kf, 'slli s7, t0, ' + p.kb,
+    'loop:', 'ebreak', 'addi s4, s4, 1', 'lbu t0, 0(s0)',
+    'srai t1, s6, ' + p.kf, 'sub s6, s6, t1', 'add s6, s6, t0',
+    'srai t1, s7, ' + p.kb, 'sub s7, s7, t1', 'add s7, s7, t0',
+    'srai t1, s6, ' + p.kf, 'srai t2, s7, ' + p.kb, 'sub t3, t1, t2',
+    'beqz s5, rearm', 'blt t3, s2, loop', 'sw s4, 0(s1)', 'li s5, 0', 'j loop',
+    'rearm:', 'blt t3, s3, arm', 'j loop',
+    'arm:', 'li s5, 1', 'j loop'
+  ].join('\n');
+}
+/* steps before the first sample, on the first tick, and on a tick when nothing happens (worked out by hand from the
+   program above: li of the mailbox is two instructions, every other li one; each tick ends on the next ebreak) */
+export const CORE_STEPS = { setup: 8, first: 4, quiet: 14 };
+function stepToHalt(m, prog, limit) {
+  const out = [];
+  for (let i = 0; !m.halted && i < limit; i++) { const r = RV.step(m, prog); if (!r) break; out.push(r); }
+  return out;
+}
+export function runCore(x, p, spec) {
+  const C = spec.core, P = RV.assemble(coreSource(p, C), {});
+  if (P.errs.length) throw new Error('spec core: ' + P.errs[0].m);
+  const m = RV.machine(P.prog, null, { alu: coreALU() }), limit = C.cyclesPerTick * 16;
+  stepToHalt(m, P.prog, limit);
+  const dets = [], cyclesIn = [], perTick = [];
+  let mem = 0;
+  for (let k = 0; k < x.length; k++) {
+    RV.st(m, C.adc, 1, x[k]); m.halted = false;
+    const c0 = m.cycles;
+    for (const r of stepToHalt(m, P.prog, limit)) {
+      if (r.act.mem) mem++;
+      if (r.act.mem === 'w' && r.memA === C.mail) { dets.push(k); cyclesIn.push(m.cycles - c0); if (r.b !== k) throw new Error('spec core: wrong tick in the mailbox'); }
+    }
+    if (m.err) throw new Error('spec core: ' + m.err.m);
+    perTick.push(m.cycles - c0);
+  }
+  const regs = new Set();
+  for (const e of P.prog) for (const f of ['rd', 'rs1', 'rs2']) if (e[f]) regs.add(e[f]);
+  return {
+    dets, cyclesIn, perTick, steps: m.steps, cycles: m.cycles, aluOps: m.aluOps, mem, counts: { ...m.counts },
+    words: P.prog.map(e => e.word), footprint: P.prog.length * 4 + regs.size * 4,
+    overrun: perTick.filter(c => c > C.cyclesPerTick).length, worst: Math.max(...perTick)
+  };
+}
+
+/* ---------- implementation 2: a population of spiking neurons ---------- */
+/* send-on-delta: a spike up (or down) when the signal has moved `delta` steps above (below) the level of the last
+   spike, at most one a tick on each channel; two comparators decide every tick */
+export function deltaEncode(x, delta) {
+  let ref = x[0], spikes = 0;
+  const up = [], down = [];
+  for (const v of x) {
+    let u = 0, d = 0;
+    if (v - ref >= delta) { u = 1; ref += delta; } else if (ref - v >= delta) { d = 1; ref -= delta; }
+    up.push(u); down.push(d); spikes += u + d;
+  }
+  return { trains: [up, down], spikes, comparisons: 2 * x.length };
+}
+export function runSnn(x, p, spec) {
+  const S = spec.snn, n = S.gains.length, enc = deltaEncode(x, p.delta);
+  /* the population: each neuron adds its gain for a spike up and takes it away for a spike down */
+  const pop = lif(enc.trains, S.gains.map(g => [g, -g]), { threshold: 1, leak: p.leak });
+  /* the readout: one neuron that hears every neuron of the population, and fires when k of them fire close together */
+  const ro = lif(pop.S, [S.gains.map(() => 1)], { threshold: p.k, leak: S.readoutLeak });
+  const dets = [];
+  ro.S[0].forEach((s, t) => { if (s && (!dets.length || t - dets[dets.length - 1] >= S.dead)) dets.push(t); });
+  /* 16-bit numbers: the weights (population and readout), the potentials, the encoder's level, and the settings
+     (delta, leak, k, the readout's leak and rest) */
+  const numbers = 2 * n + n + (n + 1) + 1 + 5;
+  return {
+    dets, enc, pop, ro, events: pop.events + ro.events, dense: pop.dense + ro.dense,
+    popSpikes: pop.counts.reduce((a, b) => a + b, 0), footprint: numbers * 2
+  };
+}
+
+/* ---------- the harness ---------- */
+const GRID_KEYS = { core: ['th', 'kf', 'kb'], snn: ['delta', 'leak', 'k'] };
+const RUN = { core: runCore, snn: runSnn };
+export const IMPLS = Object.keys(RUN);
+/* every setting of an implementation's grid, in order */
+export function gridOf(impl, spec) {
+  const G = spec[impl].grid;
+  return GRID_KEYS[impl].reduce((all, key) => all.flatMap(p => G[key].map(v => ({ ...p, [key]: v }))), [{}]);
+}
+/* tune on the first half of a variant only: the setting with the best F1 there (a tie goes to the fewer operations,
+   then to the first in the grid) */
+export function tune(impl, spec, variant = 'A', sig = signalOf(spec, variant)) {
+  let best = null;
+  for (const p of gridOf(impl, spec)) {
+    const r = RUN[impl](sig.x, p, spec), f1 = scorePart(r.dets, sig, 0, sig.half).f1, ops = impl === 'core' ? r.steps : r.events;
+    if (!best || f1 > best.f1 + 1e-12 || (Math.abs(f1 - best.f1) <= 1e-12 && ops < best.ops)) best = { p, f1, ops };
+  }
+  return { params: best.p, f1: best.f1 };
+}
+/* the energy of one counted operation, in pJ: a register (or local memory) access and an add (E16, 45 nm, 16-bit) */
+export const E_OP = E16.rf + E16.add;
+/* the converter: one conversion of `bits` bits costs FOM · 2^bits (joules); a comparator decides one bit. FOM is the
+   lab's figure of merit for a converter, CONST.fom of analog.js: that file belongs to the labs' views
+   (scripts/smoke/owners.mjs), which a core engine may not import, so the figure is repeated here and
+   tests/spec.test.mjs checks the two agree */
+export const FOM = 20e-15;
+export const E_SAMPLE = bits => FOM * 2 ** bits * 1e12;
+const mark = (v, by, fact) => (fact ? { v, f: 'computed', by, fact } : { v, f: 'computed', by });
+const mean = a => (a.length ? a.reduce((s, v) => s + v, 0) / a.length : 0);
+
+/* every metric of one implementation on one stream, with its settings; correctness on the second half (never tuned on),
+   the counts over the whole stream */
+export function measure(impl, spec, sig, params) {
+  const r = RUN[impl](sig.x, params, spec), by = impl === 'core' ? 'riscv' : 'paradigms', N = sig.x.length;
+  const sc = scorePart(r.dets, sig, sig.half, spec.length), lat = sc.pairs.map(([L, d]) => d - L);
+  const ops = impl === 'core' ? r.steps : r.events, energy = ops * E_OP;
+  const conversions = impl === 'core' ? N : r.enc.comparisons, io = impl === 'core' ? N * E_SAMPLE(spec.bits) : r.enc.comparisons * E_SAMPLE(1);
+  const M = {
+    precision: mark(sc.precision, by), recall: mark(sc.recall, by), f1: mark(sc.f1, by),
+    latency: mark(mean(lat), by), latencyMax: mark(lat.length ? Math.max(...lat) : 0, by),
+    footprint: mark(r.footprint, by), ops: mark(ops, by), opsPerTick: mark(ops / N, by),
+    sparsity: mark(impl === 'core' ? 0 : 1 - r.events / r.dense, by),
+    energy: mark(energy, 'paradigms', 'energy-moving-data'),
+    conversions: mark(conversions, by), ioEnergy: mark(io, 'analog'), ioShare: mark(io / (io + energy), 'analog'),
+    outputs: mark(r.dets.length, by)
+  };
+  if (impl === 'core') {
+    const inHalf = r.dets.map((d, i) => [d, r.cyclesIn[i]]).filter(([d]) => sc.pairs.some(pr => pr[1] === d)).map(([, c]) => c);
+    Object.assign(M, { latencyCycles: mark(mean(inHalf), by), cycles: mark(r.cycles, by), aluOps: mark(r.aluOps, by), worstCycles: mark(r.worst, by), overrun: mark(r.overrun, by) });
+  } else {
+    Object.assign(M, { spikesIn: mark(r.enc.spikes, by), spikesOut: mark(r.popSpikes, by) });
+  }
+  return { impl, variant: sig.variant, params, input: sig.x, dets: r.dets, score: sc, metrics: M, run: r };
+}
+/* what has to change when the event's shape changes: the core counts the program's instruction words that differ, the
+   spiking population the settings that differ */
+function changes(impl, spec, a, b) {
+  if (impl === 'core') {
+    const wa = RV.assemble(coreSource(a, spec.core), {}).prog.map(e => e.word), wb = RV.assemble(coreSource(b, spec.core), {}).prog.map(e => e.word);
+    return { changed: wa.filter((w, i) => w !== wb[i]).length, of: wa.length, unit: 'words' };
+  }
+  const keys = GRID_KEYS.snn;
+  return { changed: keys.filter(k => a[k] !== b[k]).length, of: keys.length + spec.snn.gains.length + 2, unit: 'settings' };
+}
+/* one implementation through the whole harness: tuned on A's first half, measured on A, then on B as it is, then tuned
+   again on B's first half and measured */
+export function runImpl(impl, spec, sigs = { A: signalOf(spec, 'A'), B: signalOf(spec, 'B') }) {
+  const t = tune(impl, spec, 'A', sigs.A), A = measure(impl, spec, sigs.A, t.params);
+  const before = measure(impl, spec, sigs.B, t.params), tb = tune(impl, spec, 'B', sigs.B), after = measure(impl, spec, sigs.B, tb.params);
+  const ch = changes(impl, spec, t.params, tb.params), by = impl === 'core' ? 'riscv' : 'paradigms';
+  return {
+    impl, params: t.params, A, B: { before, after, params: tb.params },
+    adapt: { f1Before: mark(before.metrics.f1.v, by), changed: mark(ch.changed, by), of: mark(ch.of, by), unit: ch.unit, f1After: mark(after.metrics.f1.v, by) }
+  };
+}
+/* the spec, every implementation on the same two streams (each made once) */
+export function compare(spec = SPECS.event) {
+  const sigs = { A: signalOf(spec, 'A'), B: signalOf(spec, 'B') };
+  const out = { spec: spec.id, signal: { f: 'idea' }, sigs, labels: sigs.A.labels.length };
+  for (const impl of IMPLS) out[impl] = runImpl(impl, spec, sigs);
+  return out;
+}
