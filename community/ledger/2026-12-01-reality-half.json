@@ -1,0 +1,17 @@
+{
+  "kind": "reality",
+  "on": "p-b0aa2a427826",
+  "part": "half",
+  "code": "sum = a ^ b;\ncarry = a & b;",
+  "tool": "yosys",
+  "version": "0.70+188",
+  "agrees": true,
+  "lab": 2,
+  "outside": 2,
+  "delta": 1,
+  "by": "Reality Port",
+  "github": "focusxyz11",
+  "made": "program",
+  "ai": "Run by scripts/reality.mjs on Yosys (@yowasp/yosys 0.71.188-dev.1267), started by Claude (an AI agent) in the nightly build. The numbers are what Yosys printed; no language model judged them.",
+  "words": "Yosys proved the design gives the truth table on every input, as the lab says. Cells after synthesis: Yosys 2, the lab 2."
+}

@@ -1,0 +1,15 @@
+{
+ "card": "#/q/vn",
+ "level": {
+  "href": "#/on/vn/dive/gate",
+  "name": "Gate",
+  "place": "inside every chip"
+ },
+ "rung": {
+  "href": "#/stack/gate",
+  "name": "Gate"
+ },
+ "asks": [
+  "#/on/vn/dive/gate"
+ ]
+}

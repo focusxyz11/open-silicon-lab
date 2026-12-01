@@ -65,15 +65,49 @@ export const FORK_BY = 'arch';
 export const GENE_RUNGS = { carrier: ['atom', 'switch', 'gate'], where: ['block', 'machine'], told: ['chip'], shape: ['machine'] };
 
 /* the fine settings, rung by rung: what you change on a rung without changing the recipe */
-export const FINE_OF = { atom: ['mat'], switch: ['shape', 'mech', 'V', 'care'], gate: ['lib'], block: ['adder', 'vote', 'regs'], chip: ['stages'], machine: ['ui', 'pitch', 'sink'], mind: ['bits'] };
-/* the choices of each fine setting but the switch engine's three (mat, shape, mech: its MATERIALS, SHAPES and MECHS) */
-export const CHOICES = { care: [0, 1, 2], lib: ['nand', 'rich'], adder: ['ripple', 'look'], vote: [0, 1], regs: [8, 16, 32], stages: [1, 3, 5], ui: [0, 1, 2], bits: [1, 2, 4, 8], pitch: [20, 9, 6, 4.5], sink: ['plate', 'silicon'] };
+export const FINE_OF = { atom: ['mat'], switch: ['shape', 'mech', 'V', 'care'], gate: ['lib', 'metal'], block: ['adder', 'vote', 'regs', 'tier', 'route', 'cell'], chip: ['stages', 'power'], machine: ['ui', 'pitch', 'sink'], mind: ['bits', 'format'] };
+/* the choices of each fine setting but the switch engine's three (mat, shape, mech: its MATERIALS, SHAPES and MECHS) and
+   the memory tier's matter (tier: 'none', memory beside the chip, or one of the same MATERIALS, a tier of memory built on
+   the logic; #692). route: how that tier is made, bonded on or built in place (src/engines/tiers.js ROUTES). sink: the
+   package's cooling, a ladder of coolers from a lidded cold plate to two-phase immersion (#695, src/engines/tiers.js
+   COOLERS). metal: the gate's wire metal (#696): copper as today, copper with a ruthenium-cobalt liner, ruthenium vias
+   in the bottom layers, ruthenium with air gaps, molybdenum contacts (each an innovation, src/data/inventions.js, read
+   by src/engines/path.js metalOf). power: how the chip is fed, from the front as today or from the back (#696, the
+   innovation bspdn). cell: the memory device a memory tier holds (#697): the tier's own switches as a gain cell, as
+   today, or SRAM, STT- or SOT-MRAM, a ferroelectric capacitor, an IGZO cell, phase-change memory or 4F² DRAM (each an
+   innovation, judged by src/engines/tiers.js deviceOf). pitch: the bonds' pitch in µm (#698): microbumps at 20, hybrid
+   bonds at 9 and 6 in products and 4.5 planned, 1 die-to-wafer and 0.2 wafer-to-wafer in labs (each of the last two an
+   innovation; 0.2 is reached only by joining whole wafers, src/engines/tiers.js bondOf). format: the number format of
+   the mind's weights (#700, FORMATS below): plain integers at the width bits sets, as today, or a format with a scale
+   shared by each block of weights, which sets its own width */
+export const CHOICES = { care: [0, 1, 2], lib: ['nand', 'rich'], adder: ['ripple', 'look'], vote: [0, 1], regs: [8, 16, 32], stages: [1, 3, 5], ui: [0, 1, 2], bits: [1, 2, 4, 8], pitch: [20, 9, 6, 4.5, 1, 0.2], sink: ['plate', 'single', 'twophase', 'direct', 'silicon', 'immerse'], route: ['bond', 'mono'], metal: ['cu', 'ruco', 'ruvia', 'rugap', 'mo'], power: ['front', 'back'], cell: ['gain', 'sram', 'stt', 'sot', 'fecap', 'igzo', 'pcm', 'dram'], format: ['int', 'mxint8', 'mxfp6', 'mxfp4', 'nvfp4'] };
 /* the supply voltage, volts: least and most */
 export const V_RANGE = [0.15, 1];
 /* the lab's example: today's silicon fin at 0.70 V on a line run with today's care, a library of NAND gates, a ripple
-   adder with no vote, 32 registers, one stage, the middle number of units, eight-bit weights; the package (#500, set at
-   the line's Package station: src/engines/tiers.js) bonds stacked tiers at 9 µm and cools them with a cold plate */
-export const EXAMPLE = { mat: 'si', shape: 'fin', mech: 'therm', V: 0.70, care: 1, lib: 'nand', adder: 'ripple', vote: 0, regs: 32, stages: 1, ui: 1, bits: 8, pitch: 9, sink: 'plate' };
+   adder with no vote, 32 registers and its memory beside the chip (no tier of memory on the logic), one stage, the
+   middle number of units, eight-bit weights, copper wires and power fed from the front (#696), a gain cell if a memory
+   tier is named (#697); the package (#500, set at the line's Package station: src/engines/tiers.js) bonds stacked tiers
+   at 9 µm and cools them with a lidded cold plate */
+export const EXAMPLE = { mat: 'si', shape: 'fin', mech: 'therm', V: 0.70, care: 1, lib: 'nand', metal: 'cu', adder: 'ripple', vote: 0, regs: 32, tier: 'none', route: 'bond', cell: 'gain', stages: 1, power: 'front', ui: 1, bits: 8, format: 'int', pitch: 9, sink: 'plate' };
+/* the number formats of the mind's weights (#700; docs/PATH.md, "Number formats at the mind"): each value of a block of
+   weights is stored in bits, and the block shares one scale of scale bits (block values to a scale), so a weight costs
+   bits + scale / block to fetch. rule: how often the network is right, the format's accuracy rule as measured (reported,
+   in preprints): full, as at full width (MXINT8 about FP32; MXFP6 about FP32 once finetuned, after); fp8, as at eight
+   bits (NVFP4 about FP8 with its recipe: Hadamard transforms, stochastic rounding, a few layers kept wide); collapse,
+   cast straight to it a small network falls to a guess (MXFP4: MobileNet v2 fell to 0.25%). int, today's: plain
+   integers at the width bits sets, its accuracy the model's ACC. The lab's network is small, so a direct cast to MXFP4
+   collapses it. */
+export const FORMATS = {
+  int: { bits: null, block: 1, scale: 0, rule: 'int' },
+  mxint8: { bits: 8, block: 32, scale: 8, rule: 'full', fact: 'fmt-mx' },
+  mxfp6: { bits: 6, block: 32, scale: 8, rule: 'full', after: 'finetune', fact: 'fmt-mx' },
+  mxfp4: { bits: 4, block: 32, scale: 8, rule: 'collapse', fact: 'fmt-mx' },
+  nvfp4: { bits: 4, block: 16, scale: 8, rule: 'fp8', after: 'recipe', fact: 'fmt-nvfp4' }
+};
+/* energy an answer at Google's two boundaries (#700, facts.json fmt-google-answer, a claim): a median prompt 0.10 Wh on
+   the accelerators alone, 0.24 Wh for the whole system (its hosts, idle machines, cooling and power). The carry's
+   mind is the chips' boundary; the system's is it times their ratio */
+export const ANSWER_WH = { chips: 0.10, system: 0.24, fact: 'fmt-google-answer' };
 /* the line's care: 0 hurried, 1 today's (the example), 2 careful. Each is a setting of the fab's engines:
      dose   the EUV print's dose, mJ/cm² (litho.js euv: the example is its default). Fewer photons, a noisier print, so
             wider-spread copies; more photons, a slower scanner, so dearer wafers.

@@ -246,6 +246,18 @@ physics* there too). A test checks every pair
 has a shape and its question, and that every front names an engine function that gives both its measures. Attempts at a
 front kept in the ledger, each a point on its chart, are a task of their own.
 
+## The discussions, an inbox
+
+Each core question has one GitHub discussion in the category *Core questions* (#663), drafted as files in
+`docs/discuss/` (`<id>.md`, written by `docs/discuss/make.mjs` from the card's words, the meetings, the field's questions
+and an authored set of branches; pictures taken from the cards by `docs/discuss/capture.mjs`) and posted only when the
+owner runs *Post discussions*. They are an **inbox** (plan #672): the community's real form is to be a living question
+map inside the lab, on each card (#684). Each thread has the same ten parts, its map drawn in Mermaid (the question, its
+branches, the questions it meets), and never an answer; the reply form (`.github/DISCUSSION_TEMPLATE/core-questions.yml`)
+asks for something noticed, something tried, or a question behind the question, and which branch it touches. Each card
+(`#/q/<id>`) has a *Discuss* link to the category (`qc.ui.discuss`). The twice-monthly review turns the questions behind
+the question that keep coming back into new branches (`docs/discuss/README.md`).
+
 ## On the map
 
 The map of stations (`#/stations`, `src/data/home.js`) draws the questions as threads through its stations, one at a

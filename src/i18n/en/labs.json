@@ -1351,6 +1351,7 @@
  "sw.mat.mos2": "Molybdenum disulfide",
  "sw.mat.cnt": "Carbon nanotubes",
  "sw.mat.graphene": "Graphene",
+ "sw.mat.oxide": "Oxide (IGZO)",
  "sw.mat.own": "Invent your own",
  "sw.own.lead": "Set your material's numbers. They must sit within the band the known materials make: a bigger gap tends to mean slower carriers.",
  "sw.own.eg": "Band gap",

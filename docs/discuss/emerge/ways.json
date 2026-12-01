@@ -1,0 +1,16 @@
+{
+ "card": "#/q/emerge",
+ "level": {
+  "href": "#/on/emerge/dive/block",
+  "name": "Block",
+  "place": "inside every chip"
+ },
+ "rung": {
+  "href": "#/stack/gate",
+  "name": "Gate"
+ },
+ "asks": [
+  "#/on/emerge/dive/atom",
+  "#/on/emerge/dive/block"
+ ]
+}

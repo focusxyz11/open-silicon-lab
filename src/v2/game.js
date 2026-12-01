@@ -229,7 +229,8 @@ export function entryWords(e, s) { const W = world(s), T = W.byId[e.of];
     : e.kind === 'try' ? t('ledger.rec.try', { title: T.title, n: e.facts.cases })
     : e.kind === 'gene' ? t('ledger.rec.gene', { name: e.name })
     : e.kind === 'purpose' ? t('ledger.rec.purpose', { name: e.name })
-    : e.kind === 'report' ? t('ledger.rec.report', { say: t('report.say.' + e.say), at: e.at, words: e.words }) : e.kind === 'fix' ? t('ledger.rec.fix', { words: e.words }) : e.q; }
+    : e.kind === 'report' ? t('ledger.rec.report', { say: t('report.say.' + e.say), at: e.at, words: e.words }) : e.kind === 'fix' ? t('ledger.rec.fix', { words: e.words })
+    : e.kind === 'reality' ? t(e.agrees ? 'ledger.rec.reality' : 'ledger.rec.realityNot', { tool: t('fid.tool.' + e.tool), version: e.version, job: t('design.proj.' + e.part + '.t'), lab: fmtNum(e.lab), outside: fmtNum(e.outside) }) : e.q; }
 /* break a design: a challenge made by the ledger itself, for every clocked design that stands, and kept for the
    broken ones, so anyone can find the case again */
 function breakOf(id, s) { const e = world(s).byId[id]; if (!e || e.kind !== 'design' || !e.ok) return null; const n = needOf(e.piece);

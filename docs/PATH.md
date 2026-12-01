@@ -52,7 +52,7 @@ built.
 | Atom → switch | the material: gap, electron and hole mobility, traps |
 | Switch → gate | lowest clean voltage, threshold, swing, spread of the copies, on-current, both carriers or not, survives the line |
 | Gate → block | delay and energy per gate at your voltage, the chance a copy fails, switches per gate, the area a gate takes against a gate of fins (a stacked pair about half, #499) |
-| Block → chip | ALU delay, energy an operation, wrong operations; register read delay, energy, wire share |
+| Block → chip | ALU delay, energy an operation, wrong operations; register read delay, energy, wire share; its memory beside the chip or on a tier of its own matter (#692) |
 | Chip → machine | clock, cycles an instruction, energy an instruction, wrong instructions |
 | Machine → mind | instructions a second, energy an instruction with memory, power, share spent moving data |
 | Every rung | **moving**, the share of its energy spent moving bits, and **heat**, its power over its own area (W a cm², #494) |
@@ -99,6 +99,149 @@ die, so a stacked machine computing near memory runs at about 40% of its pace; c
 full pace, and then microbumps hold it to 75% (its tiers wait on their links) where hybrid bonds do not. Today's one die
 has no tiers to bond and sheds all it makes: neither setting changes it. The stacked shape's season-2 numbers assume
 coolant between its tiers (`SHAPE_AT`) and the package's defaults leave them where they are (`tests/arch.test.mjs`).
+
+**Each tier its own matter** (#692, 1 December 2026; from the frontier research, `docs/reviews/frontier-2026-12.md`, and
+the MoS₂ prototype, plan #691). The carry used to hold one material per stack, so the most important pattern of 2026,
+memory or logic of oxide or a 2D sheet built *above* finished silicon, could only be faked with the *where* gene. Now the
+block's memory may be built as a tier of its own matter, on the logic: two fine settings of the block (`tier`, a material
+of `MATERIALS` in `src/engines/switch.js` or `none`, memory beside the chip as today; `route`), judged by `tierOf` in
+`src/engines/tiers.js`:
+
+| Route | What it allows | What it costs |
+| --- | --- | --- |
+| Built in place (`mono`) | only matter whose own making stays under the back end's 400 °C (`beol-heat`): MoS₂ grown below 300 °C (`mat-mos2`), nanotubes laid at 200 °C (`cnt-200c`), an oxide made at room temperature (`mat-oxide`). Silicon needs its 1,050 °C anneal: refused | nothing to join |
+| Bonded (`bond`) | any matter that switches, made on its own wafer | a bond for every bit that crosses (`BOND_PJ`, `hybrid-bond-pjbit`) and one join that holds 99 times in 100 (the split bet's `JOIN`): the chip's yield falls and its cost rises |
+
+A tier that can be made puts the memory a short trip from the sums: a stack computing *far* now computes *near*, with
+the near place's trip, distance and energy (`TRIP`, `CARRY.where`, `forkEnergy` in `src/engines/arch.js`), so a tier and
+the *where* gene share one factor and cannot drift apart. That factor is a guess, so every rung from the block up is
+marked one. A tier that cannot be made (silicon in place, graphene that never turns off, a matter no source gives a
+making heat for) is refused and left out: the rest carries as without it, and `carry().refused` says why
+(`{ rung: 'block', part: 'memory', mat, route, why: 'heat', make: 1050, limit: 400 }`). The whole stack of tiers, bottom
+first, is `carry().rungs.machine.more.stack` (`tiersOf`): the logic made at the front end, any more logic tiers bonded on
+(the stacked shape's four), then the memory tier. The switch engine gained an eighth material, **oxide** (IGZO, In₂O₃:
+gap above 3 eV, electrons above 10 cm²/V·s, no holes, `mat-oxide`), and three fields for every material: `make`, the
+hottest step its own making needs (`makeOf`: a crystal made at the front meets the 1,050 °C anneal); `ioff`, the least
+current it leaks where measured (an oxide's 3×10⁻¹⁹ A/µm, `igzo-ioff`); and `partner`, how it gets its partner switch
+(`both`, `doping` for nanotubes, `weak` for 2D sheets and gallium nitride, `second`, `none` for oxides).
+
+The prototype's cases come out of the engine (`tests/path.test.mjs`): as a swap, MoS₂ is worse at every rung (the
+clock 731 → 29 MHz, energy an answer 97 → 105 nJ, since 96% of it moves data); above the wiring as memory near the
+logic, energy an answer falls 32% (66 nJ) and answers a second rise 55%; with the sums in that memory (*where* in), 65%
+(34 nJ). Not yet counted, left to the next tasks: the memory tier's own heat and its bond layer in the heat's path (#695,
+#697), the memory device a tier holds and its endurance (#697), the bond route and pitch of a memory tier at the package
+(#698), and the tier's matter changing the memory's speed or energy (it is the near place's today). Your stack draws it as
+the ripple (#694, below); the open port (`whatIf` in `src/engines/api.js`) takes it as any fine setting.
+
+**Heat: average and hotspot, and a ladder of coolers** (#695, 1 December 2026; from the frontier research). Heat was one
+number, about what a cold plate takes off a chip (150 W a cm²). That is right for a lidded plate (Lightmatter measured
+147, `heat-cooler-plate`), but what binds in 2026 is the chip's **hotspots** and the cooler chosen: TSMC's
+direct-to-silicon test averaged about 320 W a cm² with hotspots near 1,460 (`heat-direct-si`), so a chip's hotspots run
+about `HOT` = 4.6 times its average (derived). The package's cooling (`sink`, a fine setting of the machine) is now a
+**ladder of coolers** (`COOLERS`, `coolerOf` in `src/engines/tiers.js`), each with an average and a hotspot flux it takes:
+
+| Cooler | Average, W a cm² | Hotspot | Evidence |
+| --- | --- | --- | --- |
+| A lidded cold plate (`plate`, today's) | 150 | 4.6 × | measured 147 (`heat-cooler-plate`) |
+| The best single-phase plate (`single`) | 200 | 4.6 × | reported (`heat-cooler-ladder`) |
+| A two-phase plate (`twophase`) | 300 | 4.6 × | reported (`heat-cooler-ladder`) |
+| Water on the silicon (`direct`) | 320 | 1,460 | reported (`heat-direct-si`) |
+| Channels in the silicon (`silicon`) | 450 | 4.6 × | the claim of 3 × (`in-chip-cooling`); measured, a resistance 0.40 to 0.49 × the plate's (`heat-microfluidic-r`), kept apart |
+| Two-phase immersion (`immerse`) | 1,500 | 4.6 × | an estimate (`heat-immersion`) |
+
+A single-phase cooler is held under OCP's ceiling (`CAP`, about 4 kW a reticle die, 470 W a cm², `heat-ocp-cap`). Its
+resistance to the coolant is the plate's over its average against the plate's, so the tiers model sheds more with each
+step (`shedOf`). The bond layer depends on its kind (`bondR`): microbumps joined by thermocompression (20 µm) are 19%
+more resistive than hybrid bonds (Samsung measured 19 to 29%, `heat-hybrid-bond`). The machine hands up its average heat
+as before; `more.pack` adds `hot` (the hotspot flux, `heat` × the chip's hotspot factor), `hotLimit` (the cooler's
+hotspot flux at its shed) and `heatBy`, which of the two would bind first (`average` or `hotspot`). The machine runs at
+the lower of its links, its average over the limit, and its hotspots over theirs. Today's chip and the plate match
+(both 4.6), so today's example is unchanged at the lidded plate (`tests/path.test.mjs`; the 59% at 1 V of
+`tests/verdict.test.mjs` holds). **The check:** imec's HBM stacked on a GPU (70 → 141.7 °C with about four times the
+bandwidth; 70.8 °C at half the clock with cooling from both sides, `heat-hbm-on-gpu`) comes out of the solver
+(`hbmOnGpu`): 70 (the start), 142.0 and 70.3 °C. The stacked case is a check (twelve dies of memory and a base die on
+microbumps, each making about 1 W a cm², a guess); the eased case leans on a guess for the second plate's path under the
+package (`R_TWO`, three times the top plate's). Each cooler is an innovation with its evidence (`src/data/inventions.js`:
+`cold-plate`, `cold-plate-best`, `two-phase-plate`, `direct-to-silicon`, `in-chip-channels`, `immersion`), named by its
+`choice`. The studio's Package strip shows the six coolers (`sd.pack.sink.*`).
+
+**Wire metal and backside power** (#696, 1 December 2026). Two missing layers, two fine settings. The gate's **wire
+metal** (`metal`): copper as today, a ruthenium-cobalt liner (resistance −25%, `wire-ruco`), ruthenium vias in the bottom
+layers (−60%, a simulation, `wire-ruvia`), ruthenium with air gaps (capacitance −25%, `wire-rugap`), molybdenum contacts
+(−50% against tungsten, `wire-mo`). Each is an innovation with its layer's change (`layer: { r, c }`), and the carry
+turns it into the gate's numbers by the physics rule: cutting capacitance lowers the energy of moving a bit (C V²: the
+wire's share of the energy and the moving share fall), cutting resistance mainly shortens the delay (R C: the wire's
+share of the delay). The wire's share stays the guess `GATE_WIRE` (no source gives one at 2 nm), so a 60% cut on one
+layer is a few percent at the gate, as the research inferred. **Power from the back** (`power`, a fine setting of the
+chip): the innovation `bspdn` now has its carry effect. Its claimed changes are read through `innovate` (faster by the
+cautious 8%, 7% denser, the wafer-cost guess, so the chip and every rung above are marked a guess); the chip's heat
+follows (the same energy faster on less silicon), and its heat catch, imec's +14 °C, becomes the hotspot factor 89/75
+(`hotOf`, the same number as its heat-limit what-if). In one carry it raises the clock, the density and the hotspot heat;
+at 1 V under a plate its hotspots bind first and it runs slower than with power from the front. Left: Intel's
+delivery-loss model (useful share of input power 66% at 1 kW to 42% at 5 kW) is far above the carry's small machine and
+is not counted; `E_WIRE1` in the tiers model stays a guess, unchanged.
+
+**Memory devices and where memory sits** (#697, 1 December 2026). A bit from memory has stopped getting cheaper (ETH's
+independent model: HBM4 at 6.24 to 6.73 pJ a bit, flat against HBM3E, `mem-hbm4-eth`; `MEM_BESIDE` = 7 sits within 12%
+of it, and SK hynix's ">40%" is kept apart as a claim, `mem-hbm4-hynix`; `MEM_CORE` stays a guess), so where memory sits
+is the lever. A memory tier now holds a **memory device** (`cell`, a fine setting of the block): the tier's own switches
+as a gain cell (`gain`, as before), SRAM at N2, STT- and SOT-MRAM, a ferroelectric capacitor, the IGZO 2T0C cell,
+embedded phase-change memory, 4F² DRAM, each an innovation with its device (where it is made, the writes it survives,
+the hottest it keeps its data at, and its write energy, speed, retention and cell area where a source gives them).
+`deviceOf` in `src/engines/tiers.js` judges it as `switch.js` judges graphene: built in place, only a back-end device
+(`stage`: not SRAM, made in the crystal, nor 4F² DRAM, its periphery bonded under it); as working memory near the sums,
+written about `WRITES` = 1,000 times a second (a guess) for five years (`LIFE`), a device that wears out first is refused
+(`wear`: STT-MRAM's 10⁶ writes last minutes; the IGZO cell's 10¹¹, about three years); one no source gives the writes
+for is refused (`unknown`: phase-change memory); one that loses its data below the chip's 110 °C would be (`hot`).
+`carry().refused` says which, with the writes it has and needs. SOT-MRAM built in place above the wiring carries. A tier
+in the logic's heat path makes its hotspots hotter (`memOver`, solved by the tiers model: about 15% more rise on hybrid
+bonds, 18% on microbumps), so moving memory closer cuts the machine's moving share and raises its hotspot heat in the
+same carry. The **placement curve** (`placeOf`) is distance against energy and heat: `MEM_CORE` close by, `MEM_BESIDE`
+across a standard 6.5 mm channel, Marvell's custom 1.5 mm between (`mem-channel`), and the logic's heat raised only
+within its footprint. The *where* gene's far, near and in keep their own numbers; the curve is what they sit on. HBM-PIM
+(−62% energy on one workload, reported) and zHBM (3× claimed) are entries at the machine (`hbm-pim`, `zhbm`). Left: the
+device's own energy and speed do not yet change the tier's numbers (it is the near place's), and the guesses `WRITES`,
+`HBM_W` and `R_TWO` are not yet in `src/data/fidelity.js` `GUESSES` (another file); no view draws the devices yet.
+
+**The package: bond route, link ladder and substrate** (#698, 1 December 2026; from the frontier research). Bond pitch
+is the machine rung's main dial in 2026: bonds a mm² grow as one over its square. The pitch (`pitch`, a fine setting of
+the machine) gains the lab's finest, each on its own fact (`PITCH_FACTS` in `src/engines/tiers.js`): microbumps at 20 µm
+(imec's open kit; products run 36 to 45 µm, `pack-microbump`), hybrid bonds at 9 and 6 µm in products and 4.5 µm
+planned (`hybrid-bond-pitch`), and, shown in labs, **1 µm die-to-wafer** and **0.2 µm wafer-to-wafer**
+(`pack-lab-pitch`; the innovations `hybrid-d2w` and `hybrid-w2w`, named by their `choice`). Two **bond routes** join the
+tiers (`BONDS`, `bondOf`, `pack-bond-route`): *die-to-wafer* places dies tested first, so a stack is lost only when a join
+fails (the split bet's `JOIN`, 0.99, which sits under CoWoS's more than 98% whole, `pack-cowos-yield`); *wafer-to-wafer*
+joins whole wafers untested at the finest pitch, so yield compounds as yᴺ (`wholeOf`: 14 parts at 95% about 49%,
+derived). The route is die-to-wafer unless asked, or unless the pitch is finer than any die is placed (1 µm): 0.2 µm is
+wafers only. At four tiers, 0.2 µm gives 25 times the links of 1 µm and about a third of the whole stacks
+(`tests/tiers.test.mjs`); the machine says so in `more.pack.bond` and `more.pack.whole` (the stacks of its tiers, and a
+memory tier bonded on, that come out whole), never touching the chip below. `LINK_PJ` is now one rung of a **link
+ladder** (`LINKS`, `linkOf`): an organic substrate 0.52 and a silicon interposer 0.29 pJ a bit (`ucie-pjbit`, measured;
+today's), UCIe 3.0 under 0.5 to 0.75 (`pack-ucie3`, the cautious end read), a fan-out bridge 0.24 (`pack-fo-bridge`), a
+hybrid bond 0.02 (`BOND_PJ`); co-packaged optics has no pJ a bit from any source, only an interface cut from about 30 W
+to 9 W (`pack-cpo`, a claim), so it is kept a factor on one interface. The **substrate**, a core of glass (about 10 times
+the wiring density, half the warpage, reported; in volume about 2027 to 2030, a projection: `pack-glass`,
+`pack-glass-when`) or square panels, enters as notes (`glass-core`, `panel`): no source turns it into a carry number yet.
+The tiers lab's dials name no pitch, so its yield and its win are as before; the studio's Package strip shows the two
+new pitches (`sd.pack.pitch.1`, `sd.pack.pitch.0_2`). Left: AMAT/EVG's 98% over a 20-million-link chain at 450 nm and
+Intel's fine-grain wafer-to-wafer at about 60% have no source URL in the research and are not filed; 36 and 25 µm are
+not separate pitches (the Package station's fact for a pitch reads the first choice as the bumps', `src/engines/stations.js`);
+a route the player picks apart from the pitch, the link ladder and the substrate are not shown in a view yet.
+
+**Number formats at the mind** (#700, 1 December 2026; from the frontier research). Formats moved fastest at the mind in
+2026, so the mind's weights take a **number format** (`format`, a fine setting of the mind beside `bits`;
+`src/data/path.js` `FORMATS`): `int`, plain integers at the width `bits` sets (today's, unchanged), or a format with one
+scale shared by each block of weights, which sets its own width and adds that scale to every weight fetched (8 bits for
+32 weights in MX, for 16 in NVFP4). Each has its accuracy rule as measured (preprints, `fmt-mx`, `fmt-nvfp4`): MXINT8 is
+right as often as full width; MXFP6 too, once finetuned (`after`); NVFP4 as often as eight bits, with its recipe
+(Hadamard transforms, stochastic rounding, a few layers wide); MXFP4 cast directly **collapses** a small network
+(MobileNet v2 fell to 0.25%), and the lab's network is small, so the mind falls to a guess and says so
+(`more.collapsed`). Six-bit arithmetic costs `IPM[6]` = 2.5 instructions a multiply-add, between four and eight bits (a
+choice of the model). Every answer's energy is also given at **Google's two boundaries** (`more.boundary`: the chips',
+the carry's own, and the whole system's, 0.24 / 0.10 = 2.4 times; `fmt-google-answer`, a claim). The carry's mind is a
+small network, so only the ratio is borrowed, never Google's watt-hours. Left: the stack view's mind row still shows
+`bits` only (`src/v2/stack/view.js`), and measured against claimed on the carriers waits for a new season
+(`docs/MACHINES.md`).
 
 Every rung opens on the lab's example and becomes *yours* when changed. Any rung can be entered: a spine, not a
 corridor. Every figure carries the lab's mark of how true it is (`src/data/fidelity.js`): the switch is computed by its
@@ -204,6 +347,23 @@ stack does not move: along turns every plate at once (owner, 27 November 2026; g
   *Geometry* at the chip as designed; *Compute beats cleverness* at place and route; *Trust without inspection* at the
   gate's rules and checks; *Fight or use physics* at Print; *The next Moore's law* in the line's care; *Only humans* in
   Arrange; *Efficiency fuels use* in yield and cost.
+
+**The ripple** (#694, 1 December 2026; plan #691: connect, don't add). An innovation applied is a dial let go on the rung
+it enters, and what moved most is its ripple: no new page, no new picture. Built for the block's memory tier (#692): the
+block's controls (as used and as made) hold *How it is made* (bonded on, built in place) and *Memory built on the logic*
+(none, or any matter the switch engine knows, dropped where you like). Letting go is the same `setFine` as every dial,
+so the carry rises from the block (the wave, off under reduced motion) and what moved most names the figures that moved
+(MoS₂ built in place: the machine's and the mind's pace up 55%), each with a bar, better or worse by the verdict engine's
+directions (`BETTER` in `src/engines/verdict.js`). Three things were added, all in `src/v2/stack/diffs.js` and `faces.js`:
+a tier the engine refuses (`carry().refused`) is named first, on the block, with why (silicon's 1,050 °C anneal against the
+wiring's 400 °C); the evidence the change rests on hangs under the first figure as badges by kind (the matter's fact and
+the route's, from `facts.json`; the trip to the memory marked a guess); and the block as made draws the cross-section with
+the tier on its wiring (bonds beneath it when bonded, dashed red and crossed out when refused) and its making's heat as a
+gauge against the back end's limit, its figures the tier's matter and that heat. The phone keeps what moved most without
+the bar or the badges (`docs/PHONE.md`). Not yet a dial: the entries of `src/data/inventions.js` whose changes the carry
+cannot take yet (backside power's clock, energy and area at the chip waits on #696 making it a choice of the carry; the
+line's print routes are computed at their station); each becomes one more row of its rung's controls once the carry
+takes it.
 
 All of it shares **one record of your chip** (`docs/CHIP.md`): the design, the chip after each step of the line, and
 the carry, read and written by every part; the studio's drafted die and the line's stations are designed in

@@ -9,11 +9,15 @@
      computed  an engine's model runs it (by: an engine of ENGINES): the numbers are the lab's model, not one real chip;
      checked   the model's results match a published measurement (by, and fact: what was measured); the test file
                (tests/fidelity.test.mjs, CHECKS) runs the engine and compares.
+               Or, for a design of the bench (#666, the Reality Port): a tool from outside the lab agreed with the lab's
+               engine on it (reality: a ledger entry of the kind reality, src/engines/reality.js). Such a mark is never
+               kept in a table here: the ledger lifts the challenge's own mark when an outside tool agreed on the lab's
+               answer to its job, and none disagreed (reality.js markOf); a disagreement is shown beside the mark.
    The rule for choosing: a model is as true as the surprise its question needs, no more. A thing is marked for what
    it is, never lifted to look better: a picture whose lesson is a shape is an idea drawn even when an engine sets one
    of its numbers.
 
-   A record: { f, by?, fact? }. Kept here, one table per kind of thing, so each thing's mark has one home:
+   A record: { f, by?, fact?, reality? }. Kept here, one table per kind of thing, so each thing's mark has one home:
      LABS     each challenge (src/v2/game.js CHALLENGES), by its id; KINDS for the challenges the ledger makes;
      LEVELS   each level of the dive (its picture, flat or in 3D: the same drawing either way);
      LENSES   each lens's measure (src/engines/lens.js MODELS), and PAIRS for two lenses held whose instrument is one

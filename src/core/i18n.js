@@ -44,7 +44,9 @@ export const AREAS = {
     /* Listen, the block slowed down until it can be heard (#316) */
     'hear',
     /* how true is each thing, one mark everywhere (#325, src/v2/fid.js) */
-    'fid'],
+    'fid',
+    /* the model cards: what a model assumes, where it holds, and its rivals (#669, src/data/models.js) */
+    'model'],
   place: ['place', 'game', 'grow', 'look', 'dial', 'carry', 'door', 'around', 'follow', 'studio',
     'board', 'story', 'chipx', 'lab', 'society', 'fab', 'whatif',
     /* your chip's settings and the life it lives at a place: dials on the island, the challenges and the reading pages */
