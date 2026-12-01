@@ -52,6 +52,13 @@
                contract, complete; new among the options and the proposals. It is a guess until it names a fact
                (src/data/facts.json; the tests check the fact exists), and the engine grows it only once a pull
                request adopts it into the genome.
+     reality   a design of the bench checked by a tool from outside the lab (#666, src/engines/reality.js, the Reality
+               Port): the job (part) and the description (code), on: the design's part id, which the replay works out
+               again from the two; the tool and its version; whether it agrees with the lab on the design's function;
+               the lab's cells and the tool's after synthesis, and their ratio (delta: the libraries differ, so a gap in
+               size is never a failure). The replay never runs the tool: the entry records what it said, and which
+               version said it (scripts/reality.mjs makes one). An agreeing entry, and none against, marks the design
+               checked (src/data/fidelity.js); one that disagrees is shown beside the mark.
    Two more kinds are designed and not built yet: check (a new engine) and show (a source, a figure, a real case).
 
    Two traces join an entry to the rest of the lab (#665, src/engines/lineage.js, docs/CHIP.md "Lineage"):
@@ -93,14 +100,15 @@ import * as SW from './switch.js';
 import { ARCH_AGENTS } from './population.js';
 import { DAY_CAP, PAST } from '../data/field.js';
 import { isPart } from './lineage.js';
+import { checkable as realityJob, partIdOf, TOOLS as REALITY_TOOLS } from './reality.js';
 
-export const KINDS = ['design', 'break', 'try', 'question', 'report', 'fix', 'gene', 'purpose'];
+export const KINDS = ['design', 'break', 'try', 'question', 'report', 'fix', 'gene', 'purpose', 'reality'];
 /* what a report says about the lab */
 export const SAYS = ['wrong', 'confusing', 'broken', 'better'];
 /* who made it: a person, an AI agent, both, a program that searches (no language model), or the lab as an example */
 export const MADE = ['person', 'ai', 'both', 'program', 'example'];
 export const DIR = 'community/ledger';
-const ID = /^(\d{4}-\d{2}-\d{2})-(design|break|try|question|report|fix|gene|purpose)-[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const ID = /^(\d{4}-\d{2}-\d{2})-(design|break|try|question|report|fix|gene|purpose|reality)-[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const FIELDS = {
   design: ['kind', 'piece', 'title', 'by', 'github', 'made', 'ai', 'words', 'code', 'from', 'about', 'on'],
   break: ['kind', 'of', 'by', 'github', 'made', 'ai', 'words', 'case', 'about', 'on'],
@@ -111,7 +119,8 @@ const FIELDS = {
   report: ['kind', 'at', 'part', 'say', 'words', 'by', 'github', 'made', 'ai'],
   fix: ['kind', 'of', 'words', 'pr', 'by', 'github', 'made', 'ai'],
   gene: ['kind', 'gene', 'option', 'name', 'what', 'effect', 'carry', 'fact', 'by', 'github', 'made', 'ai', 'words'],
-  purpose: ['kind', 'purpose', 'name', 'what', 'w', 'must', 'season', 'by', 'github', 'made', 'ai', 'words']
+  purpose: ['kind', 'purpose', 'name', 'what', 'w', 'must', 'season', 'by', 'github', 'made', 'ai', 'words'],
+  reality: ['kind', 'on', 'part', 'code', 'tool', 'version', 'agrees', 'lab', 'outside', 'delta', 'by', 'github', 'made', 'ai', 'words']
 };
 /* the puzzles (content/puzzles/): problems that run through every level, each scored by one engine. An attempt at one is
    a try with a plan instead of a design and its cases: a plan the engine can run, for the puzzle's job. Its score is
@@ -380,6 +389,18 @@ export function checkEntry(e, W) {
     if (e.pr != null && !(Number.isInteger(e.pr) && e.pr > 0 && e.pr < 100000)) return no('pr');
     return { ok: true, facts: {} };
   }
+  /* a check from outside the lab (#666): its shape only, never the tool run again. The job is one the port can check, the
+     description reads, and on is that design's part, worked out again; the counts are whole numbers and delta their ratio */
+  if (e.kind === 'reality') {
+    if (!realityJob(e.part) || typeof e.code !== 'string' || e.code.length > 2000 || !REALITY_TOOLS.includes(e.tool)) return no('reality');
+    if (typeof e.version !== 'string' || !/^[0-9A-Za-z][0-9A-Za-z.+_-]{0,39}$/.test(e.version) || typeof e.agrees !== 'boolean') return no('reality');
+    if (!Number.isInteger(e.lab) || e.lab < 1 || e.lab > 100000 || !Number.isInteger(e.outside) || e.outside < 0 || e.outside > 1000000) return no('reality');
+    if (typeof e.delta !== 'number' || !isFinite(e.delta) || Math.abs(e.delta - e.outside / e.lab) > 0.0051) return no('reality');
+    if (!plain(e.words || '', 0, 300)) return no('words');
+    const id = partIdOf(e.part, e.code); if (!id || e.on !== id) return no('realityOn');
+    if (W.entries.some(x => x.ok && x.kind === 'reality' && x.on === e.on && x.tool === e.tool && x.version === e.version)) return no('same');
+    return { ok: true, facts: { agrees: e.agrees, delta: e.delta } };
+  }
   /* a question: it must have a home, be a question, and say what was noticed */
   if (!own(DEPTHS, e.at)) return no('home');
   if (e.under != null && (!own(STOPS, e.under) || e.under.split('.')[1] !== e.at)) return no('under');
@@ -399,7 +420,7 @@ const table = () => Object.create(null);
 const beats = (a, b) => a.facts.transistors <= b.facts.transistors && a.facts.ps <= b.facts.ps && (a.facts.transistors < b.facts.transistors || a.facts.ps < b.facts.ps);
 /* opts (for the tests): the engine's season and the closed seasons' record, as they would stand after a season closes */
 export function settle(list, opts = {}) {
-  const W = { version: Number.isInteger(opts.version) ? opts.version : Arch.VERSION, past: isObj(opts.past) ? opts.past : PAST, entries: [], byId: table(), pieces: table(), cases: table(), puzzles: table(), machines: table(), chef: table(), fronts: table(), switches: [], choices: table(), built: table(), on: table(), arch: [], archPast: [], archOver: [], archState: table(), purposes: [], purposesPast: [], genome: [], refused: [], feed: [] };
+  const W = { version: Number.isInteger(opts.version) ? opts.version : Arch.VERSION, past: isObj(opts.past) ? opts.past : PAST, entries: [], byId: table(), pieces: table(), cases: table(), puzzles: table(), machines: table(), chef: table(), fronts: table(), switches: [], choices: table(), built: table(), on: table(), reality: [], arch: [], archPast: [], archOver: [], archState: table(), purposes: [], purposesPast: [], genome: [], refused: [], feed: [] };
   const daily = table();
   const key = x => (isObj(x) && typeof x.id === 'string' ? x.id : '');
   (Array.isArray(list) ? list : []).slice().sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0)).forEach(raw => {
@@ -444,6 +465,7 @@ export function settle(list, opts = {}) {
     else if (e.kind === 'purpose') { if (r.past) { W.purposesPast.push(e.id); e.past = true; e.state = 'past'; e.wonBy = (e.facts && e.facts.wonBy) || null; } else { W.purposes.push(e.id); e.state = 'proposed'; e.wonBy = null; e.carried = !!(e.facts && e.facts.carried); } W.feed.push({ type: 'proposed', id: e.id }); }
     else if (e.kind === 'gene') { W.genome.push(e.id); e.state = e.fact != null ? 'backed' : 'guess'; W.feed.push({ type: 'proposed', id: e.id }); }
     else if (e.kind === 'fix') { const T = W.byId[e.of]; T.state = 'fixed'; T.fixedBy = e.id; e.state = 'stands'; W.feed.push({ type: 'fixed', id: e.id }); }
+    else if (e.kind === 'reality') { W.reality.push(e.id); e.state = e.agrees ? 'agrees' : 'differs'; W.feed.push({ type: 'checked', id: e.id }); }
     else { e.state = 'stands'; W.feed.push({ type: 'asked', id: e.id }); }
   });
   /* standings: among a piece's right designs, the ones nothing beats on both size and speed hold a record; an

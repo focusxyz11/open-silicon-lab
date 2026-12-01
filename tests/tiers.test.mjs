@@ -165,3 +165,41 @@ test('every material says how hot its making is, how little it leaks and how it 
   const r = W.switchOf({ mat: 'oxide' });
   assert.ok(r.clean && r.survives && !r.pair && r.speed < 0.05 && !r.goals.factory);
 });
+
+/* ---- heat: average and hotspot, and a ladder of coolers (#695) ---- */
+test('the ladder of coolers: each takes more than the one before, from the facts, and the lidded plate is today\'s', () => {
+  const val = id => facts.find(x => x.id === id);
+  assert.deepEqual(Z.SINKS, Object.keys(Z.COOLERS), 'every cooling of the package is a cooler of the ladder, in its order');
+  const avg = Z.SINKS.map(k => Z.coolerOf(k).avg);
+  assert.deepEqual(avg.map(Math.round), [150, 200, 300, 320, 450, 1500], 'plate · better plate · two-phase · on the silicon · in the silicon (claim) · immersion');
+  for (const k of Z.SINKS) {
+    const C = Z.coolerOf(k);
+    assert.ok(val(C.fact), k + ': its fact ' + C.fact);
+    assert.ok(C.hot >= C.avg * 4, k + ': it takes hotspots too');
+    if (C.phase === 1) assert.ok(C.avg <= Z.CAP, k + ': a single-phase cooler stays under OCP\'s ceiling');
+  }
+  assert.equal(Z.coolerOf('plate').r, Z.R_SINK, 'the plate is the model\'s own R_SINK');
+  assert.equal(Z.coolerOf('silicon').r, Z.R_SINK / Z.IN_SILICON, 'the channels in the silicon are the claim, as before');
+  assert.equal(Z.coolerOf('ice').id, 'plate', 'an unknown cooling is the plate');
+  /* the hotspot factor is TSMC's test, derived: 14.6 against 3.2 W/mm² */
+  assert.ok(Math.abs(Z.HOT - 14.6 / 3.2) < 0.05 && Z.coolerOf('direct').hot === 1460 && Z.coolerOf('direct').avg === 320);
+  assert.match(val('heat-cooler-plate').value, /147 W\/cm²/, 'Lightmatter measured 147 W a cm² through a lidded plate');
+  /* each step up the ladder sheds more from one die and from four tiers */
+  for (let i = 1; i < Z.SINKS.length; i++) assert.ok(Z.shedOf(1, Z.SINKS[i]) > Z.shedOf(1, Z.SINKS[i - 1]), Z.SINKS[i] + ' sheds more than ' + Z.SINKS[i - 1]);
+});
+
+test('hybrid bonds carry heat better than microbumps; the default pitch is unchanged', () => {
+  assert.equal(Z.bondR(9), Z.R_BOND); assert.equal(Z.bondR(4.5), Z.R_BOND);
+  assert.ok(Math.abs(Z.bondR(20) / Z.R_BOND - 1 / 0.81) < 1e-12, 'microbumps: 19% more resistive (the cautious end of 19 to 29%)');
+  for (const tiers of [2, 4, 8]) assert.ok(Z.build({ tiers, pitch: 20 }).hot > Z.build({ tiers }).hot, tiers + ' tiers on microbumps run hotter');
+  assert.deepEqual(Z.build({ tiers: 4 }).T, Z.build({ tiers: 4, pitch: 9 }).T);
+});
+
+test('imec\'s HBM on a GPU comes out of the solver within a few degrees: 70, then 141.7, then 70.8 °C', () => {
+  const C = Z.hbmOnGpu();
+  assert.ok(Math.abs(C.beside - 70) < 1e-9, 'the start: the GPU beside its memory at 70 °C');
+  assert.ok(Math.abs(C.stacked - 141.7) < 3, 'memory stacked on it: ' + C.stacked.toFixed(1) + ' °C against imec\'s 141.7');
+  assert.ok(Math.abs(C.eased - 70.8) < 3, 'half the clock and a second plate: ' + C.eased.toFixed(1) + ' °C against imec\'s 70.8');
+  assert.ok(C.top < C.stacked, 'the heat crosses the memory to the plate: the GPU at the bottom runs hottest');
+  assert.ok(facts.find(x => x.id === 'heat-hbm-on-gpu' && x.kind === 'projection'), 'a simulation, held as one');
+});

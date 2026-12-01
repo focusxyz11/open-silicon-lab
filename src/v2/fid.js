@@ -5,7 +5,8 @@
    yet also carries its status (in products, shown in a lab, a guess: src/v2/machines.js): the same pill, tapped the
    same way, a disc for whether anyone has built it.
 
-   mark(rec) -> HTML of the mark for a record { f, by?, fact? }; claimFid(claim) -> the record of a machine's claim;
+   mark(rec) -> HTML of the mark for a record { f, by?, fact?, reality? } (reality: the ledger's entry from a tool outside the
+   lab that agreed, { id, tool, version, lab, outside }, src/engines/reality.js); claimFid(claim) -> the record of a machine's claim;
    the tap is wired once, for the whole page, when this module loads. */
 import { esc } from '../core/esc.js';
 import { facts, factsNow } from '../core/facts.js';
@@ -38,7 +39,7 @@ export function mark(rec, o = {}) {
   if (!rec || !FIDS.includes(rec.f)) return '';
   const w = t('fid.' + rec.f + '.t');
   return '<button type="button" class="fid f-' + rec.f + (o.cls ? ' ' + o.cls : '') + '" data-fid="' + rec.f + '"' + (rec.by ? ' data-fidby="' + esc(rec.by) + '"' : '') +
-    (rec.fact ? ' data-fidfact="' + esc(rec.fact) + '"' : '') + ' aria-expanded="false" aria-label="' + esc(t('fid.aria', { what: w })) + '">' + glyph(rec.f) + '<span>' + esc(w) + '</span></button>';
+    (rec.fact ? ' data-fidfact="' + esc(rec.fact) + '"' : '') + (rec.reality ? ' data-fidreal="' + esc(rec.reality.id) + '" data-fidtool="' + esc(rec.reality.tool) + '" data-fidver="' + esc(rec.reality.version) + '" data-fidlab="' + esc(rec.reality.lab) + '" data-fidout="' + esc(rec.reality.outside) + '"' : '') + ' aria-expanded="false" aria-label="' + esc(t('fid.aria', { what: w })) + '">' + glyph(rec.f) + '<span>' + esc(w) + '</span></button>';
 }
 /* whether anyone has built a claim, one mark everywhere (in machines, in the labs that model new matter): in products a
    full disc, shown in a lab half of one, a guess a dashed ring; its pill is tapped like a mark (its words invent.status.*,
@@ -58,6 +59,8 @@ let tip = null, from = null;
 function lineOf(b) {
   if (b.dataset.fidst) return t('invent.status.' + b.dataset.fidst + '.line');
   const f = b.dataset.fid, FACT = factsNow(), fa = b.dataset.fidfact && FACT && FACT[b.dataset.fidfact];
+  /* checked by a tool from outside the lab (#666): the ledger's entry says which tool, which version, and the two counts */
+  if (b.dataset.fidreal) return t('fid.checked.reality', { by: b.dataset.fidby ? t('fid.by.' + b.dataset.fidby) : '', tool: t('fid.tool.' + b.dataset.fidtool), version: b.dataset.fidver, lab: b.dataset.fidlab, outside: b.dataset.fidout, entry: b.dataset.fidreal });
   return t('fid.' + f + '.line', { by: b.dataset.fidby ? t('fid.by.' + b.dataset.fidby) : '', source: fa ? fa.source : t('fid.source'), value: fa ? fa.value : t('fid.value') });
 }
 function close() {

@@ -408,6 +408,21 @@
 .stackv .sk-diff.ph b { font-size: 12px; }
 .stackv .sk-diff.ph small, .stackv .sk-diff.ph em { display: none; }
 .stackv .sk-diff.at { transform: translate(0, -50%); }
+/* the ripple (#694): better or worse as a bar beside the figure (the verdict engine's direction), a tier the engine
+   refused in red, and the evidence the change rests on as badges by kind under the first figure (a guess dotted) */
+.stackv .sk-diff .sk-dbar { display: inline-block; align-self: center; width: 34px; height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--muted) 28%, transparent); text-decoration: none; overflow: hidden; }
+.stackv .sk-diff .sk-dbar u { display: block; height: 100%; border-radius: 3px; background: var(--muted); }
+.stackv .sk-diff.better .bar u { background: var(--accent); }
+.stackv .sk-diff.worse { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bad) 50%, transparent); }
+.stackv .sk-diff.worse b, .stackv .sk-diff.refused b { color: var(--bad); }
+.stackv .sk-diff.worse .bar u { background: var(--bad); }
+.stackv .sk-diff.refused { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--bad) 75%, transparent); }
+.stackv .sk-diff .ev { position: absolute; top: 100%; left: 0; margin-top: 5px; display: grid; gap: 3px; justify-items: start; padding: 4px 8px; border-radius: 6px; background: color-mix(in srgb, var(--bg) 94%, transparent); font: 400 11px/1.3 var(--sans); color: var(--muted); }
+.stackv .sk-diff .ev b { font: 600 9.5px/1.3 var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--ink); padding: 1px 5px; border-radius: 4px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 35%, transparent); }
+.stackv .sk-diff .ev b.k-guess { color: var(--muted); box-shadow: none; outline: 1px dotted var(--muted); outline-offset: -1px; }
+.stackv .sk-diff .ev b.k-claim, .stackv .sk-diff .ev b.k-estimate, .stackv .sk-diff .ev b.k-projection { color: var(--warm); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--warm) 55%, transparent); }
+.stackv .sk-diff .ev .why { color: var(--bad); font-size: 11.5px; }
+.stackv .sk-diff.ph .sk-dbar, .stackv .sk-diff.ph .ev { display: none; }
 
 /* the lab's ghost run (#615, src/engines/thread.js): its next link beside the rung it touches, a dotted copy of the
    control it moves (the voltage's track, a choice's pips) in the muted ink, faint until pointed at; it fades away when
