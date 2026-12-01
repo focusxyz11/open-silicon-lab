@@ -89,10 +89,8 @@ export function createHold(host, ctx = {}) {
   function yOfD(d) { let y = 0; for (let i = 0; i < BR.length - 1; i++) { const a = BR[i], b = BR[i + 1]; if (d <= a) break; y += (Math.min(d, b) - a) * wt(i) * base(); } return y; }
   function dOfY(y) { let d = 0; for (let i = 0; i < BR.length - 1; i++) { const len = (BR[i + 1] - BR[i]) * wt(i) * base(); if (y <= len) return d + y / (wt(i) * base()); y -= len; d = BR[i + 1]; } return DWALL; }
 
- /* ---- the cards: short words passing over the picture. A moment of the fifty years has a card beside the part it is
-     about, with its number on it: on the drawing it names ([x, y] in per cent), or beside the control it asks you to use
-     ([a selector in the plate, the side]: l, in the margin left of it, level with its first row; t, just above its left
-     end; r, just right of its top), never on a word. A block after the wall has one card (#637), with no number ---- */
+ /* ---- the cards: a moment's card has its number beside the part it is about: on the drawing ([x, y] in per cent), or
+     beside the control ([a selector in the plate, the side]: l, left of it; t, above its left end; r, right of its top) ---- */
   const secs = {}, MAT = { gate: [14, 58], job: [50, 20.5], bug: ['.layer.on .pbtn', 'l'], light: ['.layer.on .seg', 'l'] };
   const pin = (c, [x, y]) => { if (typeof x === 'string') { c.dataset.sel = x; c.dataset.side = y; } else { c.dataset.x = x; c.dataset.y = y; } };
   const card = (side, n, cls) => { const c = h('div', 'card ' + side + (cls ? ' ' + cls : '')); if (n) c.appendChild(h('span', 'n mono', n)); return c; };
@@ -108,11 +106,7 @@ export function createHold(host, ctx = {}) {
   $$('.card', secs.years).forEach(c => scRO.observe(c));
   /* the pull back: no card on a desktop (the chip says it itself, in its first cell); on a phone, one */
   const pull = h('section', 'sec pull'), pc = card('l', 0, 'pullc'); pc.innerHTML = '<h2 class="w-h anton">' + w('land.title') + '</h2><p class="w-d">' + w('land.line') + '</p><a class="d-yrs" href="#/hold/years">' + w('land.years') + ' →</a>'; $('.d-yrs', pc).onclick = e => { e.preventDefault(); goPlate('years', 0, false, true); }; pull.appendChild(pc); story.appendChild(pull);
-  /* a block's one card (#637), over the picture's free side: its name, the one thing true to notice in three short
-     sentences, its thing to try (the control stays on the picture) and what people are trying as a line of chips. The
-     part a sentence is about lights on the picture, and the block's core question comes as a mark on the picture once
-     it has been tried (src/v2/holdcard.js, fetched with the first touch or past the wall). On a phone a card taller than
-     its room scrolls, and fades at its foot */
+  /* a block's one card (#637; its light and earned question: holdcard.js); on a phone, taller than its room, it scrolls and fades */
   const fade = c => c.classList.toggle('sc', PHONE() && c.scrollHeight > c.clientHeight + 1), fRO = new ResizeObserver(es => es.forEach(e => fade(e.target.closest('.card'))));
   ORDER.slice(1).forEach(id => { const sec = h('section', 'sec'), W = words(id), c = card('one', 0); sec.dataset.id = id; secs[id] = sec; story.appendChild(sec);
     c.append(W.head, W.say, W.try); if (W.ways) c.append(W.ways); sec.append(c, h('div', 'tail')); sec._c = [c, c, null]; [W.head, W.say, W.try].forEach(e => fRO.observe(e)); });
@@ -184,7 +178,7 @@ export function createHold(host, ctx = {}) {
     { const xs = ['leak', 'distance', 'power', 'price'].map(k => POS[k][0]), ys = ['leak', 'distance', 'power', 'price'].map(k => POS[k][1]), x0 = Math.min(...xs), y0 = Math.min(...ys); px(reg, x0 - S1 * .06, y0 - S1 * .2, Math.max(...xs) - x0 + S1 * 1.12, Math.max(...ys) - y0 + S1 * 1.25); reg.style.display = ph ? 'none' : ''; }
     const pm = M * .21, PP = { lab: [WW / 2, pm], studio: [WW - pm, WH * .3], fab: [WW - pm, WH * .7], test: [WW / 2, WH - pm], port: [pm, WH * .7], datacentre: [pm, WH * .3] }; for (const p in pads) px(pads[p], ...PP[p]);
     F = {}; ORDER.forEach(id => { F[id] = { x: POS[id][0] + S1 / 2, y: POS[id][1] + S1 / 2, k: 1, sx: cxs, sy: top1 + S1 / 2 }; }); CX = cxs;
-    /* after the wall, on a desktop, each block's picture moves aside so its one card has the free side (#637) */
+    /* past the wall a desktop's picture moves aside for its card (#637) */
     { const sh = ph ? 0 : Math.round(S1 * .14); ORDER.slice(1).forEach(id => { F[id].sx += sh; }); R.setProperty('--shift', sh + 'px'); }
     O = { x: WW / 2, y: WH / 2, k: Math.min(uw / WW, uh / WH), sx: cxs, sy: ot + uh / 2 }; world.style.setProperty('--ok', O.k);
     ORDER.slice(1).forEach(id => fade(secs[id]._c[0])); secs.years.style.height = yOfD(DWALL) + vh * 1.25 + 'px'; rv = rvWant(); layYears();
@@ -396,7 +390,6 @@ export function createHold(host, ctx = {}) {
   const more = () => moreP || (moreP = import('./holdisle.js').then(m => { const pl = plates.island; Object.assign(PL.island, m.ISLAND); PL.island.ui(pl.ui, pl); pl.paint(S.T, 0); goIn = m.landing(end, () => sheet(true)); out('island'); onScroll(); }, () => { moreP = null; }));
   /* the twelve challenges as marks on the whole chip and in the rail (src/v2/holdchals.js): asked for with the page,
      since the whole chip is one hold from where the page lands (#632) */
-  /* a block's card: what lights on its picture and the core question it earns (src/v2/holdcard.js, with its sheet) */
   let cardP = null; const cards = () => cardP || (cardP = import('./holdcard.js').then(m => m.cards({ secs, plates }), () => { cardP = null; }));
   let chmP = null; const chm = () => chmP || (chmP = import('./holdchals.js').then(m => m.marks({ blks, rail, go: goChallenge }), () => { chmP = null; }));
   chm();

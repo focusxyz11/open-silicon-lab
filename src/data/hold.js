@@ -145,22 +145,3 @@ export const heldDone = o => Object.fromEntries(CHALS.filter(id => !!(o && o.don
 export const FACT_IDS = [...new Set(['transistor-trend', 'zeloof-garage', 'rubin-gpu', 'node-n2', 'tsmc-n2', 'wafer-space-run', 'fpga-asic-gap', 'brain-power', 'cerebras-cs4', ...Object.values(FIG).map(f => f.fact),
   'moore-1965', 'node-years', 'node-names', 'clock-stall', ...CHIPS.map(c => c[3]), ...ERAS.flatMap(e => e[2]), ...RUNGS.flatMap(r => r[2]),
   ...COSTSRC, ...MOMENTS.flatMap(m => m.facts), ...WALLS.flatMap(w => [...w.facts, ...w.ways.flatMap(x => x[3])]), ...ARR.flatMap(a => a[2])])];
-
-/* ---- a block's one card after the wall (#637, src/v2/holdcard.js): the part of its picture each of its three
-   sentences is about (1, 2, 3), its thing to try (try), and where its core question's mark stands once it is tried (q).
-   A part is a rectangle in per cent of the plate, [left, top, width, height], where the picture stands at rest (as
-   src/v2/holdplates.js and holdisle.js draw it), or one of the plate's controls by its selector; q is a point, beside
-   the part the question is about (MARKS in src/data/frame.js), on the picture's free side. Levels and eras have no
-   question ---- */
-export const CARD_PARTS = {
-  leak: { 1: [32, 53.2, 36, 8.6], 2: [36.6, 42, 26.8, 14], 3: [5, 83.5, 90, 13.5], try: 'input.rng', q: [69, 49] },
-  distance: { 1: [6.4, 15.4, 37.2, 35.2], 2: [56.4, 44.4, 37.2, 38.2], 3: [8, 82, 84, 9], try: '.seg', q: [50, 26] },
-  power: { 1: [15, 59, 22, 26], 2: [39.5, 14, 21, 69], 3: [64, 40, 22, 45], try: '.pw-h', q: [93, 52] },
-  price: { 1: [10, 52, 38, 40], 2: [11, 13, 77, 78], 3: [60, 13, 28, 12], try: '.seg', q: [94, 40] },
-  next: { 1: [10, 35, 9, 54], 2: [20.5, 23, 9, 66], 3: [42, 21, 50, 69], try: '.pbtn', q: [36, 13] },
-  levels: { 1: '.seg button:nth-child(1)', 2: '.seg button:nth-child(2)', 3: '.seg button:nth-child(4)', try: [12, 12, 76, 72] },
-  eras: { 1: [10, 22, 80, 58], 2: [6, 2, 45, 14], 3: '.seg', try: '.seg' },
-  arr: { 1: [8, 22, 84, 46], 2: [8, 3, 84, 11], 3: [25, 58, 50, 20], try: '.seg', q: [95, 45] },
-  machine: { 1: '.seg', 2: [8, 26, 84, 30], 3: '.tri', try: [8, 26, 84, 30], q: [95, 62] },
-  island: { 1: '.sk-r[data-rung=mind]', 2: '.sk-r[data-rung=chip]', 3: '.goin', try: '.sk-r[data-rung=atom]', q: [98, 52] }
-};

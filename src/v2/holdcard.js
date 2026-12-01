@@ -3,8 +3,8 @@
    to notice in three short sentences, its thing to try, what people are trying) and fetches this with the first touch
    or once the camera is past the wall; its sheet is src/styles/holdcard.css.
    No numbers tie the card to the picture: the part a sentence is about lights on the picture while the pointer or the
-   keyboard's focus is on that sentence (CARD_PARTS in src/data/hold.js: a rectangle in per cent of the plate, or a
-   control of the plate by its selector). The core question is earned: it comes only once the block has been tried,
+   keyboard's focus is on that sentence (CARD_PARTS below: a rectangle in per cent of the plate, or a control of
+   the plate by its selector). The core question is earned: it comes only once the block has been tried,
    as the lab's lens mark beside the part it is about, and it opens the question's card (#/q/<id>). Levels and eras have
    no question, so no mark. The question's words stand beside its mark for eight seconds as it is earned, then fold into
    it (as the lab's marks on a phone carry no words); the pointer or the keyboard's focus on the mark brings them back.
@@ -13,7 +13,25 @@ import { needStyles } from '../core/styles.js';
 import { t } from '../core/i18n.js';
 import { h, S, PW, PHONE, onChange, ORDER, TICK } from './holdkit.js';
 import { QUESTIONS } from '../data/frame.js';
-import { CARD_PARTS } from '../data/hold.js';
+
+/* ---- a block's one card after the wall (#637): the part of its picture each of its three
+   sentences is about (1, 2, 3), its thing to try (try), and where its core question's mark stands once it is tried (q).
+   A part is a rectangle in per cent of the plate, [left, top, width, height], where the picture stands at rest (as
+   src/v2/holdplates.js and holdisle.js draw it), or one of the plate's controls by its selector; q is a point, beside
+   the part the question is about (MARKS in src/data/frame.js), on the picture's free side. Levels and eras have no
+   question ---- */
+const CARD_PARTS = {
+  leak: { 1: [32, 53.2, 36, 8.6], 2: [36.6, 42, 26.8, 14], 3: [5, 83.5, 90, 13.5], try: 'input.rng', q: [69, 49] },
+  distance: { 1: [6.4, 15.4, 37.2, 35.2], 2: [56.4, 44.4, 37.2, 38.2], 3: [8, 82, 84, 9], try: '.seg', q: [50, 26] },
+  power: { 1: [15, 59, 22, 26], 2: [39.5, 14, 21, 69], 3: [64, 40, 22, 45], try: '.pw-h', q: [93, 52] },
+  price: { 1: [10, 52, 38, 40], 2: [11, 13, 77, 78], 3: [60, 13, 28, 12], try: '.seg', q: [94, 40] },
+  next: { 1: [10, 35, 9, 54], 2: [20.5, 23, 9, 66], 3: [42, 21, 50, 69], try: '.pbtn', q: [36, 13] },
+  levels: { 1: '.seg button:nth-child(1)', 2: '.seg button:nth-child(2)', 3: '.seg button:nth-child(4)', try: [12, 12, 76, 72] },
+  eras: { 1: [10, 22, 80, 58], 2: [6, 2, 45, 14], 3: '.seg', try: '.seg' },
+  arr: { 1: [8, 22, 84, 46], 2: [8, 3, 84, 11], 3: [25, 58, 50, 20], try: '.seg', q: [95, 45] },
+  machine: { 1: '.seg', 2: [8, 26, 84, 30], 3: '.tri', try: [8, 26, 84, 30], q: [95, 62] },
+  island: { 1: '.sk-r[data-rung=mind]', 2: '.sk-r[data-rung=chip]', 3: '.goin', try: '.sk-r[data-rung=atom]', q: [98, 52] }
+};
 
 /* when a block counts as tried: the four walls by their own dials; the next fifty years a rung down; the arrangements
    one picked; your machine a block's form changed or the agent asked; your stack a rung touched (kept for this visit) */

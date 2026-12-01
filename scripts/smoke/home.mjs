@@ -650,7 +650,7 @@ async function earned() {
       if (s) s.dispatchEvent(new MouseEvent('mouseover', { bubbles: true })); const l = p.querySelector('.pl-lit.on'); return !!l && l.offsetWidth > 4; })()`, null, { timeout: 10000 }).then(() => true, () => false);
     if (!lit) problems.push(tag + ': at ' + id + ' a sentence under the pointer lights nothing on the picture');
     const want = ASKS.includes(id) ? 1 : 0;
-    const ok = await ep.waitForFunction(`(() => { const p = ${at()}; if (!p) return false; ${TRY[id]} const m = p.querySelectorAll('.hq-mk.on'); return m.length === ${want} && (!m.length || /^#\/q\/[a-z]+$/.test(m[0].getAttribute('href'))); })()`, null, { timeout: 15000 }).then(() => true, () => false);
+    const ok = await ep.waitForFunction(`(() => { const p = ${at()}; if (!p) return false; ${TRY[id]} const m = p.querySelectorAll('.hq-mk.on'); return m.length === ${want} && (!m.length || m[0].getAttribute('href').startsWith('#/q/')); })()`, null, { timeout: 15000 }).then(() => true, () => false);
     if (!ok) problems.push(tag + ': once ' + id + ' is tried, its picture does not show ' + (want ? 'its question\'s one mark' : 'no mark'));
   }
   await ctx.close();

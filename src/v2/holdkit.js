@@ -139,17 +139,14 @@ export function fillShared() { if (!hasWords('shared')) return; $$('[data-sw]').
 export function fillWays() { if (!hasWords('blueprint')) return; $$('.w-ways button[data-way]').forEach(b => { b.querySelector('b').innerHTML = wayW(b.dataset.way, 't'); b.querySelector('span').innerHTML = wayW(b.dataset.way, 'd'); b.hidden = false; }); }
 /* a way into the lab: the place where it is played for real */
 export const lab = (key, href, cls) => '<a class="' + (cls || 'lnk') + '" href="' + href + '">' + key + '</a>';
-/* the words of a plate, as pieces a shell can place: head (kicker and headline), say (the one thing true to notice),
-   try (the question to try, what came out, where it is played for real), ways (what people are trying). Its core
-   question (q) is not said here: it is earned on the picture (src/v2/holdcard.js) */
+/* the words of a plate: head (kicker, headline), say (what to notice), try (to try, what came out, where for real), ways */
 export function words(id) {
   const p = PW[id], o = {};
   o.head = h('div', 'w-head', '<div class="w-k mono' + (p.viol ? ' viol' : '') + '">' + (p.viol ? '✕ 0' + p.viol + ' · ' : '') + p.k() + '</div><h2 class="w-h anton">' + w(p.h || p.hx) + '</h2>');
-  /* the one thing true to notice (#637): three short sentences, each about one part of the picture, which lights while
-     the sentence is under the pointer (src/v2/holdcard.js) */
+  /* three sentences, each lighting its part (#637) */
   o.say = h('p', 'w-d w-say', [1, 2, 3].map(n => '<span data-pt="' + n + '">' + w('card.' + id + '.' + n) + '</span>').join(' ') + ' ' + src(...(p.facts || [])));
   o.try = h('div', 'w-try', '<div class="w-k mono" data-pt="try"><i></i>' + w('try.k') + '</div><p class="w-p" data-pt="try">' + w(p.tryq) + '</p><div class="w-out" data-out="' + id + '">' + (S.out[id] || '') + '</div>' + (p.lab ? lab(w('play') + ': ' + w(p.lab[0]), p.lab[1]) : '') + (p.field ? '<p class="w-field" data-field hidden></p>' : ''));
-  /* what people are trying: one line of chips at the card's foot; a tap says what that one is, under them */
+  /* what people are trying, as chips; a tap says what one is */
   if (p.ways && p.ways.length) { o.ways = h('div', 'w-ways', '<span class="mono">' + w('card.ways') + '</span><div class="chips">' + p.ways.map(([wid, st]) => '<button type="button" data-way="' + wid + '" data-st="' + st + '" aria-expanded="false" hidden><small class="' + st + '">' + w('status.' + st) + '</small><b></b><span></span></button>').join('') + '</div><p class="chip-d" hidden></p>');
     const cd = o.ways.lastChild; o.ways.onclick = e => { const b = e.target.closest('button'); if (!b) return; const on = b.getAttribute('aria-expanded') !== 'true';
       $$('button', o.ways).forEach(x => x.setAttribute('aria-expanded', String(x === b && on))); cd.hidden = !on; if (on) cd.innerHTML = b.querySelector('small').outerHTML + ' ' + b.querySelector('span').innerHTML; }; }
