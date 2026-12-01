@@ -45,7 +45,11 @@
                   engine    an engine computes it (an id of src/data/fidelity.js ENGINES), resting on facts;
                 a value is the factor on the number (a range [a, b] is read at its cautious end: the smaller gain, the
                 larger catch); a note has only its fact. The engine is src/engines/machine.js (innovate, assumeOf,
-                problemsOf); the line's entries are read by src/engines/litho.js (ROUTES, RESISTS) and stations.js. */
+                problemsOf); the line's entries are read by src/engines/litho.js (ROUTES, RESISTS) and stations.js;
+     choice     the fine setting of your stack that takes it (src/data/path.js CHOICES), { fine, value }: the carry reads
+                its changes from here when that setting holds that value (src/engines/path.js), so its numbers live once;
+     layer      a wire metal's own change to one layer, { r, c }: its resistance and its capacitance against copper's,
+                which the carry turns into the gate's delay, energy and moving share (src/engines/path.js metalOf). */
 
 export const STATUS = ['product', 'lab', 'guess'];
 export const KINDS = ['gain', 'catch', 'note'];
@@ -92,8 +96,10 @@ export const ENTRIES = [
      PowerVia in products; TSMC A16 next). Faster or less power, denser; hotter hotspots (a lower heat limit for the
      same cooler, derived from the model's 14 °C against the tiers model's 75 °C budget, (110 - 35), src/engines/tiers.js);
      a wafer that costs more (a guess: no source gives it; TSMC left it off N2P on cost). It is made by bonding the
-     wafer face down to a carrier and thinning its back: the bond station */
-  { id: 'bspdn', rung: 'chip', station: 'bond',
+     wafer face down to a carrier and thinning its back: the bond station. Since #696 a fine setting of the chip (power:
+     back): the carry reads its claimed changes, faster, denser, the wafer-cost guess, and its heat catch through the
+     machine's hotspot (src/engines/path.js; the same 14 °C as a hotspot factor of 89/75) */
+  { id: 'bspdn', rung: 'chip', station: 'bond', choice: { fine: 'power', value: 'back' },
     shows: { rung: 'chip', face: 'make', cells: ['silicon.processor'], stop: 'fail.board', station: 'bond', questions: ['geo', 'moore'] },
     changes: [
       { at: 'chip.clock', kind: 'gain', or: 'speed', measured: { value: 1.05, fact: 'bspdn-powervia-test' }, claimed: { value: [1.08, 1.10], fact: 'bspdn-a16-gains' } },
@@ -120,11 +126,89 @@ export const ENTRIES = [
     changes: [{ at: 'switch.sigma', kind: 'gain', engine: 'litho', facts: ['litho-dry-resist', 'litho-dose-sweet'] }] },
   { id: 'dsa', rung: 'line:print', station: 'print',
     shows: { rung: 'gate', face: 'make', cells: ['silicon.physics'], stop: 'scale.scanner', station: 'print', questions: ['physics', 'emerge'] },
-    changes: [{ at: 'switch.sigma', kind: 'gain', engine: 'litho', facts: ['litho-dsa', 'litho-dose-sweet'] }] }
+    changes: [{ at: 'switch.sigma', kind: 'gain', engine: 'litho', facts: ['litho-dsa', 'litho-dose-sweet'] }] },
+  /* the ladder of coolers (#695, src/engines/tiers.js COOLERS): each takes more heat off a chip than a lidded cold plate,
+     read by the carry as the package's cooling (sink); each change is the heat limit against the plate's 150 W a cm² */
+  { id: 'cold-plate', rung: 'machine', station: 'pkg', kind: 'note', choice: { fine: 'sink', value: 'plate' },
+    shows: { rung: 'machine', face: 'use', cells: ['silicon.machine'], station: 'pkg', questions: ['physics', 'eff'] },
+    changes: [{ kind: 'note', fact: 'heat-cooler-plate' }] },
+  { id: 'cold-plate-best', rung: 'machine', station: 'pkg', choice: { fine: 'sink', value: 'single' },
+    shows: { rung: 'machine', face: 'use', cells: ['silicon.machine'], station: 'pkg', questions: ['physics', 'eff'] },
+    changes: [{ at: 'assume:heat-limit', kind: 'gain', measured: { value: 200 / 150, fact: 'heat-cooler-ladder' } }] },
+  { id: 'two-phase-plate', rung: 'machine', station: 'pkg', choice: { fine: 'sink', value: 'twophase' },
+    shows: { rung: 'machine', face: 'use', cells: ['silicon.machine'], station: 'pkg', questions: ['physics', 'eff'] },
+    changes: [{ at: 'assume:heat-limit', kind: 'gain', measured: { value: 300 / 150, fact: 'heat-cooler-ladder' } }] },
+  /* on the silicon's back, no lid: its hotspots measured too, about 4.6 times its average (the carry's HOT) */
+  { id: 'direct-to-silicon', rung: 'machine', station: 'pkg', choice: { fine: 'sink', value: 'direct' },
+    shows: { rung: 'machine', face: 'use', cells: ['silicon.machine'], station: 'pkg', questions: ['physics', 'eff'] },
+    changes: [{ at: 'assume:heat-limit', kind: 'gain', measured: { value: 320 / 150, fact: 'heat-direct-si' } }] },
+  /* channels etched into the silicon: measured, its resistance 0.40 to 0.49 times a plate's (so 2.0 to 2.5 times the
+     heat); claimed, three times. The carry reads the claim (src/engines/tiers.js IN_SILICON), kept apart from the test */
+  { id: 'in-chip-channels', rung: 'machine', station: 'pkg', choice: { fine: 'sink', value: 'silicon' },
+    shows: { rung: 'machine', face: 'use', cells: ['silicon.machine'], station: 'pkg', questions: ['physics', 'eff'] },
+    changes: [{ at: 'assume:heat-limit', kind: 'gain', measured: { value: [1 / 0.49, 1 / 0.40], fact: 'heat-microfluidic-r' }, claimed: { value: 3, fact: 'in-chip-cooling' } }] },
+  { id: 'immersion', rung: 'machine', station: 'pkg', choice: { fine: 'sink', value: 'immerse' },
+    shows: { rung: 'machine', face: 'use', cells: ['silicon.machine'], station: 'pkg', questions: ['physics', 'eff'] },
+    changes: [{ at: 'assume:heat-limit', kind: 'gain', claimed: { value: 1500 / 150, fact: 'heat-immersion' } }] },
+  /* the gate's wire metal (#696): a change to one layer's resistance (r) or capacitance (c), which the carry turns into
+     the gate's numbers (src/engines/path.js metalOf: cutting capacitance lowers the energy of moving a bit, C V²; cutting
+     resistance mainly shortens the delay, R C); laid at the wires station */
+  { id: 'ru-co-liner', rung: 'gate', station: 'wires', choice: { fine: 'metal', value: 'ruco' }, layer: { r: 0.75, c: 1 },
+    shows: { rung: 'gate', face: 'make', cells: ['silicon.logic'], station: 'wires', questions: ['physics', 'eff'] },
+    changes: [{ at: 'gate.delay', kind: 'gain', engine: 'path', facts: ['wire-ruco'] }] },
+  { id: 'ru-vias', rung: 'gate', station: 'wires', choice: { fine: 'metal', value: 'ruvia' }, layer: { r: 0.4, c: 1 },
+    shows: { rung: 'gate', face: 'make', cells: ['silicon.logic'], station: 'wires', questions: ['physics', 'eff'] },
+    changes: [{ at: 'gate.delay', kind: 'gain', engine: 'path', facts: ['wire-ruvia'] }] },
+  { id: 'ru-airgap', rung: 'gate', station: 'wires', choice: { fine: 'metal', value: 'rugap' }, layer: { r: 1, c: 0.75 },
+    shows: { rung: 'gate', face: 'make', cells: ['silicon.logic'], station: 'wires', questions: ['physics', 'eff'] },
+    changes: [
+      { at: 'gate.energy', kind: 'gain', engine: 'path', facts: ['wire-rugap'] },
+      { at: 'gate.moving', kind: 'gain', engine: 'path', facts: ['wire-rugap'] },
+      { at: 'gate.delay', kind: 'gain', engine: 'path', facts: ['wire-rugap'] }] },
+  { id: 'mo-contacts', rung: 'gate', station: 'wires', choice: { fine: 'metal', value: 'mo' }, layer: { r: 0.5, c: 1 },
+    shows: { rung: 'gate', face: 'make', cells: ['silicon.logic'], station: 'wires', questions: ['physics', 'eff'] },
+    changes: [{ at: 'gate.delay', kind: 'gain', engine: 'path', facts: ['wire-mo'] }] },
+  /* the memory devices a memory tier may hold (#697, the block's fine setting cell; judged by src/engines/tiers.js
+     deviceOf). device: { stage, cycles, tmax, write, speed, retention, cell }: where it is made (front: in the crystal,
+     so never built in place above the wiring; back: in the back end, under its 400 °C; bonded: on a wafer of its own),
+     the writes a cell survives (Infinity: no wear; null: no source gives it, so it is never let through as a cache), the
+     hottest it keeps its data at (°C; null: the chip's own limit), the energy to write a bit (fJ), the time (ns), how
+     long it keeps a bit unpowered (s) and a cell's area (µm²), where a source gives them. Notes: they change no carry
+     number of their own (the tier is the near place's, src/engines/path.js); the check decides whether the tier is made */
+  { id: 'sram-n2', rung: 'block', kind: 'note', choice: { fine: 'cell', value: 'sram' }, device: { stage: 'front', cycles: Infinity, tmax: null, cell: 0.0175 },
+    shows: { rung: 'block', face: 'use', cells: ['silicon.sums'], questions: ['vn', 'eff'] },
+    changes: [{ kind: 'note', fact: 'mem-sram-n2' }] },
+  { id: 'stt-mram', rung: 'block', kind: 'note', station: 'wires', choice: { fine: 'cell', value: 'stt' }, device: { stage: 'back', cycles: 1e6, tmax: 150, retention: 20 * 3.156e7 },
+    shows: { rung: 'block', face: 'use', cells: ['silicon.sums'], station: 'wires', questions: ['vn', 'eff'] },
+    changes: [{ kind: 'note', fact: 'mem-stt-mram' }] },
+  { id: 'sot-mram', rung: 'block', kind: 'note', station: 'wires', choice: { fine: 'cell', value: 'sot' }, device: { stage: 'back', cycles: 1e12, tmax: null, write: 60, speed: 0.3 },
+    shows: { rung: 'block', face: 'use', cells: ['silicon.sums'], station: 'wires', questions: ['vn', 'eff'] },
+    changes: [{ kind: 'note', fact: 'mem-sot-mram' }] },
+  { id: 'fe-cap', rung: 'block', kind: 'note', station: 'wires', choice: { fine: 'cell', value: 'fecap' }, device: { stage: 'back', cycles: 1e13, tmax: null },
+    shows: { rung: 'block', face: 'use', cells: ['silicon.sums'], station: 'wires', questions: ['vn', 'eff'] },
+    changes: [{ kind: 'note', fact: 'mem-fecap' }] },
+  { id: 'igzo-2t0c', rung: 'block', kind: 'note', station: 'wires', choice: { fine: 'cell', value: 'igzo' }, device: { stage: 'back', cycles: 1e11, tmax: null, retention: 1e3 },
+    shows: { rung: 'block', face: 'use', cells: ['silicon.sums'], station: 'wires', questions: ['vn', 'eff'] },
+    changes: [{ kind: 'note', fact: 'mem-igzo-2t0c' }] },
+  { id: 'e-pcm', rung: 'block', kind: 'note', station: 'wires', choice: { fine: 'cell', value: 'pcm' }, device: { stage: 'back', cycles: null, tmax: 165 },
+    shows: { rung: 'block', face: 'use', cells: ['silicon.sums'], station: 'wires', questions: ['vn', 'eff'] },
+    changes: [{ kind: 'note', fact: 'mem-epcm' }] },
+  { id: 'dram-4f2', rung: 'block', kind: 'note', choice: { fine: 'cell', value: 'dram' }, device: { stage: 'bonded', cycles: Infinity, tmax: null },
+    shows: { rung: 'block', face: 'use', cells: ['silicon.sums'], questions: ['vn', 'eff'] },
+    changes: [{ kind: 'note', fact: 'mem-dram-4f2' }] },
+  /* memory closer to the sums, at the machine (#697): sums inside the memory, and memory bonded on the accelerator */
+  { id: 'hbm-pim', rung: 'machine',
+    shows: { rung: 'machine', face: 'use', cells: ['silicon.machine'], questions: ['vn', 'eff'] },
+    changes: [{ at: 'machine.energy', kind: 'gain', measured: { value: 0.38, fact: 'mem-hbm-pim' } }] },
+  { id: 'zhbm', rung: 'machine',
+    shows: { rung: 'machine', face: 'use', cells: ['silicon.machine'], questions: ['vn', 'eff'] },
+    changes: [{ at: 'machine.fetch', kind: 'gain', claimed: { value: 1 / 3, fact: 'mem-zhbm' } }] }
 ];
 /* every innovation, one list: the kinds of new matter first, then the others */
 export const INNOVATIONS = MATTERS.concat(ENTRIES);
 export const innovationOf = id => INNOVATIONS.find(e => e.id === id) || null;
+/* the innovation a fine setting of your stack takes at a value (choice), or null: today's have none */
+export const innovationFor = (fine, value) => ENTRIES.find(e => e.choice && e.choice.fine === fine && e.choice.value === value) || null;
 /* what a place points to: { rung }, { face: [rung, face] }, { cell }, { stop }, { station } or { question } */
 export function innovationsAt(place) {
   const P = place || {};

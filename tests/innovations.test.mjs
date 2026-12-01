@@ -113,3 +113,17 @@ test('backside power at the chip: its changes run through the engine, measured a
   assert.equal(hot.assumed['heat-limit'], A['heat-limit'], 'the carry ran the catch');
   assert.ok(hot.rungs.machine.more.pack.limit < carry(st).rungs.machine.more.pack.limit, 'and the machine may shed less');
 });
+
+test('an innovation a fine setting takes names a real choice, and the carry reads its numbers from the one home', async () => {
+  const { CHOICES } = await import('../src/data/path.js');
+  const { innovationFor } = await import('../src/data/inventions.js');
+  const { metalOf, hotOf } = await import('../src/engines/path.js');
+  for (const e of ENTRIES.filter(x => x.choice)) {
+    assert.ok((CHOICES[e.choice.fine] || []).includes(e.choice.value), e.id + ': ' + e.choice.fine + ' takes ' + e.choice.value);
+    assert.equal(innovationFor(e.choice.fine, e.choice.value), e, e.id + ': the one entry for that choice');
+  }
+  for (const m of CHOICES.metal) assert.ok(m === 'cu' ? metalOf(m) === null : metalOf(m).r * metalOf(m).c < 1, m + ': copper is today\'s, every other metal cuts R or C');
+  assert.ok(Math.abs(hotOf(innovationOf('bspdn')) - 89 / 75) < 1e-12, 'backside power\'s heat catch is its hotspot factor');
+  assert.equal(hotOf(innovationOf('ru-airgap')), 1, 'an entry with no heat catch leaves the hotspots');
+  for (const s of CHOICES.sink.filter(k => k !== 'plate')) assert.ok(innovationFor('sink', s), s + ': each cooler above the plate is an innovation with its evidence');
+});
