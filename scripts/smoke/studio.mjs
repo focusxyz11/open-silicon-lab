@@ -54,6 +54,24 @@ export default async function run() {
       const hot = document.querySelector('#studioLabels .sdl.figure[data-part="hottest"]'), k = JSON.parse(localStorage.getItem('osl-stack') || 'null');
       return u.dataset.recipe.endsWith('/stack') && !!hot && hot.classList.contains('bad') && !!hot.querySelector('.fid') && !!k && k.A.g.shape === 'stack'; }, null, { timeout: 30000, polling: 500 }).then(() => true, () => false);
     if (!arranged) problems.push(tag + ': Arrange does not set the shape in your stack, or stacking does not heat the die with its marked figure');
+    /* the arrangement in the address (#681): Arrange writes version; a link reopens it, drawn but not kept until you keep it */
+    const vsHash = await page.evaluate(() => location.hash);
+    if (!/^#\/studio\/chip\?version=.*stack/.test(vsHash)) problems.push(tag + ': Arrange does not write the arrangement (version) into the studio\'s address');
+    else {
+      const vsPage = await browser3d.newPage({ viewport: { width: w, height: h }, colorScheme: scheme });
+      vsPage.on('pageerror', e => problems.push(tag + ': ' + e.message));
+      await vsPage.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-stack'); localStorage.removeItem('osl-lang'); } catch (e) { /* no storage */ } });
+      await vsPage.goto(base + 'index.html' + vsHash);
+      const vsShown = await vsPage.waitForFunction(() => { const u = document.getElementById('studioui'), k = JSON.parse(localStorage.getItem('osl-stack') || 'null');
+        return !!u && !u.hidden && !!u.dataset.recipe && u.dataset.recipe.endsWith('/stack') && !!document.querySelector('#studioui [data-linkkeep="1"]') && (!k || k.A.g.shape !== 'stack'); }, null, { timeout: 60000, polling: 500 }).then(() => true, () => false);
+      if (!vsShown) problems.push(tag + ': a studio link with a version does not draw its arrangement, say it is not yours yet and leave your stack alone');
+      else {
+        const vsKept = await vsPage.waitForFunction(() => { const b = document.querySelector('#studioui [data-linkkeep="1"]'); if (b) b.click(); const k = JSON.parse(localStorage.getItem('osl-stack') || 'null');
+          return !document.querySelector('#studioui [data-linkkeep]') && !!k && k.A.g.shape === 'stack' && /version=/.test(location.hash); }, null, { timeout: 30000, polling: 500 }).then(() => true, () => false);
+        if (!vsKept) problems.push(tag + ': keeping a link\'s arrangement does not put it in your stack and keep it in the address');
+      }
+      await vsPage.close();
+    }
     const back = await page.waitForFunction(() => { const b = document.querySelector('#studioui .sdctl [data-opt="few"]'), u = document.getElementById('studioui'); if (b && !u.dataset.recipe.endsWith('/few')) b.click();
       const hot = document.querySelector('#studioLabels .sdl.figure[data-part="hottest"]'); return u.dataset.recipe.endsWith('/few') && !!hot && !hot.classList.contains('bad'); }, null, { timeout: 30000, polling: 500 }).then(() => true, () => false);
     if (!back) problems.push(tag + ': Arrange does not go back to today\'s few big cores, cool again');
