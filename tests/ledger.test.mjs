@@ -7,13 +7,14 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import './ledger.setup.mjs';
 import { collect, FOLDER } from '../scripts/ledger.mjs';
-import { ledger, settle, settled, checkEntry, tryEntry, draft, fileOf, proposeUrl, frontier, runCase, standing, questionsAt, reportsAt, labCurve, machineAttemptsAt, archAttempts, ARCH_AGENTS, KINDS, MADE, DIR } from '../src/engines/ledger.js';
+import { ledger, settle, settled, checkEntry, tryEntry, draft, fileOf, proposeUrl, frontier, runCase, standing, questionsAt, reportsAt, labCurve, machineAttemptsAt, archAttempts, ARCH_AGENTS, KINDS, MADE, DIR, DEPTHS } from '../src/engines/ledger.js';
+import { RUNGS } from '../src/data/path.js';
 import * as Arch from '../src/engines/arch.js';
 import { machine } from '../src/engines/machine.js';
 import { plan } from '../src/engines/build.js';
 import * as Game from '../src/v2/game.js';
 import { fieldOf } from '../src/data/questions.js';
-import { STOPS } from '../src/data/weave.js';
+import { STOPS, DEPTHS as LEVELS } from '../src/data/weave.js';
 import { readWords } from '../scripts/words.mjs';
 
 const EN = readWords();
@@ -110,6 +111,19 @@ test('a question needs a home and the form of a question; it hangs under a stop 
   const W = settle(ledger().concat(q()));
   assert.equal(questionsAt(W, 'check', 'fail.check').length >= 1, true);
   assert.equal(checkEntry(q({ by: 'Bo', q: 'if one case can break a design that passed,  how many cases are enough?' }), W).reason, 'same');
+});
+
+/* #675: a question can be asked at every rung of the stack, the machine and the mind too, and at every level of the lab;
+   the homes are derived from both lists, so they cannot drift. The example below is a fixture, not an entry */
+test('a question can be asked at the mind: the ledger\'s homes are every level of the lab and every rung of the stack', () => {
+  assert.deepEqual([...DEPTHS].sort(), [...new Set(Object.keys(LEVELS).concat(RUNGS))].sort());
+  assert.ok(Object.isFrozen(DEPTHS), 'nobody adds a home at run time');
+  const q = (o = {}) => draft(Object.assign({ kind: 'question', at: 'mind', q: 'If a smaller network gives nearly the same answers, what was the rest of it for?', noticed: 'Fewer bits a weight barely moved how often the mind is right.', by: 'Ada', made: 'person' }, o), 'ada smaller network', '2026-12-01');
+  for (const r of RUNGS) assert.equal(tryEntry(q({ at: r })).ok, true, 'a question at ' + r);
+  const e = q(), W = settle(ledger().concat(e));
+  assert.equal(W.byId[e.id].ok, true, 'the replay keeps it'); assert.deepEqual(questionsAt(W, 'mind').map(x => x.id), [e.id]);
+  assert.equal(tryEntry(q({ under: 'think.switch' })).reason, 'under', 'the question it sits under lives at another level');
+  assert.equal(checkEntry(q({ by: 'Bo' }), W).reason, 'same');
 });
 
 test('an entry becomes one file and one link: a new file in a pull request, nothing else', () => {

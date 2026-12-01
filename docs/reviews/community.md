@@ -187,7 +187,7 @@ folder, so the list is made for it: by `scripts/serve.mjs` on the fly, and once 
 | --- | --- | --- |
 | design | the piece's engine: reads, right, passes every case added so far, not already there | a house; perhaps a record; perhaps the piece inside the computer |
 | break | the same engine: the case must make the design answer wrong; by someone else; only where the check samples (clocked pieces) | the design is broken, every other design of the piece meets the case, the case guards the piece from then on |
-| question | its form: a home (a level, perhaps the question above it), one sentence ending in a question mark, what was noticed, not asked there already | it hangs under that question, wherever that level is shown |
+| question | its form: a home (a level of the lab or a rung of the stack, perhaps the question above it), one sentence ending in a question mark, what was noticed, not asked there already | it hangs under that question, wherever that level is shown |
 
 **Credit** is the entry and where it stands. It is shown on the thing (the house, the piece in the tree, the
 record), never added up per person. **Standing**: among a piece's right designs, those nothing beats on both
@@ -214,6 +214,13 @@ the place where the check runs.
 - Known holes, for stage 1: the date in a file's name is the author's word (someone could backdate to claim a
   first); `by` is not compared with the pull request's author; one pull request may add many files. Each is a few
   lines of CI.
+
+**A question at every rung** (1 December 2026, #675). A question's home is `DEPTHS` in `src/engines/ledger.js`: every
+level of the lab (`src/data/weave.js`) and every rung of the stack from the atom to the machine and the mind (`RUNGS` in
+`src/data/path.js`), derived from both, never listed by hand, so the ledger and the stack cannot drift. The questions
+about the top rung are the ones the next architecture is for; before, the ledger refused them. The open port lists the
+same homes in `propose_question` (a test holds the two lists together), and `look` at `machine` or `mind` shows what was
+asked there. The stack does not show a rung's asked questions yet; the log page lists them all.
 
 ### Lineage in the ledger (1 December 2026, #665)
 

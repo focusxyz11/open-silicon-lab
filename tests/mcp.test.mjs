@@ -6,8 +6,20 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import './ledger.setup.mjs';
-import { settled, archAttempts } from '../src/engines/ledger.js';
+import { readFileSync } from 'node:fs';
+import { settled, archAttempts, DEPTHS } from '../src/engines/ledger.js';
 import { seasonOf, VERSION } from '../src/engines/arch.js';
+import { RUNGS } from '../src/data/path.js';
+import { DEPTHS as LEVELS } from '../src/data/weave.js';
+import { build, solutionOf } from '../src/engines/design.js';
+import { timeDesign, chained, periodOf } from '../src/engines/timing.js';
+import { rulesOf, maskSet } from '../src/engines/rules.js';
+import { verilogOf } from '../src/engines/verilog.js';
+import * as MB from '../src/engines/bits.js';
+import { markOf } from '../src/engines/reality.js';
+import { LABS, labFid } from '../src/data/fidelity.js';
+import { designedOf } from '../src/engines/chiprecord.js';
+import { CLOCK_MHZ, GHZ } from '../src/engines/api.js';
 
 function server() {
   const p = spawn(process.execPath, [new URL('../scripts/mcp.mjs', import.meta.url).pathname], { stdio: ['pipe', 'pipe', 'inherit'] });
@@ -24,7 +36,7 @@ test('an agent connects, lists the tools, reads the plan and takes a job', async
     assert.equal(init.result.serverInfo.name, 'open-silicon-lab');
     assert.ok(init.result.capabilities.tools && init.result.instructions);
     const tools = (await S.call('tools/list', {})).result.tools.map(t => t.name);
-    assert.deepEqual(tools, ['look', 'list_plan', 'get_job', 'check_design', 'at_factory', 'life_of', 'propose_design', 'list_ledger', 'propose_break', 'propose_try', 'propose_report', 'energy_budget', 'submit_attempt', 'block_front', 'submit_front', 'try_switch', 'propose_question', 'choose_design', 'grow_architecture', 'architecture_forks', 'propose_arrangement', 'propose_placement', 'architecture_field', 'submit_architecture', 'propose_gene', 'propose_purpose', 'what_if', 'part_lineage']);
+    assert.deepEqual(tools, ['look', 'list_plan', 'get_job', 'check_design', 'at_factory', 'life_of', 'propose_design', 'list_ledger', 'propose_break', 'propose_try', 'propose_report', 'energy_budget', 'submit_attempt', 'block_front', 'submit_front', 'try_switch', 'propose_question', 'choose_design', 'grow_architecture', 'architecture_forks', 'propose_arrangement', 'propose_placement', 'architecture_field', 'submit_architecture', 'propose_gene', 'propose_purpose', 'what_if', 'part_lineage', 'check_timing', 'check_rules', 'get_verilog', 'moving_bits']);
     const plan = (await S.tool('list_plan', {})).structuredContent;
     assert.ok(plan.pieces.some(p => p.id === 'core' && p.engine === 'riscv'));
     const job = (await S.tool('get_job', { job: 'vote' })).structuredContent;
@@ -226,5 +238,71 @@ test('an agent reads a part\'s lineage: your switch, your design and the chip ma
     /* a design of the ledger is a part too: the same text, the same id as the bench's */
     const L = (await S.tool('list_ledger', {})).structuredContent, d = L.entries.find(e => e.kind === 'design' && e.piece === 'half');
     if (d) { const r = (await S.tool('part_lineage', { id: d.id, design: { p: 'half', code: d.code } })).structuredContent; assert.equal(r.ok, true); assert.equal(r.part.id, r.parts.design.id); }
+  } finally { S.stop(); }
+});
+
+/* a question at the mind (#675): the port lists every depth the ledger accepts, every level of the lab and every rung of
+   the stack, and the two lists are one; an agent can look at the mind and ask there */
+test('an agent can ask a question at the mind: the port lists every rung, the same depths the ledger accepts', async () => {
+  const S = server();
+  try {
+    const tools = (await S.call('tools/list', {})).result.tools, ask = tools.find(x => x.name === 'propose_question');
+    assert.deepEqual(ask.inputSchema.properties.at.enum, [...DEPTHS], 'the port lists exactly the depths the ledger accepts');
+    assert.ok(RUNGS.every(r => ask.inputSchema.properties.at.enum.includes(r)), 'every rung of the stack, atom to mind');
+    assert.ok(Object.keys(LEVELS).every(l => ask.inputSchema.properties.at.enum.includes(l)), 'and every level of the lab');
+    const L = (await S.tool('look', { at: 'mind' })).structuredContent;
+    assert.equal(L.rung, 'mind'); assert.equal(L.in, 'machine'); assert.equal(L.out, null); assert.ok(L.what && Array.isArray(L.asked));
+    assert.equal((await S.tool('look', { at: 'machine' })).structuredContent.out, 'mind');
+    const q = (await S.tool('propose_question', { at: 'mind', question: 'If a smaller network gives nearly the same answers, what was the rest of it for?', noticed: 'Fewer bits a weight barely moved how often it is right.', kind: 'ai', ai: 'asked by an agent through the open port' })).structuredContent;
+    assert.equal(q.ok, true, q.reason); assert.equal(JSON.parse(q.entry.file).at, 'mind');
+    assert.equal((await S.tool('propose_question', { at: 'machine', question: 'How many units can share one memory before they wait on it more than they compute?', kind: 'person' })).structuredContent.ok, true);
+    assert.equal((await S.tool('propose_question', { at: 'soul', question: 'Is there a rung above the mind that nobody has drawn yet?', kind: 'person' })).structuredContent.ok, false);
+  } finally { S.stop(); }
+});
+
+/* the studio's engines and moving bits through the port (#677): each answers exactly what the engine answers called
+   directly, the way the lab calls it, with the lab's mark of how true it is */
+test('an agent times a design, checks its rules and masks, reads its Verilog and moves bits: the engines\' own answers, with their marks', async () => {
+  const S = server();
+  try {
+    const J = x => JSON.parse(JSON.stringify(x));
+    /* the port's clocks are the lab's: the studio card's and the chef's */
+    assert.equal(+/const CLOCK_MHZ = (\d+)/.exec(readFileSync(new URL('../src/v2/studio-look.js', import.meta.url), 'utf8'))[1], CLOCK_MHZ);
+    assert.equal(+/GHZ = (\d+)/.exec(readFileSync(new URL('../src/v2/labs/bits.js', import.meta.url), 'utf8'))[1], GHZ);
+    const full = solutionOf('full'), B = build({ p: 'full', code: full });
+    const T = (await S.tool('check_timing', { job: 'full', code: full })).structuredContent;
+    assert.equal(T.ok, true); assert.equal(T.clockMHz, CLOCK_MHZ);
+    assert.deepEqual(T.timing, J(timeDesign(B, periodOf(CLOCK_MHZ))));
+    assert.deepEqual(T.row, J(chained(B, 32, 'cin', 'cout', periodOf(CLOCK_MHZ))), 'the carry copied in a row, as the card shows it');
+    assert.deepEqual(T.fidelity, { f: 'computed', by: 'timing' });
+    const T3 = (await S.tool('check_timing', { job: 'full', code: full, mhz: 2000, node: '3' })).structuredContent;
+    assert.deepEqual(T3.timing, J(timeDesign(B, periodOf(2000), '3')));
+    const core = (await S.tool('check_timing', { job: 'core', code: 'li a0, 42' })).structuredContent;
+    assert.equal(core.timing.copies, 32); assert.equal(core.row, null);
+    assert.ok((await S.tool('check_timing', { job: 'full', code: full, mhz: -1 })).isError, 'a clock below nothing');
+    assert.ok((await S.tool('check_timing', { job: 'full', code: full, node: 'constructor' })).isError, 'a process that is no process');
+    const vote = 'y = (a & b) | (b & c) | (a & c);', V0 = build({ p: 'vote', code: vote });
+    const R = (await S.tool('check_rules', { job: 'vote', code: vote })).structuredContent;
+    assert.equal(R.ok, true); assert.deepEqual(R.rules, J(rulesOf(V0))); assert.deepEqual(R.masks, J(maskSet(V0)));
+    assert.equal(R.allKept, R.rules.every(r => r.ok)); assert.ok(R.rules.every(r => R.ruleNames[r.id]) && R.masks.groups.every(g => R.maskGroups[g.id]));
+    assert.deepEqual(R.fidelity, designedOf(undefined, { p: 'vote', code: vote }).fid.rules, 'marked as the chip record marks the rules');
+    const V = (await S.tool('get_verilog', { job: 'full', code: full })).structuredContent;
+    assert.equal(V.ok, true); assert.equal(V.verilog, verilogOf(B).text); assert.equal(V.lines, verilogOf(B).lines);
+    assert.deepEqual(V.fidelity, markOf(settled(), 'full', LABS.full).rec, 'the lab\'s full adder carries the mark the bench gives it: checked from outside when Yosys agreed');
+    assert.ok(V.part && V.outside.agree.every(e => e.tool && typeof e.agrees === 'boolean'));
+    const mine = (await S.tool('get_verilog', { job: 'full', code: 'sum = a ^ b ^ cin;\ncout = (a & b) | (cin & (a ^ b));' })).structuredContent;
+    assert.deepEqual(mine.fidelity, { f: 'computed', by: 'design' }, 'another description is not lifted by a check of the lab\'s');
+    assert.match((await S.tool('get_verilog', { job: 'core', code: 'li a0, 42' })).structuredContent.verilog, /^module alu_slice/);
+    const bad = await S.tool('get_verilog', { job: 'vote', code: 'y = (a &' });
+    assert.equal(bad.isError, true); assert.ok(bad.structuredContent.errors.length && bad.structuredContent.reason);
+    assert.ok((await S.tool('check_rules', { job: { toString: 1 }, code: vote })).isError, 'a job that is no string');
+    const plan = { wider: 4, shelf: 0.25 }, M = (await S.tool('moving_bits', { level: 'chip', plan, trip: 'stacked' })).structuredContent;
+    assert.equal(M.ok, true); assert.deepEqual(M.kitchen, J(MB.kitchen('chip', plan))); assert.deepEqual(M.hint, J(MB.hint('chip', plan)));
+    assert.deepEqual(M.trip, J(MB.trip('stacked', GHZ))); assert.deepEqual(M.fidelity, labFid({ id: 'chef' }));
+    assert.deepEqual(M.attempts.map(a => a.id), settled().chef.chip || [], 'the attempts the ledger keeps at that level');
+    assert.equal(M.levels.length, MB.LEVEL_IDS.length); assert.equal(M.levers.length, 6);
+    const M0 = (await S.tool('moving_bits', {})).structuredContent;
+    assert.equal(M0.level, 'wire'); assert.deepEqual(M0.trip, J(MB.trip('board', GHZ)));
+    for (const a of [{ level: 'constructor' }, { plan: { wider: 3 } }, { plan: 'all' }, { trip: 'constructor' }, { ghz: 0 }]) assert.ok((await S.tool('moving_bits', a)).isError, JSON.stringify(a));
   } finally { S.stop(); }
 });
