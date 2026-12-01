@@ -8,6 +8,8 @@ A new form, not a format: not a course, a wiki or a game. Innovation is the cent
 
 ## First: the next generation of computer architecture
 
+The thread through the one world (1 December 2026, #689): **can a new kind of computer be born?** Invent it (your stack), make and check it (the fab, the Reality Port), and see whether it survives (the world, #731), with many people and agents exploring it together (the open port, #730).
+
 The highest priority. Its home is *Machines from shared blocks* ([MACHINES.md](MACHINES.md)): no standard computer, a machine of shared blocks for each need, each block software, a circuit, liquid hardware or new matter, an agent that assembles and a person who decides. Tasks, labelled `priority`:
 
 - Machines becomes a place: the machine drawn as a live block diagram, its trade-offs as a front, a challenge per need (#320);
