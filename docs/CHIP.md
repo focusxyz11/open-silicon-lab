@@ -103,3 +103,39 @@ program counter, and one for the memory cells; the memory would lower the share 
 transistors than anything counted here. Two things to keep honest: `buildCore`'s own `budget.regs` assumes 24
 transistors per register bit, while the register bit design synthesizes to 48, so the budget and the coverage disagree
 (the coverage reads the design); and the share is only as true as the 6,000 estimate for the rest.
+
+## Lineage: every part has an id (1 December 2026, #665)
+
+Continuity goes further than the camera and the look: the switch you invent is the switch in the gates, the core, the
+chip and the machine that follow, and a ledger entry can say so. The floor is `src/engines/lineage.js` (tests in
+`tests/lineage.test.mjs`).
+
+**The rule.** Every part has an id, says what it was made from, and is never kept as a copy of what is below it.
+
+- **A part** is plain data, `{ id, kind, of, from, by, made }`. `kind` is one of `switch`, `design` (a block of the
+  bench), `slice` (the ALU slice the core copies), `core`, `program` (what the core runs), `machine` or `chip`; `of` is
+  what it is, as data; `from` the ids of the parts it was made from; `by` and `made` who made it and how, as a ledger
+  entry says it (null for yours).
+- **The id is a hash of the content alone** (`kind`, `of` and `from`, written as canonical JSON with sorted keys; never
+  `by` or `made`), two FNV-1a passes, 48 bits: `p-` and 12 hex digits (`PART`). So the same part has the same id in
+  every view, in every browser and in the ledger, whoever made it, and the bench's ALU is the very slice the core copies.
+  An id once written in the ledger names that part for good: the hash never changes (a test holds silicon's fin switch
+  at `p-2c4f78070682`). It is not `hashOf` (`src/engines/stations.js`), a noise of about 17 bits made for wavy edges.
+- **What exists has its ids** (`partsOf(stack, design)` in `src/engines/chiprecord.js`): your switch (`{ sw }`, the
+  switch engine's short word, from the stack's fine settings), your design (`designParts`: the ALU's is the slice; the
+  core's is a core made of its slice, with its program beside it), and the chip, made of them, whose own content is
+  the recipe, the aim, the fine settings but the switch's, your placement and your clock. A carrier that replaces the
+  atom, the switch and the gate (light, spikes, living cells) makes a chip of no switch, so it names none. The record's
+  `designed` names them: `from: { switch, design, slice, program }` and `part`, the chip's own id. They are derived,
+  never kept: `keepOf` keeps the inputs as before (`osl-chip`, `v` 1), and the same inputs make the same ids.
+- **Down and up.** `lineageOf(id)` is every part a part was made from, all the way down, nearest first; `usersOf(id)`
+  every part made from it. Parts are computed, never stored, so each page keeps a book of the parts it has made
+  (`partOf` adds to it); both take a book of their own as a second argument.
+- **One change, every view.** `figuresOf(stack, design)` is every figure the carry hands up with the part it was read
+  off (the atom's from the switch; every rung above from the chip) and the ids below it. Change your switch, and every
+  figure that moves names the new switch's id and not the old one (`tests/lineage.test.mjs`).
+- **The ledger names parts** (`docs/reviews/community.md`, "Lineage in the ledger"): a design's `from` may name any
+  part as well as a design; a new field `on` names the entry or the part an entry is evidence about, for reproduce,
+  challenge and the checks from outside the lab (#666). The ledger checks a part's id by its form alone.
+- **The open port** reads it: `part_lineage` (`docs/MCP.md`).
+- **No view shows it yet:** drawing the lineage on screen is a later task.

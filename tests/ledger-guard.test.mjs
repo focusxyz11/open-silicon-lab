@@ -57,3 +57,16 @@ test('an entry may carry its sender\'s GitHub account, in a login\'s form', () =
   assert.equal(checkEntry(q('ada-lovelace', 'a'), W).ok, true);
   for (const bad of ['-ada', 'ada lovelace', 'a'.repeat(40), 'https://x']) assert.equal(checkEntry(q(bad, 'b'), W).reason, 'github', bad);
 });
+
+test('an entry\'s traces (#665): from and on, when present, name an entry or a part in their form', () => {
+  for (const v of ['2026-11-27-design-lab-half-1a2b', 'p-2c4f78070682']) {
+    assert.equal(g({ entry: { github: 'Ada', made: 'person', from: v } }).ok, true, 'from ' + v);
+    assert.equal(g({ entry: { github: 'Ada', made: 'person', on: v } }).ok, true, 'on ' + v);
+  }
+  for (const v of ['p-2C4F78070682', 'p-123', 'https://example.com', 'design', 42, ['p-2c4f78070682'], { id: 'p-2c4f78070682' }, '']) {
+    assert.equal(g({ entry: { github: 'Ada', made: 'person', on: v } }).guard, 'link', 'on ' + JSON.stringify(v));
+    assert.equal(g({ entry: { github: 'Ada', made: 'person', from: v } }).guard, 'link', 'from ' + JSON.stringify(v));
+  }
+  assert.equal(g({ author: OWNER, entry: { made: 'example', on: 'nothing' } }).guard, 'link', 'an example too');
+  assert.equal(g({ entry: { github: 'Ada', made: 'person', from: null, on: null } }).ok, true, 'left out');
+});

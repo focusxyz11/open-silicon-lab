@@ -44,6 +44,7 @@ src/data/atlas.js       one home for every thing: each part, question, challenge
 src/data/places.js      the places and the levels inside each
 src/engines/way.js      the grid and the two moves: in and out, and along the loop (tested)
 src/engines/ledger.js   the community's ledger, replayed in order through the engines (tested)
+src/engines/lineage.js  every part's id (a hash of what it is and what it was made from), its lineage down and its users up (docs/CHIP.md, tested)
 src/app/world.js        the zoom: draws the current, previous and next depths, highlights, dots, tether, input
 src/app/scenes.js       one scene per depth, drawn in a 1000 x 1000 space, with its named parts
 src/app/journey.js      the journey's stations as machines, the steps each plays with your wafer, your pod, the caption and slice

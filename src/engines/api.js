@@ -14,7 +14,7 @@ import { STAGES, STAGE_PLACE, stageOfPlace, nextPlace, whereOf, alongTo } from '
 import { viewOfDepth, CHALLENGES, PLACES } from '../v2/game.js';
 import { NEEDS, GOAL } from '../data/build.js';
 import { plan, progress, needOf, needForProject, childrenOf } from './build.js';
-import { settled, frontier, draft, tryEntry, fileOf, proposeUrl, runCase, caseOk, attemptsAt, choicesAt, frontAttemptsAt, archAttempts, purposesOf, ARCH_AGENTS, switchAttemptsAt, switchFacts } from './ledger.js';
+import { settled, frontier, draft, tryEntry, fileOf, proposeUrl, runCase, caseOk, attemptsAt, choicesAt, frontAttemptsAt, archAttempts, purposesOf, ARCH_AGENTS, switchAttemptsAt, switchFacts, builtOn, evidenceOn } from './ledger.js';
 import * as SW from './switch.js';
 import * as Arch from './arch.js';
 import * as Pop from './population.js';
@@ -29,6 +29,8 @@ import { TESTS, START_PROGRAM } from './core.js';
 import { live, MISSION_IDS, PERFECT } from './life.js';
 import { carry, stackOf, ASSUMES, guessNow } from './path.js';
 import { GUESSES } from '../data/fidelity.js';
+import { partsOf } from './chiprecord.js';
+import { partOf, partById, lineageOf, usersOf, isPart } from './lineage.js';
 
 const KINDS = ['person', 'ai', 'both', 'program'];
 /* an agent's argument as words for an entry's file name: a string, or nothing (an object or a list is never turned
@@ -438,4 +440,27 @@ export function whatIf({ recipe, fine, aim, assume } = {}) {
   const base = { recipe: recipeOut(g), fine: R.fine, aim: R.aim, guesses, yours: carryOut(R), how: t('api.whatif.how'), kept: false, note: t('api.whatif.never') };
   if (W && !W.assumed) return Object.assign(base, { ok: false, reason: t('api.whatif.none') });
   return Object.assign(base, { assumed: W ? W.assumed : null, whatIf: W ? carryOut(W) : null });
+}
+
+/* ---- a part's lineage (#665, src/engines/lineage.js, docs/CHIP.md "Lineage"): your stack and your design made into the
+   parts of your chip (your switch, your design, for a core its slice and program, and the chip), each with its id; for
+   the part asked for (by its id; your chip's if none), the parts it was made from all the way down, the parts made from
+   it, and the ledger's entries built on it (from) or that are evidence about it (on). Read-only: nothing is kept, and a
+   part is computed, never stored, so the same settings make the same ids anywhere. A ledger entry's id gives its
+   entries, and a design entry's part ---- */
+const partOut = p => (p ? { id: p.id, kind: p.kind, of: p.of, from: p.from.slice(), by: p.by, made: p.made } : null);
+const traceOut = e => ({ id: e.id, kind: e.kind, by: e.by, made: e.made, state: e.state, from: e.from || null, on: e.on || null });
+export function partLineage({ id, recipe, fine, aim, design } = {}) {
+  const rec = x => (x && typeof x === 'object' && !Array.isArray(x) ? x : null);
+  const g = Arch.normal(Object.assign({}, Arch.TODAY, rec(recipe) || {})), st = stackOf(g, rec(fine) || {}, aim), d = rec(design);
+  const P = partsOf(st, d ? { p: d.p, code: typeof d.code === 'string' ? d.code : undefined, slice: d.slice, regs: rec(d.regs) } : null), W = settled();
+  const parts = Object.fromEntries(Object.entries(P).map(([k, p]) => [k, partOut(p)]));
+  const ask = id == null ? P.chip.id : typeof id === 'string' ? id : '', entry = W.byId[ask] || null;
+  /* a design entry is a part too: its job's text (design.js), made by its author */
+  const N = entry && entry.ok && entry.kind === 'design' ? needOf(entry.piece) : null, own = N && N.project ? partOf({ kind: 'design', of: { p: N.project, code: entry.code }, by: entry.by, made: entry.made }) : null;
+  const key = own ? own.id : ask, found = partById(key);
+  if (!found && !entry) return { ok: false, reason: t('api.lineage.none'), parts, how: t('api.lineage.how') };
+  return { ok: true, parts, asked: ask, part: partOut(found), lineage: found ? lineageOf(key).map(partOut) : [], users: found ? usersOf(key).map(partOut) : [],
+    builtOn: builtOn(W, ask).concat(own ? builtOn(W, own.id) : []).map(traceOut), evidence: evidenceOn(W, ask).concat(own ? evidenceOn(W, own.id) : []).map(traceOut),
+    isPart: isPart(ask), how: t('api.lineage.how'), note: t('api.untrusted') };
 }
