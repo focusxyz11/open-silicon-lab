@@ -12,7 +12,7 @@ import * as Way from '../../engines/way.js';
 import { titleOf } from '../play.js';
 import { stopsAt, SHARED } from '../../data/places.js';
 import { slipHtml, slipClick, signHtml, signOf, keep, refusal, byLine } from '../commons.js';
-import { frontAttemptsAt } from '../../engines/ledger.js';
+import { frontAttemptsAt, mappedAt } from '../../engines/ledger.js';
 import * as Read from '../read.js';
 import * as Exp from '../../engines/experiments.js';
 import { fieldAtLevel, VIEW_PARTS, diveWord } from '../../data/atlas.js';
@@ -140,7 +140,9 @@ export function create() {
   /* a front's attempts are the ledger's (#326): read from the world (yours too, as drafts) and kept like every entry */
   Paint.useLedger({ attempts: (k, score) => frontAttemptsAt(Game.world(V.S), k, score),
     keep: (k, plan, box, words) => { const r = keep(V.S, { kind: 'try', front: k, plan, words }, 'front ' + k, signOf(box)); if (r.ok) V.save(); return r; },
-    slip: id => slipHtml(V.S, id), slipClick: (ev, done) => slipClick(ev, V.S, redraw => { V.save(); done(redraw); }), refusal, signHtml: () => signHtml(V.S) });
+    slip: id => slipHtml(V.S, id), slipClick: (ev, done) => slipClick(ev, V.S, redraw => { V.save(); done(redraw); }), refusal, signHtml: () => signHtml(V.S),
+    /* the living map's marks placed at this address with this lens on (#684, prototype): what people noticed, tried, asked */
+    notes: (q, at) => mappedAt(Game.world(V.S), String(at || '').split('?')[0]).filter(e => e.q === q) });
   function lightLens(q, d, q2) {
     if (q && q2 && Paint.paintsPair(q, q2, d)) paint.show(q, d, q2); else if (q && Paint.paints(q, d)) paint.show(q, d); else paint.hide();
     if (!q && !V.lensNow) return;   /* no lens before or now: the picture is left as it is */

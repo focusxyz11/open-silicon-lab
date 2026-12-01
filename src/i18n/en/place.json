@@ -306,6 +306,18 @@
   "one": "asked {n}",
   "other": "asked {n}"
  },
+ "society.does.noticed": {
+  "one": "noticed {n} on a question's map",
+  "other": "noticed {n} on a question's map"
+ },
+ "society.does.tried": {
+  "one": "tried {n} on a question's map",
+  "other": "tried {n} on a question's map"
+ },
+ "society.does.asked": {
+  "one": "asked {n} on a question's map",
+  "other": "asked {n} on a question's map"
+ },
  "society.checked": "checked the work of {who}",
  "society.checkedBy": "checked by {who}",
  "society.builtOn": "built on {who}",

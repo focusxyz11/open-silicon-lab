@@ -42,3 +42,8 @@ export const WHY = ['chip', 'ai', 'beyond'];
 export const SHARED_DEPTHS = ['block', 'gate', 'switch', 'atom'];
 /* the places of the Map's cut, in the loop's order: each digs a shaft of its levels (src/data/places.js) */
 export const CUT = ['studio', 'quarry', 'fab', 'test', 'port', 'datacentre', 'phones', 'cars'];
+
+/* the living map's branches (#684, prototype on claude/proto-living-map): the sub-questions a card draws for each core
+   question, its own controls first (docs/discuss/branches.mjs holds them for the discussions; words qc.map.<id>.b.*);
+   the core questions it meets follow them, read from MEETS. Only Emergence so far */
+export const MAP = { emerge: ['scale', 'organization', 'exchange', 'feedback'] };

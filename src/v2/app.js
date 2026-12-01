@@ -404,7 +404,7 @@ export function start() {
   }
   let qc = null; /* a core question's card (#/q/<id>, src/v2/qcard.js) */
   function showQ(id) { showHome0(); if (hold) hold.hide(); if (blueprint) blueprint.hide(); if (stations) stations.hide(); const n = V.routeN;
-    return Promise.all([import('./qcard.js'), needWords('cards', 'atlas'), needStyles('qcard')]).then(([m]) => { if (n === V.routeN) (qc = qc || m.createQCard($('stage'), { levelHref, still })).show(id); }); }
+    return Promise.all([import('./qcard.js'), needWords('cards', 'atlas'), needStyles('qcard')]).then(([m]) => { if (n === V.routeN) (qc = qc || m.createQCard($('stage'), { levelHref, still, world: () => beyond().then(b => b.Game.world(S)).catch(() => null) /* the living map's ledger (#684, prototype) */ })).show(id); }); }
   function showMap(from) {
     hideViews();
     const part = from && ['line', 'bench'].includes(V.flatKind) && V.WE && isPart(V.lastPlace, diveId()) ? diveId() : null, pose = V.lineLeave; V.lineLeave = null;

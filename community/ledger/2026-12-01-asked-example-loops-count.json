@@ -1,0 +1,10 @@
+{
+  "kind": "asked",
+  "q": "emerge",
+  "branch": "feedback",
+  "at": "#/on/emerge/dive/block",
+  "words": "If two gates in a loop remember, how many loops does it take before the block can count?",
+  "by": "Example: an engineer",
+  "made": "example",
+  "ai": "An example written by Claude Opus 5.5 for the living map prototype (#684), signed as an example: no visitor wrote it."
+}

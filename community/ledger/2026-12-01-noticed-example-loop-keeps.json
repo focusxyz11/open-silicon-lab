@@ -1,0 +1,10 @@
+{
+  "kind": "noticed",
+  "q": "emerge",
+  "branch": "feedback",
+  "at": "#/on/emerge/dive/block",
+  "words": "With the loop closed, each pair of gates keeps its bit after the input has gone. Neither gate alone keeps anything.",
+  "by": "Example: a learner",
+  "made": "example",
+  "ai": "An example written by Claude Opus 5.5 for the living map prototype (#684), signed as an example: no visitor wrote it."
+}

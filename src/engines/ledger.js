@@ -52,6 +52,13 @@
                contract, complete; new among the options and the proposals. It is a guess until it names a fact
                (src/data/facts.json; the tests check the fact exists), and the engine grows it only once a pull
                request adopts it into the genome.
+     noticed, tried, asked   (a prototype on claude/proto-living-map, #684; not on main) what someone noticed, tried or
+               asked about a core question, placed on its living map (src/v2/qcard.js): the question's id (q), the
+               branch of its map (a branch the card draws, a core question it meets, or a new one: a question behind
+               the question asked often enough, GROW times, grows a branch of its own), the lab address where it
+               happened (at, the bar's form) and its words. Never an answer: an asked entry's words are a question.
+               People and agents alike (an agent through the open port); the twice-monthly review turns good posts in
+               the core questions' discussions into these entries (docs/discuss/README.md).
    Two more kinds are designed and not built yet: check (a new engine) and show (a source, a figure, a real case).
 
    Two traces join an entry to the rest of the lab (#665, src/engines/lineage.js, docs/CHIP.md "Lineage"):
@@ -93,14 +100,20 @@ import * as SW from './switch.js';
 import { ARCH_AGENTS } from './population.js';
 import { DAY_CAP, PAST } from '../data/field.js';
 import { isPart } from './lineage.js';
+import { QUESTIONS as CORE_QS } from '../data/frame.js';
+/* the core questions, by id (the living map's entries name one) */
+const CORE = Object.fromEntries(CORE_QS.map(q => [q.id, true]));
 
-export const KINDS = ['design', 'break', 'try', 'question', 'report', 'fix', 'gene', 'purpose'];
+export const KINDS = ['design', 'break', 'try', 'question', 'report', 'fix', 'gene', 'purpose', 'noticed', 'tried', 'asked'];
+/* the living map's three kinds (#684, prototype), and how many askings grow a new branch */
+export const MAP_KINDS = ['noticed', 'tried', 'asked'];
+export const GROW = 2;
 /* what a report says about the lab */
 export const SAYS = ['wrong', 'confusing', 'broken', 'better'];
 /* who made it: a person, an AI agent, both, a program that searches (no language model), or the lab as an example */
 export const MADE = ['person', 'ai', 'both', 'program', 'example'];
 export const DIR = 'community/ledger';
-const ID = /^(\d{4}-\d{2}-\d{2})-(design|break|try|question|report|fix|gene|purpose)-[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const ID = /^(\d{4}-\d{2}-\d{2})-(design|break|try|question|report|fix|gene|purpose|noticed|tried|asked)-[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const FIELDS = {
   design: ['kind', 'piece', 'title', 'by', 'github', 'made', 'ai', 'words', 'code', 'from', 'about', 'on'],
   break: ['kind', 'of', 'by', 'github', 'made', 'ai', 'words', 'case', 'about', 'on'],
@@ -111,7 +124,10 @@ const FIELDS = {
   report: ['kind', 'at', 'part', 'say', 'words', 'by', 'github', 'made', 'ai'],
   fix: ['kind', 'of', 'words', 'pr', 'by', 'github', 'made', 'ai'],
   gene: ['kind', 'gene', 'option', 'name', 'what', 'effect', 'carry', 'fact', 'by', 'github', 'made', 'ai', 'words'],
-  purpose: ['kind', 'purpose', 'name', 'what', 'w', 'must', 'season', 'by', 'github', 'made', 'ai', 'words']
+  purpose: ['kind', 'purpose', 'name', 'what', 'w', 'must', 'season', 'by', 'github', 'made', 'ai', 'words'],
+  noticed: ['kind', 'q', 'branch', 'at', 'words', 'by', 'github', 'made', 'ai', 'on'],
+  tried: ['kind', 'q', 'branch', 'at', 'words', 'by', 'github', 'made', 'ai', 'on'],
+  asked: ['kind', 'q', 'branch', 'at', 'words', 'by', 'github', 'made', 'ai', 'on']
 };
 /* the puzzles (content/puzzles/): problems that run through every level, each scored by one engine. An attempt at one is
    a try with a plan instead of a design and its cases: a plan the engine can run, for the puzzle's job. Its score is
@@ -380,6 +396,17 @@ export function checkEntry(e, W) {
     if (e.pr != null && !(Number.isInteger(e.pr) && e.pr > 0 && e.pr < 100000)) return no('pr');
     return { ok: true, facts: {} };
   }
+  /* noticed, tried, asked (#684): a core question, a branch of its map, a place in the lab, and words; an asking is a
+     question, and the same words at the same branch are not added twice */
+  if (MAP_KINDS.includes(e.kind)) {
+    if (!own(CORE, e.q)) return no('home');
+    if (!word(e.branch)) return no('home');
+    if (typeof e.at !== 'string' || !PLACE.test(e.at)) return no('at');
+    if (!plain(e.words, 15, 280)) return no('words');
+    if (e.kind === 'asked' && !/\?\s*$/.test(e.words)) return no('question');
+    if (W.entries.some(x => x.ok && x.kind === e.kind && x.q === e.q && x.branch === e.branch && norm(x.words) === norm(e.words))) return no('same');
+    return { ok: true, facts: {} };
+  }
   /* a question: it must have a home, be a question, and say what was noticed */
   if (!own(DEPTHS, e.at)) return no('home');
   if (e.under != null && (!own(STOPS, e.under) || e.under.split('.')[1] !== e.at)) return no('under');
@@ -444,6 +471,7 @@ export function settle(list, opts = {}) {
     else if (e.kind === 'purpose') { if (r.past) { W.purposesPast.push(e.id); e.past = true; e.state = 'past'; e.wonBy = (e.facts && e.facts.wonBy) || null; } else { W.purposes.push(e.id); e.state = 'proposed'; e.wonBy = null; e.carried = !!(e.facts && e.facts.carried); } W.feed.push({ type: 'proposed', id: e.id }); }
     else if (e.kind === 'gene') { W.genome.push(e.id); e.state = e.fact != null ? 'backed' : 'guess'; W.feed.push({ type: 'proposed', id: e.id }); }
     else if (e.kind === 'fix') { const T = W.byId[e.of]; T.state = 'fixed'; T.fixedBy = e.id; e.state = 'stands'; W.feed.push({ type: 'fixed', id: e.id }); }
+    else if (MAP_KINDS.includes(e.kind)) { e.state = 'stands'; W.feed.push({ type: 'mapped', id: e.id }); }
     else { e.state = 'stands'; W.feed.push({ type: 'asked', id: e.id }); }
   });
   /* standings: among a piece's right designs, the ones nothing beats on both size and speed hold a record; an
@@ -518,6 +546,18 @@ export function settle(list, opts = {}) {
 /* the designs of a piece that stand (right, not broken), the one inside the computer first */
 export function standing(W, piece) { return (W.pieces[piece] || []).map(id => W.byId[id]).filter(d => d.state !== 'broken').sort((a, b) => (W.inside[piece] === b.id) - (W.inside[piece] === a.id)); }
 /* the questions people have added at a level, or under one question */
+/* a core question's living map (#684, prototype): its branches (given: the card's own, then the core questions it meets)
+   each with the entries placed on it, in order; and the branches the entries grew, a branch nobody drew that was asked
+   about GROW times or more. Entries on a branch neither given nor grown wait with the question itself (rest) */
+export function mapOf(W, q, given = []) {
+  const E = W.entries.filter(e => MAP_KINDS.includes(e.kind) && e.q === q), by = b => E.filter(e => e.branch === b);
+  const asks = {}; E.filter(e => e.kind === 'asked' && !given.includes(e.branch)).forEach(e => { asks[e.branch] = (asks[e.branch] || 0) + 1; });
+  const grown = Object.keys(asks).filter(b => asks[b] >= GROW);
+  return { branches: given.map(b => ({ id: b, entries: by(b) })), grown: grown.map(b => ({ id: b, entries: by(b), grown: true })),
+    rest: E.filter(e => !given.includes(e.branch) && !grown.includes(e.branch)), n: E.length };
+}
+/* the map's entries placed at one address of the lab (the bar's form, a lens's face and all) */
+export const mappedAt = (W, at) => W.entries.filter(e => MAP_KINDS.includes(e.kind) && e.at === at);
 export const questionsAt = (W, at, under) => W.entries.filter(e => e.kind === 'question' && e.at === at && (under == null || e.under === under));
 
 /* ---- the frontier: what is open right now, read from the ledger. Each is where a contribution can start. ----

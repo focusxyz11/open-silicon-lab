@@ -49,5 +49,7 @@ test('the threads are as make.mjs writes them: edit branches.mjs, never a thread
 test('each card has one Discuss link, to the core questions\' discussions', async () => {
   const { cardHtml, DISCUSS } = await import('../src/v2/qcard.js');
   assert.match(DISCUSS, /\/discussions\//);
-  for (const id of IDS) assert.equal(cardHtml(id).split('href="' + DISCUSS + '"').length - 1, 1, id);
+  /* the living map's prototype (#684, claude/proto-living-map): a card with a map has Add to this question in its place */
+  const { MAP } = await import('../src/data/cards.js');
+  for (const id of IDS) assert.equal(cardHtml(id).split(MAP[id] ? 'data-qmopen' : 'href="' + DISCUSS + '"').length - 1, 1, id);
 });

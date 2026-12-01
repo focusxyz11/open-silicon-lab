@@ -277,6 +277,7 @@
  "build.by.starter": "the lab's starting point, almost right",
  "build.by.evolved": "found by evolution",
  "ledger.no.id": "An entry's name is its date, its kind and a few words, like 2026-11-14-design-my-adder.",
+ "ledger.no.at": "Say where in the lab it happened: the address the bar shows, like #/on/emerge/dive/block.",
  "ledger.no.kind": "The kind must be design, break, try, question, report, fix or gene, and match the entry's name.",
  "ledger.no.fields": "The entry has a field its kind does not use.",
  "ledger.no.by": "Sign it with a name of 2 to 40 plain characters.",

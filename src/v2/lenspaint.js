@@ -295,6 +295,19 @@ function pairPins(a, b, level) {
   return [];
 }
 
+/* the living map's marks on the picture (#684, prototype): what people noticed, tried or asked here, with this lens on
+   (the ledger's, given by the shell: LEDGER.notes), each a quiet mark where the question lives on the level; for
+   Emergence on the block, beside the memory's loops, one loop each. Tapped, read beside it (NOTE) */
+let NOTE = null;
+const NOTE_MARK = { noticed: '●', tried: '◆', asked: '?' };
+function notePins(q, level) {
+  const E = LEDGER && LEDGER.notes ? LEDGER.notes(q, location.hash) : [];
+  if (!E.length || q !== 'emerge') return [];
+  const mem = factsOf(level).parts.find(p => p.kind === 'memory').rects[0], cols = 4, rows = 8, rr = Math.min(mem[2] / (cols * 2.6), mem[3] / (rows * 2.6));
+  return E.map((e, i) => { const x = mem[0] + mem[2] * ((i % cols) + 0.5) / cols, y = mem[1] + mem[3] * (Math.floor(i / cols) + 0.5) / rows;
+    return { at: [x + rr * 1.1, y + rr * 1.35], cls: 'lppin lpnote ' + e.kind + (e.id === NOTE ? ' on' : ''), html: NOTE_MARK[e.kind], label: t('lp.note.' + e.kind) + ': ' + e.words, note: e, pinnote: e.id }; });
+}
+
 /* the projective map, and its inverse: a point of the plan onto the screen, and back */
 const fwd = (m, x, y) => { const w = m[3] * x + m[7] * y + m[15]; return [(m[0] * x + m[4] * y + m[12]) / w, (m[1] * x + m[5] * y + m[13]) / w]; };
 function back(m, sx, sy) {
@@ -312,11 +325,19 @@ export function createLensPaint(where) {
     if (!now || !layer) return;
     const svg = now.q2 ? pairSvg(now.q, now.q2, now.level) : PAINT[now.q](factsOf(now.level), run(now.q, now.level));
     layer.innerHTML = '<svg viewBox="0 0 1000 1000" width="1000" height="1000" data-lens="' + now.q + '"' + (now.q2 ? ' data-pair="' + keyOf(now.q, now.q2) + '"' : '') + '>' + svg + '</svg>';
-    const pins = now.q2 ? pairPins(now.q, now.q2, now.level) : [];
-    pinsEl.innerHTML = pins.map((p, i) => '<button type="button" class="' + p.cls + '" data-pin="' + i + '"' + (p.drag ? ' data-pindrag="' + p.drag + '"' : ' tabindex="-1"') + ' aria-label="' + esc(p.label) + '" title="' + esc(p.label) + '">' + esc(p.html) + '</button>').join('');
+    const pins = now.q2 ? pairPins(now.q, now.q2, now.level) : notePins(now.q, now.level);
+    pinsEl.innerHTML = pins.map((p, i) => '<button type="button" class="' + p.cls + '" data-pin="' + i + '"' + (p.drag ? ' data-pindrag="' + p.drag + '"' : p.pinnote ? ' data-pinnote="' + esc(p.pinnote) + '" aria-pressed="' + (p.pinnote === NOTE) + '"' : ' tabindex="-1"') + ' aria-label="' + esc(p.label) + '" title="' + esc(p.label) + '">' + esc(p.html) + '</button>').join('');
+    /* the mark being read, beside it: its kind, its words (the author's own), who, and one way back to the question's map */
+    const N = NOTE && pins.find(p => p.note && p.note.id === NOTE);
+    if (N) { const e = N.note; pins.push({ at: N.at, card: true });
+      pinsEl.innerHTML += '<div class="lpnotecard" role="dialog" aria-label="' + esc(t('lp.note.' + e.kind)) + '"><p class="kicker">' + esc(t('lp.note.' + e.kind)) + '</p><p class="lpnw">' + esc(e.words) + '</p><p class="small muted">' + esc(t('lp.note.by', { by: e.by })) +
+        (e.made === 'example' ? ' · ' + esc(t('lp.note.example')) : '') + '</p><a class="lpnback" href="#/q/' + esc(e.q) + '?note=' + esc(e.id) + '">' + esc(t('lp.note.back')) + '</a></div>'; }
     pinsEl._at = pins.map(p => p.at); place();
   };
-  const place = () => { if (!M || !pinsEl) return; [...pinsEl.children].forEach((el, i) => { const [x, y] = fwd(M, ...pinsEl._at[i]); el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%,-50%)'; }); };
+  /* a mark's card stands beside its mark, never over it: below and to its left, the memory being at the block's right */
+  const place = () => { if (!M || !pinsEl) return; [...pinsEl.children].forEach((el, i) => { const [x, y] = fwd(M, ...pinsEl._at[i]); el.style.transform = el.classList.contains('lpnotecard') ? 'translate(' + (x - 16).toFixed(1) + 'px,' + (y + 16).toFixed(1) + 'px) translateX(-100%)' : 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%,-50%)'; }); };
+  /* a mark tapped: read beside it, tapped again (or another), closed or moved */
+  document.addEventListener('click', e => { const b = e.target.closest('[data-pinnote]'); if (!b || !now) return; NOTE = NOTE === b.dataset.pinnote ? null : b.dataset.pinnote; draw(); });
   function follow() {
     raf = requestAnimationFrame(follow);
     const W = now && where(); if (!W || !W.corners) { if (layer) layer.hidden = pinsEl.hidden = true; return; }

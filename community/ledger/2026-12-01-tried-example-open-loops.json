@@ -1,0 +1,10 @@
+{
+  "kind": "tried",
+  "q": "emerge",
+  "branch": "feedback",
+  "at": "#/on/emerge/dive/block",
+  "words": "I opened the memory's loops with the button. The adders still add, but nothing on the block remembers the sum any more.",
+  "by": "Example: a learner",
+  "made": "example",
+  "ai": "An example written by Claude Opus 5.5 for the living map prototype (#684), signed as an example: no visitor wrote it."
+}
