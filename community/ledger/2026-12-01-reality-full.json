@@ -1,0 +1,17 @@
+{
+  "kind": "reality",
+  "on": "p-c97d496c95ac",
+  "part": "full",
+  "code": "p = a ^ b;\nsum = p ^ cin;\ncout = (a & b) | (cin & p);",
+  "tool": "yosys",
+  "version": "0.70+188",
+  "agrees": true,
+  "lab": 5,
+  "outside": 5,
+  "delta": 1,
+  "by": "Reality Port",
+  "github": "focusxyz11",
+  "made": "program",
+  "ai": "Run by scripts/reality.mjs on Yosys (@yowasp/yosys 0.71.188-dev.1267), started by Claude (an AI agent), asked by the owner after the nightly build. The numbers are what Yosys printed; no language model judged them.",
+  "words": "Yosys proved the design gives the truth table on every input, as the lab says. Cells after synthesis: Yosys 5, the lab 5."
+}
