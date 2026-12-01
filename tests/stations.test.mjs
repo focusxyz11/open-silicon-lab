@@ -1,0 +1,92 @@
+// The line's print route, its bond and the cost of a transistor (#699, src/engines/litho.js ROUTES and RESISTS,
+// src/engines/stations.js BOND, NODES, perTransistor): choosing a route changes the steps, the cycle, the copies'
+// spread and the cost of a good die; with none, the line is exactly today's; a design that passes through the bond
+// meets a named station between the wires and Test; and on the filed prices a transistor at N2 is no cheaper than at N3.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import * as S from '../src/engines/stations.js';
+import * as L from '../src/engines/litho.js';
+import { STEPS } from '../src/data/chiprecord.js';
+import { heatAfter } from '../src/engines/fabline.js';
+
+const facts = JSON.parse(readFileSync(new URL('../src/data/facts.json', import.meta.url), 'utf8')).facts;
+const factOf = id => facts.find(f => f.id === id);
+const run = (plan, care = 1) => S.runLine(S.bareChip(Object.assign({ area: 0.5 }, plan)), care);
+const at = (r, id) => r.find(m => m.step === id);
+
+test('no route chosen: the line is today\'s, station for station', () => {
+  const a = run({}), b = run({ route: L.ROUTE0, resist: L.RESIST0 });
+  assert.deepEqual(a.map(m => m.step), STEPS, 'the eight stations, no bond');
+  const bare = r => r.map(m => ({ step: m.step, report: m.report, chip: Object.assign({}, m.chip, { plan: null }) }));
+  assert.deepEqual(bare(b), bare(a), 'naming today\'s route and resist changes nothing');
+  assert.equal(at(a, 'print').chip.route, undefined);
+  const r0 = L.routeOf(L.ROUTE0, 0.5);
+  assert.equal(r0.pace, 1); assert.equal(r0.costPace, 1); assert.equal(r0.stepsCost, 1); assert.equal(r0.spread, 1); assert.equal(r0.steps, 0);
+});
+
+test('choosing a print route changes steps, cycle time, spread and the cost of a good die', () => {
+  const t = run({}), m = run({ route: 'multi' }), h = run({ route: 'high' });
+  const P = r => at(r, 'print'), T = r => at(r, 'test').chip.test;
+  /* multipatterning: three exposures of the finest layers, about 40 more steps each (Intel's claim) */
+  assert.equal(P(m).report.figures.steps, L.FINEST.layers * 40, 'the steps it adds');
+  assert.ok(P(m).report.figures.days > 0, 'and the days they add to the cycle');
+  assert.ok(P(m).chip.spread > P(t).chip.spread, 'three masks placed against each other: a wider spread');
+  assert.ok(P(m).chip.pace < 1, 'the scanner three times over the finest layers: a slower line');
+  assert.ok(T(m).cost > T(t).cost, 'a dearer good die');
+  /* High-NA: one exposure, no added steps, a dearer and (as measured) slower tool */
+  assert.equal(P(h).report.figures.steps, 0);
+  assert.equal(P(h).chip.spread, P(t).chip.spread, 'one exposure: today\'s spread');
+  assert.ok(T(h).cost > T(t).cost && T(h).cost < T(m).cost, 'dearer than one standard exposure, cheaper than three');
+  assert.equal(P(h).chip.route.wph.used, 135, 'the line runs at the measured 135 wafers an hour');
+  assert.equal(P(h).chip.route.wph.claimed, 175, 'the rated 175 kept beside it, not corrected by it');
+  assert.equal(factOf('high-na-fleet').kind, 'reported'); assert.equal(factOf('litho-multi-steps').kind, 'claim');
+  /* High-NA prints half a field: a die larger than 26 x 16.5 mm is stitched, more slowly; larger than a full field, never */
+  const big = L.routeOf('high', 5), small = L.routeOf('high', 4);
+  assert.ok(big.stitched && !small.stitched, 'the cap is 4.29 cm²');
+  assert.ok(big.pace < small.pace && big.masks === 2 * small.masks, 'stitched: two masks, a slower line');
+  assert.ok(at(run({ route: 'high', area: 5 }), 'print').report.wrong.some(w => w.what === 'stitch'), 'the report says so');
+  assert.ok(!L.routeOf('multi', 5).stitched, 'a standard scanner prints the full field');
+  assert.ok(at(run({ route: 'multi', area: 9 }), 'print').report.wrong.some(w => w.what === 'field'), 'past the full field, no route prints it whole');
+});
+
+test('the dose has a sweet spot near 60 mJ/cm², and a better resist moves it lower', () => {
+  assert.equal(L.doseDefects(L.SWEET.dose), 1, 'fewest defects at the sweet spot');
+  assert.ok(L.doseDefects(30) > L.doseDefects(50) && L.doseDefects(80) > L.doseDefects(60), 'more below it, more above it');
+  assert.equal(factOf(L.SWEET.fact).kind, 'estimate', 'an independent model, not fab data');
+  assert.ok(L.sweetOf('dry') < L.SWEET.dose && L.sweetOf('dsa') < L.SWEET.dose, 'dry resist and self-assembly need less dose');
+  assert.ok(L.doseDefects(50, 'dry') > L.doseDefects(50), 'so today\'s dose overexposes a dry resist');
+  const t = run({}), d = run({ resist: 'dry' });
+  assert.ok(at(d, 'print').chip.spread < at(t, 'print').chip.spread, 'more photons caught: a narrower spread');
+  assert.equal(at(d, 'print').chip.pace, at(t, 'print').chip.pace, 'at the same pace');
+  for (const r of L.RESISTS.filter(x => x.entry)) for (const f of r.facts) assert.equal(factOf(f).kind, 'claim', r.id + ' rests on a claim');
+});
+
+test('the bond: a named station between the wires and Test, for a design that passes through it', () => {
+  const b = run({ through: ['bspdn'] }), steps = b.map(m => m.step);
+  assert.deepEqual(steps, [...STEPS.slice(0, STEPS.indexOf(S.BOND.after) + 1), 'bond', ...STEPS.slice(STEPS.indexOf(S.BOND.after) + 1)]);
+  assert.ok(steps.indexOf('bond') > steps.indexOf('deposit') && steps.indexOf('bond') < steps.indexOf('pkg'), 'between deposit and package');
+  const B = at(b, 'bond');
+  assert.deepEqual(B.chip.bonded.through, ['bspdn']);
+  assert.ok(S.BOND.anneal[1] <= heatAfter('back'), 'its 200 to 300 °C anneal stays under the wires\' 400 °C');
+  assert.deepEqual(B.report.wrong, []);
+  assert.equal(factOf(S.BOND.fact).kind, 'reported');
+  assert.deepEqual(run({ through: ['nothing'] }).map(m => m.step), STEPS, 'what does not pass through it skips it');
+  assert.equal(at(b, 'test').chip.test.cost, at(run({}), 'test').chip.test.cost, 'the bond adds no cost of its own yet');
+});
+
+test('the cost of a transistor stopped falling: at N2 it is no lower than at N3 on the filed prices', () => {
+  const n = id => S.perTransistor(id), [n5, n3, n2, a16] = ['n5', 'n3', 'n2', 'a16'].map(n);
+  assert.ok(n2.perBillion[0] >= n3.perBillion[1], 'N2 at its cheapest is no cheaper than N3 at its dearest');
+  assert.ok(a16.perBillion[0] >= n2.perBillion[1], 'nor A16 than N2');
+  assert.ok(n3.perBillion[1] < n5.perBillion[0], 'the last step that still fell (against a 2020 price)');
+  const kinds = x => [...new Set(x.facts.map(f => factOf(f).kind))].sort();
+  assert.deepEqual(kinds(n2), ['claim', 'estimate'], 'rumoured prices (estimate) and makers\' densities (claim)');
+  assert.deepEqual(kinds(n3), ['claim', 'estimate']);
+  assert.equal(factOf('line-cost-per-transistor').kind, 'reported', 'checked against Google\'s flat curve');
+  /* the Test station says a good die in dollars and per billion transistors */
+  const T = at(run({}), 'test').chip.test;
+  assert.ok(T.usd > 0 && Math.abs(T.usd - T.cost * S.NODES[0].usd[0]) < 1e-9, 'a good die at a 5 nm wafer\'s price');
+  assert.ok(T.perBillion > n5.perBillion[0], 'its edges and the dies a speck kills make a transistor dearer than the wafer\'s average');
+  assert.ok(at(run({ route: 'multi' }), 'test').chip.test.perBillion > T.perBillion, 'and the route\'s cost reaches it');
+});

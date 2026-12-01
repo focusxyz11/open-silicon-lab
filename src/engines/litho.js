@@ -131,6 +131,73 @@ export function euvExpose(settings = {}, seed = 1) {
   return { dose: d, seed, area, ok, bad: ok.filter(v => !v).length, printed };
 }
 
+/* ---- the print route (#699, docs/CHIP.md "The print route, the bond and the cost of a transistor") ----
+   Cost, not resolution, now limits the print station. The finest layers of a chip can be printed three ways: standard
+   (Low-NA) EUV once, which reaches 13 nm lines; standard EUV three times over (multipatterning), which reaches what
+   High-NA reaches at about 40 more steps a layer (Intel's claim); or High-NA once, at 8 nm, from a tool about twice the
+   price that prints half a field (a die larger than 26 x 16.5 mm is stitched from two exposures, more slowly). The
+   figures (facts.json litho-na-specs, litho-multi-steps, high-na-price, high-na-fleet, litho-high-na-field; each route
+   is an innovation of src/data/inventions.js, entry): a route's wafers an hour as rated (claimed) and as measured are
+   kept as two numbers, and the line runs at the measured one where there is one.
+   The model around them, ideas drawn and written down so they can be argued with:
+   - FINEST: the route prints the finest layers only, 2 of the about 20 a wafer passes under an EUV scanner, so a route
+     that takes three times the scanner's time on them slows the whole line by a fifth, not threefold (the scanner sets
+     the line's pace, as the dose does: src/engines/stations.js print);
+   - the scanner's time on them is priced by the tool's price (the middle of its range), the rest of the line by its
+     steps: every step costs the same, BASE_STEPS of them in all (facts.json fab-steps), each adding DAY_PER_STEP to the
+     cycle (about a day a layer at about ten steps a layer: facts.json fab-cycle-time, fab-steps, derived);
+   - every further mask of a layer adds OVERLAY_ADD to the copies' spread (placed against the first, never exactly).
+   routeOf(id, area) -> { id, entry, hp, exposures, masks, steps, days, pace, costPace, stepsCost, spread, tool, wph,
+   cap, stitched, fits, facts }: pace is the line's against one standard exposure, costPace the same with the scanner's
+   hours priced, stepsCost the wafer's cost for its steps; cap the largest die one exposure prints (cm²), stitched
+   whether the die needs two, fits whether any route can print it (the full field). */
+export const FIELD = { full: [26, 33], half: [26, 16.5] };                    // mm (facts.json litho-high-na-field)
+export const FINEST = { layers: 2, of: 20 };
+export const BASE_STEPS = 1000, DAY_PER_STEP = 0.1, OVERLAY_ADD = 0.05;
+export const ROUTES = [
+  { id: 'single', entry: null, src: 'euv', hp: 13, exposures: 1, steps: 0, tool: [180, 235], wph: { claimed: 195 }, field: 'full', facts: ['litho-na-specs'] },
+  { id: 'multi', entry: 'multipattern', src: 'euv', hp: 8, exposures: 3, steps: 40, tool: [180, 235], wph: { claimed: 195 }, field: 'full', facts: ['litho-na-specs', 'litho-multi-steps', 'litho-smic-n3'] },
+  { id: 'high', entry: 'high-na', src: 'high-na', hp: 8, exposures: 1, steps: 0, tool: [380, 400], wph: { claimed: 175, measured: 135 }, stitched: 125, field: 'half',
+    facts: ['litho-na-specs', 'high-na-price', 'high-na-fleet', 'litho-high-na-field'] }
+];
+export const ROUTE0 = 'single';
+export const routeById = id => ROUTES.find(r => r.id === id) || null;
+const mid = r => (r[0] + r[1]) / 2, cm2Of = f => FIELD[f][0] * FIELD[f][1] / 100;
+export function routeOf(id, area) {
+  const R = routeById(id) || routeById(ROUTE0), L = routeById(ROUTE0), A = area > 0 ? area : 0;
+  const cap = cm2Of(R.field), stitched = !!R.stitched && A > cap, fits = A <= cm2Of('full');
+  const rated = R.wph.measured ?? R.wph.claimed, used = stitched ? rated * R.stitched / R.wph.claimed : rated;
+  const s = FINEST.layers / FINEST.of, time = R.exposures * L.wph.claimed / used, price = mid(R.tool) / mid(L.tool);
+  const steps = FINEST.layers * R.steps;
+  return { id: R.id, entry: R.entry, hp: R.hp, exposures: R.exposures, masks: FINEST.layers * R.exposures * (stitched ? 2 : 1), steps, days: steps * DAY_PER_STEP,
+    pace: 1 / (1 - s + s * time), costPace: 1 / (1 - s + s * time * price), stepsCost: 1 + steps / BASE_STEPS, spread: 1 + (R.exposures - 1) * OVERLAY_ADD,
+    tool: R.tool.slice(), wph: { claimed: R.wph.claimed, measured: R.wph.measured ?? null, used }, cap, stitched, fits, facts: R.facts.slice() };
+}
+
+/* ---- the dose's sweet spot and its helpers (#699) ----
+   An independent stochastic model finds the fewest defects near SWEET.dose (facts.json litho-dose-sweet, an
+   estimate): below it too few photons make random holes and bridges, above it the resist thins and opens pinholes.
+   doseDefects(dose, resist) is the defects against that least, a shape drawn around the model's one figure (an idea:
+   falling as the fourth power of the dose below it, rising as the square above it, 1 at the sweet spot). A resist
+   that catches more of the light (dry resist, absorb) or a print healed after (directed self-assembly, heal) lets a
+   lower dose do the same work: the photons a feature catches, and so the sweet spot, are moved by its factor, read at
+   its cautious end (the smaller). Both are makers' or research claims (facts.json litho-dry-resist, litho-dsa), each
+   an innovation of src/data/inventions.js (entry). */
+export const SWEET = { dose: 60, fact: 'litho-dose-sweet' };
+export const RESISTS = [
+  { id: 'car', entry: null, gain: 1, facts: [] },
+  { id: 'dry', entry: 'dry-resist', gain: [3, 5], facts: ['litho-dry-resist'] },
+  { id: 'dsa', entry: 'dsa', gain: [3, 4], facts: ['litho-dsa'] }
+];
+export const RESIST0 = 'car';
+export const resistOf = id => RESISTS.find(r => r.id === id) || RESISTS[0];
+export const gainOf = id => { const g = resistOf(id).gain; return Array.isArray(g) ? Math.min(...g) : g; };
+export const sweetOf = id => SWEET.dose / gainOf(id);
+export function doseDefects(dose, resist) {
+  const x = Math.max(dose, 1e-9) / sweetOf(resist);
+  return x < 1 ? Math.pow(1 / x, 4) : x * x;
+}
+
 export const LITHO_CHALLENGES = [
   /* every source printed down near its own finest half pitch (within 10%) by some setting (the first version gave no check) */
   { id: 'litho-finest', lab: 'lithography', groups: SOURCES.map(s => r => r.src === s.id && r.status !== 'bad' && r.hp <= finestHalfPitch(s.id) * 1.1) },

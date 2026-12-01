@@ -103,3 +103,34 @@ program counter, and one for the memory cells; the memory would lower the share 
 transistors than anything counted here. Two things to keep honest: `buildCore`'s own `budget.regs` assumes 24
 transistors per register bit, while the register bit design synthesizes to 48, so the budget and the coverage disagree
 (the coverage reads the design); and the share is only as true as the 6,000 estimate for the rest.
+
+## The print route, the bond and the cost of a transistor (1 December 2026, #699)
+
+Cost, not resolution, now limits the print station (the frontier research of 30 November 2026, PR #690). Three things join
+the line, inside it and with no new page:
+
+- **The print route** (`ROUTES` and `routeOf` in `src/engines/litho.js`): the finest layers printed by one standard
+  (Low-NA) exposure, today's line; by standard EUV three times over (multipatterning, about 40 more steps a layer: a
+  claim); or by High-NA once (8 nm, a tool about twice the price, half a field: a die over 26 × 16.5 mm is stitched from
+  two exposures, more slowly). A route sets the masks, steps and days of the finest layers, the scanner's pace (High-NA at
+  its measured 135 wafers an hour, its rated 175 kept beside it), the tool's price and the die-size cap. The plan names
+  it (`bareChip({ route })`); Print reads it, and Test prices the good die with its scanner hours and steps. The model
+  around the figures is written in `litho.js` as ideas drawn (the route prints 2 of about 20 EUV layers; every step costs
+  the same; each further mask adds a twentieth to the spread). With no route, the line is exactly today's.
+- **The dose's sweet spot** (`doseDefects`, `SWEET`, `RESISTS`): an independent model's fewest defects near 60 mJ/cm²
+  (an estimate), and two helpers that move it lower: dry resist (3–5x the light caught) and directed self-assembly (a
+  3–4x lower dose), both claims, read at their cautious end. A resist chosen narrows the copies' spread at the same dose.
+- **The bond** (`BOND` in `src/engines/stations.js`): a named station between the wires and Test, at a 200–300 °C anneal
+  that must stay under the 400 °C the wires allow. It runs for a design that passes through it (the plan's `through`:
+  innovations whose station is the bond in `src/data/inventions.js`, today backside power). It is not yet one of the
+  record's `STATIONS` (`src/data/chiprecord.js`), so a record does not pass through it until that list names it, and it
+  has no picture yet (the studio-fab guide draws it later).
+- **The cost of a transistor** (`NODES`, `perTransistor` in `stations.js`): wafer prices (`wafer-price` to 5 nm, then the
+  rumoured `line-wafer-price` for N3, N2 and A16, estimates) over densities (`logic-density-n5`, `line-density-n3`,
+  `node-n2`, `bspdn-a16-gains`, claims). On the filed prices a transistor at N2 is no cheaper than at N3, nor at A16
+  than at N2, as Google's flat curve since 28 nm says (`line-cost-per-transistor`, reported). Test now also says a good
+  die in dollars at a 5 nm wafer's price (`usd`) and per billion transistors its area holds (`perBillion`).
+
+What is left: the record's own plan (`src/engines/chiprecord.js`) passing a route, a resist and `through` from your
+stack to the line, the bond in the record's `STATIONS`, and the chip rung of the carry reading `perBillion`; the tests are
+`tests/stations.test.mjs`.
