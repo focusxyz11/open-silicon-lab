@@ -1,0 +1,17 @@
+{
+  "kind": "reality",
+  "on": "p-de19fff35a03",
+  "part": "alu",
+  "code": "bb = b ^ sub;\np = a ^ bb;\ns = p ^ cin;\ncout = (a & bb) | (cin & p);\ny = (~op1 & ~op0 & (a & b)) | (~op1 & op0 & (a | b)) | (op1 & ~op0 & (a ^ b)) | (op1 & op0 & s);",
+  "tool": "yosys",
+  "version": "0.70+188",
+  "agrees": true,
+  "lab": 22,
+  "outside": 15,
+  "delta": 0.68,
+  "by": "Reality Port",
+  "github": "focusxyz11",
+  "made": "program",
+  "ai": "Run by scripts/reality.mjs on Yosys (@yowasp/yosys 0.71.188-dev.1267), started by Claude (an AI agent) in the nightly build. The numbers are what Yosys printed; no language model judged them.",
+  "words": "Yosys proved the design gives the truth table on every input, as the lab says. Cells after synthesis: Yosys 15, the lab 22."
+}
