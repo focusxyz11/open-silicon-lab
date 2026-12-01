@@ -54,6 +54,16 @@
                request adopts it into the genome.
    Two more kinds are designed and not built yet: check (a new engine) and show (a source, a figure, a real case).
 
+   Two traces join an entry to the rest of the lab (#665, src/engines/lineage.js, docs/CHIP.md "Lineage"):
+     from  what a design was built on: a right design of the ledger (as before), or any part, by its id (a switch, a
+           design, a slice, a core, a program, a machine or a chip: PART, 'p-' and 12 hex digits, a hash of the part).
+     on    what an entry is evidence about (a design, a break, a try or a question may say it): an entry of the ledger
+           that stands, or a part by its id. Reproduce, challenge and the checks from outside the lab (#666) say it.
+   Parts are computed, never stored, so the ledger checks a part's id by its form alone; that the part exists is the
+   engine's to show (src/engines/api.js part_lineage). settle() replays both: W.built (a design's or a part's id -> the
+   entries built on it) and W.on (an entry's or a part's id -> the entries that are evidence about it), read with builtOn
+   and evidenceOn.
+
    A what-if is never an entry (#572, docs/ONE-WORLD.md §4): an engine's answer with a guess assumed (src/engines/path.js
    carry(stack, { assume }), its result marked assumed) asks a question and keeps nothing. An entry that carries one,
    anywhere in it, is refused (assumed), so the field of attempts stays comparable.
@@ -82,6 +92,7 @@ import * as Arch from './arch.js';
 import * as SW from './switch.js';
 import { ARCH_AGENTS } from './population.js';
 import { DAY_CAP, PAST } from '../data/field.js';
+import { isPart } from './lineage.js';
 
 export const KINDS = ['design', 'break', 'try', 'question', 'report', 'fix', 'gene', 'purpose'];
 /* what a report says about the lab */
@@ -91,12 +102,12 @@ export const MADE = ['person', 'ai', 'both', 'program', 'example'];
 export const DIR = 'community/ledger';
 const ID = /^(\d{4}-\d{2}-\d{2})-(design|break|try|question|report|fix|gene|purpose)-[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const FIELDS = {
-  design: ['kind', 'piece', 'title', 'by', 'github', 'made', 'ai', 'words', 'code', 'from', 'about'],
-  break: ['kind', 'of', 'by', 'github', 'made', 'ai', 'words', 'case', 'about'],
+  design: ['kind', 'piece', 'title', 'by', 'github', 'made', 'ai', 'words', 'code', 'from', 'about', 'on'],
+  break: ['kind', 'of', 'by', 'github', 'made', 'ai', 'words', 'case', 'about', 'on'],
   /* a try: cases that were meant to break a design and did not. The trace of an attack that failed: what a
      design has survived is why it can be trusted, and where the next attacker need not look */
-  try: ['kind', 'of', 'by', 'github', 'made', 'ai', 'words', 'cases', 'puzzle', 'machine', 'chef', 'front', 'plan', 'choice', 'pick', 'arch', 'season', 'sw', 'about'],
-  question: ['kind', 'at', 'part', 'under', 'q', 'noticed', 'by', 'github', 'made', 'ai', 'about'],
+  try: ['kind', 'of', 'by', 'github', 'made', 'ai', 'words', 'cases', 'puzzle', 'machine', 'chef', 'front', 'plan', 'choice', 'pick', 'arch', 'season', 'sw', 'about', 'on'],
+  question: ['kind', 'at', 'part', 'under', 'q', 'noticed', 'by', 'github', 'made', 'ai', 'about', 'on'],
   report: ['kind', 'at', 'part', 'say', 'words', 'by', 'github', 'made', 'ai'],
   fix: ['kind', 'of', 'words', 'pr', 'by', 'github', 'made', 'ai'],
   gene: ['kind', 'gene', 'option', 'name', 'what', 'effect', 'carry', 'fact', 'by', 'github', 'made', 'ai', 'words'],
@@ -196,11 +207,12 @@ export function checkEntry(e, W) {
   if (!MADE.includes(e.made)) return no('made');
   if (!plain(e.ai || '', 0, 300) || ((e.made === 'ai' || e.made === 'both' || e.made === 'program') && !String(e.ai || '').trim())) return no('sayAI');
   if (own(W.byId, e.id)) return no('same');
-  /* traces that join the work up: the question this was done for (a stop, or a question someone added), and the
-     design this one was built on */
-  const A = known(W, e.about), From = known(W, e.from);
+  /* traces that join the work up: the question this was done for (a stop, or a question someone added), the design or
+     the part this one was built on (from), and the entry or the part it is evidence about (on, #665) */
+  const A = known(W, e.about), From = known(W, e.from), On = known(W, e.on);
   if (e.about != null && !own(STOPS, e.about) && !(A && A.ok && A.kind === 'question')) return no('about');
-  if (e.from != null && !(From && From.ok && From.kind === 'design')) return no('from');
+  if (e.from != null && !(From && From.ok && From.kind === 'design') && !isPart(e.from)) return no('from');
+  if (e.on != null && !(On && On.ok) && !isPart(e.on)) return no('on');
   if (e.kind === 'design') {
     const n = needOf(e.piece); if (!n || n.engine !== 'logic') return no('piece');
     if (!plain(e.title, 3, 60) || !plain(e.words || '', 0, 300) || typeof e.code !== 'string' || e.code.length > 2000) return no('words');
@@ -387,7 +399,7 @@ const table = () => Object.create(null);
 const beats = (a, b) => a.facts.transistors <= b.facts.transistors && a.facts.ps <= b.facts.ps && (a.facts.transistors < b.facts.transistors || a.facts.ps < b.facts.ps);
 /* opts (for the tests): the engine's season and the closed seasons' record, as they would stand after a season closes */
 export function settle(list, opts = {}) {
-  const W = { version: Number.isInteger(opts.version) ? opts.version : Arch.VERSION, past: isObj(opts.past) ? opts.past : PAST, entries: [], byId: table(), pieces: table(), cases: table(), puzzles: table(), machines: table(), chef: table(), fronts: table(), switches: [], choices: table(), arch: [], archPast: [], archOver: [], archState: table(), purposes: [], purposesPast: [], genome: [], refused: [], feed: [] };
+  const W = { version: Number.isInteger(opts.version) ? opts.version : Arch.VERSION, past: isObj(opts.past) ? opts.past : PAST, entries: [], byId: table(), pieces: table(), cases: table(), puzzles: table(), machines: table(), chef: table(), fronts: table(), switches: [], choices: table(), built: table(), on: table(), arch: [], archPast: [], archOver: [], archState: table(), purposes: [], purposesPast: [], genome: [], refused: [], feed: [] };
   const daily = table();
   const key = x => (isObj(x) && typeof x.id === 'string' ? x.id : '');
   (Array.isArray(list) ? list : []).slice().sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0)).forEach(raw => {
@@ -397,6 +409,9 @@ export function settle(list, opts = {}) {
     catch (err) { r = no('unread'); e = Object.assign({ id: key(raw) || null }, mark(r)); }
     if (!r.ok) { W.refused.push(e); if (typeof e.id === 'string' && !own(W.byId, e.id)) W.byId[e.id] = e; return; }
     W.entries.push(e); W.byId[e.id] = e;
+    /* the traces (#665): what it was built on, what it is evidence about */
+    if (typeof e.from === 'string') (W.built[e.from] = W.built[e.from] || []).push(e.id);
+    if (typeof e.on === 'string') (W.on[e.on] = W.on[e.on] || []).push(e.id);
     if (e.kind === 'design') { (W.pieces[e.piece] = W.pieces[e.piece] || []).push(e.id); e.state = 'right'; W.feed.push({ type: 'built', id: e.id }); }
     else if (e.kind === 'break') {
       const T = W.byId[e.of], p = needOf(T.piece).project;
@@ -539,7 +554,7 @@ export function society(W) {
   const M = {}; const at = e => (M[e.by] = M[e.by] || { by: e.by, made: new Set(), does: {}, checked: new Set(), builtOn: new Set(), checkedBy: new Set() });
   W.entries.forEach(e => { const m = at(e); m.made.add(e.made); m.does[e.kind] = (m.does[e.kind] || 0) + 1;
     if ((e.kind === 'break' || e.kind === 'try') && e.of) { const T = W.byId[e.of]; m.checked.add(T.by); at(T).checkedBy.add(e.by); }
-    if (e.from && W.byId[e.from].by !== e.by) m.builtOn.add(W.byId[e.from].by); });
+    const F = e.from ? known(W, e.from) : null; if (F && F.by !== e.by) m.builtOn.add(F.by); });
   return Object.values(M).map(m => Object.assign(m, { made: [...m.made], checked: [...m.checked], builtOn: [...m.builtOn], checkedBy: [...m.checkedBy] }));
 }
 /* the attempts at a machine for a need, in the order they were kept */
@@ -610,6 +625,10 @@ export const proposals = W => (W.genome || []).map(id => W.byId[id]);
 export const attemptsAt = (W, z) => (W.puzzles[z] || []).map(id => W.byId[id]).sort((a, b) => (W.best[z] === b.id) - (W.best[z] === a.id) || (a.state === 'front' ? 0 : 1) - (b.state === 'front' ? 0 : 1) || (a.id < b.id ? 1 : -1));
 /* the reports at a place in the lab (its address), open first, then the newest */
 export const reportsAt = (W, at) => W.entries.filter(e => e.kind === 'report' && e.at === at).sort((a, b) => (a.state === 'open' ? 0 : 1) - (b.state === 'open' ? 0 : 1) || (a.id < b.id ? 1 : -1));
+/* the entries built on a design or a part (from), and the entries that are evidence about an entry or a part (on), in
+   the order kept (#665) */
+export const builtOn = (W, id) => (typeof id === 'string' && W && W.built && own(W.built, id) ? W.built[id].map(k => W.byId[k]) : []);
+export const evidenceOn = (W, id) => (typeof id === 'string' && W && W.on && own(W.on, id) ? W.on[id].map(k => W.byId[k]) : []);
 /* the work done for a question: every entry that names it (a stop, or a question someone added) */
 export const workFor = (W, key) => W.entries.filter(e => e.about === key);
 

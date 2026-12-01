@@ -24,7 +24,7 @@ test('an agent connects, lists the tools, reads the plan and takes a job', async
     assert.equal(init.result.serverInfo.name, 'open-silicon-lab');
     assert.ok(init.result.capabilities.tools && init.result.instructions);
     const tools = (await S.call('tools/list', {})).result.tools.map(t => t.name);
-    assert.deepEqual(tools, ['look', 'list_plan', 'get_job', 'check_design', 'at_factory', 'life_of', 'propose_design', 'list_ledger', 'propose_break', 'propose_try', 'propose_report', 'energy_budget', 'submit_attempt', 'block_front', 'submit_front', 'try_switch', 'propose_question', 'choose_design', 'grow_architecture', 'architecture_forks', 'propose_arrangement', 'propose_placement', 'architecture_field', 'submit_architecture', 'propose_gene', 'propose_purpose', 'what_if']);
+    assert.deepEqual(tools, ['look', 'list_plan', 'get_job', 'check_design', 'at_factory', 'life_of', 'propose_design', 'list_ledger', 'propose_break', 'propose_try', 'propose_report', 'energy_budget', 'submit_attempt', 'block_front', 'submit_front', 'try_switch', 'propose_question', 'choose_design', 'grow_architecture', 'architecture_forks', 'propose_arrangement', 'propose_placement', 'architecture_field', 'submit_architecture', 'propose_gene', 'propose_purpose', 'what_if', 'part_lineage']);
     const plan = (await S.tool('list_plan', {})).structuredContent;
     assert.ok(plan.pieces.some(p => p.id === 'core' && p.engine === 'riscv'));
     const job = (await S.tool('get_job', { job: 'vote' })).structuredContent;
@@ -207,5 +207,24 @@ test('an agent that sends a bad entry or a bad message gets a refusal, and the p
     await refused('propose_question', { ...ask, ai: { toString: 1 } }, 'how AI was used, not in words');
     assert.ok((await S.tool('look', { at: { toString: 1 } })).isError, 'a place to look at that is no string');
     assert.ok((await S.tool('get_job', { job: { toString: 1 } })).structuredContent.error);
+  } finally { S.stop(); }
+});
+
+/* lineage (#665): an agent reads the parts of a chip, each with its id, and walks a part down and up; read-only */
+test('an agent reads a part\'s lineage: your switch, your design and the chip made of them, by their ids', async () => {
+  const S = server();
+  try {
+    const mine = (await S.tool('part_lineage', { fine: { mat: 'gan' }, design: { p: 'core' } })).structuredContent;
+    assert.equal(mine.ok, true); assert.equal(mine.asked, mine.parts.chip.id, 'left out, the chip\'s own');
+    assert.equal(mine.parts.switch.of.sw, 'gan/fin/therm'); assert.equal(mine.parts.design.kind, 'core');
+    assert.deepEqual(new Set(mine.lineage.map(p => p.id)), new Set(['switch', 'design', 'slice', 'program'].map(k => mine.parts[k].id)), 'down to the switch and the slice');
+    const sw = (await S.tool('part_lineage', { id: mine.parts.switch.id, fine: { mat: 'gan' }, design: { p: 'core' } })).structuredContent;
+    assert.deepEqual(sw.lineage, []); assert.ok(sw.users.some(p => p.id === mine.parts.chip.id), 'the chip is made of the switch');
+    assert.equal(sw.isPart, true);
+    const none = await S.tool('part_lineage', { id: 'p-000000000000' });
+    assert.equal(none.isError, true); assert.ok(none.structuredContent.reason.length > 10);
+    /* a design of the ledger is a part too: the same text, the same id as the bench's */
+    const L = (await S.tool('list_ledger', {})).structuredContent, d = L.entries.find(e => e.kind === 'design' && e.piece === 'half');
+    if (d) { const r = (await S.tool('part_lineage', { id: d.id, design: { p: 'half', code: d.code } })).structuredContent; assert.equal(r.ok, true); assert.equal(r.part.id, r.parts.design.id); }
   } finally { S.stop(); }
 });
