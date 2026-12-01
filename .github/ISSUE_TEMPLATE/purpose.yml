@@ -47,6 +47,12 @@ body:
       render: json
       placeholder: '{ "rugged": 3, "exact": 0.9 }'
   - type: input
+    id: season
+    attributes:
+      label: Its season (optional)
+      description: The number of the engine's season you checked it against (the field, `#/stack/field`, says which is current; today it is 3). Leave it empty for the current one. A need is judged by the engine of its season, so say it when you checked against an earlier one.
+      placeholder: "3"
+  - type: input
     id: author
     attributes:
       label: Your name or GitHub handle, as it should appear
