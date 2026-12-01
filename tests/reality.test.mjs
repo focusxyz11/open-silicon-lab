@@ -105,8 +105,9 @@ test('the design a check is about, and its part', () => {
   assert.equal(partIdOf('half', 'sum = a ^^ b;'), null);
 });
 
-/* an entry as scripts/reality.mjs writes it */
-const entry = (over = {}) => Object.assign({ id: '2026-12-02-reality-test', kind: 'reality', on: designOf('full').part.id, part: 'full', code: solutionOf('full'), tool: 'yosys', version: '0.70+188',
+/* an entry as scripts/reality.mjs writes it; its version is made up (not the real run's 0.70+188), so the ledger's real
+   full-adder entry never makes it 'same' */
+const entry = (over = {}) => Object.assign({ id: '2026-12-02-reality-test', kind: 'reality', on: designOf('full').part.id, part: 'full', code: solutionOf('full'), tool: 'yosys', version: '0.69+1',
   agrees: true, lab: 5, outside: 5, delta: 1, by: 'Reality Port', made: 'program', ai: 'Run by scripts/reality.mjs; a test.', words: 'A test entry.' }, over);
 
 test('the ledger keeps a check from outside by its shape, and never runs the tool', () => {
