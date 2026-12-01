@@ -27,7 +27,7 @@ behind the question, never as a verdict.
 | line | Fixed or fluid | `home.q.line` |
 | trust | Trust without inspection | `home.q.trust` |
 | physics | Fight or use physics | `home.q.physics` |
-| eff | Efficiency fuels use | `home.q.eff` |
+| eff | Efficiency and use | `home.q.eff` |
 | nat | Beyond computation | `home.q.nat` |
 | geo | Geometry | `home.q.geo` |
 | copy | Brain or copy | `home.q.copy` |
@@ -55,7 +55,7 @@ fails if anything is left out, filed twice, or filed under a question that does 
 
 - **The questions from the field lead** (`FILED.field`, every one of `src/data/questions.js`): real people stuck at a
   turning point, with sources. Each is filed by what it asks and where its source leads: *Why does fetching a number
-  cost far more than using it?* is Geometry first, and joins Efficiency fuels use and Brain or copy. Where one has its
+  cost far more than using it?* is Geometry first, and joins Efficiency and use and Brain or copy. Where one has its
   home at a level, it is the first form its home question takes there.
 - **The earlier threads' stops** (`FILED.stops`, `stop.<thread>.<level>` in `src/data/weave.js`): each filed by what
   it asks. The eleven threads are the earlier framework: their words stay, and nothing new is filed by thread.
@@ -157,7 +157,7 @@ none with reduced motion.
 | Lens | The repaint | Control | Measures, and their engine |
 | --- | --- | --- | --- |
 | *Geometry* | every wire coloured by its length; every trip from the logic to the memory; the logic where the control puts it, its heat as it packs | where the logic sits, spread out to packed beside memory | average trip to memory, the hottest patch (the parts' geometry) |
-| *Efficiency fuels use* | a fetch from memory a big pulse travelling to the logic, a sum a small spark where it lands, as many as there are answers | each answer made cheaper again | energy per answer (`budget.js`), answers asked and the power of them all (Jevons' bet, `bet.js`) |
+| *Efficiency and use* | a fetch from memory a big pulse travelling to the logic, a sum a small spark where it lands, as many as there are answers | each answer made cheaper again | energy per answer (`budget.js`), answers asked and the power of them all (Jevons' bet, `bet.js`) |
 | *Brain or copy* | the memory array fading as the numbers move into the logic, each cell there tinted by how well its copy answers | memory kept inside the logic | energy per answer, right answers on this chip and on a copy (`mortal.js`) |
 | *Digital meets physical* | one wire's bits, filled for 1 and open for 0, the ones read wrong ringed; a scope in the card | noise on the wire | bits read wrong (the noise's tail past the line where 1 begins) |
 | *Fight or use physics* | margins round the logic and check bits beside the memory (fight); currents adding down the memory's columns, straying as it heats (use) | how hot it runs | energy per sum each way (`paradigms.js`), answers off as hot silicon leaks (`dope.js`) |
@@ -213,7 +213,7 @@ Each pair in `MEETS` (`src/data/frame.js`) has a shape, the same grammar as the 
 - **A front:** the two measures against each other, today's best compromises as a line, your design a dot on it, the
   corner nobody has reached shaded, and an innovation, a second control, that moves the whole line. Only where one
   engine computes both measures at once (`front`, the function of `src/engines/lens.js` that does); a front is never
-  faked. At the block: *Geometry* × *Efficiency fuels use*, "moving data costs the energy" (`geoEffFront`: energy per
+  faked. At the block: *Geometry* × *Efficiency and use*, "moving data costs the energy" (`geoEffFront`: energy per
   answer from the budget engine, scaled by the length of the trips; the hottest patch from the room the logic keeps;
   the innovation, the memory moved into the rows in slices).
 - **A fork:** the same level built two ways, split by a line you drag across the picture (a handle on it, or a control
@@ -234,8 +234,8 @@ phone), with *Fight or use physics*, "the shape does the work" (a fork, at the c
 "where the world becomes bits" (a chain, at the control unit); *Emergence* with *Whole beats parts*, "reliability no part
 has alone" (a fork, at the gate), with *Compute beats cleverness*, "what scale buys" (a chain, at the need), and with
 *Geometry*, "what exchange between parts costs" (a fork, at the rack and the board). Until their lenses paint, each is
-held as its card: where they meet, its shape, its own question and what is still open. The block's other pairs (*Brain or copy* with *Geometry*, *Efficiency fuels use* and *Digital meets physical*, and
-*Efficiency fuels use* with *Fight or use physics*) are forks that show each lens on its side.
+held as its card: where they meet, its shape, its own question and what is still open. The block's other pairs (*Brain or copy* with *Geometry*, *Efficiency and use* and *Digital meets physical*, and
+*Efficiency and use* with *Fight or use physics*) are forks that show each lens on its side.
 *Time* meets three (#626), again forks or chains: *The next Moore's law*, "the factory's months against the doubling"
 (a chain, at the clean room, the chamber, the implanter and the wires); *Fight or use physics*, "slower steps that waste
 less" (a fork, at the logic and the implanter); and *Perfect fails*, "what time does to a copy that passed" (a chain,
@@ -270,7 +270,7 @@ the deposition station (the clean room is there too) and runs through the implan
 - The repaint at more levels: each needs its parts' facts (`src/data/partfacts.js`), and the six lenses above, then
   the other six, paint them.
 - Playable models for the thinnest questions (done: *Whole beats parts*, `flaky`; *Brain or copy*, `mortal`):
-  *Beyond computation*, *Compute beats cleverness*, *Efficiency fuels use*, *Fight or use physics*, *Only humans*, *Trust without
+  *Beyond computation*, *Compute beats cleverness*, *Efficiency and use*, *Fight or use physics*, *Only humans*, *Trust without
   inspection*.
 - Lenses in the factory line's and the studio's own pictures, and on the island.
 - The worlds made from the documents in `content/` (`#/w/<id>`), filed the old way, refiled under the core questions. Since #305 they are reading pages only: a lens whose form at a level is one of a world's stops offers *Read more* there, and nothing lists the eleven.
