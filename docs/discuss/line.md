@@ -35,7 +35,7 @@ flowchart LR
   Q -.-|"where the work sits"| R0(["Geometry"])
   Q -.-|"logic is how you wire it"| R1(["Digital meets physical"])
   Q -.-|"who decides what a chip is for"| R2(["Only humans"])
-  Q -.-|"special is cheaper"| R3(["Efficiency fuels use"])
+  Q -.-|"special is cheaper"| R3(["Efficiency and use"])
   Q -.-|"when shrinking slows, specialise"| R4(["The next Moore's law"])
   Q -.-|"general compute or clever special"| R5(["Compute beats cleverness"])
   classDef q fill:#f0b44c,stroke:#c0720a,color:#1a1206
@@ -49,7 +49,7 @@ flowchart LR
 - [Geometry](https://github.com/focusxyz11/open-silicon-lab/discussions?discussions_q=label%3Aq%3Ageo): where the work sits. *Should a job sit where its data is, even if that means building a part only that job can use?*
 - [Digital meets physical](https://github.com/focusxyz11/open-silicon-lab/discussions?discussions_q=label%3Aq%3Adig): logic is how you wire it. *If the same switches wired differently make different logic, where does the meaning of a circuit live?*
 - [Only humans](https://github.com/focusxyz11/open-silicon-lab/discussions?discussions_q=label%3Aq%3Ahuman): who decides what a chip is for. *Who decides what a chip is for, and what happens when the job changes after it is made?*
-- [Efficiency fuels use](https://github.com/focusxyz11/open-silicon-lab/discussions?discussions_q=label%3Aq%3Aeff): special is cheaper. *A part built for one job wastes less energy on it. Is that worth losing every other job?*
+- [Efficiency and use](https://github.com/focusxyz11/open-silicon-lab/discussions?discussions_q=label%3Aq%3Aeff): special is cheaper. *A part built for one job wastes less energy on it. Is that worth losing every other job?*
 - [The next Moore's law](https://github.com/focusxyz11/open-silicon-lab/discussions?discussions_q=label%3Aq%3Amoore): when shrinking slows, specialise. *When shrinking slows, is building special chips the new way to get faster?*
 - [Compute beats cleverness](https://github.com/focusxyz11/open-silicon-lab/discussions?discussions_q=label%3Aq%3Asutton): general compute or clever special. *Does a general chip that runs every new idea beat a clever one built for today's?*
 

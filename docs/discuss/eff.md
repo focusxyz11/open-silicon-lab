@@ -1,11 +1,11 @@
 ---
-title: Efficiency fuels use: why does efficiency fuel consumption?
+title: Efficiency and use: when does greater efficiency cut what we use, and when does it fuel more?
 label: q:eff
 ---
 
-> **Why does efficiency fuel consumption?**
+> **When does greater efficiency cut what we use, and when does it fuel more?**
 
-![Efficiency fuels use: the picture on its card in the lab](https://raw.githubusercontent.com/focusxyz11/open-silicon-lab/main/docs/discuss/eff/card.png)
+![Efficiency and use: the picture on its card in the lab](https://raw.githubusercontent.com/focusxyz11/open-silicon-lab/main/docs/discuss/eff/card.png)
 
 <sub>From the lab: the picture on this question's card, <a href="https://opensilicon.cc/#/q/eff">opensilicon.cc/#/q/eff</a>. Open it there and move it yourself.</sub>
 
@@ -27,7 +27,7 @@ The question in the middle; around it its branches (the sub-questions this threa
 
 ```mermaid
 flowchart LR
-  Q(("Efficiency fuels use"))
+  Q(("Efficiency and use"))
   Q --> B0["How eagerly the world asks"]
   Q --> B1["What each answer costs"]
   Q --> B2["Who uses the saving"]

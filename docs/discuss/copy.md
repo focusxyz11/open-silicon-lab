@@ -35,7 +35,7 @@ flowchart LR
   Q -.-|"memory that computes"| R0(["Fight or use physics"])
   Q -.-|"the memory wall"| R1(["Geometry"])
   Q -.-|"remembering is a loop"| R2(["Digital meets physical"])
-  Q -.-|"twenty watts and a power plant"| R3(["Efficiency fuels use"])
+  Q -.-|"twenty watts and a power plant"| R3(["Efficiency and use"])
   Q -.-|"damage and graceful failure"| R4(["Whole beats parts"])
   Q -.-|"living computers"| R5(["Beyond computation"])
   Q -.-|"where a mind's knowledge sits"| R6(["Body and world"])
@@ -50,7 +50,7 @@ flowchart LR
 - [Fight or use physics](https://github.com/focusxyz11/open-silicon-lab/discussions?discussions_q=label%3Aq%3Aphysics): memory that computes. *If the memory itself does the computing, what is left to copy: the program, or the chip?*
 - [Geometry](https://github.com/focusxyz11/open-silicon-lab/discussions?discussions_q=label%3Aq%3Ageo): the memory wall. *If memory sits far from the logic and the logic keeps waiting, should memory move inside it?*
 - [Digital meets physical](https://github.com/focusxyz11/open-silicon-lab/discussions?discussions_q=label%3Aq%3Adig): remembering is a loop. *If remembering is a loop that holds a value, is memory just logic that never lets go?*
-- [Efficiency fuels use](https://github.com/focusxyz11/open-silicon-lab/discussions?discussions_q=label%3Aq%3Aeff): twenty watts and a power plant. *A brain runs on about the power of a light bulb. What does it do that a chip does not?*
+- [Efficiency and use](https://github.com/focusxyz11/open-silicon-lab/discussions?discussions_q=label%3Aq%3Aeff): twenty watts and a power plant. *A brain runs on about the power of a light bulb. What does it do that a chip does not?*
 - [Whole beats parts](https://github.com/focusxyz11/open-silicon-lab/discussions?discussions_q=label%3Aq%3Avn): damage and graceful failure. *Should a damaged chip stop, or keep going and get a little worse, as a brain does?*
 - [Beyond computation](https://github.com/focusxyz11/open-silicon-lab/discussions?discussions_q=label%3Aq%3Anat): living computers. *Could living cells compute, and could their answers be copied?*
 - [Body and world](https://github.com/focusxyz11/open-silicon-lab/discussions?discussions_q=label%3Aq%3Abody): where a mind's knowledge sits. *If part of what a machine knows lives in its body and its senses, what is left to copy when you copy its program?*

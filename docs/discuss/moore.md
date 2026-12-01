@@ -37,7 +37,7 @@ flowchart LR
   Q -.-|"who can afford to make chips"| R2(["Only humans"])
   Q -.-|"up when you cannot go smaller"| R3(["Geometry"])
   Q -.-|"when shrinking slows, specialise"| R4(["Fixed or fluid"])
-  Q -.-|"cheaper switches, more switches"| R5(["Efficiency fuels use"])
+  Q -.-|"cheaper switches, more switches"| R5(["Efficiency and use"])
   Q -.-|"the factory's months against the doubling"| R6(["Time"])
   classDef q fill:#f0b44c,stroke:#c0720a,color:#1a1206
   classDef r fill:transparent,stroke-dasharray:4 3
@@ -52,7 +52,7 @@ flowchart LR
 - [Only humans](https://github.com/focusxyz11/open-silicon-lab/discussions?discussions_q=label%3Aq%3Ahuman): who can afford to make chips. *If every new generation costs more to make, how many people will still be able to make chips at all?*
 - [Geometry](https://github.com/focusxyz11/open-silicon-lab/discussions?discussions_q=label%3Aq%3Ageo): up when you cannot go smaller. *When parts cannot get smaller, is stacking them upward the same kind of progress?*
 - [Fixed or fluid](https://github.com/focusxyz11/open-silicon-lab/discussions?discussions_q=label%3Aq%3Aline): when shrinking slows, specialise. *When shrinking slows, is building special chips the new way to get faster?*
-- [Efficiency fuels use](https://github.com/focusxyz11/open-silicon-lab/discussions?discussions_q=label%3Aq%3Aeff): cheaper switches, more switches. *If each switch keeps getting cheaper to run, why does the world use more energy on them?*
+- [Efficiency and use](https://github.com/focusxyz11/open-silicon-lab/discussions?discussions_q=label%3Aq%3Aeff): cheaper switches, more switches. *If each switch keeps getting cheaper to run, why does the world use more energy on them?*
 - [Time](https://github.com/focusxyz11/open-silicon-lab/discussions?discussions_q=label%3Aq%3Atime): the factory's months against the doubling. *Chips get better every couple of years and a wafer takes months to make: how much of the pace does the factory's queue eat?*
 
 ## Meet it in the lab
