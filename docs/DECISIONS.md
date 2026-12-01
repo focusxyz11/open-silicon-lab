@@ -410,3 +410,47 @@ after a discussion filed six tasks from it (#665 to #670). The decisions behind 
   home and shows where it already belongs (the rungs and faces, what moved most, the lattice's cells, the dive's stops,
   the fab line, the core questions); the ripple (#694) is the stack's existing "what moved most" and *as made* face,
   not a new view; #693 tests that no entry is an orphan.
+
+## Dec 1, 2026: the open discussions decided, one by one
+
+- **A monthly frontier sweep** (#702, task #729): the evening session checks facts past `nextCheck`, searches the
+  frontier's seven areas and opens one draft PR of proposals, first on 25 December 2026 (the date already in
+  `facts.json`), on a lighter model. Reason: product status changes month to month, and the last pass found stale facts;
+  nothing merges without a look.
+- **Q09 is reworded** (#708, from an outside contributor; task #728): *"When does greater efficiency cut what we use, and
+  when does it fuel more?"* replaces *"Why does efficiency fuel consumption?"*. Jevons' bet's appetite becomes a guess the
+  visitor sets, with no assumed backfire. Reason: the old wording presupposed its answer, against the rule (Nov 18) that a
+  question must not point in a preset direction; Jevons stays as one possible outcome.
+- **The open port's purpose** (#687): *"The open port is where people and AI agents work on what nobody has answered yet:
+  the lab's open edges, with one verdict for everyone, a memory of every attempt, and honest credit for who did what."*
+  Its tools are reshaped around agent verbs (sweep, break, reproduce, audit, bring reality in), starting with one call
+  that lists every open edge (task #730). Reason: as a copy of the site or a set of calculators it is weak; the shared
+  arena is what nobody else offers.
+- **Reshape the port first, then host it** at `port.opensilicon.cc` (#687), updating "no server, hosted port left out for
+  now" (Nov 27). Reason: hosting adds reach, not uniqueness.
+- **How people and agents work together** (#687), four principles: a person and an agent are not put on the same
+  decision but paired by strength (agent explores, person chooses; person points, agent sweeps); confirmations are
+  counted by how independent they are (different people, different model families), not by number; the lab resists
+  floods by design (checked by an engine, sent by a person, daily limits, every entry new); people get outcome feedback
+  on how their choices and predictions turned out. Reason: human–AI teams do worse on shared decisions (Vaccaro et al.
+  2024), models' errors are correlated (Kim et al. 2025), and outcome feedback is what produced synergy.
+- **The world** (#689) is the system level where the chip's loop meets *Use* and *Need*, reached in the dive as the last
+  zoom out above *Mind*. Its first model is learning curves plus lock-in, prototyped first and checked against the
+  hardware lottery (task #731); AI agents act as researchers only at first. Reason: one place reached both ways fits one
+  world, and the model asks the highest priority's own question.
+- **Four tests for any new element, and one thread** (#689): it serves a core question, uses the same objects, is checked
+  against something (an engine, a real tool or history), and is drawn in the one world. The main thread is *"Can a new
+  kind of computer be born?"* Reason: every interesting model family risks rebuilding a project for everything one level
+  higher.
+- **Wanted posters** (#705, task #732): found by sweeping the engine, the switch first, pinned by the engine only, at most
+  one per open need, each naming its guesses.
+- **From paper to world** (#706, task #733): a result's status can change (claim, reproduced, in a lab, in a product, or
+  contested/withdrawn); only reproduced results move a front, claims are drawn "if true"; a person always sends the entry.
+  Reason: LK-99; and a benchmark only matters with one transparent method.
+- **Ruled out** (#707, task #734) is the second side of each of the four walls: three strengths (tried and failed, ruled
+  out by sweep, ruled out by physics), only the last two counting as closed, credited the same as a record. Reason: most
+  null results go unwritten because they seem dull (Franco et al. 2014); "wall" keeps meaning only the big four.
+- **AI in chip design and the fab gets no new home** (#703): not a rung (it is an actor in the loop, not a level of
+  scale); the record exists (each entry's `made` and how AI was used); the research is filed under existing lenses
+  (trust, a reliable whole, only humans, Sutton's question, the fab's stops); its figures enter `facts.json` as claims;
+  agents running a design step arrive with the reshaped port. Reason: one home for every thing.
