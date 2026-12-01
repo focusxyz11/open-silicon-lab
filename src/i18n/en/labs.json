@@ -2783,7 +2783,7 @@
  "srv.arch.wafer.tag": "One chip the size of a whole wafer",
  "srv.arch.lpu.t": "SRAM dataflow (LPU)",
  "srv.arch.lpu.tag": "The model spread across many chips",
- "ar.intro": "Today's computer is one recipe out of 400. Invent another and grow it. A new architecture is never efficient at first: it gets better only through many attempts in many directions.",
+ "ar.intro": "Today's computer is one recipe out of 560. Invent another and grow it. A new architecture is never efficient at first: it gets better only through many attempts in many directions.",
  "ar.door.lead": "It is played on your stack now: change a gene beside the ladder, grow it a year at a time, and watch this goal fill in the stack's Do.",
  "ar.door.go": "Grow it on your stack",
  "ar.grow.lead": "Change a gene beside the stack, then grow it a year at a time with Fifty years of polish below. Each goal is met here, on your stack.",
@@ -2798,7 +2798,7 @@
  "ar.opt.carrier.charge": "Charge",
  "ar.opt.carrier.charge.d": "electrons in silicon, as today",
  "ar.opt.carrier.light": "Light",
- "ar.opt.carrier.light.d": "little energy to move and multiply values, but converting to and from light costs, and answers are not exact",
+ "ar.opt.carrier.light.d": "little energy to move and multiply values in principle, but converting to and from light costs (measured, a whole system does not yet beat today’s chips), and answers are not exact",
  "ar.opt.carrier.spikes": "Spikes",
  "ar.opt.carrier.spikes.d": "short pulses, sent only when there is something to signal",
  "ar.opt.carrier.reversible": "Reversible",
@@ -3119,5 +3119,9 @@
  "ckp.pl.hint": "A faster clock costs power faster than it buys speed. Every bubble is a tick paid for and wasted: take the bubbles out first, then see how slow a clock still reaches the goal.",
  "ckp.pl.done": "Six instructions in ten ticks, at a clock slow enough to stay cool: the speed came from wasting no tick, not from ticking faster. Real cores go much further. They reorder instructions themselves while they run, guess which way a branch will go before they know, and start several instructions every tick. Each of these tricks costs power and area of its own. Where does the next one stop paying for itself?",
  "ckp.pl.deeper": "And why five stages? Cut the work finer and each tick gets shorter, so the clock can rise; but a result is then more ticks away, and every bubble costs more of them. Where would you cut?",
- "ckp.pl.note": "A teaching model: the textbook five stages running six RISC-V instructions, with registers written in the first half of a tick and read in the second. The power is the made-up chip of Half the power, at 15% activity and the lowest voltage its clock allows."
+ "ckp.pl.note": "A teaching model: the textbook five stages running six RISC-V instructions, with registers written in the first half of a tick and read in the second. The power is the made-up chip of Half the power, at 15% activity and the lowest voltage its clock allows.",
+ "ar.opt.carrier.pbit": "P-bits",
+ "ar.opt.carrier.pbit.d": "bits that flip at random by heat, steered toward likely answers: good at sampling, never exact",
+ "ar.opt.carrier.superconducting": "Superconducting",
+ "ar.opt.carrier.superconducting.d": "metal that carries current with no loss and switches fast, but only when kept a few degrees above absolute zero"
 }

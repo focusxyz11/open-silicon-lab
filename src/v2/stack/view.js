@@ -33,8 +33,8 @@ import { theme } from '../../core/ui.js';
 import { mark, statusMark, grainOf, horizonAt } from '../fid.js';
 import * as MT from '../material.js';
 import { heart } from '../sound.js';
-import { FINE_OF, CHOICES, V_RANGE, ARRANGE } from '../../data/path.js';
-import { A, SW, P, G, RUNGS, EXAMPLE, GENE_AT, GENE_OF, RUNG_DIR, clamp, carry, see, stoneOf, marksOf, stackMarks, rungName, RECIPES, RIDX, BLOCK, NEEDS, POT, CAN, CELLCAN, fxOf, bestNeed, recipeName, population, census, times, pct, X0, beatOf, cracksOf } from './model.js';
+import { FINE_OF, CHOICES, V_RANGE, ARRANGE, FORMATS } from '../../data/path.js';
+import { A, SW, P, G, RUNGS, EXAMPLE, GENE_AT, GENE_OF, RUNG_DIR, clamp, carry, see, stoneOf, marksOf, stackMarks, rungName, RECIPES, RIDX, BLOCK, NEEDS, POT, CAN, CELLCAN, fxOf, bestNeed, recipeName, population, census, times, pct, X0, beatOf, cracksOf, fmtE } from './model.js';
 import { holder, credit, plotCard, sinceVisit, sinceLine, seasonLine, portCard, champWords, pointEv, evWords, landmarksHtml, factOf } from './field.js';
 import { facts } from '../../core/facts.js';
 import { proposedHtml, openWords } from './genome.js';
@@ -779,7 +779,36 @@ export function createStack(host, opts = {}) {
   const geneWord = k => (k === 'aim' ? t('sk.ctl.aim') : t('ar.gene.' + k));
   const seg = (key, opts, cur, dis = []) => '<span class="sk-seg" role="group">' + opts.map(([v, tx, sub]) => '<button type="button" data-k="' + key + '" data-v="' + esc(v) + '" aria-pressed="' + (String(cur) === String(v)) + '"' + (dis.includes(v) ? ' disabled' : '') + (sub ? ' title="' + esc(sub) + '"' : '') + '>' + esc(tx) + '</button>').join('') + '</span>';
   const row = (lbl, html) => '<div class="sk-row"><span class="sk-lbl">' + esc(lbl) + '</span>' + html + '</div>';
-  const geneRow = k => row(t('ar.gene.' + k), seg('g:' + k, A.OPTIONS[k].map(o => [o, optName(k, o), optSub(k, o)]), S.g[k]));
+  const geneRow = k => row(t('ar.gene.' + k), seg('g:' + k, A.OPTIONS[k].map(o => [o, optName(k, o), optSub(k, o)]), S.g[k])) + evRow(k);
+  /* measured against claimed (#700, src/engines/arch.js energyEvidence): the chosen option's energy against today's
+     computer as two numbers, drawn apart: what was measured solid, what is claimed dashed (as a landmark's outline, #495),
+     the model's guess dotted where nothing is measured; the one your stack runs on marked, with its source beside it.
+     Nothing for today's own option */
+  const xOf = v => '×' + (v >= 100 ? fmtNum(Math.round(v)) : v >= 10 ? v.toFixed(0) : v.toFixed(2).replace(/0$/, ''));
+  const xRange = s => (s.hi / s.lo > 1.05 ? xOf(s.lo) + '–' + xOf(s.hi).slice(1) : xOf(s.lo));
+  function evRow(k) {
+    const E = A.energyEvidence(k, S.g[k]); if (!E) return '';
+    const src = id => { const f = factOf(id); return f ? '<small title="' + esc(f.label) + '">' + esc(f.source) + '</small>' : ''; };
+    const one = (cls, words, s) => '<span class="sk-ev' + cls + '">' + esc(words) + (s ? ' ' + src(s.fact) : '') + '</span>';
+    const parts = (E.measured ? one('m runs', t('sk.ev.measured', { x: xRange(E.measured) }), E.measured) : one('g runs', t('sk.ev.guess', { x: xOf(E.value) }))) +
+      (E.claimed ? one('c', t('sk.ev.claimed', { x: xRange(E.claimed) }) + (E.claimed.without ? ' · ' + t('sk.ev.without.' + E.claimed.without) : ''), E.claimed) : '');
+    const apart = E.measured && E.claimed ? E.claimed.lo / E.measured.lo : 0;
+    return '<div class="sk-row sk-evrow"><span class="sk-lbl">' + esc(t('sk.ev.lbl')) + '</span><span class="sk-evs">' + parts + '</span></div>' +
+      '<p class="quiet sk-evsay">' + esc(t('sk.ev.runs.' + E.runs) + (apart >= 2 ? ' ' + t('sk.ev.apart', { n: fmtNum(Math.round(apart)) }) : '')) + '</p>';
+  }
+  /* the mind's number format (#700, src/data/path.js FORMATS): plain integers at the bits you set, or a format that sets
+     its own width; its accuracy rule as measured said under it, a collapse said as a warning, and one answer's energy at
+     Google's two boundaries (the carry's more.boundary) */
+  function formatRows() {
+    const F = S.F, f = F.format || 'int', FM = FORMATS[f] || FORMATS.int, mi = R().rungs.mind, c = k => t('sk.ctl.' + k);
+    let h = row(c('format'), seg('format', CHOICES.format.map(v => [v, t('sk.fmt.' + v), t('sk.fmt.' + v + '.d')]), f));
+    if (f === 'int') h += row(c('bits'), seg('bits', CHOICES.bits.map(v => [v, String(v)]), F.bits));
+    else h += FM.rule === 'collapse' ? '<p class="warn sk-fmtsay">' + esc(t('sk.fmt.rule.collapse', { p: mi.hands ? (100 * mi.hands.right).toFixed(0) : '10' })) + '</p>'
+      : '<p class="quiet sk-fmtsay">' + esc(t('sk.fmt.rule.' + FM.rule + (FM.after ? '.' + FM.after : ''))) + '</p>';
+    const B = mi.more && mi.more.boundary;
+    if (B) h += '<p class="quiet sk-fmtsay">' + esc(t('sk.fmt.boundary', { chips: fmtE(B.chips), system: fmtE(B.system) })) + '</p>';
+    return h;
+  }
   function ctlHTML(i) {
     const r = RUNGS[i], F = S.F, charge = S.g.carrier === 'charge', Rn = R(), D = Y.D, c = k => t('sk.ctl.' + k); let h = '';
     if (GENE_OF[r]) h += geneRow(GENE_OF[r]);
@@ -797,7 +826,7 @@ export function createStack(host, opts = {}) {
     if (r === 'block' && Rn.rungs.block.passed) h += '<p class="quiet">' + esc(t('sk.ctl.passed')) + '</p>';
     if (r === 'chip' && A.CARRY.told[S.g.told].stages && !Rn.rungs.chip.passed) h += row(c('stages'), seg('stages', CHOICES.stages.map(v => [v, t('sk.stages.' + v)]), F.stages));
     if (r === 'machine') h += row(c('units'), seg('ui', CHOICES.ui.map(k => [k, t('sk.unit.' + S.g.shape, { n: fmtNum(A.CARRY.shape[S.g.shape].units[k]) })]), F.ui));
-    if (r === 'mind') h += row(c('aim'), seg('aim', NEEDS.map(n => [n, need(n)]), S.aim, NEEDS.filter(n => !A.potentialOf(S.g, n)))) + row(c('bits'), seg('bits', CHOICES.bits.map(v => [v, String(v)]), F.bits));
+    if (r === 'mind') h += row(c('aim'), seg('aim', NEEDS.map(n => [n, need(n)]), S.aim, NEEDS.filter(n => !A.potentialOf(S.g, n)))) + formatRows();
     return h + stonesRow(r) + doneBtn();
   }
   /* a face's controls: its steps (the studio's or the line's), with what the step does to your design; the design

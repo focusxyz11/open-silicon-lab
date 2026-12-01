@@ -19,7 +19,9 @@
    PATHS: the six ways through it from the owner's discussion, lit one at a time: strands of cells in order (a path
      may climb in more than one matter at once), and marks, the things of the lab it passes, lit in their cells. */
 
-export const MATTERS = ['silicon', 'everyday', 'light', 'molecules', 'cells', 'neurons', 'yours'];
+/* superconductors (#700): the column of superconducting logic, a carrier of the architecture engine since season 3
+   (src/engines/arch.js CARRY.carrier). P-bits, the other carrier that joined then, are made in silicon */
+export const MATTERS = ['silicon', 'everyday', 'light', 'molecules', 'cells', 'neurons', 'superconductors', 'yours'];
 export const LAYERS = ['physics', 'switch', 'logic', 'sums', 'processor', 'machine', 'intelligence'];
 
 export const PAGES = {
@@ -103,7 +105,9 @@ export const CELLS = {
   'neurons.sums': 'past',
   'neurons.processor': 'past',
   'neurons.machine': ['hala-point'],
-  'neurons.intelligence': ['cortical-cl1', 'brain-power']
+  'neurons.intelligence': ['cortical-cl1', 'brain-power'],
+  'superconductors.switch': ['carrier-sfq-switch'],
+  'superconductors.machine': ['carrier-imec-sfq']
 };
 
 export const PATHS = [

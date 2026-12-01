@@ -109,7 +109,7 @@ export function see(R) {
   fig.machine = [[t('sk.f.ips'), fmtN(Mh.ips)], [t('sk.f.power'), fmtP(Mh.power)], [t('sk.f.moving'), Math.round(100 * Mh.moveShare) + '%', Mh.moveShare > 0.6]];
   way.machine = t('sk.unit.' + g.shape, { n: fmtNum(r.machine.more.units) });
   fig.mind = [[t('sk.f.right'), (Mi.right * 100).toFixed(1) + '%', Mi.right < 0.9], [t('sk.f.perAnswer'), fmtE(Mi.energy)], [t('sk.f.aps'), fmtN(Mi.aps)]];
-  way.mind = t('sk.f.bitsN', { n: F.bits });
+  way.mind = F.format && F.format !== 'int' ? t('sk.fmt.' + F.format) : t('sk.f.bitsN', { n: F.bits });
   return { fig, way, fid, dead: 9 };
 }
 /* a switch that spends less than silicon and could be made: a stepping stone for the devices (arch.js KEPT_SWITCH) */
