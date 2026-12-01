@@ -719,3 +719,15 @@ test('memory closer: the machine moves less and its hotspots run hotter, in one 
   assert.ok(on.over > 1, 'on top: in the logic\'s heat');
   assert.ok(FACTS.has(Z.FACTS.besideModel) && FACTS.has(Z.FACTS.besideClaim) && FACTS.has(Z.FACTS.channel), 'the anchor, the claim and the channel are facts');
 });
+
+/* ---- the bond route at the machine (#698) ---- */
+test('the bond route reaches the machine: wafers joined at 0.2 µm, more links and fewer whole stacks; the chip below unchanged', () => {
+  const g = Object.assign({}, A.TODAY, { shape: 'stack', where: 'near' }), M = f => P.carry(P.stackOf(g, Object.assign({ sink: 'silicon' }, f))).rungs;
+  const d = M({ pitch: 1 }), w = M({ pitch: 0.2 }), ex9 = M({});
+  assert.equal(ex9.machine.more.pack.bond, 'd2w', 'today\'s: die-to-wafer');
+  assert.equal(w.machine.more.pack.bond, 'w2w');
+  assert.ok(w.machine.more.pack.links > d.machine.more.pack.links, 'wafer-to-wafer wins on links');
+  assert.ok(w.machine.more.pack.whole < d.machine.more.pack.whole, 'and loses on whole stacks: ' + w.machine.more.pack.whole.toFixed(2) + ' against ' + d.machine.more.pack.whole.toFixed(2));
+  assert.deepEqual(w.chip.hands, d.chip.hands, 'a machine setting changes nothing beneath it');
+  assert.equal(P.X0.rungs.machine.more.pack.whole, P.X0.rungs.chip.hands.yield, 'one die: nothing joined, its stack as whole as the chip');
+});

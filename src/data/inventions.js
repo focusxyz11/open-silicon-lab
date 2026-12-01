@@ -202,7 +202,39 @@ export const ENTRIES = [
     changes: [{ at: 'machine.energy', kind: 'gain', measured: { value: 0.38, fact: 'mem-hbm-pim' } }] },
   { id: 'zhbm', rung: 'machine',
     shows: { rung: 'machine', face: 'use', cells: ['silicon.machine'], questions: ['vn', 'eff'] },
-    changes: [{ at: 'machine.fetch', kind: 'gain', claimed: { value: 1 / 3, fact: 'mem-zhbm' } }] }
+    changes: [{ at: 'machine.fetch', kind: 'gain', claimed: { value: 1 / 3, fact: 'mem-zhbm' } }] },
+  /* the package (#698, src/engines/tiers.js BONDS, LINKS): bonds finer than products reach, each a pitch of the package
+     (the machine's fine setting pitch). Die-to-wafer at 1 µm places tested dies; wafer-to-wafer at 0.2 µm joins whole
+     wafers untested, so one bad die ruins the pair (the tiers model's yieldOf: yᴺ). More links a mm² lift the machine's
+     pace where its links bind (a what-if on the bond's rate shows it); the whole stacks fall with the route (a note: the
+     tiers model's number, the machine's more.pack.whole) */
+  { id: 'hybrid-d2w', rung: 'machine', station: 'pkg', choice: { fine: 'pitch', value: 1 },
+    shows: { rung: 'machine', face: 'use', cells: ['silicon.machine'], station: 'pkg', questions: ['geo', 'moore'] },
+    changes: [{ at: 'machine.ips', kind: 'gain', engine: 'tiers', facts: ['pack-lab-pitch'] }, { kind: 'note', fact: 'pack-bond-route' }] },
+  { id: 'hybrid-w2w', rung: 'machine', station: 'pkg', choice: { fine: 'pitch', value: 0.2 },
+    shows: { rung: 'machine', face: 'use', cells: ['silicon.machine'], station: 'pkg', questions: ['geo', 'moore'] },
+    changes: [{ at: 'machine.ips', kind: 'gain', engine: 'tiers', facts: ['pack-lab-pitch'] }, { kind: 'note', fact: 'pack-bond-route' }] },
+  /* the link ladder between chiplets (#698, tiers.js LINKS): rungs of a bit's energy across a link, link: { pj } (a range
+     read at its cautious end) or { x } (a factor on one interface, where no pJ a bit is given). Notes: the carry's machine
+     is one package of tiers with no chiplets yet, so no carry number moves; the tiers model reads them (energy, link) */
+  { id: 'ucie-3', rung: 'machine', station: 'pkg', kind: 'note', link: { pj: [0.5, 0.75] },
+    shows: { rung: 'machine', face: 'use', cells: ['silicon.machine'], station: 'pkg', questions: ['vn', 'eff'] },
+    changes: [{ kind: 'note', fact: 'pack-ucie3' }] },
+  { id: 'fo-bridge', rung: 'machine', station: 'pkg', kind: 'note', link: { pj: 0.24 },
+    shows: { rung: 'machine', face: 'use', cells: ['silicon.machine'], station: 'pkg', questions: ['vn', 'eff'] },
+    changes: [{ kind: 'note', fact: 'pack-fo-bridge' }] },
+  { id: 'cpo', rung: 'machine', station: 'pkg', kind: 'note', link: { x: 9 / 30 },
+    shows: { rung: 'machine', face: 'use', cells: ['light.machine'], station: 'pkg', questions: ['vn', 'eff', 'physics'] },
+    changes: [{ kind: 'note', fact: 'pack-cpo' }] },
+  /* the substrate the package is built on (#698): organic today; a core of glass (about 10 times the wiring, half the
+     warpage, reported; in volume about 2027 to 2030, a projection) or made on square panels. Notes: no source turns them
+     into a carry number yet */
+  { id: 'glass-core', rung: 'machine', station: 'pkg', kind: 'note',
+    shows: { rung: 'machine', face: 'use', cells: ['silicon.machine'], station: 'pkg', questions: ['geo', 'moore'] },
+    changes: [{ kind: 'note', fact: 'pack-glass' }, { kind: 'note', fact: 'pack-glass-when' }] },
+  { id: 'panel', rung: 'machine', station: 'pkg', kind: 'note',
+    shows: { rung: 'machine', face: 'use', cells: ['silicon.machine'], station: 'pkg', questions: ['geo', 'eff'] },
+    changes: [{ kind: 'note', fact: 'pack-glass' }, { kind: 'note', fact: 'pack-glass-when' }] }
 ];
 /* every innovation, one list: the kinds of new matter first, then the others */
 export const INNOVATIONS = MATTERS.concat(ENTRIES);

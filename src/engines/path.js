@@ -117,7 +117,7 @@ import * as SW from './switch.js';
 import { E16 } from './paradigms.js';
 import { runLine, bareChip, fabOf, dieAt, packageOf } from './stations.js';
 import { AREA_FIXED } from './bet.js';
-import { BOND_RATE, memTierOf, tiersOf, FETCH_BITS, coolerOf, HOT, memOver } from './tiers.js';
+import { BOND_RATE, memTierOf, tiersOf, FETCH_BITS, coolerOf, HOT, memOver, bondOf, wholeOf } from './tiers.js';
 import { innovate, factorOf } from './machine.js';
 import { innovationFor } from '../data/inventions.js';
 import { RUNGS, HANDS, BY, FID, FORK_BY, GENE_RUNGS, FINE_OF, CHOICES, V_RANGE, EXAMPLE, AIM, FACES, FACE_OF, FACE_STAGE, CARE, DENSITY, LAYER } from '../data/path.js';
@@ -365,11 +365,15 @@ function carryOf(g, F, aim, ref, made, Gs = GUESSED) {
   const fHot = HOT * (BP ? hotOf(BP) : 1) * (memOn ? memOver(TR.route === 'bond' ? F.pitch : 0) : 1);
   const limit = Gs.heatLimit * pk.shed, CO = coolerOf(pk.sink), hs = CO.hotRatio / fHot, heatAt = limit / heat * Math.min(1, hs);
   const pace = Math.min(1, pk.linked, heatAt), ips = full * pace;
+  /* the bond route (#698, tiers.js bondOf): die-to-wafer unless the pitch is finer than a die is placed. Its stacks of
+     the machine's tiers (and a memory tier bonded on) come out whole as the tiers model says (wholeOf): tested dies lose
+     only to their joins, wafers joined untested compound. Held in more, so the chip below is never changed by it */
+  const BR = bondOf(pk.pitch), nPieces = tiers + (memOn && TR.route === 'bond' ? 1 : 0), whole = wholeOf(K.yield, nPieces, BR.route);
   const Mh = put('machine', { ips, energy: Emi, power: ips * Emi, moveShare: move / Emi, fetch: Ef * 0.25 / (eP * eS) + Eb, wrong: K.wrong,
     moving: (move + think * K.moving) / Emi, heat }, { units, latency: lat, think, move, tiers, place,
     stack: tiersOf(F.mat, tiers, TR ? { mat: TR.mat, route: TR.route, cell: TR.cell } : null),
     pack: { pitch: pk.pitch, sink: pk.sink, links: pk.links, linked: pk.linked, shed: pk.shed, limit, pace, full, by: pace >= 1 ? null : pk.linked <= heatAt ? 'links' : 'heat',
-      hot: heat * fHot, hotLimit: limit * CO.hotRatio, heatBy: hs < 1 ? 'hotspot' : 'average' } });
+      hot: heat * fHot, hotLimit: limit * CO.hotRatio, heatBy: hs < 1 ? 'hotspot' : 'average', bond: BR.route, whole } });
 
   /* the mind: a small network on that machine */
   const bits = F.bits, instr = MACS * IPM[bits] + 200, fetches = Math.ceil(MACS * bits / 32);

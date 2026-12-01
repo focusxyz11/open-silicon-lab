@@ -75,8 +75,10 @@ export const FINE_OF = { atom: ['mat'], switch: ['shape', 'mech', 'V', 'care'], 
    by src/engines/path.js metalOf). power: how the chip is fed, from the front as today or from the back (#696, the
    innovation bspdn). cell: the memory device a memory tier holds (#697): the tier's own switches as a gain cell, as
    today, or SRAM, STT- or SOT-MRAM, a ferroelectric capacitor, an IGZO cell, phase-change memory or 4F² DRAM (each an
-   innovation, judged by src/engines/tiers.js deviceOf) */
-export const CHOICES = { care: [0, 1, 2], lib: ['nand', 'rich'], adder: ['ripple', 'look'], vote: [0, 1], regs: [8, 16, 32], stages: [1, 3, 5], ui: [0, 1, 2], bits: [1, 2, 4, 8], pitch: [20, 9, 6, 4.5], sink: ['plate', 'single', 'twophase', 'direct', 'silicon', 'immerse'], route: ['bond', 'mono'], metal: ['cu', 'ruco', 'ruvia', 'rugap', 'mo'], power: ['front', 'back'], cell: ['gain', 'sram', 'stt', 'sot', 'fecap', 'igzo', 'pcm', 'dram'] };
+   innovation, judged by src/engines/tiers.js deviceOf). pitch: the bonds' pitch in µm (#698): microbumps at 20, hybrid
+   bonds at 9 and 6 in products and 4.5 planned, 1 die-to-wafer and 0.2 wafer-to-wafer in labs (each of the last two an
+   innovation; 0.2 is reached only by joining whole wafers, src/engines/tiers.js bondOf) */
+export const CHOICES = { care: [0, 1, 2], lib: ['nand', 'rich'], adder: ['ripple', 'look'], vote: [0, 1], regs: [8, 16, 32], stages: [1, 3, 5], ui: [0, 1, 2], bits: [1, 2, 4, 8], pitch: [20, 9, 6, 4.5, 1, 0.2], sink: ['plate', 'single', 'twophase', 'direct', 'silicon', 'immerse'], route: ['bond', 'mono'], metal: ['cu', 'ruco', 'ruvia', 'rugap', 'mo'], power: ['front', 'back'], cell: ['gain', 'sram', 'stt', 'sot', 'fecap', 'igzo', 'pcm', 'dram'] };
 /* the supply voltage, volts: least and most */
 export const V_RANGE = [0.15, 1];
 /* the lab's example: today's silicon fin at 0.70 V on a line run with today's care, a library of NAND gates, a ripple
