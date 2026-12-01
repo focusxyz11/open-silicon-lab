@@ -80,6 +80,7 @@
  "part.mcu.sram": "working memory",
  "part.mcu.periph": "senses and links",
  "fact.reported": "Reported",
+ "fact.peer": "Peer-reviewed",
  "fact.claim": "Maker's claim",
  "fact.estimate": "Estimate",
  "fact.projection": "Projection",
