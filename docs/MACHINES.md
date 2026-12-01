@@ -261,6 +261,25 @@ and a hotspot of its own (#695); until then the entry's changes run through `inn
 through the carry's what-if. Its stop (`fail.board`) does not yet name it among what people are trying: that word is
 left for the stop's words.
 
+**The package's innovations and the mind's number formats** (#698, #700, 1 December 2026). The package gains entries in
+the same home: bonds at 1 µm die-to-wafer and 0.2 µm wafer-to-wafer (`hybrid-d2w`, `hybrid-w2w`, each a choice of the
+machine's `pitch`, their links computed by the tiers model, the route's compounding yield a note), the link ladder's
+UCIe 3.0, fan-out bridge and co-packaged optics (`ucie-3`, `fo-bridge`, `cpo`: notes holding their `link`, read by
+`src/engines/tiers.js` `linkOf`) and the substrates (`glass-core`, `panel`: notes). The mind's weights take a **number
+format** (`format`, a fine setting of the mind; `src/data/path.js` `FORMATS`): plain integers at `bits` as today, or
+MXINT8, MXFP6, MXFP4 or NVFP4, each with its shared scale fetched and its accuracy rule as measured (MXINT8 about FP32;
+MXFP6 about FP32 once finetuned; MXFP4 cast directly collapses the lab's small network to a guess, and the mind says so,
+`more.collapsed`; NVFP4 about FP8 with its recipe: `fmt-mx`, `fmt-nvfp4`), and every answer's energy is given at
+Google's two boundaries, the chips' and the whole system's 2.4 times (`more.boundary`, `fmt-google-answer`, a claim).
+**Left from #700**, on purpose: measured against claimed on every carrier, and the thermodynamic (p-bit) and
+superconducting carriers. The carriers' energy factors live in `src/engines/arch.js` (`EFFECT`, `CARRY`), which the
+engine's fingerprint covers (`tablesPrint`): any change there opens a new season of the field's scores, and new carriers
+also need the lattice's columns (`src/data/lattice.js`) and the machines view's verdict (`src/engines/machine.js`). That
+is a decision for the owner, not a nightly change; the figures to file are in the frontier research (Hermes 9.76 TOPS/W
+measured and the GPU band 3.1 to 6 against Mythic's claimed 120; Lightmatter about 0.8 measured; Vaire 1.3× measured;
+Extropic's 10,000× simulated; imec's superconducting ~100× an initial calculation without its cryocoolers). No view
+draws the formats yet (the stack view's mind row shows `bits` only).
+
 ## Not yet
 
 - The challenges are played at the place but are not yet in the game's list of challenges (`src/v2/game.js`), so a win

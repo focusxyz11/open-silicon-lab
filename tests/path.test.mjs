@@ -103,7 +103,7 @@ test('below the lowest clean voltage, wrong answers rise at the gate, the block,
 });
 
 test('each rung is made of the rungs below: a rung\'s fine setting changes nothing beneath it', () => {
-  const other = { mat: 'ge', shape: 'gaa', mech: 'nc', V: 0.55, care: 0, lib: 'rich', metal: 'rugap', power: 'back', adder: 'look', vote: 1, regs: 8, tier: 'oxide', route: 'mono', cell: 'stt', stages: 5, ui: 2, bits: 2, pitch: 20, sink: 'silicon' };
+  const other = { mat: 'ge', shape: 'gaa', mech: 'nc', V: 0.55, care: 0, lib: 'rich', metal: 'rugap', power: 'back', adder: 'look', vote: 1, regs: 8, tier: 'oxide', route: 'mono', cell: 'stt', stages: 5, ui: 2, bits: 2, format: 'mxfp4', pitch: 20, sink: 'silicon' };
   /* the package's two (#500) bite where tiers are bonded and heat is shed: on the stacked shape, computing near its
      memory, the bonds once the heat is shed (on today's one die they change nothing, a test below) */
   const STACKED = { pitch: { sink: 'silicon' }, sink: {} }, gOf = k => (STACKED[k] ? Object.assign({}, A.TODAY, { shape: 'stack', where: 'near' }) : A.TODAY);
@@ -718,4 +718,38 @@ test('memory closer: the machine moves less and its hotspots run hotter, in one 
   assert.ok(custom.pj < far.pj && custom.pj > on.pj && custom.over === 1 && far.over === 1, 'a shorter channel, less energy, no heat on the logic');
   assert.ok(on.over > 1, 'on top: in the logic\'s heat');
   assert.ok(FACTS.has(Z.FACTS.besideModel) && FACTS.has(Z.FACTS.besideClaim) && FACTS.has(Z.FACTS.channel), 'the anchor, the claim and the channel are facts');
+});
+
+/* ---- the bond route at the machine (#698) ---- */
+test('the bond route reaches the machine: wafers joined at 0.2 µm, more links and fewer whole stacks; the chip below unchanged', () => {
+  const g = Object.assign({}, A.TODAY, { shape: 'stack', where: 'near' }), M = f => P.carry(P.stackOf(g, Object.assign({ sink: 'silicon' }, f))).rungs;
+  const d = M({ pitch: 1 }), w = M({ pitch: 0.2 }), ex9 = M({});
+  assert.equal(ex9.machine.more.pack.bond, 'd2w', 'today\'s: die-to-wafer');
+  assert.equal(w.machine.more.pack.bond, 'w2w');
+  assert.ok(w.machine.more.pack.links > d.machine.more.pack.links, 'wafer-to-wafer wins on links');
+  assert.ok(w.machine.more.pack.whole < d.machine.more.pack.whole, 'and loses on whole stacks: ' + w.machine.more.pack.whole.toFixed(2) + ' against ' + d.machine.more.pack.whole.toFixed(2));
+  assert.deepEqual(w.chip.hands, d.chip.hands, 'a machine setting changes nothing beneath it');
+  assert.equal(P.X0.rungs.machine.more.pack.whole, P.X0.rungs.chip.hands.yield, 'one die: nothing joined, its stack as whole as the chip');
+});
+
+/* ---- number formats at the mind (#700) ---- */
+test('the mind\'s number formats: their accuracy rules, their shared scale fetched, a direct cast to MXFP4 shown collapsed', async () => {
+  const facts = JSON.parse((await import('node:fs')).readFileSync(new URL('../src/data/facts.json', import.meta.url), 'utf8')).facts;
+  const mind = f => P.carry(P.stackOf(A.TODAY, f)).rungs.mind;
+  const today = mind({}), int4 = mind({ bits: 4 });
+  assert.deepEqual(today.hands, P.X0.rungs.mind.hands, 'plain integers are today\'s');
+  assert.equal(today.more.format, undefined, 'and name no format');
+  const [mx8, mx6, mx4, nv4] = ['mxint8', 'mxfp6', 'mxfp4', 'nvfp4'].map(f => mind({ format: f }));
+  assert.ok(Math.abs(mx8.hands.right - today.hands.right) < 1e-12, 'MXINT8 about full width');
+  assert.ok(mx8.hands.energy > today.hands.energy, 'its shared scale is fetched too');
+  assert.equal(mx6.more.bits, 6); assert.equal(mx6.more.after, 'finetune'); assert.ok(Math.abs(mx6.hands.right - today.hands.right) < 1e-12, 'MXFP6 about full width, once finetuned');
+  assert.ok(mx4.more.collapsed && Math.abs(mx4.hands.right - 0.1) < 1e-3, 'MXFP4 cast directly collapses the small network to a guess');
+  assert.ok(nv4.hands.right > int4.hands.right && !nv4.more.collapsed && nv4.more.after === 'recipe', 'NVFP4 about eight bits, with its recipe');
+  assert.ok(nv4.more.weightBits > mx4.more.weightBits, 'a scale every 16 weights costs more than every 32');
+  assert.ok(nv4.hands.energy < today.hands.energy, 'four bits: less to fetch and compute than eight');
+  for (const f of Object.values(D.FORMATS).filter(x => x.fact)) assert.equal(facts.find(x => x.id === f.fact)?.kind, 'reported', f.fact + ': measured, in preprints');
+  /* energy an answer at Google's two boundaries: the chips' and the whole system's (a claim) */
+  assert.equal(today.more.boundary.chips, today.hands.energy);
+  assert.ok(Math.abs(today.more.boundary.system / today.more.boundary.chips - 2.4) < 1e-12);
+  assert.equal(facts.find(x => x.id === D.ANSWER_WH.fact)?.kind, 'claim');
 });

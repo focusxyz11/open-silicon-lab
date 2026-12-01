@@ -127,6 +127,9 @@ export const PIECES = [1, 2, 4, 8, 16];
 export const TESTS = ['none', 'quick', 'careful', 'thorough'];
 const CATCH = [0, 0.9, 0.99, 0.999];            // the share of bad pieces each test catches
 const TEST_COST = [0, 0.03, 0.08, 0.3];         // what testing one piece costs
+/* the chance one more piece joins well: 0.99, a choice of the model, under the anchors it sits among (#698): TSMC's
+   CoWoS packages of tested dies at more than 98% whole (facts.json pack-cowos-yield); joined untested, wafer to wafer,
+   pieces compound instead (src/engines/tiers.js wholeOf) */
 export const JOIN = 0.99;                              // the chance one more piece joins well
 export const assembly = k => 0.15 + 0.1 * k;           // what putting k pieces in one package costs
 const PIECE_LINE = 2;                                  // the line the pieces are made on: CLEAN[2]

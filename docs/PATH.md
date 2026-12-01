@@ -203,6 +203,46 @@ within its footprint. The *where* gene's far, near and in keep their own numbers
 device's own energy and speed do not yet change the tier's numbers (it is the near place's), and the guesses `WRITES`,
 `HBM_W` and `R_TWO` are not yet in `src/data/fidelity.js` `GUESSES` (another file); no view draws the devices yet.
 
+**The package: bond route, link ladder and substrate** (#698, 1 December 2026; from the frontier research). Bond pitch
+is the machine rung's main dial in 2026: bonds a mm² grow as one over its square. The pitch (`pitch`, a fine setting of
+the machine) gains the lab's finest, each on its own fact (`PITCH_FACTS` in `src/engines/tiers.js`): microbumps at 20 µm
+(imec's open kit; products run 36 to 45 µm, `pack-microbump`), hybrid bonds at 9 and 6 µm in products and 4.5 µm
+planned (`hybrid-bond-pitch`), and, shown in labs, **1 µm die-to-wafer** and **0.2 µm wafer-to-wafer**
+(`pack-lab-pitch`; the innovations `hybrid-d2w` and `hybrid-w2w`, named by their `choice`). Two **bond routes** join the
+tiers (`BONDS`, `bondOf`, `pack-bond-route`): *die-to-wafer* places dies tested first, so a stack is lost only when a join
+fails (the split bet's `JOIN`, 0.99, which sits under CoWoS's more than 98% whole, `pack-cowos-yield`); *wafer-to-wafer*
+joins whole wafers untested at the finest pitch, so yield compounds as yᴺ (`wholeOf`: 14 parts at 95% about 49%,
+derived). The route is die-to-wafer unless asked, or unless the pitch is finer than any die is placed (1 µm): 0.2 µm is
+wafers only. At four tiers, 0.2 µm gives 25 times the links of 1 µm and about a third of the whole stacks
+(`tests/tiers.test.mjs`); the machine says so in `more.pack.bond` and `more.pack.whole` (the stacks of its tiers, and a
+memory tier bonded on, that come out whole), never touching the chip below. `LINK_PJ` is now one rung of a **link
+ladder** (`LINKS`, `linkOf`): an organic substrate 0.52 and a silicon interposer 0.29 pJ a bit (`ucie-pjbit`, measured;
+today's), UCIe 3.0 under 0.5 to 0.75 (`pack-ucie3`, the cautious end read), a fan-out bridge 0.24 (`pack-fo-bridge`), a
+hybrid bond 0.02 (`BOND_PJ`); co-packaged optics has no pJ a bit from any source, only an interface cut from about 30 W
+to 9 W (`pack-cpo`, a claim), so it is kept a factor on one interface. The **substrate**, a core of glass (about 10 times
+the wiring density, half the warpage, reported; in volume about 2027 to 2030, a projection: `pack-glass`,
+`pack-glass-when`) or square panels, enters as notes (`glass-core`, `panel`): no source turns it into a carry number yet.
+The tiers lab's dials name no pitch, so its yield and its win are as before; the studio's Package strip shows the two
+new pitches (`sd.pack.pitch.1`, `sd.pack.pitch.0_2`). Left: AMAT/EVG's 98% over a 20-million-link chain at 450 nm and
+Intel's fine-grain wafer-to-wafer at about 60% have no source URL in the research and are not filed; 36 and 25 µm are
+not separate pitches (the Package station's fact for a pitch reads the first choice as the bumps', `src/engines/stations.js`);
+a route the player picks apart from the pitch, the link ladder and the substrate are not shown in a view yet.
+
+**Number formats at the mind** (#700, 1 December 2026; from the frontier research). Formats moved fastest at the mind in
+2026, so the mind's weights take a **number format** (`format`, a fine setting of the mind beside `bits`;
+`src/data/path.js` `FORMATS`): `int`, plain integers at the width `bits` sets (today's, unchanged), or a format with one
+scale shared by each block of weights, which sets its own width and adds that scale to every weight fetched (8 bits for
+32 weights in MX, for 16 in NVFP4). Each has its accuracy rule as measured (preprints, `fmt-mx`, `fmt-nvfp4`): MXINT8 is
+right as often as full width; MXFP6 too, once finetuned (`after`); NVFP4 as often as eight bits, with its recipe
+(Hadamard transforms, stochastic rounding, a few layers wide); MXFP4 cast directly **collapses** a small network
+(MobileNet v2 fell to 0.25%), and the lab's network is small, so the mind falls to a guess and says so
+(`more.collapsed`). Six-bit arithmetic costs `IPM[6]` = 2.5 instructions a multiply-add, between four and eight bits (a
+choice of the model). Every answer's energy is also given at **Google's two boundaries** (`more.boundary`: the chips',
+the carry's own, and the whole system's, 0.24 / 0.10 = 2.4 times; `fmt-google-answer`, a claim). The carry's mind is a
+small network, so only the ratio is borrowed, never Google's watt-hours. Left: the stack view's mind row still shows
+`bits` only (`src/v2/stack/view.js`), and measured against claimed on the carriers waits for a new season
+(`docs/MACHINES.md`).
+
 Every rung opens on the lab's example and becomes *yours* when changed. Any rung can be entered: a spine, not a
 corridor. Every figure carries the lab's mark of how true it is (`src/data/fidelity.js`): the switch is computed by its
 engine; the rungs above are an idea drawn; forks are guesses until evidence.
