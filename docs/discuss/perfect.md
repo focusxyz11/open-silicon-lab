@@ -5,6 +5,8 @@ label: q:perfect
 
 > **Why does a perfect design fail in the real world?**
 
+![Perfect fails: the picture on its card in the lab](https://raw.githubusercontent.com/focusxyz11/open-silicon-lab/main/docs/discuss/perfect/card.png)
+
 <sub>From the lab: the picture on this question's card, <a href="https://opensilicon.cc/#/q/perfect">opensilicon.cc/#/q/perfect</a>. Open it there and move it yourself.</sub>
 
 *This thread is the lab's inbox for one of its sixteen core questions. Nobody here answers it: we look at it from many sides, try things, and ask the questions behind it. The best of what is posted here goes back into the lab, onto this question's map.*
@@ -30,12 +32,12 @@ flowchart LR
   Q --> B1["Copies that differ"]
   Q --> B2["The world it meets"]
   Q --> B3["What a test can see"]
-  Q -. "variation grows as switches shrink" .- R0(["The next Moore's law"])
-  Q -. "margins, spares and votes" .- R1(["Whole beats parts"])
-  Q -. "heat makes copies fail" .- R2(["Geometry"])
-  Q -. "what tests cannot catch" .- R3(["Trust without inspection"])
-  Q -. "atoms out of place" .- R4(["Fight or use physics"])
-  Q -. "what time does to a copy that passed" .- R5(["Time"])
+  Q -.-|"variation grows as switches shrink"| R0(["The next Moore's law"])
+  Q -.-|"margins, spares and votes"| R1(["Whole beats parts"])
+  Q -.-|"heat makes copies fail"| R2(["Geometry"])
+  Q -.-|"what tests cannot catch"| R3(["Trust without inspection"])
+  Q -.-|"atoms out of place"| R4(["Fight or use physics"])
+  Q -.-|"what time does to a copy that passed"| R5(["Time"])
   classDef q fill:#f0b44c,stroke:#c0720a,color:#1a1206
   classDef r fill:transparent,stroke-dasharray:4 3
   class Q q
@@ -54,6 +56,8 @@ flowchart LR
 ## Meet it in the lab
 
 - [This question's card](https://opensilicon.cc/#/q/perfect)
+- [Wafer, The factory, looking through this question](https://opensilicon.cc/#/on/perfect/dive/wafer/made)
+- [Your stack: Gate](https://opensilicon.cc/#/stack/gate)
 
 ## Its branches
 

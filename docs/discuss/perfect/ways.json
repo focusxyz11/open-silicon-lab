@@ -1,0 +1,17 @@
+{
+ "card": "#/q/perfect",
+ "level": {
+  "href": "#/on/perfect/dive/wafer/made",
+  "name": "Wafer",
+  "place": "The factory"
+ },
+ "rung": {
+  "href": "#/stack/gate",
+  "name": "Gate"
+ },
+ "asks": [
+  "#/on/perfect/dive/block",
+  "#/on/perfect/line/pkg",
+  "#/on/perfect/bench/masks"
+ ]
+}

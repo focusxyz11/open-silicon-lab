@@ -1,0 +1,17 @@
+{
+ "card": "#/q/eff",
+ "level": {
+  "href": "#/on/eff/line/print",
+  "name": "Print",
+  "place": "The factory"
+ },
+ "rung": {
+  "href": "#/stack/machine",
+  "name": "Machine"
+ },
+ "asks": [
+  "#/on/eff/place/datacentre/5",
+  "#/place/power",
+  "#/place/power"
+ ]
+}

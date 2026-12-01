@@ -5,6 +5,8 @@ label: q:moore
 
 > **What will be the next Moore's law?**
 
+![The next Moore's law: the picture on its card in the lab](https://raw.githubusercontent.com/focusxyz11/open-silicon-lab/main/docs/discuss/moore/card.png)
+
 <sub>From the lab: the picture on this question's card, <a href="https://opensilicon.cc/#/q/moore">opensilicon.cc/#/q/moore</a>. Open it there and move it yourself.</sub>
 
 *This thread is the lab's inbox for one of its sixteen core questions. Nobody here answers it: we look at it from many sides, try things, and ask the questions behind it. The best of what is posted here goes back into the lab, onto this question's map.*
@@ -30,13 +32,13 @@ flowchart LR
   Q --> B1["Your line"]
   Q --> B2["Up, not smaller"]
   Q --> B3["Who can afford it"]
-  Q -. "variation grows as switches shrink" .- R0(["Perfect fails"])
-  Q -. "the limits of shrinking" .- R1(["Fight or use physics"])
-  Q -. "who can afford to make chips" .- R2(["Only humans"])
-  Q -. "up when you cannot go smaller" .- R3(["Geometry"])
-  Q -. "when shrinking slows, specialise" .- R4(["Fixed or fluid"])
-  Q -. "cheaper switches, more switches" .- R5(["Efficiency fuels use"])
-  Q -. "the factory's months against the doubling" .- R6(["Time"])
+  Q -.-|"variation grows as switches shrink"| R0(["Perfect fails"])
+  Q -.-|"the limits of shrinking"| R1(["Fight or use physics"])
+  Q -.-|"who can afford to make chips"| R2(["Only humans"])
+  Q -.-|"up when you cannot go smaller"| R3(["Geometry"])
+  Q -.-|"when shrinking slows, specialise"| R4(["Fixed or fluid"])
+  Q -.-|"cheaper switches, more switches"| R5(["Efficiency fuels use"])
+  Q -.-|"the factory's months against the doubling"| R6(["Time"])
   classDef q fill:#f0b44c,stroke:#c0720a,color:#1a1206
   classDef r fill:transparent,stroke-dasharray:4 3
   class Q q
@@ -56,6 +58,8 @@ flowchart LR
 ## Meet it in the lab
 
 - [This question's card](https://opensilicon.cc/#/q/moore)
+- [Machine, The factory, looking through this question](https://opensilicon.cc/#/on/moore/dive/scanner/made)
+- [Your stack: Switch](https://opensilicon.cc/#/stack/switch)
 
 ## Its branches
 

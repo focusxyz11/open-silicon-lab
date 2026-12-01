@@ -5,6 +5,8 @@ label: q:copy
 
 > **To think efficiently as a brain, must a machine give up the power to copy its mind?**
 
+![Brain or copy: the picture on its card in the lab](https://raw.githubusercontent.com/focusxyz11/open-silicon-lab/main/docs/discuss/copy/card.png)
+
 <sub>From the lab: the picture on this question's card, <a href="https://opensilicon.cc/#/q/copy">opensilicon.cc/#/q/copy</a>. Open it there and move it yourself.</sub>
 
 *This thread is the lab's inbox for one of its sixteen core questions. Nobody here answers it: we look at it from many sides, try things, and ask the questions behind it. The best of what is posted here goes back into the lab, onto this question's map.*
@@ -30,13 +32,13 @@ flowchart LR
   Q --> B1["The cost of running"]
   Q --> B2["Copying"]
   Q --> B3["Sloppy parts"]
-  Q -. "memory that computes" .- R0(["Fight or use physics"])
-  Q -. "the memory wall" .- R1(["Geometry"])
-  Q -. "remembering is a loop" .- R2(["Digital meets physical"])
-  Q -. "twenty watts and a power plant" .- R3(["Efficiency fuels use"])
-  Q -. "damage and graceful failure" .- R4(["Whole beats parts"])
-  Q -. "living computers" .- R5(["Beyond computation"])
-  Q -. "where a mind's knowledge sits" .- R6(["Body and world"])
+  Q -.-|"memory that computes"| R0(["Fight or use physics"])
+  Q -.-|"the memory wall"| R1(["Geometry"])
+  Q -.-|"remembering is a loop"| R2(["Digital meets physical"])
+  Q -.-|"twenty watts and a power plant"| R3(["Efficiency fuels use"])
+  Q -.-|"damage and graceful failure"| R4(["Whole beats parts"])
+  Q -.-|"living computers"| R5(["Beyond computation"])
+  Q -.-|"where a mind's knowledge sits"| R6(["Body and world"])
   classDef q fill:#f0b44c,stroke:#c0720a,color:#1a1206
   classDef r fill:transparent,stroke-dasharray:4 3
   class Q q
@@ -56,6 +58,8 @@ flowchart LR
 ## Meet it in the lab
 
 - [This question's card](https://opensilicon.cc/#/q/copy)
+- [Block, inside every chip, looking through this question](https://opensilicon.cc/#/on/copy/dive/block)
+- [Your stack: Mind](https://opensilicon.cc/#/stack/mind)
 
 ## Its branches
 

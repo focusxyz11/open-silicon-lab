@@ -160,6 +160,30 @@ export default async function run() {
       const many = await qp.waitForFunction(f => { window.__qcard.set(1); const b = (0, eval)(f)(); return !!b && b.classList.contains('good'); }, wafers.toString(), { timeout: 10000 }).then(() => true, () => false);
       if (!none || !many) problems.push(tag + ': on Time, a world that changes in a nanosecond still lets a wafer through, or thirty years do not');
     }
+    /* the one card language (#686): the card's six parts in order (kind, the ask, why it matters, Try, Source, Ways in);
+       on a desktop the picture first, the card a glass over its left edge that covers at most 30 px of it; on a phone
+       the reading first, the picture under the ask and above Try; a way in lights where it lives by its challenges; and
+       the Discuss link (#663), one, to the core questions' discussions, opened apart */
+    {
+      S.at = '#/q/emerge';
+      await qp.goto('about:blank'); await qp.goto(base + 'index.html#/q/emerge');
+      const six = await qp.waitForFunction(() => { const c = window.__qcard, el = document.getElementById('qcard'); if (!c || c.state().q !== 'emerge' || !c.state().frames) return null;
+        const P = ['.qc-kick .c2-kind', 'h1.qc-q', '.qc-stand', '.qc-ctl .c2-k', '.c2-src [data-qcsrc]', '.c2-in .c2-chip'].map(s => el.querySelector('.qc-alone ' + s));
+        if (P.some(p => !p) || !el.querySelector('[data-qcsrc]').textContent.trim()) return null;
+        const box = s => { const r = el.querySelector(s).getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; };
+        return { order: P.every((p, i) => !i || !!(P[i - 1].compareDocumentPosition(p) & Node.DOCUMENT_POSITION_FOLLOWING)), chips: el.querySelectorAll('.c2-in .c2-chip').length,
+          talk: [...el.querySelectorAll('a[href*="/discussions"]')].map(a => a.target), head: box('.qc-head'), pic: box('.qc-pic'), ctl: box('.qc-ctl'), q: box('h1.qc-q') }; }, null, { timeout: 30000 }).then(h => h.jsonValue(), () => null);
+      if (!six) problems.push(tag + ': #/q/emerge does not show the card\'s six parts (kind, ask, why, Try, Source, Ways in)');
+      else {
+        if (!six.order) problems.push(tag + ': the card\'s six parts are not in their order');
+        if (six.chips < 1 || six.chips > 3) problems.push(tag + ': Ways in holds ' + six.chips + ' pills, not one to three');
+        if (six.talk.length !== 1 || six.talk[0] !== '_blank') problems.push(tag + ': the card has no single Discuss link opening apart (' + six.talk.length + ')');
+        if (w > 1080 && !(six.pic.l > six.head.l && six.head.r - six.pic.l <= 31)) problems.push(tag + ': on a desktop the card does not sit over the picture\'s left edge, or covers more than 30 px of it');
+        if (w <= 640 && !(six.pic.t >= six.q.b && six.pic.b <= six.ctl.t)) problems.push(tag + ': on a phone the picture is not between the ask and Try');
+      }
+      await qp.waitForFunction(() => { const b = document.querySelector('#qcard .c2-in [data-c2by="ch"]'); if (b && window.__qcard.state().show !== 'ch') b.click(); return window.__qcard.state().show === 'ch'; }, null, { timeout: 10000 })
+        .catch(() => problems.push(tag + ': the way in to its challenges does not light where it lives by them'));
+    }
     /* #/q alone is the first page */
     await qp.evaluate(() => { location.hash = '#/q'; });
     await qp.waitForFunction(() => location.hash === '#/' && document.getElementById('qcard').hidden, null, { timeout: 20000 }).catch(() => problems.push(tag + ': #/q alone does not open the first page'));

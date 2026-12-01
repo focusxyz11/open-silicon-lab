@@ -5,6 +5,8 @@ label: q:physics
 
 > **Should we fight physics to keep logic exact, or let physical law do the computing?**
 
+![Fight or use physics: the picture on its card in the lab](https://raw.githubusercontent.com/focusxyz11/open-silicon-lab/main/docs/discuss/physics/card.png)
+
 <sub>From the lab: the picture on this question's card, <a href="https://opensilicon.cc/#/q/physics">opensilicon.cc/#/q/physics</a>. Open it there and move it yourself.</sub>
 
 *This thread is the lab's inbox for one of its sixteen core questions. Nobody here answers it: we look at it from many sides, try things, and ask the questions behind it. The best of what is posted here goes back into the lab, onto this question's map.*
@@ -30,14 +32,14 @@ flowchart LR
   Q --> B1["Matter settling a sum"]
   Q --> B2["Atoms out of place"]
   Q --> B3["Exact or close"]
-  Q -. "the limits of shrinking" .- R0(["The next Moore's law"])
-  Q -. "making a clean 1" .- R1(["Digital meets physical"])
-  Q -. "computing with physical law" .- R2(["Beyond computation"])
-  Q -. "memory that computes" .- R3(["Brain or copy"])
-  Q -. "lower voltage, slower clock" .- R4(["Efficiency fuels use"])
-  Q -. "atoms out of place" .- R5(["Perfect fails"])
-  Q -. "the shape does the work" .- R6(["Body and world"])
-  Q -. "slower steps that waste less" .- R7(["Time"])
+  Q -.-|"the limits of shrinking"| R0(["The next Moore's law"])
+  Q -.-|"making a clean 1"| R1(["Digital meets physical"])
+  Q -.-|"computing with physical law"| R2(["Beyond computation"])
+  Q -.-|"memory that computes"| R3(["Brain or copy"])
+  Q -.-|"lower voltage, slower clock"| R4(["Efficiency fuels use"])
+  Q -.-|"atoms out of place"| R5(["Perfect fails"])
+  Q -.-|"the shape does the work"| R6(["Body and world"])
+  Q -.-|"slower steps that waste less"| R7(["Time"])
   classDef q fill:#f0b44c,stroke:#c0720a,color:#1a1206
   classDef r fill:transparent,stroke-dasharray:4 3
   class Q q
@@ -58,6 +60,8 @@ flowchart LR
 ## Meet it in the lab
 
 - [This question's card](https://opensilicon.cc/#/q/physics)
+- [Machine, The factory, looking through this question](https://opensilicon.cc/#/on/physics/dive/scanner/made)
+- [Your stack: Switch](https://opensilicon.cc/#/stack/switch)
 
 ## Its branches
 

@@ -5,6 +5,8 @@ label: q:line
 
 > **Where should the line fall between fixed structure and fluid adaptation?**
 
+![Fixed or fluid: the picture on its card in the lab](https://raw.githubusercontent.com/focusxyz11/open-silicon-lab/main/docs/discuss/line/card.png)
+
 <sub>From the lab: the picture on this question's card, <a href="https://opensilicon.cc/#/q/line">opensilicon.cc/#/q/line</a>. Open it there and move it yourself.</sub>
 
 *This thread is the lab's inbox for one of its sixteen core questions. Nobody here answers it: we look at it from many sides, try things, and ask the questions behind it. The best of what is posted here goes back into the lab, onto this question's map.*
@@ -30,12 +32,12 @@ flowchart LR
   Q --> B1["The work moves on"]
   Q --> B2["Special or general"]
   Q --> B3["Reshaping"]
-  Q -. "where the work sits" .- R0(["Geometry"])
-  Q -. "logic is how you wire it" .- R1(["Digital meets physical"])
-  Q -. "who decides what a chip is for" .- R2(["Only humans"])
-  Q -. "special is cheaper" .- R3(["Efficiency fuels use"])
-  Q -. "when shrinking slows, specialise" .- R4(["The next Moore's law"])
-  Q -. "general compute or clever special" .- R5(["Compute beats cleverness"])
+  Q -.-|"where the work sits"| R0(["Geometry"])
+  Q -.-|"logic is how you wire it"| R1(["Digital meets physical"])
+  Q -.-|"who decides what a chip is for"| R2(["Only humans"])
+  Q -.-|"special is cheaper"| R3(["Efficiency fuels use"])
+  Q -.-|"when shrinking slows, specialise"| R4(["The next Moore's law"])
+  Q -.-|"general compute or clever special"| R5(["Compute beats cleverness"])
   classDef q fill:#f0b44c,stroke:#c0720a,color:#1a1206
   classDef r fill:transparent,stroke-dasharray:4 3
   class Q q
@@ -54,6 +56,8 @@ flowchart LR
 ## Meet it in the lab
 
 - [This question's card](https://opensilicon.cc/#/q/line)
+- [Chip, The factory, looking through this question](https://opensilicon.cc/#/on/line/dive/die/made)
+- [Your stack: Chip](https://opensilicon.cc/#/stack/chip)
 
 ## Its branches
 

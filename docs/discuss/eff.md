@@ -5,6 +5,8 @@ label: q:eff
 
 > **Why does efficiency fuel consumption?**
 
+![Efficiency fuels use: the picture on its card in the lab](https://raw.githubusercontent.com/focusxyz11/open-silicon-lab/main/docs/discuss/eff/card.png)
+
 <sub>From the lab: the picture on this question's card, <a href="https://opensilicon.cc/#/q/eff">opensilicon.cc/#/q/eff</a>. Open it there and move it yourself.</sub>
 
 *This thread is the lab's inbox for one of its sixteen core questions. Nobody here answers it: we look at it from many sides, try things, and ask the questions behind it. The best of what is posted here goes back into the lab, onto this question's map.*
@@ -30,12 +32,12 @@ flowchart LR
   Q --> B1["What each answer costs"]
   Q --> B2["Who uses the saving"]
   Q --> B3["A building and its power plant"]
-  Q -. "moving data costs the energy" .- R0(["Geometry"])
-  Q -. "special is cheaper" .- R1(["Fixed or fluid"])
-  Q -. "cheaper switches, more switches" .- R2(["The next Moore's law"])
-  Q -. "lower voltage, slower clock" .- R3(["Fight or use physics"])
-  Q -. "bigger models, more energy" .- R4(["Compute beats cleverness"])
-  Q -. "twenty watts and a power plant" .- R5(["Brain or copy"])
+  Q -.-|"moving data costs the energy"| R0(["Geometry"])
+  Q -.-|"special is cheaper"| R1(["Fixed or fluid"])
+  Q -.-|"cheaper switches, more switches"| R2(["The next Moore's law"])
+  Q -.-|"lower voltage, slower clock"| R3(["Fight or use physics"])
+  Q -.-|"bigger models, more energy"| R4(["Compute beats cleverness"])
+  Q -.-|"twenty watts and a power plant"| R5(["Brain or copy"])
   classDef q fill:#f0b44c,stroke:#c0720a,color:#1a1206
   classDef r fill:transparent,stroke-dasharray:4 3
   class Q q
@@ -54,6 +56,8 @@ flowchart LR
 ## Meet it in the lab
 
 - [This question's card](https://opensilicon.cc/#/q/eff)
+- [Print, The factory, looking through this question](https://opensilicon.cc/#/on/eff/line/print)
+- [Your stack: Machine](https://opensilicon.cc/#/stack/machine)
 
 ## Its branches
 

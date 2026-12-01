@@ -5,6 +5,8 @@ label: q:human
 
 > **When AI makes generating options free and tools spread to everyone, what can only humans bring, alone and together?**
 
+![Only humans: the picture on its card in the lab](https://raw.githubusercontent.com/focusxyz11/open-silicon-lab/main/docs/discuss/human/card.png)
+
 <sub>From the lab: the picture on this question's card, <a href="https://opensilicon.cc/#/q/human">opensilicon.cc/#/q/human</a>. Open it there and move it yourself.</sub>
 
 *This thread is the lab's inbox for one of its sixteen core questions. Nobody here answers it: we look at it from many sides, try things, and ask the questions behind it. The best of what is posted here goes back into the lab, onto this question's map.*
@@ -30,10 +32,10 @@ flowchart LR
   Q --> B1["Together"]
   Q --> B2["Who can take part"]
   Q --> B3["What the world depends on"]
-  Q -. "who designs when AI designs" .- R0(["Compute beats cleverness"])
-  Q -. "who can afford to make chips" .- R1(["The next Moore's law"])
-  Q -. "who decides what a chip is for" .- R2(["Fixed or fluid"])
-  Q -. "open records" .- R3(["Trust without inspection"])
+  Q -.-|"who designs when AI designs"| R0(["Compute beats cleverness"])
+  Q -.-|"who can afford to make chips"| R1(["The next Moore's law"])
+  Q -.-|"who decides what a chip is for"| R2(["Fixed or fluid"])
+  Q -.-|"open records"| R3(["Trust without inspection"])
   classDef q fill:#f0b44c,stroke:#c0720a,color:#1a1206
   classDef r fill:transparent,stroke-dasharray:4 3
   class Q q
@@ -50,6 +52,7 @@ flowchart LR
 ## Meet it in the lab
 
 - [This question's card](https://opensilicon.cc/#/q/human)
+- [Machine, The factory, looking through this question](https://opensilicon.cc/#/on/human/dive/scanner/made)
 
 ## Its branches
 

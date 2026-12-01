@@ -415,5 +415,10 @@
   "one": "nor any detail under {n} pixel",
   "other": "nor any detail under {n} pixels"
  },
- "qc.body.capNarrow": "A scene seen twice as a bright hand passes. Above, what lands on the sensor; the band, the data that crosses the wire each frame; below, what the processor gets, and where it sees the hand arrive (the cross). A warm frame: the part doing the work. Here the camera sends every pixel."
+ "qc.body.capNarrow": "A scene seen twice as a bright hand passes. Above, what lands on the sensor; the band, the data that crosses the wire each frame; below, what the processor gets, and where it sees the hand arrive (the cross). A warm frame: the part doing the work. Here the camera sends every pixel.",
+ "qc.c2.kind": "Question",
+ "qc.c2.in": "Ways in",
+ "qc.c2.lives": "Where it lives",
+ "qc.c2.try": "Try",
+ "qc.c2.src": "Source"
 }

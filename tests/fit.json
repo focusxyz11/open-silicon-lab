@@ -223,5 +223,9 @@
  "page.map.keyDone": 19,
  "page.map.keyHere": 22,
  "page.map.keyTodo": 22,
- "page.map.machine": 9
+ "page.map.machine": 9,
+ "qc.c2.kind": 12,
+ "qc.c2.lives": 18,
+ "qc.c2.src": 10,
+ "qc.c2.try": 8
 }

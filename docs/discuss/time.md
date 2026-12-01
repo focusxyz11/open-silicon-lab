@@ -5,6 +5,8 @@ label: q:time
 
 > **How do the timescales of computation, memory, learning, and environmental change shape what a system can do, adapt to, and become?**
 
+![Time: the picture on its card in the lab](https://raw.githubusercontent.com/focusxyz11/open-silicon-lab/main/docs/discuss/time/card.png)
+
 <sub>From the lab: the picture on this question's card, <a href="https://opensilicon.cc/#/q/time">opensilicon.cc/#/q/time</a>. Open it there and move it yourself.</sub>
 
 *This thread is the lab's inbox for one of its sixteen core questions. Nobody here answers it: we look at it from many sides, try things, and ask the questions behind it. The best of what is posted here goes back into the lab, onto this question's map.*
@@ -30,9 +32,9 @@ flowchart LR
   Q --> B1["Memory"]
   Q --> B2["Learning"]
   Q --> B3["Ageing"]
-  Q -. "the factory's months against the doubling" .- R0(["The next Moore's law"])
-  Q -. "slower steps that waste less" .- R1(["Fight or use physics"])
-  Q -. "what time does to a copy that passed" .- R2(["Perfect fails"])
+  Q -.-|"the factory's months against the doubling"| R0(["The next Moore's law"])
+  Q -.-|"slower steps that waste less"| R1(["Fight or use physics"])
+  Q -.-|"what time does to a copy that passed"| R2(["Perfect fails"])
   classDef q fill:#f0b44c,stroke:#c0720a,color:#1a1206
   classDef r fill:transparent,stroke-dasharray:4 3
   class Q q
@@ -48,6 +50,7 @@ flowchart LR
 ## Meet it in the lab
 
 - [This question's card](https://opensilicon.cc/#/q/time)
+- [Describe, Design studio, looking through this question](https://opensilicon.cc/#/on/time/bench/logic)
 
 ## Its branches
 

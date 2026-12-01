@@ -20,7 +20,8 @@ const ids = process.argv.slice(2).length ? process.argv.slice(2) : QUESTIONS.map
 
 const server = await serve(0), base = 'http://localhost:' + server.address().port + '/';
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, colorScheme: 'dark', reducedMotion: 'reduce', deviceScaleFactor: 1 });
+/* 1000 px wide: the card's reading form, where the picture stands alone, not under the card's glass */
+const page = await browser.newPage({ viewport: { width: 1000, height: 900 }, colorScheme: 'dark', reducedMotion: 'reduce', deviceScaleFactor: 1 });
 await page.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-theme', 'dark'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-lang'); } catch (e) { /* no storage */ } });
 const ready = id => page.waitForFunction(id => { const c = window.__qcard; return !!c && c.state().q === id && c.state().drawn && c.state().frames > 0; }, id, { timeout: 60000 });
 const settle = () => page.evaluate(() => document.fonts.ready.then(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))));
@@ -34,7 +35,7 @@ for (const id of ids) {
   /* its ways out, as the card gives them */
   const ways = await page.evaluate(id => {
     const el = document.getElementById('qcard'), cells = [...el.querySelectorAll('.qc-foot [data-go]')];
-    const level = cells.find(c => c.dataset.go.startsWith('#/on/' + id + '/') && !c.dataset.go.includes('/stack/'));
+    const lens = cells.filter(c => c.dataset.go.startsWith('#/on/' + id + '/')), level = lens.find(c => c.dataset.go.includes('/dive/')) || lens[0];   /* a level of the dive first: inside the chip */
     const rung = cells.find(c => c.dataset.go.startsWith('#/stack/'));
     return { card: '#/q/' + id,
       level: level ? { href: level.dataset.go, name: level.dataset.name, place: level.dataset.place } : null,
@@ -51,7 +52,7 @@ for (const id of ids) {
   /* Emergence: where it lives, in two small pictures */
   if (id === 'emerge') for (const [k, w] of [['level', ways.level], ['stack', ways.rung]]) {
     if (!w) continue;
-    const thumb = await browser.newPage({ viewport: { width: 640, height: 400 }, colorScheme: 'dark', reducedMotion: 'reduce', deviceScaleFactor: 1 });
+    const thumb = await browser.newPage({ viewport: { width: 1280, height: 800 }, colorScheme: 'dark', reducedMotion: 'reduce', deviceScaleFactor: 0.5 });   /* the desktop's view, at half size */
     await thumb.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-theme', 'dark'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } });
     await thumb.goto(base + 'index.html' + w.href);
     await thumb.waitForFunction(() => !document.querySelector('.loading:not([hidden])'), null, { timeout: 60000 }).catch(() => {});

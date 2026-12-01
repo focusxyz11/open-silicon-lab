@@ -61,7 +61,7 @@ export function thread(id) {
   L.push('## Meet it in the lab', '');
   const thumbs = [['card', ways.card, 'This question\'s card'], ['level', ways.level && ways.level.href, ways.level && (ways.level.name + ', ' + ways.level.place + ', looking through this question')], ['stack', ways.rung && ways.rung.href, ways.rung && ('Your stack: ' + ways.rung.name)]];
   const small = thumbs.filter(([k, h]) => h && k !== 'card' && pic(k + '.png'));
-  if (small.length) { L.push('<p>' + small.map(([k, h, s]) => '<a href="' + site(h) + '"><img src="' + RAW + id + '/' + k + '.png" width="32%" alt="' + s + '"></a>').join(' ') + '</p>', ''); }
+  if (small.length) { L.push('<p>' + small.map(([k, h, s]) => '<a href="' + site(h) + '"><img src="' + RAW + id + '/' + k + '.png" width="' + (small.length > 2 ? 32 : 49) + '%" alt="' + s + '"></a>').join(' ') + '</p>', ''); }
   for (const [, h, s] of thumbs) if (h) L.push('- [' + s + '](' + site(h) + ')');
   L.push('');
 
@@ -74,8 +74,10 @@ export function thread(id) {
 
   L.push('## Start here', '', '- **Try:** ' + B.try + ' ([open the card](' + site(ways.card) + '))', '- **Notice:** ' + B.notice, '');
 
-  if (field.length) {
-    L.push('## Open threads from the field', '', 'Others have asked it in their own words. Each is still open somewhere:', '');
+  L.push('## Open threads from the field', '');
+  if (!field.length) L.push('The lab has filed no question from the field under this one yet. If you know who has asked it in their own words, and where, post it as a question behind this question.', '');
+  else {
+    L.push('Others have asked it in their own words. Each is still open somewhere:', '');
     for (const k of field) {
       const F = FIELD.find(f => f.id === k), src = F && F.src;
       L.push('- **' + (src ? '[' + t('field.' + k + '.q') + '](' + src + ')' : t('field.' + k + '.q')) + '**' + (has('field.' + k + '.who') ? ' (' + t('field.' + k + '.who') + ')' : '') + (has('field.' + k + '.open') ? '  \n  *' + t('field.' + k + '.open') + '*' : ''));

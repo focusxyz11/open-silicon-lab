@@ -5,6 +5,8 @@ label: q:trust
 
 > **What can trust rest on when a system is too complex to inspect or test?**
 
+![Trust without inspection: the picture on its card in the lab](https://raw.githubusercontent.com/focusxyz11/open-silicon-lab/main/docs/discuss/trust/card.png)
+
 <sub>From the lab: the picture on this question's card, <a href="https://opensilicon.cc/#/q/trust">opensilicon.cc/#/q/trust</a>. Open it there and move it yourself.</sub>
 
 *This thread is the lab's inbox for one of its sixteen core questions. Nobody here answers it: we look at it from many sides, try things, and ask the questions behind it. The best of what is posted here goes back into the lab, onto this question's map.*
@@ -30,10 +32,10 @@ flowchart LR
   Q --> B1["Proof"]
   Q --> B2["Open records"]
   Q --> B3["AI that designs and checks"]
-  Q -. "open records" .- R0(["Only humans"])
-  Q -. "checking a designer you cannot follow" .- R1(["Compute beats cleverness"])
-  Q -. "what tests cannot catch" .- R2(["Perfect fails"])
-  Q -. "proof or redundancy" .- R3(["Whole beats parts"])
+  Q -.-|"open records"| R0(["Only humans"])
+  Q -.-|"checking a designer you cannot follow"| R1(["Compute beats cleverness"])
+  Q -.-|"what tests cannot catch"| R2(["Perfect fails"])
+  Q -.-|"proof or redundancy"| R3(["Whole beats parts"])
   classDef q fill:#f0b44c,stroke:#c0720a,color:#1a1206
   classDef r fill:transparent,stroke-dasharray:4 3
   class Q q
@@ -50,6 +52,8 @@ flowchart LR
 ## Meet it in the lab
 
 - [This question's card](https://opensilicon.cc/#/q/trust)
+- [Machine, The factory, looking through this question](https://opensilicon.cc/#/on/trust/dive/scanner/made)
+- [Your stack: Chip](https://opensilicon.cc/#/stack/chip)
 
 ## Its branches
 

@@ -5,6 +5,8 @@ label: q:body
 
 > **How much of intelligence comes from computation inside, and how much from the body, its materials, its senses and its interaction with the world?**
 
+![Body and world: the picture on its card in the lab](https://raw.githubusercontent.com/focusxyz11/open-silicon-lab/main/docs/discuss/body/card.png)
+
 <sub>From the lab: the picture on this question's card, <a href="https://opensilicon.cc/#/q/body">opensilicon.cc/#/q/body</a>. Open it there and move it yourself.</sub>
 
 *This thread is the lab's inbox for one of its sixteen core questions. Nobody here answers it: we look at it from many sides, try things, and ask the questions behind it. The best of what is posted here goes back into the lab, onto this question's map.*
@@ -30,9 +32,9 @@ flowchart LR
   Q --> B1["Materials"]
   Q --> B2["The world as a model"]
   Q --> B3["Copying a body's mind"]
-  Q -. "where a mind's knowledge sits" .- R0(["Brain or copy"])
-  Q -. "the shape does the work" .- R1(["Fight or use physics"])
-  Q -. "where the world becomes bits" .- R2(["Digital meets physical"])
+  Q -.-|"where a mind's knowledge sits"| R0(["Brain or copy"])
+  Q -.-|"the shape does the work"| R1(["Fight or use physics"])
+  Q -.-|"where the world becomes bits"| R2(["Digital meets physical"])
   classDef q fill:#f0b44c,stroke:#c0720a,color:#1a1206
   classDef r fill:transparent,stroke-dasharray:4 3
   class Q q
@@ -48,6 +50,8 @@ flowchart LR
 ## Meet it in the lab
 
 - [This question's card](https://opensilicon.cc/#/q/body)
+- [Phone, Phone island, looking through this question](https://opensilicon.cc/#/on/body/place/phones/0)
+- [Your stack: Mind](https://opensilicon.cc/#/stack/mind)
 
 ## Its branches
 

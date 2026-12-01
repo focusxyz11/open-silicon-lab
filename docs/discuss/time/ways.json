@@ -1,0 +1,13 @@
+{
+ "card": "#/q/time",
+ "level": {
+  "href": "#/on/time/bench/logic",
+  "name": "Describe",
+  "place": "Design studio"
+ },
+ "rung": null,
+ "asks": [
+  "#/place/datacentre",
+  "#/on/time/bench/logic"
+ ]
+}

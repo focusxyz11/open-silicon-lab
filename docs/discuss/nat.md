@@ -5,6 +5,8 @@ label: q:nat
 
 > **If almost anything in nature can compute, what if anything remains beyond computation?**
 
+![Beyond computation: the picture on its card in the lab](https://raw.githubusercontent.com/focusxyz11/open-silicon-lab/main/docs/discuss/nat/card.png)
+
 <sub>From the lab: the picture on this question's card, <a href="https://opensilicon.cc/#/q/nat">opensilicon.cc/#/q/nat</a>. Open it there and move it yourself.</sub>
 
 *This thread is the lab's inbox for one of its sixteen core questions. Nobody here answers it: we look at it from many sides, try things, and ask the questions behind it. The best of what is posted here goes back into the lab, onto this question's map.*
@@ -30,9 +32,9 @@ flowchart LR
   Q --> B1["Nature computing"]
   Q --> B2["Hard problems"]
   Q --> B3["Copying nature"]
-  Q -. "computing with physical law" .- R0(["Fight or use physics"])
-  Q -. "hard problems and search" .- R1(["Compute beats cleverness"])
-  Q -. "living computers" .- R2(["Brain or copy"])
+  Q -.-|"computing with physical law"| R0(["Fight or use physics"])
+  Q -.-|"hard problems and search"| R1(["Compute beats cleverness"])
+  Q -.-|"living computers"| R2(["Brain or copy"])
   classDef q fill:#f0b44c,stroke:#c0720a,color:#1a1206
   classDef r fill:transparent,stroke-dasharray:4 3
   class Q q
@@ -48,6 +50,7 @@ flowchart LR
 ## Meet it in the lab
 
 - [This question's card](https://opensilicon.cc/#/q/nat)
+- [Machine, The factory, looking through this question](https://opensilicon.cc/#/on/nat/dive/scanner/made)
 
 ## Its branches
 

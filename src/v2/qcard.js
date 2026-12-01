@@ -21,6 +21,12 @@
    live: #/on/<id>+<other>/<address>); the levels you have been to are marked quietly (the Map's own record); and what
    you did on a card (the design kept on Only humans, the line drawn on The next Moore's law) is kept for your log.
 
+   One card language (#686, docs/ONE-WORLD.md §8; the owner's choice from #661's prototype): the card's head is six
+   parts, kind, the ask, why it matters, Try, Source and Ways in, styled in src/styles/qcard.css (with the tokens every
+   card is to share); above 1080 px the picture first, the card a glass over its left edge and the picture drawn INSET px in, below
+   it the reading first. Its Discuss link (#663) leads to the core questions' discussions, the lab's inbox for them
+   (docs/discuss/). Rebuilt by Claude Opus 5.5 in the nightly build of 1 December 2026.
+
    createQCard(stage, { levelHref, still }) → { show(id), hide() }; cardHtml(id, { levelHref, show, been, done }) is
    the card's words and structure alone (no picture drawn), for the tests; the ways out are wayOf, fieldHref and
    pairHref. */
@@ -150,7 +156,17 @@ function footHtml(id, levelHref, show, been, done) {
     (nC || nX ? '<p class="qc-bys" role="group" aria-label="' + esc(t('qc.ui.byAria')) + '">' + (nC ? by('ch', nC) : '') + (nX ? by('exp', nX) : '') + '</p>' : '');
 }
 
-/* the card's words and structure (the picture is drawn into .qc-pic once it is in the page) */
+/* the card's part Ways in (#686): at most three pills, where it lives, then its challenges and its experiments counted;
+   each scrolls to Where it lives below, lit by what it names */
+function inHtml(id) {
+  const nC = chsOf(id).length, nX = expsOf(id).length, go = by => '<button type="button" class="c2-chip" data-c2go=".qc-foot"' + (by ? ' data-c2by="' + by + '"' : '') + '>';
+  return go('') + esc(t('qc.c2.lives')) + '</button>' + (nC ? go('ch') + '<b>' + fmtNum(nC) + '</b> ' + esc(t('qc.ui.ch', { n: nC })) + '</button>' : '') +
+    (nX ? go('exp') + '<b>' + fmtNum(nX) + '</b> ' + esc(t('qc.ui.exp', { n: nX })) + '</button>' : '');
+}
+/* the card's words and structure (the picture is drawn into .qc-pic once it is in the page), in the one card language
+   (#686, docs/ONE-WORLD.md "One card language"): 1 Kind (a question, which one), 2 the ask, 3 why it matters in one
+   sentence, 4 Try (the picture and its controls), 5 Source, 6 Ways in; then the reading (why it matters in three parts,
+   True, Still open) and the lab (where it lives, it meets, it also asks) under the fold */
 export function cardHtml(id, { levelHref = () => '#/', show = 'lens', been = new Set(), done = {} } = {}) {
   const C = CARDS[id], M = meetsOf(id), field = fieldOf(id);
   const ends = (k, i) => '<div class="qc-ends"><span>' + esc(w(id, k + '0')) + '</span><span>' + esc(w(id, k + '1')) + '</span></div>';
@@ -158,22 +174,26 @@ export function cardHtml(id, { levelHref = () => '#/', show = 'lens', been = new
   /* each question from the field, a way to where it is asked */
   const ask = k => { const g = fieldHref(id, k, levelHref); return '<li>' + (g ? '<a class="qc-ask" href="' + esc(g) + '">' + esc(t('field.' + k + '.q')) + '</a>' : esc(t('field.' + k + '.q'))) + (has('field.' + k + '.who') ? '<small>' + esc(t('field.' + k + '.who')) + '</small>' : '') + '</li>'; };
   const asks = field.slice(0, 3).map(ask).join('') || (C.ask ? ask(C.ask) : '');
-  return '<article class="qc-card" data-q="' + esc(id) + '">' +
-    '<div class="qc-alone"><header class="qc-head"><p class="qc-kick"><span class="qc-ring">' + icon(id) + '</span><span>' + esc(t('frame.q.' + id)) + '</span></p>' +
+  /* the community's inbox for this question (#663): its discussion, where what people noticed, tried or asked is posted */
+  const talk = '<p class="qc-ways qc-talk"><a class="qc-go" href="' + esc(DISCUSS) + '" target="_blank" rel="noopener">' + esc(t('qc.ui.discuss')) + '</a></p>';
+  return '<article class="qc-card c2 c2q" data-q="' + esc(id) + '">' +
+    '<div class="qc-alone"><header class="qc-head"><p class="qc-kick"><span class="qc-ring">' + icon(id) + '</span><span class="c2-kind">' + esc(t('qc.c2.kind')) + '</span><span>' + esc(t('frame.q.' + id)) + '</span></p>' +
     '<h1 class="qc-q">' + esc(t(Q(id).word)) + '</h1><p class="qc-stand">' + esc(w(id, 'stand')) + '</p></header>' +
     '<figure class="qc-fig"><div class="qc-pic' + (C.two ? ' two' : '') + (C.tall ? ' tall' : '') + '" data-qcpic><canvas role="img" aria-label="' + esc(t('qc.ui.picAria')) + '"></canvas><div class="qc-labels" aria-hidden="true"></div></div>' +
     '<figcaption class="qc-cap" data-qccap>' + esc(w(id, 'cap')) + '</figcaption></figure>' +
-    '<div class="qc-band"><div class="qc-ctl"><p class="qc-hint">' + esc(t('qc.ui.drag')) + '</p>' + slider('h', '↔', w(id, 'h')) + (C.two ? slider('v', '↕', w(id, 'v')) : '') + '<p class="qc-kept" data-qckept hidden><a href="#/you">' + esc(t('qc.ui.kept')) + '</a></p></div>' +
-    '<div class="qc-reads" data-qcreads aria-live="polite"></div></div></div>' +
+    '<div class="qc-band"><div class="qc-ctl"><p class="qc-hint c2-k">' + esc(t('qc.c2.try')) + ' · ' + esc(t('qc.ui.drag')) + '</p>' + slider('h', '↔', w(id, 'h')) + (C.two ? slider('v', '↕', w(id, 'v')) : '') + '<p class="qc-kept" data-qckept hidden><a href="#/you">' + esc(t('qc.ui.kept')) + '</a></p></div>' +
+    '<div class="qc-reads" data-qcreads aria-live="polite"></div></div>' +
+    /* 5 Source: what the one thing true is known from, and how sure (the sentence itself waits in the reading) */
+    '<div class="c2-src"><span class="c2-k">' + esc(t('qc.c2.src')) + '</span><span class="qc-src" data-qcsrc>' + srcHtml(id, null) + '</span></div>' +
+    /* 6 Ways in: where it lives, its challenges, its experiments, each a move to its place in the lab below */
+    '<nav class="c2-in" aria-label="' + esc(t('qc.c2.in')) + '">' + inHtml(id) + '</nav></div>' +
     '<aside class="qc-inlab" aria-label="' + esc(t('qc.ui.inlab')) + '">' +
     '<section class="qc-foot">' + footHtml(id, levelHref, show, been, done) + '</section>' +
     (M.length ? '<section><h2>' + esc(t('qc.ui.meets')) + '</h2><div class="qc-mks">' + M.map((m, i) => '<button type="button" class="qc-mk" data-meet="' + esc(m.id) + '" aria-pressed="' + (i === 0) + '" aria-label="' + esc(t('qc.ui.meetAria', { q: t('frame.q.' + m.id) })) + '" title="' + esc(t('frame.q.' + m.id)) + '">' + icon(m.id) + '</button>').join('') + '</div><div class="qc-join" data-qcjoin>' + joinHtml(id, M[0], levelHref) + '</div></section>' : '') +
-    (asks ? '<section><h2>' + esc(t('qc.ui.asks')) + '</h2><ul class="qc-asks">' + asks + '</ul>' + (field.length > 3 ? '<p class="qc-counts"><span><b>' + fmtNum(field.length) + '</b> ' + esc(t('qc.ui.field', { n: field.length })) + '</span></p>' : '') + '</section>' : '') +
-    /* the community's inbox for this question (#663): its discussion, where what people noticed, tried or asked is posted */
-    '<p class="qc-ways qc-talk"><a class="qc-go" href="' + esc(DISCUSS) + '" target="_blank" rel="noopener">' + esc(t('qc.ui.discuss')) + '</a></p>' +
+    (asks ? '<section><h2>' + esc(t('qc.ui.asks')) + '</h2><ul class="qc-asks">' + asks + '</ul>' + (field.length > 3 ? '<p class="qc-counts"><span><b>' + fmtNum(field.length) + '</b> ' + esc(t('qc.ui.field', { n: field.length })) + '</span></p>' : '') + talk + '</section>' : '<section>' + talk + '</section>') +
     '</aside>' +
     '<div class="qc-text"><section class="qc-why"><h2>' + esc(t('qc.ui.why')) + '</h2><div class="qc-cols">' + WHY.map(k => '<div><h3>' + esc(t('qc.ui.why.' + k)) + '</h3><p>' + esc(w(id, 'why.' + k)) + '</p></div>').join('') + '</div></section>' +
-    '<div class="qc-say"><p class="qc-true"><b>' + esc(t('qc.ui.true')) + '</b>' + esc(w(id, 'true')) + '<span class="qc-src" data-qcsrc>' + srcHtml(id, null) + '</span></p>' +
+    '<div class="qc-say"><p class="qc-true"><b>' + esc(t('qc.ui.true')) + '</b>' + esc(w(id, 'true')) + '</p>' +
     '<p class="qc-open"><b>' + esc(t('qc.ui.open')) + '</b><i>' + esc(C.open ? t(C.open) : w(id, 'open')) + '</i></p></div></div></article>';
 }
 /* what joins two questions, the pair's own question, the way to the other card, and the two held together where a
@@ -193,6 +213,9 @@ function srcHtml(id, FACT) {
 }
 
 /* ---- the view ---- */
+/* the picture first (wider than 1080 px): the card is a glass over the picture's left edge, which draws INSET px in from
+   it, so nothing it is about is under the card (src/styles/qcard.css); narrower, the reading first, one column */
+const WIDE = '(min-width: 1081px)', INSET = 44;
 const PIC_MODULES = { 1: () => import('./qcpics1.js'), 2: () => import('./qcpics2.js'), 3: () => import('./qcpics3.js'), 4: () => import('./qcpics4.js') };
 
 export function createQCard(stage, { levelHref = () => '#/', still = () => false } = {}) {
@@ -223,8 +246,8 @@ export function createQCard(stage, { levelHref = () => '#/', still = () => false
     raf = 0; if (!pic || !dirty || !ctx || el.hidden) return;
     if (size.W < 40 || size.H < 40) return;   /* never drawn before the picture has its size: resize() draws it then */
     dirty = false; frames++;
-    const want = [];
-    const g = { c: ctx, W: size.W, H: size.H, box: { x: 14, y: 30, w: size.W - 28, h: size.H - 44 }, u: st.u, v: st.v, P,
+    const want = [], X0 = matchMedia(WIDE).matches ? INSET : 14;   /* the picture's own room, clear of the card's edge over it */
+    const g = { c: ctx, W: size.W, H: size.H, box: { x: X0, y: 30, w: size.W - X0 - 14, h: size.H - 44 }, u: st.u, v: st.v, P,
       again: redraw, lab: (x, y, text, c = '', a = '') => want.push({ x: Math.round(x), y: Math.round(y), text, c, a }) };
     ctx.clearRect(0, 0, size.W, size.H);
     const out = pic.frame(g, st) || {};
@@ -302,6 +325,8 @@ export function createQCard(stage, { levelHref = () => '#/', still = () => false
     if (mk) { el.querySelectorAll('[data-meet]').forEach(b => b.setAttribute('aria-pressed', String(b === mk))); const m = meetsOf(cur).find(x => x.id === mk.dataset.meet); if (m) $('[data-qcjoin]').innerHTML = joinHtml(cur, m, levelHref); return; }
     const by = e.target.closest('[data-qcshow]');
     if (by) { show = show === by.dataset.qcshow ? 'lens' : by.dataset.qcshow; refoot(); const b = $('[data-qcshow="' + by.dataset.qcshow + '"]'); if (b) b.focus({ preventScroll: true }); return; }
+    const g2 = e.target.closest('[data-c2go]');
+    if (g2) { const k = g2.dataset.c2by || 'lens'; if (show !== k) { show = k; refoot(); } const f = $(g2.dataset.c2go); if (f) f.scrollIntoView({ behavior: still() ? 'auto' : 'smooth', block: 'center' }); return; }
     const c = e.target.closest('[data-go]'); if (c) location.hash = c.dataset.go;
   });
   el.addEventListener('keydown', e => { const c = e.target.closest && e.target.closest('[data-go]'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); location.hash = c.dataset.go; } });

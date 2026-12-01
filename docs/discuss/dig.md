@@ -5,6 +5,8 @@ label: q:dig
 
 > **Where does the digital world end and the physical begin?**
 
+![Digital meets physical: the picture on its card in the lab](https://raw.githubusercontent.com/focusxyz11/open-silicon-lab/main/docs/discuss/dig/card.png)
+
 <sub>From the lab: the picture on this question's card, <a href="https://opensilicon.cc/#/q/dig">opensilicon.cc/#/q/dig</a>. Open it there and move it yourself.</sub>
 
 *This thread is the lab's inbox for one of its sixteen core questions. Nobody here answers it: we look at it from many sides, try things, and ask the questions behind it. The best of what is posted here goes back into the lab, onto this question's map.*
@@ -30,11 +32,11 @@ flowchart LR
   Q --> B1["Noise"]
   Q --> B2["Senses"]
   Q --> B3["Good enough"]
-  Q -. "logic is how you wire it" .- R0(["Fixed or fluid"])
-  Q -. "making a clean 1" .- R1(["Fight or use physics"])
-  Q -. "remembering is a loop" .- R2(["Brain or copy"])
-  Q -. "noise against the clean 1" .- R3(["Whole beats parts"])
-  Q -. "where the world becomes bits" .- R4(["Body and world"])
+  Q -.-|"logic is how you wire it"| R0(["Fixed or fluid"])
+  Q -.-|"making a clean 1"| R1(["Fight or use physics"])
+  Q -.-|"remembering is a loop"| R2(["Brain or copy"])
+  Q -.-|"noise against the clean 1"| R3(["Whole beats parts"])
+  Q -.-|"where the world becomes bits"| R4(["Body and world"])
   classDef q fill:#f0b44c,stroke:#c0720a,color:#1a1206
   classDef r fill:transparent,stroke-dasharray:4 3
   class Q q
@@ -52,6 +54,8 @@ flowchart LR
 ## Meet it in the lab
 
 - [This question's card](https://opensilicon.cc/#/q/dig)
+- [Block, inside every chip, looking through this question](https://opensilicon.cc/#/on/dig/dive/block)
+- [Your stack: Atom](https://opensilicon.cc/#/stack/atom)
 
 ## Its branches
 
@@ -89,6 +93,10 @@ Each branch is a sub-question. Open one for the questions under it; none of them
 
 - **Try:** On the card, bring the 0 and the 1 closer together, a little at a time. ([open the card](https://opensilicon.cc/#/q/dig))
 - **Notice:** When the first wrong bit appears, and whether it comes gradually or all at once.
+
+## Open threads from the field
+
+The lab has filed no question from the field under this one yet. If you know who has asked it in their own words, and where, post it as a question behind this question.
 
 ## How to take part
 

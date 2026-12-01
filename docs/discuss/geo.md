@@ -5,6 +5,8 @@ label: q:geo
 
 > **Is the ceiling of intelligence fundamentally a geometry problem: packing parts close to communicate, while spreading them apart to stay cool?**
 
+![Geometry: the picture on its card in the lab](https://raw.githubusercontent.com/focusxyz11/open-silicon-lab/main/docs/discuss/geo/card.png)
+
 <sub>From the lab: the picture on this question's card, <a href="https://opensilicon.cc/#/q/geo">opensilicon.cc/#/q/geo</a>. Open it there and move it yourself.</sub>
 
 *This thread is the lab's inbox for one of its sixteen core questions. Nobody here answers it: we look at it from many sides, try things, and ask the questions behind it. The best of what is posted here goes back into the lab, onto this question's map.*
@@ -30,12 +32,12 @@ flowchart LR
   Q --> B1["How many parts"]
   Q --> B2["The cost of a trip"]
   Q --> B3["Shape"]
-  Q -. "moving data costs the energy" .- R0(["Efficiency fuels use"])
-  Q -. "where the work sits" .- R1(["Fixed or fluid"])
-  Q -. "up when you cannot go smaller" .- R2(["The next Moore's law"])
-  Q -. "heat makes copies fail" .- R3(["Perfect fails"])
-  Q -. "the memory wall" .- R4(["Brain or copy"])
-  Q -. "what exchange between parts costs" .- R5(["Emergence"])
+  Q -.-|"moving data costs the energy"| R0(["Efficiency fuels use"])
+  Q -.-|"where the work sits"| R1(["Fixed or fluid"])
+  Q -.-|"up when you cannot go smaller"| R2(["The next Moore's law"])
+  Q -.-|"heat makes copies fail"| R3(["Perfect fails"])
+  Q -.-|"the memory wall"| R4(["Brain or copy"])
+  Q -.-|"what exchange between parts costs"| R5(["Emergence"])
   classDef q fill:#f0b44c,stroke:#c0720a,color:#1a1206
   classDef r fill:transparent,stroke-dasharray:4 3
   class Q q
@@ -54,6 +56,8 @@ flowchart LR
 ## Meet it in the lab
 
 - [This question's card](https://opensilicon.cc/#/q/geo)
+- [Wafer, The factory, looking through this question](https://opensilicon.cc/#/on/geo/dive/wafer/made)
+- [Your stack: Block](https://opensilicon.cc/#/stack/block)
 
 ## Its branches
 

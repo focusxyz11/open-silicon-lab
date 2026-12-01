@@ -5,7 +5,9 @@ label: q:emerge
 
 > **Under what conditions do interacting parts give rise to capabilities that none of them has alone, and what do scale, organization, information exchange and feedback each contribute?**
 
-<sub>From the lab: the picture on this question's card, <a href="https://opensilicon.cc/#/q/emerge">opensilicon.cc/#/q/emerge</a>. Open it there and move it yourself.</sub>
+<p><img src="https://raw.githubusercontent.com/focusxyz11/open-silicon-lab/main/docs/discuss/emerge/before.png" width="49%" alt="Emergence, before"> <img src="https://raw.githubusercontent.com/focusxyz11/open-silicon-lab/main/docs/discuss/emerge/card.png" width="49%" alt="Emergence, after"></p>
+
+<sub>From the lab: the picture on this question's card, <a href="https://opensilicon.cc/#/q/emerge">opensilicon.cc/#/q/emerge</a>. Left and right: the same field, a moment apart. Open it there and move it yourself.</sub>
 
 *This thread is the lab's inbox for one of its sixteen core questions. Nobody here answers it: we look at it from many sides, try things, and ask the questions behind it. The best of what is posted here goes back into the lab, onto this question's map.*
 
@@ -30,9 +32,9 @@ flowchart LR
   Q --> B1["Organization"]
   Q --> B2["Exchange"]
   Q --> B3["Feedback"]
-  Q -. "reliability no part has alone" .- R0(["Whole beats parts"])
-  Q -. "what scale buys" .- R1(["Compute beats cleverness"])
-  Q -. "what exchange between parts costs" .- R2(["Geometry"])
+  Q -.-|"reliability no part has alone"| R0(["Whole beats parts"])
+  Q -.-|"what scale buys"| R1(["Compute beats cleverness"])
+  Q -.-|"what exchange between parts costs"| R2(["Geometry"])
   classDef q fill:#f0b44c,stroke:#c0720a,color:#1a1206
   classDef r fill:transparent,stroke-dasharray:4 3
   class Q q
@@ -47,7 +49,11 @@ flowchart LR
 
 ## Meet it in the lab
 
+<p><a href="https://opensilicon.cc/#/on/emerge/dive/block"><img src="https://raw.githubusercontent.com/focusxyz11/open-silicon-lab/main/docs/discuss/emerge/level.png" width="49%" alt="Block, inside every chip, looking through this question"></a> <a href="https://opensilicon.cc/#/stack/gate"><img src="https://raw.githubusercontent.com/focusxyz11/open-silicon-lab/main/docs/discuss/emerge/stack.png" width="49%" alt="Your stack: Gate"></a></p>
+
 - [This question's card](https://opensilicon.cc/#/q/emerge)
+- [Block, inside every chip, looking through this question](https://opensilicon.cc/#/on/emerge/dive/block)
+- [Your stack: Gate](https://opensilicon.cc/#/stack/gate)
 
 ## Its branches
 
