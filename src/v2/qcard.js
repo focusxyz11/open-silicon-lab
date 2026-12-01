@@ -36,8 +36,12 @@ import { CHALLENGES, viewOfDepth, stored } from './loop.js';
 import { CARDS, WHY, SHARED_DEPTHS, CUT } from '../data/cards.js';
 import { clamp } from './qckit.js';
 import { keptOf, keepOn } from './qckept.js';
+import { REPO } from '../data/weave.js';
 
 export const IDS = QUESTIONS.map(q => q.id);
+/* the core questions' discussions on GitHub, the lab's inbox for them (docs/discuss/README.md): the category until each
+   question's thread is posted */
+export const DISCUSS = REPO + '/discussions/categories/core-questions';
 const Q = id => QUESTIONS.find(q => q.id === id);
 const icon = id => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + esc(Q(id).icon) + '"/></svg>';
 const w = (id, k, v) => t('qc.' + id + '.' + k, v);
@@ -165,6 +169,8 @@ export function cardHtml(id, { levelHref = () => '#/', show = 'lens', been = new
     '<section class="qc-foot">' + footHtml(id, levelHref, show, been, done) + '</section>' +
     (M.length ? '<section><h2>' + esc(t('qc.ui.meets')) + '</h2><div class="qc-mks">' + M.map((m, i) => '<button type="button" class="qc-mk" data-meet="' + esc(m.id) + '" aria-pressed="' + (i === 0) + '" aria-label="' + esc(t('qc.ui.meetAria', { q: t('frame.q.' + m.id) })) + '" title="' + esc(t('frame.q.' + m.id)) + '">' + icon(m.id) + '</button>').join('') + '</div><div class="qc-join" data-qcjoin>' + joinHtml(id, M[0], levelHref) + '</div></section>' : '') +
     (asks ? '<section><h2>' + esc(t('qc.ui.asks')) + '</h2><ul class="qc-asks">' + asks + '</ul>' + (field.length > 3 ? '<p class="qc-counts"><span><b>' + fmtNum(field.length) + '</b> ' + esc(t('qc.ui.field', { n: field.length })) + '</span></p>' : '') + '</section>' : '') +
+    /* the community's inbox for this question (#663): its discussion, where what people noticed, tried or asked is posted */
+    '<p class="qc-ways qc-talk"><a class="qc-go" href="' + esc(DISCUSS) + '" target="_blank" rel="noopener">' + esc(t('qc.ui.discuss')) + '</a></p>' +
     '</aside>' +
     '<div class="qc-text"><section class="qc-why"><h2>' + esc(t('qc.ui.why')) + '</h2><div class="qc-cols">' + WHY.map(k => '<div><h3>' + esc(t('qc.ui.why.' + k)) + '</h3><p>' + esc(w(id, 'why.' + k)) + '</p></div>').join('') + '</div></section>' +
     '<div class="qc-say"><p class="qc-true"><b>' + esc(t('qc.ui.true')) + '</b>' + esc(w(id, 'true')) + '<span class="qc-src" data-qcsrc>' + srcHtml(id, null) + '</span></p>' +
