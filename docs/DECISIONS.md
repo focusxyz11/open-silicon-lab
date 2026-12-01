@@ -463,3 +463,19 @@ after a discussion filed six tasks from it (#665 to #670). The decisions behind 
   it and never read by the scores (`CARRIERS` in `src/data/inventions.js`), and adds two carriers, p-bits and
   superconducting logic, as the model's guesses until something is measured. Why: learners meet about ten to one between
   makers' multipliers and measured ones, and the field's standings move only through a new season.
+
+## Dec 1, 2026 (evening): the proposals, the first page and the logo
+
+- **Proposals approved** (#678, #680, #681, #682, #683 become tasks; #680 waits for #739); **#679**, the `home.js`
+  renames, stays a proposal.
+- **The first page goes back to the fifty years from one transistor** (#739), reached by a landing animation: `#/`
+  opens on the whole chip, *One chip, twelve challenges*, and the camera flies slowly down to the one transistor. It
+  reverses the first moment's drag through scale (#685, chosen 30 November) and the landing one doubling short of the
+  wall (#632). Reason (the owner): the new design did not read better than the original. Both are kept on
+  `claude/before-hold11-2026-12`.
+- **The bar's twelve challenges become one count** (`0/12` in a ring of twelve; the next challenge only on hover or
+  focus); the small chip and the chapter leave the bar. Reason: progress was shown three times over.
+- **A new logo, the open lid, lifted** (#739): a chip in three-quarter view, its lid lifted on a hinge along the back
+  edge, six pins, the die inside raised and lit; three tones of one ink and one red; a simpler cut below 40 px and for
+  the favicon. Chosen from seven directions and four refinements on a design canvas. Reason: open hardware said
+  plainly (nothing about the chip is hidden), and closer to the lab's lit 3D places than the open square.

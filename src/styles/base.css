@@ -30,9 +30,10 @@ button { font: inherit; color: inherit; }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; white-space: nowrap; }
 .brand b { font: 700 16px var(--serif); letter-spacing: .01em; }
 .mark { width: 24px; height: 24px; flex: none; display: block; overflow: visible; }
-/* the logo: a square of silicon left open, and the one cell you hold, lit. The line, the cell and the
-   open inside double each time (10, 20, 40 of a whole of 60), and the opening is one quarter of the square */
-.mark .mk-fr { fill: none; stroke: var(--ink); stroke-width: 10; }
+/* the logo (1 December 2026, #739): a chip in three-quarter view, its lid lifted on a hinge along the back edge and
+   the die inside lit; three tones of one ink, the lit die the one colour. The bar's cut leaves out the pins */
+.mark { color: var(--ink); } .mark path { fill: currentColor; } .mark .mk-t { opacity: .16; } .mark .mk-r { opacity: .62; } .mark .mk-lid { opacity: .4; }
+.mark .mk-h { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
 .mark .mk-cell { fill: #e5401a; }
 .brand:hover .mark .mk-cell { animation: mk-blink 1s steps(2) 2; }
 @keyframes mk-blink { 50% { fill: transparent; } }

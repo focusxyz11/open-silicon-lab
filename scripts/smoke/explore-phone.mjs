@@ -129,7 +129,7 @@ async function carryByTouch() {
    docs/PHONE.md: its address and its main control */
 async function phoneViews() {
   const { browser3d, base, problems } = S, tag = 'explore phone: every view';
-  const VIEWS = [['#/', '.d-yrs'], ['#/hold/years', '.b-hold'], ['#/island', '#hero [data-start]'], ['#/place/fab', '#sheet [data-door="do"]'],
+  const VIEWS = [['#/', '.b-hold'], ['#/hold/chip', '.d-yrs'], ['#/hold/years', '.b-hold'], ['#/island', '#hero [data-start]'], ['#/place/fab', '#sheet [data-door="do"]'],
     ['#/dive/block', '[data-divego]'], ['#/line', '.wigo'], ['#/studio', '[data-sdgo]'], ['#/stack', '.peekbar'], ['#/log', '[data-jump]'],
     ['#/log/lattice', '[data-latpath]'], ['#/do/jobs', '[data-fit-kind]'], ['#/bench/logic/half', '[data-mode="do"]'], ['#/w/fail', '[data-cp]'],
     ['#/read/fail-ontime', '.f2back'], ['#/you', '[data-open]'], ['#/blueprint', '[data-wall]'], ['#/stations', '[data-tomap]'], ['#/whatif', 'input[type="range"]']];

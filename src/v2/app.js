@@ -380,7 +380,7 @@ export function start() {
       enter: (p, at) => { portalAt(p); V.landAt = at; location.hash = '#/island'; },
       /* the field in one line (#480) */
       field: () => beyond().then(b => b.fieldSummary()) }); /* once it has drawn: the styles of what a tap opens there (its sources), then the idle preload */
-      return Promise.resolve(hold.show()).then(() => afterPaint(() => { preloadHome(); needStyles('holdnotes', 'holdcard', 'holdfirst'); })); }); }
+      return Promise.resolve(hold.show()).then(() => afterPaint(() => { preloadHome(); needStyles('holdnotes', 'holdcard'); })); }); }
   function showHome0() { hideViews(); hideIsland(); if (!sheet.hidden) closeSheet(); loading(false); }
   /* ---- the blueprint (#/blueprint, src/v2/home.js): the first page before Hold, the whole chip innovation ecosystem as
      one wheel, in four languages; loaded when it is first opened ---- */
