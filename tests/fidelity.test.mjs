@@ -19,6 +19,8 @@ import { FABS } from '../src/data/fabs.js';
 import { mark, claimFid, glyph } from '../src/v2/fid.js';
 import { readWords } from '../scripts/words.mjs';
 import { useTexts } from '../src/core/i18n.js';
+import { settled } from '../src/engines/ledger.js';
+import { markOf, checkedBy, designOf } from '../src/engines/reality.js';
 
 const root = new URL('..', import.meta.url);
 const FACTS = Object.fromEntries(JSON.parse(readFileSync(new URL('src/data/facts.json', root), 'utf8')).facts.map(f => [f.id, f]));
@@ -31,7 +33,13 @@ function valid(rec, where) {
   if (rec.f === 'computed' || rec.f === 'checked') {
     assert.ok(rec.by && ENGINES[rec.by], where + ': ' + rec.f + ' names no engine of ENGINES');
   } else assert.ok(!rec.by, where + ': an ' + rec.f + ' is not run by an engine');
-  if (rec.f === 'figures' || rec.f === 'checked') assert.ok(rec.fact && FACTS[rec.fact], where + ': ' + rec.f + ' rests on no figure of facts.json (' + rec.fact + ')');
+  /* checked rests on what was measured (a fact), or on a tool from outside the lab that agreed (#666: an entry of the ledger,
+     src/engines/reality.js), which must exist and agree */
+  if (rec.f === 'checked' && rec.reality) {
+    const W = settled(), e = W.byId[rec.reality.id];
+    assert.ok(e && e.ok && e.kind === 'reality' && e.agrees === true, where + ': checked by ' + rec.reality.id + ', which is no agreeing reality entry of the ledger');
+    assert.ok(!rec.fact, where + ': checked by a tool, not by a figure');
+  } else if (rec.f === 'figures' || rec.f === 'checked') assert.ok(rec.fact && FACTS[rec.fact], where + ': ' + rec.f + ' rests on no figure of facts.json (' + rec.fact + ')');
   /* an idea may name where it comes from (a guess's source): it is still drawn, not measured */
 }
 
@@ -50,6 +58,22 @@ test('every lab says how true it is', () => {
   const ids = new Set(CHALLENGES.map(c => c.id));
   assert.deepEqual(Object.keys(LABS).filter(id => !ids.has(id)), [], 'marks for challenges that do not exist');
   Object.entries(KINDS).forEach(([k, r]) => valid(r, 'kind ' + k));
+});
+
+/* a design is checked only when a tool from outside the lab agreed (#666): the challenge's mark, as the player draws it */
+test('a challenge on a job of the bench is checked only when an outside tool agreed on the lab\'s answer', () => {
+  const W = settled(); let lifted = 0;
+  for (const c of CHALLENGES.filter(x => x.kind === 'design' && x.p)) {
+    const M = markOf(W, c.p, labFid(c)); valid(M.rec, 'challenge ' + c.id + ' (with the ledger)');
+    if (M.rec.f === 'checked') { lifted++; assert.equal(M.rec.reality.id, checkedBy(W, designOf(c.p).part.id).id, c.id); }
+    else assert.equal(M.rec, labFid(c), c.id + ': not lifted, the lab\'s own mark');
+  }
+  assert.ok(lifted >= 1, 'the half adder is checked by Yosys');
+  /* the table itself marks no design checked: only the ledger lifts one */
+  for (const c of CHALLENGES.filter(x => x.kind === 'design')) assert.notEqual(labFid(c).f, 'checked', c.id);
+  /* the mark carries the entry, the tool and its version, for the line a tap says */
+  const h = mark(markOf(W, 'half', LABS.half).rec);
+  assert.match(h, /class="fid f-checked"/); assert.match(h, /data-fidreal="\d{4}-\d{2}-\d{2}-reality-half"/); assert.match(h, /data-fidtool="yosys"/);
 });
 
 test('every level of the dive says how true its picture is', () => {
