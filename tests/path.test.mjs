@@ -12,6 +12,7 @@ import * as A from '../src/engines/arch.js';
 import * as SW from '../src/engines/switch.js';
 import { FIDS, ENGINES, STATUS_MAX, rankOf, GUESSES } from '../src/data/fidelity.js';
 import { SHAPE_AT } from '../src/engines/tiers.js';
+import * as Z from '../src/engines/tiers.js';
 import { LAYERS } from '../src/data/lattice.js';
 import { WORLDS, DEPTHS } from '../src/data/weave.js';
 import { TWINS } from '../src/data/atlas.js';
@@ -102,12 +103,12 @@ test('below the lowest clean voltage, wrong answers rise at the gate, the block,
 });
 
 test('each rung is made of the rungs below: a rung\'s fine setting changes nothing beneath it', () => {
-  const other = { mat: 'ge', shape: 'gaa', mech: 'nc', V: 0.55, care: 0, lib: 'rich', adder: 'look', vote: 1, regs: 8, tier: 'oxide', route: 'mono', stages: 5, ui: 2, bits: 2, pitch: 20, sink: 'silicon' };
+  const other = { mat: 'ge', shape: 'gaa', mech: 'nc', V: 0.55, care: 0, lib: 'rich', metal: 'rugap', power: 'back', adder: 'look', vote: 1, regs: 8, tier: 'oxide', route: 'mono', cell: 'stt', stages: 5, ui: 2, bits: 2, pitch: 20, sink: 'silicon' };
   /* the package's two (#500) bite where tiers are bonded and heat is shed: on the stacked shape, computing near its
      memory, the bonds once the heat is shed (on today's one die they change nothing, a test below) */
   const STACKED = { pitch: { sink: 'silicon' }, sink: {} }, gOf = k => (STACKED[k] ? Object.assign({}, A.TODAY, { shape: 'stack', where: 'near' }) : A.TODAY);
-  /* the memory tier's route bites once a tier is named (#692) */
-  const BASE = Object.assign({ route: { tier: 'mos2' } }, STACKED);
+  /* the memory tier's route and its device bite once a tier is named (#692, #697) */
+  const BASE = Object.assign({ route: { tier: 'mos2' }, cell: { tier: 'mos2' } }, STACKED);
   for (const r of D.RUNGS) for (const k of D.FINE_OF[r]) {
     const g = gOf(k), base = BASE[k] || {}, R = ex(Object.assign({}, base, { [k]: other[k] }), g), R0 = ex(base, g);
     for (const below of D.RUNGS.slice(0, D.RUNGS.indexOf(r))) assert.deepEqual(H(R, below), H(R0, below), k + ' (at ' + r + ') changed ' + below);
@@ -638,4 +639,83 @@ test('the MoS2 prototype\'s cases come out of the engine (docs/prototypes/ripple
   assert.ok(near([1 - H(up, 'mind').energy / H(X, 'mind').energy, 0.32]), 'about 32% less energy an answer');
   /* with the sums in that memory: 4.8 pJ, 34 nJ (65% less) */
   for (const x of [[H(inn, 'machine').energy, 4.8e-12], [H(inn, 'mind').energy, 34e-9]]) assert.ok(near(x), 'in ' + x);
+});
+
+/* ---- heat: average and hotspot (#695); wire metal and backside power (#696) ---- */
+test('average and hotspot: today\'s example is unchanged at the lidded plate, and a better cooler lets the machine run faster', () => {
+  const X = ex({}), V1 = ex({ V: 1 }), pk = V1.rungs.machine.more.pack;
+  assert.equal(X.rungs.machine.more.pack.sink, 'plate'); assert.equal(X.rungs.machine.more.pack.heatBy, 'average', 'today the average binds first, or ties');
+  assert.ok(Math.abs(pk.pace - 0.59) < 0.01 && pk.by === 'heat', 'at 1 V the plate still holds it at 59%');
+  assert.ok(Math.abs(pk.hot / V1.rungs.machine.hands.heat - 4.6) < 1e-12 && pk.hotLimit === pk.limit * 4.6, 'hotspots at 4.6 times the average, the plate takes them alike');
+  const up = ['single', 'twophase', 'direct'].map(sink => ex({ V: 1, sink }).rungs.machine);
+  assert.ok(up[0].more.pack.pace > pk.pace && up[1].more.pack.pace === 1 && up[2].more.pack.pace === 1, 'a better plate, two-phase, water on the silicon: faster, then full pace');
+  assert.equal(up[2].more.pack.heatBy, 'hotspot', 'on the silicon, the hotspots are what it would meet first (1,460 against 4.6 times 320)');
+  for (const m of up) assert.equal(m.hands.heat, V1.rungs.machine.hands.heat, 'a cooler changes what is shed, not what is made');
+});
+
+test('wire metal: cutting capacitance lowers the gate\'s energy and moving share, cutting resistance only its delay', () => {
+  const g0 = H(ex({}), 'gate'), gap = H(ex({ metal: 'rugap' }), 'gate'), liner = H(ex({ metal: 'ruco' }), 'gate');
+  assert.ok(gap.moving < g0.moving && gap.energy < g0.energy && gap.delay < g0.delay, 'ruthenium with air gaps: less moving, less energy, a little faster');
+  assert.equal(liner.energy, g0.energy); assert.equal(liner.moving, g0.moving); assert.ok(liner.delay < g0.delay, 'a thinner liner: faster only');
+  const d = m => H(ex({ metal: m }), 'gate').delay / g0.delay;
+  assert.ok(d('ruvia') < d('mo') && d('mo') < d('ruco') && d('ruco') < 1, 'more resistance cut, more delay saved');
+  assert.ok(1 - d('ruvia') < 0.2, 'a 60% cut on one layer is far less at the gate: the wire is a part of its delay');
+  assert.ok(1 - H(ex({ metal: 'rugap' }), 'chip').clock / H(ex({}), 'chip').clock < 0, 'and the chip runs faster for it');
+  assert.ok(GUESSES['gate-wire'], 'the wire share it rests on stays a guess');
+});
+
+test('backside power at the chip: faster and denser, and hotter hotspots, in one carry', () => {
+  const X = ex({}), B = ex({ power: 'back' }), c0 = H(X, 'chip'), c1 = H(B, 'chip');
+  assert.ok(Math.abs(c1.clock / c0.clock - 1.08) < 1e-9, 'its clock: the claimed 8% (the cautious end)');
+  assert.ok(Math.abs(c1.area / c0.area - 1 / 1.07) < 1e-9, 'its area: 7% denser');
+  assert.ok(c1.cost > c0.cost, 'its wafer costs more (a guess)');
+  assert.equal(B.rungs.chip.fid.status, 'guess', 'so the chip is marked a guess');
+  assert.ok(c1.heat > c0.heat, 'the same energy faster on less silicon: more heat a cm²');
+  const p0 = X.rungs.machine.more.pack, p1 = B.rungs.machine.more.pack;
+  assert.ok(p1.hot / B.rungs.machine.hands.heat > p0.hot / X.rungs.machine.hands.heat, 'its hotspots run hotter against its average (imec\'s +14 °C)');
+  assert.ok(Math.abs(p1.hot / B.rungs.machine.hands.heat / 4.6 - 89 / 75) < 1e-9, 'by the entry\'s own number: 89/75');
+  assert.ok(H(B, 'machine').ips > H(X, 'machine').ips, 'today\'s one die sheds it all, so the faster clock reaches the machine');
+  /* at 1 V the plate already holds the machine back: its hotspots now bind first, and it runs slower than with power from the front */
+  const V0 = ex({ V: 1 }).rungs.machine.more.pack, V1 = ex({ V: 1, power: 'back' }).rungs.machine.more.pack;
+  assert.equal(V1.heatBy, 'hotspot'); assert.ok(V1.pace < V0.pace, 'hot hotspots: a slower pace under the same plate');
+  for (const r of ['atom', 'switch', 'gate', 'block']) assert.deepEqual(H(B, r), H(X, r), r + ': unchanged below the chip');
+});
+
+/* ---- memory devices and a placement curve (#697) ---- */
+test('memory devices: a tier above the logic holds one, judged for where it is made, its wear and its heat', () => {
+  const at = f => ex(Object.assign({ tier: 'oxide', route: 'mono' }, f));
+  const sot = at({ cell: 'sot' });
+  assert.equal(sot.refused, undefined, 'SOT-MRAM built in place above the wiring carries: 10^12 writes outlast five years as working memory');
+  assert.ok(sot.rungs.block.more.tier.ok && sot.rungs.block.more.tier.device.entry === 'sot-mram');
+  /* the endurance refusal, as switch.js refuses graphene that never turns off */
+  const stt = at({ cell: 'stt' });
+  assert.equal(stt.refused.why, 'wear', 'STT-MRAM as a cache wears out');
+  assert.ok(stt.refused.cycles === 1e6 && stt.refused.life < 3600, 'its 10^6 writes last under an hour at a thousand a second');
+  assert.deepEqual(H(stt, 'machine'), H(ex({}), 'machine'), 'refused, it is left out: the machine is today\'s');
+  assert.equal(at({ cell: 'igzo' }).refused.why, 'wear', 'the IGZO cell: 10^11 writes, about three years, short of five');
+  assert.equal(at({ cell: 'pcm' }).refused.why, 'unknown', 'no source gives phase-change memory\'s writes: never let through');
+  assert.equal(at({ cell: 'sram' }).refused.why, 'stage', 'SRAM is made in the crystal: not above the wiring');
+  assert.equal(ex({ tier: 'si', cell: 'sram' }).refused, undefined, 'bonded on, it can be');
+  assert.equal(at({ cell: 'dram' }).refused.why, 'stage', '4F² DRAM needs its periphery bonded under it');
+  const D = Z.deviceOf('stt', 'mono', 'store');
+  assert.ok(D.ok, 'kept as a store, written seldom, STT-MRAM is fine (its 20 years at 150 °C)');
+  assert.ok(Z.deviceOf('stt').tmax === 150 && Z.deviceOf('pcm', 'mono', 'store').tmax === 165, 'and its heat is checked against the chip\'s limit');
+  assert.equal(at({ cell: 'gain' }).refused, undefined, 'the default, a gain cell of the tier\'s own switches, as before');
+  assert.deepEqual(at({ cell: 'gain' }).rungs, at({}).rungs);
+});
+
+test('memory closer: the machine moves less and its hotspots run hotter, in one carry; the curve has its anchors', () => {
+  const X = ex({}), T = ex({ tier: 'oxide', route: 'mono', cell: 'sot' }), p0 = X.rungs.machine.more.pack, p1 = T.rungs.machine.more.pack;
+  assert.ok(H(T, 'machine').moving < H(X, 'machine').moving, 'memory on a tier: less of the machine\'s energy moves data');
+  assert.ok(p1.hot / H(T, 'machine').heat > p0.hot / H(X, 'machine').heat, 'and the tier in the heat\'s path makes its hotspots hotter');
+  assert.ok(p1.hot > p0.hot, 'hotter hotspots in W a cm²');
+  assert.ok(Z.memOver(9) > 1 && Z.memOver(20) > Z.memOver(9), 'microbumps in the path, hotter still');
+  /* the placement curve: 7 pJ a bit across a standard 6.5 mm channel (within 12% of ETH's independent 6.24 to 6.73), the
+     array alone close by, Marvell's 1.5 mm between */
+  const far = Z.placeOf(Z.CHANNEL), custom = Z.placeOf(Z.CUSTOM), on = Z.placeOf(0);
+  assert.equal(far.pj, Z.MEM_BESIDE); assert.equal(on.pj, Z.MEM_CORE);
+  assert.ok(Z.MEM_BESIDE / 6.73 - 1 < 0.12 && Z.MEM_BESIDE / 6.24 - 1 < 0.13, 'MEM_BESIDE sits by the independent model');
+  assert.ok(custom.pj < far.pj && custom.pj > on.pj && custom.over === 1 && far.over === 1, 'a shorter channel, less energy, no heat on the logic');
+  assert.ok(on.over > 1, 'on top: in the logic\'s heat');
+  assert.ok(FACTS.has(Z.FACTS.besideModel) && FACTS.has(Z.FACTS.besideClaim) && FACTS.has(Z.FACTS.channel), 'the anchor, the claim and the channel are facts');
 });

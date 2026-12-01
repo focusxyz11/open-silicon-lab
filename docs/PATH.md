@@ -133,6 +133,76 @@ logic, energy an answer falls 32% (66 nJ) and answers a second rise 55%; with th
 (#698), and the tier's matter changing the memory's speed or energy (it is the near place's today). No view draws it yet
 (#694); the open port (`whatIf` in `src/engines/api.js`) takes it as any fine setting.
 
+**Heat: average and hotspot, and a ladder of coolers** (#695, 1 December 2026; from the frontier research). Heat was one
+number, about what a cold plate takes off a chip (150 W a cm²). That is right for a lidded plate (Lightmatter measured
+147, `heat-cooler-plate`), but what binds in 2026 is the chip's **hotspots** and the cooler chosen: TSMC's
+direct-to-silicon test averaged about 320 W a cm² with hotspots near 1,460 (`heat-direct-si`), so a chip's hotspots run
+about `HOT` = 4.6 times its average (derived). The package's cooling (`sink`, a fine setting of the machine) is now a
+**ladder of coolers** (`COOLERS`, `coolerOf` in `src/engines/tiers.js`), each with an average and a hotspot flux it takes:
+
+| Cooler | Average, W a cm² | Hotspot | Evidence |
+| --- | --- | --- | --- |
+| A lidded cold plate (`plate`, today's) | 150 | 4.6 × | measured 147 (`heat-cooler-plate`) |
+| The best single-phase plate (`single`) | 200 | 4.6 × | reported (`heat-cooler-ladder`) |
+| A two-phase plate (`twophase`) | 300 | 4.6 × | reported (`heat-cooler-ladder`) |
+| Water on the silicon (`direct`) | 320 | 1,460 | reported (`heat-direct-si`) |
+| Channels in the silicon (`silicon`) | 450 | 4.6 × | the claim of 3 × (`in-chip-cooling`); measured, a resistance 0.40 to 0.49 × the plate's (`heat-microfluidic-r`), kept apart |
+| Two-phase immersion (`immerse`) | 1,500 | 4.6 × | an estimate (`heat-immersion`) |
+
+A single-phase cooler is held under OCP's ceiling (`CAP`, about 4 kW a reticle die, 470 W a cm², `heat-ocp-cap`). Its
+resistance to the coolant is the plate's over its average against the plate's, so the tiers model sheds more with each
+step (`shedOf`). The bond layer depends on its kind (`bondR`): microbumps joined by thermocompression (20 µm) are 19%
+more resistive than hybrid bonds (Samsung measured 19 to 29%, `heat-hybrid-bond`). The machine hands up its average heat
+as before; `more.pack` adds `hot` (the hotspot flux, `heat` × the chip's hotspot factor), `hotLimit` (the cooler's
+hotspot flux at its shed) and `heatBy`, which of the two would bind first (`average` or `hotspot`). The machine runs at
+the lower of its links, its average over the limit, and its hotspots over theirs. Today's chip and the plate match
+(both 4.6), so today's example is unchanged at the lidded plate (`tests/path.test.mjs`; the 59% at 1 V of
+`tests/verdict.test.mjs` holds). **The check:** imec's HBM stacked on a GPU (70 → 141.7 °C with about four times the
+bandwidth; 70.8 °C at half the clock with cooling from both sides, `heat-hbm-on-gpu`) comes out of the solver
+(`hbmOnGpu`): 70 (the start), 142.0 and 70.3 °C. The stacked case is a check (twelve dies of memory and a base die on
+microbumps, each making about 1 W a cm², a guess); the eased case leans on a guess for the second plate's path under the
+package (`R_TWO`, three times the top plate's). Each cooler is an innovation with its evidence (`src/data/inventions.js`:
+`cold-plate`, `cold-plate-best`, `two-phase-plate`, `direct-to-silicon`, `in-chip-channels`, `immersion`), named by its
+`choice`. The studio's Package strip shows the six coolers (`sd.pack.sink.*`).
+
+**Wire metal and backside power** (#696, 1 December 2026). Two missing layers, two fine settings. The gate's **wire
+metal** (`metal`): copper as today, a ruthenium-cobalt liner (resistance −25%, `wire-ruco`), ruthenium vias in the bottom
+layers (−60%, a simulation, `wire-ruvia`), ruthenium with air gaps (capacitance −25%, `wire-rugap`), molybdenum contacts
+(−50% against tungsten, `wire-mo`). Each is an innovation with its layer's change (`layer: { r, c }`), and the carry
+turns it into the gate's numbers by the physics rule: cutting capacitance lowers the energy of moving a bit (C V²: the
+wire's share of the energy and the moving share fall), cutting resistance mainly shortens the delay (R C: the wire's
+share of the delay). The wire's share stays the guess `GATE_WIRE` (no source gives one at 2 nm), so a 60% cut on one
+layer is a few percent at the gate, as the research inferred. **Power from the back** (`power`, a fine setting of the
+chip): the innovation `bspdn` now has its carry effect. Its claimed changes are read through `innovate` (faster by the
+cautious 8%, 7% denser, the wafer-cost guess, so the chip and every rung above are marked a guess); the chip's heat
+follows (the same energy faster on less silicon), and its heat catch, imec's +14 °C, becomes the hotspot factor 89/75
+(`hotOf`, the same number as its heat-limit what-if). In one carry it raises the clock, the density and the hotspot heat;
+at 1 V under a plate its hotspots bind first and it runs slower than with power from the front. Left: Intel's
+delivery-loss model (useful share of input power 66% at 1 kW to 42% at 5 kW) is far above the carry's small machine and
+is not counted; `E_WIRE1` in the tiers model stays a guess, unchanged.
+
+**Memory devices and where memory sits** (#697, 1 December 2026). A bit from memory has stopped getting cheaper (ETH's
+independent model: HBM4 at 6.24 to 6.73 pJ a bit, flat against HBM3E, `mem-hbm4-eth`; `MEM_BESIDE` = 7 sits within 12%
+of it, and SK hynix's ">40%" is kept apart as a claim, `mem-hbm4-hynix`; `MEM_CORE` stays a guess), so where memory sits
+is the lever. A memory tier now holds a **memory device** (`cell`, a fine setting of the block): the tier's own switches
+as a gain cell (`gain`, as before), SRAM at N2, STT- and SOT-MRAM, a ferroelectric capacitor, the IGZO 2T0C cell,
+embedded phase-change memory, 4F² DRAM, each an innovation with its device (where it is made, the writes it survives,
+the hottest it keeps its data at, and its write energy, speed, retention and cell area where a source gives them).
+`deviceOf` in `src/engines/tiers.js` judges it as `switch.js` judges graphene: built in place, only a back-end device
+(`stage`: not SRAM, made in the crystal, nor 4F² DRAM, its periphery bonded under it); as working memory near the sums,
+written about `WRITES` = 1,000 times a second (a guess) for five years (`LIFE`), a device that wears out first is refused
+(`wear`: STT-MRAM's 10⁶ writes last minutes; the IGZO cell's 10¹¹, about three years); one no source gives the writes
+for is refused (`unknown`: phase-change memory); one that loses its data below the chip's 110 °C would be (`hot`).
+`carry().refused` says which, with the writes it has and needs. SOT-MRAM built in place above the wiring carries. A tier
+in the logic's heat path makes its hotspots hotter (`memOver`, solved by the tiers model: about 15% more rise on hybrid
+bonds, 18% on microbumps), so moving memory closer cuts the machine's moving share and raises its hotspot heat in the
+same carry. The **placement curve** (`placeOf`) is distance against energy and heat: `MEM_CORE` close by, `MEM_BESIDE`
+across a standard 6.5 mm channel, Marvell's custom 1.5 mm between (`mem-channel`), and the logic's heat raised only
+within its footprint. The *where* gene's far, near and in keep their own numbers; the curve is what they sit on. HBM-PIM
+(−62% energy on one workload, reported) and zHBM (3× claimed) are entries at the machine (`hbm-pim`, `zhbm`). Left: the
+device's own energy and speed do not yet change the tier's numbers (it is the near place's), and the guesses `WRITES`,
+`HBM_W` and `R_TWO` are not yet in `src/data/fidelity.js` `GUESSES` (another file); no view draws the devices yet.
+
 Every rung opens on the lab's example and becomes *yours* when changed. Any rung can be entered: a spine, not a
 corridor. Every figure carries the lab's mark of how true it is (`src/data/fidelity.js`): the switch is computed by its
 engine; the rungs above are an idea drawn; forks are guesses until evidence.
