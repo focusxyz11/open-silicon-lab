@@ -1,5 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60">
-  <style>path{fill:none;stroke:#16202e;stroke-width:10}@media(prefers-color-scheme:dark){path{stroke:#eef2f8}}</style>
-  <path d="M30 5H5v50h50V30"/>
-  <rect x="40" width="20" height="20" fill="#e5401a"/>
+  <style>.k{fill:#16202e}@media(prefers-color-scheme:dark){.k{fill:#eef2f8}}</style>
+  <path class="k" opacity=".3" d="M30 28L53 39.5L30 51L7 39.5Z"/>
+  <path class="k" d="M7 39.5L30 51V59L7 47.5Z"/>
+  <path class="k" opacity=".65" d="M30 51L53 39.5V47.5L30 59Z"/>
+  <path fill="#e5401a" d="M30 32L45 39.5L30 47L15 39.5Z"/>
+  <path class="k" d="M7 39.5L30 28L40 6L17 17.5Z"/>
 </svg>
