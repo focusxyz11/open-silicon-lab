@@ -143,9 +143,10 @@ test('the gene-to-rung table: every gene of the architecture engine chooses rung
   assert.ok(D.GENE_RUNGS.where.includes('block') && D.GENE_RUNGS.where.includes('machine'));
 });
 
-test('recipeOf(stackOf(r)) is r for all 400 recipes, and a stack keeps its fine settings and its need', () => {
+/* 560 since season 3 added two carriers (#700) */
+test('recipeOf(stackOf(r)) is r for all 560 recipes, and a stack keeps its fine settings and its need', () => {
   const all = A.allRecipes();
-  assert.equal(all.length, 400);
+  assert.equal(all.length, 560);
   for (const g of all) {
     const s = P.stackOf(g, { V: 0.6, bits: 4 }, 'radio');
     assert.deepEqual(P.recipeOf(s), g, A.keyOf(g));
@@ -419,7 +420,12 @@ test('every rung hands up the share it spends moving bits and its heat, and the 
 
 test('forking where it computes from far to near shrinks the moving share at the block and the chip', () => {
   const at = w => ex({}, Object.assign({}, A.TODAY, { where: w })), order = ['far', 'near', 'flow', 'in'];
-  for (const r of ['block', 'chip', 'machine']) for (let i = 1; i < order.length; i++) assert.ok(H(at(order[i]), r).moving < H(at(order[i - 1]), r).moving, r + ': ' + order[i] + ' moves less than ' + order[i - 1]);
+  for (const r of ['block', 'chip', 'machine']) for (let i = 1; i < order.length; i++) {
+    /* at the machine, computing in the memory runs on its measured 1.63 since season 3 (#700), below flow's guessed 2, so
+       its sums spend less than flow's and the moving share they leave is a little larger: it still moves less than near */
+    if (r === 'machine' && order[i] === 'in') { assert.ok(H(at('in'), r).moving < H(at('near'), r).moving, 'machine: in moves less than near'); continue; }
+    assert.ok(H(at(order[i]), r).moving < H(at(order[i - 1]), r).moving, r + ': ' + order[i] + ' moves less than ' + order[i - 1]);
+  }
   assert.ok(H(at('far'), 'block').moving - H(at('near'), 'block').moving > 0.08, 'visibly');
 });
 
@@ -637,8 +643,9 @@ test('the MoS2 prototype\'s cases come out of the engine (docs/prototypes/ripple
   /* above the wiring as memory near the logic: 9.1 pJ, 127 W/cm², 659 k answers, 66 nJ (32% less) */
   for (const x of [[H(up, 'machine').energy, 9.1e-12], [H(up, 'machine').heat, 127], [H(up, 'mind').aps, 659e3], [H(up, 'mind').energy, 66e-9]]) assert.ok(near(x), 'above ' + x);
   assert.ok(near([1 - H(up, 'mind').energy / H(X, 'mind').energy, 0.32]), 'about 32% less energy an answer');
-  /* with the sums in that memory: 4.8 pJ, 34 nJ (65% less) */
-  for (const x of [[H(inn, 'machine').energy, 4.8e-12], [H(inn, 'mind').energy, 34e-9]]) assert.ok(near(x), 'in ' + x);
+  /* with the sums in that memory: 8.4 pJ, 61 nJ (38% less). The prototype's 4.8 pJ and 34 nJ (65% less) used the guessed
+     factor 3 for computing in the memory; since season 3 (#700) it runs on what was measured, IBM Hermes's 1.63 */
+  for (const x of [[H(inn, 'machine').energy, 8.4e-12], [H(inn, 'mind').energy, 61e-9]]) assert.ok(near(x), 'in ' + x);
 });
 
 /* ---- heat: average and hotspot (#695); wire metal and backside power (#696) ---- */

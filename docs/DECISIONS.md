@@ -455,6 +455,15 @@ after a discussion filed six tasks from it (#665 to #670). The decisions behind 
   (trust, a reliable whole, only humans, Sutton's question, the fab's stops); its figures enter `facts.json` as claims;
   agents running a design step arrive with the reshaped port. Reason: one home for every thing.
 
+## Dec 1, 2026
+
+- **Season 3 opens: carriers measured against claimed (#700), the owner's decision.** Season 2's standings stay as its
+  history (`PAST` in `src/data/field.js`, written by `scripts/season.mjs` before the tables changed). Season 3 scores every
+  carrier's energy (and computing in the memory's) on what was measured, at its cautious end, with the claim kept beside
+  it and never read by the scores (`CARRIERS` in `src/data/inventions.js`), and adds two carriers, p-bits and
+  superconducting logic, as the model's guesses until something is measured. Why: learners meet about ten to one between
+  makers' multipliers and measured ones, and the field's standings move only through a new season.
+
 ## Dec 1, 2026 (evening): the proposals, the first page and the logo
 
 - **Proposals approved** (#678, #680, #681, #682, #683 become tasks; #680 waits for #739); **#679**, the `home.js`
@@ -470,4 +479,3 @@ after a discussion filed six tasks from it (#665 to #670). The decisions behind 
   edge, six pins, the die inside raised and lit; three tones of one ink and one red; a simpler cut below 40 px and for
   the favicon. Chosen from seven directions and four refinements on a design canvas. Reason: open hardware said
   plainly (nothing about the chip is hidden), and closer to the lab's lit 3D places than the open square.
-

@@ -143,6 +143,20 @@ export const PIC = {
       p.begin(); p.seg(X0 + 10, 40, X1, 40, 0); p.stroke(C.mut(0.6), 1, []);
       p.begin(); for (let i = 0; i < 3; i++) { const x = X0 + 85 + i * 230 + ((tm * 40) % 230); if (x < X1) p.dot(x, 40, 5, tr(x - tm * 40) * HR, true); } p.fill(C.acc(1)); return;
     }
+    /* p-bits (#700): one bit flipping between its two levels at random, heat doing the work; the level it leans to drawn
+       dashed */
+    if (c === 'pbit') {
+      const HR = 78 * p.fit(40, 84), lv = x => (H(Math.floor((x - X0) / 34 + tm * 3) + 17) > 0.38 ? 1 : 0);
+      p.begin(); p.seg(X0 + 10, 40, X1, 40, HR); p.stroke(C.mut(0.6), 1, [4, 3]);
+      p.begin(); for (let x = X0 + 10; x <= X1; x += 2) { const h = lv(x) * HR; x === X0 + 10 ? p.M(x, 40, h) : p.L(x, 40, h); } p.stroke(C.acc(a), 1.8, []);
+      p.begin(); p.seg(X0 + 10, 40, X1, 40, 0); p.stroke(C.mut(0.6), 1, []); return;
+    }
+    /* superconducting (#700): a Josephson junction lets single flux pulses through, short and all the same height */
+    if (c === 'superconducting') {
+      const HR = 96 * p.fit(40, 104);
+      p.begin(); for (let x = X0 + 10; x <= X1; x += 2) { const ph = (((x - X0) / 115 - tm * 0.9) % 1 + 1) % 1, h = (ph > 0.94 ? Math.sin((ph - 0.94) / 0.06 * Math.PI) : 0) * HR; x === X0 + 10 ? p.M(x, 40, h) : p.L(x, 40, h); } p.stroke(C.acc(a), 1.6, []);
+      p.begin(); p.seg(X0 + 10, 40, X1, 40, 0); p.stroke(C.mut(0.6), 1, []); return;
+    }
     /* living: one neuron */
     p.begin(); p.dot(300, 100, 28);
     for (let i = 0; i < 6; i++) { const ang = 2.0 + i * 0.45, x1 = 300 + Math.cos(ang) * 28, y1 = 100 + Math.sin(ang) * 28, x2 = 300 + Math.cos(ang) * 95, y2 = clamp(100 + Math.sin(ang) * 85, 12, 188); p.seg(x1, y1, x2, y2); p.seg(x2, y2, x2 - 26, clamp(y2 + (i % 2 ? 22 : -22), 8, 192)); }
@@ -152,7 +166,7 @@ export const PIC = {
   },
   gate(p, C, R, D, tm, a) {
     const c = D.g.carrier;
-    if (c === 'charge' || c === 'reversible') {
+    if (c === 'charge' || c === 'reversible' || c === 'superconducting') {
       const fail = c === 'charge' ? R.rungs.gate.hands.fail : 0, cols = p.lo ? 36 : 60, rows = 6, n = cols * rows, w = 690 / cols, Pb = 1 - Math.exp(-fail * 1e9 / n), bad = [];
       p.begin(); for (let i = 0; i < n; i++) { const cx = i % cols, r = (i / cols) | 0; if (H(i + 7) < Pb) { bad.push(i); continue; } p.quad(X0 + 5 + cx * w, 22 + r * 27, w * 0.7, 18); }
       if (c === 'charge') p.fill(C.acc(0.26 * a)); else p.stroke(C.acc(0.6 * a), 1);

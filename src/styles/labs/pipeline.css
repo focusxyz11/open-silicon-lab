@@ -1,0 +1,58 @@
+/* The lab pipeline's own styles (src/data/labs/pipeline.js, css: true), loaded when one of its challenges is played (src/core/styles.js). */
+/* the pipeline and its stalls (src/v2/labs/pipeline.js): the five stages at one tick, and the program tick by tick */
+.plintro { margin: 4px 0 10px; }
+.plfig { margin: 8px 0; }
+ .plfig svg { display: block; width: 100%; height: auto; }
+.plfig .ax { font: 8.5px var(--sans); fill: var(--muted); }
+ .plfig .plst { fill: var(--ink); font-weight: 600; }
+ .plfig .pltn { font-size: 6.5px; }
+.plfig .plbox { fill: color-mix(in srgb, var(--ink) 4%, var(--panel-solid)); stroke: var(--line); stroke-width: 1; }
+.plfig .plgo { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+.plfig .plbub { fill: none; stroke: var(--warm); stroke-width: 1.4; stroke-dasharray: 3 2.4; }
+.plfig .pltok rect { fill: var(--accent); }
+ .plfig .pltok text { font: 600 9px var(--mono); fill: var(--panel-solid); }
+ .plfig .pltok.wait rect { fill: color-mix(in srgb, var(--warm) 80%, var(--panel-solid)); }
+.plfig .plnow { fill: color-mix(in srgb, var(--accent) 12%, transparent); }
+.plfig .plcode { font: 7px var(--mono); fill: var(--ink); white-space: pre; }
+.plfig .plcell { stroke: none; }
+ .plfig .plcell.s0 { fill: color-mix(in srgb, var(--accent) 22%, var(--panel-solid)); }
+ .plfig .plcell.s1 { fill: color-mix(in srgb, var(--accent) 34%, var(--panel-solid)); }
+ .plfig .plcell.s2 { fill: color-mix(in srgb, var(--accent) 62%, var(--panel-solid)); }
+ .plfig .plcell.s3 { fill: color-mix(in srgb, var(--accent) 44%, var(--panel-solid)); }
+ .plfig .plcell.s4 { fill: color-mix(in srgb, var(--accent) 28%, var(--panel-solid)); }
+.plfig .plcl { font: 600 6.5px var(--sans); fill: var(--ink); }
+.plfig .plring { fill: none; stroke: var(--warm); stroke-width: 1.1; stroke-dasharray: 2 1.6; }
+.plfig .plarr { fill: none; stroke: var(--warm); stroke-width: 1.1; }
+ .plfig .plhead { fill: var(--warm); }
+.plfig .plend { stroke: var(--ink); stroke-width: 1; }
+ .plfig .plend.ideal { stroke: var(--good); stroke-dasharray: 3 2; }
+.pldial { margin: 6px 0; }
+ .plstep { display: flex; align-items: center; gap: 8px; }
+ .plstep input { flex: 1; min-width: 0; }
+ .plstep .chipb { min-width: 34px; padding: 4px 0; text-align: center; }
+.plfix { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+ .plfix .plopt { display: grid; gap: 3px; text-align: left; padding: 8px 10px; border-radius: 12px; white-space: normal; align-content: start; }
+ .plfix .plopt .small { color: var(--muted); line-height: 1.35; }
+ .plfix .plopt[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--panel-solid)); color: var(--ink); }
+ .plfix .plopt[aria-pressed="true"] b::after { content: " ✓"; color: var(--accent); }
+.plrun { margin: 6px 0; align-items: center; }
+ .plrun .chipb { min-width: 34px; text-align: center; }
+.plread { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 10px 0; }
+ .plread > span { display: grid; gap: 1px; padding: 6px 8px; border-radius: 10px; border: 1px solid var(--line); align-content: start; min-width: 0; }
+ .plread b { font-size: 13px; }
+.plsay { margin: 6px 0 2px; }
+ .plsay.good { color: var(--good); }
+.plwhy { margin: 2px 0 8px; padding-left: 18px; display: grid; gap: 2px; }
+ .plwhy .good { color: var(--good); }
+.plq { font-style: italic; }
+/* a phone: the four readings two by two, the two fixes one under the other */
+@media (max-width: 720px) {
+  .plread { grid-template-columns: 1fr 1fr; }
+  .plfix { grid-template-columns: 1fr; }
+  .plfig .ax { font-size: 9.5px; }
+  .plfig .plst { font-size: 10px; }
+  .plfig .pltn { font-size: 7.5px; }
+  .plfig .plcode { font-size: 9px; }
+  .plfig .plcl { font-size: 8.5px; }
+}
+.plwhyk { margin: 2px 0 6px; }

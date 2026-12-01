@@ -10,9 +10,10 @@
 
    An architecture is a recipe of four genes (GENES, OPTIONS): where it computes (memory far from the processor, near
    it, computing in the memory itself, or values flowing through a mesh laid out once), what carries a value (charge,
-   light, spikes, reversible charge, living cells), how it is told what to do (a program step by step, a graph laid out
-   once, acting on events, learning from examples, wired for one job) and its shape (a few big cores, a grid of small
-   tiles, layers stacked, a swarm of small parts). 4 x 5 x 5 x 4 = 400 recipes; a few have been built (KNOWN, the
+   light, spikes, reversible charge, living cells, p-bits that flip by thermal noise, superconducting metal cooled to a
+   few kelvin), how it is told what to do (a program step by step, a graph laid out once, acting on events, learning from
+   examples, wired for one job) and its shape (a few big cores, a grid of small tiles, layers stacked, a swarm of small
+   parts). 4 x 7 x 5 x 4 = 560 recipes (400 until season 3 added the last two carriers, #700); a few have been built (KNOWN, the
    field's landmarks standing on them, LANDMARKS, each resting on an entry of src/data/facts.json), the rest are open.
 
    What a recipe could become (potentialOf): each option changes five traits against today's computer (EFFECT: energy
@@ -54,14 +55,14 @@
    scoreOf: one number, never two. */
 
 import { NEEDS as MACHINE_NEEDS } from '../data/blocks.js';
-import { ACTIVITY } from '../data/inventions.js';
+import { ACTIVITY, CARRIERS, cautious, carrierEnergy } from '../data/inventions.js';
 import { MATTERS } from '../data/lattice.js';
 import { EFFECTS as EFFECT_FIDS } from '../data/fidelity.js';
 
 export const GENES = ['where', 'carrier', 'told', 'shape'];
 export const OPTIONS = {
   where: ['far', 'near', 'in', 'flow'],
-  carrier: ['charge', 'light', 'spikes', 'reversible', 'living'],
+  carrier: ['charge', 'light', 'spikes', 'reversible', 'living', 'pbit', 'superconducting'],
   told: ['program', 'graph', 'events', 'learns', 'fixed'],
   shape: ['few', 'grid', 'stack', 'swarm']
 };
@@ -78,20 +79,30 @@ export const TRAITS = ['energy', 'flex', 'exact', 'rugged', 'adapt'];
    that model fails the tests until the numbers here follow it, which changes the print and opens a new season */
 export const STACK_EFFECT = { energy: 1.63, rugged: 0.18 };
 /* each option against today's computer: a factor per trait, above 1 better (missing: 1). Every one is a choice of the
-   model, a guess, except where an engine computes it (effectFid) */
+   model, a guess, except where an engine computes it (effectFid) and an energy that was measured (#700, season 3): an
+   option's energy is then its measured factor at the cautious end (src/data/inventions.js CARRIERS, carrierEnergy), the
+   claim kept beside it and never read by the scores. Measured, light is not yet better than today's chips (Lightmatter
+   about 0.8 TOPS/W against GPUs' 3.1 to 6: 0.13), computing in the memory gains less than the guess said (IBM Hermes
+   9.76 TOPS/W: 1.63, where Mythic claims 120) and reversible charge recovers 1.41 (Vaire's test chip, against a 4,000
+   road map). Nothing is measured yet for spikes, living cells, p-bits or superconducting logic, so their energy stays the
+   model's guess: p-bits sample rather than compute exact answers (Extropic's 10,000 is a simulation); superconducting
+   logic is exact and fast but must be kept at a few kelvin, so it bears faults and harsh places badly and its guess
+   counts its coolers (imec's 100 leaves them out). In season 1 and 2: light 2, in 3, reversible 1.8 (guesses) */
 export const EFFECT = {
   where: {
     far: {},
     near: { energy: 1.5, rugged: 0.85 },
-    in: { energy: 3, flex: 0.35, exact: 0.5 },
+    in: { energy: carrierEnergy('where.in', 3), flex: 0.35, exact: 0.5 },
     flow: { energy: 2, flex: 0.55, adapt: 0.8 }
   },
   carrier: {
     charge: {},
-    light: { energy: 2, flex: 0.6, exact: 0.4, rugged: 1.3 },
-    spikes: { energy: 1.5, flex: 0.45, exact: 0.5, adapt: 1.6, idle: true },
-    reversible: { energy: 1.8, flex: 0.7, rugged: 0.8, adapt: 0.5 },
-    living: { energy: 8, flex: 0.1, exact: 0.08, rugged: 0.05, adapt: 4 }
+    light: { energy: carrierEnergy('carrier.light', 2), flex: 0.6, exact: 0.4, rugged: 1.3 },
+    spikes: { energy: carrierEnergy('carrier.spikes', 1.5), flex: 0.45, exact: 0.5, adapt: 1.6, idle: true },
+    reversible: { energy: carrierEnergy('carrier.reversible', 1.8), flex: 0.7, rugged: 0.8, adapt: 0.5 },
+    living: { energy: 8, flex: 0.1, exact: 0.08, rugged: 0.05, adapt: 4 },
+    pbit: { energy: carrierEnergy('carrier.pbit', 2), flex: 0.3, exact: 0.2, adapt: 1.5 },
+    superconducting: { energy: carrierEnergy('carrier.superconducting', 2), flex: 0.8, rugged: 0.3, adapt: 0.7 }
   },
   told: {
     program: {},
@@ -134,7 +145,11 @@ export const CARRY = {
     light: { matter: 'light', delay: 1, fact: null },
     spikes: { matter: 'silicon', delay: 1, fact: null },
     reversible: { matter: 'silicon', delay: 1, fact: null },
-    living: { matter: 'neurons', delay: 1e6, skips: ['switch', 'gate', 'block', 'chip'], fact: null }
+    living: { matter: 'neurons', delay: 1e6, skips: ['switch', 'gate', 'block', 'chip'], fact: null },
+    /* p-bits are made in silicon (Extropic's Z1 in plain CMOS: transistors' thermal noise); superconducting logic in
+       niobium cooled to a few kelvin, the lattice's column of its own (#700). Both delays the prototype's guess */
+    pbit: { matter: 'silicon', delay: 1, fact: null },
+    superconducting: { matter: 'superconductors', delay: 1, fact: null }
   },
   told: {
     program: { stages: true },
@@ -194,6 +209,15 @@ export const forkFact = (gene, option) => (isFork(gene, option) && CARRY[gene] &
    Its contract's mark is forkFact's, apart: the stacked shape's units are still the model's choice */
 export const effectFid = (gene, option) => (!isFork(gene, option) || !OPTIONS[gene] || !OPTIONS[gene].includes(option) ? null
   : Object.hasOwn(EFFECT_FIDS, gene + '.' + option) ? EFFECT_FIDS[gene + '.' + option] : { f: 'idea', by: 'arch', status: 'guess' });
+/* an option's energy, measured against claimed (#700): what the scores run on (runs: 'measured', or 'guess' where nothing
+   is measured; null for today's option), its factor (value: EFFECT's), and each side as its source gives it, { lo, hi,
+   fact } (a range's two ends, or one number twice; claimed may say what it leaves out, without). Never one number: the
+   view draws the two apart (src/v2/stack/view.js) */
+export function energyEvidence(gene, option) {
+  if (!isFork(gene, option) || !OPTIONS[gene] || !OPTIONS[gene].includes(option)) return null;
+  const E = CARRIERS[gene + '.' + option] || {}, side = s => (s ? Object.assign({ lo: cautious(s.value), hi: Array.isArray(s.value) ? Math.max(...s.value) : s.value, fact: s.fact }, s.without ? { without: s.without } : {}) : null);
+  return { runs: E.measured ? 'measured' : 'guess', value: EFFECT[gene][option].energy, measured: side(E.measured), claimed: side(E.claimed) };
+}
 /* the energy factor a fork divides its rung's energy by: the option alone against today's computer, for a need (the
    idle gain of spikes and events counts where a need is rarely busy) */
 export const forkEnergy = (gene, option, need) => traitsOf(Object.assign({}, TODAY, { [gene]: option }), need).energy;
@@ -257,7 +281,10 @@ export const FOCUS_MAX = 2;
    changes. */
 /* Season 1 closed on 28 November 2026 at the owner's decision (docs/DECISIONS.md): the stacked shape's numbers came from
    the tiers lab's model (#482) and Taalas HC1's recipe joined the scores (LANDMARKS from: 2) */
-export const SEASONS = [{ v: 1, print: '65fe208e', from: '2026-11-26' }, { v: 2, print: '86784a8d', from: '2026-11-28' }];
+/* Season 2 closed on 1 December 2026 at the owner's decision (docs/DECISIONS.md): every carrier's energy carries measured
+   against claimed and the scores run on measured (EFFECT, src/data/inventions.js CARRIERS), and two carriers joined, p-bits
+   and superconducting logic (#700) */
+export const SEASONS = [{ v: 1, print: '65fe208e', from: '2026-11-26' }, { v: 2, print: '86784a8d', from: '2026-11-28' }, { v: 3, print: '75096409', from: '2026-12-01' }];
 export const VERSION = SEASONS.length;
 
 /* the field's landmarks (#495): things someone has built, each with the recipe it makes, how far along it is (in

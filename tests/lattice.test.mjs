@@ -196,5 +196,6 @@ test('the lattice with nothing yours is drawn as it was; with something, it stan
   assert.match(lit, /data-path="yours" data-strand="neurons.physics neurons.machine neurons.intelligence"/);
   assert.deepEqual([...lit.matchAll(/class="lat-c[^"]* lit[^"]*" data-cell="([\w.]+)"/g)].map(m => m[1]).sort(), ['neurons.intelligence', 'neurons.machine', 'neurons.physics']);
   assert.match(lit, /data-latpath="yours" aria-pressed="true"/);
-  assert.equal((lit.match(/class="lat-c[ "]/g) || []).length, 49);
+  /* 7 layers by 8 matters: superconductors joined as a column in season 3 (#700), so 56 cells where there were 49 */
+  assert.equal((lit.match(/class="lat-c[ "]/g) || []).length, 56);
 });
