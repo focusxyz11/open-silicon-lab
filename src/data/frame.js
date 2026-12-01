@@ -202,6 +202,9 @@ export const FILED = {
      phone, a phone's chip living through its years; bottom, what an even coat costs in time; furnace, a furnace's
      seconds against a laser's flash; prefill, how long a prompt is before reading it takes as long as writing the
      answer; reversible, the slower steps at which an adder loses less energy (Bennett's trade, #626) */
+  /* the pipeline and its stalls, at the studio's job (#676): ticks lost to waiting, and a clock kept slow enough to stay
+     cool */
+  'pipeline': ['line', 'moore'],
   }
 };
 
