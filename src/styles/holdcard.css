@@ -1,0 +1,37 @@
+/* A block's one card after the wall (#637, src/v2/holdcard.js): the part a sentence is about, lit on the picture, and
+   the core question's mark once the block has been tried. Asked for after the first paint (src/v2/app.js) and by
+   holdcard.js itself, so the first page's two sheets keep their budget; the card's own layout is in hold.css. */
+/* the sentences: the one under the pointer is marked, as its part lights on the picture */
+.hold .w-say span[data-pt]{border-radius:4px;transition:background .2s,box-shadow .2s;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.hold .w-say span[data-pt]:hover{background:color-mix(in srgb,var(--red) 13%,transparent);box-shadow:0 0 0 2px color-mix(in srgb,var(--red) 13%,transparent)}
+.hold .card.one .w-try:hover .w-p{color:var(--red)}
+.hold .chips button:hover{border-color:var(--ink)}
+/* the light: no number, no line */
+.hold .pl-lit{position:absolute;pointer-events:none;border-radius:calc(var(--S)*.016);background:color-mix(in srgb,var(--red) 9%,transparent);box-shadow:0 0 0 2px var(--red),0 0 calc(var(--S)*.04) color-mix(in srgb,var(--red) 45%,transparent);opacity:0;transition:opacity .25s,left .3s,top .3s,width .3s,height .3s}
+.hold .pl-lit.on{opacity:1}
+/* the question, earned: the lab's lens mark (frame.css .mark3), beside its part */
+.hold .pl-ui>.w-q{position:absolute;inset:0;pointer-events:none}
+.hold .hq-mk{--qc:var(--warm);position:absolute;z-index:3;width:calc(var(--u)*34);height:calc(var(--u)*34);display:grid;place-items:center;border-radius:50%;border:1.5px solid var(--qc);background:var(--plate);color:var(--ink);text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.22);transform:translate(-50%,-50%) scale(.3);opacity:0;pointer-events:none;transition:opacity .35s,transform .55s cubic-bezier(.3,1.5,.5,1)}
+.hold:not(.night) .hq-mk{--qc:#c46f00}
+.hold .hq-mk.on{opacity:1;transform:translate(-50%,-50%) scale(1);pointer-events:auto}
+.hold .hq-mk svg{width:calc(var(--u)*18);height:calc(var(--u)*18);fill:none;stroke:var(--qc);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hold .hq-mk::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:1.5px solid var(--qc);opacity:0;pointer-events:none}
+.hold .hq-mk.on::after{animation:hqpulse 2.6s 3}
+@keyframes hqpulse{0%{opacity:.7;transform:scale(.85)}70%,100%{opacity:0;transform:scale(1.35)}}
+.hold .hq-mk .tip{position:absolute;left:calc(100% + var(--u)*10);top:50%;transform:translateY(-50%);width:max-content;max-width:calc(var(--u)*240);padding:calc(var(--u)*9) calc(var(--u)*13);border-radius:calc(var(--u)*12);border:1px solid var(--hair);border-left:3px solid var(--qc);background:var(--card);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.2);font-family:var(--serif);font-style:italic;font-size:calc(var(--u)*15.5);line-height:1.25;color:var(--ink);text-wrap:balance;pointer-events:none;opacity:0;transition:opacity .35s}
+/* its words stand beside it for a few seconds as it is earned, then fold into it; under the pointer or the keyboard's focus they come back */
+.hold .hq-mk.say .tip,.hold .hq-mk:hover .tip,.hold .hq-mk:focus-visible .tip{opacity:1}
+/* a mark near the picture's right edge says its question at its left */
+.hold .hq-mk.lt .tip{left:auto;right:calc(100% + var(--u)*10);border-left:1px solid var(--hair);border-right:3px solid var(--qc)}
+.hold .hq-mk:hover .tip,.hold .hq-mk:focus-visible .tip{text-decoration:underline;text-decoration-color:var(--qc);text-underline-offset:.18em}
+.hold .hq-mk:hover,.hold .hq-mk:focus-visible{box-shadow:0 0 0 3px color-mix(in srgb,var(--qc) 35%,transparent),0 4px 14px rgba(0,0,0,.22)}
+@media (prefers-reduced-motion:reduce){.hold .hq-mk{transition:opacity .2s}.hold .hq-mk.on::after{animation:none}}
+/* the phone: the question's words stand above its mark */
+@media (max-width:760px),(max-width:1099px) and (max-aspect-ratio:23/20),(max-width:1099px) and (max-height:519px){
+  .hold .hq-mk{width:30px;height:30px}
+  .hold .hq-mk svg{width:16px;height:16px}
+  .hold .hq-mk .tip,.hold .hq-mk.lt .tip{left:50%;right:auto;top:auto;bottom:calc(100% + 8px);transform:translate(-50%,4px);width:calc(var(--S)*.6);max-width:none;font-size:14px;padding:7px 10px;border:1px solid var(--hair);border-top:3px solid var(--qc);transition:opacity .35s,transform .35s}
+  .hold .hq-mk.lt .tip{left:auto;right:-10px;transform:translateY(4px)}
+  .hold .hq-mk.say .tip{opacity:1;transform:translate(-50%,0)}
+  .hold .hq-mk.lt.say .tip{transform:none}
+}

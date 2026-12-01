@@ -121,7 +121,7 @@ export default async function run() {
     /* the four walls, each tried on its block; each with its question, a way into the lab, and what people are trying (the blueprint's words) */
     const wall = (id, what, fn, timeout) => hp.evaluate(id => window.__hold.go(id), id).then(() => play(what, fn, id, timeout));
     await wall('leak', 'the leak cannot be tried', () => { const r = window.__p('leak').querySelector('input[type=range]'); if (r && r.value !== '240') { r.value = '240'; r.dispatchEvent(new Event('input', { bubbles: true })); } return !!window.__hold.S.tried.switch; });
-    await play('a wall stands without its question, its way into the lab and what people are trying', () => { const s = document.querySelector('#hd-root .sec[data-id="leak"]'); return s.querySelector('.w-q p').textContent.length > 20 && !!s.querySelector('a[href^="#/"]') && !!s.querySelector('.w-ways button[data-way]:not([hidden]) b').textContent; });
+    await play('a tried wall does not earn its question as one mark on its picture, or its card lacks its way into the lab and what people are trying', () => { const s = document.querySelector('#hd-root .sec[data-id="leak"]'), m = window.__p('leak').querySelectorAll('.hq-mk.on'); return m.length === 1 && /^#\/q\//.test(m[0].getAttribute('href')) && !!s.querySelector('.card a[href^="#/"]') && !!s.querySelector('.w-ways button[data-way]:not([hidden]) b').textContent; });
     await wall('distance', 'the distance cannot be tried', () => { const b = window.__p('distance').querySelectorAll('.seg button'); if (b[2] && !window.__hold.S.tried.memory) { b[1].click(); b[2].click(); } return !!window.__hold.S.tried.memory; });
     await wall('power', 'the power cannot be tried', () => { const b = window.__p('power').querySelector('.pbtn'); if (b && !window.__hold.S.tried.power) b.click(); return !!window.__hold.S.tried.power; });
     await wall('price', 'the price cannot be tried', () => { const b = window.__p('price').querySelectorAll('.seg button'); if (b[1] && !window.__hold.S.tried.cost) b[1].click(); return !!window.__hold.S.tried.cost; });
@@ -216,6 +216,8 @@ export default async function run() {
   await ownCards();
   await wallCard();
   await mended();
+  await earned();
+  await firstMoment();
 }
 
 /* the address says where the camera is, and what you did is kept (#418, #419): a block and a year are written into the
@@ -396,10 +398,12 @@ async function apart() {
       const hit = (a, b) => a.left < b.right - .5 && b.left < a.right - .5 && a.top < b.bottom - .5 && b.top < a.bottom - .5;
       const say = e => '"' + (e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 30) + '"';
       window.__apart = () => { const live = document.querySelector('#hd-root .dblk.live'), bad = []; if (!live) return ['no block under the camera'];
-        const pl = live.querySelector('.plate'), T = texts(pl, .05).map(t => ({ ...t, g: grp(t.el) }));
+        const pl = live.querySelector('.plate'), T = texts(pl, .05).filter(t => !t.el.closest('.hq-mk')).map(t => ({ ...t, g: grp(t.el) }));
         for (let i = 0; i < T.length; i++) for (let j = i + 1; j < T.length; j++) { const a = T[i].g, b = T[j].g; if (a !== b && !a.contains(b) && !b.contains(a) && hit(T[i].r, T[j].r)) bad.push(say(a) + ' touches ' + say(b)); }
         /* the numbers: on the block (settled where they go), and on the cards (where nothing covers them) */
-        const mks = [...document.querySelectorAll('#hd-root .b-mk.on')].filter(m => eff(m) > .5);
+        const mks = [...document.querySelectorAll('#hd-root .b-mk.on')].filter(m => eff(m) > .5), hq = [...live.querySelectorAll('.hq-mk.on')].filter(m => eff(m) > .5);
+        /* a block's earned question (#637): its mark beside its part, on no word of the block */
+        for (const m of hq) { const r = m.getBoundingClientRect(), t = T.find(t => hit(r, t.r)); if (t) bad.push('the question\'s mark lies on ' + say(t.g)); }
         for (const m of mks) { const r = m.getBoundingClientRect(), cs = getComputedStyle(m), P = m.parentElement.getBoundingClientRect();
           if (r.width < m.offsetWidth * .95 || Math.abs(parseFloat(cs.left) - parseFloat(m.style.left) / 100 * P.width) > 1 || Math.abs(parseFloat(cs.top) - parseFloat(m.style.top) / 100 * P.height) > 1) return ['a number is still on its way']; }
         const ns = [...document.querySelectorAll('#hd-root .card .n')].filter(m => { if (eff(m) < .5) return false; const r = m.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!e && m.contains(e); });
@@ -616,4 +620,79 @@ async function mended() {
     if (r && r.value === '0') { r.value = '120'; r.dispatchEvent(new Event('input', { bubbles: true })); } return b && +getComputedStyle(b.querySelector('.dv')).opacity < .05; }, null, { timeout: 15000 }).then(() => true, () => false)))
     problems.push(tag + ': after its dial is moved, the leak keeps its red edge (' + (await edge()) + ')');
   await ctx.close();
+}
+
+/* a block's one card (#637): at rest no core question and no "question behind it"; once tried, the eight blocks with a
+   question show its one mark on their picture (opening #/q/<id>), levels and eras none; a sentence under the pointer
+   lights its part on the picture */
+async function earned() {
+  const { browser3d, base, problems } = S, tag = 'home: a block earns its question';
+  const ctx = await browser3d.newContext({ viewport: { width: 1280, height: 800 }, colorScheme: 'dark' });
+  const ep = await ctx.newPage(); ep.on('pageerror', e => problems.push(tag + ': ' + e.message));
+  await ep.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.removeItem('osl-hold'); } catch (e) { /* no storage */ } });
+  await ep.goto(base + 'index.html#/hold/leak');
+  if (!(await ep.waitForFunction(() => window.__hold && window.__hold.state().laid, null, { timeout: 30000 }).then(() => true, () => false))) { problems.push(tag + ': the page does not open'); await ctx.close(); return; }
+  const TRY = { leak: "const r = p.querySelector('input.rng'); if (r) { r.value = '120'; r.dispatchEvent(new Event('input', { bubbles: true })); }",
+    distance: "const b = p.querySelectorAll('.seg button'); if (b[1]) b[1].click();", power: "const b = p.querySelector('.pbtn'); if (b) b.click();",
+    price: "const b = p.querySelectorAll('.seg button'); if (b[1]) b[1].click();", next: "const b = p.querySelector('.pbtn'); if (b && !b.disabled) b.click();",
+    levels: "const b = p.querySelectorAll('.seg button'); if (b[1]) b[1].click();", eras: "const b = p.querySelectorAll('.seg button'); if (b[1]) b[1].click();",
+    arr: "const b = p.querySelectorAll('.seg button'); if (b[1]) b[1].click();", machine: "const t = p.querySelector('.mtile:not([disabled])'); if (t) t.click();",
+    island: "const r = p.querySelector('.sk-r'); if (r) r.dispatchEvent(new PointerEvent('pointerover', { bubbles: true }));" };
+  const ASKS = ['leak', 'distance', 'power', 'price', 'next', 'arr', 'machine', 'island'];
+  for (const id of Object.keys(TRY)) {
+    const at = () => `(() => { const H = window.__hold, s = H.state(); if (s.cur !== '${id}' || s.fly) { if (!s.fly) H.go('${id}'); return false; } return document.querySelector('#hd-root .dblk .plate[data-id="${id}"]').closest('.dblk'); })()`;
+    const rest = await ep.waitForFunction(`(() => { const p = ${at()}; if (!p) return false; const sec = document.querySelector('#hd-root .sec[data-id="${id}"]');
+      return { mk: p.querySelectorAll('.hq-mk.on').length, behind: /question behind/i.test(sec.textContent), lit: !!p.querySelector('.pl-lit') || 'wait' }; })()`, null, { timeout: 20000 }).then(h => h.jsonValue(), () => null);
+    if (!rest) { problems.push(tag + ': the camera does not come to ' + id); continue; }
+    if (rest.mk) problems.push(tag + ': ' + id + ' shows its question before it is tried');
+    if (rest.behind) problems.push(tag + ': ' + id + ' still says "the question behind it"');
+    /* a sentence under the pointer lights its part */
+    const lit = await ep.waitForFunction(`(() => { const p = ${at()}; if (!p) return false; const s = document.querySelector('#hd-root .sec[data-id="${id}"] .w-say [data-pt="2"]');
+      if (s) s.dispatchEvent(new MouseEvent('mouseover', { bubbles: true })); const l = p.querySelector('.pl-lit.on'); return !!l && l.offsetWidth > 4; })()`, null, { timeout: 10000 }).then(() => true, () => false);
+    if (!lit) problems.push(tag + ': at ' + id + ' a sentence under the pointer lights nothing on the picture');
+    const want = ASKS.includes(id) ? 1 : 0;
+    const ok = await ep.waitForFunction(`(() => { const p = ${at()}; if (!p) return false; ${TRY[id]} const m = p.querySelectorAll('.hq-mk.on'); return m.length === ${want} && (!m.length || m[0].getAttribute('href').startsWith('#/q/')); })()`, null, { timeout: 15000 }).then(() => true, () => false);
+    if (!ok) problems.push(tag + ': once ' + id + ' is tried, its picture does not show ' + (want ? 'its question\'s one mark' : 'no mark'));
+  }
+  await ctx.close();
+}
+
+/* the first moment (#685): a first visit to #/ opens on the drag through scale, which ends on the landing and is not
+   shown again; a browser set for the checks (osl-quality) sees it only when asked (?first=1). In four languages, at a
+   phone's width, its question, ruler and words stand clear of the square and of each other, with no sideways scroll */
+async function firstMoment() {
+  const { browser3d, base, problems } = S, tag = 'home: the first moment';
+  const ctx = await browser3d.newContext({ viewport: { width: 1280, height: 800 }, colorScheme: 'dark', reducedMotion: 'reduce' });
+  const fp = await ctx.newPage(); fp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+  await fp.addInitScript(() => { try { localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } });
+  await fp.goto(base + 'index.html#/');
+  if (!(await fp.waitForFunction(() => !!window.__first && !!document.querySelector('#hd-root .hf .hf-q h2') && document.querySelector('#hd-root .hf .hf-q h2').textContent.length > 8, null, { timeout: 30000 }).then(() => true, () => false))) problems.push(tag + ': a first visit to #/ does not open on the drag through scale');
+  else {
+    if (!(await fp.waitForFunction(() => { window.__first.set(5); return !document.querySelector('#hd-root .hf') && window.__hold.state().lands; }, null, { timeout: 20000 }).then(() => true, () => false))) problems.push(tag + ': dragged down to the atoms, it does not end on the landing');
+    await fp.reload();
+    const again = await fp.waitForFunction(() => window.__hold && window.__hold.state().laid && document.documentElement.dataset.preload ? { wait: document.getElementById('hd-root').classList.contains('hf-wait'), hf: !!document.querySelector('#hd-root .hf') } : null, null, { timeout: 30000 }).then(h => h.jsonValue(), () => null);
+    if (!again || again.wait || again.hf) problems.push(tag + ': once finished, it comes back on the next visit');
+  }
+  await ctx.close();
+  for (const l of ['en', 'fr', 'es', 'zh']) {
+    const pc = await browser3d.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, colorScheme: 'light' });
+    const pp = await pc.newPage(); pp.on('pageerror', e => problems.push(tag + ' ' + l + ': ' + e.message));
+    await pp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.removeItem('osl-hold'); } catch (e) { /* no storage */ } });
+    await pp.goto(base + 'index.html?lang=' + l + '&first=1#/');
+    const laid = await pp.waitForFunction(() => { const q = document.querySelector('#hd-root .hf .hf-q h2'), t = document.querySelectorAll('#hd-root .hf .hf-tick'), r = document.querySelector('#hd-root .hf .hf-read span');
+      if (!q || t.length !== 6 || !r || !r.textContent) return null; const hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom, bad = [];
+      const box = e => e.getBoundingClientRect(), sq = document.querySelector('#hd-root .dblk.cur .plate'), s = sq && box(sq);
+      if (document.documentElement.scrollWidth > innerWidth + 1) bad.push('it scrolls sideways');
+      if (s && hit(box(q), s)) bad.push('the question lies over the square');
+      const tb = [...t].map(e => [...e.childNodes].filter(n => n.nodeType === 3).map(n => { const g = document.createRange(); g.selectNodeContents(n); return g.getBoundingClientRect(); })[0]).filter(b => b && b.width > 1);
+      for (let i = 1; i < tb.length; i++) if (hit(tb[i - 1], tb[i])) bad.push('two of the ruler\'s levels touch');
+      for (const b of tb) if (b.left < 0 || b.right > innerWidth) bad.push('a level of the ruler is cut by the window');
+      return bad; }, null, { timeout: 30000 }).then(h => h.jsonValue(), () => ['it does not open with ?first=1']);
+    if (laid.length) problems.push(tag + ' ' + l + ' at 390 px: ' + [...new Set(laid)].join('; '));
+    if (l === 'en') { /* Skip ends it, and the visit remembers */
+      const skipped = await pp.waitForFunction(() => { const b = document.querySelector('#hd-root .hf .hf-skip'); if (b) { b.click(); return false; } try { return !!(JSON.parse(localStorage.getItem('osl-hold') || '{}').first); } catch (e) { return false; } }, null, { timeout: 15000 }).then(() => true, () => false);
+      if (!skipped) problems.push(tag + ': Skip does not end it, or the visit does not remember it');
+    }
+    await pc.close();
+  }
 }
