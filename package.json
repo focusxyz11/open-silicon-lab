@@ -8,6 +8,7 @@
   "scripts": {
     "start": "node scripts/serve.mjs 8000",
     "test": "node --test tests/*.test.mjs",
+    "reality": "node scripts/reality.mjs",
     "test:browser": "node scripts/smoke.mjs",
     "check": "node scripts/check.mjs",
     "mcp": "node scripts/mcp.mjs",
