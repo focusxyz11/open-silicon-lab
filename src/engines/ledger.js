@@ -89,7 +89,8 @@
 import TC from './tinychip.js';
 import { build, projectOf } from './design.js';
 import { NEEDS } from '../data/build.js';
-import { DEPTHS, STOPS, REPO } from '../data/weave.js';
+import { DEPTHS as LEVELS, STOPS, REPO } from '../data/weave.js';
+import { RUNGS } from '../data/path.js';
 import { budget, problem, PLAN, JOB } from './budget.js';
 import { machine as runMachine, beats as machineBeats } from './machine.js';
 import { needOf as machineNeed } from '../data/blocks.js';
@@ -102,6 +103,11 @@ import { DAY_CAP, PAST } from '../data/field.js';
 import { isPart } from './lineage.js';
 import { checkable as realityJob, partIdOf, TOOLS as REALITY_TOOLS } from './reality.js';
 
+/* where a question can be asked (#675): every level of the lab (the dive, the line, the studio: src/data/weave.js
+   DEPTHS) and every rung of your stack, atom to mind (src/data/path.js RUNGS), so a question about the machine or the
+   mind has a home too. Derived, never listed by hand, so the ledger and the stack cannot drift; the open port lists
+   the same (src/engines/api.js) */
+export const DEPTHS = Object.freeze([...new Set(Object.keys(LEVELS).concat(RUNGS))]);
 export const KINDS = ['design', 'break', 'try', 'question', 'report', 'fix', 'gene', 'purpose', 'reality'];
 /* what a report says about the lab */
 export const SAYS = ['wrong', 'confusing', 'broken', 'better'];
@@ -402,7 +408,7 @@ export function checkEntry(e, W) {
     return { ok: true, facts: { agrees: e.agrees, delta: e.delta } };
   }
   /* a question: it must have a home, be a question, and say what was noticed */
-  if (!own(DEPTHS, e.at)) return no('home');
+  if (typeof e.at !== 'string' || !DEPTHS.includes(e.at)) return no('home');
   if (e.under != null && (!own(STOPS, e.under) || e.under.split('.')[1] !== e.at)) return no('under');
   if (e.part != null && !word(e.part)) return no('home');
   if (!plain(e.q, 15, 160) || !/\?\s*$/.test(e.q)) return no('question');
