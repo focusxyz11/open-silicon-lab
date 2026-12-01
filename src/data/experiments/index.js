@@ -39,8 +39,9 @@ import divide from './divide.js';
 import life from './life.js';
 import scale from './scale.js';
 import { LAB_CHALLENGES } from '../labs/index.js';
+import { NEED_CHALLENGES } from '../blocks.js';
 
 export const BY_WORLD = { think, strange, limit, fail, idea, make, know, open, divide, life, scale };
-/* the labs' challenges join the experiments they name, after the experiment's own */
-for (const L of Object.values(BY_WORLD)) for (const x of L) { const more = LAB_CHALLENGES.filter(c => c.exp === x.id).map(c => c.id); if (more.length) x.ch = (x.ch || []).concat(more); }
+/* the labs' challenges, and each need's machine (src/data/blocks.js NEED_CHALLENGES), join the experiments they name, after the experiment's own */
+for (const L of Object.values(BY_WORLD)) for (const x of L) { const more = LAB_CHALLENGES.concat(NEED_CHALLENGES).filter(c => c.exp === x.id).map(c => c.id); if (more.length) x.ch = (x.ch || []).concat(more); }
 export const EXPERIMENTS = Object.entries(BY_WORLD).flatMap(([world, L]) => L.map(x => Object.assign({ world }, x)));

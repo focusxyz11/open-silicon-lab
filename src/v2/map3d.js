@@ -19,10 +19,10 @@ import { CORNERS, HOUSE } from '../data/studio.js';
 import { PLACES, partName, ISLE_COAST, ISLE_ROAD, ISLE_YAW, LINE_EYE } from '../data/views3d.js';
 import { LABS } from '../data/labs/index.js';
 
-/* what each lab grows, from its own file (src/v2/growers/<lab>.js): { <growth>: { at, grow } }, fetched beside the island;
+/* what each lab grows, and each need's machine (src/v2/growers/machines.js, #674), from its own file (src/v2/growers/<lab>.js): { <growth>: { at, grow } }, fetched beside the island;
    a lab's growth won before they are in is built the moment they are */
 let LAB_GROWERS = {};
-const labGrowers = Promise.all(LABS.map(l => import('./growers/' + l.name + '.js').then(m => m.default))).then(L => (LAB_GROWERS = Object.assign({}, ...L)));
+const labGrowers = Promise.all(LABS.map(l => l.name).concat('machines').map(n => import('./growers/' + n + '.js').then(m => m.default))).then(L => (LAB_GROWERS = Object.assign({}, ...L)));
 
 /* where every place stands, and how close the camera comes: plain data, kept in src/data/views3d.js */
 export { PLACES };

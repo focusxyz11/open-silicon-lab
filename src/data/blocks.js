@@ -2,12 +2,9 @@
    needs a machine is assembled for. Data only, no words: the words are machines.* in src/i18n/en/. The engine
    that checks and scores a machine is src/engines/machine.js.
 
-   There is no standard computer here. A machine is a few blocks joined for one need, and each block takes the form
-   that need calls for: as software (run on a core, it can change at any time), as a circuit (far cheaper to run,
-   fixed once made), as new matter: a kind of matter beyond today's chip (src/data/inventions.js), each resting on
-   claims that say how sure they are, or as liquid hardware: a fabric rewired after it is made, exact like a circuit
-   and changeable like software (src/data/liquid.js). Where the line between hardware and software falls is chosen per need, by people or by
-   an agent, and the engine shows what every choice gains and fixes in place.
+   There is no standard computer here: a machine is a few blocks joined for one need, each in the form that need calls
+   for: software (run on a core), a circuit, new matter (src/data/inventions.js) or liquid hardware (src/data/liquid.js).
+   Where the line between them falls is chosen per need (docs/MACHINES.md, "Why it is open").
 
    PORTS: the kinds of thing that flow between blocks. A port joins only a port of the same kind.
    BLOCKS: what anyone can add. Each has its ports (in, out), the forms it can take (software, circuit; the kinds of new
@@ -64,14 +61,16 @@ export const NEEDS = [
 ];
 export const needOf = id => NEEDS.find(n => n.id === id) || null;
 
-/* GOALS: one challenge per need, played on the machine in Do mode (src/v2/machines.js) and checked by the engine
-   (src/engines/machine.js play, bestFor). Each has two goals: the first is always to meet the need's rules with the
-   least energy; the second adds a harder rule of its own: every try back within a week (days, the most days a try may
-   take if a guess fails), or more parts that must be exact (exact). Energy, as everywhere here, counts only what is in
-   products or shown in a lab. */
+/* GOALS: each need's challenge, played on the machine in Do mode (src/v2/machines.js) and checked by the engine
+   (src/engines/machine.js play, bestFor): first its rules with the least energy, then a harder rule: every try back
+   within a week (days, if a guess fails), or more parts exact (exact). Only what is in products or shown in a lab counts.
+   NEED_CHALLENGES: those challenges for the loop (src/v2/loop.js; #674, docs/MACHINES.md), won when every goal is. */
 export const GOALS = {
   hearing: [{ id: 'least' }, { id: 'week', days: 7 }],
   wildfire: [{ id: 'least' }, { id: 'week', days: 7 }],
   rover: [{ id: 'least' }, { id: 'exact', exact: ['nav'] }],
   radio: [{ id: 'least' }, { id: 'week', days: 7 }]
 };
+export const NEED_CHALLENGES = [['hearing', 'divide.need', 'divide-need'], ['wildfire', 'life.block', 'life-event'], ['rover', 'fail.gate', 'fail-margin'], ['radio', 'idea.need', 'idea-job']]
+  .map(([m, opens, exp]) => ({ id: 'machine-' + m, step: 'design', place: 'lab', kind: 'machine', machine: m, grows: 'lab-' + m, opens, exp }));
+export const needWon = (n, won) => !!GOALS[n] && GOALS[n].every(g => !!won && !!won[n + '.' + g.id]);

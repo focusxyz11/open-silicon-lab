@@ -21,11 +21,12 @@
 
    machines(el, ctx) draws into el; each need keeps its state for the visit. ctx: { need, sub ('do' or a layer), go(need,
    sub), FACT (facts.json by id, optional), and, to keep attempts (optional): world() (the ledger with your drafts),
-   keep(need, plan, el), slip(id), slipClick(ev, done), refusal(r), signHtml() }. */
+   keep(need, plan, el), slip(id), slipClick(ev, done), refusal(r), signHtml(), and, to count a need won as a challenge
+   done (optional): won(need), called once every goal of the need is won. */
 import { still, phone as narrow } from '../core/ui.js';
 import { esc } from '../core/esc.js';
 import { t, fmtNum } from '../core/i18n.js';
-import { BLOCKS, NEEDS, FORMS, GOALS, blockOf, needOf } from '../data/blocks.js';
+import { BLOCKS, NEEDS, FORMS, GOALS, blockOf, needOf, needWon } from '../data/blocks.js';
 import { mattersFor, STATUS } from '../data/inventions.js';
 import { liquidsFor, liquidOf, FALLBACK } from '../data/liquid.js';
 import * as M from '../engines/machine.js';
@@ -561,6 +562,8 @@ export function machines(el, ctx) {
     PLAY = null;
     const m = M.machine(id, view.plan, view.guesses), doing = view.mode === 'do';
     if (doing) { const G = playNow(); if (G.won && !WON[goalKey(view.goal)]) { WON[goalKey(view.goal)] = 1; saveWon(); } }
+    /* every goal of the need won: its challenge is won like any other (src/data/blocks.js NEED_CHALLENGES, #674) */
+    if (ctx.won && needWon(id, WON)) ctx.won(id);
     const act = document.activeElement, keepFocus = act && el.contains(act) ? ['data-mform', 'data-mpart', 'data-mlayer', 'data-mmode', 'data-mfab', 'data-mgoal', 'data-mneed'].map(a => [a, act.getAttribute(a)]).find(x => x[1] != null) : null;
     wasVertical = narrow();
     el.innerHTML = '<article class="mach' + (doing ? ' mdoing' : '') + '">' + headHtml() + stageHtml(m) +
