@@ -179,7 +179,7 @@ follows (the same energy faster on less silicon), and its heat catch, imec's +14
 (`hotOf`, the same number as its heat-limit what-if). In one carry it raises the clock, the density and the hotspot heat;
 at 1 V under a plate its hotspots bind first and it runs slower than with power from the front. Left: Intel's
 delivery-loss model (useful share of input power 66% at 1 kW to 42% at 5 kW) is far above the carry's small machine and
-is not counted; `E_WIRE1` in the tiers model stays a guess, unchanged.
+is not counted; `E_WIRE1` in the tiers model stays a guess, unchanged. Since #748 (2 December 2026) Your stack offers it at the chip rung, *How the chip is fed*, from the front or from the back, with its catch said under the choice (the bond station's step and the hotter spots); choosing it is a dial let go, and what moved most names it with its evidence: the test chip measured, the maker's claim, the heat price, and the wafer cost as the model's guess (`src/v2/stack/diffs.js` `evidenceOf`).
 
 **Memory devices and where memory sits** (#697, 1 December 2026). A bit from memory has stopped getting cheaper (ETH's
 independent model: HBM4 at 6.24 to 6.73 pJ a bit, flat against HBM3E, `mem-hbm4-eth`; `MEM_BESIDE` = 7 sits within 12%

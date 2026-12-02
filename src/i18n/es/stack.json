@@ -511,5 +511,16 @@
  "sk.ev.beol": "el límite de calor del cableado",
  "sk.ev.bond": "la energía que cuesta una unión por bit",
  "sk.ev.trip": "lo corto que se vuelve el trayecto a la memoria",
- "sk.ev.source": "fuente"
+ "sk.ev.source": "fuente",
+ "sk.ctl.power": "Cómo se alimenta el chip",
+ "sk.power.front": "Por delante",
+ "sk.power.front.d": "La energía baja por las mismas capas de cableado que las señales, como en los chips de hoy.",
+ "sk.power.back": "Por detrás",
+ "sk.power.back.d": "La energía entra por la parte de atrás del silicio y deja el cableado de delante a las señales.",
+ "sk.power.catch.front": "La forma de hoy: energía y señales comparten el cableado sobre los interruptores, y parte del voltaje se pierde al bajar.",
+ "sk.power.catch.back": "La pega: la oblea se une a un soporte, se da la vuelta y se adelgaza (la estación de unión), lo que cuesta un paso, y los puntos más calientes se calientan más con el silicio adelgazado debajo.",
+ "sk.ev.bspdn.test": "la alimentación por detrás en un chip de prueba",
+ "sk.ev.bspdn.claim": "lo que el fabricante dice que aporta",
+ "sk.ev.bspdn.heat": "su precio en calor",
+ "sk.ev.bspdn.cost": "lo que el paso extra cuesta a una oblea"
 }

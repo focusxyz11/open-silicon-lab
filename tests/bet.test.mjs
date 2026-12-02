@@ -93,11 +93,19 @@ test('test it, or prove it: only proofs where they are cheap and tests for the r
   assert.deepEqual(B.normalBetOf('prove', { tests: 2, proved: 999, guess: 1 }), { tests: 2, proved: 0, guess: 1 });
 });
 
-test("Jevons' bet: a better chip alone uses more energy, a limit alone serves fewer answers, and the goal needs both", () => {
+test("Jevons' bet: the appetite decides whether efficiency saves, and with an eager world the goal needs a chip and a limit", () => {
   const free = B.CAP.length - 1;
-  /* with no limit every better chip makes the world's energy rise: the paradox */
-  for (let e = 1; e < B.EFF.length; e++) assert.ok(B.jevons(e, free).energy > B.jevons(e - 1, free).energy, 'efficiency alone saved energy');
-  assert.equal(B.jevonsAnswer(), 'more');
+  /* with no limit, a better chip cuts the energy where the world asks little more, leaves it level in step, and makes it
+     rise where it asks far more (the paradox is one outcome, not the premise, #728) */
+  for (const a of B.ASKS) for (let e = 1; e < B.EFF.length; e++) {
+    const now = B.jevons(e, free, a).energy, before = B.jevons(e - 1, free, a).energy;
+    if (a < 1) assert.ok(now < before, a + ': efficiency did not save'); else if (a === 1) assert.ok(Math.abs(now - before) < 1e-9, '1: not level'); else assert.ok(now > before, a + ': no rebound');
+  }
+  assert.deepEqual(B.ASKS.map(a => B.jevonsAnswer(a)), ['less', 'less', 'same', 'more', 'more']);
+  assert.equal(B.askOf({ ask: null }), B.ASK); assert.equal(B.askOf({ ask: 0 }), B.ASKS[0]);
+  /* a world that hardly asks more never wants eight times the answers: the card says so */
+  assert.equal(B.jevonsReachable(B.ASKS[0]), false);
+  for (const a of B.ASKS.slice(1)) assert.ok(B.jevonsReachable(a), a + ' cannot reach the goal');
   /* the energy is the answers times what each draws, never past the limit; the turbines count it */
   for (let e = 0; e < B.EFF.length; e++) for (let c = 0; c < B.CAP.length; c++) { const J = B.jevons(e, c);
     assert.ok(Math.abs(J.energy - J.answers * J.e) < 1e-12); assert.ok(J.energy <= J.cap + 1e-12); assert.ok(J.answers <= J.asked + 1e-12); assert.ok(Math.abs(J.turbines - J.energy * B.TURBINES) < 1e-9); }
@@ -108,7 +116,9 @@ test("Jevons' bet: a better chip alone uses more energy, a limit alone serves fe
   assert.equal(B.checkJevons(B.J_START).ok, false);
   /* no winning setting sits on the edge of the goal */
   for (const [e, c] of pass) { const J = B.jevons(e, c); assert.ok(J.answers >= B.J_GOAL.minAnswers * 1.05 && J.energy <= B.J_GOAL.maxEnergy * 0.95); }
-  assert.deepEqual(B.normalBetOf('jevons', { eff: 9, charge: 2, guess: 2 }), { eff: B.J_START.eff, cap: B.J_START.cap, guess: 2 });
+  assert.deepEqual(B.normalBetOf('jevons', { eff: 9, charge: 2, guess: 2 }), { eff: B.J_START.eff, cap: B.J_START.cap, guess: 2, ask: null });
+  assert.deepEqual(B.normalBetOf('jevons', { guess: 1, ask: 3 }), { eff: B.J_START.eff, cap: B.J_START.cap, guess: 1, ask: 3 });
+  assert.equal(B.normalBetOf('jevons', { ask: 9 }).ask, null);
 });
 
 test('the batch bet: one person leaves the arithmetic idle, many people slow each other, and the goal needs both dials', () => {

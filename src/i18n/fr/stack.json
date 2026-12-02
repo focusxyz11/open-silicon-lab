@@ -511,5 +511,16 @@
  "sk.ev.beol": "la limite de chaleur du câblage",
  "sk.ev.bond": "l’énergie que coûte une liaison par bit",
  "sk.ev.trip": "à quel point le trajet vers la mémoire raccourcit",
- "sk.ev.source": "source"
+ "sk.ev.source": "source",
+ "sk.ctl.power": "Comment la puce est alimentée",
+ "sk.power.front": "Par l'avant",
+ "sk.power.front.d": "Le courant descend par les mêmes couches de câblage que les signaux, comme dans les puces d'aujourd'hui.",
+ "sk.power.back": "Par l'arrière",
+ "sk.power.back.d": "Le courant entre par l'arrière du silicium et laisse le câblage de l'avant aux signaux.",
+ "sk.power.catch.front": "La façon d'aujourd'hui : courant et signaux se partagent le câblage au-dessus des interrupteurs, et une part de la tension se perd en descendant.",
+ "sk.power.catch.back": "Le revers : la plaquette est collée à un support, retournée et amincie (la station de collage), ce qui coûte une étape, et les points les plus chauds chauffent davantage avec le silicium aminci dessous.",
+ "sk.ev.bspdn.test": "l'alimentation par l'arrière sur une puce de test",
+ "sk.ev.bspdn.claim": "ce que le fabricant dit qu'elle apporte",
+ "sk.ev.bspdn.heat": "son prix en chaleur",
+ "sk.ev.bspdn.cost": "ce que l'étape en plus coûte à une plaquette"
 }

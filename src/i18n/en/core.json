@@ -850,7 +850,7 @@
  "game.ch.prove.why": "Random tests are cheap, but a bug that shows once in ten billion inputs needs tens of billions of them. A proof by machine covers every input of a block at once, but it costs more, most of all for blocks full of control and memory.",
  "game.ch.jevons.t": "Jevons' bet: does a better chip save energy?",
  "game.ch.jevons.goal": "Let the world get at least 8 times as many answers as today, on less power than today: at most nine tenths of what the island's 13 turbines make now.",
- "game.ch.jevons.why": "Each better chip makes an answer cheaper, and when answers get cheaper people find more to ask. Whether the energy falls depends on which grows faster: the saving in each answer, or the asking.",
+ "game.ch.jevons.why": "Each better chip makes an answer cheaper; how much more people then ask is the open number. Whether the energy falls depends on which grows faster: the saving in each answer, or the asking.",
  "game.ch.agent.t": "Verify the agent",
  "game.ch.agent.goal": "An AI agent makes eight proposals: designs, programs, an estimate, a claim. Check each with the lab's own tools, then trust the sound ones and reject the flawed ones for their real flaw.",
  "game.ch.agent.why": "Agents now write designs, code and answers that read well and are often right. Who signs off when one is wrong? Some of these are right, so rejecting everything does not win.",
