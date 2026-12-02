@@ -7,7 +7,7 @@
    and Ask (its questions, and what people and agents have asked). There is no menu: the commons is the need, the
    place where the loop starts and comes back (the Lab, and its record, #/build); what you met and did is your log
    (#/log); the world around the island is the way out from it (#/ecosystem).
-   Routes: #/ (Hold, the first page: src/v2/hold.js; #/hold/<block> and #/hold/years/<year> where its camera is), #/blueprint (the blueprint: src/v2/home.js), #/stations (the station map: src/v2/stations.js), #/island (the island), #/place/<id>, #/place/datacentre/<level>, #/chip/<row>/build (inside a chip, layer by layer: the dive's levels as made),
+   Routes: #/ (Hold, the first page: src/v2/hold.js; #/hold/<block> and #/hold/years/<year> where its camera is), #/blueprint (the blueprint: src/v2/blueprint.js), #/stations (the station map: src/v2/stations.js), #/island (the island), #/place/<id>, #/place/datacentre/<level>, #/chip/<row>/build (inside a chip, layer by layer: the dive's levels as made),
    #/board (one board, with a story that drives it), #/dive/<depth>[/<world>] (the dive), #/line/<step> (the factory),
    #/studio/<level>, #/bench/<level>[/<challenge>] (the studio), #/do/<challenge>, #/ask/<thread>/<depth>, #/on/<lens|do>/<address> (a face open), #/supply, #/log, #/build,
    #/ecosystem. Words are read with t(). */
@@ -382,13 +382,13 @@ export function start() {
       field: () => beyond().then(b => b.fieldSummary()) }); /* once it has drawn: the styles of what a tap opens there (its sources), then the idle preload */
       return Promise.resolve(hold.show()).then(() => afterPaint(() => { preloadHome(); needStyles('holdnotes', 'holdcard'); })); }); }
   function showHome0() { hideViews(); hideIsland(); if (!sheet.hidden) closeSheet(); loading(false); }
-  /* ---- the blueprint (#/blueprint, src/v2/home.js): the first page before Hold, the whole chip innovation ecosystem as
+  /* ---- the blueprint (#/blueprint, src/v2/blueprint.js): the first page before Hold, the whole chip innovation ecosystem as
      one wheel, in four languages; loaded when it is first opened ---- */
   const blueprintEl = $('blueprint');
   let blueprint = null;
   function showBlueprint() {
     showHome0(); if (hold) hold.hide(); if (stations) stations.hide(); const n = V.routeN;
-    return Promise.all([import('./home.js'), needWords('blueprint', 'shared'), needStyles('blueprint')]).then(([m]) => { if (n !== V.routeN) return; if (!blueprint) blueprint = m.createHome(blueprintEl, { still }); blueprint.show(); });
+    return Promise.all([import('./blueprint.js'), needWords('blueprint', 'shared'), needStyles('blueprint')]).then(([m]) => { if (n !== V.routeN) return; if (!blueprint) blueprint = m.createHome(blueprintEl, { still }); blueprint.show(); });
   }
   /* ---- the station map (#/stations, src/v2/stations.js): the first page before the blueprint, every station of the lab
      joined round a chip's life, with its toys and paths by subject; loaded when it is first opened ---- */

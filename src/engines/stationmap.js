@@ -1,7 +1,7 @@
-/* The map's engine (the station map, src/v2/stations.js; the first page before the blueprint): what is joined to what, what a question runs through, and the
-   small simulations at the top of the page. Pure functions over src/data/home.js, so the tests can check them and the
+/* The map's engine (the station map, #/stations, src/v2/stations.js; the first page before the blueprint): what is joined to what, what a question runs through, and the
+   small simulations at the top of the page. Pure functions over src/data/stationmap.js, so the tests can check them and the
    view only draws. */
-import { STATIONS, LINES, THREADS, WAYS, TOYS } from '../data/home.js';
+import { STATIONS, LINES, THREADS, WAYS, TOYS } from '../data/stationmap.js';
 import { TWINS } from '../data/atlas.js';
 import { TRENDS } from '../data/trends.js';
 

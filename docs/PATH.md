@@ -399,6 +399,8 @@ All of it shares **one record of your chip** (`docs/CHIP.md`): the design, the c
 the carry, read and written by every part; the studio's drafted die and the line's stations are designed in
 `docs/prototypes/studio-fab/` (27 November 2026).
 
+The chip as made shows what a billion of its transistors cost (#770): the carry's `rungs.chip.more.die.perBillion` (the Test station's own figure, dollars, kept with the die and not in the hands, #749), listed with the cost of a good chip, the yield and the die in `faces.js` `figsOf`, under the rung's mark (computed from the line); it moves with the line's care and the die's area.
+
 ## Building it
 
 Each line is meant to become one task issue, in order.

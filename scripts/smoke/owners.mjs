@@ -60,7 +60,7 @@ export const OWNERS = [
   ['src/styles/holdnotes.css', ['home']],
   ['scripts/smoke/home.mjs', ['home']],
 
-  ['src/v2/home.js', ['blueprint']],
+  ['src/v2/blueprint.js', ['blueprint']],
   ['src/data/blueprint.js', ['blueprint']],
   ['src/engines/blueprint.js', ['blueprint']],
   ['src/styles/blueprint.css', ['blueprint']],

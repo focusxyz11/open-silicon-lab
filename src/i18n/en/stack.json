@@ -571,5 +571,6 @@
  "sk.src.alone": "One person at a time",
  "sk.src.served": "{n} people's prompts served together",
  "sk.src.differs": "One assumption differs between them: how many people's prompts share each reading of the weights from memory. They are about {r} times apart. Which one should the lab start from?",
- "sk.src.differsShort": "About {r} times apart, from one assumption: how many prompts share each reading of the weights."
+ "sk.src.differsShort": "About {r} times apart, from one assumption: how many prompts share each reading of the weights.",
+ "sk.ff.perBillion": "cost of a billion transistors"
 }

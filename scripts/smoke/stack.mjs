@@ -379,6 +379,7 @@ export default async function run() {
   await backPower();
   await evidence();
   await source();
+  await perBillion();
 }
 
 /* hold means carry (#579): from the first page's last block, holding its picture carries the square into your stack with
@@ -668,5 +669,29 @@ async function source() {
     if (!mind) problems.push(tag + ': the mind\'s card does not show the two rival models of one answer\'s energy, each with its mark');
     if (await sp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) problems.push(tag + ': the stack scrolls sideways');
     await sp.close();
+  }
+}
+
+/* the chip as made shows what a billion of its transistors cost (#770), the Test station's figure the carry keeps with the die, and it moves with the line's care */
+async function perBillion() {
+  const { browser3d, base, problems } = S;
+  for (const [w, h, scheme] of [[1280, 820, 'dark'], [390, 844, 'light']]) {
+    const tag = 'stack cost ' + w, cp = await browser3d.newPage({ viewport: { width: w, height: h }, colorScheme: scheme, reducedMotion: 'reduce' });
+    cp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await cp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-stack'); localStorage.removeItem('osl-stack-seen'); localStorage.removeItem('osl-lang'); } catch (e) { /* no storage */ } });
+    await cp.goto(base + 'index.html#/stack/make/chip');
+    /* the figure on the card, read at each care of the line: redone until the card shows the carry's number */
+    const seen = care => cp.waitForFunction(c => { const v = window.__stack; if (!v || v.busy()) return null;
+      if (v.view.level !== 'rung' || v.face() !== 'make') { location.hash = '#/stack/make/chip'; return null; }
+      if (v.carry().R.fab.care !== c) { v.setFine('care', c); return null; }
+      const look = document.querySelector('#stackv .skframe .modes3 [data-mode="look"]'); if (look && look.getAttribute('aria-selected') !== 'true') { look.click(); return null; }
+      const pb = v.carry().R.rungs.chip.more.die.perBillion, dd = [...document.querySelectorAll('#stackv .skframe .dock .sk-figs dt')].find(d => /billion/i.test(d.textContent));
+      const dollars = dd && dd.nextElementSibling ? dd.nextElementSibling.textContent : '';
+      return dd && isFinite(pb) && pb > 0 && /\d/.test(dollars) && Math.abs(parseFloat(dollars.replace(/[^0-9.]/g, '')) - pb) <= Math.max(0.006, pb * 0.005) ? { pb, dollars } : null; }, care, { timeout: 40000, polling: 700 }).then(r => r.jsonValue(), () => null);
+    const a = await seen(0), b = await seen(1);
+    if (!a || !b) problems.push(tag + ': the chip as made does not show the cost of a billion transistors, the carry\'s own figure: ' + JSON.stringify({ a, b }));
+    else if (a.pb === b.pb) problems.push(tag + ': the cost of a billion transistors does not move when the line\'s care does: ' + JSON.stringify({ a, b }));
+    if (await cp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) problems.push(tag + ': the stack scrolls sideways');
+    await cp.close();
   }
 }
