@@ -25,12 +25,17 @@
                         the hardware lottery's shape (Hooker 2020): a long wait under 5% for at least 60% of the time,
                         then past one half within the next 15%. checked: false if none in range has it, and then the
                         model's claims are the weaker for it; rare: how many of the settings drawn at random had it.
+     model(o)           the model as the shared engine runs it (src/engines/together.js, #801): its state, its step
+                        each period and its history; the loop, the fan, the shape check and the search are that
+                        engine's, so every level of the stack acting together uses the same ones.
    No English here: a view names the ids. Every figure the model leans on is a guess, with its range, in
    src/data/fidelity.js (WORLD_GUESSES); the constants below are those guesses' values today. Seeded: the same seed
    gives the same history, and nothing here calls Math.random. */
 
-/* the same seeded generator as src/engines/emerge.js (xorshift32) */
-export function rng(seed) { let s = (seed >>> 0) || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
+import { rng, HISTORIES, takers, run, fan as fanOf, median, shapeOf as shapeIn, search } from './together.js';
+
+/* the seeded generator and the fan's size live in the shared engine (src/engines/together.js, #801) */
+export { rng, HISTORIES };
 
 /* ---- the guesses (src/data/fidelity.js WORLD_GUESSES), today's values ---- */
 export const LEARN = 0.8;       // the cost above the limit kept at each doubling of units made (0.8: a fifth less)
@@ -43,7 +48,6 @@ export const GAP = 4;           // how many times dearer the newcomer is at the 
 
 /* ---- the structure (not dials) ---- */
 export const PERIODS = 120;      // the horizon, in periods (read as quarters of a year: 30 years)
-export const HISTORIES = 100;    // the fan
 export const MEMORY = 4;         // following looks at what others took over the last 4 periods
 export const FLOOR_SHARE = 0.02; // survived: more than 2% of this market still takes it ...
 export const LAST = 12;          // ... over the last 12 periods (it lives outside its niche)
@@ -92,46 +96,36 @@ export function choose(p, cost, share) {
 
 /* one history: the newcomer's share of each period's adopters in this market, and the two costs, period by period.
    Its niche is a market of its own (a first use that needs what only it does, as games were for graphics chips): what
-   it buys there teaches it (it counts in what it has made) but is not a share of this market */
-export function history(o = {}, seed = 1) {
-  const p = params(o), r = rng(Math.imul(seed, 2654435761) + 97), N = p.adopters, T = PERIODS;
-  const made = { inc: INC_MADE, neo: NEO_MADE };
-  const share = new Float64Array(T), cInc = new Float64Array(T), cNeo = new Float64Array(T);
-  let won = false;
-  for (let t = 0; t < T; t++) {
-    /* what others took over the last MEMORY periods (none before the start) */
-    let seen = 0; for (let j = Math.max(0, t - MEMORY); j < t; j++) seen += share[j];
-    const others = t ? seen / Math.min(t, MEMORY) : 0;
-    if (others > 0.5) won = true;
-    const c = costs(p, made), q = choose(p, c, others);
-    let neo = 0;
-    for (let i = 0; i < N; i++) if (r() < q) neo++;
-    const s = neo / N;
-    share[t] = s; cInc[t] = c.inc; cNeo[t] = c.neo;
-    made.neo += s + p.niche; made.inc += 1 - s;
-  }
-  let tail = 0; for (let t = T - LAST; t < T; t++) tail += share[t];
-  return { share, cost: { inc: cInc, neo: cNeo }, survived: tail / LAST > FLOOR_SHARE, won };
+   it buys there teaches it (it counts in what it has made) but is not a share of this market. model(o) is that history
+   as the shared engine runs it; history(o, seed) runs it once */
+export function model(o = {}) {
+  const p = params(o), N = p.adopters, T = PERIODS;
+  return {
+    periods: T,
+    start: () => ({ made: { inc: INC_MADE, neo: NEO_MADE }, share: new Float64Array(T), cInc: new Float64Array(T), cNeo: new Float64Array(T), won: false }),
+    step(st, t, r) {
+      /* what others took over the last MEMORY periods (none before the start) */
+      let seen = 0; for (let j = Math.max(0, t - MEMORY); j < t; j++) seen += st.share[j];
+      const others = t ? seen / Math.min(t, MEMORY) : 0;
+      if (others > 0.5) st.won = true;
+      const c = costs(p, st.made), s = takers(r, N, choose(p, c, others)) / N;
+      st.share[t] = s; st.cInc[t] = c.inc; st.cNeo[t] = c.neo;
+      st.made.neo += s + p.niche; st.made.inc += 1 - s;
+    },
+    end(st) {
+      let tail = 0; for (let t = T - LAST; t < T; t++) tail += st.share[t];
+      return { share: st.share, cost: { inc: st.cInc, neo: st.cNeo }, survived: tail / LAST > FLOOR_SHARE, won: st.won };
+    }
+  };
 }
-
-/* the median of each period across histories */
-function medianOf(curves, T) {
-  const m = new Float64Array(T), col = new Float64Array(curves.length);
-  for (let t = 0; t < T; t++) {
-    for (let i = 0; i < curves.length; i++) col[i] = curves[i][t];
-    col.sort(); const k = col.length;
-    m[t] = k % 2 ? col[(k - 1) >> 1] : (col[k / 2 - 1] + col[k / 2]) / 2;
-  }
-  return m;
-}
+export const history = (o = {}, seed = 1) => run(model(o), seed);
 
 /* k seeded histories: every share curve, the median, which survived (alive), the fractions that survive and win */
 export function fan(o = {}, k = HISTORIES, seed = 1) {
-  const runs = [];
-  for (let i = 0; i < k; i++) runs.push(history(o, seed * 1000 + i + 1));
+  const runs = fanOf(model(o), k, seed);
   const curves = runs.map(h => h.share);
   return {
-    curves, median: medianOf(curves, PERIODS),
+    curves, median: median(curves, PERIODS),
     alive: runs.map(h => h.survived), survived: runs.filter(h => h.survived).length / k, won: runs.filter(h => h.won).length / k,
     params: params(o)
   };
@@ -141,14 +135,7 @@ export function fan(o = {}, k = HISTORIES, seed = 1) {
    next 15% (both counted in periods of the horizon). Returns the shape's two numbers, whether it has it, and how far
    it is from it (miss: 0 when it has it; a curve that never passes one half is further off by how short it fell) */
 export const SHAPE = { low: 0.05, high: 0.5, wait: 0.6, rise: 0.15 };
-export function shapeOf(curve) {
-  const T = curve.length;
-  let t5 = -1, t50 = -1, top = 0;
-  for (let t = 0; t < T; t++) { top = Math.max(top, curve[t]); if (t5 < 0 && curve[t] >= SHAPE.low) t5 = t; if (t50 < 0 && curve[t] > SHAPE.high) t50 = t; }
-  const wait = (t5 < 0 ? T : t5) / T, rise = t5 >= 0 && t50 >= 0 ? (t50 - t5) / T : null;
-  const miss = Math.max(0, SHAPE.wait - wait) + (rise === null ? 1 + SHAPE.high - top : Math.max(0, rise - SHAPE.rise));
-  return { wait, rise, has: miss === 0, miss };
-}
+export const shapeOf = curve => shapeIn(curve, SHAPE);
 
 /* history as the checker: looks inside the guesses' ranges (passed in: WORLD_GUESSES, or { 'world-niche': [lo, hi],
    ... }) for a setting whose median history has the lottery's shape, over every guess but the number of adopters
@@ -160,23 +147,11 @@ export function shapeOf(curve) {
    plausible tells history's story, and its claims are the weaker for it */
 export const SEARCHED = ['learn', 'niche', 'follow', 'noise', 'edge', 'gap'];
 export function lottery(ranges, { samples = 300, walk = 300, k = 25, seed = 1 } = {}) {
-  const r = rng(Math.imul(seed, 40503) + 11);
   const box = SEARCHED.map(id => { const g = ranges[GUESS_OF[id]]; return g.range || g; });
   const at = u => params(Object.fromEntries(SEARCHED.map((id, i) => [id, box[i][0] + (box[i][1] - box[i][0]) * u[i]])), ranges);
-  const confirm = p => { const F = fan(p, HISTORIES, 1), shape = shapeOf(F.median); return shape.has ? { survived: F.survived, won: F.won, shape } : null; };
-  let best = null, hits = 0, tried = 0, found = null;
-  for (let i = 0; i < samples; i++) {
-    const u = SEARCHED.map(() => r()), s = shapeOf(fan(at(u), k, seed).median); tried++;
-    if (s.has) { hits++; if (!found) { const c = confirm(at(u)); if (c) found = { u, ...c }; } }
-    if (!best || s.miss < best.miss) best = { u, miss: s.miss };
-  }
-  const rare = hits / samples;
-  for (let i = 0; i < walk && !found; i++) {
-    const step = 0.15 * (1 - i / walk) + 0.01;
-    const u = best.u.map(x => Math.max(0, Math.min(1, x + step * (2 * r() - 1)))), s = shapeOf(fan(at(u), k, seed).median); tried++;
-    if (s.has) { const c = confirm(at(u)); if (c) { found = { u, ...c }; break; } }
-    if (s.miss < best.miss) best = { u, miss: s.miss };
-  }
-  if (!found) return { checked: false, setting: null, shape: null, tried, samples, rare, miss: best.miss };
+  const confirm = u => { const F = fan(at(u), HISTORIES, 1), shape = shapeOf(F.median); return shape.has ? { survived: F.survived, won: F.won, shape } : null; };
+  const S = search({ dims: SEARCHED.length, score: u => shapeOf(fan(at(u), k, seed).median), confirm, samples, walk, seed });
+  const { found, tried, rare } = S;
+  if (!found) return { checked: false, setting: null, shape: null, tried, samples, rare, miss: S.miss };
   return { checked: true, setting: at(found.u), shape: found.shape, survived: found.survived, won: found.won, tried, samples, rare };
 }
