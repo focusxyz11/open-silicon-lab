@@ -24,7 +24,8 @@
      etch     { depthNm, undercutNm, maskPct }, cells[].stray      etch (etch.js, etchRun)
      implant  { ion, anneal, xjNm, activePct }           implant  (dope.js, implant)
      wiring   { vias, p, failed }                        wires    (fabline.js, overlay, VIA)
-     test     { area, dies, yield, cost, good [WAFER_DIES], strays }  test (chip.js, dieOf)
+     bonded   { through, anneal, budget }                bond     (stations.js BOND; only through it, #749)
+     test     { area, dies, yield, cost, good [WAFER_DIES], strays, usd, perBillion }  test (chip.js, dieOf)
      pack     { pitch, sink, tiers, links, need, linked, tierW, shed }  pkg (tiers.js: links, most, shedOf; #500)
      done     the steps done so far; stopped: null, 'design' or 'switch' (the line makes nothing from Print on)
 
@@ -47,7 +48,14 @@ export const STATIONS = [
   { id: 'pkg', by: 'tiers' }
 ];
 export const STEPS = STATIONS.map(s => s.id);
-export const stationOf = id => STATIONS.find(s => s.id === id) || null;
+/* the bond (#699, #749): a station of the record between the wires and Test, only for a design that passes through it
+   (the plan's through: the innovations of your stack whose station is the bond, such as backside power, power: 'back').
+   Its machine and its anneal are src/engines/stations.js BOND, which runs it after the wires when the plan passes
+   through it; a record without it keeps the eight stations above, so every record of before stays equal */
+export const BONDED = { id: 'bond', by: 'fabline', after: 'wires' };
+/* the record's stations for a plan that passes through these innovations (none: STATIONS) */
+export const stationsFor = through => (Array.isArray(through) && through.length ? STATIONS.flatMap(s => (s.id === BONDED.after ? [s, BONDED] : [s])) : STATIONS);
+export const stationOf = id => STATIONS.find(s => s.id === id) || (id === BONDED.id ? BONDED : null);
 
 /* the keep format: a chip kept as its inputs, from which the record is made again */
 export const KIND = 'osl-chip';

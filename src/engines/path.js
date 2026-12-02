@@ -27,7 +27,8 @@
      The line is the record's (#505, docs/CHIP.md): the stations of src/engines/stations.js, every machine a function,
      run in order. The carry reads what they made (fabOf: the print's spread and pace, the air's specks, the die Test
      found): carryWith(stack, made) reads a record's made part (src/engines/chiprecord.js); carry(stack), with no
-     record, runs the line itself and asks the Test station for its die (dieAt).
+     record, runs the line itself and asks the Test station for its die (dieAt). The chip's die says what a billion of
+     its transistors cost (more.die.perBillion, #749), the Test station's own figure, in dollars.
    - The gate: today's silicon gate is T0 ps and EG0 fJ at VREF (0.70 V), an idea drawn. At a voltage V, its delay goes
      as V over the switch's current there (a smooth turn-on at the switch's swing above its threshold), its energy as
      V squared, four times more without both carriers (no CMOS pair: current flows while it holds a 0). Its copies'
@@ -115,7 +116,7 @@
 import * as A from './arch.js';
 import * as SW from './switch.js';
 import { E16 } from './paradigms.js';
-import { runLine, bareChip, fabOf, dieAt, packageOf } from './stations.js';
+import { runLine, bareChip, fabOf, dieAt, packageOf, STATION_FNS } from './stations.js';
 import { AREA_FIXED } from './bet.js';
 import { BOND_RATE, memTierOf, tiersOf, FETCH_BITS, coolerOf, HOT, memOver, bondOf, wholeOf } from './tiers.js';
 import { innovate, factorOf } from './machine.js';
@@ -239,6 +240,10 @@ export function lineOf(care) {
    gate's area (the switch's shape: a stacked pair about half, #499), and its pads and edges */
 export const areaOf = (n, s, k = 1) => (n * s * k / DENSITY.perMm2 + AREA_FIXED) / 100;
 
+/* the Test station's report on a die of this area cut on this line, with no record (#749): its die, its dollars and
+   what a billion of its transistors cost (stations.js test, the same function the record's line runs) */
+const testAt = (area, line) => STATION_FNS.test({ plan: { area, late: false }, specks: line.defects, pace: line.pace, cells: [], done: [], stopped: null }).chip.test;
+
 /* ---- the carry ---- */
 /* a forked rung's contract: today's example rung, its energy divided by factor, its time multiplied by slow, failing
    never (a fork's inexactness counts at the mind, through the recipe's exact trait) */
@@ -337,7 +342,12 @@ function carryOf(g, F, aim, ref, made, Gs = GUESSED) {
     const q = Math.min(1, -Math.expm1(Math.log1p(-Math.min(Pw, 1 - 1e-16)) + 2 * Math.log1p(-Math.min(Pr, 1 - 1e-16)) + Math.log1p(-Math.min(fails(p, CTRL * 0.1), 1 - 1e-16))));
     /* its die, cut from a wafer of your line: how many come out whole, and what a good one costs */
     const area = areaOf(coreG, G.switches, G.area), T = L.die && Math.abs(L.die.area - area) <= 1e-12 * area ? L.die : null;
-    const die = T ? { area: T.area, defects: line.defects, dies: T.dies, yield: T.yield, wafer: T.wafer, cost: T.cost } : dieAt(area, line.defects, line.pace);
+    /* what a billion of its transistors cost, in dollars (#749): the Test station's figure for the die it made (the
+       record's), or, with no record, the Test station's on the die your stack makes (testAt); never computed here. Kept
+       with the die, not in the hands: the hands are the contract the rungs above are made of (HANDS), and none reads a
+       price */
+    const die = Object.assign(T ? { area: T.area, defects: line.defects, dies: T.dies, yield: T.yield, wafer: T.wafer, cost: T.cost } : dieAt(area, line.defects, line.pace),
+      { perBillion: (T || testAt(area, line)).perBillion });
     /* a memory tier bonded on holds with the bond's join: fewer chips whole, each good one dearer */
     const join = memOn ? TR.join : 1;
     let ch = { clock: 1e12 / period, cpi: CPI[SG], energy: Ei * 1e-15, wrong: q, gates: coreG, area: die.area, yield: die.yield * join, cost: die.cost / join / (ref || die.cost),
