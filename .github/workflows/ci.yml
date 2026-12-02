@@ -139,13 +139,44 @@ jobs:
           echo "::warning title=Smoke test (${{ matrix.group }}) passed only on a second run::A browser check failed once. Read the first run's problems above and make that check steady."
           npm run test:browser -- --only "${{ matrix.sections }}"
 
+  # the Reality Port (#666, docs/SYSTEM.md 4b): Yosys, the open synthesis program, checks every bench design with a truth
+  # table and no clock (scripts/reality.mjs, CHECKABLE in src/engines/reality.js) and must agree with the lab on function.
+  # Only when the whole suite runs (the core lane: a change to shared code, ci:full, every night, by hand), since only
+  # shared code (the bench, the engines that write Verilog) can change what it checks. Yosys is not a dependency of the
+  # lab: installed here, pinned, as Playwright is (owner's decision, 2 December 2026). About 15 s for the eight jobs.
+  reality:
+    name: reality port
+    needs: plan
+    if: needs.plan.outputs.lane == 'core'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Yosys (WebAssembly, pinned; not saved in package.json)
+        run: npm install --no-save @yowasp/yosys@0.71.1284 || { sleep 20; npm install --no-save @yowasp/yosys@0.71.1284; }
+      - name: Yosys agrees with the lab on every checkable design
+        run: |
+          jobs=$(node -e "import('./src/engines/reality.js').then(m => console.log(m.CHECKABLE.join(' ')))")
+          echo "Jobs: $jobs"
+          failed=""
+          for j in $jobs; do
+            if node scripts/reality.mjs "$j" > "$RUNNER_TEMP/reality-$j.json"; then
+              echo "$j: agrees ($(grep -o '"delta": [-0-9.]*' "$RUNNER_TEMP/reality-$j.json"))"
+            else
+              echo "::error title=Reality Port ($j)::Yosys does not agree with the lab on $j"; cat "$RUNNER_TEMP/reality-$j.json"; failed="$failed $j"
+            fi
+          done
+          test -z "$failed" || { echo "Not agreeing:$failed"; exit 1; }
+
   # the one check pull requests and the nightly build look for: green only when the plan ran, every part it chose
   # passed and every part it left out was skipped. On a draft it is skipped (a draft cannot merge; marking it ready for
   # review starts a run). On a push to main it passes at once: that commit was tested in its pull request.
   test:
     name: test
     if: always() && !(github.event_name == 'pull_request' && github.event.pull_request.draft)
-    needs: [plan, logic, browser]
+    needs: [plan, logic, browser, reality]
     runs-on: ubuntu-latest
     steps:
       - name: Every part the plan chose passed
@@ -157,8 +188,9 @@ jobs:
           WANT_BROWSER: ${{ needs.plan.outputs.browser }}
           LOGIC: ${{ needs.logic.result }}
           BROWSER: ${{ needs.browser.result }}
+          REALITY: ${{ needs.reality.result }}
         run: |
-          echo "plan: $PLAN (lane $LANE), logic and words: $LOGIC (wanted: $WANT_LOGIC), browser: $BROWSER (wanted: $WANT_BROWSER)"
+          echo "plan: $PLAN (lane $LANE), logic and words: $LOGIC (wanted: $WANT_LOGIC), browser: $BROWSER (wanted: $WANT_BROWSER), reality port: $REALITY"
           if [ "$EVENT" = push ]; then
             echo "A push to main: this commit was tested in its pull request (up to date and green before merging)."
             exit 0
@@ -166,6 +198,7 @@ jobs:
           test "$PLAN" = success || { echo "The plan did not finish."; exit 1; }
           if [ "$WANT_LOGIC" = true ]; then test "$LOGIC" = success; else test "$LOGIC" = skipped; fi
           if [ "$WANT_BROWSER" = true ]; then test "$BROWSER" = success; else test "$BROWSER" = skipped; fi
+          if [ "$LANE" = core ]; then test "$REALITY" = success; else test "$REALITY" = skipped; fi
 
   # the site is collected and uploaded in one job and deployed in the next: deploy-pages run in the same job, a
   # moment after the upload, finds no artifact (actions/deploy-pages#451; every deploy failed so from 23 November)

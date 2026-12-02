@@ -447,7 +447,7 @@ runs the tool again; the entry records what the tool said and which version said
 design checked: a challenge on a job of the bench is lifted to checked when an agreeing entry is on the lab's answer to
 its job and none disagrees (`markOf`), and its tap names the tool, its version and the two counts. **A disagreement is
 never hidden:** the challenge keeps the lab's own mark, and one line beside it says which tool disagreed. Clocked jobs and
-the core are not checked from outside yet, and running the check in CI is a later change.
+the core are not checked from outside yet, and running the check in CI is a later change. Since 2 December 2026 CI runs every checkable job on each full run (the core lane, `ci:full`, every night: the job `reality port`, Yosys pinned in the workflow), and `test` fails when Yosys disagrees with the lab on function.
 
 **What a model card holds** (#669). A mark says how far a picture goes; a card says where a model's answer can be
 trusted. Each engine has one card in `src/data/models.js` (data only, the words `model.*`), or is listed in `NOT_YET`
