@@ -13,9 +13,10 @@
 // (miter, then sat) that the synthesized design gives the job's truth table on every input, against a reference module
 // written from the table alone. Prints the result, { tool, version, part, agrees, lab, outside, delta, ... }.
 //
-// Yosys is not a dependency of the lab and CI does not run this: install it once, as Playwright is installed,
+// Yosys is not a dependency of the lab: install it once, as Playwright is installed,
 //   npm install --no-save @yowasp/yosys
-// (about 80 MB; nothing is added to package.json). The replay never runs Yosys again: an entry records what the tool
+// (about 80 MB; nothing is added to package.json). CI runs every checkable job on each full run (the job `reality port`
+// in .github/workflows/ci.yml, since 2 December 2026, with Yosys pinned there) and fails when Yosys disagrees. The replay never runs Yosys again: an entry records what the tool
 // said, and which version said it.
 import { writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
