@@ -1,6 +1,7 @@
 /* A block's one card after the wall (#637, src/v2/holdcard.js): the part a sentence is about, lit on the picture, and
    the core question's mark once the block has been tried. Asked for after the first paint (src/v2/app.js) and by
-   holdcard.js itself, so the first page's two sheets keep their budget; the card's own layout is in hold.css. */
+   holdcard.js itself, so the first page's two sheets keep their budget; the card's own layout is in hold.css. Also a
+   wall's front as the engines read it (src/v2/holdfronts.js) and the leak wall's ruled-out side (src/v2/holdruled.js). */
 /* the sentences: the one under the pointer is marked, as its part lights on the picture */
 .hold .w-say span[data-pt]{border-radius:4px;transition:background .2s,box-shadow .2s;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .hold .w-say span[data-pt]:hover{background:color-mix(in srgb,var(--red) 13%,transparent);box-shadow:0 0 0 2px color-mix(in srgb,var(--red) 13%,transparent)}
@@ -34,4 +35,25 @@
   .hold .hq-mk.lt .tip{left:auto;right:-10px;transform:translateY(4px)}
   .hold .hq-mk.say .tip{opacity:1;transform:translate(-50%,0)}
   .hold .hq-mk.lt.say .tip{transform:none}
+}
+/* a wall's front (#755): whether the visitor moved it */
+.hold .w-fs .fr-m{grid-column:1/-1;margin:.3em 0 0;font-size:calc(var(--u)*13.5);color:var(--red);font-weight:600}.hold .w-fs .fr-m::before{content:"";display:inline-block;width:.6em;height:.6em;margin-right:.45em;background:var(--red)}
+.hold .w-fs:empty::before{content:"";grid-column:1/-1;height:.7em;border-radius:4px;background:linear-gradient(90deg,var(--hair),transparent);animation:hfr 1.4s ease-in-out infinite alternate}
+@keyframes hfr{to{opacity:.35}}
+/* the leak wall's two sides (#734): the ways past it, and what is ruled out */
+.hold .w-sd{display:flex;gap:calc(var(--u)*4);margin-bottom:.6em}
+.hold .w-sd button{padding:.3em .7em;border:1px solid var(--hair);border-radius:999px;color:var(--mid);font:inherit;letter-spacing:inherit;text-transform:inherit;background:none}
+.hold .w-sd button[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}.hold .w-sd button:hover{color:var(--ink)}
+.hold .w-ways.ruled .chips,.hold .w-ways.ruled .chip-d{display:none!important}
+.hold .w-rl{font-size:calc(var(--u)*13.5);line-height:1.38}.hold .w-rl:empty{min-height:4em}
+.hold .w-rl .rl-l{margin:0 0 .6em;color:var(--mid)}
+.hold .w-rl .rl-s{padding:.45em 0 .45em .8em;border-left:3px solid var(--ink);margin-top:.5em}
+.hold .w-rl .rl-s:not(.shut){border-left-style:dashed;border-left-color:var(--mid)}
+.hold .w-rl .rl-k{display:flex;justify-content:space-between;gap:1em;margin:0;font-size:calc(var(--u)*11.5);letter-spacing:.04em;text-transform:uppercase}
+.hold .w-rl .rl-k span{color:var(--mid)}.hold .w-rl .rl-s.shut .rl-k span{color:var(--red)}
+.hold .w-rl .rl-d{margin:.25em 0 0}.hold .w-rl ul{margin:.3em 0 0;padding-left:1.1em}
+.hold .w-rl .rl-a{margin:.3em 0 0;font-size:.9em;color:var(--mid)}
+@media (max-width:760px),(max-width:1099px) and (max-aspect-ratio:23/20),(max-width:1099px) and (max-height:519px){
+  /* a phone: the three strengths as three lines, no lists or assumptions */
+  .hold .w-rl .rl-a,.hold .w-rl ul,.hold .w-rl .rl-l{display:none}.hold .w-rl{font-size:14px}.hold .w-rl .rl-k{font-size:11px}
 }
