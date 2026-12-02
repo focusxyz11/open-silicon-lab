@@ -30,8 +30,8 @@
    - bond (BOND), between the wires and Test, runs only for a design that passes through it (the plan's through: the
      innovations of src/data/inventions.js whose station is the bond, such as backside power): the wafer is bonded face
      down to a carrier at a 200 to 300 °C anneal (facts.json line-bond-anneal), which must stay under the heat the
-     wires above the transistors allow (fabline.js heatAfter). It is not yet one of the record's STATIONS
-     (src/data/chiprecord.js), so a design's record does not pass through it until that list names it;
+     wires above the transistors allow (fabline.js heatAfter). A design's record passes through it when its
+     plan does (stationsFor in src/data/chiprecord.js, #749);
    - test prices a good die with the route's scanner hours and steps, and says it in dollars at a 5 nm wafer's price
      (usd, NODES) and per billion transistors its area holds at the line's density (perBillion);
    - NODES and perTransistor(node): what a transistor costs at the newest processes, from their wafer prices and

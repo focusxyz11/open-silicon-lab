@@ -161,18 +161,17 @@ the line, inside it and with no new page:
   3–4x lower dose), both claims, read at their cautious end. A resist chosen narrows the copies' spread at the same dose.
 - **The bond** (`BOND` in `src/engines/stations.js`): a named station between the wires and Test, at a 200–300 °C anneal
   that must stay under the 400 °C the wires allow. It runs for a design that passes through it (the plan's `through`:
-  innovations whose station is the bond in `src/data/inventions.js`, today backside power). It is not yet one of the
-  record's `STATIONS` (`src/data/chiprecord.js`), so a record does not pass through it until that list names it, and it
-  has no picture yet (the studio-fab guide draws it later).
+  innovations whose station is the bond in `src/data/inventions.js`, today backside power). Since #749 (2 December 2026) a
+  record passes through it when its plan does (`stationsFor` in `src/data/chiprecord.js`, below); it has no picture yet
+  (the studio-fab guide draws it later).
 - **The cost of a transistor** (`NODES`, `perTransistor` in `stations.js`): wafer prices (`wafer-price` to 5 nm, then the
   rumoured `line-wafer-price` for N3, N2 and A16, estimates) over densities (`logic-density-n5`, `line-density-n3`,
   `node-n2`, `bspdn-a16-gains`, claims). On the filed prices a transistor at N2 is no cheaper than at N3, nor at A16
   than at N2, as Google's flat curve since 28 nm says (`line-cost-per-transistor`, reported). Test now also says a good
   die in dollars at a 5 nm wafer's price (`usd`) and per billion transistors its area holds (`perBillion`).
 
-What is left: the record's own plan (`src/engines/chiprecord.js`) passing a route, a resist and `through` from your
-stack to the line, the bond in the record's `STATIONS`, and the chip rung of the carry reading `perBillion`; the tests are
-`tests/stations.test.mjs`.
+The record's plan passing `through`, the bond in a record's stations and the chip rung carrying `perBillion` were built
+on 2 December 2026 (#749, below); the tests are `tests/stations.test.mjs` and `tests/chiprecord.test.mjs`.
 
 ## Your chip's record passes the bond (2 December 2026, #749)
 
