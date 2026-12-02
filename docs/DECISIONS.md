@@ -511,3 +511,16 @@ after a discussion filed six tasks from it (#665 to #670). The decisions behind 
   bar); what the loop becomes: #807 (`to-discuss`).
 - **Open:** whether parts acting together becomes a third core visual system or a lens at each level (#804,
   `to-decide`, default: a lens, decided after looking at #802 and #803).
+
+## Dec 2, 2026 (evening): the power wall's dial, the verdict, the Efficiency lens, the Reality Port
+
+- **The power wall's 2030 guess dial is removed** (task #795). Reason (the owner): it counted nothing since the real
+  challenges of #755, and its line still carried the rebound premise retired by #708.
+- **Your stack draws the verdict both ways** (#668, task #796): the binding limit as a wall on its rung, and every
+  figure more than 5% worse in red on its rung.
+- **The Efficiency lens keeps both starting points side by side:** one person at a time (about 10,000 J an answer) and
+  a served batch (about 860 J), with the assumption that differs asked as a question, as since #669. No change.
+- **CI runs the Reality Port on every full run** (PR #797): Yosys pinned, every checkable job must agree.
+- **The evening's order of work** (the owner, the same day): unblockers first, isolated tasks, splits, then filling the
+  night, with the labels `unblocks`, `day-session` and the sizes. Described in [WORKFLOW.md](WORKFLOW.md), "The three
+  shifts".
