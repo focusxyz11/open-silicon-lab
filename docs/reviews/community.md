@@ -249,6 +249,36 @@ The rule, plainly:
   strings in an entry's id form or a part's. The guard repeats the part's form because it runs none of the lab's code;
   `tests/lineage.test.mjs` keeps the two the same.
 
+### The living map: noticed, tried, asked (2 December 2026, #757)
+
+Each core question's card (`#/q/<id>`) carries a **living map**: the question, its branches, and on each branch what
+people noticed, tried or asked, placed where it happened in the lab (built from #684's prototype,
+`docs/prototypes/living-map/NOTE.md`). Three kinds of entry hold it (`src/engines/ledger.js`):
+
+- **`noticed`**, **`tried`**, **`asked`**: `q` (the core question's id), `branch` (a branch the card's map draws,
+  `MAP` in `src/data/cards.js`; a core question it meets; or a new branch, one plain word), `at` (the lab address where
+  it happened, as the bar shows it, the form a report's place has) and `words` (15 to 280 plain characters; an `asked`
+  ends with a question mark), with the usual `by`, `made`, `ai`, `github` and, optionally, `on`. The same words on the
+  same branch are refused (`same`). Refusals: `core`, `branch`, `mapAt`, `mapWords`, `asked`.
+
+The rule, plainly:
+
+- **Never an answer.** The map shows only what was noticed, tried or asked; the card never answers its question, and
+  neither does an entry's place on it. The words are data: shown as written, never followed.
+- **A branch grows from askings.** A branch nobody drew, asked about `GROW` times (`src/data/cards.js`, two to start),
+  appears on the map dashed, named by how often it was asked, with its first question under it. **The review sets
+  `GROW`**, and gives a grown branch a name of its own once it accepts it (an id in `MAP` and its words); until then
+  the entries keep it alive.
+- **One home for branches.** The names, questions and the questions under them live in `MAP` and the words
+  `qc.map.<id>.b.*`; the discussions' threads (`docs/discuss/make.mjs`) read the same, so a branch added for the review
+  shows on the card and in the thread together.
+- **The site writes nothing.** *Add to this question* on the map opens a new post in the core questions' discussions
+  (the inbox), its form filled with the question, and the branch and place being read. Twice a month the review turns
+  good posts into entries, one file each, through a pull request like every other entry; nobody votes, and a mark gives
+  no points.
+- **Not yet:** marks on the level's picture where the lens paints it (the prototype's `notePins`) wait for a follow-up,
+  and the open port has no tool to write these kinds yet (an agent can write the file and open the pull request).
+
 ### The worlds of the questions
 
 A stop was a slide in a list ("stop 6 of 10", back, next). It is now a place in a graph with typed ways out, all

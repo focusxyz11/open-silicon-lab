@@ -2,8 +2,10 @@
    picture from the lab, why it matters, the question map (Mermaid), where to meet it in the lab, its branches, where to
    start, the field's open threads, how to take part. The words are the lab's own (src/i18n/en/: the card's qc.<id>.*,
    the meetings' frame.meet.*, the field's field.<k>.*), its data (src/data/frame.js MEETS and FILED,
-   src/data/questions.js), the addresses the card itself gave (docs/discuss/<id>/ways.json, from capture.mjs), and only
-   the branches and the thing to try are authored (branches.mjs). Never an answer.
+   src/data/questions.js), its branches and the questions under them from their one home (src/data/cards.js MAP and the
+   words qc.map.<id>.b.*, which the card's living map reads too, #757), the addresses the card itself gave
+   (docs/discuss/<id>/ways.json, from capture.mjs), and only the short title and the thing to try and to notice are the
+   discussions' own (start.mjs). Never an answer.
 
    node docs/discuss/make.mjs     (after capture.mjs whenever the card changes; the output is committed)
 
@@ -13,8 +15,8 @@ import { useTexts, t, has } from '../../src/core/i18n.js';
 import { readWords } from '../../scripts/words.mjs';
 import { QUESTIONS, MEETS, FILED } from '../../src/data/frame.js';
 import { FIELD } from '../../src/data/questions.js';
-import { CARDS } from '../../src/data/cards.js';
-import { BRANCHES } from './branches.mjs';
+import { CARDS, MAP, mapKey } from '../../src/data/cards.js';
+import { START } from './start.mjs';
 
 useTexts(readWords());
 const DIR = new URL('./', import.meta.url);
@@ -25,9 +27,12 @@ export const threadOf = id => REPO + '/discussions?discussions_q=label%3Aq%3A' +
 const site = h => SITE + h;
 const name = id => t('frame.q.' + id);
 const quoteMm = s => '"' + String(s).replace(/"/g, '#quot;') + '"';
+/* a question's branches as the card's map draws them: each its name, its question and the questions under it */
+export const branchesOf = id => (MAP[id] || []).map(b => ({ id: b, name: t(mapKey(id, b)), q: t(mapKey(id, b, '.q')),
+  more: [1, 2, 3].map(i => mapKey(id, b, '.m' + i)).filter(k => has(k)).map(k => t(k)) }));
 
 export function thread(id) {
-  const B = BRANCHES[id], C = CARDS[id], q = QUESTIONS.find(x => x.id === id);
+  const B = Object.assign({ branches: branchesOf(id) }, START[id]), C = CARDS[id], q = QUESTIONS.find(x => x.id === id);
   const meets = MEETS.filter(m => m.a === id || m.b === id).map(m => ({ id: m.a === id ? m.b : m.a, key: m.a + '.' + m.b }));
   const field = Object.entries(FILED.field).filter(([, v]) => v[0] === id).map(([k]) => k);
   const ways = existsSync(new URL(id + '/ways.json', DIR)) ? JSON.parse(readFileSync(new URL(id + '/ways.json', DIR), 'utf8')) : { card: '#/q/' + id };
