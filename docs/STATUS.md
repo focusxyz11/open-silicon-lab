@@ -64,10 +64,9 @@ Everything still open, checked against the code and the open issues on 2 Decembe
 
 - How Your stack draws a verdict: both (owner, 2 December 2026): the binding limit as a wall on its rung and every figure more than 5% worse in red (#796, from `claude/proto-668`).
 - Machines' challenges (`GOALS` in `src/data/blocks.js`) are not in the game's `CHALLENGES`, so a win grows nothing on the island.
-- A question asked at mind is refused by the ledger, which checks `DEPTHS` (`src/engines/ledger.js`), and the open port does not list it.
 - Engines with no view yet: the cluster's network (`clusterNetwork` in `src/engines/aiserve.js`), the pipeline and its stalls (`schedule` in `src/engines/clockpower.js`), (the junction has its lab since #683, *One way through*). Light is one interferometer, not a mesh; the blueprint's spikes station still leads to Machines (`src/data/blueprint.js`), not to the spikes lab.
 - The ledger's architecture attempts are all of the closed season 1, so the race's other runs and the lattice's attempt counts show nothing until someone keeps an attempt this season.
-- **#700, evidence on every carrier**, part done (number formats at the mind, `format`, built 1 December): measured against claimed on every carrier, and the p-bit and superconducting carriers, change `EFFECT`/`CARRY` in `src/engines/arch.js`, which the season fingerprint covers, so they open a new season of the field's scores (the owner's call); the figures to file are in `docs/MACHINES.md`. No view shows the formats yet (the mind row of `src/v2/stack/view.js` shows `bits` only).
+- **#700, evidence on every carrier**, part done (number formats at the mind, `format`, built 1 December): measured against claimed on every carrier, and the p-bit and superconducting carriers, change `EFFECT`/`CARRY` in `src/engines/arch.js`, which the season fingerprint covers, so they open a new season of the field's scores (the owner's call); the figures to file are in `docs/MACHINES.md`.
 - Innovation entries not yet a dial or drawn: the record's plan passes `through` and a bond (#749), but a print route and a resist are not yet choices of your stack, so it passes today's route; the bond has no picture; the cost per billion transistors shows on the chip as made (#770), not on the as-used face (`src/v2/stack/model.js`); the guesses `WRITES`, `HBM_W` and `R_TWO` are not in `GUESSES` (`src/data/fidelity.js` accepts only carry parameters in `GUESSES`; the poster's and the world's guesses stand in `POSTER_GUESSES` and `WORLD_GUESSES` beside it).
 - The model cards and a part's lineage show on Your stack's rung cards since #751 (*Made from*, *The model*); not yet in the studio, the line, the ledger's pages or the question cards. `src/engines/spec.js` keeps its own copy of the converter's figure of merit because `src/engines/analog.js` belongs to the labs' views in `scripts/smoke/owners.mjs`.
 - Grow an architecture on the open port with agents proposing forks (ROADMAP "First", after #613): not filed.
@@ -92,8 +91,7 @@ Everything still open, checked against the code and the open issues on 2 Decembe
 
 ### The ledger, the port, facts and words
 
-- The engines `timing`, `rules`, `verilog` and `bits` are not in the open port (`src/engines/api.js`, `scripts/mcp.mjs`).
-- Your stack's words are English only (no `stack.json` under `src/i18n/<lang>/`; the ghost run's `sk.ghost.*` too).
+- Your stack's words are translated (`src/i18n/zh|fr|es/stack.json` since #678, `stack` in `DONE`), but 54 of the 556 English keys are still missing in each language (`sk.src.*` 49, `sk.f.perAnswer`, `sk.f.aps`, `sk.fmt.boundary`, `sk.ghost.say.lower`, `sk.ff.perBillion`); filed as #819.
 - Energy per token is played in the island's place card, not at the rack in the flight (`doHome` in `src/engines/way.js` knows only the bench, the dive and the line).
 
 ### Checks and tools
