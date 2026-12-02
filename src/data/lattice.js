@@ -41,7 +41,7 @@ export const PLACED = [
   /* one way through (#683): the p-n junction, the first one-way door a switch is made of */
   ['ch:diode', 'silicon', 'switch'],
   ['lv:datacentre/switch', 'silicon', 'switch'], ['lv:fab/etch', 'silicon', 'switch'], ['lv:fab/deposit', 'silicon', 'switch'],
-  ['ch:vote', 'silicon', 'logic'], ['ch:prove', 'silicon', 'logic'], ['ch:evolve', 'silicon', 'logic'], ['ch:flaky', 'silicon', 'logic'],
+  ['ch:vote', 'silicon', 'logic'], ['ch:prove', 'silicon', 'logic'], ['ch:evolve', 'silicon', 'logic'], ['ch:flaky', 'silicon', 'logic'], ['ch:chain', 'silicon', 'logic'],
   ['ch:search', 'silicon', 'logic'], ['ch:maskof', 'silicon', 'logic'], ['ch:vias', 'silicon', 'logic'],
   ['ch:latch', 'silicon', 'logic'],
   ['lv:datacentre/gate', 'silicon', 'logic'], ['lv:studio/logic', 'silicon', 'logic'], ['lv:studio/gates', 'silicon', 'logic'], ['lv:fab/print', 'silicon', 'logic'],

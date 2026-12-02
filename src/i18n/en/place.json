@@ -851,5 +851,6 @@
  "society.does.asked": {
   "one": "asked {n} on a question's map",
   "other": "asked {n} on a question's map"
- }
+ },
+ "grow.studio-chain": "a long row of small blocks in bundles beside the studio, voters lit between them"
 }
