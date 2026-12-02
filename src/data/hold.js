@@ -27,9 +27,9 @@ export const yearOf = d => 1971 + 2 * (d - D71);
 /* the transistor's three forms, as the years made them */
 export const formAt = v => v < GEN(1) ? 'planar' : v < GEN(5) ? 'fin' : 'gaa';
 
-/* ---- three moments on the way. The hold slows as it reaches one and never stops; let go and it waits, with a thing
-   to try that shows the reason, the core question it belongs to (home.q.*, met alone, beside its moment) and where in
-   the lab it is played for real. `span`: how many doublings the moment stays after it is reached ---- */
+/* ---- four moments on the way, a story to watch (#755): the hold slows as it reaches one and never stops; its picture
+   plays by itself what is true to notice, with the core question it belongs to (home.q.*, met alone, beside its
+   moment) and where in the lab it is played for real. `span`: how many doublings the moment stays after it is reached ---- */
 export const MOMENTS = [
   /* four transistors: wired up, a gate. What hides behind 0 and 1 */
   { id: 'gate', at: 2, span: 1.3, q: 'nat', facts: [], lab: '#/dive/gate' },
@@ -39,7 +39,7 @@ export const MOMENTS = [
 ];
 /* 1994: about one random division in nine billion went wrong (fdiv-rate); the worst case anyone found */
 export const FDIV = { rate: 9e9, a: 4195835, b: 3145727, wrong: 4195579 / 3145727 };
-/* the light: three ways to print lines finer than 193 nm light (euv-wavelength, high-na-price) */
+/* the light: three ways to print lines finer than 193 nm light, shown in turn (euv-wavelength, high-na-price) */
 export const LIGHTS = ['one', 'passes', 'euv'];
 
 /* ---- Moore's law, live: the chart beside the count (the curve is part of the hold now). Before 1971 the count
@@ -78,7 +78,7 @@ export const trend = k => parsed[k] || (parsed[k] = TREND[k].split(' ').map(e =>
 export const upTo = (k, y) => { let m = 0; for (const [yy, v] of trend(k)) if (yy <= y + .05 && v > m) m = v; return m; };
 /* what can be added to the chart beside the transistors */
 export const SERIES = ['hz', 'cores', 'w'];
-/* the clock stopped climbing at about 3.8 GHz in 2004, held back by heat (clock-stall): a tap between these years finds it */
+/* the clock stopped climbing at about 3.8 GHz in 2004, held back by heat (clock-stall): the curve says so between these years */
 export const KNEE = [2002.5, 2007.5];
 /* how the machine grew, era by era: a faster clock on one core; then more cores (dual-core-2005); then chips made for one
    kind of work, like the graphics chips deep learning was trained on (alexnet-gpu); then a chip made of smaller chips
@@ -114,7 +114,7 @@ export const WALLS = [
 export const ARR = [['classic', null, ['energy-moving-data'], '#/dive/block'], ['stack', 'product', ['hbm4'], '#/dive/chip'],
   ['cim', 'product', ['encharge-en100'], '#/dive/block'], ['light', 'product', ['cpo-production'], '#/place/datacentre/2'],
   ['spikes', 'lab', ['hala-point'], '#/machines']];
-/* the arrangement's puzzle: which one makes a number's trip shortest (in the drawings' units, the trip a number makes) */
+/* how far a number travels in each arrangement (in the drawings' units) */
 export const TRIP = { classic: 3, stack: 1, cim: 0, light: 2, spikes: 0 };
 
 /* ---- the next machine: three of the lab's needs, read from src/data/blocks.js (each part: its id, its block, its share
@@ -131,13 +131,20 @@ export const LOOP = [['open', 'lab', 500, 150], ['design', 'studio', 850, 310], 
 
 /* ---- the page's chapters, in order: the rail at the left. [id, the element it leads to] ---- */
 export const PARTS = [['years', 'hd-years'], ['walls', 'hd-s-switch'], ['next', 'hd-s-next'], ['arch', 'hd-s-arch'], ['machine', 'hd-s-machine'], ['island', 'hd-s-island']];
-/* ---- the challenges on this page, in the order they are met (the dial in the bar goes round in it): each counted on
-   the rail once it is done ---- */
-export const CHALS = ['gate', 'fit', 'job', 'bug', 'knee', 'guess', 'light', 'walls', 'floor', 'eras', 'arr', 'keep'];
-/* where each is played: a block, and for the fifty years the count it waits at; its address is #/hold/<id> */
-export const CH_AT = { gate: ['years', 2.4], fit: ['years', 6], job: ['years', D71 + .6], knee: ['years', dAt(2006)], bug: ['years', D94 + .6], light: ['years', GEN(3) + .3], guess: ['years', dAt(2012)], walls: ['leak'], floor: ['next'], eras: ['eras'], arr: ['arr'], keep: ['machine'] };
+/* ---- the page's challenges are its four walls (#755, the owner, 2 December 2026): each leads to its core question and
+   to one real challenge, played elsewhere in the lab and judged there by an engine, open-ended and worth playing again.
+   [the wall's block (its address #/hold/<id>), the challenge's way in, the level the joule's lens opens at (the power's
+   challenge is the energy puzzle's lens, Follow the joule)]. A front counts as moved when a result of the visitor's
+   beats their own best or the field's, never when a box is ticked (src/v2/holdfronts.js reads it from the engines) ---- */
+export const FRONTS = [['leak', '#/do/transistor'], ['distance', '#/on/geo+eff/dive/block'], ['power', '#/dive/chip', 'chip'], ['price', '#/stack/field']];
+export const CHALS = FRONTS.map(f => f[0]);
+/* the twelve challenges the page had until then (tap, drag, guess or pick until it passed): retired, their words waiting
+   in src/data/waiting-words.json; a visitor's ticks of them stay in what this browser keeps, never counted */
+export const RETIRED = ['gate', 'fit', 'job', 'bug', 'knee', 'guess', 'light', 'walls', 'floor', 'eras', 'arr', 'keep'];
+/* a moment's address (#/hold/<moment>) opens at this count, inside the moment */
+export const momentAt = m => m.at + Math.min(.6, m.span * .3);
 /* what a visitor does on the page is kept in this browser under this key (src/v2/holdkit.js); the lab reads only the
-   challenges done from it (src/v2/game.js firstPage) */
+   fronts moved from it (src/v2/game.js firstPage) */
 export const HOLD_KEY = 'osl-hold';
 export const heldDone = o => Object.fromEntries(CHALS.filter(id => !!(o && o.done && typeof o.done === 'object' && o.done[id])).map(id => [id, 1]));
 

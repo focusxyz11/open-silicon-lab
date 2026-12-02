@@ -1,11 +1,11 @@
 // Hold, the first page (src/v2/hold.js, src/data/hold.js): every number it shows has a fact, the moments come in order
 // on the way to the wall and slow the hold without stopping it, the chart of Moore's law beside the count reads true
-// data, its three challenges can be won, and every word its plan names exists in every language it is translated into.
+// data, its four walls lead to real challenges, and every word its plan names exists in every language it is translated into.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { D71, D94, D2011, DWALL, GEN, COST, MOMENTS, WALLS, ARR, TRIP, NEEDS, STOCK, LIGHTS, PARTS, FACT_IDS, FDIV, yearOf, yearAt, dAt, NODES, nodeAt,
-  trend, upTo, SERIES, KNEE, ERAS, CHALS, CHIPS, rule } from '../src/data/hold.js';
+  trend, upTo, SERIES, KNEE, ERAS, CHALS, CHIPS, rule, FRONTS, RETIRED, momentAt } from '../src/data/hold.js';
 import { TRANSLATED } from '../src/core/i18n.js';
 import { FIG } from '../src/data/figures.js';
 
@@ -35,10 +35,12 @@ test('the moments come in order before the wall, and each is gone before the nex
     if (n) assert.ok(m.at + m.span <= n.at, m.id + ' still shows when ' + n.id + ' begins');
     assert.ok(CORE['home.q.' + m.q], m.id + ': its question ' + m.q + ' is not one of the core questions');
     assert.match(m.lab, /^#\//);
-    for (const k of ['k', 'q', 'lab']) assert.ok(EN['hd.mo.' + m.id + '.' + k], 'hd.mo.' + m.id + '.' + k + ' missing');
+    /* a story to watch (#755): what to watch, and its year */
+    for (const k of ['k', 'w', 'lab']) assert.ok(EN['hd.mo.' + m.id + '.' + k], 'hd.mo.' + m.id + '.' + k + ' missing');
   }
-  for (const v of [0, 1, 2]) assert.ok(EN['hd.mo.job.' + v + '.v'] && EN['hd.mo.job.' + v + '.d']);
-  for (const k of LIGHTS) assert.ok(EN['hd.mo.light.' + k] && EN['hd.mo.light.' + k + '.v'] && EN['hd.mo.light.' + k + '.d']);
+  for (const v of [0, 1, 2]) assert.ok(EN['hd.mo.job.' + v + '.v']);
+  for (const k of LIGHTS) assert.ok(EN['hd.mo.light.' + k]);
+  for (const k of ['job.see', 'light.see', 'gate.yes', 'bug.after']) assert.ok(EN['hd.mo.' + k], 'hd.mo.' + k);
   assert.equal(FDIV.a / FDIV.b > FDIV.wrong, true);
   assert.equal((FDIV.a / FDIV.b).toFixed(6), '1.333820');
   assert.equal(FDIV.wrong.toFixed(6), '1.333739');
@@ -48,7 +50,7 @@ test('every wall, arrangement, need and part has its words, and its question is 
   for (const w of WALLS) {
     for (const k of ['t', 's']) assert.ok(EN['hd.wall.' + w.id + '.' + k], 'hd.wall.' + w.id + '.' + k);
     assert.ok(SH['wall.' + w.id + '.d'], 'wall.' + w.id + '.d (shared.json)');
-    for (const k of ['q', 'lab']) assert.ok(EN['hd.w.' + w.id + '.' + k], 'hd.w.' + w.id + '.' + k);
+    assert.ok(EN['hd.w.' + w.id + '.q'], 'hd.w.' + w.id + '.q');
     assert.ok(CORE['home.q.' + w.q], w.id + ': ' + w.q);
     for (const [id] of w.ways) assert.ok(EN['hd.bet.' + id + '.t'] || BP['bp.next.' + id + '.t'], 'the way ' + id + ' has no words');
   }
@@ -60,6 +62,18 @@ test('every wall, arrangement, need and part has its words, and its question is 
     assert.ok(n.parts.some(p => !STOCK.includes(p[1])), n.id + ' has nothing to choose');
   }
   for (const [k] of PARTS) assert.ok(EN['hd.tab.' + k], 'tab ' + k);
+});
+
+test('the four walls are the page\'s challenges: each leads to a real challenge of the lab, with its words (#755)', () => {
+  assert.deepEqual(CHALS, ['leak', 'distance', 'power', 'price'], 'one front for each wall, in the order the story meets them');
+  for (const [id, href, joule] of FRONTS) {
+    assert.match(href, /^#\/(do|on|dive|stack)\//, id + ': its way in is an address of the lab');
+    for (const k of ['ch.' + id, 'fr.' + id + '.j', 'fr.' + id + '.v']) assert.ok(EN['hd.' + k], 'hd.' + k);
+    if (joule) assert.match(href, new RegExp('^#/dive/' + joule + '$'), id + ': the joule\'s lens opens where it leads');
+  }
+  /* the twelve retired: none of them is a challenge any more, and their words wait (src/data/waiting-words.json) */
+  const WAIT = new Set(read('src/data/waiting-words.json').keys);
+  for (const id of RETIRED) { assert.ok(!CHALS.includes(id), id + ' is still a challenge'); assert.ok(WAIT.has('hd.ch.' + id), 'hd.ch.' + id + ' does not wait in src/data/waiting-words.json'); }
 });
 
 test('the first page says the same things in every language it is translated into', () => {
@@ -96,7 +110,7 @@ test('every era, challenge and chapter has its words; every era its facts', () =
 });
 
 test('every word the page asks for by name exists, and every source it marks is a fact', () => {
-  const code = ['src/v2/hold.js', 'src/v2/holdkit.js', 'src/v2/holdplates.js', 'src/v2/holdisle.js', 'src/v2/holdnotes.js', 'src/v2/holdchals.js'].map(f => readFileSync(new URL('../' + f, import.meta.url), 'utf8')).join('\n');
+  const code = ['src/v2/hold.js', 'src/v2/holdkit.js', 'src/v2/holdplates.js', 'src/v2/holdisle.js', 'src/v2/holdnotes.js', 'src/v2/holdchals.js', 'src/v2/holdcard.js', 'src/v2/holdfronts.js', 'src/v2/holdruled.js'].map(f => readFileSync(new URL('../' + f, import.meta.url), 'utf8')).join('\n');
   const named = [...code.matchAll(/\bw\(\s*'([\w.-]+)'\s*[,)]/g)].map(m => 'hd.' + m[1]);
   assert.deepEqual([...new Set(named)].filter(k => !(k in EN)), [], 'words missing from src/i18n/en/hold.json');
   const marked = [...code.matchAll(/\bsrc\(([^)]*)\)/g)].flatMap(m => [...m[1].matchAll(/'([a-z0-9-]+)'/g)].map(q => q[1]));
@@ -124,23 +138,19 @@ test('a figure Hold and the blueprint both name has one home, and its fact says 
 });
 
 test('the first page\'s addresses lead back where they were written, and what a visitor did there counts in the lab', async () => {
-  const { CH_AT, HOLD_KEY, heldDone, yearShown } = await import('../src/data/hold.js');
+  const { HOLD_KEY, heldDone, yearShown } = await import('../src/data/hold.js');
   const { firstPage } = await import('../src/v2/game.js');
   /* a moment's address (#/hold/<moment>) opens at a count inside that moment, so the address written there is the same */
-  for (const m of MOMENTS) { const [b, d] = CH_AT[m.id]; assert.equal(b, 'years'); assert.ok(d >= m.at && d < m.at + m.span, m.id + ' opens outside its moment'); }
-  for (const id of CHALS) assert.ok(CH_AT[id], id + ' has no place on the page');
-  /* the twelve are listed in the order the story meets them (the dial in the bar goes round in it): the fifty years' by
-     the count they wait at, then the blocks' */
-  const at = CHALS.map(id => (CH_AT[id][0] === 'years' ? CH_AT[id][1] : Infinity));
-  assert.deepEqual(at, at.slice().sort((a, b) => a - b), 'the challenges are not in the order the story meets them');
+  for (const m of MOMENTS) { const d = momentAt(m); assert.ok(d >= m.at && d < m.at + m.span, m.id + ' opens outside its moment'); }
   /* a year's address (#/hold/years/<year>) opens at that year, the wall's included */
   for (let y = 1961; y <= 2026; y++) assert.equal(yearShown(Math.min(DWALL, dAt(y))), y, y + ' opens at another year');
   /* only the page's own challenges are read back, and the lab reads them with their addresses */
-  assert.deepEqual(heldDone({ done: { gate: 1, keep: 1, half: 1 } }), { gate: 1, keep: 1 });
+  /* only the fronts moved are read back (the twelve retired challenges' old ticks stay kept, never counted) */
+  assert.deepEqual(heldDone({ done: { leak: 1, price: 1, gate: 1, half: 1 } }), { leak: 1, price: 1 });
   assert.deepEqual(heldDone(null), {});
   const store = v => ({ getItem: k => (k === HOLD_KEY ? v : null) });
-  const F = firstPage(store(JSON.stringify({ done: { gate: 1, walls: 1, nope: 1 } })));
-  assert.equal(F.length, CHALS.length); assert.deepEqual(F.filter(c => c.done).map(c => c.id), ['gate', 'walls']);
+  const F = firstPage(store(JSON.stringify({ done: { gate: 1, walls: 1, power: 1, nope: 1 } })));
+  assert.equal(F.length, CHALS.length); assert.deepEqual(F.filter(c => c.done).map(c => c.id), ['power']);
   assert.ok(F.every(c => c.href === '#/hold/' + c.id));
   assert.equal(firstPage(store('{not json')).filter(c => c.done).length, 0);
   assert.equal(firstPage({ getItem: () => { throw new Error('no storage'); } }).length, CHALS.length);

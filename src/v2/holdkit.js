@@ -1,11 +1,11 @@
-/* Hold's kit (the first page, src/v2/hold.js): its words, what the visitor has set and done, the sources, the twelve
-   challenges and where each is played, and the words that go with each picture. Every picture of the page is a plate,
+/* Hold's kit (the first page, src/v2/hold.js): its words, what the visitor has set and done, the sources, the four
+   fronts in the bar, and the words that go with each picture. Every picture of the page is a plate,
    one square drawn in 1000 units with its own controls on it (src/v2/holdplates.js). Designed with Claude Fable 5.2
    (prototype D: B's story on A's chip) and brought into the lab with Claude Opus 5.5. */
 import { esc } from '../core/esc.js';
 import { facts } from '../core/facts.js';
 import { t, locale, hasWords, fmtWords } from '../core/i18n.js';
-import { ARR, CHALS, CH_AT, COST, COSTSRC, D2011, D71, D94, DGAR, DWALL, ERAS, FDIV, FORMS, GEN, HOLD_KEY, LIGHTS, LOOP, MOMENTS, NAMED_ONLY, NEEDS, WALLS, costAt, dAt, heldDone, nodeAt, upTo, yearShown } from '../data/hold.js';
+import { ARR, CHALS, COST, COSTSRC, D2011, D71, D94, DGAR, DWALL, ERAS, FDIV, FORMS, FRONTS, GEN, HOLD_KEY, LOOP, MOMENTS, NAMED_ONLY, NEEDS, RETIRED, costAt, dAt, heldDone, nodeAt, upTo, yearShown } from '../data/hold.js';
 import { figVars, money } from './figures.js';
 
 /* the page's words (hd.*, src/i18n/<lang>/hold.json, with the figures it shares with the blueprint, src/v2/figures.js)
@@ -30,33 +30,35 @@ export let ROOT = null;
 export const LIVE = { on: false };
 
 /* ---- what the visitor has set and done ---- */
-export const S = { night: false, first: 0, d: 0, press: 0, holding: false, done: {}, tried: {}, out: {}, T: 0,
-  gate: { a: 0, b: 0 }, job: 2, bug: { n: 0, worst: false, run: 0 }, light: 0,
+export const S = { night: false, first: 0, d: 0, press: 0, holding: false, done: {}, past: {}, tried: {}, out: {}, T: 0,
+  job: 2, bug: { n: 0, worst: false }, light: 0,
   leak: 0, dist: 0, distK: 0, power: { g: 600, shown: 0 }, price: 0, next: { pos: 0, at: 0, goal: 0 },
   lv: 0, lvK: 0, era: 0, eraSeen: {}, arr: 0, arrSeen: {}, need: 0, forms: {}, kept: false, agent: null, place: null,
-  cq: { every: 1, hz: false, cores: false, w: false, pick: null, guess: null, msg: '', stage: null, maxD: 0 } };
+  cq: { hz: false, cores: false, w: false, maxD: 0 } };
 const subs = []; export const onChange = f => subs.push(f); export const changed = what => { subs.forEach(f => f(what)); keepSoon(); };
 /* what the visitor has done and set is kept in this browser (osl-hold) and read back when the page opens, so a reload,
-   day or night, or a new language keeps it; the lab counts the challenges done from it (src/v2/game.js firstPage) */
+   day or night, or a new language keeps it; the lab counts the fronts moved from it (src/v2/game.js firstPage), and the
+   ticks of the twelve challenges the page once had stay in it (S.past), never counted */
 const num = (v, a, b, d) => (typeof v === 'number' && v >= a && v <= b ? v : d), obj = v => (v && typeof v === 'object' ? v : {});
 let keepTm = 0;
 export function keep() { clearTimeout(keepTm); keepTm = 0; const q = S.cq;
-  try { localStorage.setItem(HOLD_KEY, JSON.stringify({ first: S.first, done: S.done, tried: S.tried, kept: S.kept, place: S.place, need: S.need, forms: S.forms, agent: S.agent, eraSeen: S.eraSeen, arrSeen: S.arrSeen,
-    gate: S.gate, job: S.job, light: S.light, leak: S.leak, dist: S.dist, price: S.price, power: S.power, cq: { every: q.every, guess: q.guess, hz: q.hz, cores: q.cores, w: q.w } })); } catch (e) { /* no storage */ } }
+  try { localStorage.setItem(HOLD_KEY, JSON.stringify({ first: S.first, done: { ...S.past, ...S.done }, tried: S.tried, kept: S.kept, place: S.place, need: S.need, forms: S.forms, agent: S.agent, eraSeen: S.eraSeen, arrSeen: S.arrSeen,
+    leak: S.leak, dist: S.dist, price: S.price, power: S.power, cq: { hz: q.hz, cores: q.cores, w: q.w, maxD: q.maxD } })); } catch (e) { /* no storage */ } }
 const keepSoon = () => { clearTimeout(keepTm); keepTm = setTimeout(keep, 300); };
 addEventListener('pagehide', () => { if (keepTm) keep(); });
 export function restore() { let o = null; try { o = JSON.parse(localStorage.getItem(HOLD_KEY) || 'null'); } catch (e) { o = null; } if (!o || typeof o !== 'object') return;
   const pick = (v, ok) => Object.fromEntries(Object.keys(obj(v)).filter(ok).map(k => [k, 1]));
-  S.first = o.first ? 1 : 0; S.done = heldDone(o); S.tried = pick(o.tried, k => ['switch', 'memory', 'power', 'cost', 'mgate'].includes(k));
+  S.first = o.first ? 1 : 0; S.done = heldDone(o); S.past = pick(o.done, k => RETIRED.includes(k)); S.tried = pick(o.tried, k => ['switch', 'memory', 'power', 'cost'].includes(k));
   S.eraSeen = pick(o.eraSeen, k => +k >= 0 && +k < ERAS.length); S.arrSeen = pick(o.arrSeen, k => ARR.some(a => a[0] === k));
   S.need = Math.round(num(o.need, 0, NEEDS.length - 1, 0)); S.forms = Object.fromEntries(Object.entries(obj(o.forms)).filter(([k, v]) => k.length < 40 && FORMS.includes(v)));
   S.place = LOOP.some(l => l[1] === o.place) ? o.place : null; S.kept = o.kept === true; S.agent = o.agent && Number.isFinite(o.agent.n) ? { n: o.agent.n, ok: !!o.agent.ok } : null;
-  const g = obj(o.gate), p = obj(o.power), q = obj(o.cq); S.gate = { a: g.a ? 1 : 0, b: g.b ? 1 : 0 };
-  S.job = Math.round(num(o.job, 0, 2, 2)); S.light = Math.round(num(o.light, 0, LIGHTS.length - 1, 0)); S.leak = num(o.leak, 0, 330, 0); S.dist = Math.round(num(o.dist, 0, 2, 0)); S.price = o.price === 1 ? 1 : 0;
+  const p = obj(o.power), q = obj(o.cq);
+  S.leak = num(o.leak, 0, 330, 0); S.dist = Math.round(num(o.dist, 0, 2, 0)); S.price = o.price === 1 ? 1 : 0;
   S.power = { g: num(p.g, 100, 1550, 600), shown: p.shown ? 1 : 0 };
-  Object.assign(S.cq, { every: num(q.every, .5, 4, 1), guess: num(q.guess, 1, 1e16, null), hz: q.hz === true, cores: q.cores === true, w: q.w === true }); }
-export function done(id) { if (S.done[id]) return; S.done[id] = 1; changed('done'); toast('<i></i>' + w('toast.done', { n: Object.keys(S.done).length, of: CHALS.length }) + ' · ' + w('ch.' + id)); }
-export function tried(id) { if (S.tried[id]) return; S.tried[id] = 1; if (WALLS.every(v => S.tried[v.id])) done('walls'); changed('tried'); }
+  Object.assign(S.cq, { hz: q.hz === true, cores: q.cores === true, w: q.w === true, maxD: num(q.maxD, 0, DWALL, 0) }); }
+/* a front moved, as the engines judge it (src/v2/holdfronts.js): once moved it stays moved */
+export function done(id) { if (S.done[id] || !CHALS.includes(id)) return; S.done[id] = 1; changed('done'); toast('<i></i>' + w('toast.front', { n: Object.keys(S.done).length, of: CHALS.length }) + ' · ' + w('ch.' + id)); }
+export function tried(id) { if (S.tried[id]) return; S.tried[id] = 1; changed('tried'); }
 export function setOut(id, html) { if (S.out[id] === html) return; S.out[id] = html; keepSoon(); $$('[data-out="' + id + '"]').forEach(e => { e.innerHTML = html; }); }
 
 /* ---- day or night: as the lab is set (◐ in the bar), all the way down; the page never changes it by itself ---- */
@@ -93,14 +95,14 @@ export function setRoot(r) { ROOT = r; readInk();
   r.addEventListener('mouseout', e => { const b = e.target.closest('.src'); if (b) b._want = 0; if (b && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('.srcpop'))) setTimeout(() => { const p = ROOT.querySelector('.srcpop'); if (p && !p.matches(':hover')) hidePop(); }, 220); });
   addEventListener('keydown', e => { if (LIVE.on && e.key === 'Escape' && ROOT.querySelector('.sheet.on,.srcpop.on')) { sheet(false); hidePop(); } }); }
 
-/* ---- the page's part of the bar: the small chip, the chapter, and the twelve as a dial (lit once done, the next in
-   ink), the count inside, the next by name; a tap flies to the whole chip (src/v2/holdchals.js) ---- */
+/* ---- the page's part of the bar: the four fronts as a dial (lit once moved, the next in ink), the count beside it,
+   the next by name under the pointer or the keyboard's focus; a tap flies to the whole chip (src/v2/holdchals.js) ---- */
 export function mkTop(mid, onTap) {
   const bar = h('div', 'hbar');
   if (mid) bar.appendChild(mid);
   bar.appendChild(h('span', 'sp'));
   const tl = h('div', 'tally mono'), c = h('button', 'tl-c', '<span class="tl-r">' + CHALS.map((id, i) => '<i data-ch="' + id + '" style="--i:' + i + '"></i>').join('') + '</span><b class="tl-s"></b><span class="tl-t" role="tooltip"><span class="tl-k"></span><span class="tl-nm"></span></span>'); c.type = 'button'; c.onclick = onTap; tl.appendChild(c);
-  const paintTally = () => { const n = Object.keys(S.done).length, k = w('rail.chals', { n, of: CHALS.length }), next = CHALS.find(id => !S.done[id]), say = next ? w('rail.next', { what: w('ch.' + next) }) : w('rail.all');
+  const paintTally = () => { const n = Object.keys(S.done).length, k = w('rail.fronts', { n, of: CHALS.length }), next = CHALS.find(id => !S.done[id]), say = next ? w('rail.next', { what: w('ch.' + next) }) : w('rail.allf');
     $('.tl-s', tl).textContent = n + '/' + CHALS.length; $('.tl-k', tl).innerHTML = k; $('.tl-nm', tl).textContent = say; c.setAttribute('aria-label', k.replace(/<[^>]+>/g, '') + ' · ' + say);
     $$('[data-ch]', tl).forEach(b => { b.classList.toggle('on', !!S.done[b.dataset.ch]); b.classList.toggle('nx', b.dataset.ch === next); }); };
   onChange(paintTally); paintTally(); bar.appendChild(tl);
@@ -119,14 +121,14 @@ export const ORDER = ['years', 'leak', 'distance', 'power', 'price', 'next', 'le
 export const WALL_OF = { leak: 0, distance: 1, power: 2, price: 3 }, WID = ['switch', 'memory', 'power', 'cost'];
 export const PW = {
   years: { ch: 'years', name: () => w('tab.years') },
-  leak: { ch: 'walls', name: () => w('wall.switch.s'), k: () => w('walls.n', { n: 1 }), viol: 1, h: 'wall.switch.t', tryq: 'w.switch.q', q: 'physics', facts: [], ways: [['switches', 'lab', '#/dive/switch'], ['pbits', 'lab', '#/dive/switch']], lab: ['w.switch.lab', '#/dive/switch'] },
-  distance: { ch: 'walls', name: () => w('wall.memory.s'), k: () => w('walls.n', { n: 2 }), viol: 2, h: 'wall.memory.t', tryq: 'w.memory.q', q: 'geo', facts: ['energy-moving-data'], ways: [['stack', 'product', '#/dive/chip'], ['cim', 'product', '#/dive/block']], lab: ['w.memory.lab', '#/dive/block'] },
-  power: { ch: 'walls', name: () => w('wall.power.s'), k: () => w('walls.n', { n: 3 }), viol: 3, h: 'wall.power.t', tryq: 'w.power.q', q: 'eff', facts: ['dc-electricity'], ways: [['living', 'product', '#/machines']], lab: ['w.power.lab', '#/place/power'] },
-  price: { ch: 'walls', name: () => w('wall.cost.s'), k: () => w('walls.n', { n: 4 }), viol: 4, h: 'wall.cost.t', tryq: 'w.cost.q', q: 'moore', facts: ['design-cost-older', 'design-cost-2nm', 'fab-module-cost'], ways: [['smallfab', 'lab', '#/machines'], ['liquid', 'product', '#/machines']], lab: ['w.cost.lab', '#/dive/wafer/made'] },
+  leak: { ch: 'walls', name: () => w('wall.switch.s'), k: () => w('walls.n', { n: 1 }), viol: 1, h: 'wall.switch.t', tryq: 'w.switch.q', q: 'physics', facts: [], ways: [['switches', 'lab', '#/dive/switch'], ['pbits', 'lab', '#/dive/switch']] },
+  distance: { ch: 'walls', name: () => w('wall.memory.s'), k: () => w('walls.n', { n: 2 }), viol: 2, h: 'wall.memory.t', tryq: 'w.memory.q', q: 'geo', facts: ['energy-moving-data'], ways: [['stack', 'product', '#/dive/chip'], ['cim', 'product', '#/dive/block']] },
+  power: { ch: 'walls', name: () => w('wall.power.s'), k: () => w('walls.n', { n: 3 }), viol: 3, h: 'wall.power.t', tryq: 'w.power.q', q: 'eff', facts: ['dc-electricity'], ways: [['living', 'product', '#/machines']] },
+  price: { ch: 'walls', name: () => w('wall.cost.s'), k: () => w('walls.n', { n: 4 }), viol: 4, h: 'wall.cost.t', tryq: 'w.cost.q', q: 'moore', facts: ['design-cost-older', 'design-cost-2nm', 'fab-module-cost'], ways: [['smallfab', 'lab', '#/machines'], ['liquid', 'product', '#/machines']] },
   next: { ch: 'next', name: () => w('tab.next'), k: () => w('next.n'), h: 'next.h', tryq: 'next.q', q: 'sutton', facts: ['energy-moving-data', 'landauer-measured'] },
   levels: { ch: 'arch', name: () => w('pl.levels'), k: () => w('arch.n'), h: 'arch.h', tryq: 'arch.q1' },
   eras: { ch: 'arch', name: () => w('era.k'), k: () => w('era.k'), hx: 'eras.h', tryq: 'arch.q3' },
-  arr: { ch: 'arch', name: () => w('pl.arr'), k: () => w('ways.k'), hx: 'arr.h', tryq: 'arch.ch.q', q: 'copy', field: true },
+  arr: { ch: 'arch', name: () => w('pl.arr'), k: () => w('ways.k'), hx: 'arr.h', tryq: 'arr.try', q: 'copy', field: true },
   machine: { ch: 'machine', name: () => w('tab.machine'), k: () => w('mach.n'), h: 'mach.h', tryq: 'mach.try', q: 'human', facts: ['asic-vs-cpu', 'fpga-asic-gap'] },
   island: { ch: 'island', name: () => w('tab.island'), k: () => w('isle.n'), h: 'isle.h', tryq: 'isle.try', q: 'vn' }
 };
@@ -145,11 +147,15 @@ export function words(id) {
   o.head = h('div', 'w-head', '<div class="w-k mono' + (p.viol ? ' viol' : '') + '">' + (p.viol ? '✕ 0' + p.viol + ' · ' : '') + p.k() + '</div><h2 class="w-h anton">' + w(p.h || p.hx) + '</h2>');
   /* three sentences, each lighting its part (#637) */
   o.say = h('p', 'w-d w-say', [1, 2, 3].map(n => '<span data-pt="' + n + '">' + w('card.' + id + '.' + n) + '</span>').join(' ') + ' ' + src(...(p.facts || [])));
-  o.try = h('div', 'w-try', '<div class="w-k mono" data-pt="try"><i></i>' + w('try.k') + '</div><p class="w-p" data-pt="try">' + w(p.tryq) + '</p><div class="w-out" data-out="' + id + '">' + (S.out[id] || '') + '</div>' + (p.lab ? lab(w('play') + ': ' + w(p.lab[0]), p.lab[1]) : '') + (p.field ? '<p class="w-field" data-field hidden></p>' : ''));
+  o.try = h('div', 'w-try', '<div class="w-k mono" data-pt="try"><i></i>' + w('try.k') + '</div><p class="w-p" data-pt="try">' + w(p.tryq) + '</p><div class="w-out" data-out="' + id + '">' + (S.out[id] || '') + '</div>' + (p.field ? '<p class="w-field" data-field hidden></p>' : ''));
+  /* a wall's front (#755): its core question, never answered, and the way into its real challenge; the visitor's best
+     and the field's come from the engines once the page has drawn (src/v2/holdfronts.js) */
+  const f = FRONTS.find(x => x[0] === id);
+  if (f) o.front = h('div', 'w-fr', '<div class="w-k mono"><i></i>' + w('fr.k') + '</div><p class="w-fq">' + Q(p.q) + '</p><a class="lnk w-go" href="' + f[1] + '"' + (f[2] ? ' data-joule="' + f[2] + '"' : '') + '>' + w('ch.' + id) + '</a><p class="w-fj">' + w('fr.' + id + '.j') + ' ' + w('fr.not') + '</p><div class="w-fs" data-fs="' + id + '"></div>');
   /* what people are trying, as chips; a tap says what one is */
   if (p.ways && p.ways.length) { o.ways = h('div', 'w-ways', '<span class="mono">' + w('card.ways') + '</span><div class="chips">' + p.ways.map(([wid, st]) => '<button type="button" data-way="' + wid + '" data-st="' + st + '" aria-expanded="false" hidden><small class="' + st + '">' + w('status.' + st) + '</small><b></b><span></span></button>').join('') + '</div><p class="chip-d" hidden></p>');
-    const cd = o.ways.lastChild; o.ways.onclick = e => { const b = e.target.closest('button'); if (!b) return; const on = b.getAttribute('aria-expanded') !== 'true';
-      $$('button', o.ways).forEach(x => x.setAttribute('aria-expanded', String(x === b && on))); cd.hidden = !on; if (on) cd.innerHTML = b.querySelector('small').outerHTML + ' ' + b.querySelector('span').innerHTML; }; }
+    const cd = o.ways.lastChild; o.ways.onclick = e => { const b = e.target.closest('[data-way]'); if (!b) return; const on = b.getAttribute('aria-expanded') !== 'true';
+      $$('[data-way]', o.ways).forEach(x => x.setAttribute('aria-expanded', String(x === b && on))); cd.hidden = !on; if (on) cd.innerHTML = b.querySelector('small').outerHTML + ' ' + b.querySelector('span').innerHTML; }; }
   return o;
 }
 
@@ -165,18 +171,20 @@ export const countSay = d => { const c = countParts(d); return c[0] + ' ' + (c[2
 function hzW(v) { return v >= 1e9 ? w('st.ghz', { n: (v / 1e9).toFixed(1) }) : v >= 1e6 ? w('st.mhz', { n: Math.round(v / 1e6) }) : w('st.khz', { n: Math.round(v / 1e3) }); }
 export function statsHTML(d) { const y = yearShown(d), n = nodeAt(y), hz = upTo('hz', y), co = upTo('cores', y);
   return '<div><span class="mono">' + w('st.year') + '</span><b>' + y + '</b></div><div><span class="mono">' + w('st.node') + '</span><b>' + (n ? (y >= NAMED_ONLY ? w('st.named', { n }) : n) : '–') + '</b></div><div><span class="mono">' + w('st.clock') + '</span><b>' + (hz ? hzW(hz) : '–') + '</b></div><div><span class="mono">' + w('st.cores') + '</span><b>' + (co || (y >= 1971 ? 1 : '–')) + '</b></div>'; }
+/* what is true to notice at a moment: the picture plays it by itself (src/v2/holdplates.js), nothing to pass */
 export function momOut(id) {
-  if (id === 'gate') { const o = S.gate.a && S.gate.b; return o ? '<b>' + w('mo.gate.yes.v') + '</b> ' + w('mo.gate.yes') : S.tried.mgate ? w('mo.gate.no') : w('mo.gate.lead'); }
-  if (id === 'job') return '<b>' + w('mo.job.' + S.job + '.v') + '</b> ' + w('mo.job.' + S.job + '.d') + ' ' + src('asic-vs-cpu') + (S.done.job ? '<br>' + w('mo.job.after') : '');
-  if (id === 'bug') { const b = S.bug; if (b.worst) return '<span class="calc"><span>' + w('mo.bug.right') + ' ' + (FDIV.a / FDIV.b).toFixed(12) + '</span><span class="red">' + w('mo.bug.chip') + ' ' + FDIV.wrong.toFixed(12) + '</span></span>' + w('mo.bug.after') + ' ' + src('fdiv-charge');
-    return b.n ? '<b>' + w('mo.bug.wrong0') + '</b> ' + w('mo.bug.ran', { n: nf(b.n), left: sig(Math.max(1, FDIV.rate - b.n)) }) + ' ' + src('fdiv-rate') : w('mo.bug.lead'); }
-  const l = LIGHTS[S.light]; return '<b>' + w('mo.light.' + l + '.v') + '</b> ' + w('mo.light.' + l + '.d') + ' ' + (l === 'euv' ? src('euv-wavelength', 'high-na-price') : '') + (S.done.light ? '<br>' + w('mo.light.after') : '');
+  if (id === 'gate') return '<b>' + w('mo.gate.yes.v') + '</b> ' + w('mo.gate.yes');
+  if (id === 'job') return w('mo.job.see') + ' ' + src('asic-vs-cpu') + '<br>' + w('mo.job.after');
+  if (id === 'bug') return '<span class="calc"><span>' + w('mo.bug.right') + ' ' + (FDIV.a / FDIV.b).toFixed(12) + '</span><span class="red">' + w('mo.bug.chip') + ' ' + FDIV.wrong.toFixed(12) + '</span></span>' + w('mo.bug.after') + ' ' + src('fdiv-rate', 'fdiv-charge');
+  return w('mo.light.see') + ' ' + src('euv-wavelength', 'high-na-price') + '<br>' + w('mo.light.after');
 }
+/* a moment's words: its year, what to watch, and what is true to notice */
+export const momHTML = id => '<div class="w-try"><div class="w-k mono"><i></i>' + w('mo.' + id + '.k') + ' · ' + w('mo.see') + '</div><p class="w-p">' + w('mo.' + id + '.w') + '</p><div class="w-out">' + momOut(id) + '</div></div>';
 /* what is said at a count: a line of the story, or the moment's thing to try with its question */
 export function yearsWordsHTML(d) {
   const v = viewAt(d), m = momAt(d);
   if (v === 'wall') return '<p class="say"><b>' + w('m.wall.h') + '</b> ' + w('m.wall.p') + ' ' + src('node-n2', 'design-cost-2nm') + '</p>';
-  if (m) return '<div class="w-try"><div class="w-k mono"><i></i>' + w('mo.' + m.id + '.k') + ' · ' + w('mo.try') + '</div><p class="w-p">' + w('mo.' + m.id + '.q') + '</p><div class="w-out" data-out="m-' + m.id + '">' + momOut(m.id) + '</div></div>';
+  if (m) return momHTML(m.id);
   let k = 'one'; for (const [at, key] of NARR) if (d >= at) k = key;
   if (k === 'one' && S.press > .5) k = 'on';
   let s = '<p class="say">' + w('m.' + k) + ' ' + ({ garage: src('zeloof-garage'), rule: src('moore-1965', 'transistor-trend'), named: src('node-names'), gaa: src('tsmc-n2'), push: src('rubin-gpu') }[k] || '') + '</p>';

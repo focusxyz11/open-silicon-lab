@@ -8,10 +8,12 @@
    as the lab's lens mark beside the part it is about, and it opens the question's card (#/q/<id>). Levels and eras have
    no question, so no mark. The question's words stand beside its mark for eight seconds as it is earned, then fold into
    it (as the lab's marks on a phone carry no words); the pointer or the keyboard's focus on the mark brings them back.
+   The leak wall's card has two sides (#734): the ways past it, and what is ruled out (src/v2/holdruled.js, fetched when
+   that side is first opened).
    cards({ secs, plates }) wires every block's card and picture; it returns once its sheet is in. */
 import { needStyles } from '../core/styles.js';
 import { t } from '../core/i18n.js';
-import { h, S, PW, PHONE, onChange, ORDER, TICK } from './holdkit.js';
+import { w, h, S, PW, PHONE, onChange, ORDER, TICK } from './holdkit.js';
 import { QUESTIONS } from '../data/frame.js';
 
 /* ---- a block's one card after the wall (#637): the part of its picture each of its three
@@ -38,7 +40,7 @@ const CARD_PARTS = {
 const touched = {};
 const TRIED = {
   leak: () => S.tried.switch, distance: () => S.tried.memory, power: () => S.tried.power, price: () => S.tried.cost,
-  next: () => S.next.at > 0 || S.done.floor, arr: () => Object.keys(S.arrSeen).length > 0, machine: () => !!S.agent || S.kept || Object.keys(S.forms).length > 0,
+  next: () => S.next.at > 0, arr: () => Object.keys(S.arrSeen).length > 0, machine: () => !!S.agent || S.kept || Object.keys(S.forms).length > 0,
   island: () => touched.island
 };
 
@@ -68,6 +70,12 @@ export function cards({ secs, plates }) {
       mk.classList.toggle('on', on); mk.tabIndex = on ? 0 : -1; mk.setAttribute('aria-hidden', String(!on)); mk.classList.toggle('ph', PHONE()); card.classList.toggle('tried', on); };
     syncs.push(paint); paint();
   }
+  /* the leak wall's two sides (#734): what people are trying to get past it, and what is ruled out, a press apart */
+  const lw = secs.leak && secs.leak._c[0].querySelector('.w-ways');
+  if (lw && lw.firstElementChild) { const sd = h('div', 'w-sd mono', '<button type="button" aria-pressed="true">' + w('card.past') + '</button><button type="button" aria-pressed="false" data-ruled>' + w('ruled.k') + '</button>'), rp = h('div', 'w-rl');
+    rp.hidden = true; lw.firstElementChild.replaceWith(sd); lw.appendChild(rp);
+    sd.onclick = e => { const b = e.target.closest('button'); if (!b) return; const r = b.hasAttribute('data-ruled'); [...sd.children].forEach(x => x.setAttribute('aria-pressed', String(x === b))); lw.classList.toggle('ruled', r); rp.hidden = !r;
+      if (r && !rp.firstChild) import('./holdruled.js').then(m => m.show(rp)); }; }
   function sync() { syncs.forEach(f => f()); }
   /* a try does not always say so (a rung stepped down over time, an arrangement picked): looked at a few times a second */
   let n = 0; onChange(sync); TICK.push(() => { if (++n % 15 === 0) sync(); });
