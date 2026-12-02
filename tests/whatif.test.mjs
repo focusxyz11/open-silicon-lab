@@ -23,6 +23,15 @@ test('an agent asks what if a cold plate took 300 W a cm², and gets the engine\
   assert.equal(R.guesses.find(g => g.id === 'heat-limit').assumed, 300);
 });
 
+test('a bonded stack asked with a low bond-rate is held by its links, and the port says by how much', () => {
+  const R = API.whatIf({ recipe: { shape: 'stack' }, assume: { 'bond-rate': 1e8 } });
+  assert.equal(R.whatIf.pace.by, 'links');
+  assert.ok(R.whatIf.pace.linked < 1);
+  assert.equal(R.whatIf.pace.pace, R.whatIf.pace.linked, 'when the links bind, the pace is the linked share');
+  assert.equal(typeof R.yours.pace.linked, 'number', 'the lab\'s own carry gives it too');
+  assert.ok(R.yours.pace.linked > R.whatIf.pace.linked, 'and keeps its own value');
+});
+
 test('with no what-if the port gives the lab\'s carry alone; a what-if of nothing it takes is refused with a reason', () => {
   const R = API.whatIf({});
   assert.equal(R.whatIf, null); assert.equal(R.assumed, null); assert.equal(R.yours.broken, null);
