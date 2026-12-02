@@ -134,9 +134,10 @@ export const PARTS = [['years', 'hd-years'], ['walls', 'hd-s-switch'], ['next', 
 /* ---- the page's challenges are its four walls (#755, the owner, 2 December 2026): each leads to its core question and
    to one real challenge, played elsewhere in the lab and judged there by an engine, open-ended and worth playing again.
    [the wall's block (its address #/hold/<id>), the challenge's way in, the level the joule's lens opens at (the power's
-   challenge is the energy puzzle's lens, Follow the joule)]. A front counts as moved when a result of the visitor's
+   challenge is the energy puzzle's lens, Follow the joule)]. The distance's is the block's front held at the chip, where
+   Geometry and Efficiency are both lenses (#771). A front counts as moved when a result of the visitor's
    beats their own best or the field's, never when a box is ticked (src/v2/holdfronts.js reads it from the engines) ---- */
-export const FRONTS = [['leak', '#/do/transistor'], ['distance', '#/on/geo+eff/dive/block'], ['power', '#/dive/chip', 'chip'], ['price', '#/stack/field']];
+export const FRONTS = [['leak', '#/do/transistor'], ['distance', '#/on/geo+eff/dive/chip'], ['power', '#/dive/chip', 'chip'], ['price', '#/stack/field']];
 export const CHALS = FRONTS.map(f => f[0]);
 /* the twelve challenges the page had until then (tap, drag, guess or pick until it passed): retired, their words waiting
    in src/data/waiting-words.json; a visitor's ticks of them stay in what this browser keeps, never counted */
