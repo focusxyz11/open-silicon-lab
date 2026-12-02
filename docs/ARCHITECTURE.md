@@ -44,6 +44,8 @@ src/data/atlas.js       one home for every thing: each part, question, challenge
 src/data/places.js      the places and the levels inside each
 src/engines/way.js      the grid and the two moves: in and out, and along the loop (tested)
 src/engines/ledger.js   the community's ledger, replayed in order through the engines (tested)
+src/engines/poster.js   a wanted poster: sweeps the switch, carries each up the stack and marks where an open need is won, a band on the 60 mV front (#732; the drawing waits on `claude/proto-732`, docs/prototypes/732/; tested)
+src/engines/world.js    the world's first model: two kinds of computer, learning curves and lock-in, a fan of 100 seeded histories and history as the checker (#731; the picture waits on `claude/proto-731`, docs/prototypes/731/; tested)
 src/engines/lineage.js  every part's id (a hash of what it is and what it was made from), its lineage down and its users up (docs/CHIP.md, tested)
 src/app/world.js        the zoom: draws the current, previous and next depths, highlights, dots, tether, input
 src/app/scenes.js       one scene per depth, drawn in a 1000 x 1000 space, with its named parts
