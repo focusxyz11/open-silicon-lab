@@ -511,5 +511,16 @@
  "sk.ev.beol": "布线的热极限",
  "sk.ev.bond": "一次键合给每个位增加的能量",
  "sk.ev.trip": "到内存的路能缩到多短",
- "sk.ev.source": "来源"
+ "sk.ev.source": "来源",
+ "sk.ctl.power": "芯片如何供电",
+ "sk.power.front": "从正面",
+ "sk.power.front.d": "电流与信号走同一层层布线向下，和今天的芯片一样。",
+ "sk.power.back": "从背面",
+ "sk.power.back.d": "电流从硅片背面进入，把正面的布线留给信号。",
+ "sk.power.catch.front": "今天的做法：电源和信号共用开关上方的布线，一部分电压在向下的路上损失。",
+ "sk.power.catch.back": "代价：晶圆要键合到载片上、翻转并减薄（键合工位），多一道工序；硅片减薄后，最热的点会更热。",
+ "sk.ev.bspdn.test": "测试芯片上的背面供电",
+ "sk.ev.bspdn.claim": "厂商声称的收益",
+ "sk.ev.bspdn.heat": "它的发热代价",
+ "sk.ev.bspdn.cost": "多一道工序给每片晶圆增加的成本"
 }

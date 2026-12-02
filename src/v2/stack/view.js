@@ -825,6 +825,9 @@ export function createStack(host, opts = {}) {
     if (r === 'block' && !Rn.rungs.block.passed) h += tierRows() + row(c('adder'), seg('adder', CHOICES.adder.map(v => [v, t('sk.adder.' + v)]), F.adder)) + row(c('vote'), seg('vote', CHOICES.vote.map(v => [v, t('sk.vote.' + v)]), F.vote)) + row(c('regs'), seg('regs', CHOICES.regs.map(v => [v, String(v)]), F.regs));
     if (r === 'block' && Rn.rungs.block.passed) h += '<p class="quiet">' + esc(t('sk.ctl.passed')) + '</p>';
     if (r === 'chip' && A.CARRY.told[S.g.told].stages && !Rn.rungs.chip.passed) h += row(c('stages'), seg('stages', CHOICES.stages.map(v => [v, t('sk.stages.' + v)]), F.stages));
+    /* how the chip is fed (#748): from the front as today, or from the back (the innovation bspdn, #696, a fine setting the
+       carry already reads); its catch is said under the choice, and what moved most names it with its evidence */
+    if (r === 'chip' && !Rn.rungs.chip.passed) h += row(c('power'), seg('power', CHOICES.power.map(v => [v, t('sk.power.' + v), t('sk.power.' + v + '.d')]), F.power)) + '<p class="small muted sk-catch">' + esc(t('sk.power.catch.' + F.power)) + '</p>';
     if (r === 'machine') h += row(c('units'), seg('ui', CHOICES.ui.map(k => [k, t('sk.unit.' + S.g.shape, { n: fmtNum(A.CARRY.shape[S.g.shape].units[k]) })]), F.ui));
     if (r === 'mind') h += row(c('aim'), seg('aim', NEEDS.map(n => [n, need(n)]), S.aim, NEEDS.filter(n => !A.potentialOf(S.g, n)))) + formatRows();
     return h + stonesRow(r) + doneBtn();
