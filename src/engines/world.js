@@ -177,6 +177,6 @@ export function lottery(ranges, { samples = 300, walk = 300, k = 25, seed = 1 } 
     if (s.has) { const c = confirm(at(u)); if (c) { found = { u, ...c }; break; } }
     if (s.miss < best.miss) best = { u, miss: s.miss };
   }
-  if (!found) return { checked: false, setting: null, shape: null, tried, rare, miss: best.miss };
-  return { checked: true, setting: at(found.u), shape: found.shape, survived: found.survived, won: found.won, tried, rare };
+  if (!found) return { checked: false, setting: null, shape: null, tried, samples, rare, miss: best.miss };
+  return { checked: true, setting: at(found.u), shape: found.shape, survived: found.survived, won: found.won, tried, samples, rare };
 }
