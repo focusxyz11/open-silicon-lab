@@ -17,10 +17,11 @@ export function madeView(ctx, P, cam, o) {
   /* the machine, cut open: its walls, the wafer edge-on on its stage, your die a short mark, the moving part */
   const Mc = S.machine;
   /* at Package the canvas says, for checks, the cooler drawn and the drawing's lowest line on the screen (the package or
-     your die under it), which on a phone stands above the strip (#750) */
+     your die under it), which on a phone stands above the strip (#750), and the package's rectangle (#782) */
   const cv = ctx.canvas && ctx.canvas.dataset; let pk = null;
-  if (cv) { delete cv.cooler; delete cv.bottom; }
-  if (S.step === 'pkg') { pk = Mc.w * s > 30 ? packageCut(ctx, S, X, Y, s, C, labels, words, t, o.time == null) : null; if (pk && pk.moving) moving = true; }
+  if (cv) { delete cv.cooler; delete cv.bottom; delete cv.pack; }
+  const PM = S.step === 'pkg' ? packRect(Mc, o.W > 720) : null;
+  if (PM) { pk = Mc.w * s > 30 ? packageCut(ctx, S, PM, X, Y, s, C, labels, words, t, o.time == null, PM !== Mc) : null; if (pk && pk.moving) moving = true; }
   else if (Mc.w * s > 30) {
     const mx = X(Mc.x), my = Y(Mc.y), mw = Mc.w * s, mh = Mc.h * s, ink = alpha(C.ink, 0.85);
     ctx.setLineDash([]); ctx.lineWidth = 1.3; ctx.strokeStyle = ink; ctx.beginPath(); ctx.moveTo(mx, my + mh * 0.08); ctx.lineTo(mx, my + mh); ctx.lineTo(mx + mw, my + mh); ctx.lineTo(mx + mw, my + mh * 0.08); ctx.lineTo(mx + mw * 0.75, my); ctx.lineTo(mx + mw * 0.25, my); ctx.closePath(); ctx.stroke();
@@ -66,7 +67,9 @@ export function madeView(ctx, P, cam, o) {
   madeDie(ctx, P, cam, { C, made: { f, stopped: !!chip.stopped, failed: f === 6 && test ? !test.good[centre] : false, cells: chip.cells } });
   const dieW = d * s;
   if (pk && cv) cv.bottom = String(Math.round(Math.max(pk.low, Y(d))));
-  if (dieW > 140 && dieW < 1600) labels.push({ x: X(0), y: Y(0) - 8, text: words('sd.fab.yours'), kind: 'name', part: 'die' });
+  /* named once large enough; at Package on a wider screen, where it stands alone under the package's figures, named
+     smaller (#782: the square read as nothing) */
+  if (dieW > (PM && o.W > 720 ? 60 : 140) && dieW < 1600) labels.push({ x: X(0), y: Y(0) - 8, text: words('sd.fab.yours'), kind: 'name', part: 'die' });
   /* a copy that strays, named; the cut through one switch */
   const mc = new Map((chip.cells || []).map(c => [c.id, c]));
   if (f >= 3 && !chip.stopped) P.cells.forEach(c => { const m = mc.get(c.id); if (m && m.stray && c.w * s > 110) labels.push({ x: X(c.x), y: Y(c.y + c.h) + 8, text: words('sd.fab.strays'), kind: 'aside', part: 'stray:' + c.id, bad: true }); });
@@ -75,7 +78,7 @@ export function madeView(ctx, P, cam, o) {
   /* the step's figures, from the record, under the wafer (on a phone too, where the wafer stands about 110 px across:
      the figure is what the line's care changes, GUIDE.md §3) */
   const R = S.report;
-  if (R && S.step === 'pkg') packageFigures(S, X, Y, s, labels, words, pk);
+  if (R && PM) packageFigures(S, PM, X, Y, s, labels, words, pk, PM !== Mc);
   else if (R && Wf.r * s > 90 && Wf.r * s < 4000) {
     const key = { print: 'print', etch: 'etch', implant: 'specks', wires: 'specks', test: 'test' }[S.step];
     if (key) { const F = R.figures, fig = key === 'print' ? { x: F.spread.toFixed(2) } : key === 'etch' ? { x: F.spread.toFixed(2), n: F.strays } : key === 'specks' ? { x: F.specks.toFixed(2) } : { g: F.good, y: Math.round(F.yield * 100) };
@@ -110,9 +113,19 @@ function section(ctx, c, m, f, X, Y, s, C, labels, words) {
    package in a bath that boils on the chip, its vapour falling back from a cold coil. The one moving part is the
    coolant. A tier whose heat holds your machine back is tinted red (the record's carry says so). Drawn from the bottom
    of its rectangle up; its words above it and under it. Returns whether it moves and the lowest line it draws ---- */
+/* the package's rectangle on the sheet: the station's, and on a wider screen, where the strip stands at the left and the
+   picture has the frame's height (#782), larger by a fifth, nearer the frame's width, grown about its foot (the bath's
+   floor, the board's balls), so its figures and your die under it stand where they did and, nearer, your die alone fills
+   the view */
+const PACK_GROW = 1.2, PACK_PIVOT = 0.92;
+function packRect(M, wide) {
+  if (!wide) return M;
+  const k = PACK_GROW, cx = M.x + M.w / 2, py = M.y + M.h * PACK_PIVOT;
+  return { x: cx - M.w * k / 2, y: py - M.h * PACK_PIVOT * k, w: M.w * k, h: M.h * k };
+}
 const COOL_WORD = { plate: 'sd.fab.plate', single: 'sd.fab.coolSingle', twophase: 'sd.fab.coolTwo', direct: 'sd.fab.coolDirect', silicon: 'sd.fab.coolSi', immerse: 'sd.fab.coolBath' };
-function packageCut(ctx, S, X, Y, s, C, labels, words, t, still) {
-  const M = S.machine, p = (S.chip && S.chip.pack) || null, mx = X(M.x), my = Y(M.y), w = M.w * s, h = M.h * s, ink = alpha(C.ink, 0.85);
+function packageCut(ctx, S, M, X, Y, s, C, labels, words, t, still, wide) {
+  const p = (S.chip && S.chip.pack) || null, mx = X(M.x), my = Y(M.y), w = M.w * s, h = M.h * s, ink = alpha(C.ink, 0.85);
   if (!p) return null;
   const sink = COOL_WORD[p.sink] ? p.sink : 'plate', layers = p.tiers > 1 ? p.tiers + 1 : 1, hot = S.run && S.run.by === 'heat';
   /* where everything stands: the board, the bumps the stack stands on, the tiers from the bottom up (memory first when
@@ -217,23 +230,28 @@ function packageCut(ctx, S, X, Y, s, C, labels, words, t, still) {
     ctx.lineWidth = 1.3;
   }
   ctx.canvas.dataset.cooler = sink;
+  /* and the package's own rectangle on the screen, left, top, right, foot (#782) */
+  ctx.canvas.dataset.pack = [bath ? bath.x0 : bx, top, bath ? bath.x1 : bx + bw, low].map(Math.round).join(',');
   if (w > 120) labels.push({ x: mx, y: top - (w > 180 ? 50 : 28), text: words('sd.fab.machine.pkg'), kind: 'name', part: 'machine' });
   if (w > 180) {
-    labels.push({ x: sink === 'immerse' ? bath.x0 + 4 : sx - w * 0.03, y: top - 24, text: words(COOL_WORD[sink]), kind: 'aside', part: 'cooling' });
+    labels.push({ x: sink === 'immerse' && !wide ? bath.x0 + 4 : sx - w * 0.03, y: top - 24, text: words(COOL_WORD[sink]), kind: 'aside', part: 'cooling' });
     labels.push({ x: bx, y: Math.max(by + bh + h * 0.07, low + 4), text: layers > 1 ? words('sd.fab.tiers', { n: p.tiers }) : words('sd.fab.oneDie'), kind: 'aside', part: 'tiers' });
   }
   return { moving: !still, low };
 }
 /* the package's figures, from the record, between it and your die: the links its bonds offer, the heat it may shed,
    and what your machine does with them (the record's carry), each with its mark */
-function packageFigures(S, X, Y, s, labels, words, pk) {
-  const M = S.machine, R = S.report, F = R.figures, p = S.chip && S.chip.pack;
+function packageFigures(S, M, X, Y, s, labels, words, pk, wide) {
+  const R = S.report, F = R.figures, p = S.chip && S.chip.pack;
   if (!p || M.w * s < 160 || M.w * s > 9000) return;
   /* under the package's lowest line (the bath's floor when it stands in one); where the package is drawn small (a phone)
-     they close up under it, clear of your die below (the words of its tiers, met, are left out), #750 */
-  const x = X(M.x + M.w * 0.06), lowY = pk ? pk.low : Y(M.y + M.h), die = Y(0), line = 22;
-  let y = Math.max(Y(M.y + M.h) + 6, lowY + 26), step = 26;
+     they close up under it, clear of your die below (the words of its tiers, met, are left out), #750; on a wider screen
+     the package's rectangle is grown (packRect) and the figures keep under its lowest line, clear of your die's name */
+  const x = X(M.x + M.w * 0.06), lowY = pk ? pk.low : Y(M.y + M.h), die = Y(0) - (wide ? 24 : 0), line = 22;
+  let y = wide ? lowY + 26 : Math.max(Y(M.y + M.h) + 6, lowY + 26), step = 26;
   if (y + step * 2 + line > die - 4) { y = lowY + 6; step = Math.max(line, Math.min(26, (die - 4 - line - y) / 2)); }
+  /* nearer your die (the camera going in) they leave with the package, together, once they would reach the bar */
+  if (wide && y < 72) return;
   labels.push({ x, y, text: words('sd.fab.fig.links', { p: F.pitch, n: Math.round(F.links).toLocaleString('en') }), kind: 'figure', part: 'figure', fid: R.fid.links });
   labels.push({ x, y: y + step, text: words('sd.fab.fig.shed', { x: F.shed.toFixed(2) }), kind: 'figure', part: 'shed', fid: R.fid.shed });
   const run = S.run;
