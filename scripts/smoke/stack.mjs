@@ -380,6 +380,7 @@ export default async function run() {
   await evidence();
   await source();
   await perBillion();
+  await roomBesideCard();
 }
 
 /* hold means carry (#579): from the first page's last block, holding its picture carries the square into your stack with
@@ -693,5 +694,29 @@ async function perBillion() {
     else if (a.pb === b.pb) problems.push(tag + ': the cost of a billion transistors does not move when the line\'s care does: ' + JSON.stringify({ a, b }));
     if (await cp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) problems.push(tag + ': the stack scrolls sideways');
     await cp.close();
+  }
+}
+
+/* a rung opened at 1280: the face switch, the card and the polish panel stand clear of every figure of the plates, and the
+   mind's beat is whole at the window's edge (#775) */
+async function roomBesideCard() {
+  const { browser3d, base, problems } = S;
+  for (const rung of ['chip', 'mind']) {
+    const tag = 'stack room ' + rung, rp = await browser3d.newPage({ viewport: { width: 1280, height: 820 }, colorScheme: 'dark', reducedMotion: 'reduce' });
+    rp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await rp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-stack'); localStorage.removeItem('osl-lang'); } catch (e) { /* no storage */ } });
+    await rp.goto(base + 'index.html#/stack/' + rung);
+    /* the picture settled beside the card, read again until the figures are drawn and the covers are in place */
+    const hit = await rp.waitForFunction(r => { const v = window.__stack; if (!v || v.busy() || v.view.level !== 'rung') return null;
+      const box = q => { const e = document.querySelector(q); if (!e || e.hidden) return null; const b = e.getBoundingClientRect(); return b.width && b.height ? { x0: b.left, y0: b.top, x1: b.right, y1: b.bottom } : null; };
+      const covers = { faces: box('#stackv .sk-faces'), card: box('#stackv .skframe .dockwrap'), polish: box('#stackv .sk-foot') }, figs = v.figureBoxes();
+      if (!covers.faces || !covers.card || !covers.polish || figs.length < 3) return null;
+      const meet = (a, b) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0, bad = [];
+      for (const [k, c] of Object.entries(covers)) for (const f of figs) if (meet(f, c)) bad.push(k + ' over a figure at ' + Math.round(f.x0) + ',' + Math.round(f.y0));
+      const beat = box('#stackv .sk-beat'), out = beat && (beat.x0 < 0 || beat.x1 > innerWidth) ? 'the beat is cut at the window\'s edge' : '';
+      return { bad, out, n: figs.length, ok: !bad.length && !out }; }, rung, { timeout: 40000, polling: 500 }).then(h => h.jsonValue()).catch(() => null);
+    if (!hit) problems.push(tag + ': the rung did not settle beside its card with figures drawn');
+    else if (!hit.ok) problems.push(tag + ': something covers the plates\' figures or is cut at the edge: ' + JSON.stringify(hit));
+    await rp.close();
   }
 }
