@@ -437,7 +437,7 @@ export default async function run() {
     const a = await lp.waitForFunction(headOf, '#/line/crystal', { timeout: 90000, polling: 500 }).then(r => r.jsonValue(), () => null);
     if (a === null) problems.push(tag + ': #/line/crystal shows no card head'); else if (/across/.test(a)) problems.push(tag + ': the crystal station\'s card head still says a size (' + a + ')');
     await lp.evaluate(() => { location.hash = '#/dive/block'; });
-    const b = await lp.waitForFunction(headOf, '#/dive/block', { timeout: 90000, polling: 500 }).then(r => r.jsonValue(), () => null);
+    const b = await lp.waitForFunction(h => { if (location.hash !== h) location.hash = h; const k = [...document.querySelectorAll('.f2head .f2k')].find(e => e.offsetParent && /across/.test(e.textContent)); return k ? k.textContent : false; }, '#/dive/block', { timeout: 90000, polling: 500 }).then(r => r.jsonValue(), () => null);
     if (!b || !/200 µm across/.test(b)) problems.push(tag + ': the dive\'s block card head lost its size (' + b + ')');
     await lp.close(); }
 }
