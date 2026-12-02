@@ -34,3 +34,4 @@
  .trparts i:first-child { margin-left: 0; }
 .trread { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin: 8px 0; }
  .trread > span { display: grid; gap: 2px; }
+.trfig .trlimit { margin: 0 0 4px; }

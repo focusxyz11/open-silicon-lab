@@ -130,7 +130,7 @@ export default function lab(L) {
     h += ws.length ? '<ul class="small plwhy">' + shown.map(w => '<li>' + esc(t('ckp.pl.wait', { ins: w.ins, from: w.from, reg: w.reg, n: w.cycles })) + '</li>').join('') +
       (ws.length > shown.length ? '<li class="muted">' + esc(t('ckp.pl.more', { n: ws.length - shown.length })) + '</li>' : '') + '</ul>' +
       [...new Set(ws.map(w => w.id))].map(id => '<p class="small muted plwhyk">' + esc(t('ckp.pl.whyk.' + id)) + '</p>').join('')
-      : '<p class="small good plnone">' + esc(t('ckp.pl.why.none')) + '</p>';
+      : '<p class="small good plnone">' + esc(t('ckp.pl.why.none')) + '</p>' + (o.fwd && o.ro ? '<p class="small muted plwhyk">' + esc(t('ckp.ch.zeroStalls.done')) + '</p>' : '');
     if (!S.done[ch.id]) h += view.hint ? '<p class="small hint">' + esc(t('ckp.pl.hint')) + '</p>' : '<button type="button" class="link" data-hint>' + esc(t('game.hint')) + '</button>';
     else h += '<p class="small good">' + esc(t('ckp.pl.done')) + '</p><p class="small plq">' + esc(t('ckp.pl.deeper')) + '</p>';
     return h + '<p class="small muted">' + esc(t('ckp.pl.note')) + '</p>' + doneNote() + reward();
