@@ -167,4 +167,34 @@ export default async function run() {
     await fp.waitForFunction(() => { const b = document.querySelector('#diveui:not([hidden]) [data-pick]:not(.on), #diveui:not([hidden]) [data-seek]:not(.looked)'); if (b && location.hash === '#/dive/block') b.click(); return /^#\/dive\/block\?thing=[a-z]+$/.test(location.hash); }, null, { timeout: 90000, polling: 1500 })
       .catch(async () => problems.push(tag + ': a part picked on the dive is not written to the address (' + await fp.evaluate(() => location.hash).catch(() => '?') + ')'));
     await fp.close(); }
+  /* a reading page opened from its address (a link, a reload) never shows the island's welcome card first, nor behind it
+     (#774, as What if? #365): from load, every change to the card and every frame is looked at and any sighting is kept,
+     until the page's heading is up and at least three seconds have passed; the island opened from its address still
+     shows its card */
+  S.at = 'ways cold pages'; { const tag = 'ways cold pages';
+    const watch = () => {
+      window.heroSeen = []; const t0 = performance.now();
+      window.heroLook = () => { const h = document.getElementById('hero'); if (h && !h.hidden && !h.classList.contains('away') && h.getBoundingClientRect().height > 0 && +getComputedStyle(h).opacity > 0.05) window.heroSeen.push(Math.round(performance.now() - t0)); };
+      const tick = () => { window.heroLook(); if (performance.now() - t0 < 30000) requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+      document.addEventListener('DOMContentLoaded', () => { const h = document.getElementById('hero'); if (h) new MutationObserver(window.heroLook).observe(h, { attributes: true }); });
+      try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } };
+    for (const at of ['#/read', '#/log', '#/you', '#/challenges', '#/questions', '#/machines', '#/w/fail']) {
+      const cp = await browser3d.newPage({ viewport: { width: 1280, height: 820 } });
+      cp.on('pageerror', e => problems.push(tag + ' ' + at + ': ' + e.message));
+      await cp.addInitScript(watch);
+      await cp.goto(base + 'index.html' + at);
+      const up = await cp.waitForFunction(() => { window.heroLook(); const p = document.getElementById('page'), h = p && !p.hidden && p.querySelector('h1, h2');
+        return !!h && !!h.textContent.trim() && performance.now() > 3000; }, null, { timeout: 90000, polling: 200 }).then(() => true, () => false);
+      if (!up) problems.push(tag + ': ' + at + ' opened from its address does not show its page with a heading');
+      const seen = await cp.evaluate(() => window.heroSeen.slice(0, 3)).catch(() => []);
+      if (seen.length) problems.push(tag + ': ' + at + ' opened from its address shows the island\'s welcome card (seen at ' + seen.join(', ') + ' ms after load)');
+      await cp.close();
+    }
+    const ip = await browser3d.newPage({ viewport: { width: 1280, height: 820 } });
+    ip.on('pageerror', e => problems.push(tag + ' #/island: ' + e.message));
+    await ip.addInitScript(watch);
+    await ip.goto(base + 'index.html#/island');
+    await ip.waitForFunction(() => { window.heroLook(); return window.heroSeen.length > 0; }, null, { timeout: 90000, polling: 500 })
+      .catch(() => problems.push(tag + ': the island opened from its address no longer shows its welcome card'));
+    await ip.close(); }
 }

@@ -435,7 +435,7 @@ export function start() {
     if (k === 'fab') return ['fab', 2];
     return k === 'board' ? ['board', 2] : k === 'line' ? ['line', 1] : k === 'bench' ? ['bench', 1] : k === 'chip' ? ['chip', 3]
       : flownOf(p) ? [flownOf(p), 1] : ['map', 0]; };
-  let shownAt = null;   /* the address of the view now made, so a question at the same level only changes the dock */
+  let shownAt = null, heroLent = false;   /* the address of the view now made, so a question at the same level only changes the dock; the welcome card put away for a reading page (#774) */
   let viewNow = null, rankNow = 0, entering = false; V.nextMove = null; V.lastPlace = null; V.enteredFrom = null;
   /* going inside from the island: the camera dives into the place first, then the view zooms in from it */
   function enter(href) {
@@ -460,7 +460,7 @@ export function start() {
     /* a question at a level already in view: no need to make the view again, only the dock changes */
     if (k === 'ask' && parts[1] && parts[2]) { const at = Game.viewOfDepth(parts[2]); if (at === shownAt && !from) { V.askStop(parts[1], parts[2]); return Promise.resolve(); } return show(partsOf(at), from).then(() => live() && V.askStop(parts[1], parts[2])); }
     if (k === 'on') { V.onWant = { on: parts[1], at: location.hash }; return show(parts.slice(2), from).then(() => live() && V.onLand && V.onLand()); }
-    shownAt = '#/' + parts.join('/');
+    shownAt = '#/' + parts.join('/'); /* a reading page: the island's welcome card is put away before the island shows (as What if?, #365), and given back when you leave for any other view (#774) */ const reads = frame2Reading(); if (reads && !$('hero').classList.contains('away')) { $('hero').classList.add('away'); heroLent = true; } else if (!reads && heroLent) { $('hero').classList.remove('away'); heroLent = false; }
     if (k === 'home') return showHome();
     if (k === 'stations') return showStations();
     if (k === 'blueprint') return showBlueprint();
@@ -490,8 +490,8 @@ export function start() {
     if (k === 'w') V.showWorld(parts[1], parts[2], parts[3]);
     if (k === 'whatif') { /* over the island, without its welcome card first (#365) */ $('hero').classList.add('away'); return showMap(from).then(m => m && V.showWhatif(parts[1])); }
     if (k === 'machines') V.showMachines(parts[1], parts[2]);
-    /* a reading page stands on its own: the island waits behind it, paused (src/v2/frame2.js, Read) */
-    if (frame2Reading()) return showMap(from).then(m => { if (m && frame2Reading()) m.pause(); });
+    /* a reading page stands on its own: the island waits behind it, paused (src/v2/frame2.js, Read), its welcome card away (above) */
+    if (reads) return showMap(from).then(m => { if (m && frame2Reading()) m.pause(); });
     return showMap(from).then(m => { const at = V.landAt; V.landAt = null; if (!m) return; if (k === 'ecosystem') V.showEcosystem(); else if (k === 'island' && V.cur && !sheet.hidden) { closeSheet(); V.map && V.map.overview(); }
       /* arriving from the first page: the camera comes down from its plan, and the welcome rises after it */
       if (k === 'island' && from === 'home' && at && m.land(at)) $('hero').classList.add('intro'); });
