@@ -110,7 +110,7 @@ export default function lab(L) {
     if (!FOUND) return h + '<button type="button" class="chipb" data-wld-check>' + esc(t('wld.check.run')) + '</button></div>';
     if (!FOUND.checked) return h + '<p class="small bad">' + esc(t('wld.check.no', { tried: FOUND.tried })) + '</p></div>';
     const q = FOUND.setting;
-    h += '<p class="small">' + esc(t('wld.check.yes', { n: 300, tried: FOUND.tried })) + '</p>';
+    h += '<p class="small">' + esc(t('wld.check.yes', { n: FOUND.samples, tried: FOUND.tried })) + '</p>';
     h += '<p class="small muted">' + esc(t('wld.check.setting', { learn: f2(q.learn), niche: Math.round(q.niche * 100), follow: f1(q.follow), noise: f2(q.noise), edge: f2(q.edge), gap: f1(q.gap) })) + '</p>';
     return h + '<button type="button" class="chipb" data-wld-show aria-pressed="' + !!s.lottery + '">' + esc(t(s.lottery ? 'wld.check.back' : 'wld.check.show')) + '</button></div>';
   }
