@@ -177,6 +177,9 @@ export const FILED = {
   'chef': ['geo', 'physics', 'eff'],
   'noise': ['physics', 'nat', 'emerge'], 'noise-big': ['physics', 'nat', 'emerge'], 'thousand': ['human', 'sutton'],
   'search': ['sutton', 'human'], 'halt': ['nat', 'trust'],
+  /* One way through, at implant (#683): two doped sides make the first one-way door: the physics of doping,
+     and Perfect fails where the field breaks the silicon down (Digital meets physical waits for a mark at implant) */
+  'diode': ['physics', 'perfect'],
   /* Listen and tell, the ear test at the block (#316) */
   'ear': ['dig', 'eff'],
   'corearch': ['line', 'eff', 'geo'],

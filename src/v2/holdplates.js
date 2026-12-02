@@ -1,13 +1,13 @@
 /* Hold's plates (the first page, src/v2/hold.js): every picture of the page is one square drawn in 1000 units, with its
    own controls on it (HTML over it, placed in per cent), so the thing you try is on the picture, never beside it; and
    Moore's law, live, along the bottom of the fifty years (mkChart, mkCQ). Designed with Claude Fable 5.2 and brought
-   into the lab with Claude Opus 5.5. */
+   into the lab with Claude Opus 5.5. The moments of the fifty years play by themselves: a story to watch (#755). */
 import { t } from '../core/i18n.js';
-import { w, sw, Q, $, h, clamp, lerp, ss, mix, rnd, nf, sig, xOf, S, done, tried, setOut, K, fg, rd, src, viewAt, momOut, Yr, ROOT, TICK, changed, onChange } from './holdkit.js';
+import { w, sw, Q, h, clamp, lerp, ss, mix, rnd, nf, sig, xOf, S, tried, setOut, K, fg, rd, src, viewAt, Yr, ROOT, TICK, changed, onChange } from './holdkit.js';
 import { money } from './figures.js';
 import { FIG } from '../data/figures.js';
-import { CHALS, CH_AT, MOMENTS } from '../data/hold.js';
-import { AHEAD, ARR, BEHIND, CHIPS, COST, DWALL, ERAS, FCOST, FDIV, FORMS, GEN, KNEE, LIGHTS, MOORE65, NEEDS, RUNGS, SERIES, STOCK, TRIP, dAt, formAt, rule, trend, yearAt } from '../data/hold.js';
+import { MOMENTS } from '../data/hold.js';
+import { AHEAD, ARR, BEHIND, CHIPS, COST, DWALL, ERAS, FCOST, FORMS, GEN, KNEE, LIGHTS, MOORE65, NEEDS, RUNGS, SERIES, STOCK, TRIP, dAt, formAt, trend, yearAt } from '../data/hold.js';
 
 /* ================= the plates =================
    Each plate is drawn in a square of 1000 units and carries its own controls (HTML over it, placed in per cent), so
@@ -202,7 +202,7 @@ function paintBug(c, T) { const cw = 20, x0 = 90, y0 = 250, b = S.bug;
     if (Math.abs(k) > 2) { c.fillStyle = fg(.1); c.fillRect(x + 8, y + 8, 4, 4); continue; }
     if (k === -2 && BUGCOLS.includes(i)) { if (b.worst) { c.fillStyle = rd(.25 + .2 * Math.sin(T * 5)); c.fillRect(x + 1, y + 1, cw - 2, cw - 2); c.strokeStyle = K.red; c.lineWidth = 3; c.strokeRect(x - 4, y - 4, cw + 8, cw + 8); } continue; }
     c.fillStyle = fg([.66, .4, .17, .4, .66][k + 2]); c.fillRect(x + 1.5, y + 1.5, cw - 3, cw - 3); } }
-  if (b.run > 0) { c.strokeStyle = K.ink; c.lineWidth = 2.5; c.beginPath(); for (let i = 0; i < 70; i++) { const hh = mix(i, Math.floor(T * 40)), x = x0 + rnd(hh) * 820, y = y0 + rnd(hh >>> 3) * 440; c.moveTo(x - 7, y); c.lineTo(x + 7, y); c.moveTo(x, y - 7); c.lineTo(x, y + 7); } c.stroke(); } }
+  if (!b.worst) { c.strokeStyle = K.ink; c.lineWidth = 2.5; c.beginPath(); for (let i = 0; i < 70; i++) { const hh = mix(i, Math.floor(T * 40)), x = x0 + rnd(hh) * 820, y = y0 + rnd(hh >>> 3) * 440; c.moveTo(x - 7, y); c.lineTo(x + 7, y); c.moveTo(x, y - 7); c.lineTo(x, y + 7); } c.stroke(); } }
 function paintLight(c, T) { const l = LIGHTS[S.light], lam = l === 'euv' ? 23 : 328, y0 = 255;
   c.strokeStyle = K.red; c.lineWidth = 4; c.beginPath(); for (let x = 100; x <= 900; x += 2) { const y = y0 + 52 * Math.sin((x - T * (l === 'euv' ? 40 : 90)) / lam * 6.283); if (x === 100) c.moveTo(x, y); else c.lineTo(x, y); } c.stroke();
   c.strokeStyle = K.ink; c.lineWidth = 2; c.beginPath(); c.moveTo(100, y0 + 86); c.lineTo(100 + lam, y0 + 86); c.moveTo(100, y0 + 78); c.lineTo(100, y0 + 94); c.moveTo(100 + lam, y0 + 78); c.lineTo(100 + lam, y0 + 94); c.stroke();
@@ -225,10 +225,10 @@ function paintWall(c, T, pl) {
   c.restore(); if (Yr.wallPush > .02) { c.fillStyle = K.red; c.globalAlpha = Yr.wallPush * .35; c.fillRect(0, 0, 1000, 1000); c.globalAlpha = 1; } }
 
 PL.years = {
-  frame: () => { const v = viewAt(S.d); return v === 'one' ? [w('pl.one'), S.press > .5 ? w('bit.1') : w('bit.0')] : v === 'die' || v === 'wall' ? [w('die.same'), w('dens', { n: sig(Math.sqrt(Math.pow(2, S.d)), 2) })] : [w('mo.' + v + '.k') + ' · ' + w('mo.try'), '']; },
+  frame: () => { const v = viewAt(S.d); return v === 'one' ? [w('pl.one'), S.press > .5 ? w('bit.1') : w('bit.0')] : v === 'die' || v === 'wall' ? [w('die.same'), w('dens', { n: sig(Math.sqrt(Math.pow(2, S.d)), 2) })] : [w('mo.' + v + '.k') + ' · ' + w('mo.see'), '']; },
   paint(c, T, dt, pl) { const v = viewAt(S.d), G = pl.gl; if (G) { const k = Math.min(1, (dt || .016) * 12); G.x += (G.tx - G.x) * k; G.y += (G.ty - G.y) * k; G.a += ((G.on ? 1 : 0) - G.a) * Math.min(1, (dt || .016) * (G.on ? 8 : 2)); G.type = regionAt(G.x, G.y); }
     if (pl.view !== v) { if (pl.view && !(pl.view === 'one' && v === 'die') && !(pl.view === 'die' && v === 'one')) pl.fade = 1; pl.view = v; }
-    if (v === 'gate') drawNand(c, S.gate.a, S.gate.b, 1); else if (v === 'job') paintJob(c); else if (v === 'bug') paintBug(c, T); else if (v === 'light') paintLight(c, T); else if (v === 'wall') paintWall(c, T, pl); else paintDie(c, T, S.d, pl);
+    if (v === 'gate') drawNand(c, Math.floor(T / 1.5) % 2, Math.floor(T / 3) % 2, 1); else if (v === 'job') paintJob(c); else if (v === 'bug') paintBug(c, T); else if (v === 'light') paintLight(c, T); else if (v === 'wall') paintWall(c, T, pl); else paintDie(c, T, S.d, pl);
     /* the wall itself, at the square's edge: there from the last doubling on */
     const ww = v === 'die' || v === 'wall' ? 28 * ss(DWALL - .7, DWALL - .03, S.d) : 0; if (ww > .2) { c.fillStyle = K.red; c.fillRect(1000 - ww, 0, ww, 1000); } },
   ui(host, pl) {
@@ -243,31 +243,25 @@ PL.years = {
     pl.el.addEventListener('pointerdown', aim);
     pl.el.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') G.on = false; });
     addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') G.on = false; });
-    /* four transistors, a gate: tap the inputs */
-    const ta = h('button', 'tap'), tb = h('button', 'tap'); ta.type = tb.type = 'button'; ta.setAttribute('aria-label', w('mo.gate.a')); tb.setAttribute('aria-label', w('mo.gate.b')); at(ta, 14, 58, 12, 12); at(tb, 14, 73, 12, 12); L.gate.append(ta, tb);
-    const flip = k => { S.gate[k] ^= 1; S.tried.mgate = 1; ta.classList.add('used'); tb.classList.add('used'); if (S.gate.a && S.gate.b) done('gate'); setOut('m-gate', momOut('gate')); };
-    ta.onclick = () => flip('a'); tb.onclick = () => flip('b'); lbl(L.gate, w('mo.gate.a'), 6, 47.5); lbl(L.gate, w('mo.gate.b'), 6, 81); lbl(L.gate, w('mo.gate.out'), 83, 34.5);
-    /* 1971: one job, or any program */
-    const jb = big(L.job, 11, 4.5), jr = h('input', 'rng'); jr.type = 'range'; jr.min = 0; jr.max = 2; jr.step = 1; jr.value = S.job; jr.setAttribute('aria-label', w('mo.job.aria')); at(jr, 11, 17.5, 78); L.job.appendChild(jr);
-    jr.oninput = () => { S.job = +jr.value; done('job'); setOut('m-job', momOut('job')); };
-    /* the slider's ends wrap before they reach its middle's word (Spanish and French on a phone) */
-    /* i18n-ok: styles */ for (const e of [lbl(L.job, w('mo.job.l'), 11, 24.5, 'wrap'), lbl(L.job, w('mo.job.r'), 89, 24.5, 'r wrap')]) e.style.maxWidth = '30%'; lbl(L.job, w('mo.job.m'), 50, 25.8, 'c');
-    /* 1995: test it yourself */
-    const bb = big(L.bug, 9, 5);
-    btn(L.bug, w('mo.bug.run'), [9, 76, 44], () => { if (S.bug.run <= 0) S.bug.run = 1.2; }); btn(L.bug, w('mo.bug.worst', { a: nf(FDIV.a), b: nf(FDIV.b) }), [55, 76, 36], () => { S.bug.worst = true; done('bug'); setOut('m-bug', momOut('bug')); }, 'ghost');
-    lbl(L.bug, w('bug.table'), 9, 71);
-    /* the light: how do you print lines finer than it */
-    const ls = seg(L.light, LIGHTS.map(l => w('mo.light.' + l)), () => S.light, i => { S.light = i; if (i) done('light'); setOut('m-light', momOut('light')); }, [6, 4, 88]);
-    const lam = lbl(L.light, '', 10, 36.5); lbl(L.light, w('light.lines'), 10, 86.5);
+    /* four transistors, a gate: its inputs go through every pair by themselves */
+    lbl(L.gate, w('mo.gate.a'), 6, 47.5); lbl(L.gate, w('mo.gate.b'), 6, 81); lbl(L.gate, w('mo.gate.out'), 83, 34.5);
+    /* 1971: one job, or any program, in turn; the one shown is lit on the line between them */
+    const jb = big(L.job, 11, 4.5), jt = h('div', 'trk'); at(jt, 11, 19, 78); jt.innerHTML = '<i></i>'; L.job.appendChild(jt);
+    /* the line's ends wrap before they reach its middle's word (Spanish and French on a phone) */
+    /* i18n-ok: styles */ const jl = [lbl(L.job, w('mo.job.l'), 11, 24.5, 'wrap'), lbl(L.job, w('mo.job.m'), 50, 25.8, 'c'), lbl(L.job, w('mo.job.r'), 89, 24.5, 'r wrap')]; jl[0].style.maxWidth = jl[2].style.maxWidth = '30%';
+    /* 1995: random tests run, and miss the five missing entries; then the five light */
+    const bb = big(L.bug, 9, 5); lbl(L.bug, w('bug.table'), 9, 71);
+    /* the light: three ways to print lines finer than it, in turn */
+    const lw = lbl(L.light, '', 10, 5, 'hot'), lam = lbl(L.light, '', 10, 36.5); lbl(L.light, w('light.lines'), 10, 86.5);
     /* the wall */
     lbl(L.wall, w('g.now'), 39.5, 62.5, 'hot'); lbl(L.wall, w('g.gets'), 39.5, 66.8, 'hot wrap').style.maxWidth = '36%'; lbl(L.wall, w('g.twice'), 62, 30.2, 'up');
     btn(L.wall, w('m.wall.go') + ' →', [27, 82, 46], () => S.onWallGo && S.onWallGo());
     pl.sync = () => { const v0 = viewAt(S.d), v = v0 === 'wall' && (Yr.open ?? 1) <= .75 ? 'die' : v0; for (const k in L) L[k].classList.toggle('on', k === v);
       if (v === 'one') put(bitE, (S.press > .5 ? '1' : '0') + '<small>' + (S.press > .5 ? w('bit.1') : w('bit.0')) + '</small>');
       else if (v === 'die') { const below = G.y + 148 < 840; glass.style.opacity = G.aG; glass.style.left = G.x / 10 + '%'; glass.style.top = (below ? G.y + 148 + 16 : G.y - 148 - 16) / 10 + '%'; glass.style.transform = below ? 'translate(-50%,0)' : 'translate(-50%,-100%)'; glass.style.whiteSpace = 'nowrap'; put(glass, '<b>' + w('reg.' + G.type) + '</b> · ' + w('form.' + formAt(S.d))); }
-      else if (v === 'job') { put(jb, w('mo.job.' + S.job + '.v')); if (+jr.value !== S.job) jr.value = S.job; }
-      else if (v === 'bug') put(bb, S.bug.worst ? w('bug.found') : S.bug.n ? w('mo.bug.wrong0') + '<small>' + w('bug.in', { n: nf(S.bug.n) }) + '</small>' : '');
-      else if (v === 'light') { ls(); put(lam, w(LIGHTS[S.light] === 'euv' ? 'light.euv' : 'light.duv')); } };
+      else if (v === 'job') { put(jb, w('mo.job.' + S.job + '.v')); jt.style.setProperty('--x', S.job / 2); jl.forEach((e, i) => e.classList.toggle('hot', i === S.job)); }
+      else if (v === 'bug') put(bb, S.bug.worst ? w('bug.found') : w('mo.bug.wrong0') + '<small>' + w('bug.in', { n: nf(S.bug.n) }) + '</small>');
+      else if (v === 'light') { put(lw, '<b>' + w('mo.light.' + LIGHTS[S.light]) + '</b>'); put(lam, w(LIGHTS[S.light] === 'euv' ? 'light.euv' : 'light.duv')); } };
   }
 };
 
@@ -281,9 +275,9 @@ export const OUTS = {
   next: () => { const r = RUNGS[S.next.at]; return '<b class="blk">' + w('rung.' + r[0] + '.t') + '</b> ' + w('rung.' + r[0] + '.d') + ' ' + src(...r[2]); },
   levels: () => (S.lv === 3 ? '<b>' + w('arr.classic.t') + '</b> ' + w('arr.classic.d') : w('lv.' + (3 - S.lv) + '.d')),
   eras: () => { const e = ERAS[S.era]; return '<b>' + w('era.' + e[0] + '.t') + '</b> ' + w('era.' + e[0] + '.d') + ' ' + src(...e[2]); },
-  arr: () => { const a = ARR[S.arr], id = a[0], n = ['cim', 'spikes'].filter(k => S.arrSeen[k]).length;
+  arr: () => { const a = ARR[S.arr], id = a[0];
     return '<b>' + (id === 'classic' ? w('arr.classic.t') : t('bp.next.' + id + '.t')) + '</b> ' + (id === 'classic' ? w('arr.classic.d') : t('bp.next.' + id + '.d')) + ' ' + src(...a[2]) + '<br><span class="mono dim">' + w('arr.trip') + '</span> ' + w('trip.' + TRIP[id]) + (a[1] ? ' · <span class="mono dim">' + w('status.' + a[1]) + '</span>' : '') +
-      '<br><span class="ok">' + (n >= 2 ? w('arch.ch.done') + ' ' + w('arch.ch.why') : w('arr.found', { n, of: 2 })) + '</span>'; },
+      (TRIP[id] ? '' : '<br><span class="ok">' + w('arch.ch.why') + '</span>'); },
   machine: () => { const m = machNow(); return sw('machines.need.' + m.need.id + '.why') + (m.ok ? '' : '<br><span class="ok">' + w('mach.bad', { part: w('piece.' + m.bad).toLowerCase() }) + '</span>') + (S.agent ? '<br>' + w('tri.gen.done', S.agent) : '') + (S.kept ? ' <b class="ok">' + w('tri.dec.done') + '</b>' : ''); },
   island: () => (PL.island.out ? PL.island.out() : '')
 };
@@ -431,14 +425,14 @@ PL.eras = {
     else { c.strokeStyle = K.ink; c.lineWidth = 2.5; c.setLineDash([9, 8]); c.strokeRect(110, 230, 780, 560); c.setLineDash([]); const hub = [410, 440, 180, 140];
       for (let i = 0; i < 8; i++) { const x = 150 + (i % 4) * 185, y = i < 4 ? 270 : 610, cx = x + 72, cy = i < 4 ? y + 130 : y; path(c, [[cx, cy], [cx, i < 4 ? 440 + 0 : 580], [500, i < 4 ? 440 : 580]], fg(.5), 2.5); logicBlock(c, x, y, 145, 130, 3); if (rnd(mix(i, Math.floor(T * 2))) < .4) { c.fillStyle = K.red; c.fillRect(cx - 7, i < 4 ? 410 : 590, 14, 14); } }
       memBlock(c, ...hub, 6); } },
-  ui(host, pl) { const sg = h('div', 'seg'); ERAS.forEach((e, i) => { const b = h('button', '', w('era.' + e[0] + '.b')); b.type = 'button'; b.onclick = () => { S.era = i; S.eraSeen[i] = 1; if (Object.keys(S.eraSeen).length === ERAS.length) done('eras'); out('eras'); }; sg.appendChild(b); }); at(sg, 6, 89, 88); host.appendChild(sg);
+  ui(host, pl) { const sg = h('div', 'seg'); ERAS.forEach((e, i) => { const b = h('button', '', w('era.' + e[0] + '.b')); b.type = 'button'; b.onclick = () => { S.era = i; S.eraSeen[i] = 1; out('eras'); }; sg.appendChild(b); }); at(sg, 6, 89, 88); host.appendChild(sg);
     const y = big(host, 9, 4); pl.sync = () => { [...sg.children].forEach((b, i) => { b.classList.toggle('on', S.era === i); b.classList.toggle('seen', !!S.eraSeen[i] && S.era !== i); }); put(y, ERAS[S.era][1] + '<small>' + w('era.' + ERAS[S.era][0] + '.t') + '</small>'); }; }
 };
 PL.arr = {
   pts: { trip: [50, 76] },
   frame: () => [w('pl.arr'), w('trip.' + TRIP[ARR[S.arr][0]]).split(/[,，]/)[0]],
   paint(c, T) { arrView(c, T, ARR[S.arr][0]); },
-  ui(host, pl) { const sg = h('div', 'seg wrap'); ARR.forEach((a, i) => { const b = h('button', '', w('arr.' + a[0] + '.b')); b.type = 'button'; b.onclick = () => { S.arr = i; S.arrSeen[a[0]] = 1; if (S.arrSeen.cim && S.arrSeen.spikes) done('arr'); pl.fade = 1; out('arr'); }; sg.appendChild(b); }); at(sg, 4, 86, 92); host.appendChild(sg);
+  ui(host, pl) { const sg = h('div', 'seg wrap'); ARR.forEach((a, i) => { const b = h('button', '', w('arr.' + a[0] + '.b')); b.type = 'button'; b.onclick = () => { S.arr = i; S.arrSeen[a[0]] = 1; pl.fade = 1; out('arr'); }; sg.appendChild(b); }); at(sg, 4, 86, 92); host.appendChild(sg);
     const tr = lbl(host, '', 9, 6, 'wide'); pl.sync = () => { [...sg.children].forEach((b, i) => { b.classList.toggle('on', S.arr === i); }); put(tr, w('arr.trip') + '<b>' + w('trip.' + TRIP[ARR[S.arr][0]]) + '</b>'); }; }
 };
 
@@ -476,7 +470,7 @@ PL.machine = {
     const g = cell('gen'), ck = cell('chk'), dc = cell('dec'); g.style.borderLeft = '0';
     const gb = h('button', 'pbtn ghost', w('tri.gen.b')); gb.type = 'button'; gb.style.position = 'static'; gb.onclick = () => { agent(); out('machine'); }; g.appendChild(gb);
     /* i18n-ok: styles */ const en = h('div', 'big'); en.style.cssText = 'position:static;font-size:calc(var(--p)*76)'; ck.appendChild(en);
-    /* i18n-ok: styles */ const kb = h('button', 'pbtn', w('tri.dec.b')); kb.type = 'button'; kb.style.cssText = 'position:static;white-space:normal'; kb.onclick = () => { S.kept = true; done('keep'); out('machine'); out('island'); }; dc.appendChild(kb);
+    /* i18n-ok: styles */ const kb = h('button', 'pbtn', w('tri.dec.b')); kb.type = 'button'; kb.style.cssText = 'position:static;white-space:normal'; kb.onclick = () => { S.kept = true; changed('kept'); out('machine'); out('island'); }; dc.appendChild(kb);
     const sg = host.querySelector('.seg');
     /* i18n-ok: styles */ sub.style.cssText += ';white-space:normal;width:88%';
     pl.sync = () => { s(); const m = machNow(); put(sub, sw('machines.need.' + m.need.id + '.d'));
@@ -487,7 +481,9 @@ PL.machine = {
 };
 
 /* ---------------- the loop round the chip: the places a visitor's work here lights (the pads, the board) ---------------- */
-export const LIT = { lab: () => S.kept, studio: () => !!S.done.job, fab: () => !!(S.done.light || S.tried.cost), test: () => !!S.done.bug, port: () => false, datacentre: () => !!(S.tried.switch || S.tried.memory || S.tried.power) };
+/* a moment counts as seen once the count has gone some way into it */
+export const seen = id => { const m = MOMENTS.find(x => x.id === id); return S.cq.maxD >= m.at + Math.min(.6, m.span * .3); };
+export const LIT = { lab: () => S.kept, studio: () => seen('job'), fab: () => seen('light') || !!S.tried.cost, test: () => seen('bug'), port: () => false, datacentre: () => !!(S.tried.switch || S.tried.memory || S.tried.power) };
 /* the last block is your stack, drawn by src/v2/holdisle.js: the last picture of the page, so it is fetched once the
    page has drawn (src/v2/hold.js more()), and until then the block is an empty plate */
 PL.island = { frame: () => [w('pl.island'), ''], paint() {}, ui() {} };
@@ -495,24 +491,26 @@ PL.island = { frame: () => [w('pl.island'), ''], paint() {}, ui() {} };
 /* ---- what moves by itself, once a frame ---- */
 TICK.push((T, dt) => {
   S.distK += (S.dist - S.distK) * Math.min(1, dt * 5); S.lvK += (S.lv - S.lvK) * Math.min(1, dt * 4.5); S.jobK = (S.jobK ?? 500) + ([1, 3, 500][S.job] - (S.jobK ?? 500)) * Math.min(1, dt * 6);
+  /* the moments play by themselves: the job's three chips in turn, the light's three ways in turn, and random tests that
+     miss the divider's five missing entries until they light */
+  S.job = Math.floor(T / 3.2) % 3; S.light = Math.floor(T / 3.6) % 3; const bt = T % 8; S.bug.worst = bt >= 5; S.bug.n = Math.round(Math.min(bt, 5) * 2e5) * 5;
   S.power.k = (S.power.k || 0) + ((S.power.shown ? 1 : 0) - (S.power.k || 0)) * Math.min(1, dt * 3);
-  if (S.bug.run > 0) { const st = Math.min(S.bug.run, dt); S.bug.n += Math.round(1e6 * st / 1.2); S.bug.run -= st; if (S.bug.run <= 0) S.bug.n = Math.round(S.bug.n / 1e6) * 1e6; setOut('m-bug', momOut('bug')); }
   /* the ladder: the marker goes down to the rung asked for, and that rung says what is being tried there */
-  const N = S.next; if (N.goal > N.at) { const to = RP[N.goal]; N.pos = Math.min(to, N.pos + dt * .45); if (N.pos >= to - 1e-6) { N.pos = to; N.at = N.goal; out('next'); if (N.at === RUNGS.length - 1) done('floor'); } }
+  const N = S.next; if (N.goal > N.at) { const to = RP[N.goal]; N.pos = Math.min(to, N.pos + dt * .45); if (N.pos >= to - 1e-6) { N.pos = to; N.at = N.goal; out('next'); } }
 });
 /* what each plate says it found, before anything is tried (once the words are in) */
 export const initOuts = () => { for (const id in OUTS) S.out[id] = OUTS[id](); };
 
 /* ================= Moore's law, live =================
    Up the side, steps of ten; along the bottom, the years, and under them how the machine grew, era by era. Your count
-   draws its own line as you go; every microprocessor of the series appears as you reach its year; a red line is a pace
-   you choose. Drag to go to a year. Three challenges ask about it, one at a time, in the empty corner above the line. */
+   draws its own line as you go; every microprocessor of the series appears as you reach its year. Drag to go to a year.
+   Above it, what is true to notice about the curve, one thing at a time as the years pass (mkCQ). */
 export function mkChart(o = {}) {
   const el = h('div', 'chart'), cv = h('canvas'), lab = h('div', 'lab'); el.append(cv, lab);
   const c = cv.getContext('2d'), Y0 = 1957, Y1 = 2030; let W = 0, H = 0, g = { l: 36, r: 10, t: 10, b: 40 }, ph = 1, dpr = 1;
   const mk = (cls, html) => { const s = h('span', cls, html); lab.appendChild(s); return s; };
   const yl = [[1e3, 'k'], [1e6, 'm'], [1e9, 'bn'], [1e12, 'tn']].map(([v, k]) => [v, mk('yl', w('ax.' + k))]), xl = [1960, 1971, 1990, 2010, 2026].map(y => [y, mk('xl', y)]);
-  const eraL = ERAS.map(e => mk('era', w('era.' + e[0] + '.b'))), chip = mk('chip', ''), gsL = mk('gs', w('chart.guess')), hvL = mk('hv', '');
+  const eraL = ERAS.map(e => mk('era', w('era.' + e[0] + '.b'))), chip = mk('chip', ''), hvL = mk('hv', '');
   /* under the pointer: the year, and the nearest real chip reached so far */
   let hov = null;
   /* the series beside the transistors: their switches are their legend, in the corner the data never reaches (early
@@ -523,7 +521,7 @@ export function mkChart(o = {}) {
     [...serT.children].forEach(b => { const on = !!S.cq[b.dataset.s]; b.classList.toggle('on', on); b.innerHTML = on ? '<i class="g ' + b.dataset.s + '"></i>' + w('ser.' + b.dataset.s + '.u') : '+ ' + w('ser.' + b.dataset.s); });
     serR = serT.offsetWidth && serT.offsetHeight ? [serT.offsetLeft - 4, serT.offsetTop - 3, serT.offsetWidth + 8, serT.offsetHeight + 6] : null; };
   const X = y => g.l + (y - Y0) / (Y1 - Y0) * (W - g.l - g.r), Y = v => g.t + (1 - Math.log10(Math.max(v, 1)) / 12) * ph;
-  const yearOfX = x => Y0 + (x - g.l) / (W - g.l - g.r) * (Y1 - Y0), valOfY = y => Math.pow(10, clamp((1 - (y - g.t) / ph) * 12, 0, 12));
+  const yearOfX = x => Y0 + (x - g.l) / (W - g.l - g.r) * (Y1 - Y0);
   const pos = (e, x, y) => { const k = Math.round(x) + ',' + Math.round(y); if (e._k !== k) { e._k = k; e.style.left = x + 'px'; e.style.top = y + 'px'; } };
   function fit() { const r = el.getBoundingClientRect(); if (!r.width || !r.height) return; dpr = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height;
     /* the axis's own words decide how much room it keeps at the left ("1 000 Md" is wider than "1tn") */
@@ -548,19 +546,10 @@ export function mkChart(o = {}) {
     for (const s of SERIES) { if (!S.cq[s]) continue; c.strokeStyle = s === 'hz' ? K.red : K.ink; c.fillStyle = K.ink; c.lineWidth = 1.3 * u;
       for (const [y, v] of trend(s)) { if (y > yNow + .05) break; const x = X(y), yy = Y(v);
         if (s === 'hz') { c.beginPath(); c.arc(x, yy, 2.7 * u, 0, 7); c.stroke(); } else if (s === 'cores') c.fillRect(x - 2 * u, yy - 2 * u, 4 * u, 4 * u); else { c.beginPath(); c.moveTo(x, yy - 3 * u); c.lineTo(x + 3 * u, yy + 2.4 * u); c.lineTo(x - 3 * u, yy + 2.4 * u); c.closePath(); c.stroke(); } } }
-    if (!S.done.fit || S.cq.every !== 2) { c.strokeStyle = K.red; c.lineWidth = 1.7 * u; c.setLineDash([6 * u, 4 * u]); c.beginPath(); for (let y = 1971; y <= Y1; y += .5) { const p = [X(y), Y(rule(y, S.cq.every))]; if (y === 1971) c.moveTo(...p); else c.lineTo(...p); } c.stroke(); c.setLineDash([]); }
     c.strokeStyle = K.ink; c.lineWidth = 2.7 * u; c.lineJoin = 'round'; c.beginPath(); for (let dd = 0; dd <= d; dd += .1) { const p = [X(yearAt(dd)), Y(Math.pow(2, dd))]; if (!dd) c.moveTo(...p); else c.lineTo(...p); } c.lineTo(X(yNow), Y(Math.pow(2, d))); c.stroke();
     let lastC = null; CHIPS.forEach(ch => { if (ch[0] > yNow + .3) return; lastC = ch; c.fillStyle = K.paper; c.strokeStyle = K.ink; c.lineWidth = 1.5 * u; c.beginPath(); c.arc(X(ch[0]), Y(ch[1]), 3.6 * u, 0, 7); c.fill(); c.stroke(); });
-    if (S.cq.guess) { const gx = X(2026), gy = Y(S.cq.guess); c.fillStyle = K.red; c.save(); c.translate(gx, gy); c.rotate(Math.PI / 4); c.fillRect(-4.5 * u, -4.5 * u, 9 * u, 9 * u); c.restore(); pos(gsL, gx, gy); }
-    /* the twelve challenges as beats on the curve (#579, docs/ONE-WORLD.md §5): where history broke something and fixed it.
-       The fifty years' seven on the count's own line at their year (square, played on the square; round, on this chart),
-       the five after the wall in a column past 2026; filled once done, the next one ringed */
-    { const nx = CHALS.find(id => !S.done[id]), r = 3.4 * u; let k = 0;
-      for (const id of CHALS) { const [pid, dd] = CH_AT[id], yr = pid === 'years', x = yr ? X(yearAt(dd)) : X(2028.2), y = yr ? Y(Math.pow(2, dd)) : g.t + 5 * u + k++ * 9 * u, sq = !yr || MOMENTS.some(m => m.id === id);
-        c.fillStyle = S.done[id] ? K.ink : K.plate; c.strokeStyle = fg(yr && dd > d + .05 ? .45 : .85); c.lineWidth = 1.3 * u; c.beginPath(); if (sq) c.rect(x - r, y - r, 2 * r, 2 * r); else c.arc(x, y, r, 0, 7); c.fill(); c.stroke();
-        if (id === nx) { c.strokeStyle = K.red; c.lineWidth = 1.5 * u; c.beginPath(); c.arc(x, y, r + 3 * u, 0, 7); c.stroke(); } } }
     const cx = X(yNow), cy = Y(Math.pow(2, d)); c.strokeStyle = fg(.28); c.lineWidth = 1; c.beginPath(); c.moveTo(Math.round(cx) + .5, g.t); c.lineTo(Math.round(cx) + .5, g.t + ph); c.stroke();
-    c.restore(); gsL.style.display = S.cq.guess ? '' : 'none';
+    c.restore();
     c.fillStyle = K.red; c.beginPath(); c.arc(cx, cy, (S.holding ? 6.5 + Math.sin(T * 11) : 5.5) * u, 0, 7); c.fill();
     let hc = null; if (hov !== null && H >= 84) { const hy = clamp(hov, Y0, Math.min(Y1, yNow)), hx = Math.round(X(hy)) + .5; CHIPS.forEach(ch => { if (ch[0] <= yNow + .3 && Math.abs(ch[0] - hy) < 2.5 && (!hc || Math.abs(ch[0] - hy) < Math.abs(hc[0] - hy))) hc = ch; });
       c.strokeStyle = fg(.45); c.lineWidth = 1; c.setLineDash([2, 3]); c.beginPath(); c.moveTo(hx, g.t); c.lineTo(hx, g.t + ph); c.stroke(); c.setLineDash([]);
@@ -568,65 +557,28 @@ export function mkChart(o = {}) {
       put(hvL, '<b>' + Math.floor(hc ? hc[0] : hy) + '</b>' + (hc ? ' · ' + w('chip.' + hc[2]) + ' · ' + sig(hc[1], 2) : '')); pos(hvL, hx, g.t); hvL.classList.toggle('l', hx > W * .7); }
     hvL.style.display = hov !== null && H >= 84 ? '' : 'none';
     if (lastC && H >= 84 && !hc) { put(chip, w('chip.' + lastC[2])); pos(chip, Math.max(X(lastC[0]), g.l + 80 * u), Y(lastC[1])); chip.style.display = ''; } else chip.style.display = 'none';
-    el.classList.toggle('pick', !!S.cq.pick);
   }
   const scrub = x => { const y = clamp(yearOfX(x), 1959.9, 2026), d = y >= 2025.6 ? DWALL : Math.min(DWALL - .02, dAt(y)); if (o.onScrub) o.onScrub(d); else Yr.set(d); };
   let down = null;
-  el.addEventListener('pointerdown', e => { if (e.target.closest('button,input,.cq')) return; const r = el.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; e.preventDefault();
-    if (S.cq.pick === 'guess') { S.cq.guess = valOfY(y); S.cq.pick = null; changed('cq'); return; }
-    down = { x, moved: false }; try { el.setPointerCapture(e.pointerId); } catch (er) { /* no capture */ } if (S.cq.pick !== 'knee') scrub(x); });
-  el.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !e.target.closest('button,input,.cq,.ser-t')) hov = yearOfX(e.clientX - el.getBoundingClientRect().left); if (!down) return; const x = e.clientX - el.getBoundingClientRect().left; if (Math.abs(x - down.x) > 5) down.moved = true; if (S.cq.pick !== 'knee' || down.moved) scrub(x); });
-  el.addEventListener('pointerup', e => { if (!down) return; const y = yearOfX(e.clientX - el.getBoundingClientRect().left);
-    if (!down.moved && S.cq.pick === 'knee') { if (y >= KNEE[0] && y <= KNEE[1]) { done('knee'); S.cq.msg = 'knee.yes'; S.cq.pick = null; } else S.cq.msg = 'knee.no'; changed('cq'); } down = null; });
+  el.addEventListener('pointerdown', e => { if (e.target.closest('button,input,.cq')) return; const x = e.clientX - el.getBoundingClientRect().left; e.preventDefault();
+    down = 1; try { el.setPointerCapture(e.pointerId); } catch (er) { /* no capture */ } scrub(x); });
+  el.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !e.target.closest('button,input,.cq,.ser-t')) hov = yearOfX(e.clientX - el.getBoundingClientRect().left); if (down) scrub(e.clientX - el.getBoundingClientRect().left); });
+  el.addEventListener('pointerup', () => { down = null; });
   el.addEventListener('pointercancel', () => { down = null; });
   el.addEventListener('pointerleave', () => { hov = null; });
   if (window.ResizeObserver) new ResizeObserver(() => fit()).observe(el);
   return { el, fit, paint, X: y => X(y), Yv: v => Y(v), geo: () => g };
 }
-/* the chart's questions, one at a time, and what the last answer gave. They move on with time even unanswered (#635):
-   the pace until the clock's knee (KNEE, 2002), the year the clock stopped from there, guess 2026 in the last
-   generations before the wall (GEN(4), 2020); the one shown is the first not yet answered from there (an answer still
-   moves it on at once), and one chosen with Another › stays until the count passes the next of those years */
-const CQS = ['fit', 'knee', 'guess'], cqFloor = () => (S.d >= GEN(4) ? 2 : S.d >= dAt(KNEE[0]) ? 1 : 0);
-export const cqStage = () => { const f = cqFloor(); return S.cq.stage && !S.done[S.cq.stage] && S.cq.at === f ? S.cq.stage : CQS.slice(f).find(id => !S.done[id]) || CQS.find(id => !S.done[id]) || 'done'; };
-function guessOut(q = S.cq) { const real = 336e9, gv = q.guess || 1, f = gv > real ? gv / real : real / gv, xx = xOf(f), hi = f > 10 && gv > real;
-  return { n: sig(gv, 2), x: xx, verdict: w(f <= 2 ? 'cq.guess.v1' : f <= 10 ? 'cq.guess.v2' : hi ? 'cq.guess.v4' : 'cq.guess.v3', { x: xx }) + (hi ? ' ' + src('cerebras-cs4') : '') }; }
-const everyW = e => (e === 1 ? w('cq.every1') : w('cq.every', { n: e }));
-const fitO = e => { const miss = rule(2026, e) / 336e9, far = miss >= 1 ? miss : 1 / miss; return Math.abs(e - 2) < .2 ? '' : w(miss >= 1 ? 'cq.fit.over' : 'cq.fit.under', { x: xOf(far) }); };
-/* what the band says for a question (st), with what the last answer gave: from the state, or from a state made up to
-   measure how much room the longest of them needs */
-function cqBody(st, q, dn) {
-  const seen = q.maxD >= DWALL - 1e-4, lead = '<div class="mono"><span>■ ' + w('cq.k') + '</span>' + (st !== 'done' && ['fit', 'knee', 'guess'].filter(id => !dn[id]).length > 1 ? '<button type="button" data-a="skip">' + w('cq.skip') + '</button>' : '') + '</div>';
-  let s = '';
-  if (st === 'fit') s = lead + '<p>' + w('cq.fit') + ' ' + src('moore-1965') + '</p><div class="row"><input type="range" class="rng" data-a="every" min="0.5" max="4" step="0.25" value="' + q.every + '" aria-label="' + w('cq.fit.aria') + '"><b>' + everyW(q.every) + '</b></div><p class="o">' + fitO(q.every) + '</p>';
-  else if (st === 'knee') s = lead + '<p>' + w('cq.knee') + '</p>' + (q.hz ? '' : '<button type="button" class="pbtn ghost" data-a="hz">' + w('cq.knee.b') + '</button>') + (q.msg === 'knee.no' ? '<p class="o">' + w('cq.knee.no') + '</p>' : '');
-  else if (st === 'guess') s = lead + '<p>' + w(seen && !q.guess ? 'cq.guess.seen' : 'cq.guess') + '</p>' + (q.guess ? '<p class="o">' + w('cq.guess.yours', { n: sig(q.guess, 2) }) + '</p>' : seen ? '' : '<button type="button" class="pbtn ghost" data-a="guess">' + w(q.pick === 'guess' ? 'cq.guess.tap' : 'cq.guess.b') + '</button>');
-  else s = '<div class="mono"><span>■ ' + w('cq.done.k') + '</span></div><p>' + w('cq.done') + '</p><p class="cqq">' + Q('moore') + '</p>';
-  const res = { fit: '<b>' + w('cq.fit.yes.v') + '</b> ' + w('cq.fit.yes'), 'knee.yes': '<b>' + w('cq.knee.yes.v') + '</b> ' + w('cq.knee.yes') + ' ' + src('clock-stall', 'dual-core-2005'), guess: q.guess ? w('cq.guess.out', guessOut(q)) : '' }[q.msg];
-  return { s: res && (st !== 'done' || q.msg === 'guess') ? '<p class="res">' + res + '</p>' + s : s, res };
-}
-/* every state the band can be in, at its longest */
-const CQ_ALL = [['fit', { every: .5 }, {}], ['fit', { every: 4 }, {}], ['fit', { every: 1 }, {}], ['knee', { msg: 'fit' }, { fit: 1 }], ['knee', { msg: 'knee.no', hz: true }, { fit: 1 }],
-  ['guess', { msg: 'knee.yes' }, { fit: 1, knee: 1 }], ['guess', { msg: 'knee.yes', guess: 3.3e9 }, { fit: 1, knee: 1 }], ['guess', { maxD: 99 }, {}], ['guess', { msg: 'fit', pick: 'guess' }, { fit: 1 }],
-  ['done', { msg: 'guess', guess: 3.3e9, maxD: 99 }, { fit: 1, knee: 1, guess: 1 }], ['done', { msg: 'guess', guess: 3.3e14, maxD: 99 }, { fit: 1, knee: 1, guess: 1 }]];
+/* what is true to notice about the curve, one thing at a time as the years pass (#755: the curve is watched, not played):
+   Moore's pace until the clock's knee (KNEE, 2002), the clock that stopped from there, and from the last generations
+   before the wall (GEN(4), 2020) what comes after it, with its core question (never answered) */
+const CQS = ['pace', 'clock', 'next'], cqFloor = () => (S.d >= GEN(4) ? 2 : S.d >= dAt(KNEE[0]) ? 1 : 0);
+export const cqStage = () => CQS[cqFloor()];
+const cqBody = st => '<div class="mono"><span>■ ' + w('cq.see.k') + '</span></div><p>' + (st === 'pace' ? w('cq.see.pace') + ' ' + src('moore-1965') : st === 'clock' ? w('cq.see.clock') + ' ' + src('clock-stall', 'dual-core-2005') : w('cq.done') + '</p><p class="cqq">' + Q('moore')) + '</p>';
 export function mkCQ() {
-  const el = h('div', 'cq nohold');
-  const draw = () => { const st = cqStage(), q = S.cq, { s, res } = cqBody(st, q, S.done);
-    const key = s; if (el._k === key) return; const act = el._st === 'fit' && $('.row input', el) && !res;
-    el._st = st; if (act && st === 'fit') { el._k = key; $('.row b', el).innerHTML = everyW(q.every); $('.o', el).innerHTML = fitO(q.every); return; }
-    el._k = key; el.innerHTML = s; };
-  /* the most room any question needs at this width (the band is made that tall) */
+  const el = h('div', 'cq nohold'), draw = () => { const st = cqStage(); if (el._k !== st) { el._k = st; el.innerHTML = cqBody(st); } };
+  /* the most room any of them needs at this width (the band is made that tall) */
   /* i18n-ok: styles */ el.need = wd => { if (!el.parentNode || !wd) return 0; const m = el.cloneNode(false); m.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;left:0;top:0;height:auto;overflow:visible;width:' + wd + 'px';
-    el.parentNode.appendChild(m); let mx = 0; el._hs = []; for (const [st, q, dn] of CQ_ALL) { m.innerHTML = cqBody(st, { every: 1, hz: false, guess: null, msg: '', pick: null, maxD: 0, ...q }, dn).s; el._hs.push(m.offsetHeight); mx = Math.max(mx, m.offsetHeight); } m.remove(); return mx; };
-  let ftm = 0; const fitYes = () => { if (S.done.fit || Math.abs(S.cq.every - 2) >= .2) return; S.cq.every = 2; S.cq.msg = 'fit'; el._st = ''; done('fit'); changed('cq'); };
-  el.addEventListener('input', e => { if (e.target.dataset.a !== 'every') return; S.cq.every = +e.target.value; clearTimeout(ftm); ftm = setTimeout(fitYes, 650); changed('cq'); });
-  el.addEventListener('change', e => { if (e.target.dataset.a !== 'every') return; clearTimeout(ftm); fitYes(); });
-  el.addEventListener('click', e => { const a = e.target.closest('[data-a]'); if (!a) return; const k = a.dataset.a, q = S.cq;
-    if (k === 'hz') { q.hz = true; q.pick = 'knee'; } else if (k === 'guess') q.pick = q.pick === 'guess' ? null : 'guess';
-    else if (k === 'skip') { const order = ['fit', 'knee', 'guess'].filter(id => !S.done[id]), i = order.indexOf(cqStage()); q.stage = order[(i + 1) % order.length] || null; q.at = cqFloor(); q.msg = ''; q.pick = q.stage === 'knee' && q.hz ? 'knee' : null; } else return;
-    changed('cq'); });
-  onChange(draw); draw(); TICK.push(() => { const f = cqFloor(); if (el._f !== f) { el._f = f; draw(); } }); return el;
+    el.parentNode.appendChild(m); let mx = 0; for (const st of CQS) { m.innerHTML = cqBody(st); mx = Math.max(mx, m.offsetHeight); } m.remove(); return mx; };
+  onChange(x => { if (x === 'words') el._k = null; draw(); }); draw(); TICK.push(draw); return el;
 }
-/* the guess comes out when 2026 is reached; the clock's question waits for a tap once the clock is on the chart */
-TICK.push(() => { const q = S.cq; if (q.guess && q.maxD >= DWALL - 1e-4 && !S.done.guess) { q.msg = 'guess'; done('guess'); changed('cq'); }
-  if (cqStage() === 'knee' && q.hz && q.pick !== 'knee') { q.pick = 'knee'; } if (cqStage() !== 'knee' && q.pick === 'knee') q.pick = null; });

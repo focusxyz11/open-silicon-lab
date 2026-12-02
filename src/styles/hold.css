@@ -28,7 +28,7 @@ body.firstpage .bar .loop{display:none}
 .hbar .tally{position:relative}.hbar .tally .tl-c{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 13px 0 5px;border:1px solid var(--line);border-radius:999px;color:var(--mid);font:inherit;letter-spacing:inherit;transition:color .2s,border-color .2s}
 .hbar .tally .tl-c:hover,.hbar .tally .tl-c:focus-visible{color:var(--ink);border-color:var(--ink)}
 .hbar .tl-r{position:relative;flex:none;width:28px;height:28px}
-.hbar .tl-r i{position:absolute;left:12.5px;top:1px;width:3px;height:6px;border-radius:1.5px;background:var(--line);transform-origin:1.5px 13px;transform:rotate(calc(var(--i)*30deg));transition:background .3s}
+.hbar .tl-r i{position:absolute;left:12.5px;top:1px;width:3px;height:6px;border-radius:1.5px;background:var(--line);transform-origin:1.5px 13px;transform:rotate(calc(var(--i)*90deg + 45deg));transition:background .3s}
 .hbar .tl-r i.on{background:var(--red)}.hbar .tl-r i.nx{background:var(--ink)}
 .hbar .tally .tl-s{color:var(--ink);font-weight:700;font-size:13px;letter-spacing:.02em}
 .hbar .tl-t{position:absolute;right:0;top:calc(100% + 8px);display:grid;gap:2px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);box-shadow:0 8px 24px rgba(0,0,0,.12);text-align:left;line-height:1.2;white-space:nowrap;opacity:0;visibility:hidden;transform:translateY(-3px);transition:opacity .15s,transform .15s,visibility .15s;pointer-events:none;z-index:5}
@@ -86,9 +86,6 @@ body.firstpage .bar .loop{display:none}
 .hold input[type=range].rng::-moz-range-track{height:2px;background:var(--ink)}
 .hold input[type=range].rng::-webkit-slider-thumb{-webkit-appearance:none;width:max(18px,calc(var(--p)*34));height:max(18px,calc(var(--p)*34));background:var(--red);border:0;border-radius:0;margin-top:calc(max(18px,calc(var(--p)*34))/-2 + 1px)}
 .hold input[type=range].rng::-moz-range-thumb{width:max(18px,calc(var(--p)*34));height:max(18px,calc(var(--p)*34));background:var(--red);border:0;border-radius:0}
-.hold .tap{border:1.5px dashed var(--red);border-radius:50%;transform:translate(-50%,-50%);animation:h-tap 1.6s infinite}
-.hold .tap.used{animation:none;border-color:transparent}
-@keyframes h-tap{0%,100%{box-shadow:0 0 0 0 rgba(229,64,26,.35)}50%{box-shadow:0 0 0 8px rgba(229,64,26,0)}}
 .hold .holdbtn{width:calc(var(--u)*78);height:calc(var(--u)*78);border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font-family:Anton,sans-serif;font-size:calc(var(--u)*19);letter-spacing:.06em;text-transform:uppercase;box-shadow:0 0 0 calc(var(--u)*5) var(--paper);position:relative;transition:transform .15s,background .15s;touch-action:none;user-select:none;-webkit-user-select:none;flex:none}
 /* its ring: how far the hold has come (the fifty years; at the landing, how near to going inside) */
 .hold .holdbtn::before{content:"";position:absolute;inset:calc(var(--u)*-7.5);border-radius:50%;background:conic-gradient(var(--red) calc(var(--pr,0)*1turn),var(--hair) 0);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - var(--u)*2.5),#000 calc(100% - var(--u)*2));mask:radial-gradient(closest-side,transparent calc(100% - var(--u)*2.5),#000 calc(100% - var(--u)*2));pointer-events:none}
@@ -113,6 +110,11 @@ body.firstpage .bar .loop{display:none}
 .hold .lnk{font-weight:700;text-decoration:none;border-bottom:1.5px solid var(--go);padding-bottom:1px;display:inline-block;margin-top:.7em;font-size:calc(var(--u)*14)}
 .hold .lnk::after{content:" →";color:var(--go)}
 .hold .lnk:hover{color:var(--go)}
+.hold .trk{position:absolute;height:2px;background:var(--ink)}.hold .trk i{position:absolute;top:1px;left:calc(var(--x,1)*100%);width:max(16px,calc(var(--p)*30));aspect-ratio:1;background:var(--red);transform:translate(-50%,-50%);transition:left .6s}
+.hold .w-fr,.hold .w-fr+.w-try{border-top:1px solid var(--hair);padding-top:calc(var(--u)*10)}.hold .w-fr .w-k{color:var(--red)}
+.hold .w-fq{font-family:var(--serif);font-style:italic;font-size:calc(var(--u)*19);line-height:1.2;margin:.3em 0 0}.hold .w-fr .lnk{font-size:calc(var(--u)*16)}
+.hold .w-fj{margin:.45em 0 0;font-size:calc(var(--u)*12.5);line-height:1.35;color:var(--mid)}
+.hold .w-fs{display:grid;grid-template-columns:auto 1fr;gap:.15em 1.4em;margin-top:.55em;min-height:2.8em}.hold .w-fs em{display:block;font:500 calc(var(--u)*11)/1.4 var(--mono);letter-spacing:.06em;color:var(--mid);text-transform:uppercase}.hold .w-fs b{display:block;font-size:calc(var(--u)*14.5);line-height:1.25}.hold .w-fs small{color:var(--mid);font-size:calc(var(--u)*12)}
 .hold .w-ways>.mono{color:var(--mid);display:block;margin-bottom:.6em}
 .hold .chips{display:flex;flex-wrap:wrap;gap:calc(var(--u)*6)}
 .hold .chips button{border:1px solid var(--hair);border-radius:999px;padding:.35em .8em;font-size:calc(var(--u)*13.5);background:var(--soft)}
@@ -129,7 +131,6 @@ body.firstpage .bar .loop{display:none}
 .hold .stats b{font-family:var(--mono);font-weight:600;font-size:calc(var(--u)*13.5);white-space:nowrap}
 .hold .chart{position:relative;min-height:0;touch-action:none;cursor:ew-resize}
 .hold .chart canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.hold .chart.pick{cursor:crosshair}
 .hold .chart .lab{position:absolute;inset:0;pointer-events:none}
 .hold .chart .lab span{position:absolute;white-space:nowrap;font-family:var(--mono);font-size:max(11px,calc(var(--u)*10.5));letter-spacing:.01em;color:var(--mid);line-height:1}
 .hold .chart .lab .yl{transform:translate(-100%,-50%)}
@@ -137,7 +138,6 @@ body.firstpage .bar .loop{display:none}
 .hold .chart .lab .era{text-transform:uppercase}
 .hold .chart .lab .era.on{color:var(--red)}
 .hold .chart .lab .chip{font-family:var(--sans);font-weight:600;font-size:max(11px,calc(var(--u)*12.5));color:var(--ink);letter-spacing:0;transform:translate(-100%,-150%);padding-right:8px;text-shadow:0 0 3px var(--paper),0 0 3px var(--paper),0 0 2px var(--paper)}
-.hold .chart .lab .gs{color:var(--red);text-transform:uppercase;transform:translate(-100%,-50%);padding-right:12px}
 .hold .chart .ser-t{position:absolute;display:flex;flex-wrap:wrap;align-items:center;gap:3px 5px;max-width:52%;z-index:2}
 .hold .chart .ser-t button{border:1px solid var(--hair);padding:3px 7px 2px;color:var(--mid);background:var(--paper);display:flex;align-items:center;gap:6px;white-space:nowrap;line-height:1.1}
 .hold .chart .ser-t button.on{border-color:transparent;color:var(--ink)}
@@ -147,17 +147,8 @@ body.firstpage .bar .loop{display:none}
 .hold .chart .ser-t .g.hz{background:none;border:1.3px solid var(--red);border-radius:50%}
 .hold .chart .ser-t .g.w{clip-path:polygon(50% 0,100% 100%,0 100%)}
 .hold .cq{font-size:calc(var(--u)*13.5);line-height:1.36;cursor:default}
-.hold .cq .mono{color:var(--red);display:flex;justify-content:space-between;gap:10px;margin-bottom:.4em}
-.hold .cq .mono button{color:var(--mid);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;flex:none}
-.hold .cq .mono button:hover{color:var(--ink)}
+.hold .cq .mono{color:var(--red);margin-bottom:.4em}
 .hold .cq p b{font-weight:600}
-.hold .cq .res{margin-bottom:.5em}
-.hold .cq .res b{font-family:Anton,sans-serif;font-weight:400;color:var(--red);text-transform:uppercase;letter-spacing:.02em;margin-right:4px;font-size:1.2em}
-.hold .cq .row{display:flex;align-items:center;gap:12px;margin-top:.45em}
-.hold .cq .row input{flex:1 1 0;min-width:38%;--p:.5px}
-.hold .cq .row b{font-family:var(--mono);font-size:.88em;color:var(--red);flex:0 1 auto;max-width:60%;text-align:right;line-height:1.2}
-.hold .cq .o{color:var(--mid);min-height:1.3em}
-.hold .cq .pbtn{margin-top:.5em;font-size:.95em}
 .hold .cq .cqq{font-family:var(--serif);font-style:italic;font-size:1.25em;line-height:1.2;margin-top:.4em}
 @media (prefers-reduced-motion:reduce){.hold *{animation:none!important}
 }
@@ -294,7 +285,7 @@ body.firstpage .bar .loop{display:none}
 .hold .sec:not(.years)>.card{order:1;margin-top:var(--ctop);top:var(--ctop);max-height:calc(100svh - var(--ctop) - 10px);overflow-y:auto}
 .hold .sec:not(.years)>.tail{order:2}
 /* a block's one card under the picture, its name first (#636, #637) */
-.hold .card.one .w-h{font-size:36px}.hold .card.one .w-head .w-k{display:none}
+.hold .card.one .w-h{font-size:36px}.hold .card.one .w-head .w-k{display:none}.hold .w-fj{display:none}
 .hold .holdbtn,.hold .b-hold.lands .holdbtn{width:62px;height:62px;font-size:15px}
 .hold .b-hud.lands{display:none}
 .hold .b-hold .hint{display:none}

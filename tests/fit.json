@@ -239,5 +239,15 @@
  "ckp.pl.s.ID": 2,
  "ckp.pl.s.EX": 2,
  "ckp.pl.s.MEM": 2,
- "ckp.pl.s.WB": 2
+ "ckp.pl.s.WB": 2,
+ "hd.rail.fronts": 24,
+ "hd.rail.allf": 24,
+ "hd.chm.moved": 8,
+ "hd.ch.leak": 22,
+ "hd.ch.distance": 27,
+ "hd.ch.power": 20,
+ "hd.ch.price": 23,
+ "hd.card.past": 15,
+ "hd.ruled.k": 12,
+ "hd.mo.see": 8
 }

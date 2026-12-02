@@ -77,8 +77,9 @@ The first task builds the record and turns the existing engines into station fun
 care)`, `designedOf`, `madeAt(record, step)`, `keepOf` and `fromKept` for `osl-chip`), and the carry reads the made
 part (`carryWith(stack, made)` in `src/engines/path.js`; `carry(stack)` runs the same line when there is no record).
 Every cell's copy strays by a seed of its id (`hashOf`), the same at every station. Package, the eighth station (#500),
-bonds your die to the tiers your shape stacks at the pitch your stack sets and cools them (a cold plate, or coolant in the
-silicon): the links between tiers and the heat they may shed come up the carry as the machine's pace (`docs/PATH.md`,
+bonds your die to the tiers your shape stacks at the pitch your stack sets and cools them with one of six coolers (a cold
+plate, a better plate, two-phase, water on the silicon, coolant in the silicon, immersion; each drawn as it works at
+`#/fab/pkg`, #750): the links between tiers and the heat they may shed come up the carry as the machine's pace (`docs/PATH.md`,
 "The package"). The studio and the line then draw it (the tasks named *Studio* and *Fab*). They follow
 the design guide `docs/prototypes/studio-fab/GUIDE.md`, written by Claude Fable 5.2 as the last design round for the
 studio and the fab: no further Fable round is planned.
@@ -138,7 +139,9 @@ chip and the machine that follow, and a ledger entry can say so. The floor is `s
   part as well as a design; a new field `on` names the entry or the part an entry is evidence about, for reproduce,
   challenge and the checks from outside the lab (#666). The ledger checks a part's id by its form alone.
 - **The open port** reads it: `part_lineage` (`docs/MCP.md`).
-- **No view shows it yet:** drawing the lineage on screen is a later task.
+- **Your stack shows it** (2 December 2026, #751): a rung's card names the part its figures are read off and every
+  part below it, each id linking to where that part is made, beside the model that carries its numbers (`docs/PATH.md`,
+  "Made from and the model"; `src/v2/stack/source.js`). The studio, the line and the ledger's pages do not show ids yet.
 
 ## The print route, the bond and the cost of a transistor (1 December 2026, #699)
 
@@ -170,6 +173,27 @@ the line, inside it and with no new page:
 What is left: the record's own plan (`src/engines/chiprecord.js`) passing a route, a resist and `through` from your
 stack to the line, the bond in the record's `STATIONS`, and the chip rung of the carry reading `perBillion`; the tests are
 `tests/stations.test.mjs`.
+
+## Your chip's record passes the bond (2 December 2026, #749)
+
+What #699 left is done, in the record and the carry (`tests/chiprecord.test.mjs`):
+
+- **The plan asks for what your stack chose.** `recordOf` (`src/engines/chiprecord.js`) puts in the line's plan the
+  print route and resist (`printOf`: fine settings named `print` and `resist`, once they are choices in `CHOICES`; none
+  is yet, so the route is today's and the plan names none; the stack's `route` is its memory tier's, never the print's)
+  and `through` (`throughOf`: the innovations whose station is the bond and whose fine setting your stack chose, today
+  backside power, `power: 'back'` from Your stack). Each is put in only when it is there.
+- **The bond is a station of the record, only for a chip that passes through it.** `stationsFor(through)` in
+  `src/data/chiprecord.js` gives the eight `STATIONS` with the bond (`BONDED`, the line's `BOND`) after the wires;
+  `stationsOf(record)` and `stepsOf(record)` read it. A chip with backside power has a bond step with its anneal report
+  (300 °C against the 400 °C the wires allow); a record without one has none and is the record of before, step for
+  step and byte for byte (the tests build both). `STATIONS` and `STEPS` stay the eight, so every view that walks them is
+  unchanged; the bond has no picture yet.
+- **What a transistor costs reaches the stack.** The carry's chip keeps the Test station's `perBillion` with its die
+  (`rungs.chip.more.die.perBillion`, dollars per billion transistors): read from the record's made report, or with no
+  record from the Test station run on the die your stack makes, so the carry and the record agree. It is kept with the
+  die, not in the chip's hands, which are the contract the rungs above are made of (`HANDS`) and read no price. The
+  stack's chip card does not show it yet: that is a change to `src/v2/stack/faces.js` (`figsOf`, the chip's make face).
 
 ## The studio's arrangement is in the address (1 December 2026, #681)
 The studio writes `version` (`<recipe>@<switch>`, as the stack does: `docs/PATH.md`, #616, #611) in its address once your arrangement is not today's computer or today's switch: `#/studio/chip?version=far/charge/program/stack`. Arrange, Take it on an agent's proposal and a level change all keep it. A link with a `version` that differs from yours is **drawn, not kept**: the record is made the same way from that recipe and switch (`recNow` in `src/v2/glue/studio.js`, your design and your line's care unchanged), the card says "From a link", and *Keep it as mine* writes it into your stack (`keepGene`, `keepSwitch`); *Back to mine* drops it. Arranging while a link is shown keeps it first, since you are working from it. Only the studio's levels carry it; the stations of the line (`#/fab/...`) do not yet.

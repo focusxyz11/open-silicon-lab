@@ -38,6 +38,8 @@ export const PLACED = [
   ['lv:datacentre/atom', 'silicon', 'physics'], ['lv:quarry/crystal', 'silicon', 'physics'], ['lv:fab/implant', 'silicon', 'physics'],
   ['ch:transistor', 'silicon', 'switch'], ['ch:noise', 'silicon', 'switch'], ['ch:noise-big', 'silicon', 'switch'], ['ch:reversible', 'silicon', 'switch'],
   ['ch:etch', 'silicon', 'switch'], ['ch:bottom', 'silicon', 'switch'],
+  /* one way through (#683): the p-n junction, the first one-way door a switch is made of */
+  ['ch:diode', 'silicon', 'switch'],
   ['lv:datacentre/switch', 'silicon', 'switch'], ['lv:fab/etch', 'silicon', 'switch'], ['lv:fab/deposit', 'silicon', 'switch'],
   ['ch:vote', 'silicon', 'logic'], ['ch:prove', 'silicon', 'logic'], ['ch:evolve', 'silicon', 'logic'], ['ch:flaky', 'silicon', 'logic'],
   ['ch:search', 'silicon', 'logic'], ['ch:maskof', 'silicon', 'logic'], ['ch:vias', 'silicon', 'logic'],

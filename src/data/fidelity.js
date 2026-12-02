@@ -100,6 +100,9 @@ export const LABS = {
   latch: C('latch'), sensor: C('sensor'),
   /* the pipeline and its stalls: the engine's schedule of the textbook five stages, and the power curve's chip (#676) */
   pipeline: C('clockpower'),
+  /* one way through: the junction by the abrupt depletion approximation and the ideal diode, with silicon's breakdown
+     field as a round textbook figure; the backward current is the ideal trickle, not a measured leak (#683) */
+  diode: C('dope'),
   /* each need's machine (#674): its goals' least energy is the machine engine's, over every plan (src/engines/machine.js) */
   'machine-hearing': C('machine'), 'machine-wildfire': C('machine'), 'machine-rover': C('machine'), 'machine-radio': C('machine')
 };
@@ -156,6 +159,41 @@ export const GUESSES = {
      carry at the Package station (src/engines/stations.js packageOf), and so the share of their signals the machine's
      tiers pass. A parameter of the carry since #618 (path.js ASSUMES): from a tenth of today's guess to ten times it */
   'bond-rate': GUESS('tiers', 'BOND_RATE', [1e8, 1e10])
+};
+/* a wanted poster's own guesses (#732, src/engines/poster.js): how it reads what the carry hands up as a need's trait.
+   They are not the carry's (path.js ASSUMES takes none of them, so they are kept apart from GUESSES) but the poster's
+   choices, each by the engine whose figure it stands in for and where it is set; a guess until a fact or an engine
+   replaces it. A poster lists them beside the carry's guesses that move its band */
+export const POSTER_GUESSES = {
+  /* the need reads the switch's gain at the carry's chip, the energy an instruction (poster.js READ), as its energy trait:
+     the architecture engine's traits never read the switch, and carried on to the mind, fetching from memory takes
+     nearly all of an answer's energy */
+  'need-chip': { f: 'idea', status: 'guess', by: 'arch', at: 'READ' },
+  /* today's computer, the bar every need is won against, keeps today's silicon fin (switch.js START) */
+  'today-fin': { f: 'idea', status: 'guess', by: 'arch', at: 'START' }
+};
+
+/* the guesses of the world's model (#731, src/engines/world.js: can a new kind of computer survive long enough to get
+   good?), each by the constant the engine sets and its range, the box its checker (lottery) searches. Beside GUESSES,
+   not in it: every row of GUESSES is a parameter of the carry (tests/path.test.mjs, #618), and these are not */
+export const WORLD_GUESSES = {
+  /* the cost above an architecture's limit kept at each doubling of all it has made (world.js LEARN, 0.8; Wright's law,
+     facts.json wright-law): from a third less a doubling to a twentieth */
+  'world-learn': GUESS('world', 'LEARN', [0.7, 0.95]),
+  /* the newcomer's first niche, a market of its own that takes it whatever it costs, as a share of the main market
+     (NICHE, 0.02): from none to almost a third */
+  'world-niche': GUESS('world', 'NICHE', [0, 0.3]),
+  /* how much adopters follow what others took, against the log of the two costs' ratio (FOLLOW, 1): from not at all to
+     a whole market's lead outweighing a cost twenty times lower */
+  'world-follow': GUESS('world', 'FOLLOW', [0, 3]),
+  /* the chance in each adopter's choice, the logit's spread in the same unit (NOISE, 0.2) */
+  'world-noise': GUESS('world', 'NOISE', [0.1, 1]),
+  /* adopters a period, each buying an equal part of it (ADOPTERS, 40): how much a period is luck */
+  'world-adopters': GUESS('world', 'ADOPTERS', [10, 400]),
+  /* the newcomer's limit, as a share of the incumbent's (EDGE, 0.25): from ten times better at the limit to no better */
+  'world-edge': GUESS('world', 'EDGE', [0.1, 1]),
+  /* how many times dearer the newcomer is at its start (GAP, 4) */
+  'world-gap': GUESS('world', 'GAP', [2, 20])
 };
 
 /* a fork's trait effects computed by an engine, by gene.option (src/engines/arch.js EFFECT, effectFid): the stacked

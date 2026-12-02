@@ -316,6 +316,36 @@ humans* and *The next Moore's law* live, marked on a niche, never in a legend.
 | The ledger and the port | a stack is one entry (its recipe, fine settings and history); every point on the field comes from the ledger; agents' sweeps arrive through the port, never run by the lab |
 | The atlas | the rungs are levels with homes; the stack's parts are named by their home ids; words in `src/i18n/` |
 
+## Made from and the model (2 December 2026, #751)
+
+How true a thing is shows on it, and so does where a number came from. A rung's card (Look, under *Read more*; on a
+phone in the sheet) ends in two text panels under its figures (`src/v2/stack/source.js`, words `sk.src.*`). No new
+picture: the grain on the plate and the model horizon beside the stack already carry how sure each rung is, and the
+panels carry the same mark.
+
+- **Made from:** the part the rung's figures are read off and every part below it, each by its id, as the carry hands
+  them up (`figuresOf` in `src/engines/chiprecord.js`, ids by `src/engines/lineage.js`, `docs/CHIP.md` "Lineage"). The
+  atom's figures are your switch's; every rung above is your chip's, made of your switch and your design (the ALU's
+  slice; a core's slice and program). Each id links to where that part is made: a switch to *Invent a transistor*
+  (`#/do/transistor`), a design to the bench (`#/bench/logic`), the chip to the studio (`#/studio/chip`). Your design is
+  the one the studio draws (`src/v2/studio/now.js`); the lab's sketch of another recipe is made of no design. A carrier
+  with no switch (light, spikes, living cells) names none.
+- **The model:** the engine the rung's mark names (its `by`) and its card (`src/data/models.js`, computed by
+  `src/engines/sensitivity.js`): its name with the rung's mark, what it assumes, where it holds, and what moves its
+  answers most, each input nudged a tenth either way from where the card starts (today's computer for the carry,
+  silicon's values for the switch), the two strongest. The atom and the switch are the switch engine's; the gate up to
+  the mind the carry's. A card with no rival says so as a question, and an engine with no card yet (a face's steps, a
+  fork's engine) says that as a question too.
+- **Two models at the mind:** the mind's levels reach the data centre's building (`RUNG_LENS`), where the energy of one
+  AI answer has two rival models (`RIVALS.energy`): one person at a time, marked computed, and the prompts of several
+  people served together, marked a guess (it is fitted to one measurement). Both are shown with the one assumption
+  between them and how far apart they are, ending in the question of which the lab should start from. The Efficiency
+  lens draws the same pair as two lines.
+- **The phone** gets less on purpose (`docs/PHONE.md`): no lead sentences, no assumptions or conditions, one line of
+  what moves most, the ids in one wrapping flow.
+
+Checked by `tests/stack-source.test.mjs` and the smoke section `stack` (`source()`).
+
 ## Three faces: the studio and the fab
 
 Each rung has three faces along the chip's life (the grid's rule: along keeps the level, a gate as used, as made, as

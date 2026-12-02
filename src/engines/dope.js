@@ -88,12 +88,37 @@ export function implant(settings = {}) {
   return { ion, type: I.type, anneal, energy: e, dose, Rp, spread0: s0, spread: s, peak: pk, solubility: sol, xj, active, activePct: Math.round(active * 100), amorphous: dose >= I.amorphous, notes, profile: C };
 }
 
+/* ---- a diode that holds (the junction lab) ----
+   A diode blocks backwards while its depletion region can hold the voltage: the field at the junction stays under the
+   field where silicon breaks down (avalanche, about 3e5 V/cm, a textbook round figure: it climbs slowly with doping,
+   which this leaves out), and the region stays inside the silicon, short of either metal contact (each side is
+   DIODE.side from the junction to its contact; a region that reaches one punches through). The model's backward
+   current is the ideal diode's constant trickle, so blocking is judged on the field and the region, not on a leak.
+   Forward, it passes when the current at DIODE.forward is at least DIODE.current. Volts, cm, V/cm, amps. */
+export const DIODE = { reverse: -10, forward: 0.7, current: 1e-3, side: 1.5e-4, breakdown: 3e5, bias: [-12, 0.8] };
+export const holdsAt = r => r.peakField < DIODE.breakdown && Math.max(r.xp, r.xn) <= DIODE.side;
+/* why a junction stops holding at its voltage: 'breaks' (the field), 'punches' (the region reaches a contact), or null */
+export const failsBy = r => r.peakField >= DIODE.breakdown ? 'breaks' : Math.max(r.xp, r.xn) > DIODE.side ? 'punches' : null;
+/* the largest backward voltage a doping holds (volts, as a positive number), found on the junction itself (both limits
+   only grow with the voltage), as far as the lab's dial goes */
+export function holdsUpTo(logNa, logNd) {
+  const lo = DIODE.bias[0]; if (holdsAt(junction(logNa, logNd, lo))) return -lo;
+  let a = lo, b = 0; if (!holdsAt(junction(logNa, logNd, b))) return 0;
+  for (let i = 0; i < 40; i++) { const m = (a + b) / 2; if (holdsAt(junction(logNa, logNd, m))) b = m; else a = m; }
+  return -b;
+}
+const isJunction = r => r.Vbi !== undefined && r.peakField !== undefined && r.V !== undefined;
+
 /* ---- the challenges (each group is matched by some result the lab reported; see fabkit.js) ---- */
 export const DOPE_CHALLENGES = [
   { id: 'too-hot', lab: 'semiconductor', groups: [r => r.T !== undefined && r.n !== undefined && r.T >= 590 && r.T <= 615] },
   { id: 'furnace', lab: 'implant', groups: [
     r => r.ion === 'B' && r.energy < 10 && r.energy.toFixed(1) === '2.0' && r.anneal === 'furnace',
     r => r.ion === 'B' && r.energy < 10 && r.energy.toFixed(1) === '2.0' && r.anneal === 'laser'] },
-  { id: 'shallow', lab: 'implant', groups: [r => r.type === 'n' && r.xj !== null && r.xj !== undefined && r.xj < 15 && r.activePct > 95] }
+  { id: 'shallow', lab: 'implant', groups: [r => r.type === 'n' && r.xj !== null && r.xj !== undefined && r.xj < 15 && r.activePct > 95] },
+  /* a diode seen holding at DIODE.reverse, and a doping that holds there seen passing at DIODE.forward */
+  { id: 'diode', lab: 'junction', groups: [
+    r => isJunction(r) && r.V <= DIODE.reverse + 1e-9 && holdsAt(r),
+    r => isJunction(r) && r.V >= DIODE.forward - 1e-9 && r.I >= DIODE.current && holdsAt(junction(Math.log10(r.Na), Math.log10(r.Nd), DIODE.reverse))] }
 ];
 

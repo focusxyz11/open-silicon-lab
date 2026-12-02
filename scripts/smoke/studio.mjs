@@ -199,4 +199,34 @@ export default async function run() {
       return u.dataset.pitch === '20' && +u.dataset.pace < 1 && !!f && /2,500/.test(f.textContent); }, null, { timeout: 30000, polling: 500 }).then(() => true, () => false);
     if (!bumps) problems.push(tag + ': microbumps do not cut the links between tiers, or the machine does not wait on them');
     await page.close(); }
+  /* the six coolers (#750): each choice of the cooling draws its own picture at Package (the canvas names the cooler it
+     drew, and no two pictures are the same), and on a phone the drawing's lowest line (the package, or your die under
+     it) stands above the strip of settings, whose band grows by its own height */
+  for (const [w, h, scheme] of [[1280, 820, 'dark'], [390, 844, 'light']]) {
+    const tag = 'studio: the six coolers ' + w; S.at = tag;
+    const page = await browser3d.newPage({ viewport: { width: w, height: h }, colorScheme: scheme, reducedMotion: 'reduce' });
+    page.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await page.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-stack'); } catch (e) { /* no storage */ } });
+    await page.goto(base + 'index.html#/fab/pkg');
+    const opened = await page.waitForFunction(() => { const c = document.getElementById('studioCanvas'), u = document.getElementById('studioui');
+      return !u.hidden && u.dataset.fab === 'pkg' && c.dataset.level === 'station' && !!c.dataset.cooler && !!document.querySelector('#studioui .sdctl [data-pack="sink"]'); }, null, { timeout: 60000 }).then(() => true, () => false);
+    if (!opened) { problems.push(tag + ': #/fab/pkg does not draw its cooling'); await page.close(); continue; }
+    const seen = {};
+    for (const k of ['plate', 'single', 'twophase', 'direct', 'silicon', 'immerse']) {
+      const got = await page.waitForFunction(([k, phone]) => {
+        const u = document.getElementById('studioui'), c = document.getElementById('studioCanvas'), b = document.querySelector('#studioui .sdctl [data-pack="sink"][data-opt="' + k + '"]');
+        if (b && u.dataset.sink !== k) b.click();
+        if (u.dataset.sink !== k || c.dataset.cooler !== k || c.dataset.level !== 'station' || c.dataset.flying || !c.dataset.bottom) return false;
+        if (phone) { const st = document.querySelector('#studioui .sdctl').getBoundingClientRect(); if (!(st.height > 0) || c.getBoundingClientRect().top + +c.dataset.bottom > st.top) return false; }
+        /* the picture, read small: a fingerprint of its pixels */
+        const g = document.createElement('canvas'); g.width = 96; g.height = 64; const x = g.getContext('2d'); x.drawImage(c, 0, 0, 96, 64);
+        const d = x.getImageData(0, 0, 96, 64).data; let hsh = 0; for (let i = 0; i < d.length; i += 4) hsh = (hsh * 31 + d[i] + d[i + 1] * 3 + d[i + 2] * 7) | 0;
+        return String(hsh);
+      }, [k, w < 700], { timeout: 30000, polling: 500 }).then(r => r.jsonValue(), () => null);
+      if (!got) { problems.push(tag + ': the cooler ' + k + (w < 700 ? ' is not drawn, or the drawing stands under the strip' : ' is not drawn')); continue; }
+      if (Object.values(seen).includes(got)) problems.push(tag + ': the cooler ' + k + ' draws the same picture as ' + Object.keys(seen).find(q => seen[q] === got));
+      seen[k] = got;
+    }
+    await page.close();
+  }
 }

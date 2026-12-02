@@ -11,6 +11,10 @@
      that carries what the design asks, src/engines/stations.js) and as used (the carry reading the made part,
      path.js carryWith). A care, if given, is set on the stack first, so the line and the carry run with the same.
    - madeAt(record, step): your chip after a step of the line, with that step's report.
+   - The plan asks the line what your stack chose beyond the design (#749): a print route and resist once they are fine
+     settings (printOf; none yet), and through, the innovations whose station is the bond (throughOf: backside power,
+     power 'back'), so its record passes through the bond between the wires and Test (stationsOf, stepsOf). A record
+     that asks neither is the record of before.
    - keepOf(record) and fromKept(kept): the record kept as its inputs and made again from them.
    - A what-if is never kept (#572, docs/ONE-WORLD.md §4): a carry run with a guess assumed (path.js carry(stack,
      { assume }), its R.assumed set) is the engine's answer to a question, not your chip. recordOf refuses to be built on
@@ -25,9 +29,10 @@ import { maskSet, checkRules } from './rules.js';
 import { floorplanOf, heatOf } from './floorplan.js';
 import { handOf, normalPlace, timeLayout, clocksOf, wireOf, CLOCKS, CLOCK_EXAMPLE } from './placer.js';
 import { stackOf, recipeOf, fineOf, aimOf, carry, carryWith, areaOf, TIERS } from './path.js';
-import { STATION_FNS, runLine, bareChip, careOf } from './stations.js';
-import { KIND, VERSION, STEPS } from '../data/chiprecord.js';
-import { RUNGS } from '../data/path.js';
+import { STATION_FNS, runLine, bareChip, careOf, BOND } from './stations.js';
+import { KIND, VERSION, stationsFor } from '../data/chiprecord.js';
+import { RUNGS, CHOICES } from '../data/path.js';
+import { innovationsAt } from '../data/inventions.js';
 import { partOf, designParts, lineIds } from './lineage.js';
 
 export { STATION_FNS as stationFns };
@@ -123,21 +128,42 @@ export function designedOf(stack, design) {
 /* the guesses a carry, a record or a kept record assumes, or null: a what-if is never kept */
 export const assumedOf = x => !x || typeof x !== 'object' ? null : x.assumed || x.assume || (x.used && x.used.assumed) || null;
 
+/* ---- what your stack asks of the line beyond the design (#749) ----
+   The print route and its resist (stations.js print: litho.js ROUTES, RESISTS), from the fine settings of your stack
+   named print and resist once they are choices (src/data/path.js CHOICES; the stack's route is its memory tier's, not
+   the print's). None is a choice yet, so the route is today's and the plan names none: Print is exactly today's.
+   through: the innovations your stack chose whose station is the bond (src/data/inventions.js station 'bond', each taken
+   by a fine setting: backside power by power 'back'); the line runs the bond after the wires for them (stations.js
+   runLine), and none leaves the plan as before. Each is put in the plan only when it is there, so a record that asks
+   nothing new is today's to the byte */
+export const PRINT_FINE = { route: 'print', resist: 'resist' };
+export function printOf(fine) {
+  const F = fine || {}, out = {};
+  for (const [k, f] of Object.entries(PRINT_FINE)) if (CHOICES[f] && F[f] != null && CHOICES[f].includes(F[f])) out[k] = F[f];
+  return out;
+}
+export const throughOf = fine => innovationsAt({ station: BOND.id }).filter(e => e.station === BOND.id && e.choice && fine && String(fine[e.choice.fine]) === String(e.choice.value)).map(e => e.id);
+
 /* ---- the record ---- */
 export function recordOf(stack, design, care, opts) {
   if ((opts && opts.assume != null) || assumedOf(stack)) return null;
   const st = care == null ? (stack || stackOf()) : withCare(stack, care), c = fineOf(st).care, D = designedOf(st, design);
   /* the package your stack sets (#500): the bonds' pitch and the cooling, for the tiers your shape stacks */
-  const pack = { pitch: D.fine.pitch, sink: D.fine.sink, tiers: TIERS[D.recipe.shape] || 1 };
-  const plan = { area: D.die ? D.die.area : null, cells: D.cells.map(x => ({ id: x.id, type: x.type })), masks: D.masks ? { drawn: D.masks.drawn, total: D.masks.total } : null, vias: D.vias, broken: D.broken, late: D.late, pack };
+  const pack = { pitch: D.fine.pitch, sink: D.fine.sink, tiers: TIERS[D.recipe.shape] || 1 }, through = throughOf(D.fine);
+  const plan = Object.assign({ area: D.die ? D.die.area : null, cells: D.cells.map(x => ({ id: x.id, type: x.type })), masks: D.masks ? { drawn: D.masks.drawn, total: D.masks.total } : null, vias: D.vias, broken: D.broken, late: D.late, pack },
+    printOf(D.fine), through.length ? { through } : {});
   const made = runLine(bareChip(plan), c);
   return { kind: KIND, v: VERSION, care: c, designed: D, made, used: carryWith(st, made) };
 }
 
 /* your chip after a step of the line (the chip and its report), or null for a step it has not reached */
 export const madeAt = (record, step) => (record && record.made.find(m => m.step === step)) || null;
-/* the steps of the line, in order, and those this record's line has run */
-export const stepsOf = record => STEPS.filter(s => !!madeAt(record, s));
+/* the innovations a record's line passes through at the bond (none: an empty list) */
+export const bondedOf = record => { const p = record && record.made && record.made[0] && record.made[0].chip.plan; return (p && p.through) || []; };
+/* the record's stations, the bond among them when its plan passes through it (src/data/chiprecord.js stationsFor), and
+   the steps of the line, in order, that this record's line has run */
+export const stationsOf = record => stationsFor(bondedOf(record));
+export const stepsOf = record => stationsOf(record).map(s => s.id).filter(s => !!madeAt(record, s));
 
 /* ---- kept as data ---- */
 export const keepOf = record => (assumedOf(record) ? null : { kind: KIND, v: VERSION, recipe: record.designed.recipe, fine: record.designed.fine, aim: record.designed.aim, design: record.designed.design, care: record.care });

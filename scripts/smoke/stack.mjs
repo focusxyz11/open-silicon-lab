@@ -378,6 +378,7 @@ export default async function run() {
   await ripple();
   await backPower();
   await evidence();
+  await source();
 }
 
 /* hold means carry (#579): from the first page's last block, holding its picture carries the square into your stack with
@@ -626,4 +627,46 @@ async function evidence() {
   if (!ev) problems.push(tag + ': light as the carrier does not show measured (solid, run on) against claimed (dashed)');
   if (await ep.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) problems.push(tag + ': the stack scrolls sideways');
   await ep.close();
+}
+
+/* where a rung's numbers come from (#751, src/v2/stack/source.js): on the chip's card (Look, Read more on a desktop),
+   Made from names your chip by its id first and the parts below it, each a link to where it is made (the switch's
+   to its lab, never opened here), and the model is
+   the carry's card with its mark and what moves it most; at the mind, the energy of one answer's two rival models, both
+   shown. The phone gets less: no assumptions, one line of what moves most. Desktop at night, phone by day */
+async function source() {
+  const { browser3d, base, problems } = S;
+  for (const [w, h, scheme] of [[1280, 820, 'dark'], [390, 844, 'light']]) {
+    const tag = 'stack: made from and the model ' + w, sp = await browser3d.newPage({ viewport: { width: w, height: h }, colorScheme: scheme, reducedMotion: 'reduce' });
+    sp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await sp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-stack'); localStorage.removeItem('osl-lang'); } catch (e) { /* no storage */ } });
+    await sp.goto(base + 'index.html#/stack/chip');
+    /* the chip's card in Look, its rest open: redone until the panels stand */
+    const chip = await sp.waitForFunction(i => { const v = window.__stack; if (!v || v.busy()) return null;
+      if (v.view.level !== 'rung' || v.view.i !== i) { v.goRung(i); return null; }
+      const fr = document.querySelector('#stackv .skframe'), look = fr && fr.querySelector('.modes3 [data-mode="look"]');
+      if (look && look.getAttribute('aria-selected') !== 'true') { look.click(); return null; }
+      const more = fr.querySelector('[data-f2open]'); if (innerWidth > 720 && more && !fr.classList.contains('f2open')) more.click();
+      const M = fr.querySelector('.dock .sk-made'), ids = M ? [...M.querySelectorAll('.sk-pids li:not(.sk-from)')] : [], mod = fr.querySelector('.dock .sk-model[data-skmodel="path"]');
+      if (!M || ids.length < 2 || !mod) return null;
+      return { first: ids[0].querySelector('code').textContent, own: ids[0].classList.contains('own'), part: M.dataset.skmade, hrefs: ids.map(li => (li.querySelector('a') ? li.querySelector('a').getAttribute('href') : null)),
+        mark: !!mod.querySelector('.sk-mhead [data-fid], .sk-mhead [data-fidst]'), moves: mod.querySelectorAll('.sk-moves li').length, assumes: mod.querySelectorAll('.sk-assume li').length }; }, 4, { timeout: 40000, polling: 700 }).then(r => r.jsonValue(), () => null);
+    if (!chip) problems.push(tag + ': the chip\'s card does not name what it is made from and the carry\'s model');
+    else {
+      if (!/^p-[0-9a-f]{12}$/.test(chip.first) || chip.first !== chip.part || !chip.own) problems.push(tag + ': Made from does not name your chip by its id first: ' + JSON.stringify(chip));
+      if (!chip.hrefs.every(x => x === '#/studio/chip' || x === '#/bench/logic' || /^#\/do\/\w/.test(x)) || !chip.hrefs.some(x => /^#\/do\//.test(x))) problems.push(tag + ': the ids do not each link to where the part is made: ' + JSON.stringify(chip.hrefs));
+      if (!chip.mark || chip.moves < 1) problems.push(tag + ': the model does not carry the rung\'s mark and what moves it most');
+      if (w <= 720 ? chip.assumes || chip.moves !== 1 : chip.assumes < 1) problems.push(tag + ': the model\'s card is not ' + (w <= 720 ? 'shorter on a phone' : 'whole on a desktop') + ': ' + JSON.stringify(chip));
+    }
+    /* the mind: both rival models of one answer's energy, each with its mark */
+    const mind = await sp.waitForFunction(i => { const v = window.__stack; if (!v || v.busy()) return false;
+      if (v.view.level !== 'rung' || v.view.i !== i) { v.goRung(i); return false; }
+      const fr = document.querySelector('#stackv .skframe'), look = fr.querySelector('.modes3 [data-mode="look"]');
+      if (look && look.getAttribute('aria-selected') !== 'true') { look.click(); return false; }
+      const more = fr.querySelector('[data-f2open]'); if (innerWidth > 720 && more && !fr.classList.contains('f2open')) more.click();
+      const r = fr.querySelector('.dock .sk-rival'); return !!r && r.querySelectorAll('.sk-pair2 dd').length === 2 && r.querySelectorAll('.sk-pair2 dt [data-fid], .sk-pair2 dt [data-fidst]').length === 2; }, 6, { timeout: 30000, polling: 700 }).then(() => true, () => false);
+    if (!mind) problems.push(tag + ': the mind\'s card does not show the two rival models of one answer\'s energy, each with its mark');
+    if (await sp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) problems.push(tag + ': the stack scrolls sideways');
+    await sp.close();
+  }
 }

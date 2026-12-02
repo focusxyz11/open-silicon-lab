@@ -45,8 +45,10 @@ function inset() {
   /* a band kept for the strip of controls, the same at every level, so the framing never moves under the camera as the
      strip changes: the strip is never over the part in focus or its figures */
   /* on a phone the strip stands above the ways in and along, which stand above the card (studio.css); the package's
-     strip has two rows of settings */
-  I.b = innerWidth >= 1100 ? Math.max(I.b, 160) : innerWidth > 720 ? I.b + 150 : I.b + (stripless ? 106 : tallStrip ? 290 : 234) + (linked ? 64 : 0);
+     strip has two rows of settings, which wrap further where the words are wider: its band grows by the strip's own
+     height, measured, so no part of the package or your die under it stands under the strip, at any width (#750) */
+  const sh = tallStrip ? packStripH() : 0;
+  I.b = innerWidth >= 1100 ? Math.max(I.b, 160, sh ? sh + 30 : 0) : innerWidth > 720 ? Math.max(I.b + 150, sh ? sh + 30 : 0) : I.b + (stripless ? 106 : tallStrip ? (sh ? sh + 118 : 290) : 234) + (linked ? 64 : 0);
   return I;
 }
 /* the stations where the line's care is set (#513); one with none has no strip at any level, and on a phone its band
@@ -57,6 +59,13 @@ const CARE_AT = ['print', 'deposit'];
 const PACK = ['pitch', 'sink'];
 /* the arrangement a shared link carries (#681), drawn and written in the address but not yours until you keep it: { recipe, g, sw } or null; its card stands above the strip, so the picture's room grows */
 let stripless = false, tallStrip = false, linked = null;
+/* the package's strip, its height measured while it shows (kept while the card opened over the picture hides it) */
+let packH = 0;
+function packStripH() {
+  const el = V.sui && V.sui.querySelector(':scope > .sdctl'), r = el && !el.hidden ? el.getBoundingClientRect() : null;
+  if (r && r.height > 0) packH = Math.round(r.height);
+  return packH;
+}
 /* the frame's own things the words on the picture keep clear of (src/v2/studio/view.js): the bar, the way out and the
    path, the rail, the strip, the ways in and along, the card */
 function busy() {
@@ -117,9 +126,11 @@ export function create() {
   let insetRo = null, insetKey = '';
   function watchInset() {
     if (insetRo) insetRo.disconnect(); insetRo = null;
-    const wrap = V.swFrame && V.swFrame.dock.parentNode; if (!wrap || innerWidth > 720) return;
+    /* at Package the strip is watched too, at any width: its rows wrap as the web fonts arrive (#750) */
+    const wrap = V.swFrame && V.swFrame.dock.parentNode, strip = tallStrip && V.sui.querySelector(':scope > .sdctl');
+    if (!wrap || (innerWidth > 720 && !strip)) return;
     insetKey = JSON.stringify(inset());
-    insetRo = new ResizeObserver(reframe); insetRo.observe(wrap);
+    insetRo = new ResizeObserver(reframe); if (innerWidth <= 720) insetRo.observe(wrap); if (strip) insetRo.observe(strip);
   }
   function reframe() { if (!insetRo) return; const k = JSON.stringify(inset()); if (k === insetKey || !view || view.at().flying) return; insetKey = k; view.resize(true); }
   /* the card: where you are in one line, then in, out and along */

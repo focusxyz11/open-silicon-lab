@@ -1,18 +1,19 @@
 /* Hold, the first page (#/, src/v2/hold.js): nothing 3D is drawn there. One story on one chip: one transistor, 0 until
    you press and 1 while you do; scrolling is time and holding scrolls for you through fifty years, with four moments
-   played on the square and Moore's law live along the bottom with its three challenges; the wall, day staying day;
-   then the camera pulls back to the whole chip, a check finds four walls, and it flies block to block (the walls, the
-   next fifty years, how the machine grew, the arrangements, your machine, your stack), each block a tap away on the
-   small chip in the bar or the chapters at the left, with the twelve challenges counted in the bar; the sources; four
+   that play by themselves on the square and Moore's law live along the bottom, saying one thing at a time; the wall,
+   day staying day; then the camera pulls back to the whole chip, a check finds four walls, and it flies block to block
+   (the walls, each with its core question and its real challenge, the next fifty years, how the machine grew, the
+   arrangements, your machine, your stack), each block a tap away on the chapters at the left, with the four fronts
+   counted in the bar (#755); the sources; four
    languages. It opens on the square alone, Moore's law rising once the count has begun to double; its last block is
    your stack, seven rungs each a way in, the island and the Map quieter ways on, the sources and the lab's home at the
-   page's foot: a tap, or the last step, goes inside your stack; past the wall the page steps at a tap, and the count in the bar flies to the whole chip, where each block wears its
-   challenges; and
+   page's foot: a tap, or the last step, goes inside your stack; past the wall the page steps at a tap, and the count in the bar flies to the whole chip, where each wall wears its
+   front; and
    the brand leads back */
 import { S } from './shared.mjs';
-import { dAt } from '../../src/data/hold.js';
+import { dAt, FRONTS } from '../../src/data/hold.js';
 
-export const about = 'Hold, the first page: what it fetches before its preload (no 3D, no engine but the shell\'s, its JavaScript under its budget); one story on one chip — 0 and 1, scrolling and holding through fifty years, four moments, Moore\'s law live with its challenges, the wall without turning dark by day, the pull back to the whole chip and its four walls, every block\'s challenge, the bar\'s small chip and tally, the sources, Chinese and back, your stack and back';
+export const about = 'Hold, the first page: what it fetches before its preload (no 3D, no engine but the shell\'s, its JavaScript under its budget); one story on one chip — 0 and 1, scrolling and holding through fifty years, four moments to watch, Moore\'s law live, the wall without turning dark by day, the pull back to the whole chip and its four walls, each wall\'s real challenge and the leak\'s ruled-out side, the bar\'s count of fronts moved, the sources, Chinese and back, your stack and back';
 
 export default async function run() {
   const { browser3d, base, problems } = S;
@@ -40,8 +41,8 @@ export default async function run() {
     const play = (what, fn, arg, timeout = 15000) => hp.waitForFunction(fn, arg, { timeout }).catch(() => problems.push(tag + ': ' + what));
     /* the fifty years from their own start (the page itself lands there from the whole chip: landing(), at the end) */
     await hp.goto(base + 'index.html#/hold/years');
-    await play('the first page does not open as one chip, with its one count of twelve challenges in the bar', () => !document.getElementById('home').hidden && !!window.__hold && document.querySelectorAll('#hd-root .dblk .plate').length === 11 &&
-      !document.querySelector('.bar .hbar .d-map') && !document.querySelector('.bar .hbar .b-chap') && document.querySelectorAll('.bar .hbar .tally [data-ch]').length === 12 && /^\d+\/12$/.test(document.querySelector('.bar .hbar .tally .tl-s').textContent), null, 20000);
+    await play('the first page does not open as one chip, with its one count of four fronts in the bar', () => !document.getElementById('home').hidden && !!window.__hold && document.querySelectorAll('#hd-root .dblk .plate').length === 11 &&
+      !document.querySelector('.bar .hbar .d-map') && !document.querySelector('.bar .hbar .b-chap') && document.querySelectorAll('.bar .hbar .tally [data-ch]').length === 4 && /^\d+\/4$/.test(document.querySelector('.bar .hbar .tally .tl-s').textContent), null, 20000);
     if (await hp.evaluate(() => !document.getElementById('mapCanvas').hidden)) problems.push(tag + ': the island is drawn behind the first page');
     if (!(await hp.evaluate(() => document.body.classList.contains('firstpage') && getComputedStyle(document.getElementById('loop')).display === 'none'))) problems.push(tag + ': the loop shows on the first page');
     /* it opens quietly, on the square, the count and the hold button: Moore's law waits under the window (on a phone its
@@ -62,12 +63,12 @@ export default async function run() {
     await hp.evaluate(() => window.__hold.set(0));
     await play('holding does not double the count', `(${press})(), window.__hold.state().d > 1`, null, 20000);
     await release();
-    /* the four moments, each played on the square */
-    const at = (id, what, fn) => hp.evaluate(id => window.__hold.ch(id), id).then(() => play(what, fn));
-    await at('gate', 'the gate cannot be played on the square', () => { const S = window.__hold.S, t = window.__p('years').querySelectorAll('.layer.on .tap'); if (t.length === 2) { if (!S.gate.a) t[0].click(); if (!S.gate.b) t[1].click(); } return !!S.done.gate; });
-    await at('job', 'the right chip for one job cannot be chosen', () => { const r = window.__p('years').querySelector('.layer.on input[type=range]'); if (r && r.value !== '0') { r.value = '0'; r.dispatchEvent(new Event('input', { bubbles: true })); } return !!window.__hold.S.done.job; });
-    await at('bug', 'the divider\'s wrong answer cannot be found', () => { const S = window.__hold.S, b = window.__p('years').querySelectorAll('.layer.on .pbtn'); if (b.length > 1) (S.bug.n ? b[1] : b[0]).click(); return !!S.done.bug; });
-    await at('light', 'the new light cannot be chosen', () => { const b = window.__p('years').querySelectorAll('.layer.on .seg button'); if (b[2] && !b[2].classList.contains('on')) b[2].click(); return !!window.__hold.S.done.light; });
+    /* the four moments, a story to watch (#755): each card says what is true to notice, its picture plays by itself, and
+       nothing on it is there to pass (no tap, slider or choice) */
+    const at = (id, what, fn) => hp.evaluate(id => window.__hold.ch(id), id).then(() => play(what, fn, id));
+    for (const id of ['gate', 'job', 'bug', 'light']) await at(id, 'the moment ' + id + ' is not a story to watch: something there is to pass, or its card says nothing true', id => { const c = document.querySelector('#hd-root .card[data-mom="' + id + '"]'), L = window.__p('years').querySelector('.layer.on');
+      return window.__hold.state().d >= 2 && !!c && !!L && !L.querySelector('button, input, .seg') && !c.querySelector('[data-out], input, .seg') && c.querySelector('.w-out').textContent.trim().length > 20 && /^#\/q\//.test(c.querySelector('.mq a').getAttribute('href')); });
+    await at('light', 'the light\'s three ways do not show by themselves, in turn', `(() => { const S = window.__hold.S; window.__seen = window.__seen || new Set(); window.__seen.add(S.light); return window.__seen.size >= 2; })()`);
     /* the hold button never lies over a card or the narration: at the gate and the job, and at two counts in between */
     for (const [k, a] of [['ch', 'gate'], ['ch', 'job'], ['set', 6], ['set', 16]]) {
       const under = await hp.waitForFunction(([k, a]) => { window.__hold[k](a);
@@ -85,26 +86,10 @@ export default async function run() {
     if (!phone) await play('the chart does not name the year under the pointer', () => { const c = document.querySelector('#hd-root .b-band .chart'), r = c.getBoundingClientRect(), v = c.querySelector('.lab .hv');
       c.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse', clientX: r.left + r.width * .5, clientY: r.top + r.height * .5 }));
       return !!v && v.style.display !== 'none' && /\d{4}/.test(v.textContent); });
-    /* Moore's law, live: the pace that fits the chips, the year the clock stopped, and a guess for 2026 */
-    const tapChart = (year, f) => { const c = document.querySelector('#hd-root .b-band .chart'), r = c.getBoundingClientRect(), u = parseFloat(getComputedStyle(document.getElementById('hd-root')).getPropertyValue('--u')) || 1;
-      const x = window.__hold.chartX ? window.__hold.chartX(year) : r.left + 34 * u + (year - 1957) / 73 * (r.width - 46 * u), y = r.top + r.height * f; for (const t of ['pointerdown', 'pointerup']) c.dispatchEvent(new PointerEvent(t, { bubbles: true, clientX: x, clientY: y, pointerId: 1 })); };
-    /* the pace's slider can be dragged with the mouse, past two years, without the question being rebuilt under it */
-    await hp.evaluate(() => window.__hold.ch('fit'));
-    let dragged = false;
-    for (let i = 0; i < 3 && !dragged; i++) {
-      const r = await hp.waitForFunction(() => { const e = document.querySelector('#hd-root .cq input[data-a=every]'), b = e && e.getBoundingClientRect(); return b && b.width > 40 && b.top > 0 && b.bottom < innerHeight ? { x: b.left, y: b.top + b.height / 2, w: b.width } : null; }, null, { timeout: 8000 }).then(h => h.jsonValue()).catch(() => null);
-      if (!r) break;
-      await hp.mouse.move(r.x + 4, r.y); await hp.mouse.down();
-      for (let k = 1; k <= 20; k++) await hp.mouse.move(r.x + 4 + (r.w - 6) * k / 20, r.y);
-      await hp.mouse.up();
-      dragged = await hp.waitForFunction(() => window.__hold.S.cq.every > 2, null, { timeout: 3000 }).then(() => true, () => false);
-    }
-    if (!dragged) problems.push(tag + ': the pace\'s slider cannot be dragged past two years with the mouse');
-    /* the question under the chart is whole: none of it is cut off by the band (on a desktop) */
-    if (!phone && !(await hp.evaluate(() => { const q = document.querySelector('#hd-root .b-band .cq'); return q && q.scrollHeight <= q.clientHeight + 1; }))) problems.push(tag + ': the question under the chart is cut off by the band');
-    await at('fit', 'the pace that fits the chips cannot be found', () => { const r = document.querySelector('#hd-root .cq input[data-a=every]'); if (r && r.value !== '2') { r.value = '2'; r.dispatchEvent(new Event('input', { bubbles: true })); r.dispatchEvent(new Event('change', { bubbles: true })); } return !!window.__hold.S.done.fit; });
-    await at('knee', 'the year the clock stopped cannot be tapped', `(() => { const b = document.querySelector('#hd-root .cq [data-a=hz]'); if (b) b.click(); if (window.__hold.S.cq.pick === 'knee') (${tapChart})(2004.5, .5); return !!window.__hold.S.done.knee; })()`);
-    await at('guess', 'a guess for 2026 cannot be made', `(() => { const S = window.__hold.S, b = document.querySelector('#hd-root .cq [data-a=guess]'); if (!S.cq.guess && S.cq.pick !== 'guess' && b) b.click(); if (S.cq.pick === 'guess') (${tapChart})(2020, .2); return !!S.cq.guess; })()`);
+    /* Moore's law, live: above it, what is true to notice about the curve, one thing at a time as the years pass, with
+       nothing to answer; whole, never cut off by the band (on a desktop) */
+    for (const [d, st] of [[dAt(1990), 'pace'], [dAt(2008), 'clock'], [dAt(2024), 'next']]) await play('in ' + Math.round(1971 + 2 * (d - dAt(1971))) + ' the curve does not say ' + st + ', or asks something to pass, or is cut off', ([d, st]) => { if (Math.abs(window.__hold.state().d - d) > .05) window.__hold.set(d);
+      const q = document.querySelector('#hd-root .cq'); return window.__hold.state().stage === st && !!q && q.textContent.trim().length > 40 && !q.querySelector('input, button:not(.src)') && (innerWidth < 1100 || q.scrollHeight <= q.clientHeight + 1); }, [d, st]);
     /* a resize, or a phone turned on its side and back, keeps the year */
     const [tw, th] = phone ? [844, 390] : [1000, 700];
     await hp.evaluate(() => window.__hold.set(17.3));
@@ -113,35 +98,44 @@ export default async function run() {
       await play('at ' + vw + '×' + vh2 + ' the fifty years lose the year', () => Math.abs(window.__hold.state().d - 17.3) < .05);
     }
     await hp.evaluate(() => window.__hold.set(99));
-    await play('the guess for 2026 is not answered at the wall', () => !!window.__hold.S.done.guess);
     /* by day the page stays day, even at the wall */
     if (scheme === 'light' && !(await hp.evaluate(() => { const c = getComputedStyle(document.getElementById('hd-root')).backgroundColor.match(/\d+/g).map(Number); return c[0] > 200; }))) problems.push(tag + ': by day the first page turns dark at the wall');
     /* past the wall the camera pulls back: the square is one block of a chip, and a check finds four walls on it */
     await play('past the wall the camera does not pull back to the whole chip with its four walls', () => { const e = document.getElementById('home'), y = window.__hold.at('pull'); if (Math.abs(e.scrollTop - y) > 4) e.scrollTop = y; return window.__hold.state().chip && document.querySelectorAll('#hd-root .dblk.found').length === 4; });
-    /* the four walls, each tried on its block; each with its question, a way into the lab, and what people are trying (the blueprint's words) */
+    /* the four walls, each tried on its block; each with its question, its real challenge, and what people are trying (the blueprint's words) */
     const wall = (id, what, fn, timeout) => hp.evaluate(id => window.__hold.go(id), id).then(() => play(what, fn, id, timeout));
     await wall('leak', 'the leak cannot be tried', () => { const r = window.__p('leak').querySelector('input[type=range]'); if (r && r.value !== '240') { r.value = '240'; r.dispatchEvent(new Event('input', { bubbles: true })); } return !!window.__hold.S.tried.switch; });
-    await play('a tried wall does not earn its question as one mark on its picture, or its card lacks its way into the lab and what people are trying', () => { const s = document.querySelector('#hd-root .sec[data-id="leak"]'), m = window.__p('leak').querySelectorAll('.hq-mk.on'); return m.length === 1 && /^#\/q\//.test(m[0].getAttribute('href')) && !!s.querySelector('.card a[href^="#/"]') && !!s.querySelector('.w-ways button[data-way]:not([hidden]) b').textContent; });
+    await play('a tried wall does not earn its question as one mark on its picture, or its card lacks its real challenge and what people are trying', href => { const s = document.querySelector('#hd-root .sec[data-id="leak"]'), m = window.__p('leak').querySelectorAll('.hq-mk.on'); return m.length === 1 && /^#\/q\//.test(m[0].getAttribute('href')) && (s.querySelector('.card .w-fr a.w-go') || {}).getAttribute?.('href') === href && !!s.querySelector('.w-ways button[data-way]:not([hidden]) b').textContent; }, FRONTS[0][1]);
     await wall('distance', 'the distance cannot be tried', () => { const b = window.__p('distance').querySelectorAll('.seg button'); if (b[2] && !window.__hold.S.tried.memory) { b[1].click(); b[2].click(); } return !!window.__hold.S.tried.memory; });
     await wall('power', 'the power cannot be tried', () => { const b = window.__p('power').querySelector('.pbtn'); if (b && !window.__hold.S.tried.power) b.click(); return !!window.__hold.S.tried.power; });
     await wall('price', 'the price cannot be tried', () => { const b = window.__p('price').querySelectorAll('.seg button'); if (b[1] && !window.__hold.S.tried.cost) b[1].click(); return !!window.__hold.S.tried.cost; });
-    if (!(await hp.evaluate(() => !!window.__hold.S.done.walls))) problems.push(tag + ': the four walls tried do not count as a challenge');
+    /* each wall's card: its core question (a way to its card, never answered there) and the way into its real challenge,
+       with the visitor's best and the field's, read from the engines once the page has drawn (#755) */
+    for (const [id, href] of FRONTS)
+      await hp.evaluate(id => window.__hold.go(id), id).then(() => play('the ' + id + ' wall\'s card does not lead to its core question and its real challenge, with your best and the field\'s', ([id, href]) => { const f = document.querySelector('#hd-root .sec[data-id="' + id + '"] .card .w-fr'); if (window.__hold.state().cur !== id) window.__hold.go(id);
+        return !!f && /^#\/q\//.test(f.querySelector('.w-fq a').getAttribute('href')) && f.querySelector('a.w-go').getAttribute('href') === href && f.querySelectorAll('.w-fs span b').length === 2 && [...f.querySelectorAll('.w-fs span b')].every(b => b.textContent.trim()); }, [id, href], 30000));
+    /* the leak's second side, ruled out (#734): three strengths drawn apart, two of them closed, from the switch engine
+       and the ledger, fetched when the side is opened */
+    await wall('leak', 'the leak wall\'s ruled-out side does not open with its three strengths, two of them closed', () => { const c = document.querySelector('#hd-root .sec[data-id="leak"] .card'), b = c && c.querySelector('[data-ruled]'); if (!b) return false; if (b.getAttribute('aria-pressed') !== 'true') b.click();
+      const r = c.querySelector('.w-rl'); return !!r && !r.hidden && r.querySelectorAll('.rl-s').length === 3 && r.querySelectorAll('.rl-s.shut').length === 2 && /\d/.test(r.textContent) && getComputedStyle(c.querySelector('.w-ways .chips')).display === 'none'; }, 30000);
+    await play('the leak wall\'s ways past it do not come back', () => { const c = document.querySelector('#hd-root .sec[data-id="leak"] .card'), b = c.querySelector('.w-sd button:not([data-ruled])'); if (b.getAttribute('aria-pressed') !== 'true') b.click(); return c.querySelector('.w-rl').hidden && getComputedStyle(c.querySelector('.w-ways .chips')).display !== 'none'; });
     /* the next fifty years: down the ladder a rung at a tap, to the floor (the page holds only through its fifty years) */
-    await wall('next', 'the next fifty years cannot be stepped down to the floor', () => { const p = window.__p('next'), b = p.querySelector('.pbtn'); if (p.querySelector('.holdbtn')) return false; if (b && !b.disabled && !window.__hold.S.done.floor) b.click(); return !!window.__hold.S.done.floor; }, 30000);
+    await wall('next', 'the next fifty years cannot be stepped down to the floor', () => { const p = window.__p('next'), b = p.querySelector('.pbtn'); if (p.querySelector('.holdbtn')) return false; if (b && !b.disabled) b.click(); return window.__hold.S.next.at === 4; }, 30000);
     await release();
-    /* how the machine grew, every era; the arrangements, where a number never travels; your machine, offered by an agent and kept by you */
-    await wall('eras', 'the eras cannot all be seen', () => { window.__p('eras').querySelectorAll('.seg button').forEach(b => b.click()); return !!window.__hold.S.done.eras; });
-    await wall('arr', 'the arrangements cannot be found', () => { window.__p('arr').querySelectorAll('.seg button').forEach(b => b.click()); return !!window.__hold.S.done.arr; });
+    /* how the machine grew, every era; the arrangements; your machine, offered by an agent and kept by you */
+    await wall('eras', 'the eras cannot all be seen', () => { window.__p('eras').querySelectorAll('.seg button').forEach(b => b.click()); return Object.keys(window.__hold.S.eraSeen).length === 4; });
+    await wall('arr', 'the arrangements cannot be seen', () => { window.__p('arr').querySelectorAll('.seg button').forEach(b => b.click()); return Object.keys(window.__hold.S.arrSeen).length === 5; });
     await wall('machine', 'your machine cannot be kept', () => { const p = window.__p('machine'), S = window.__hold.S, t = p.querySelector('.mtile:not([disabled])'), a = p.querySelector('.tri .pbtn.ghost'), k = p.querySelector('.tri .pbtn:not(.ghost)');
-      if (!S.agent && a) a.click(); else if (k) k.click(); if (t && !S.kept && !S.agent) t.click(); return !!S.done.keep; });
-    if (!(await hp.evaluate(() => document.querySelectorAll('.bar .hbar .tally [data-ch].on').length === 12))) problems.push(tag + ': the bar does not count the twelve challenges done');
+      if (!S.agent && a) a.click(); else if (k) k.click(); if (t && !S.kept && !S.agent) t.click(); return !!S.kept; });
+    /* none of that moves a front: a dial set, a rung stepped, a box ticked is not a result that beats anyone (#668) */
+    if (!(await hp.evaluate(() => document.querySelectorAll('.bar .hbar .tally [data-ch].on').length === 0 && document.querySelector('.bar .hbar .tally .tl-s').textContent === '0/4' && !Object.keys(window.__hold.S.done).length))) problems.push(tag + ': trying the blocks counts as moving a front');
     /* past the wall too, a resize or a turn keeps the block you are at */
     for (const [vw, vh2] of [[tw, th], [w, h]]) {
       await hp.setViewportSize({ width: vw, height: vh2 });
       await play('at ' + vw + '×' + vh2 + ' the page loses the block it was at', () => window.__hold.state().cur === 'machine');
     }
     /* nothing runs off the window or is cut off, at every moment and on every block */
-    const sweep = async lang => { for (const [k, a] of [['set', 0], ['ch', 'gate'], ['ch', 'job'], ['ch', 'bug'], ['ch', 'light'], ['ch', 'fit'], ['set', 99], ...['leak', 'distance', 'power', 'price', 'next', 'levels', 'eras', 'arr', 'machine', 'island'].map(id => ['go', id])]) {
+    const sweep = async lang => { for (const [k, a] of [['set', 0], ['ch', 'gate'], ['ch', 'job'], ['ch', 'bug'], ['ch', 'light'], ['set', 30], ['set', 99], ...['leak', 'distance', 'power', 'price', 'next', 'levels', 'eras', 'arr', 'machine', 'island'].map(id => ['go', id])]) {
       const ok = await hp.waitForFunction(([k, a]) => { window.__hold[k](a); return window.__over().length === 0; }, [k, a], { timeout: 6000 }).then(() => true, () => false);
       if (!ok) problems.push(tag + ' ' + lang + ': at ' + a + ', ' + (await hp.evaluate(() => window.__over().join('; ')))); } };
     await sweep('en');
@@ -149,18 +143,19 @@ export default async function run() {
     if (!phone) {
       await play('the chapters at the left do not lead to a chapter', () => { if (window.__hold.state().cur !== 'next') document.querySelector('#hd-root .b-rail button[data-ch="next"]').click(); return window.__hold.state().cur === 'next'; });
     } else {
-      /* on a phone the twelve are one count, large enough to tap */
-      if (!(await hp.evaluate(() => { const c = document.querySelector('.bar .hbar .tally .tl-c'), r = c.getBoundingClientRect(); return r.height >= 36 && r.width >= 36 && /^\d+\/12$/.test(c.querySelector('.tl-s').textContent) && c.querySelectorAll('.tl-r [data-ch]').length === 12 && getComputedStyle(c.querySelector('.tl-t')).display === 'none'; }))) problems.push(tag + ': the count of challenges in the bar is not one count, large enough to tap'); }
-    /* the count in the bar flies to the whole chip, where every block wears its challenges as marks (all twelve, lit
-       once done, each chapter's ticks in the rail at the left on a desktop); a mark takes you to its challenge. No
-       window of their own */
+      /* on a phone the four fronts are one count, large enough to tap */
+      if (!(await hp.evaluate(() => { const c = document.querySelector('.bar .hbar .tally .tl-c'), r = c.getBoundingClientRect(); return r.height >= 36 && r.width >= 36 && /^\d+\/4$/.test(c.querySelector('.tl-s').textContent) && c.querySelectorAll('.tl-r [data-ch]').length === 4 && getComputedStyle(c.querySelector('.tl-t')).display === 'none'; }))) problems.push(tag + ': the count of fronts in the bar is not one count, large enough to tap'); }
+    /* the count in the bar flies to the whole chip, where each wall wears its front as a mark (four, lit once moved, the
+       walls' chapter counting them in the rail at the left on a desktop); a mark takes you to its wall. No window of
+       their own */
     await hp.evaluate(() => window.__hold.set(5));
-    await play('the count of challenges in the bar does not fly to the whole chip and its marks', () => { const st = window.__hold.state(), c = document.querySelector('.bar .hbar .tally .tl-c'); if (!st.chip && !st.fly) c.click();
-      const m = document.querySelector('#hd-root .d-world .h-chm[data-blk="next"]'), r = m && m.getBoundingClientRect();
-      return st.chip && !st.fly && document.querySelector('#hd-root .d-world').classList.contains('far') && document.querySelectorAll('#hd-root .d-world .h-chm .hc-t').length === 12 && document.querySelectorAll('#hd-root .d-world .h-chm .hc-t.on').length === 12
+    await play('the count of fronts in the bar does not fly to the whole chip and its marks', () => { const st = window.__hold.state(), c = document.querySelector('.bar .hbar .tally .tl-c'); if (!st.chip && !st.fly) c.click();
+      const m = document.querySelector('#hd-root .d-world .h-chm[data-blk="price"]'), r = m && m.getBoundingClientRect();
+      return st.chip && !st.fly && document.querySelector('#hd-root .d-world').classList.contains('far') && document.querySelectorAll('#hd-root .d-world .h-chm .hc-t').length === 4 && document.querySelectorAll('#hd-root .d-world .h-chm .hc-t.on').length === 0
+        && [...document.querySelectorAll('#hd-root .d-world .h-chm')].every(g => document.querySelector('#hd-root .dblk .plate[data-id="' + g.dataset.blk + '"]').closest('.dblk').classList.contains('viol'))
         && !!r && r.width > 10 && r.left >= 0 && r.right <= innerWidth && getComputedStyle(m).visibility === 'visible' && !document.querySelector('#hd-root [role=dialog]'); });
-    if (!phone && !(await hp.evaluate(() => (document.querySelector('#hd-root .b-rail button[data-ch="years"] .hc-r') || {}).textContent === '7/7' && [...document.querySelectorAll('#hd-root .b-rail .hc-r')].reduce((n, e) => n + parseInt(e.textContent), 0) === 12))) problems.push(tag + ': the chapters at the left do not count their challenges');
-    await play('the mark of a challenge on the whole chip does not lead to it', () => { const st = window.__hold.state(); if (st.cur === 'next') return !st.fly; const m = document.querySelector('#hd-root .d-world.far .h-chm .hc-t[data-ch="floor"]'); if (!st.fly && m) m.click(); return false; }, null, 20000);
+    if (!phone && !(await hp.evaluate(() => (document.querySelector('#hd-root .b-rail button[data-ch="walls"] .hc-r') || {}).textContent === '0/4' && document.querySelectorAll('#hd-root .b-rail .hc-r').length === 1))) problems.push(tag + ': the walls\' chapter at the left does not count its fronts');
+    await play('the mark of a front on the whole chip does not lead to its wall', () => { const st = window.__hold.state(); if (st.cur === 'power') return !st.fly; const m = document.querySelector('#hd-root .d-world.far .h-chm .hc-t[data-ch="power"]'); if (!st.fly && m) m.click(); return false; }, null, 20000);
     if (!phone) { /* past the wall the page steps: one control under the picture, the next part named on it, at a tap */
       await hp.evaluate(() => window.__hold.go('leak'));
       await play('past the wall the page does not step on to the next part at a tap', () => { const st = window.__hold.state(); if (st.cur === 'distance') return !st.fly; const n = document.querySelector('#hd-root .b-hold.chip .b-step .sn');
@@ -216,20 +211,23 @@ export default async function run() {
   await wallCard();
   await mended();
   await earned();
+  await moved();
 }
 
 /* the address says where the camera is, and what you did is kept (#418, #419): a block and a year are written into the
-   address in place, as the camera settles, and a reload, day or night, or a new language lands there again; a challenge
-   done is still counted after a reload, and the Map shows it with the lab's; #/hold/years alone opens at the start. Readable
+   address in place, as the camera settles, and a reload, day or night, or a new language lands there again; a front
+   moved is still counted after a reload, the twelve retired challenges' old ticks stay kept, and the Map and your log
+   show the four fronts with the lab's; #/hold/years alone opens at the start. Readable
    without seeing it, playable without a mouse (#420): one heading, every picture named, one polite voice, and from the
    top of the page "skip to the story" first, then the story */
 async function kept() {
   const { browser3d, base, problems } = S, tag = 'home kept';
   const kp = await browser3d.newPage({ viewport: { width: 1280, height: 800 }, colorScheme: 'dark', reducedMotion: 'reduce' });
   kp.on('pageerror', e => problems.push(tag + ': ' + e.message));
-  await kp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.removeItem('osl-lang'); } catch (e) { /* no storage */ } });
+  /* a visitor who moved the leak's front once, and ticked a retired challenge before #755 */
+  await kp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.removeItem('osl-lang'); if (!localStorage.getItem('osl-hold')) localStorage.setItem('osl-hold', JSON.stringify({ done: { leak: 1, gate: 1 } })); } catch (e) { /* no storage */ } });
   const play = (what, fn, arg, timeout = 15000) => kp.waitForFunction(fn, arg, { timeout }).then(() => true, () => { problems.push(tag + ': ' + what); return false; });
-  const open = () => kp.waitForFunction(() => !!window.__hold && document.querySelectorAll('.bar .hbar .tally [data-ch]').length === 12, null, { timeout: 20000 });
+  const open = () => kp.waitForFunction(() => !!window.__hold && document.querySelectorAll('.bar .hbar .tally [data-ch]').length === 4, null, { timeout: 20000 });
   await kp.goto(base + 'index.html#/hold/years'); await open();
   /* from the top of the page: "skip to the story" is the first stop, and the stop after it is inside the story */
   await kp.keyboard.press('Tab');
@@ -259,21 +257,22 @@ async function kept() {
   await kp.reload(); await open();
   await play('a reload does not land on the same year', () => location.hash === '#/hold/years/1993' && Math.round(window.__hold.S.d) === 22 && !window.__hold.state().chip);
   await play('settling on the eras does not write its address', () => { if (window.__hold.state().cur !== 'eras') window.__hold.go('eras'); return location.hash === '#/hold/eras'; });
-  /* a challenge done there is kept */
-  await play('the eras cannot all be seen', () => { window.__p = id => document.querySelector('#hd-root .dblk .plate[data-id="' + id + '"]'); window.__p('eras').querySelectorAll('.seg button').forEach(b => b.click()); return !!window.__hold.S.done.eras; });
-  await kp.waitForFunction(() => { try { return !!JSON.parse(localStorage.getItem('osl-hold')).done.eras; } catch (e) { return false; } }, null, { timeout: 5000 }).catch(() => problems.push(tag + ': a challenge done is not kept in this browser'));
-  /* day or night (it reloads the page) keeps the block and the challenge */
+  /* the front moved is counted, and what is kept keeps the retired challenge's old tick, never counting it */
+  await play('a front moved is not counted in the bar', () => document.querySelector('.bar .hbar .tally .tl-s').textContent === '1/4' && !!document.querySelector('.bar .hbar .tally [data-ch="leak"].on') && !window.__hold.S.done.gate);
+  await play('the eras cannot be seen', () => { window.__p = id => document.querySelector('#hd-root .dblk .plate[data-id="' + id + '"]'); window.__p('eras').querySelectorAll('.seg button').forEach(b => b.click()); return Object.keys(window.__hold.S.eraSeen).length === 4; });
+  await kp.waitForFunction(() => { try { const d = JSON.parse(localStorage.getItem('osl-hold')).done; return !!d.leak && !!d.gate && !d.eras; } catch (e) { return false; } }, null, { timeout: 5000 }).catch(() => problems.push(tag + ': a front moved, or a retired challenge\'s old tick, is not kept in this browser'));
+  /* day or night (it reloads the page) keeps the block and the front moved */
   await Promise.all([kp.waitForEvent('load'), kp.click('#theme')]); await open();
   const where = () => kp.evaluate(() => JSON.stringify([location.hash, window.__hold.state().cur, document.getElementById('home').scrollTop, Object.keys(window.__hold.S.done)]));
-  if (!(await play('day or night does not keep the block, or the challenge done', () => location.hash === '#/hold/eras' && window.__hold.state().cur === 'eras' && !!window.__hold.S.done.eras && !!document.querySelector('.bar .hbar .tally [data-ch="eras"].on')))) problems.push(tag + ': it was at ' + (await where()));
+  if (!(await play('day or night does not keep the block, or the front moved', () => location.hash === '#/hold/eras' && window.__hold.state().cur === 'eras' && !!window.__hold.S.done.leak && !!document.querySelector('.bar .hbar .tally [data-ch="leak"].on')))) problems.push(tag + ': it was at ' + (await where()));
   /* a new language keeps the block */
   await kp.goto(base + 'index.html?lang=fr#/hold/machine'); await open();
   if (!(await play('a new language, or opening a block\'s address, does not land on the block', () => document.documentElement.lang === 'fr' && window.__hold.state().cur === 'machine' && location.hash === '#/hold/machine', null, 20000))) problems.push(tag + ': it was at ' + (await where()));
-  /* the Map shows the first page's twelve challenges, the one done, counted with the lab's; Your log lists them */
+  /* the Map shows the first page's four fronts, the one moved, counted with the lab's; Your log lists them */
   await kp.evaluate(() => { location.hash = '#/log'; });
-  await play('the Map does not show the first page\'s challenges, with the one done', () => document.querySelectorAll('#page:not([hidden]) .wm-first .wm-dots a').length === 12 && document.querySelectorAll('#page .wm-first .wm-dots a.on[href="#/hold/eras"]').length === 1, null, 60000);
+  await play('the Map does not show the first page\'s four fronts, with the one moved', () => document.querySelectorAll('#page:not([hidden]) .wm-first .wm-dots a').length === 4 && document.querySelectorAll('#page .wm-first .wm-dots a.on[href="#/hold/leak"]').length === 1, null, 60000);
   await kp.evaluate(() => { location.hash = '#/you'; });
-  await play('your log does not list the first page\'s challenges, with the one done', () => document.querySelectorAll('#page:not([hidden]) [data-first] .dochip').length === 12 && document.querySelectorAll('#page [data-first] .dochip.done').length === 1, null, 60000);
+  await play('your log does not list the first page\'s four fronts, with the one moved', () => document.querySelectorAll('#page:not([hidden]) [data-first] .dochip').length === 4 && document.querySelectorAll('#page [data-first] .dochip.done').length === 1, null, 60000);
   /* #/hold/years opens at the start of the fifty years; #/ lands there from the whole chip (landing()) */
   await kp.goto(base + 'index.html?lang=en#/hold/years'); await open();
   await play('#/hold/years does not open at the start', () => window.__hold.state().d < .1 && !window.__hold.state().chip && document.getElementById('home').scrollTop < 5 && location.hash === '#/hold/years');
@@ -289,7 +288,7 @@ async function barFits() {
   bp.on('pageerror', e => problems.push(tag + ': ' + e.message));
   for (const l of ['en', 'zh', 'fr', 'es']) {
     await bp.goto(base + 'index.html?lang=' + l + '#/');
-    if (!(await bp.waitForFunction(() => !!window.__hold && document.querySelectorAll('.bar .hbar .tally [data-ch]').length === 12, null, { timeout: 20000 }).then(() => true, () => false))) { problems.push(tag + ': the first page does not open in ' + l); continue; }
+    if (!(await bp.waitForFunction(() => !!window.__hold && document.querySelectorAll('.bar .hbar .tally [data-ch]').length === 4, null, { timeout: 20000 }).then(() => true, () => false))) { problems.push(tag + ': the first page does not open in ' + l); continue; }
     for (const bw of [761, 800, 900, 1024, 1180, 1280]) {
       await bp.setViewportSize({ width: bw, height: 800 });
       const bad = await bp.waitForFunction(bw => { if (innerWidth !== bw) return null;
@@ -308,7 +307,7 @@ async function barFits() {
 
 /* a tablet held upright and a phone on its side: the phone's layout, sized from the window (the picture above, or at
    the left), every word at least 11 px, no card over the square or the hold button, the whole chip in the window,
-   a moment and a wall played, and a turn keeps the place */
+   a moment watched and a wall tried, and a turn keeps the place */
 async function fitted() {
   const { browser3d, base, problems } = S;
   for (const [fw, fh, scheme] of [[768, 1024, 'light'], [844, 390, 'dark']]) {
@@ -339,13 +338,13 @@ async function fitted() {
     await play('the picture is not pinned ' + (fw > fh ? 'at the left of' : 'above') + ' the story, or its square is small', fw => { const s = document.querySelector('#hd-root .b-stage').getBoundingClientRect(), p = document.querySelector('#hd-root .dblk .plate[data-id="years"]').getBoundingClientRect(), c = document.querySelector('#hd-root .d-ycard').getBoundingClientRect();
       return innerWidth > innerHeight ? s.right < innerWidth * .5 && c.left >= p.right && p.height > (innerHeight - 62) * .85 : s.bottom <= c.top && p.width > innerWidth * .6; }, fw);
     /* what the visitor sees, at counts, moments, the wall and blocks after it */
-    for (const [k, a] of [['set', 0], ['set', 6], ['ch', 'gate'], ['ch', 'job'], ['ch', 'fit'], ['set', 16], ['set', 99], ['go', 'leak'], ['go', 'distance'], ['go', 'machine']]) {
+    for (const [k, a] of [['set', 0], ['set', 6], ['ch', 'gate'], ['ch', 'job'], ['set', 30], ['set', 16], ['set', 99], ['go', 'leak'], ['go', 'distance'], ['go', 'machine']]) {
       const ok = await fp.waitForFunction(([k, a]) => { window.__hold[k](a); return window.__fit().length === 0; }, [k, a], { timeout: 8000 }).then(() => true, () => false);
       if (!ok) problems.push(tag + ': at ' + a + ', ' + (await fp.evaluate(() => window.__fit().join('; '))));
     }
-    /* a moment and a wall, played */
+    /* a moment, watched (its card in view), and a wall, tried */
     await fp.evaluate(() => window.__hold.ch('gate'));
-    await play('the gate cannot be played', () => { const S = window.__hold.S, t = document.querySelectorAll('#hd-root .dblk .plate[data-id="years"] .layer.on .tap'); if (t.length === 2) { if (!S.gate.a) t[0].click(); if (!S.gate.b) t[1].click(); } return !!S.done.gate; });
+    await play('the gate\'s moment does not show its card', () => { const c = document.querySelector('#hd-root .card[data-mom="gate"]'); return !!c && +getComputedStyle(c).opacity > .9 && c.getBoundingClientRect().bottom <= innerHeight + 1; });
     await fp.evaluate(() => window.__hold.go('leak'));
     await play('the leak cannot be tried', () => { const r = document.querySelector('#hd-root .dblk .plate[data-id="leak"] input[type=range]'); if (r && r.value !== '240') { r.value = '240'; r.dispatchEvent(new Event('input', { bubbles: true })); } return !!window.__hold.S.tried.switch; });
     /* the whole chip fits the window */
@@ -461,7 +460,7 @@ async function fetched() {
   await fp.close();
 }
 
-/* the landing (#739): #/ opens on the whole chip, one chip and its twelve challenges, and after a beat the camera flies
+/* the landing (#739): #/ opens on the whole chip, one chip and its four walls, and after a beat the camera flies
    slowly down to the one transistor, where the fifty years begin; the address stays #/ all the way, and a reload
    lands again. A tap while it waits ends it on the whole chip (#/hold/chip); a browser set for the checks
    (osl-quality) lands on the one transistor at once unless asked (?intro=1). Holding from there runs the years, and the
@@ -481,7 +480,7 @@ async function landing() {
     await play('in a browser set for the checks, #/ does not land on the one transistor at once', landed);
     /* asked for: the whole chip first, then the slow flight down, the address #/ throughout */
     await lp.goto(base + 'index.html?intro=1#/');
-    if (await play('?intro=1 does not open on the whole chip, one chip and its twelve challenges', () => { const H = window.__hold; if (!H) return false; const s = H.state(), t = document.querySelector('#hd-root .d-title h2'); return s.chip && s.intro === 1 && (location.hash || '#/') === '#/' && !!t && t.getBoundingClientRect().width > 0; })) {
+    if (await play('?intro=1 does not open on the whole chip, one chip and its four walls', () => { const H = window.__hold; if (!H) return false; const s = H.state(), t = document.querySelector('#hd-root .d-title h2'); return s.chip && s.intro === 1 && (location.hash || '#/') === '#/' && !!t && t.getBoundingClientRect().width > 0; })) {
       await play('the landing does not fly down from the whole chip', () => { const s = window.__hold.state(); return s.intro === 2 && s.fly && (location.hash || '#/') === '#/'; });
       await play('the landing does not end on the one transistor, at #/', landed, null, 20000);
       /* a reload lands again */
@@ -529,8 +528,8 @@ async function ownCards() {
   await op.close();
 }
 
-/* the wall's card only at the wall, never while the count still doubles, and clear of the hold button (#635); the
-   curve's question moves on with time though nothing is answered: the pace, the clock's knee, the guess for 2026 */
+/* the wall's card only at the wall, never while the count still doubles, and clear of the hold button (#635); what the
+   curve says moves on with time: the pace, the clock that stopped, what comes after it (#755) */
 async function wallCard() {
   const { browser3d, base, problems } = S, tag = 'home: the wall\'s card';
   for (const [w, h] of [[1280, 800], [1440, 900]]) {
@@ -543,7 +542,7 @@ async function wallCard() {
     for (const d of [27, 31, 36.5]) await wp.waitForFunction(`(() => { if (Math.abs(window.__hold.state().d - ${d}) > .05) window.__hold.set(${d}); return Math.abs(window.__hold.state().d - ${d}) < .05 && !(${shown})(); })()`, null, { timeout: 8000 }).catch(() => problems.push(tag + ' ' + w + ': the wall\'s card shows at ' + d + ' doublings, before the wall'));
     await wp.waitForFunction(`(() => { if (window.__hold.state().d < 38.2) window.__hold.set(99); if (!(${shown})()) return false; const r = document.querySelector('#hd-root .card.wall').getBoundingClientRect(), q = document.querySelector('#hd-root .b-hold').getBoundingClientRect();
       return !(r.left < q.right && q.left < r.right && r.top < q.bottom && q.top < r.bottom); })()`, null, { timeout: 8000 }).catch(() => problems.push(tag + ' ' + w + ': at the wall the card does not show, or lies over the hold button'));
-    if (w === 1280) for (const [y, st] of [[1990, 'fit'], [2005, 'knee'], [2024, 'guess']]) await wp.waitForFunction(([d, st]) => { if (Math.abs(window.__hold.state().d - d) > .05) window.__hold.set(d); return window.__hold.state().stage === st; }, [dAt(y), st], { timeout: 8000 }).catch(() => problems.push(tag + ': in ' + y + ', with nothing answered, the curve\'s question is not ' + st));
+    if (w === 1280) for (const [y, st] of [[1990, 'pace'], [2005, 'clock'], [2024, 'next']]) await wp.waitForFunction(([d, st]) => { if (Math.abs(window.__hold.state().d - d) > .05) window.__hold.set(d); return window.__hold.state().stage === st; }, [dAt(y), st], { timeout: 8000 }).catch(() => problems.push(tag + ': in ' + y + ', the curve does not say ' + st));
     await wp.close();
   }
 }
@@ -653,4 +652,28 @@ async function earned() {
     if (!ok) problems.push(tag + ': once ' + id + ' is tried, its picture does not show ' + (want ? 'its question\'s one mark' : 'no mark'));
   }
   await ctx.close();
+}
+
+/* a front moves only when the engines say a result of yours beats the field's or your own (#755): a switch you kept as
+   a draft that nothing in the ledger beats moves the leak's front (said on its card, counted in the bar, kept in this
+   browser); one the field beats on both counts moves nothing. Read after the idle preload, never with the page */
+async function moved() {
+  const { browser3d, base, problems } = S, tag = 'home: a front moved';
+  const SW = await import('../../src/engines/switch.js'), L = await import('../../src/engines/ledger.js'), { collect } = await import('../ledger.mjs');
+  const all = L.switchAttemptsAt(L.settle(collect())), A = all.filter(a => !a.guess), taken = new Set(all.map(a => a.sw)), fair = [];
+  for (const mat of SW.MATERIAL_IDS) for (const shape of SW.shapesFor(SW.materialOf(mat))) for (const mech of SW.MECH_IDS) { const r = SW.switchOf({ mat, shape, mech }), sw = SW.specKey(r.spec); if (r.clean && r.fair && !taken.has(sw)) fair.push({ sw, x: r.swing, y: r.energy }); }
+  const top = fair.filter(f => !A.some(a => a.x <= f.x && a.y <= f.y)).sort((a, b) => a.x - b.x)[0], low = fair.find(f => A.some(a => a.x < f.x && a.y < f.y));
+  const entry = sw => { const e = L.draft({ kind: 'try', sw, by: 'Smoke', made: 'person', ai: '', words: '' }, 'smoke ' + sw.replace(/[^a-z0-9]+/g, ' ')); Object.keys(e).forEach(k => { if (e[k] == null) delete e[k]; }); return e; };
+  for (const [what, f, want] of [['a switch nothing in the ledger beats', top, true], ['a switch the field beats on both counts', low, false]]) {
+    if (!f) continue;
+    const mp = await browser3d.newPage({ viewport: { width: 1280, height: 800 }, colorScheme: 'dark', reducedMotion: 'reduce' });
+    mp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await mp.addInitScript(d => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.removeItem('osl-hold'); localStorage.setItem('osl-world-v1', JSON.stringify({ drafts: [d] })); } catch (e) { /* no storage */ } }, entry(f.sw));
+    await mp.goto(base + 'index.html#/hold/leak');
+    const got = await mp.waitForFunction(() => { const H = window.__hold, b = document.querySelector('#hd-root .sec[data-id="leak"] .w-fs span b'); if (!H || !b) return null; if (H.state().cur !== 'leak' && !H.state().fly) H.go('leak');
+      return b.textContent.trim() && /\d/.test(b.textContent) ? { moved: !!H.S.done.leak, said: !!document.querySelector('#hd-root .sec[data-id="leak"] .w-fs .fr-m'), bar: document.querySelector('.bar .hbar .tally .tl-s').textContent } : null; }, null, { timeout: 45000 }).then(h => h.jsonValue(), () => null);
+    if (!got) problems.push(tag + ': with ' + what + ' kept, the leak\'s card never says your best');
+    else if (got.moved !== want || got.said !== want || got.bar !== (want ? '1/4' : '0/4')) problems.push(tag + ': with ' + what + ' kept, the front ' + (want ? 'does not move' : 'moves') + ' (' + JSON.stringify(got) + ')');
+    await mp.close();
+  }
 }

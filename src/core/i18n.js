@@ -71,7 +71,9 @@ export const AREAS = {
     /* one spec, two matters: logic in silicon and in DNA strands, and a tube that sorts shapes (#412) */
     'br', 'bw',
     /* a gallery of frontier ideas, and which machine fits which job (waiting for a view, src/data/waiting-words.json) */
-    'para'],
+    'para',
+    /* one way through, the p-n junction (#683) */
+    'jn'],
   blueprint: ['bp'],
   /* Hold, the first page (src/v2/hold.js) */
   hold: ['hd'],

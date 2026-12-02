@@ -7,13 +7,13 @@
    this is the page's last picture, so it is fetched once the page has drawn, not with it. */
 import { w, h, S, K, fg, onChange, lab, bindHold, clamp } from './holdkit.js';
 import { still } from '../core/ui.js';
-import { at, put, out, glyph } from './holdplates.js';
+import { at, put, out, glyph, seen } from './holdplates.js';
 import { RUNGS } from '../data/path.js';
 import { footLine } from './foot.js';
 
 /* where on this page each rung was met, and what the visitor did there that makes it theirs (the atom and the mind are
-   not on this page: they are new) */
-const TRIED = { switch: () => !!S.tried.switch, gate: () => !!S.done.gate, block: () => !!S.done.arr, chip: () => !!(S.done.job || S.done.bug), machine: () => !!S.kept };
+   not on this page: they are new): the leak's dial tried, the gate and the chip's moments watched, an arrangement picked */
+const TRIED = { switch: () => !!S.tried.switch, gate: () => seen('gate'), block: () => Object.keys(S.arrSeen).length > 0, chip: () => seen('job') || seen('bug'), machine: () => !!S.kept };
 const met = r => r in TRIED, mine = r => met(r) && TRIED[r]();
 /* the ladder in plate units: the mind at the top, the atom at the bottom; a rung's slab, its drawing at the left */
 const N = RUNGS.length, X0 = 60, X1 = 940, GX = 128;
