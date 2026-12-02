@@ -80,7 +80,7 @@ export default async function run() {
       return G.right <= P.left && G.top >= 100 && cv.some(c => getComputedStyle(c).visibility === 'visible') && panel.querySelectorAll('input[data-set]').length >= 2 && !!host.querySelector('.f2where:not([hidden])'); }, null, { timeout: 60000, polling: 1000 })
       .catch(() => problems.push(tag + ': through the factory in time is not played on the line in Do mode, its goal across the picture and its dials in the panel'));
     await fp.evaluate(() => { location.hash = '#/do/jevons'; });
-    await fp.waitForFunction(() => { const g = document.querySelector('#sheet [data-guess-jv="2"]'); if (g) g.click();
+    await fp.waitForFunction(() => { const a = document.querySelector('#sheet [data-ask-jv="3"]'); if (a) a.click(); const g = document.querySelector('#sheet [data-guess-jv="2"]'); if (g) g.click();
       const sh = document.querySelector('#sheet.f2do.f2stage:not([hidden])'), i = sh && sh.querySelector('.player[data-ch="jevons"] [data-f2="instrument"]'); if (!i) return false;
       const S = sh.getBoundingClientRect(), I = i.getBoundingClientRect(), ds = [...sh.querySelectorAll('input[data-bet]')];
       return I.right <= S.left && I.width > 400 && I.height > 250 && ds.length === 2 && ds.every(d => { const r = d.getBoundingClientRect(); return r.left >= S.left && r.right <= S.right; }) && !!document.querySelector('#stage > .f2where.f2isle:not([hidden])'); }, null, { timeout: 120000, polling: 1000 })

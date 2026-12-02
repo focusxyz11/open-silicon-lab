@@ -71,11 +71,11 @@ export default async function run() {
   await fp.evaluate(() => { for (const i of [5, 6, 7]) { const b = document.querySelector('[data-prove="' + i + '"]'); if (b) b.click(); } const r = document.querySelector('[data-bet="tests"]'); if (r) { r.value = 5; r.dispatchEvent(new Event('input', { bubbles: true })); } });
   await fp.waitForSelector('.player .won', { timeout: 10000 }).catch(() => problems.push(tag + ': the proof bet cannot be won by proving the arithmetic'));
   await inDo('prove', 'prove');
-  /* Jevons' bet, on the power island: a better chip alone draws more turbines; under a limit on its power it holds. The
+  /* Jevons' bet, on the power island: the visitor sets the world's appetite (here much more, 1.5) and guesses; then a better chip alone draws more turbines; under a limit on its power it holds. The
      island is far, and the sheet may be drawn again when the flight lands: each poll guesses and turns the dials anew */
   await fp.goto(adr('#/do/jevons'));
   await fp.waitForSelector('[data-guess-jv]', { timeout: 120000 }).catch(() => problems.push(tag + ': the Jevons bet does not ask for a guess first'));
-  const dials = (D, sel) => fp.waitForFunction(([D, sel]) => { const g = document.querySelector('[data-guess-jv="2"]'); if (g) g.click();
+  const dials = (D, sel) => fp.waitForFunction(([D, sel]) => { const a = document.querySelector('[data-ask-jv="3"]'); if (a) a.click(); const g = document.querySelector('[data-guess-jv="2"]'); if (g) g.click();
     for (const [k, v] of D) { const r = document.querySelector('#sheet [data-bet="' + k + '"]'); if (r && r.value !== String(v)) { r.value = v; r.dispatchEvent(new Event('input', { bubbles: true })); } }
     return !!document.querySelector(sel); }, [D, sel], { timeout: 30000, polling: 1000 });
   await dials([['eff', 3], ['cap', 6]], '#sheet .turbines .tb.more').catch(() => problems.push(tag + ': a better chip alone does not draw turbines beyond the island'));

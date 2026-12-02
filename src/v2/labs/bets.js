@@ -131,7 +131,7 @@ export default function lab(L) {
     const b = betOf(); if (b.guess == null) return setBetScene(null, null, '');
     /* bets whose answer is in the card alone leave the scene as it is */
     if (ch.bet === 'prove' || ch.bet === 'batch') return setBetScene(null, null, '');
-    if (ch.bet === 'jevons') { const J = Bet.jevons(b.eff, b.cap); return setBetScene(null, null, 'jevons:' + b.eff + ':' + b.cap, { need: J.turbines, own: Bet.TURBINES }); }
+    if (ch.bet === 'jevons') { const J = Bet.jevons(b.eff, b.cap, Bet.askOf(b)); return setBetScene(null, null, 'jevons:' + b.eff + ':' + b.cap, { need: J.turbines, own: Bet.TURBINES }); }
     if (ch.bet === 'oxen') { const M = Bet.oxen(b.ox, b.hens); return setBetScene(null, { r: M.r, m: M.m, plan: Bet.floorplan(M.r, M.m) }, 'oxen:' + b.ox + ':' + b.hens); }
     let s, cells, tone, d;
     if (ch.bet === 'onebad') { const P = Bet.pieces(b.k, b.test); s = P.s; cells = P.cells; d = Bet.CLEAN[2]; tone = n => P.state[n] === 'good' ? 'ok' : P.state[n] === 'caught' ? 'lost' : 'missed'; }
@@ -178,11 +178,15 @@ export default function lab(L) {
   /* ---- Jevons' bet: a better chip makes each answer cheaper; the world asks more; does the island hold? ---- */
   const frac = v => v >= 1 ? String(v) : '1/' + Math.round(1 / v);
   function betJevons() {
-    const b = betOf(), G = Bet.J_GUESSES, right = Bet.jevonsAnswer();
+    const b = betOf(), G = Bet.J_GUESSES, ask = Bet.askOf(b), right = Bet.jevonsAnswer(ask);
     let h = head();
-    if (b.guess == null) {
-      h += '<p class="kicker">' + esc(t('bet.predictK')) + '</p><p class="small">' + esc(t('bet.jv.predict')) + '</p><div class="chips">' +
-        G.map((g, i) => '<button type="button" class="chipb" data-guess-jv="' + i + '">' + esc(t('bet.jv.g.' + g)) + '</button>').join('') + '</div><p class="small muted">' + esc(t('bet.jv.model')) + '</p>';
+    /* the appetite first (#728): how eagerly the world asks more as answers get cheaper is the open number, so the
+       visitor sets it before guessing, and nothing is shown until both are set */
+    if (b.guess == null || b.ask == null) {
+      h += '<p class="kicker">' + esc(t('bet.predictK')) + '</p><p class="small">' + esc(t('bet.jv.ask')) + '</p><div class="chips">' +
+        Bet.ASKS.map((a, i) => '<button type="button" class="chipb' + (b.ask === i ? ' on' : '') + '" aria-pressed="' + (b.ask === i) + '" data-ask-jv="' + i + '">' + esc(t('bet.jv.ask.' + i)) + '</button>').join('') + '</div>' +
+        '<p class="small">' + esc(t('bet.jv.predict')) + '</p><div class="chips">' +
+        G.map((g, i) => '<button type="button" class="chipb' + (b.guess === i ? ' on' : '') + '" aria-pressed="' + (b.guess === i) + '" data-guess-jv="' + i + '">' + esc(t('bet.jv.g.' + g)) + '</button>').join('') + '</div><p class="small muted">' + esc(t('bet.jv.model')) + '</p>';
       return h + reward();
     }
     const C = Bet.checkJevons(b), J = C.J, X = Bet.J_GOAL;
@@ -192,8 +196,10 @@ export default function lab(L) {
     h += '<div class="betview" data-f2="instrument">' + turbinesSvg(J) + pathSvg(b) + '</div>';
     h += '<label class="lab" for="bet-eff"><b>' + esc(t('bet.jv.eff')) + '</b> <output>' + esc(t(b.eff ? 'bet.jv.effV' : 'bet.jv.eff0', { v: frac(J.e) })) + '</output></label><input type="range" id="bet-eff" data-bet="eff" min="0" max="' + (Bet.EFF.length - 1) + '" step="1" value="' + b.eff + '">';
     h += '<label class="lab" for="bet-cap"><b>' + esc(t('bet.jv.cap')) + '</b> <output>' + esc(isFinite(J.cap) ? t('bet.jv.capV', { v: J.cap }) : t('bet.jv.capNone')) + '</output></label><input type="range" id="bet-cap" data-bet="cap" min="0" max="' + (Bet.CAP.length - 1) + '" step="1" value="' + b.cap + '">';
-    const J8 = Bet.jevons(3, Bet.CAP.length - 1);
-    h += '<p class="small ' + (G[b.guess] === right ? 'good' : 'hint') + '">' + esc(t(G[b.guess] === right ? 'bet.jv.right' : 'bet.jv.off', { g: t('bet.jv.g.' + G[b.guess]), a: Math.round(J8.answers), e: J8.energy.toFixed(1) })) + '</p>';
+    const J8 = Bet.jevons(3, Bet.CAP.length - 1, Bet.askOf(b));
+    h += '<p class="small muted">' + esc(t('bet.jv.askSet', { a: t('bet.jv.ask.' + b.ask), x: (2 ** ask).toFixed(1) })) + '</p>';
+    h += '<p class="small ' + (G[b.guess] === right ? 'good' : 'hint') + '">' + esc(t(G[b.guess] === right ? 'bet.jv.right' : 'bet.jv.off', { g: t('bet.jv.g.' + G[b.guess]), a: J8.answers.toFixed(1), e: J8.energy.toFixed(2) })) + '</p>';
+    if (!Bet.jevonsReachable(ask)) h += '<p class="small hint">' + esc(t('bet.jv.unreachable')) + '</p>';
     if (!C.ok) h += view.hint ? '<p class="small hint">' + esc(t('bet.jv.hint')) + '</p>' : '<button type="button" class="link" data-hint>' + esc(t('game.hint')) + '</button>';
     h += '<button type="button" class="link" data-reguess>' + esc(t('bet.again')) + '</button>';
     h += worldHtml();
@@ -236,9 +242,9 @@ export default function lab(L) {
   function pathSvg(b) {
     const W = 300, H = 210, l = 36, r = 10, top = 10, bot = 36, lx = [0.5, 400], ly = [0.3, 8];
     const x = v => l + (W - l - r) * Math.log(v / lx[0]) / Math.log(lx[1] / lx[0]), y = v => top + (H - top - bot) * (1 - Math.log(v / ly[0]) / Math.log(ly[1] / ly[0]));
-    const P = (ei, ci) => { const J = Bet.jevons(ei, ci); return [x(J.answers), y(J.energy)]; };
+    const ask = Bet.askOf(b), P = (ei, ci) => { const J = Bet.jevons(ei, ci, ask); return [x(J.answers), y(J.energy)]; };
     const line = ci => Bet.EFF.map((_, ei) => P(ei, ci).map(v => v.toFixed(1)).join(',')).join(' ');
-    const J = Bet.jevons(b.eff, b.cap), gx = x(Bet.J_GOAL.minAnswers), gy = y(Bet.J_GOAL.maxEnergy), [px, py] = P(b.eff, b.cap), ax = x(J.asked), ay = y(J.asked * J.e);
+    const J = Bet.jevons(b.eff, b.cap, ask), gx = x(Bet.J_GOAL.minAnswers), gy = y(Bet.J_GOAL.maxEnergy), [px, py] = P(b.eff, b.cap), ax = x(J.asked), ay = y(J.asked * J.e);
     return '<figure class="betcurve jpath"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(t('bet.jv.pathAria')) + '">' +
       '<rect class="goalzone" x="' + gx.toFixed(1) + '" y="' + gy.toFixed(1) + '" width="' + (W - r - gx).toFixed(1) + '" height="' + (H - bot - gy).toFixed(1) + '"/>' +
       [1, 10, 100].map(v => '<line class="grid" x1="' + x(v).toFixed(1) + '" x2="' + x(v).toFixed(1) + '" y1="' + top + '" y2="' + (H - bot) + '"/><text class="ax" x="' + x(v).toFixed(1) + '" y="' + (H - bot + 14) + '" text-anchor="middle">' + esc(t('bet.times', { v })) + '</text>').join('') +
@@ -340,7 +346,8 @@ export default function lab(L) {
       /* a bet's guess (data-guess-<bet>), then the answer it is shown beside */
       const gb = q(GUESSES.map(([k]) => '[data-guess-' + k + ']').join(',')); if (gb) { const [k, sel] = GUESSES.find(([g]) => gb.hasAttribute('data-guess-' + g)); betOf().guess = +gb.getAttribute('data-guess-' + k); ctx.save(); draw(); fx(); show(sel); return true; }
       const pb = q('[data-prove]'); if (pb) { const b = betOf(); b.proved ^= 1 << +pb.dataset.prove; ctx.save(); draw(); fx(); return true; }
-      if (q('[data-reguess]')) { betOf().guess = null; ctx.save(); draw(); return true; }
+      const ab = q('[data-ask-jv]'); if (ab) { betOf().ask = +ab.getAttribute('data-ask-jv'); ctx.save(); draw(); fx(); if (betOf().guess != null) show('.betview'); return true; }
+      if (q('[data-reguess]')) { const b = betOf(); b.guess = null; if (ch.bet === 'jevons') b.ask = null; ctx.save(); draw(); return true; }
       return false;
     },
     input(e) {

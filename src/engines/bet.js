@@ -211,12 +211,16 @@ function normalProve(b) {
    A model, not a forecast. Today's answers, their energy and their price are 1. Power is a small part of an
    answer's price; the chip is most of it, and a chip that needs half the energy per answer also answers twice as
    fast, so the price of an answer falls with its energy. The world answers the price: every time it halves, it asks
-   2^1.5, nearly three times as much (an elasticity of 1.5; nobody knows the real one for AI, and Jevons needs it
-   above 1). So a price on power barely moves the asking; what holds the energy is how much power the island can
-   connect (a grid's limit, a moratorium on new data centres): answers past it are not served. ---- */
+   2^ask as much. That appetite (the elasticity) is the open number: nobody knows it for AI, so the visitor sets it
+   before looking (#728, decided 1 December 2026: the core question no longer presupposes rebound). Below 1, efficiency
+   cuts the energy; at 1 it stays level; above 1 it rises, Jevons' paradox. A price on power barely moves the asking;
+   what holds the energy is how much power the island can connect (a grid's limit, a moratorium on new data centres):
+   answers past it are not served. ---- */
 export const EFF = [1, 1 / 2, 1 / 4, 1 / 8, 1 / 16, 1 / 32]; // energy per answer, against today's: each step a better chip
 export const CAP = [0.6, 0.8, 1, 1.5, 2, 4, Infinity];      // the power the island can connect, against what today's answers draw
-export const ASK = 1.5;                                      // how strongly the world asks more as the price falls
+export const ASK = 1.5;                                      // the appetite rebound() takes when none is given (the card's start)
+/* the appetites a visitor picks from before the guess: hardly more, a little more, in step, much more, far more */
+export const ASKS = [0.5, 0.8, 1, 1.5, 2.5];
 export const TURBINES = 13;                                  // the island's turbines: what today's answers draw
 /* any energy per answer e (against today's), any power the island can connect, and any appetite: ask, the elasticity
    (the bet's 1.5 unless another is given; the core question's card frees it, src/v2/qcpics1.js) */
@@ -227,7 +231,9 @@ export function rebound(e, cap = Infinity, ask = ASK) {
 /* the bet's own steps: EFF[ei] and CAP[ci] */
 export function jevons(ei, ci, ask = ASK) { return rebound(EFF[ei], CAP[ci], ask); }
 export const J_GOAL = { minAnswers: 8, maxEnergy: 0.9 };
-export const J_START = { eff: 0, cap: CAP.length - 1, guess: null };
+export const J_START = { eff: 0, cap: CAP.length - 1, guess: null, ask: null };
+/* the appetite a bet stands on: the visitor's (an index into ASKS), or ASK while none is set */
+export const askOf = b => (b && Number.isInteger(b.ask) && b.ask >= 0 && b.ask < ASKS.length ? ASKS[b.ask] : ASK);
 export const J_GUESSES = ['less', 'same', 'more'];
 /* this year's numbers (#501): Efficiency fuels use and Compute beats cleverness are one curve seen twice. What frontier
    training asks for grew far faster than what a dollar of chips buys, so the rest was paid for, in chips and in power;
@@ -245,15 +251,20 @@ export function jWorld(from = 2023, to = 2026) {
   const n = to - from, ask = Math.pow(J_WORLD.compute.perYear, n), buy = Math.pow(J_WORLD.perDollar.perYear, n);
   return { from, to, ask, buy, rest: ask / buy, power: J_WORLD.power, powerGrowth: J_WORLD.power[1].twh / J_WORLD.power[0].twh };
 }
-/* the guess: chips eight times as efficient, no limit on the island's power; what the model says */
-export function jevonsAnswer() { const E = jevons(3, CAP.length - 1).energy; return E < 0.8 ? 'less' : E <= 1.25 ? 'same' : 'more'; }
+/* the guess: chips eight times as efficient, no limit on the island's power; what the model says at the appetite the
+   visitor set (less below 1, the same at 1, more above it) */
+export function jevonsAnswer(ask = ASK) { const E = jevons(3, CAP.length - 1, ask).energy; return E < 0.8 ? 'less' : E <= 1.25 ? 'same' : 'more'; }
+/* whether the goal can be reached at all at an appetite: a world that hardly asks more never wants eight times the
+   answers, whatever the chip; the card says so rather than hiding the case */
+export function jevonsReachable(ask = ASK) { return EFF.some((_, e) => CAP.some((_, c) => checkJevons({ eff: e, cap: c, at: ask }).ok)); }
+/* b.at: an appetite given as a number (for jevonsReachable); otherwise the visitor's, askOf(b) */
 export function checkJevons(b) {
-  const J = jevons(b.eff, b.cap), many = J.answers >= J_GOAL.minAnswers, held = J.energy <= J_GOAL.maxEnergy;
+  const J = jevons(b.eff, b.cap, b.at != null ? b.at : askOf(b)), many = J.answers >= J_GOAL.minAnswers, held = J.energy <= J_GOAL.maxEnergy;
   return { J, many, held, ok: many && held };
 }
 function normalJevons(b) {
   const o = Object.assign({}, J_START, b || {}), i = (v, L) => Number.isInteger(v) && v >= 0 && v < L.length;
-  return { eff: i(o.eff, EFF) ? o.eff : J_START.eff, cap: i(o.cap, CAP) ? o.cap : J_START.cap, guess: i(o.guess, J_GUESSES) ? o.guess : null };
+  return { eff: i(o.eff, EFF) ? o.eff : J_START.eff, cap: i(o.cap, CAP) ? o.cap : J_START.cap, guess: i(o.guess, J_GUESSES) ? o.guess : null, ask: i(o.ask, ASKS) ? o.ask : null };
 }
 
 /* ---- The batch bet (the question 'batch'): fast for one person, or busy for many? An AI chip answering one person

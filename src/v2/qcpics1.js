@@ -140,11 +140,12 @@ PICS.trust = {
   }
 };
 
-/* ---- Efficiency fuels use: cheaper answers, more of them (rebound() of src/engines/bet.js, the formula of Jevons' bet,
-   its elasticity freed): the answers themselves, beside where their total leads ---- */
+/* ---- Efficiency and use: cheaper answers, and how many more of them (rebound() of src/engines/bet.js, the formula of
+   Jevons' bet, its elasticity freed, from 0.5 to 1.75; it starts at 1, where the total stays level, so the picture does
+   not open on either answer, #728): the answers themselves, beside where their total leads ---- */
 const CHEAPEST = 8;   /* the second control's far end: answers eight times cheaper than today's (qc.eff.v1) */
 PICS.eff = {
-  u0: 0.8, v0: 0.34,
+  u0: 0.4, v0: 0.34,
   frame(g) {
     const { c, P, box: B } = g, a = lerp(0.5, 1.75, g.u), J = rebound(Math.pow(CHEAPEST, -g.v), Infinity, a), e = J.e, asked = J.asked, total = J.energy, wide = B.w > 520;
     /* the answers themselves: each dot one answer, as big as the energy it takes */
