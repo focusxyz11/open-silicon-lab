@@ -52,19 +52,17 @@ Everything still open, checked against the code and the open issues on 2 Decembe
 
 ### For the owner
 
-- **The Reality Port in CI:** Yosys agrees on function with the half adder, the full adder and the ALU slice (#666, closed 1 December; the ALU is 15 cells to the lab's 22, a ratio of 0.68, expected since the cell libraries differ). Running the port in CI needs `@yowasp/yosys` installed in a workflow (yours); locally it is `npm run reality <job>`.
-- **#755, the first page's four fronts:** built 2 December with the table's default challenges; judge it on the screenshots of PR #767 (`pr-shots/task-hold/`). The power wall still has its drag-your-guess dial for 2030's electricity, which now counts nothing: keep or change it.
+- **#755, the first page's four fronts:** built 2 December with the table's default challenges; judge it on the screenshots of PR #767 (`pr-shots/task-hold/`). The power wall's 2030 guess dial is removed (owner, 2 December 2026: #795).
 - **Two prototypes to look at** (the engines merged, the drawings wait on branches): the world's model, *can a new kind of computer survive long enough to get good?* (#731, `claude/proto-731`, `#/do/world`; note and shots in `docs/prototypes/731/`: the lottery's shape is found, but rarely), and the wanted poster on the 60 mV front (#732, `claude/proto-732`; `docs/prototypes/732/`: the switch moves an answer's energy by under 1%, because memory takes the rest, and the architecture engine's traits never read the switch).
 - **Decide:** #771 (where the distance wall's front opens: `eff` is not in `MARKS.block`, which holds six lenses already) and #783 (the hold test wants every first-page key in zh, fr and es, so new words are copied in English, against the English-first decision). Look in a day session: #757 (the living question map's build, after #684's prototype) and #782 (the package station's drawing is small in its frame at 1280).
-- **#668's prototype, how a verdict is drawn:** `claude/proto-668`, `?verdict=wall` (the limit as a wall on its rung) or `?verdict=cost` (each worse figure in red on its rung); screenshots in PR #710. The engine (`src/engines/verdict.js`) is merged; pick a drawing.
 - **#660's question wording:** the first moment is built with the default, "How many atoms does it take to make a switch?" (`hd.first.a.q`); the other two wordings are on #660. Read the new block cards' sentences and their fr/es/zh translations too (#637, PR #714).
 - **#663, the drafted discussions:** sixteen threads in `docs/discuss/` (the inbox, not the community's place); read `docs/discuss/emerge.md` rendered on GitHub before posting.
-- **#631, the studio's smoke section on CI:** fixed in the view (the cause was the web fonts, not the renderer). Adding `studio` back to CI is yours: take it out of `NOT_IN_CI` in `scripts/smoke/owners.mjs` and add it to the `stack and cards` line of `.github/workflows/ci.yml` in one change.
 - **#626's field questions:** built with the default (Gray and Putzolu's five-minute rule, Bennett's logical reversibility); RAIDR and Wirth's lean software are proposed in #646, not built.
 - **The question on time** only joins levels that already hold six lenses (`MAX_AT`); at the chip it would push out Perfect fails, and its repaint at the block cannot be opened in the dive until a lens there makes room.
 
 ### The next architecture (`priority`)
 
+- How Your stack draws a verdict: both (owner, 2 December 2026): the binding limit as a wall on its rung and every figure more than 5% worse in red (#796, from `claude/proto-668`).
 - Machines' challenges (`GOALS` in `src/data/blocks.js`) are not in the game's `CHALLENGES`, so a win grows nothing on the island.
 - A question asked at mind is refused by the ledger, which checks `DEPTHS` (`src/engines/ledger.js`), and the open port does not list it.
 - Engines with no view yet: the cluster's network (`clusterNetwork` in `src/engines/aiserve.js`), the pipeline and its stalls (`schedule` in `src/engines/clockpower.js`), (the junction has its lab since #683, *One way through*). Light is one interferometer, not a mesh; the blueprint's spikes station still leads to Machines (`src/data/blueprint.js`), not to the spikes lab.
@@ -108,7 +106,6 @@ Everything still open, checked against the code and the open issues on 2 Decembe
 
 - The bar ([FINISHED.md](FINISHED.md)) waits for the owner's look at the live block before it is used on another level.
 - `cleanOne` in `src/engines/lens.js` draws noise far larger than a real chip's (the words say so); it drives the Digital meets physical chain, Listen's *too hot* and the ear test, and a real fix redesigns them.
-- The Efficiency lens starts from one person at a time (about 10,000 J per AI answer); a served prompt is measured nearer 860 J (`ai-prompt-energy`). Whether it starts from a served batch is the owner's choice; since #669 the lens draws both, side by side, with the assumption that differs put as a question.
 - Listen's levels and timing are guesses (`SOUND` in `src/engines/listen.js`).
 
 ### Ideas still to bring over
