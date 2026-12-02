@@ -249,5 +249,9 @@
  "hd.ch.price": 23,
  "hd.card.past": 15,
  "hd.ruled.k": 12,
- "hd.mo.see": 8
+ "hd.mo.see": 8,
+ "xray.found": 12,
+ "xr.g.found": 40,
+ "tier.limit": 90,
+ "tier.limitP": 28
 }

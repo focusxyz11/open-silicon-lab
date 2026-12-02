@@ -25,7 +25,7 @@ export default function lab(L) {
     const flatW = X1 - X0, w = flatW * Math.sqrt(B.footprint / Z.build(Z.START).footprint), cx = (X0 + X1) / 2, x0 = cx - w / 2;
     const th = Math.min(22, (base - top - 16) / m - (B.s.cool ? 4 : 2)), step = th + (B.s.cool ? 4 : 2);
     const heatOf = T => Math.max(0, Math.min(1, (T - Z.T_COOL) / (Z.T_MAX - Z.T_COOL)));
-    let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(t('tier.aria', { n: B.s.tiers, hot: n0(B.hot), lim: Z.T_MAX })) + '">';
+    let s = '<svg viewBox="0 22 ' + W + ' ' + (H - 22) + '" role="img" aria-label="' + esc(t('tier.aria', { n: B.s.tiers, hot: n0(B.hot), lim: Z.T_MAX })) + '">';
     /* the flat chip's outline, for scale */
     s += '<rect class="trflat" x="' + X0 + '" y="' + (base - 10) + '" width="' + flatW + '" height="10" rx="1"/><text class="ax" x="' + X0 + '" y="' + (base + 12) + '">' + esc(t('tier.flat')) + '</text>';
     /* the cold plate, and the board under it all */
@@ -39,8 +39,9 @@ export default function lab(L) {
       s += '<text class="ax trt' + (hot ? ' over' : '') + '" x="' + (W - 6) + '" y="' + (y + th / 2 + 3.5).toFixed(1) + '" text-anchor="end">' + esc(t(mem ? 'tier.memT' : 'tier.tierT', { t: n0(B.T[i]) })) + '</text>';
     }
     /* the limit, said once */
-    s += '<text class="ax" x="' + X0 + '" y="16">' + esc(t(phone() ? 'tier.limitP' : 'tier.limit', { t: Z.T_MAX })) + '</text></svg>';
-    return '<figure class="trfig" data-f2="instrument">' + s + '<figcaption class="small muted">' + esc(t('tier.legend')) + '</figcaption></figure>';
+    s += '</svg>';
+    /* in HTML over the picture, so a long wording wraps instead of running past the figure */
+    return '<figure class="trfig" data-f2="instrument"><p class="small muted trlimit">' + esc(t(phone() ? 'tier.limitP' : 'tier.limit', { t: Z.T_MAX })) + '</p>' + s + '<figcaption class="small muted">' + esc(t('tier.legend')) + '</figcaption></figure>';
   }
   const seg = (key, opts, cur, label) => '<div class="trdial"><span class="lab"><b>' + esc(label) + '</b></span><div class="seg" role="group" aria-label="' + esc(label) + '">' + opts.map(v => '<button type="button" data-tr="' + key + ':' + v + '" aria-pressed="' + (v === cur) + '">' + esc(String(v)) + '</button>').join('') + '</div></div>';
   const tog = (key, on, label) => '<label class="trtog"><input type="checkbox" data-tr-tog="' + key + '"' + (on ? ' checked' : '') + '><span>' + esc(label) + '</span></label>';

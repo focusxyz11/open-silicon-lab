@@ -18,7 +18,7 @@
   "para": "new ways to compute, from a second maturity model nothing showed (src/data/paradigms.js, removed in #379): a gallery of frontier ideas with their signal and their catch, and which machine fits which job and why",
   "aib": "two dials of the first version's AI chip builder: FP4 math, and AI design agents",
   "ana": "the four missions of the signal chain (a heartbeat patch, a thermostat, earbuds, a motor sensor) and their signals",
-  "ckp": "the clock and power topics the lab does not play yet: process corners, pipeline stalls, the latch and the flip-flop, and their challenges",
+  "ckp": "the clock and power topics no lab plays yet: process corners and the flip-flop (with its goals and challenges); also words the pipeline and latch labs now say in their own words (stall reasons, latch hints, their challenges' titles and goals), kept because tests/clockpower.test.mjs still reads them and a flip-flop lab may reuse the latch's",
   "srv": "the cluster's network (its switch layers and optics) and the AI chip architectures of the timeline",
   "hd.first": "the first page's drag down through scale (#685), retired on 1 December 2026 when the page went back to the fifty years (#739); the view is kept on claude/before-hold11-2026-12",
   "hd.chal": "the first page's twelve challenges (tap, drag, guess or pick until it passed) and the questions on Moore's law, retired on 2 December 2026 when the four walls led to real challenges judged by the engines (#755); the page is kept on claude/before-hold12-2026-12"
@@ -335,7 +335,6 @@
   "ckp.ch.slowCorner.done",
   "ckp.ch.zeroStalls.t",
   "ckp.ch.zeroStalls.goal",
-  "ckp.ch.zeroStalls.done",
   "ckp.ch.latch.t",
   "ckp.ch.latch.goal",
   "ckp.ch.latch.done",
