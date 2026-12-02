@@ -21,7 +21,8 @@
   "ckp": "the clock and power topics no lab plays yet: process corners and the flip-flop (with its goals and challenges); also words the pipeline and latch labs now say in their own words (stall reasons, latch hints, their challenges' titles and goals), kept because tests/clockpower.test.mjs still reads them and a flip-flop lab may reuse the latch's",
   "srv": "the cluster's network (its switch layers and optics) and the AI chip architectures of the timeline",
   "hd.first": "the first page's drag down through scale (#685), retired on 1 December 2026 when the page went back to the fifty years (#739); the view is kept on claude/before-hold11-2026-12",
-  "hd.chal": "the first page's twelve challenges (tap, drag, guess or pick until it passed) and the questions on Moore's law, retired on 2 December 2026 when the four walls led to real challenges judged by the engines (#755); the page is kept on claude/before-hold12-2026-12"
+  "hd.chal": "the first page's twelve challenges (tap, drag, guess or pick until it passed) and the questions on Moore's law, retired on 2 December 2026 when the four walls led to real challenges judged by the engines (#755); the page is kept on claude/before-hold12-2026-12",
+  "hd.power": "the power wall's drag-your-guess dial for the electricity of 2030 (its question, its show-me button, its result line and verdicts, the labels and the drag handle), removed on 2 December 2026 (#795): the guess counted toward nothing since the walls led to real challenges (#755), and its result still said the world asks for far more answers, the rebound premise retired on 1 December (#708, #728); the other languages' copies were deleted"
  },
  "keys": [
   "xray.title",
@@ -499,6 +500,16 @@
   "hd.w.switch.lab",
   "hd.w.memory.lab",
   "hd.w.power.lab",
-  "hd.w.cost.lab"
+  "hd.w.cost.lab",
+  "hd.w.power.reveal",
+  "hd.w.power.guess",
+  "hd.w.power.out",
+  "hd.w.power.low",
+  "hd.w.power.high",
+  "hd.w.power.near",
+  "hd.s.pguess",
+  "hd.power.drag",
+  "hd.w.power.guessq",
+  "hd.card.power.guess"
  ]
 }

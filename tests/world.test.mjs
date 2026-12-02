@@ -6,6 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import * as W from '../src/engines/world.js';
 import { WORLD_GUESSES, GUESSES } from '../src/data/fidelity.js';
 
@@ -20,7 +21,8 @@ test('seeded: the same seed gives the same history and the same fan, and the eng
   assert.equal(a.alive.filter(Boolean).length / 100, a.survived, 'alive says which histories survived');
   const src = readFileSync(new URL('../src/engines/world.js', import.meta.url), 'utf8');
   assert.ok(!/Math\.random/.test(src.replace(/\/\*[\s\S]*?\*\//g, '')), 'no Math.random in the engine');
-  assert.ok(!/^import /m.test(src), 'the engine imports nothing: its caller passes the ranges');
+  const imports = src.match(/^import .*$/gm) || [];
+  assert.deepEqual(imports.map(l => l.match(/from '([^']+)'/)[1]), ['./together.js'], 'the engine imports only the shared loop (#801): its caller passes the ranges');
 });
 
 test('Wright\'s law: each doubling of what was made multiplies the cost above the limit by the learning rate', () => {
@@ -113,4 +115,46 @@ test('every guess the model leans on has a row: its engine, the constant it sets
   /* a value given outside its range is held to it */
   assert.equal(W.params({ niche: 5 }, WORLD_GUESSES).niche, WORLD_GUESSES['world-niche'].range[1]);
   assert.equal(W.params({ follow: -1 }, WORLD_GUESSES).follow, 0);
+});
+
+/* the proof of #801: these were recorded from world.js before it was rebuilt on src/engines/together.js, for fixed
+   seeds; the rebuilt engine must give them back value for value. neo: how many of the 40 adopters took the newcomer
+   each period (the share times 40, exact); cost, curves, median: a digest of the exact doubles (little-endian) */
+const digest = (...arrs) => { const h = createHash('sha256'); for (const a of arrs) { const b = Buffer.alloc(8 * a.length); a.forEach((x, i) => b.writeDoubleLE(x, 8 * i)); h.update(b); } return h.digest('hex').slice(0, 32); };
+const RECORDED_HISTORIES = [
+  {"o": {}, "seed": 1, "neo": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,1,0,1,1,2,0,0,0,1,0,0,1,0,0,1,2,0,0,0,0,0,0,1,2,0,0,0,0,0,0,1,0,1,1,1,1,0,0,2,0,1,2,0,0,0,1,0,0,0,0,1,2,0,0,2,1,2", "cost": "f062b141da172acd8a58ad0c5eb03df7", "survived": false, "won": false},
+  {"o": {}, "seed": 7, "neo": "0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,1,1,0,0,1,0,0,2,0,0,2,0,0,0,1,0,1,0,1,1,0,1,0,0,2,1,0,0,1,1,0,1,1,1,2,1,1,1,1,0,0,1,0,3,0,0,0,0,1,0,1,1,0,2,1,1,2,2,0,0,0", "cost": "8608ce01b18db96b6310bae496362be8", "survived": true, "won": false},
+  {"o": {"niche": 0.05}, "seed": 3, "neo": "0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,1,2,0,1,0,0,0,0,2,1,0,0,0,1,0,0,0,1,0,1,2,1,2,1,0,0,0,1,1,3,1,2,1,2,0,1,2,1,1,1,1,1,1,2,0,1,3,2,2,4,3,2,2,1,1,2,0,1,3,7,5,2,3,6,1,1,4,2,5,0,2,1,2,7,6,7,7,15,15,15,21,34,39,39,39,40,40,40,40,40,40", "cost": "17d9bb633509869791edd0841e7e4e4b", "survived": true, "won": true},
+  {"o": {"niche": 0.3, "follow": 0.5}, "seed": 42, "neo": "0,3,1,4,6,7,8,16,17,18,31,35,37,39,40,39,40,39,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,39,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,39,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40", "cost": "5d1e6b33fd60d899a52f1eb5bd0c4337", "survived": true, "won": true},
+  {"o": {"follow": 2, "noise": 0.05}, "seed": 1001, "neo": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0", "cost": "4f89f1d6293f371c1933e674a53bebf8", "survived": false, "won": false}
+];
+const RECORDED_FANS = [
+  {"o": {}, "k": 100, "seed": 1, "curves": "4ba2f7514106b60495605c39f49cdb26", "median": "96fdf72a1ac51e3fa7fcff7bb436a44f", "survived": 0.3, "won": 0},
+  {"o": {"niche": 0.05}, "k": 100, "seed": 3, "curves": "235598f81dbbf7e80df4a5bedecdad61", "median": "6f3fd4a38c81d9ba2f59581d2512c22c", "survived": 1, "won": 0.47},
+  {"o": {"niche": 0.1, "follow": 1.5}, "k": 25, "seed": 9, "curves": "71953e1428f95bbf069a10c1f08e58b0", "median": "3dc463a76fc170607c07b104c3cb5313", "survived": 0, "won": 0}
+];
+const RECORDED_LOTTERY = {"checked": true, "setting": {"learn": 0.7416645234354655, "niche": 0.025526324833463877, "follow": 0.3194545537191443, "noise": 0.1, "adopters": 40, "edge": 0.3464792435590411, "gap": 7.853319635735824}, "shape": {"wait": 0.7, "rise": 0.14166666666666666, "has": true, "miss": 0}, "survived": 1, "won": 1, "tried": 354, "samples": 300, "rare": 0};
+const RECORDED_LOTTERY_WALK = {"checked": true, "setting": {"learn": 0.7642986673371343, "niche": 0.23273654376680492, "follow": 1.155291103214258, "noise": 0.11203340011800175, "adopters": 40, "edge": 0.13193118139094442, "gap": 6.826057950670366}, "shape": {"wait": 0.7, "rise": 0.10833333333333334, "has": true, "miss": 0}, "survived": 1, "won": 1, "tried": 64, "samples": 40, "rare": 0};
+const RECORDED_LOTTERY_SAMPLED = {"checked":true,"setting":{"learn":0.7415953935624566,"niche":0.025067081662593412,"follow":0.3239840835565701,"noise":0.10013476240681485,"adopters":40,"edge":0.3473749662865884,"gap":7.890306473337114},"shape":{"wait":0.75,"rise":0.13333333333333333,"has":true,"miss":0},"survived":1,"won":1,"tried":20,"samples":20,"rare":0.7};
+const RECORDED_LOTTERY_NONE = {"checked": false, "setting": null, "shape": null, "tried": 40, "samples": 20, "rare": 0, "miss": 1.425};
+
+test('rebuilt on the shared loop (#801): the same histories, fans and lottery finding as before, value for value', () => {
+  for (const R of RECORDED_HISTORIES) {
+    const h = W.history(R.o, R.seed), at = JSON.stringify(R.o) + ' seed ' + R.seed;
+    assert.equal(Array.from(h.share, s => s * 40).join(','), R.neo, at + ': shares');
+    assert.equal(digest(h.cost.inc, h.cost.neo), R.cost, at + ': costs');
+    assert.equal(h.survived, R.survived, at); assert.equal(h.won, R.won, at);
+  }
+  for (const R of RECORDED_FANS) {
+    const F = W.fan(R.o, R.k, R.seed), at = JSON.stringify(R.o) + ' fan ' + R.k + ' seed ' + R.seed;
+    assert.equal(digest(...F.curves), R.curves, at + ': curves');
+    assert.equal(digest(F.median), R.median, at + ': median');
+    assert.equal(F.survived, R.survived, at); assert.equal(F.won, R.won, at);
+  }
+  assert.deepEqual(W.lottery(WORLD_GUESSES), RECORDED_LOTTERY, 'the lottery finding (#731), found by the walk');
+  assert.deepEqual(W.lottery(WORLD_GUESSES, { samples: 40, walk: 40, k: 10, seed: 5 }), RECORDED_LOTTERY_WALK, 'a smaller search, found by the walk');
+  const near = { ...WORLD_GUESSES, 'world-learn': { range: [0.74, 0.745] }, 'world-niche': { range: [0.025, 0.026] }, 'world-follow': { range: [0.31, 0.33] }, 'world-noise': { range: [0.1, 0.101] }, 'world-edge': { range: [0.34, 0.35] }, 'world-gap': { range: [7.8, 7.9] } };
+  assert.deepEqual(W.lottery(near, { samples: 20, walk: 20, k: 25, seed: 3 }), RECORDED_LOTTERY_SAMPLED, 'a box around the finding: found among the samples, and common there');
+  const none = { ...WORLD_GUESSES, 'world-niche': { range: [0, 0.001] }, 'world-follow': { range: [2, 2.5] } };
+  assert.deepEqual(W.lottery(none, { samples: 20, walk: 20, k: 10, seed: 2 }), RECORDED_LOTTERY_NONE, 'not found, and how far it fell');
 });

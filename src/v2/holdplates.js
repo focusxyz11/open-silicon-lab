@@ -270,7 +270,7 @@ const leakX = () => Math.pow(10, S.leak / 60);
 export const OUTS = {
   leak: () => (S.leak ? w('w.switch.out', { n: nf(leakX()), mv: S.leak }) : w('w.switch.out0')),
   distance: () => w('w.memory.o' + 'abc'[S.dist]) + ' ' + src('energy-moving-data'),
-  power: () => { const g = S.power.g; return S.power.shown ? w('w.power.out', { n: g, verdict: w(g < 800 ? 'w.power.low' : g > 1100 ? 'w.power.high' : 'w.power.near') }) + ' ' + src('dc-electricity') : w('w.power.guess', { n: g }); },
+  power: () => src('dc-electricity'),
   price: () => w('w.cost.o' + 'ab'[S.price]) + ' ' + (S.price ? src('wafer-space-run', 'design-cost-2nm') : src('design-cost-older', 'design-cost-recent', 'design-cost-2nm')),
   next: () => { const r = RUNGS[S.next.at]; return '<b class="blk">' + w('rung.' + r[0] + '.t') + '</b> ' + w('rung.' + r[0] + '.d') + ' ' + src(...r[2]); },
   levels: () => (S.lv === 3 ? '<b>' + w('arr.classic.t') + '</b> ' + w('arr.classic.d') : w('lv.' + (3 - S.lv) + '.d')),
@@ -322,21 +322,19 @@ PL.distance = {
 };
 PL.power = {
   frame: () => [w('pl.power'), 'TWh'],
-  paint(c) { const yb = 830, sc = .43, k = S.power.k || 0, now = FIG.dc.v, y30 = FIG.dc2030.v;
+  /* no guess since 2 December 2026 (#795): the electricity of 2025 and the projection for 2030, side by side */
+  paint(c) { const yb = 830, sc = .43, now = FIG.dc.v, y30 = FIG.dc2030.v;
     c.fillStyle = fg(.5); for (const v of [500, 1000, 1500]) { c.fillStyle = fg(.14); c.fillRect(120, yb - v * sc, 780, 2); }
     c.fillStyle = K.ink; c.fillRect(120, yb, 780, 3);
     c.fillStyle = K.ink; c.fillRect(170, yb - now * sc, 170, now * sc);
-    const gh = S.power.g * sc; hatch(c, 415, yb - gh, 170, gh, 13, K.ink, 2); c.strokeStyle = K.ink; c.lineWidth = 3; c.strokeRect(415, yb - gh, 170, gh);
-    if (k > .01) { c.fillStyle = K.red; c.fillRect(660, yb - y30 * sc * k, 170, y30 * sc * k); } else { c.strokeStyle = fg(.4); c.lineWidth = 2; c.setLineDash([8, 8]); c.strokeRect(660, yb - 200, 170, 200); c.setLineDash([]); } },
+    c.strokeStyle = fg(.4); c.lineWidth = 2; c.setLineDash([8, 8]); c.beginPath(); c.moveTo(340, yb - now * sc); c.lineTo(660, yb - y30 * sc); c.stroke(); c.setLineDash([]);
+    c.fillStyle = K.red; c.fillRect(660, yb - y30 * sc, 170, y30 * sc); },
   ui(host, pl) { const yb = 83, sc = .043, twh = v => '<b>' + nf(v) + ' TWh</b>', tag = (html, x, cls) => { const e = lbl(host, html, x, 85.5, 'c col' + (cls ? ' ' + cls : '')); e.style.transform = 'translate(-50%,0)'; return e; };
-    tag(w('s.pnow') + twh(FIG.dc.v), 25.5); const gl = tag('', 50, 'hot'), fl = tag('', 74.5);
+    tag(w('s.pnow') + twh(FIG.dc.v), 25.5); tag(w('s.p2030') + twh(FIG.dc2030.v), 74.5, 'hot');
     for (const v of [500, 1000, 1500]) lbl(host, nf(v), 11.5, yb - v * sc - 1.2, 'r');
-    /* i18n-ok: styles */ const hd = h('div', 'pw-h'); hd.style.cssText = 'width:21%;height:5%;background:var(--red);cursor:ns-resize;transform:translate(0,-50%);touch-action:none;display:grid;place-items:center;color:#fff'; hd.innerHTML = '<span class="lb" style="position:static">↕ ' + w('power.drag') + '</span>'; hd.classList.add('nohold'); host.appendChild(hd);
-    /* i18n-ok: styles */ const col = h('div', 'nohold'); at(col, 39.5, 14, 21, 69); col.style.cssText += ';cursor:ns-resize;touch-action:none'; host.insertBefore(col, hd);
-    const drag = e => { const r = host.getBoundingClientRect(), y = (e.clientY - r.top) / r.height * 100; S.power.g = Math.round(clamp((yb - y) / sc, 100, 1550) / 10) * 10; tried('power'); out('power'); };
-    for (const el of [hd, col]) { el.addEventListener('pointerdown', e => { el.setPointerCapture(e.pointerId); el._d = 1; drag(e); e.preventDefault(); }); el.addEventListener('pointermove', e => { if (el._d) drag(e); }); el.addEventListener('pointerup', () => { el._d = 0; }); el.addEventListener('pointercancel', () => { el._d = 0; }); }
-    const b = btn(host, w('w.power.reveal'), [66, 5, 25], () => { S.power.shown = 1; tried('power'); out('power'); });
-    pl.sync = () => { at(hd, 39.5, yb - S.power.g * sc); put(gl, w('s.pguess') + twh(S.power.g)); put(fl, w('s.p2030') + (S.power.shown ? twh(FIG.dc2030.v) : '<b>?</b>')); fl.classList.toggle('hot', !!S.power.shown); b.style.display = S.power.shown ? 'none' : ''; }; }
+    /* the wall counts as met once its picture is looked at or reached by keyboard: its real challenge is on its card */
+    /* i18n-ok: styles */ const met = h('div', 'nohold'); at(met, 0, 0, 100, 100); met.tabIndex = 0; met.setAttribute('aria-label', w('pl.power')); met.style.cssText += ';outline-offset:-3px';
+    const see = () => tried('power'); for (const ev of ['pointerover', 'pointerdown', 'focusin']) met.addEventListener(ev, see); host.appendChild(met); }
 };
 export let dotPat = null, dotKey = '';
 PL.price = {
@@ -494,7 +492,6 @@ TICK.push((T, dt) => {
   /* the moments play by themselves: the job's three chips in turn, the light's three ways in turn, and random tests that
      miss the divider's five missing entries until they light */
   S.job = Math.floor(T / 3.2) % 3; S.light = Math.floor(T / 3.6) % 3; const bt = T % 8; S.bug.worst = bt >= 5; S.bug.n = Math.round(Math.min(bt, 5) * 2e5) * 5;
-  S.power.k = (S.power.k || 0) + ((S.power.shown ? 1 : 0) - (S.power.k || 0)) * Math.min(1, dt * 3);
   /* the ladder: the marker goes down to the rung asked for, and that rung says what is being tried there */
   const N = S.next; if (N.goal > N.at) { const to = RP[N.goal]; N.pos = Math.min(to, N.pos + dt * .45); if (N.pos >= to - 1e-6) { N.pos = to; N.at = N.goal; out('next'); } }
 });

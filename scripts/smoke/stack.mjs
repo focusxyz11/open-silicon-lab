@@ -372,6 +372,7 @@ export default async function run() {
   }
   await carried();
   await moved();
+  await verdict();
   await phonePlates();
   await ghost();
   await yourSwitch();
@@ -453,6 +454,32 @@ async function moved() {
         .catch(() => problems.push(tag + ': the figures of what moved most do not fade'));
     }
     await mp.close();
+  }
+}
+
+/* tried or verified (#796): the voltage let go at 1 V from the lab's example doubles the clock, and the engine's verdict
+   stands drawn both ways together: its heat a wall standing on the machine's plate (the limit), and the trade-off, the
+   machine's instructions a second down 10%, in red on its rung */
+async function verdict() {
+  const { browser3d, base, problems } = S;
+  for (const [w, h, scheme] of [[1280, 820, 'dark'], [390, 844, 'light']]) {
+    const tag = 'stack: the verdict ' + w, vp = await browser3d.newPage({ viewport: { width: w, height: h }, colorScheme: scheme, reducedMotion: 'reduce' });
+    vp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await vp.addInitScript(th => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-theme', th); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-stack'); localStorage.removeItem('osl-lang'); } catch (e) { /* no storage */ } }, scheme);
+    await vp.goto(base + 'index.html#/stack');
+    const got = await vp.waitForFunction(() => { const v = window.__stack; if (!v || v.busy() || v.view.level !== 'stack' || v.plates().length !== 7) return null;
+      const D = v.verdict();
+      if (!D || Math.abs(v.S.F.V - 1) > 1e-6) { v.setFine('V', 0.7); v.letGo('V', 1); return null; }
+      const red = c => { const m = /([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)/.exec(c); if (!m) return false; const k = /color\(/.test(c) ? 255 : 1, [r, g, b] = [+m[1] * k, +m[2] * k, +m[3] * k]; return r > g + 50 && r > b + 50; };
+      const wall = D.drawn.find(d => !d.was), cost = D.costs.find(c => c.rung === 'machine' && c.field === 'ips');
+      if (!D.on || !wall || !wall.plate || !cost) return null;
+      const stands = wall.rung === 'machine' && Math.abs(wall.y1 - wall.plate.front) < 3 && wall.x0 >= wall.plate.x0 - 2 && wall.x1 <= wall.plate.x1 + 2 && wall.y0 < wall.plate.back;
+      const seen = cost.w > 0 && cost.x > 0 && cost.x < innerWidth && cost.y > 0 && cost.y < innerHeight;
+      return { verdict: D.verdict, by: D.walls[0] && D.walls[0].by, stands, seen, red: red(cost.color) && red(wall.fill), line: D.line.length > 10 }; }, null, { timeout: 60000, polling: 700 }).then(r => r.jsonValue(), () => null);
+    if (!got) problems.push(tag + ': letting the voltage go at 1 V does not stand a verdict with a wall and the machine\'s cost: ' + await vp.evaluate(() => JSON.stringify(window.__stack && window.__stack.verdict())));
+    else if (got.verdict !== 'moved' || got.by !== 'heat' || !got.stands || !got.seen || !got.red || !got.line)
+      problems.push(tag + ': at 1 V the verdict is not drawn both ways (its heat a wall standing on the machine, the machine\'s instructions a second in red on its rung, the line said): ' + JSON.stringify(got));
+    await vp.close();
   }
 }
 
