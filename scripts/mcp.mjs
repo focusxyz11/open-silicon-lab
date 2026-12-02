@@ -44,6 +44,7 @@ const ASSUME_ARG = { type: 'object', description: EN['api.arg.assume'], properti
 /* a design, as check_design takes it: the four engines of the studio read it the same way (#677) */
 const DESIGN_ARGS = { job: str(EN['api.arg.job']), code: str(EN['api.arg.code']), slice: str(EN['api.arg.slice']), regbit: str(EN['api.arg.regbit']), select: str(EN['api.arg.select']) };
 const TOOLS = [
+  { name: 'frontier', fn: a => API.frontierOf(a || {}), description: EN['api.tool.frontier'], inputSchema: { type: 'object', properties: { kind: { type: 'string', enum: API.EDGE_KINDS.slice(), description: EN['api.arg.edgeKind'] } } } },
   { name: 'look', fn: a => API.look(a || {}), description: EN['api.tool.look'], inputSchema: { type: 'object', properties: { at: str(EN['api.arg.lookAt']) } } },
   { name: 'list_plan', fn: () => API.listPlan(), description: EN['api.tool.plan'], inputSchema: { type: 'object', properties: {} } },
   { name: 'get_job', fn: a => API.getJob(a.job), description: EN['api.tool.job'], inputSchema: { type: 'object', properties: { job: str(EN['api.arg.job']) }, required: ['job'] } },
