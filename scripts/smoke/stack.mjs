@@ -684,6 +684,7 @@ async function perBillion() {
     const seen = care => cp.waitForFunction(c => { const v = window.__stack; if (!v || v.busy()) return null;
       if (v.view.level !== 'rung' || v.face() !== 'make') { location.hash = '#/stack/make/chip'; return null; }
       if (v.carry().R.fab.care !== c) { v.setFine('care', c); return null; }
+      const look = document.querySelector('#stackv .skframe .modes3 [data-mode="look"]'); if (look && look.getAttribute('aria-selected') !== 'true') { look.click(); return null; }
       const pb = v.carry().R.rungs.chip.more.die.perBillion, dd = [...document.querySelectorAll('#stackv .skframe .dock .sk-figs dt')].find(d => /billion/i.test(d.textContent));
       const dollars = dd && dd.nextElementSibling ? dd.nextElementSibling.textContent : '';
       return dd && isFinite(pb) && pb > 0 && /\d/.test(dollars) && Math.abs(parseFloat(dollars.replace(/[^0-9.]/g, '')) - pb) <= Math.max(0.006, pb * 0.005) ? { pb, dollars } : null; }, care, { timeout: 40000, polling: 700 }).then(r => r.jsonValue(), () => null);
