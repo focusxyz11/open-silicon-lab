@@ -100,6 +100,9 @@ export const LABS = {
   latch: C('latch'), sensor: C('sensor'),
   /* the pipeline and its stalls: the engine's schedule of the textbook five stages, and the power curve's chip (#676) */
   pipeline: C('clockpower'),
+  /* one way through: the junction by the abrupt depletion approximation and the ideal diode, with silicon's breakdown
+     field as a round textbook figure; the backward current is the ideal trickle, not a measured leak (#683) */
+  diode: C('dope'),
   /* each need's machine (#674): its goals' least energy is the machine engine's, over every plan (src/engines/machine.js) */
   'machine-hearing': C('machine'), 'machine-wildfire': C('machine'), 'machine-rover': C('machine'), 'machine-radio': C('machine')
 };

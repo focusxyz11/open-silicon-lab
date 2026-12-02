@@ -6,7 +6,7 @@ import { readFileSync as readEN } from 'node:fs';
 const EN = readWords();
 /* a word, in src/i18n/en/: the views' own (the puller's are cz.*, the lithography lab's lt.*, the implant lab's imp.*;
    a challenge's title and goal game.ch.*, its done the lab's), or waiting for a view (src/data/waiting-words.json) */
-const DONE = { 'too-hot': 'semi.done', furnace: 'imp.done.furnace', shallow: 'imp.done.shallow', bottom: 'fl.dep.done', vias: 'ovl.done', etch: 'fl.etch.done', 'litho-finest': 'lt.done', 'euv-1000': 'eu.done' };
+const DONE = { 'too-hot': 'semi.done', furnace: 'imp.done.furnace', shallow: 'imp.done.shallow', bottom: 'fl.dep.done', vias: 'ovl.done', etch: 'fl.etch.done', 'litho-finest': 'lt.done', 'euv-1000': 'eu.done', diode: 'jn.done' };
 const has = k => EN[k] || EN[k.replace('fab.puller.dislocations.', 'cz.disl.').replace('fab.puller.', 'cz.').replace('fab.litho.', 'lt.').replace('fab.implant.', 'imp.')] ||
   EN[k.replace(/^fab\.ch\.([\w-]+)\.(t|goal)$/, 'game.ch.$1.$2')] || EN[DONE[(/^fab\.ch\.([\w-]+)\.done$/.exec(k) || [])[1]]];
 import { readFileSync } from 'node:fs';
@@ -96,6 +96,32 @@ test('silicon: doping makes it conduct, more doping more so; the junction blocks
   const off = F.mosfet(0.2, 0.5), on = F.mosfet(1, 0.5);
   assert.equal(off.state, 'off'); assert.equal(on.state, 'on'); assert.ok(on.Id > off.Id * 1e5);
   assert.ok(F.mosfet(1, 0.8).Id > F.mosfet(1, 0.1).Id && on.channel > off.channel);
+});
+
+test('junction: a diode that holds 10 V backwards and passes forward; the default junction breaks down, too light a side punches through', () => {
+  const at = (a, d, V) => F.junction(a, d, V), seen = rs => F.met('diode', rs);
+  /* the defaults (10^17 on both sides) break down before 10 V: the field passes silicon's limit */
+  const def = at(F.SEMI_DEFAULTS.logNa, F.SEMI_DEFAULTS.logNd, F.DIODE.reverse);
+  assert.equal(F.failsBy(def), 'breaks'); assert.ok(F.holdsUpTo(17, 17) < 10 && F.holdsUpTo(17, 17) > 3);
+  assert.equal(seen([F.junction(), def, at(17, 17, 0.7)]), false);
+  /* one side lightly doped widens the region, so the same voltage makes a weaker field */
+  const good = at(17, 16, F.DIODE.reverse);
+  assert.equal(F.failsBy(good), null); assert.ok(good.xn > good.xp * 5, 'the region spreads into the lighter side');
+  assert.ok(F.holdsUpTo(17, 16) >= 10);
+  /* too light and the region reaches a contact first */
+  assert.equal(F.failsBy(at(17, 15, F.DIODE.reverse)), 'punches'); assert.equal(F.failsBy(at(15, 15, F.DIODE.reverse)), 'punches');
+  /* both have to be seen: held backwards, and passing forward */
+  assert.equal(seen([good]), false); assert.equal(seen([at(17, 16, 0.7)]), false);
+  assert.equal(seen([good, at(17, 16, 0.7)]), true);
+  assert.equal(seen([good, at(17, 16, 0.6)]), false, 'at 0.6 V the current is under a milliamp');
+  assert.equal(seen([good, at(17, 17, 0.7)]), false, 'the forward test needs a doping that holds');
+  assert.equal(seen([at(17, 16, -9), at(17, 16, 0.7)]), false, 'held only to 9 V');
+  /* forward it passes milliamps, backwards a trickle: more than ten powers of ten apart */
+  assert.ok(at(17, 16, 0.7).I > 1e-3 && Math.abs(good.I) < 1e-13 && at(17, 16, 0.7).I / Math.abs(good.I) > 1e10);
+  /* the region grows with the backward voltage, and the dial reaches past the goal */
+  assert.ok(at(17, 16, -10).W > at(17, 16, -2).W && at(17, 16, -2).W > at(17, 16, 0).W);
+  assert.ok(F.DIODE.bias[0] < F.DIODE.reverse && F.DIODE.bias[1] > F.DIODE.forward);
+  assert.ok(F.SEMI_RANGE.logNa[0] <= 16 && F.SEMI_RANGE.logNd[1] >= 17);
 });
 
 test('implant: boron at 2 keV goes about 3 times deeper in a furnace than with a laser (101 nm and 36 nm)', () => {
@@ -275,7 +301,7 @@ test('EUV scanner: the photons are random, seeded, and the holes spread more at 
 
 /* ---- words and facts ---- */
 test('every challenge has its words, and the fact ids exist', () => {
-  assert.equal(F.CHALLENGES.length, 9);
+  assert.equal(F.CHALLENGES.length, 10);
   for (const c of F.CHALLENGES) {
     for (const k of ['t', 'goal', 'done']) assert.ok(has('fab.ch.' + c.id + '.' + k), c.id + ' ' + k);
     assert.ok(c.groups.length && c.groups.every(g => typeof g === 'function'));

@@ -44,7 +44,7 @@ export const LAB_ALSO = {
    src/engines/stations.js, #505, and the tiers model its Package station, #500: core; the vote's engine, redundancy.js,
    is read by its core question's card too, src/v2/qcpics1.js, #550: core) */
 const LAB_ENGINES = { analog: ['analog'], corearch: ['corearch'], dies: ['dies'],
-  evolve: ['evolve'], fabsteps: ['overlay', 'implant', 'semiconductor'], grover: ['grover'], halt: ['halt'],
+  evolve: ['evolve'], fabsteps: ['overlay', 'implant', 'semiconductor', 'junction'], grover: ['grover'], halt: ['halt'],
   rvpuzzles: ['rv'], search: ['search'], strands: ['bridge'], trigger: ['trigger'],
   latch: ['latch'], sensor: ['sensor'] };
 const labSections = labs => ['labs', ...new Set(labs.flatMap(l => LAB_ALSO[l] || []))];
