@@ -144,7 +144,7 @@ export function words(id) {
   const p = PW[id], o = {};
   o.head = h('div', 'w-head', '<div class="w-k mono' + (p.viol ? ' viol' : '') + '">' + (p.viol ? '✕ 0' + p.viol + ' · ' : '') + p.k() + '</div><h2 class="w-h anton">' + w(p.h || p.hx) + '</h2>');
   /* three sentences, each lighting its part (#637) */
-  o.say = h('p', 'w-d w-say', [1, 2, 3].map(n => '<span data-pt="' + n + '">' + w('card.' + id + '.' + n) + '</span>').join(' ') + ' ' + src(...(p.facts || [])));
+  o.say = h('p', 'w-d w-say', [1, 2, 3].map(n => '<span data-pt="' + n + '">' + w('card.' + id + '.' + n) + '</span>').join(' ') + ' ' + src(...(p.facts || [])));
   o.try = h('div', 'w-try', '<div class="w-k mono" data-pt="try"><i></i>' + w('try.k') + '</div><p class="w-p" data-pt="try">' + w(p.tryq) + '</p><div class="w-out" data-out="' + id + '">' + (S.out[id] || '') + '</div>' + (p.lab ? lab(w('play') + ': ' + w(p.lab[0]), p.lab[1]) : '') + (p.field ? '<p class="w-field" data-field hidden></p>' : ''));
   /* what people are trying, as chips; a tap says what one is */
   if (p.ways && p.ways.length) { o.ways = h('div', 'w-ways', '<span class="mono">' + w('card.ways') + '</span><div class="chips">' + p.ways.map(([wid, st]) => '<button type="button" data-way="' + wid + '" data-st="' + st + '" aria-expanded="false" hidden><small class="' + st + '">' + w('status.' + st) + '</small><b></b><span></span></button>').join('') + '</div><p class="chip-d" hidden></p>');
@@ -167,15 +167,15 @@ export function statsHTML(d) { const y = yearShown(d), n = nodeAt(y), hz = upTo(
   return '<div><span class="mono">' + w('st.year') + '</span><b>' + y + '</b></div><div><span class="mono">' + w('st.node') + '</span><b>' + (n ? (y >= NAMED_ONLY ? w('st.named', { n }) : n) : '–') + '</b></div><div><span class="mono">' + w('st.clock') + '</span><b>' + (hz ? hzW(hz) : '–') + '</b></div><div><span class="mono">' + w('st.cores') + '</span><b>' + (co || (y >= 1971 ? 1 : '–')) + '</b></div>'; }
 export function momOut(id) {
   if (id === 'gate') { const o = S.gate.a && S.gate.b; return o ? '<b>' + w('mo.gate.yes.v') + '</b> ' + w('mo.gate.yes') : S.tried.mgate ? w('mo.gate.no') : w('mo.gate.lead'); }
-  if (id === 'job') return '<b>' + w('mo.job.' + S.job + '.v') + '</b> ' + w('mo.job.' + S.job + '.d') + ' ' + src('asic-vs-cpu') + (S.done.job ? '<br>' + w('mo.job.after') : '');
-  if (id === 'bug') { const b = S.bug; if (b.worst) return '<span class="calc"><span>' + w('mo.bug.right') + ' ' + (FDIV.a / FDIV.b).toFixed(12) + '</span><span class="red">' + w('mo.bug.chip') + ' ' + FDIV.wrong.toFixed(12) + '</span></span>' + w('mo.bug.after') + ' ' + src('fdiv-charge');
-    return b.n ? '<b>' + w('mo.bug.wrong0') + '</b> ' + w('mo.bug.ran', { n: nf(b.n), left: sig(Math.max(1, FDIV.rate - b.n)) }) + ' ' + src('fdiv-rate') : w('mo.bug.lead'); }
+  if (id === 'job') return '<b>' + w('mo.job.' + S.job + '.v') + '</b> ' + w('mo.job.' + S.job + '.d') + ' ' + src('asic-vs-cpu') + (S.done.job ? '<br>' + w('mo.job.after') : '');
+  if (id === 'bug') { const b = S.bug; if (b.worst) return '<span class="calc"><span>' + w('mo.bug.right') + ' ' + (FDIV.a / FDIV.b).toFixed(12) + '</span><span class="red">' + w('mo.bug.chip') + ' ' + FDIV.wrong.toFixed(12) + '</span></span>' + w('mo.bug.after') + ' ' + src('fdiv-charge');
+    return b.n ? '<b>' + w('mo.bug.wrong0') + '</b> ' + w('mo.bug.ran', { n: nf(b.n), left: sig(Math.max(1, FDIV.rate - b.n)) }) + ' ' + src('fdiv-rate') : w('mo.bug.lead'); }
   const l = LIGHTS[S.light]; return '<b>' + w('mo.light.' + l + '.v') + '</b> ' + w('mo.light.' + l + '.d') + ' ' + (l === 'euv' ? src('euv-wavelength', 'high-na-price') : '') + (S.done.light ? '<br>' + w('mo.light.after') : '');
 }
 /* what is said at a count: a line of the story, or the moment's thing to try with its question */
 export function yearsWordsHTML(d) {
   const v = viewAt(d), m = momAt(d);
-  if (v === 'wall') return '<p class="say"><b>' + w('m.wall.h') + '</b> ' + w('m.wall.p') + ' ' + src('node-n2', 'design-cost-2nm') + '</p>';
+  if (v === 'wall') return '<p class="say"><b>' + w('m.wall.h') + '</b> ' + w('m.wall.p') + ' ' + src('node-n2', 'design-cost-2nm') + '</p>';
   if (m) return '<div class="w-try"><div class="w-k mono"><i></i>' + w('mo.' + m.id + '.k') + ' · ' + w('mo.try') + '</div><p class="w-p">' + w('mo.' + m.id + '.q') + '</p><div class="w-out" data-out="m-' + m.id + '">' + momOut(m.id) + '</div></div>';
   let k = 'one'; for (const [at, key] of NARR) if (d >= at) k = key;
   if (k === 'one' && S.press > .5) k = 'on';

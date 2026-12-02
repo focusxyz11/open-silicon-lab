@@ -479,3 +479,15 @@ after a discussion filed six tasks from it (#665 to #670). The decisions behind 
   edge, six pins, the die inside raised and lit; three tones of one ink and one red; a simpler cut below 40 px and for
   the favicon. Chosen from seven directions and four refinements on a design canvas. Reason: open hardware said
   plainly (nothing about the chip is hidden), and closer to the lab's lit 3D places than the open square.
+
+## Dec 2, 2026: the first page's challenges become real ones
+
+- **The twelve challenges leave the first page** (#755). Reason (the owner): most are tricks (tap or hold until it
+  changes, drag a line to a mark, guess a number, pick one option), passed once; holding or dragging to pass is not what
+  the lab is for, and a simulation should be deep, not a guessing game played one time.
+- **The four walls lead to the core questions and real challenges:** the leak to *Fight or use physics* and Invent a
+  transistor; the distance to *Geometry* and arranging memory and logic; the power to *Efficiency* and energy per
+  answer; the price to *Next Moore's law* and Grow an architecture. Each judged by an engine, open-ended, worth playing
+  again, carried into your stack and credited.
+- **The bar counts fronts moved** (of four), when a result beats your own best or the field's, never a box ticked.
+- **The fifty years stay a story to watch**, with no puzzles inside; they end at the walls.
