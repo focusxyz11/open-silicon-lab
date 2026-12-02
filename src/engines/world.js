@@ -125,14 +125,14 @@ function medianOf(curves, T) {
   return m;
 }
 
-/* k seeded histories: every share curve, the median, the fractions that survive and win */
+/* k seeded histories: every share curve, the median, which survived (alive), the fractions that survive and win */
 export function fan(o = {}, k = HISTORIES, seed = 1) {
   const runs = [];
   for (let i = 0; i < k; i++) runs.push(history(o, seed * 1000 + i + 1));
   const curves = runs.map(h => h.share);
   return {
     curves, median: medianOf(curves, PERIODS),
-    survived: runs.filter(h => h.survived).length / k, won: runs.filter(h => h.won).length / k,
+    alive: runs.map(h => h.survived), survived: runs.filter(h => h.survived).length / k, won: runs.filter(h => h.won).length / k,
     params: params(o)
   };
 }

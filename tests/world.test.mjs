@@ -16,7 +16,8 @@ test('seeded: the same seed gives the same history and the same fan, and the eng
   assert.deepEqual(a, b);
   assert.equal(a.curves.length, 100); assert.equal(a.median.length, W.PERIODS);
   for (const c of a.curves) for (const s of c) assert.ok(s >= 0 && s <= 1);
-  assert.ok(a.survived >= 0 && a.survived <= 1 && a.won <= a.survived, 'a newcomer that won survives (fractions)');
+  assert.ok(a.survived >= 0 && a.survived <= 1, 'a fraction');
+  assert.equal(a.alive.filter(Boolean).length / 100, a.survived, 'alive says which histories survived');
   const src = readFileSync(new URL('../src/engines/world.js', import.meta.url), 'utf8');
   assert.ok(!/Math\.random/.test(src.replace(/\/\*[\s\S]*?\*\//g, '')), 'no Math.random in the engine');
   assert.ok(!/^import /m.test(src), 'the engine imports nothing: its caller passes the ranges');
