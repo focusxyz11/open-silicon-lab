@@ -1291,5 +1291,8 @@
  "game.ch.machine-radio.why": "The signals around a radio change in nanoseconds, so the parts that find and pull one out must reshape as fast. What does hardware look like when its job changes faster than software can?",
  "game.ch.pipeline.t": "No tick wasted",
  "game.ch.pipeline.goal": "Six instructions flow through a five-stage pipeline. Run them at 2 billion instructions a second or more, on at most 25 W.",
- "game.ch.pipeline.why": "A pipeline is how a chip does more without a faster clock: it overlaps the steps of many instructions. But an instruction that needs a result not ready yet must wait, and the pipeline fills with bubbles, ticks paid for in power that do nothing. How to cut the work into stages, and how to keep them busy, is where a computer's architecture shows."
+ "game.ch.pipeline.why": "A pipeline is how a chip does more without a faster clock: it overlaps the steps of many instructions. But an instruction that needs a result not ready yet must wait, and the pipeline fills with bubbles, ticks paid for in power that do nothing. How to cut the work into stages, and how to keep them busy, is where a computer's architecture shows.",
+ "game.ch.world.t": "Long enough to get good",
+ "game.ch.world.goal": "Make the newcomer survive in at least 60 of 100 histories, changing only its first niche.",
+ "game.ch.world.why": "Every new kind of computer starts worse and dearer than the one it would replace, and gets better only by being made and used. Graphics chips paid their way in games for years before they trained AI. A model cannot say whether a new idea will survive, but it can show what survival hangs on."
 }

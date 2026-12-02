@@ -61,6 +61,8 @@ export const PLACED = [
   ['ch:machine-hearing', 'silicon', 'machine'], ['ch:machine-wildfire', 'silicon', 'machine'], ['ch:machine-rover', 'silicon', 'machine'], ['ch:machine-radio', 'silicon', 'machine'],
   /* the pipeline and its stalls (#676): how a core overlaps its instructions */
   ['ch:pipeline', 'silicon', 'processor'],
+  /* long enough to get good (#731, a prototype): whether a new machine lasts in the market */
+  ['ch:world', 'silicon', 'machine'],
   ['lv:studio/need', 'silicon', 'machine'], ['lv:datacentre/board', 'silicon', 'machine'], ['lv:datacentre/rack', 'silicon', 'machine'],
   ['lv:datacentre/building', 'silicon', 'machine'], ['lv:phones/phoneboard', 'silicon', 'machine'], ['lv:cars/ecu', 'silicon', 'machine'],
   ['go:machines', 'silicon', 'machine'],

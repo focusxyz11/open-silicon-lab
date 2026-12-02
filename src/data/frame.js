@@ -207,6 +207,8 @@ export const FILED = {
   /* the pipeline and its stalls, at the studio's job (#676): ticks lost to waiting, and a clock kept slow enough to stay
      cool */
   'pipeline': ['line', 'moore'],
+  /* long enough to get good (#731, a prototype): what learning curves and lock-in say about a newcomer's survival */
+  'world': ['moore', 'sutton', 'line'],
   }
 };
 

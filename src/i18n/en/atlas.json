@@ -1811,5 +1811,6 @@
  "model.budget.holds": "It holds for a clock and voltage the power curve can run, a whole number of people served together, and a data centre's overhead inside its range; a plan outside them is refused, not guessed.",
  "fid.checked.reality": "Checked against a tool from outside the lab: {tool} {version}, an open synthesis program, built the lab's answer to this job on its own and proved that it gives the job's truth table on every input. The lab's own check is {by}, and the two agree. Cells after synthesis: {outside} by {tool}, {lab} by the lab (they use different gates, so the counts may differ).",
  "fid.disagree.line": "{tool} {version}, a tool from outside the lab, disagrees with the lab on this job's answer.",
- "fid.tool.yosys": "Yosys"
+ "fid.tool.yosys": "Yosys",
+ "fid.by.world": "the world's model: seeded histories of two computers learning down Wright's curve, every figure a guess"
 }

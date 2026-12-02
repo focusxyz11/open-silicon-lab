@@ -51,7 +51,7 @@ export const ENGINES = {
   timing: 'src/engines/timing.js', rules: 'src/engines/rules.js', arch: 'src/engines/arch.js', path: 'src/engines/path.js',
   floorplan: 'src/engines/floorplan.js', placer: 'src/engines/placer.js',
   latch: 'src/engines/latch.js', sensor: 'src/engines/sensor.js', body: 'src/engines/body.js', emerge: 'src/engines/emerge.js',
-  time: 'src/engines/time.js'
+  time: 'src/engines/time.js', world: 'src/engines/world.js'
 };
 
 const C = by => ({ f: 'computed', by });
@@ -100,6 +100,8 @@ export const LABS = {
   latch: C('latch'), sensor: C('sensor'),
   /* the pipeline and its stalls: the engine's schedule of the textbook five stages, and the power curve's chip (#676) */
   pipeline: C('clockpower'),
+  /* long enough to get good (#731, a prototype): the world's model, every figure but Wright's law a guess (WORLD_GUESSES) */
+  world: C('world'),
   /* each need's machine (#674): its goals' least energy is the machine engine's, over every plan (src/engines/machine.js) */
   'machine-hearing': C('machine'), 'machine-wildfire': C('machine'), 'machine-rover': C('machine'), 'machine-radio': C('machine')
 };
