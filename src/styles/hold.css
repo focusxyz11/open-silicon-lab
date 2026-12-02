@@ -183,7 +183,7 @@ body.firstpage .bar .loop{display:none}
 .hold .hint b{display:block;color:var(--ink)}
 .hold .b-band{position:fixed;left:0;right:0;bottom:0;height:var(--band);display:grid;grid-template-columns:var(--cqw,var(--cw)) minmax(0,1fr);gap:calc(var(--u)*30);padding:calc(var(--u)*10) calc(var(--u)*30) 0 calc(50% + var(--rw)/2 - var(--S)/2 - var(--u)*30 - var(--cw));background:var(--paper);border-top:1.5px solid var(--ink);transition:transform .6s cubic-bezier(.6,0,.2,1),padding .6s;z-index:5}
 .hold .b-band.off,.hold .b-band.wait{transform:translateY(102%)}
-.hold .b-start{display:none}
+.hold .b-start,.hold .b-whole{display:none}
 .hold.at0 .b-hud .stats{opacity:0;max-height:0;padding-block:0}
 .hold .b-band .chart{height:100%}
 .hold .b-band .cq{padding-top:calc(var(--u)*2);transition:opacity .4s;overflow:hidden auto;scrollbar-width:thin}
@@ -328,7 +328,7 @@ body.firstpage .bar .loop{display:none}
 .hold .pl-fr{letter-spacing:.02em;gap:8px}.hold .pl-fr span:first-child::before,.hold .pl-fr span:last-child::after{display:none}
 /* on a phone, before Moore's law rises, its place says how to move */
 .hold .b-band.wait{transform:none}.hold .b-band.wait .chart{visibility:hidden}
-.hold.fresh .b-band.wait .b-start{display:block;position:absolute;inset:0;padding:16px 2px 0;text-align:center;color:var(--mid);line-height:1.5;text-transform:none;letter-spacing:.02em;font-size:12px}
+.hold .b-band.wait .b-start{display:block;position:absolute;inset:0;padding:16px 2px 0;text-align:center;color:var(--mid);line-height:1.5;text-transform:none;letter-spacing:.02em;font-size:12px}
 .hold .b-end{height:calc(100svh - var(--ctop))}
 .hold.chipm .b-stage{height:var(--stageH2)}.hold .b-stage{transition:height .45s cubic-bezier(.6,0,.2,1)}
 .hold .b-start b{display:block;color:var(--ink);font-weight:500}

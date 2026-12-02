@@ -495,6 +495,10 @@ async function landing() {
     await play('holding from the landing does not run the fifty years', `(${press})(), window.__hold.state().d > 2`, null, 30000);
     await lp.evaluate(() => window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })));
     await play('once the hold is let go, the address does not leave #/ for the year it reached', () => /^#\/hold\/(years|[a-z]+)/.test(location.hash));
+    /* on a phone, past the wall, a button under the thumb flies back to the whole chip, and goes once there (#680) */
+    if (w < 500) { await lp.goto(base + 'index.html#/hold/next');
+      await play('on a phone, a block has no way back to the whole chip under the thumb', () => { const b = document.querySelector('#hd-root .b-whole'), s = window.__hold && window.__hold.state(); if (!b || !s) return false; const r = b.getBoundingClientRect(), on = r.width > 40 && r.height >= 44 && r.bottom <= innerHeight && r.right <= innerWidth;
+        if (on && location.hash !== '#/hold/chip') b.click(); return s.chip && !s.fly && location.hash === '#/hold/chip' && b.getBoundingClientRect().width === 0; }); }
     /* the whole chip at its own address, quiet but for its four walls */
     await lp.goto(base + 'index.html#/hold/chip');
     if (!(await play('#/hold/chip does not open the whole chip, quiet but for its four walls', () => { const H = window.__hold; if (!H || !H.state().chip || H.state().fly || document.querySelectorAll('#hd-root .dblk.viol.found').length !== 4) return false;

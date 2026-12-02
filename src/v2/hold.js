@@ -1,17 +1,7 @@
-/* Hold, the first page (#/): fifty years of computing under one finger, told as one story on one chip (src/data/hold.js
-   holds its numbers and plan, src/styles/hold.css its look, src/i18n/<lang>/hold.json its words, hd.*; the words and
-   state it shares in src/v2/holdkit.js, its pictures in src/v2/holdplates.js).
-   Every picture of the page is a block of one chip, laid out once, and the scroll is the camera over it. Through the
-   fifty years the camera stays on one square: scrolling is time (a doubling is a length of page, three times longer
-   inside a moment), holding scrolls for you, and Moore's law runs live along the bottom. Past the wall the same scroll
-   (or the same hold) pulls the camera back until that square is one block among twelve; a check sweeps across and four
-   blocks fail it (the four walls). Then it flies from block to block (what comes next, how a computer works, your
-   machine, your stack), each block with one card over its picture's free side, the part a sentence speaks of lit on
-   the picture and its core question earned by a try (#637). The chip is also the map: tap a block, the count in the bar or a chapter at the left, and the camera
-   flies there. Nothing is swapped, faded in or cut. Designed with Claude Fable 5.2 (prototype D: B's story on A's
-   chip) and brought into the lab with Claude Opus 5.5.
-   Its pace: docs/HOLD.md (#/ lands from the whole chip on the one transistor, #739). A block arrives with one card, its name and its thing to try; its question comes once it is tried. The
-   last block is your stack (docs/PATH.md); the last step goes inside it. Nothing 3D is drawn here.
+/* Hold, the first page (#/): fifty years of computing under one finger, told as one story on one chip. How it looks,
+   moves and paces is docs/HOLD.md. Its numbers and plan: src/data/hold.js; its look: src/styles/hold.css; its words:
+   src/i18n/<lang>/hold.json (hd.*); shared words and state: src/v2/holdkit.js; its pictures: src/v2/holdplates.js.
+   Every picture is a block of one chip, laid out once, and the scroll is the camera over it; nothing is swapped or cut.
    createHold(host, ctx) → { show(), hide() }; ctx: still(). For checks: window.__hold.set(v) goes to
    v doublings (99: the wall), .go(id) to a block, .ch(id) to where a challenge is played, .state(). */
 import { hasWords, lang, needWords } from '../core/i18n.js';
@@ -74,7 +64,9 @@ export function createHold(host, ctx = {}) {
   const hb = h('button', 'holdbtn', w('btn')), hint = h('div', 'hint mono'); hb.type = 'button';
   /* after the wall, moving on is a step, not a hold: back, and on to what comes next, said by name */
   const stp = h('div', 'b-step', '<button type="button" class="sp" aria-label="' + w('step.back') + '">←</button><button type="button" class="sn"><span></span><i>→</i></button>'), stN = stp.lastChild.firstChild;
-  stp.firstChild.onclick = () => step(-1); stp.lastChild.onclick = () => step(1); holdBox.append(hb, hint, stp);
+  stp.firstChild.onclick = () => step(-1); stp.lastChild.onclick = () => step(1);
+  /* a phone's way back to the whole chip (#680) */
+  const wb = h('button', 'b-whole', '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 1h6v6H1zM9 1h6v6H9zM1 9h6v6H1zM9 9h6v6H9z"/></svg>' + w('a.chip')); wb.type = 'button'; wb.onclick = () => goOver(); holdBox.append(hb, hint, stp, wb);
   const holdOn = () => { touch(); setHolding(true); }, holdOff = () => setHolding(false);
   for (const e of [hud, ycard]) e.addEventListener('click', ev => { if (ev.target.closest('.d-yrs')) { ev.preventDefault(); goPlate('years', 0, false, true); } });
   bindHold(hb, holdOn, holdOff); bindHold(plates.years.el, holdOn, holdOff);
@@ -96,7 +88,7 @@ export function createHold(host, ctx = {}) {
       c.innerHTML += '<div class="w-try"><div class="w-k mono"><i></i>' + w('mo.' + m.id + '.k') + ' · ' + w('mo.try') + '</div><p class="w-p">' + w('mo.' + m.id + '.q') + '</p><div class="w-out" data-out="m-' + m.id + '">' + momOut(m.id) + '</div></div><p class="mq">' + Q(m.q) + '</p>' + lab(w('mo.' + m.id + '.lab'), m.lab);
       box.appendChild(c); sec.appendChild(box); m._box = box; });
     /* the wall: on the right, where the moments were, so the count stays readable beside it */
-    const wc = card('r', 0, 'wall'); wc.innerHTML = '<div class="w-k mono viol">' + yearShown(DWALL) + ' · ' + w('rail.wall') + '</div><h2 class="w-h anton">' + w('m.wall.h') + '</h2><p class="w-d">' + w('m.wall.p') + ' ' + src('node-n2', 'design-cost-2nm') + '</p>'; const wb = h('div', 'mom'); wb.appendChild(wc); sec.appendChild(wb); sec._wall = wb; }
+    const wc = card('r', 0, 'wall'); wc.innerHTML = '<div class="w-k mono viol">' + yearShown(DWALL) + ' · ' + w('rail.wall') + '</div><h2 class="w-h anton">' + w('m.wall.h') + '</h2><p class="w-d">' + w('m.wall.p') + ' ' + src('node-n2', 'design-cost-2nm') + '</p>'; const wb = h('div', 'mom'); wb.appendChild(wc); sec.appendChild(wb); sec._wall = wb; }
   const wc = secs.years._wall.firstChild;
   /* a card of the fifty years taller than its room scrolls (.sc), as its words grow */
   let CMAX = 1e9; const tall = c => c.classList.toggle('sc', (c.classList.contains('sc') ? c.scrollHeight : c.offsetHeight) > CMAX + 1), scRO = new ResizeObserver(es => es.forEach(e => tall(e.target)));
@@ -372,7 +364,7 @@ export function createHold(host, ctx = {}) {
     if (yrs) { MOMENTS.forEach(m => { m._box.firstChild.style.opacity = PHONE() ? (d >= m.at - .05 && d < m.at + m.span ? 1 : 0) : ss(m.at - 1.1, m.at - .4, d) * (1 - ss(m.at + m.span - .05, m.at + m.span + .5, d)); const on = d >= m.at - .4 && d < m.at + m.span + .3; m._box.firstChild.style.pointerEvents = on ? '' : 'none'; inert(m._box, !on); });
       chart.paint(T); const cp = countParts(d), say = mom || wall ? '' : yearsWordsHTML(d), ct = cp[0] + '<small>' + (cp[2] ? '<em>' + cp[2] + '</em> ' : '') + cp[1] + '</small>'; put($('.count', hud), ct); put($('.stats', hud), statsHTML(d));
       /* landed: one line and the blue way back to the start; on a phone, the count with them under the picture */
-      const lw = lands ? '<p>' + (w('land.say') + ' ' + src('rubin-gpu')) + '</p><a class="d-yrs" href="#/hold/years">' + w('land.years') + ' →</a>' : '';
+      const lw = lands ? '<p>' + (w('land.say') + ' ' + src('rubin-gpu')) + '</p><a class="d-yrs" href="#/hold/years">' + w('land.years') + ' →</a>' : '';
       put($('.say', hud), lw || say); put($('.say', ycard), lw ? '<div class="count">' + ct + '</div>' + lw : say);
       /* the questions on the curve wait for the curve */
       const early = S.cq.maxD < RISE; if (cq._e !== early) { cq._e = early; cq.style.display = early ? 'none' : ''; } }

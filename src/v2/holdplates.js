@@ -275,14 +275,14 @@ PL.years = {
 const leakX = () => Math.pow(10, S.leak / 60);
 export const OUTS = {
   leak: () => (S.leak ? w('w.switch.out', { n: nf(leakX()), mv: S.leak }) : w('w.switch.out0')),
-  distance: () => w('w.memory.o' + 'abc'[S.dist]) + ' ' + src('energy-moving-data'),
-  power: () => { const g = S.power.g; return S.power.shown ? w('w.power.out', { n: g, verdict: w(g < 800 ? 'w.power.low' : g > 1100 ? 'w.power.high' : 'w.power.near') }) + ' ' + src('dc-electricity') : w('w.power.guess', { n: g }); },
+  distance: () => w('w.memory.o' + 'abc'[S.dist]) + ' ' + src('energy-moving-data'),
+  power: () => { const g = S.power.g; return S.power.shown ? w('w.power.out', { n: g, verdict: w(g < 800 ? 'w.power.low' : g > 1100 ? 'w.power.high' : 'w.power.near') }) + ' ' + src('dc-electricity') : w('w.power.guess', { n: g }); },
   price: () => w('w.cost.o' + 'ab'[S.price]) + ' ' + (S.price ? src('wafer-space-run', 'design-cost-2nm') : src('design-cost-older', 'design-cost-recent', 'design-cost-2nm')),
-  next: () => { const r = RUNGS[S.next.at]; return '<b class="blk">' + w('rung.' + r[0] + '.t') + '</b> ' + w('rung.' + r[0] + '.d') + ' ' + src(...r[2]); },
+  next: () => { const r = RUNGS[S.next.at]; return '<b class="blk">' + w('rung.' + r[0] + '.t') + '</b> ' + w('rung.' + r[0] + '.d') + ' ' + src(...r[2]); },
   levels: () => (S.lv === 3 ? '<b>' + w('arr.classic.t') + '</b> ' + w('arr.classic.d') : w('lv.' + (3 - S.lv) + '.d')),
-  eras: () => { const e = ERAS[S.era]; return '<b>' + w('era.' + e[0] + '.t') + '</b> ' + w('era.' + e[0] + '.d') + ' ' + src(...e[2]); },
+  eras: () => { const e = ERAS[S.era]; return '<b>' + w('era.' + e[0] + '.t') + '</b> ' + w('era.' + e[0] + '.d') + ' ' + src(...e[2]); },
   arr: () => { const a = ARR[S.arr], id = a[0], n = ['cim', 'spikes'].filter(k => S.arrSeen[k]).length;
-    return '<b>' + (id === 'classic' ? w('arr.classic.t') : t('bp.next.' + id + '.t')) + '</b> ' + (id === 'classic' ? w('arr.classic.d') : t('bp.next.' + id + '.d')) + ' ' + src(...a[2]) + '<br><span class="mono dim">' + w('arr.trip') + '</span> ' + w('trip.' + TRIP[id]) + (a[1] ? ' · <span class="mono dim">' + w('status.' + a[1]) + '</span>' : '') +
+    return '<b>' + (id === 'classic' ? w('arr.classic.t') : t('bp.next.' + id + '.t')) + '</b> ' + (id === 'classic' ? w('arr.classic.d') : t('bp.next.' + id + '.d')) + ' ' + src(...a[2]) + '<br><span class="mono dim">' + w('arr.trip') + '</span> ' + w('trip.' + TRIP[id]) + (a[1] ? ' · <span class="mono dim">' + w('status.' + a[1]) + '</span>' : '') +
       '<br><span class="ok">' + (n >= 2 ? w('arch.ch.done') + ' ' + w('arch.ch.why') : w('arr.found', { n, of: 2 })) + '</span>'; },
   machine: () => { const m = machNow(); return sw('machines.need.' + m.need.id + '.why') + (m.ok ? '' : '<br><span class="ok">' + w('mach.bad', { part: w('piece.' + m.bad).toLowerCase() }) + '</span>') + (S.agent ? '<br>' + w('tri.gen.done', S.agent) : '') + (S.kept ? ' <b class="ok">' + w('tri.dec.done') + '</b>' : ''); },
   island: () => (PL.island.out ? PL.island.out() : '')
@@ -590,7 +590,7 @@ export function mkChart(o = {}) {
 const CQS = ['fit', 'knee', 'guess'], cqFloor = () => (S.d >= GEN(4) ? 2 : S.d >= dAt(KNEE[0]) ? 1 : 0);
 export const cqStage = () => { const f = cqFloor(); return S.cq.stage && !S.done[S.cq.stage] && S.cq.at === f ? S.cq.stage : CQS.slice(f).find(id => !S.done[id]) || CQS.find(id => !S.done[id]) || 'done'; };
 function guessOut(q = S.cq) { const real = 336e9, gv = q.guess || 1, f = gv > real ? gv / real : real / gv, xx = xOf(f), hi = f > 10 && gv > real;
-  return { n: sig(gv, 2), x: xx, verdict: w(f <= 2 ? 'cq.guess.v1' : f <= 10 ? 'cq.guess.v2' : hi ? 'cq.guess.v4' : 'cq.guess.v3', { x: xx }) + (hi ? ' ' + src('cerebras-cs4') : '') }; }
+  return { n: sig(gv, 2), x: xx, verdict: w(f <= 2 ? 'cq.guess.v1' : f <= 10 ? 'cq.guess.v2' : hi ? 'cq.guess.v4' : 'cq.guess.v3', { x: xx }) + (hi ? ' ' + src('cerebras-cs4') : '') }; }
 const everyW = e => (e === 1 ? w('cq.every1') : w('cq.every', { n: e }));
 const fitO = e => { const miss = rule(2026, e) / 336e9, far = miss >= 1 ? miss : 1 / miss; return Math.abs(e - 2) < .2 ? '' : w(miss >= 1 ? 'cq.fit.over' : 'cq.fit.under', { x: xOf(far) }); };
 /* what the band says for a question (st), with what the last answer gave: from the state, or from a state made up to
@@ -598,11 +598,11 @@ const fitO = e => { const miss = rule(2026, e) / 336e9, far = miss >= 1 ? miss :
 function cqBody(st, q, dn) {
   const seen = q.maxD >= DWALL - 1e-4, lead = '<div class="mono"><span>■ ' + w('cq.k') + '</span>' + (st !== 'done' && ['fit', 'knee', 'guess'].filter(id => !dn[id]).length > 1 ? '<button type="button" data-a="skip">' + w('cq.skip') + '</button>' : '') + '</div>';
   let s = '';
-  if (st === 'fit') s = lead + '<p>' + w('cq.fit') + ' ' + src('moore-1965') + '</p><div class="row"><input type="range" class="rng" data-a="every" min="0.5" max="4" step="0.25" value="' + q.every + '" aria-label="' + w('cq.fit.aria') + '"><b>' + everyW(q.every) + '</b></div><p class="o">' + fitO(q.every) + '</p>';
+  if (st === 'fit') s = lead + '<p>' + w('cq.fit') + ' ' + src('moore-1965') + '</p><div class="row"><input type="range" class="rng" data-a="every" min="0.5" max="4" step="0.25" value="' + q.every + '" aria-label="' + w('cq.fit.aria') + '"><b>' + everyW(q.every) + '</b></div><p class="o">' + fitO(q.every) + '</p>';
   else if (st === 'knee') s = lead + '<p>' + w('cq.knee') + '</p>' + (q.hz ? '' : '<button type="button" class="pbtn ghost" data-a="hz">' + w('cq.knee.b') + '</button>') + (q.msg === 'knee.no' ? '<p class="o">' + w('cq.knee.no') + '</p>' : '');
   else if (st === 'guess') s = lead + '<p>' + w(seen && !q.guess ? 'cq.guess.seen' : 'cq.guess') + '</p>' + (q.guess ? '<p class="o">' + w('cq.guess.yours', { n: sig(q.guess, 2) }) + '</p>' : seen ? '' : '<button type="button" class="pbtn ghost" data-a="guess">' + w(q.pick === 'guess' ? 'cq.guess.tap' : 'cq.guess.b') + '</button>');
   else s = '<div class="mono"><span>■ ' + w('cq.done.k') + '</span></div><p>' + w('cq.done') + '</p><p class="cqq">' + Q('moore') + '</p>';
-  const res = { fit: '<b>' + w('cq.fit.yes.v') + '</b> ' + w('cq.fit.yes'), 'knee.yes': '<b>' + w('cq.knee.yes.v') + '</b> ' + w('cq.knee.yes') + ' ' + src('clock-stall', 'dual-core-2005'), guess: q.guess ? w('cq.guess.out', guessOut(q)) : '' }[q.msg];
+  const res = { fit: '<b>' + w('cq.fit.yes.v') + '</b> ' + w('cq.fit.yes'), 'knee.yes': '<b>' + w('cq.knee.yes.v') + '</b> ' + w('cq.knee.yes') + ' ' + src('clock-stall', 'dual-core-2005'), guess: q.guess ? w('cq.guess.out', guessOut(q)) : '' }[q.msg];
   return { s: res && (st !== 'done' || q.msg === 'guess') ? '<p class="res">' + res + '</p>' + s : s, res };
 }
 /* every state the band can be in, at its longest */
