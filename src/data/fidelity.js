@@ -160,6 +160,18 @@ export const GUESSES = {
      tiers pass. A parameter of the carry since #618 (path.js ASSUMES): from a tenth of today's guess to ten times it */
   'bond-rate': GUESS('tiers', 'BOND_RATE', [1e8, 1e10])
 };
+/* a wanted poster's own guesses (#732, src/engines/poster.js): how it reads what the carry hands up as a need's trait.
+   They are not the carry's (path.js ASSUMES takes none of them, so they are kept apart from GUESSES) but the poster's
+   choices, each by the engine whose figure it stands in for and where it is set; a guess until a fact or an engine
+   replaces it. A poster lists them beside the carry's guesses that move its band */
+export const POSTER_GUESSES = {
+  /* the need reads the switch's gain at the carry's chip, the energy an instruction (poster.js READ), as its energy trait:
+     the architecture engine's traits never read the switch, and carried on to the mind, fetching from memory takes
+     nearly all of an answer's energy */
+  'need-chip': { f: 'idea', status: 'guess', by: 'arch', at: 'READ' },
+  /* today's computer, the bar every need is won against, keeps today's silicon fin (switch.js START) */
+  'today-fin': { f: 'idea', status: 'guess', by: 'arch', at: 'START' }
+};
 
 /* the guesses of the world's model (#731, src/engines/world.js: can a new kind of computer survive long enough to get
    good?), each by the constant the engine sets and its range, the box its checker (lottery) searches. Beside GUESSES,

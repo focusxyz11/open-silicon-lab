@@ -195,3 +195,62 @@ test('Package bonds and cools your die: its figures are the tiers model\'s, and 
   /* a design that stops the line leaves nothing to package */
   assert.equal(R.madeAt(R.recordOf(null, null), 'pkg').chip.pack, null);
 });
+
+/* ---- the print route, the bond and the cost of a transistor reach your chip's record (#749) ---- */
+/* the plan the record gave the line before #749, to hold every record that asks nothing new equal to it */
+const planBefore = r => { const D = r.designed; return { area: D.die ? D.die.area : null, cells: D.cells.map(x => ({ id: x.id, type: x.type })), masks: D.masks ? { drawn: D.masks.drawn, total: D.masks.total } : null, vias: D.vias, broken: D.broken, late: D.late, pack: { pitch: D.fine.pitch, sink: D.fine.sink, tiers: P.TIERS[D.recipe.shape] || 1 } }; };
+
+test('a record of a chip with backside power passes through the bond, between the wires and Test, with its anneal report', () => {
+  const back = P.stackOf(undefined, { power: 'back' }), r = R.recordOf(back, ok('full')), steps = r.made.map(m => m.step);
+  assert.deepEqual(R.throughOf(r.designed.fine), ['bspdn'], 'backside power is the innovation whose station is the bond');
+  assert.deepEqual(R.bondedOf(r), ['bspdn'], 'and the plan passes through it');
+  assert.deepEqual(steps, ['crystal', 'deposit', 'print', 'etch', 'implant', 'wires', 'bond', 'test', 'pkg']);
+  assert.deepEqual(R.stepsOf(r), steps, 'the record\'s steps name the bond');
+  assert.deepEqual(R.stationsOf(r).map(s => s.id), steps, 'and so do its stations');
+  assert.deepEqual(D.stationsFor(['bspdn']).map(s => s.id), steps);
+  assert.equal(D.stationOf('bond'), D.BONDED);
+  assert.ok(ENGINES[D.BONDED.by], 'the bond runs an engine of the lab');
+  assert.deepEqual([D.BONDED.id, D.BONDED.after, D.BONDED.by], [S.BOND.id, S.BOND.after, S.BOND.by], 'the record\'s bond is the line\'s');
+  /* its report: the anneal against the heat the wires allow, every figure marked */
+  const B = R.madeAt(r, 'bond');
+  assert.deepEqual(B.chip.bonded.through, ['bspdn']);
+  assert.deepEqual(B.report.figures, { anneal: S.BOND.anneal[1], budget: B.chip.bonded.budget });
+  assert.ok(B.report.figures.anneal < B.report.figures.budget && B.report.wrong.length === 0, 'the anneal stays under what the wires allow');
+  for (const k of Object.keys(B.report.figures)) assert.ok(FIDS.includes(B.report.fid[k].f), 'bond ' + k + ': a mark');
+  assert.deepEqual(B.chip.done, steps.slice(0, 7), 'the chip keeps what every step before it did');
+  assert.deepEqual(R.madeAt(r, 'pkg').chip.done, steps);
+  /* the bond adds no cost of its own yet: the carry reading the record is the carry of the stack */
+  assert.deepEqual(r.used, P.carry(back), 'the carry and the record agree');
+  /* kept and made again, it passes through the bond again */
+  assert.deepEqual(R.fromKept(JSON.parse(JSON.stringify(R.keepOf(r)))), r);
+});
+
+test('a record that asks nothing new passes through no bond and equals the record of before', async () => {
+  const A = await import('../src/engines/arch.js');
+  const stacks = [ST, P.stackOf(undefined, { power: 'front' }), P.stackOf(Object.assign({}, A.TODAY, { shape: 'stack', where: 'near' })), P.stackOf(undefined, { metal: 'ruco', tier: 'oxide', route: 'mono' })];
+  for (const st of stacks) for (const [design, care] of [[ok('full'), 1], [ok('alu'), 0], [null, 2]]) {
+    const r = R.recordOf(st, design, care);
+    assert.deepEqual(R.bondedOf(r), []); assert.equal(R.madeAt(r, 'bond'), null, 'no bond');
+    assert.deepEqual(R.stepsOf(r), D.STEPS, 'the eight stations'); assert.equal(R.stationsOf(r), D.STATIONS);
+    assert.deepEqual(r.made, S.runLine(S.bareChip(planBefore(r)), r.care), 'made exactly as before');
+    assert.ok(!('through' in r.made[0].chip.plan) && !('route' in r.made[0].chip.plan) && !('resist' in r.made[0].chip.plan), 'the plan names nothing new');
+  }
+  /* the print route and its resist: not fine settings of the stack yet, so the route is today's */
+  assert.ok(!CHOICES[R.PRINT_FINE.route] && !CHOICES[R.PRINT_FINE.resist], 'no print route or resist among the stack\'s choices yet');
+  assert.deepEqual(R.printOf(EXAMPLE), {}); assert.deepEqual(R.printOf({ route: 'bond' }), {}, 'the memory tier\'s route is not the print\'s');
+  assert.deepEqual(R.throughOf(EXAMPLE), [], 'today\'s chip passes through no bond');
+});
+
+test('the chip rung carries what a billion transistors cost, read from the made report', () => {
+  for (const st of [ST, P.stackOf(undefined, { power: 'back' })]) for (const care of CHOICES.care) {
+    const r = R.recordOf(st, ok('full'), care), T = at(r, 'test').test;
+    assert.ok(Number.isFinite(T.perBillion) && T.perBillion > 0);
+    assert.equal(r.used.rungs.chip.more.die.perBillion, T.perBillion, 'the carry reads Test\'s perBillion, with the die');
+    assert.equal(P.carry(R.withCare(st, care)).rungs.chip.more.die.perBillion, T.perBillion, 'and with no record, the Test station gives the same');
+    assert.ok(!('perBillion' in r.used.rungs.chip.hands), 'a price, not part of the contract the rungs above are made of');
+  }
+  const R0 = R.recordOf(ST, ok('full'), 0), R2 = R.recordOf(ST, ok('full'), 2);
+  const k0 = R0.used.rungs.chip, k2 = R2.used.rungs.chip;
+  assert.notEqual(k0.more.die.perBillion, k2.more.die.perBillion, 'the line\'s care moves what a transistor costs');
+  close(k0.more.die.perBillion / k2.more.die.perBillion, k0.hands.cost / k2.hands.cost, 'as it moves the cost of a good die of the same area');
+});
