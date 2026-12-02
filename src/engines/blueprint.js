@@ -1,4 +1,4 @@
-/* The blueprint's geometry (the first page, src/v2/home.js; data in src/data/blueprint.js). The lab's grid bent into a
+/* The blueprint's geometry (#/blueprint, src/v2/blueprint.js, the first page before Hold; data in src/data/blueprint.js). The lab's grid bent into a
    wheel: around it a chip's life, the loop's six stages, each a sector of 60 degrees with Open at the top and going
    clockwise; inward its scale, a ring for each level from the world at the rim to the atom at the centre. Pure: angles
    in degrees, points in the wheel's own units (its centre at 0,0). */

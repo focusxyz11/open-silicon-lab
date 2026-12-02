@@ -224,7 +224,7 @@ test('the words written for a question at a level are for a lens that lives ther
    map lists none of them */
 test('every world opens from a lens, and nothing lists the eleven', async () => {
   const { WORLD_IDS } = await import('../src/data/worlds.js');
-  const { INDEX } = await import('../src/data/home.js');
+  const { INDEX } = await import('../src/data/stationmap.js');
   const reached = new Set();
   for (const d of DEPTHS) {
     const used = new Set();

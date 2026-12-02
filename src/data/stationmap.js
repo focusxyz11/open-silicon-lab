@@ -1,4 +1,4 @@
-/* The map: the first page (#/). One loop round a chip's life, drawn like a metro map in the lab's blueprint style:
+/* The map of stations (#/stations, drawn by src/v2/stations.js), the first page until 22 November 2026. One loop round a chip's life, drawn like a metro map in the lab's blueprint style:
    design comes down the left (the job to the masks), the masks become matter at tape-out, the factory builds back up
    the right (crystal to the port), the chip is used, and what is learned opens the next idea at the Lab. The middle
    line is scale, a data-centre hall down to an atom. The island (#/island) is one way in from here, not the front door.
@@ -18,7 +18,7 @@
      a station where they fit.
    - WAYS: five ways in, each lighting the lines and stations it is about.
    - PATHS: six ways through the lab by subject, each a few stops in order; NEW: what was added lately; INDEX: every
-     part of the lab by kind, so the first page leads to all of it, not only to the map. */
+     part of the lab by kind, so the page leads to all of it, not only to the map. */
 
 export const MAP = { w: 1000, h: 650 };
 

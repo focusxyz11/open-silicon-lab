@@ -1,4 +1,4 @@
-/* The blueprint: the first page (#/, src/v2/home.js; geometry in src/engines/blueprint.js). One wheel holds the whole
+/* The blueprint (#/blueprint, src/v2/blueprint.js, the first page before Hold; geometry in src/engines/blueprint.js). One wheel holds the whole
    chip innovation ecosystem: around it a chip's life (the loop's six stages), inward its scale (a ring per level, the
    world at the rim, the atom at the centre). A story in six chapters changes what the wheel shows: the whole of it, the
    world it takes, where it is stuck, what comes next, people and AI, and your move.

@@ -1,13 +1,13 @@
-// The station map, the first page until 22 November 2026 (src/data/home.js, src/engines/home.js, src/v2/stations.js): every station is an address of the
+// The station map, the first page until 22 November 2026 (src/data/stationmap.js, src/engines/stationmap.js, src/v2/stations.js): every station is an address of the
 // chip world with words that exist, every challenge is at one station, the core questions are threads through real
 // stations (one starting at each station at most), and the toys behave as they say.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { STATIONS, THREADS, THREAD_WAITS, WAYS, STARTS, TOYS, LINES, PATHS, NEW, INDEX } from '../src/data/home.js';
+import { STATIONS, THREADS, THREAD_WAITS, WAYS, STARTS, TOYS, LINES, PATHS, NEW, INDEX } from '../src/data/stationmap.js';
 import { QUESTIONS } from '../src/data/frame.js';
 import { WORLDS } from '../src/data/worlds.js';
-import * as H from '../src/engines/home.js';
+import * as H from '../src/engines/stationmap.js';
 import { CHALLENGES, viewOfDepth } from '../src/v2/game.js';
 import { doHome } from '../src/engines/way.js';
 import { readWords } from '../scripts/words.mjs';
