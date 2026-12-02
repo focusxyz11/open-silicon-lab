@@ -310,6 +310,27 @@
 .skframe .sk-figs dt { color: var(--muted); }
 .skframe .sk-figs dd { margin: 0; font: 500 15px var(--mono); font-stretch: 85%; }
 .skframe .sk-figs dd.bad { color: var(--bad); }
+/* where its numbers come from (#751, src/v2/stack/source.js): Made from, the model and, at the mind, its two rivals;
+   text panels, each under a hairline, the ids in the mono face, the rung's mark in the model's head */
+.skframe .sk-src { margin: 0 0 14px; padding: 12px 0 0; border-top: 1px solid var(--line); display: grid; gap: 6px; }
+.skframe .sk-src .kicker { margin: 0; }
+.skframe .sk-src p { margin: 0; }
+.skframe .sk-src .small { font-size: 14px; line-height: 1.45; }
+.skframe .sk-src .sk-mk { font-weight: 600; margin-top: 4px; }
+.skframe .sk-pids { list-style: none; margin: 2px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.skframe .sk-pids li { min-width: 0; }
+.skframe .sk-pids li.own { flex-basis: 100%; }
+.skframe .sk-pids .sk-from { flex-basis: 100%; font-size: 13px; color: var(--muted); }
+.skframe .sk-pids :is(a, span) { display: inline-flex; gap: 8px; align-items: baseline; padding: 5px 10px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); text-decoration: none; font-size: 14px; max-width: 100%; }
+.skframe .sk-pids a:hover { border-color: var(--accent); }
+.skframe .sk-pids li.own :is(a, span) { border-color: var(--accent); }
+.skframe .sk-pids b { font-weight: 600; }
+.skframe .sk-pids code { font: 500 13.5px var(--mono); font-stretch: 85%; color: var(--muted); overflow-wrap: anywhere; }
+.skframe .sk-mhead { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 15px; }
+.skframe .sk-src ul:is(.sk-assume, .sk-moves) { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 14px; line-height: 1.45; }
+.skframe .sk-pair2 { margin: 2px 0 2px; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.skframe .sk-pair2 dt { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+.skframe .sk-pair2 dd { white-space: nowrap; text-align: right; }
 .skframe .sk-rungs { display: grid; gap: 6px; justify-items: start; margin: 0 0 12px; }
 .skframe .sk-rungs .chipb span { color: var(--muted); font-weight: 400; }
 /* Ask: what the question is on your stack, before the lab's card of it */
@@ -323,6 +344,9 @@
   .stackv.skcard .sk-foot { gap: 4px; }
   .stackv.skcard[data-level=rung]:not(.sketch) .sk-foot { display: none; }
   .skframe .sk-ctl { gap: 12px; }
+  /* Made from in one flow on a phone: your part, made from, the parts below, wrapping (docs/PHONE.md) */
+  .skframe .sk-pids li.own, .skframe .sk-pids .sk-from { flex-basis: auto; }
+  .skframe .sk-pids :is(a, span) { padding: 4px 8px; gap: 6px; }
 }
 @media (prefers-reduced-motion: reduce) { .stackv *, .stackv *::before { animation: none !important; transition: none !important; } }
 /* two lenses held (#449): the fork's line handle over the top plate; the pair's part of the card (a chain's words, a

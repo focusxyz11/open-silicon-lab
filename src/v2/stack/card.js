@@ -22,6 +22,9 @@ import { askOf } from '../read.js';
 import { RUNG_LENS } from '../../data/frame.js';
 import { RUNGS, rungName } from './model.js';
 import { unOn } from '../../engines/way.js';
+import { stackOf } from '../../engines/path.js';
+import { designNow, SKEY } from '../studio/now.js';
+import { madeOf, madeHtml, modelHtml } from './source.js';
 
 const isRung = k => RUNGS.includes(k);
 const nameOf = k => (isRung(k) ? rungName(k) : k === 'field' ? t('sk.rail.field') : t('sk.title'));
@@ -39,6 +42,10 @@ const FROM = 'osl-stack-from', DO = 'osl-stack-do';
 /* reached from a challenge of Grow an architecture (its door, src/v2/labs/arch.js): the stack opens on its Do (#450) */
 const toGrow = () => { try { const f = sessionStorage.getItem(DO) === 'grow'; sessionStorage.removeItem(DO); return f; } catch (e) { return false; } };
 const fromFirst = () => { try { const f = sessionStorage.getItem(FROM) === 'first'; sessionStorage.removeItem(FROM); return f; } catch (e) { return false; } };
+/* your design, as the studio draws it (src/v2/studio/now.js), worked out again only when the bench or the studio's
+   settings change (building it places and routes it) */
+let DES = { k: null, d: null };
+const designOf = V => { let st = ''; try { st = localStorage.getItem(SKEY) || ''; } catch (e) { /* none kept */ } const k = JSON.stringify((V.S && V.S.bench) || null) + st; if (DES.k !== k) DES = { k, d: designNow(V.S) }; return DES.d; };
 
 export function wear(V, host, view, o = {}) {
   const el = document.createElement('section'); el.className = 'placeui skframe'; host.appendChild(el);
@@ -78,7 +85,12 @@ export function wear(V, host, view, o = {}) {
       const line = dead ? t('sk.card.dead') : S0.why ? S0.why : t(k === 'mind' ? 'sk.card.mind' : 'sk.card.rung', { way: S0.way || rungName(k), up: k === 'mind' ? '' : rungName(RUNGS[RUNGS.indexOf(k) + 1]).toLowerCase(), figs: figs.slice(0, 2).map(x => (x[1] ? x[1] + ' ' : '') + x[0]).join(', ') });
       h += '<p class="line">' + esc(line) + '</p>' + R;
       if (figs.length) h += '<dl class="sk-figs">' + figs.map(x => '<dt>' + esc(x[0]) + '</dt><dd' + (x[2] ? ' class="bad"' : '') + '>' + esc(x[1]) + '</dd>').join('') + '</dl>';
-      if (f && !dead) h += '<p class="small sk-fidl">' + (f.status === 'guess' ? statusMark('guess') : fidMark(f)) + '</p>';
+      /* where its numbers come from (#751, src/v2/stack/source.js): the parts they are read off, by id, and the model
+         that carries them, its card carrying the rung's mark; the lab's sketch of another recipe is made of no design */
+      if (!dead) {
+        const M = madeOf(stackOf(sh.g, sh.F, sh.need), sh.mine ? designOf(V) : null, sh.Y.R, k), md = f && f.by ? modelHtml(k, f, { phone: phone() }) : '';
+        h += madeHtml(M, { mine: sh.mine, phone: phone() }) + (md || (f ? '<p class="small sk-fidl">' + (f.status === 'guess' ? statusMark('guess') : fidMark(f)) + '</p>' : ''));
+      }
     }
     fr.dock.innerHTML = h;
   }
