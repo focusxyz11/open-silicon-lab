@@ -212,6 +212,7 @@ export default async function run() {
   await mended();
   await earned();
   await moved();
+  await cardEnd();
 }
 
 /* the address says where the camera is, and what you did is kept (#418, #419): a block and a year are written into the
@@ -676,4 +677,22 @@ async function moved() {
     else if (got.moved !== want || got.said !== want || got.bar !== (want ? '1/4' : '0/4')) problems.push(tag + ': with ' + what + ' kept, the front ' + (want ? 'does not move' : 'moves') + ' (' + JSON.stringify(got) + ')');
     await mp.close();
   }
+}
+
+/* on a phone a wall's card ends with room for the way back to the whole chip (#776): the distance wall's card scrolled
+   to its end shows its last chip of what people are trying clear of "The whole chip" */
+async function cardEnd() {
+  const { browser3d, base, problems } = S, tag = 'home: a wall card\'s end on a phone';
+  const ctx = await browser3d.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, colorScheme: 'light' });
+  const ep = await ctx.newPage(); ep.on('pageerror', e => problems.push(tag + ': ' + e.message));
+  await ep.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.removeItem('osl-hold'); } catch (e) { /* no storage */ } });
+  await ep.goto(base + 'index.html#/hold/distance');
+  const got = await ep.waitForFunction(() => { const H = window.__hold; if (!H || !H.state().laid) return false; const s = H.state(); if (s.cur !== 'distance' || s.fly) { if (!s.fly) H.go('distance'); return false; }
+    const card = document.querySelector('#hd-root .sec[data-id="distance"] .card'), b = document.querySelector('#hd-root .b-whole'); if (!card || !b) return false;
+    const chips = [...card.querySelectorAll('.w-ways .chips button')].filter(c => c.getBoundingClientRect().width), r = b.getBoundingClientRect(); if (!chips.length || r.width < 40) return false;
+    card.scrollTop = card.scrollHeight; if (card.scrollTop + card.clientHeight < card.scrollHeight - 1) return false;
+    const c = chips[chips.length - 1].getBoundingClientRect(), clear = c.bottom <= r.top || c.right <= r.left;
+    return clear || { chip: [c.left, c.top, c.right, c.bottom].map(Math.round), button: [r.left, r.top, r.right, r.bottom].map(Math.round) }; }, null, { timeout: 30000 }).then(h => h.jsonValue(), () => null);
+  if (got !== true) problems.push(tag + ': scrolled to its end, the distance wall\'s last chip lies under "The whole chip"' + (got ? ' (' + JSON.stringify(got) + ')' : ' (or the card never came)'));
+  await ctx.close();
 }
