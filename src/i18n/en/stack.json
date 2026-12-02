@@ -511,5 +511,16 @@
  "sk.ev.beol": "the wiring's heat limit",
  "sk.ev.bond": "the energy a bond costs a bit",
  "sk.ev.trip": "how short the trip to the memory gets",
- "sk.ev.source": "source"
+ "sk.ev.source": "source",
+ "sk.ctl.power": "How the chip is fed",
+ "sk.power.front": "From the front",
+ "sk.power.front.d": "Power comes down through the same layers of wiring as the signals, as in today's chips.",
+ "sk.power.back": "From the back",
+ "sk.power.back.d": "Power comes in through the back of the silicon, leaving the front wiring to the signals.",
+ "sk.power.catch.front": "Today's way: power and signals share the wiring above the switches, and some voltage is lost on the way down.",
+ "sk.power.catch.back": "The catch: the wafer is bonded to a carrier, flipped and thinned (the bond station), which costs a step, and the hottest spots run hotter with the silicon thinned under them.",
+ "sk.ev.bspdn.test": "backside power on a test chip",
+ "sk.ev.bspdn.claim": "what the maker says it gives",
+ "sk.ev.bspdn.heat": "its heat price",
+ "sk.ev.bspdn.cost": "what the extra step costs a wafer"
 }

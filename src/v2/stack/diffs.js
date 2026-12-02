@@ -37,7 +37,7 @@ export function sideOf(m) {
 /* the block's memory tier, as a carry holds it: its matter and route, or null */
 const tierAt = R => { const F = R && R.fine; return F && F.tier && F.tier !== 'none' ? { mat: F.tier, route: F.route } : null; };
 const sameTier = (a, b) => (!a && !b) || (!!a && !!b && a.mat === b.mat && a.route === b.route);
-/* what the change rests on, when the dial let go was the memory tier's (or the switch's matter): [{ kind, what }] with
+/* what the change rests on, when the dial let go was the memory tier's, the chip's power from the back (or the switch's matter): [{ kind, what }] with
    kind a fact's kind (reported, claim, estimate, projection), 'source' while the facts have not arrived, or 'guess' */
 export function evidenceOf(Ra, Rb) {
   if (!Ra || !Rb) return [];
@@ -49,6 +49,11 @@ export function evidenceOf(Ra, Rb) {
     if (tb.route === 'mono') fact('beol-heat', t('sk.ev.beol'));
     else fact('hybrid-bond-pjbit', t('sk.ev.bond'));
     if (ok) out.push({ kind: 'guess', what: t('sk.ev.trip') });
+  } else if (Ra.fine && Rb.fine && Ra.fine.power !== Rb.fine.power && Rb.fine.power === 'back') {
+    /* power fed from the back (#748, the innovation bspdn): a test chip measured, the maker's claim, the heat it costs, and
+       the wafer cost, which is the model's guess (src/data/inventions.js) */
+    fact('bspdn-powervia-test', t('sk.ev.bspdn.test')); fact('bspdn-a16-gains', t('sk.ev.bspdn.claim')); fact('bspdn-heat', t('sk.ev.bspdn.heat'));
+    out.push({ kind: 'guess', what: t('sk.ev.bspdn.cost') });
   } else if (Ra.fine && Rb.fine && Ra.fine.mat !== Rb.fine.mat) {
     const M = SW.materialOf(Rb.fine.mat);
     if (M && M.fact) fact(M.fact, t('sw.mat.' + M.id)); else if (Rb.fine.mat === 'own') out.push({ kind: 'guess', what: t('sk.mat.own') });

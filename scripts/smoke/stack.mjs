@@ -376,6 +376,7 @@ export default async function run() {
   await ghost();
   await yourSwitch();
   await ripple();
+  await backPower();
   await evidence();
 }
 
@@ -534,6 +535,28 @@ async function yourSwitch() {
   await yp.close();
 }
 
+/* how the chip is fed (#748): at the chip rung, power from the back (the innovation bspdn) is a choice in the card's Do,
+   its catch said under it; choosing it changes the chip rung's figures the carry computes, and what moved most names it
+   with its evidence, a guess among it. Desktop at night */
+async function backPower() {
+  const { browser3d, base, problems } = S;
+  const tag = 'stack: power from the back', bp = await browser3d.newPage({ viewport: { width: 1280, height: 820 }, colorScheme: 'dark', reducedMotion: 'reduce' });
+  bp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+  await bp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-stack'); localStorage.removeItem('osl-lang'); } catch (e) { /* no storage */ } });
+  await bp.goto(base + 'index.html#/stack/chip');
+  const open = await bp.waitForFunction(() => { const v = window.__stack; if (!v || v.busy()) return false;
+    if (v.view.level !== 'rung' || v.view.i !== 4) { v.goRung(4); return false; }
+    const d = document.querySelector('#stackv .skframe .modes3 [data-mode="do"]'); if (d && d.getAttribute('aria-selected') !== 'true') { d.click(); return false; }
+    return !!document.querySelector('#stackv .sk-ctl [data-k="power"][data-v="back"]') && !!document.querySelector('#stackv .sk-ctl .sk-catch'); }, null, { timeout: 40000, polling: 500 }).then(() => true, () => false);
+  if (!open) { problems.push(tag + ': the chip rung does not offer how the chip is fed, with its catch, in its controls'); await bp.close(); return; }
+  const front = await bp.evaluate(() => window.__stack.carry().R.rungs.chip.hands.clock);
+  const back = await bp.waitForFunction(was => { const v = window.__stack, D = v.diffs();
+    if (v.S.F.power !== 'back' || !D.on || !D.items.length) { if (v.S.F.power === 'back') v.setFine('power', 'front'); const b = document.querySelector('#stackv .sk-ctl [data-k="power"][data-v="back"]'); if (b && !v.busy()) b.click(); return null; }
+    const R = v.carry().R, first = D.items[0];
+    return R.fine.power === 'back' && R.rungs.chip.hands.clock > was && first.ev.includes('guess') && first.ev.length >= 3 ? D.items.map(d => d.rung) : null; }, front, { timeout: 30000, polling: 700 }).then(r => r.jsonValue(), () => null);
+  if (!back) problems.push(tag + ': power from the back does not speed the chip and show what moved most with its evidence and a guess among it: ' + await bp.evaluate(() => JSON.stringify(window.__stack.diffs())));
+  await bp.close();
+}
 /* the ripple (#694): an innovation applied is a dial let go on the rung it enters. On the block, its memory built in place
    on the logic as a tier of molybdenum disulfide: what moved most names the ripple (the machine's and the mind's pace up,
    each marked better) and the evidence it rests on, a guess among it; silicon in the same place is refused (its anneal
