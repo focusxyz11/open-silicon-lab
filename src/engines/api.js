@@ -392,6 +392,46 @@ export function architectureField() {
     how: t('api.field.how'), note: t('api.untrusted')
   };
 }
+/* ---- frontier (#730; the port's purpose, decided 1 December 2026, #687: where people and agents work on what nobody
+   has answered yet). Every open edge of the lab in one call, so an agent starts at the edges, not at a visitor's tour:
+   the plan's pieces and the designs no break has tried, the questions asked and the stops nobody has asked under, the
+   puzzles, the switch front and the block's front, the architecture field's niches and open needs, and the reports not
+   yet fixed. Each edge says its state (untried: no attempt yet; tried: attempts and none standing; holding: an attempt
+   or a design stands, to be beaten or broken; broken: what stood was broken, or something does not work) and the tool
+   that works on it. Read from the entries alone, like everything here; a few per kind, with the counts, so an agent's
+   context is not flooded ---- */
+export const EDGE_KINDS = Object.freeze(['plan', 'question', 'puzzle', 'switch', 'front', 'niche', 'need', 'report']);
+const EDGE_STATES = ['untried', 'broken', 'tried', 'holding'], PER_KIND = 5;
+export function frontierOf(a = {}, W = settled()) {
+  const kind = a && typeof a === 'object' ? a.kind : undefined;
+  if (kind != null && !EDGE_KINDS.includes(kind)) return { ok: false, reason: t('api.edge.kind'), kinds: EDGE_KINDS.slice() };
+  const E = [], add = (k, id, where, state, tool, args, why) => E.push({ id, kind: k, where, state, tool, args, why });
+  frontier(W).forEach(f => {
+    if (f.kind === 'build') add('plan', 'build.' + f.piece, f.piece, (W.pieces[f.piece] || []).length ? 'broken' : 'untried', 'propose_design', { need: f.piece }, t('build.need.' + f.piece + '.d'));
+    else if (f.kind === 'engine') add('plan', 'engine.' + f.piece, f.piece, 'untried', 'list_plan', {}, t('api.edge.engine'));
+    else if (f.kind === 'break') add('plan', 'break.' + f.of, f.piece, 'holding', 'propose_break', { design: f.of }, t('api.open.break'));
+    else if (f.kind === 'ask') add('question', 'ask.' + f.q, f.at, f.work ? 'tried' : 'untried', 'propose_question', { at: f.at, under: f.q }, W.byId[f.q].q);
+    else if (f.kind === 'puzzle') add('puzzle', 'puzzle.' + f.puzzle, f.puzzle, !f.attempts ? 'untried' : f.best ? 'holding' : 'tried', 'submit_attempt', {}, t('api.open.puzzle'));
+    else if (f.kind === 'report') add('report', 'report.' + f.of, f.at, 'broken', 'look', { at: f.at }, W.byId[f.of].words);
+  });
+  /* the stops nobody has asked under: a question the lab puts there with no question entry naming it */
+  const asked = new Set(W.entries.filter(e => e.kind === 'question').map(e => e.at + '/' + (e.under || '')));
+  DEPTHS.forEach(d => stopsAt(d).filter(k => !asked.has(d + '/' + k)).forEach(k => add('question', 'stop.' + d + '.' + k, d, 'untried', 'propose_question', { at: d, under: k }, t('stop.' + k + '.q'))));
+  const sw = switchAttemptsAt(W);
+  add('switch', 'switch.front', 'switch', sw.length ? 'holding' : 'untried', 'try_switch', {}, t('api.edge.switch'));
+  const front = frontAttemptsAt(W, FRONT, frontScore(geoEffFront()));
+  add('front', 'front.' + FRONT, 'block', front.length ? 'holding' : 'untried', 'submit_front', {}, t('api.edge.front'));
+  const F = architectureField();
+  F.niches.filter(n => n.champion || n.untried > 0).forEach(n => add('niche', 'niche.' + n.need + '.' + n.genesFromToday, n.need, n.champion ? 'holding' : 'untried', 'grow_architecture', {}, t('api.edge.niche', { need: t('ar.need.' + n.need), d: n.genesFromToday, n: n.untried })));
+  F.purposes.filter(p => !p.wonBy).forEach(p => add('need', 'need.' + p.purpose, p.purpose, p.closest > 0 ? 'tried' : 'untried', 'submit_architecture', {}, t('api.edge.need', { name: p.name })));
+  const all = kind ? E.filter(e => e.kind === kind) : E;
+  const counts = Object.fromEntries(EDGE_KINDS.map(k => [k, Object.fromEntries(EDGE_STATES.map(s => [s, all.filter(e => e.kind === k && e.state === s).length]))]));
+  /* untried first, then what broke, what was tried, what holds; within a state, the order each source gives (the
+     ledger's pull for the plan and the questions asked) */
+  const shown = EDGE_KINDS.flatMap(k => all.filter(e => e.kind === k).sort((x, y) => EDGE_STATES.indexOf(x.state) - EDGE_STATES.indexOf(y.state)).slice(0, kind ? 40 : PER_KIND))
+    .sort((x, y) => EDGE_STATES.indexOf(x.state) - EDGE_STATES.indexOf(y.state));
+  return { edges: shown, count: all.length, counts, kinds: EDGE_KINDS.slice(), how: t('api.edge.how'), note: t('api.untrusted') };
+}
 /* the agents' forks for the state a history reaches (after its first year, as in the lab): each one gene changed,
    worked out by the engine, with the history that takes it. They propose; whoever runs them decides */
 export function archForks(a = {}) {
