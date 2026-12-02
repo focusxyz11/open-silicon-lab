@@ -479,6 +479,18 @@ async function verdict() {
     if (!got) problems.push(tag + ': letting the voltage go at 1 V does not stand a verdict with a wall and the machine\'s cost: ' + await vp.evaluate(() => JSON.stringify(window.__stack && window.__stack.verdict())));
     else if (got.verdict !== 'moved' || got.by !== 'heat' || !got.stands || !got.seen || !got.red || !got.line)
       problems.push(tag + ': at 1 V the verdict is not drawn both ways (its heat a wall standing on the machine, the machine\'s instructions a second in red on its rung, the line said): ' + JSON.stringify(got));
+    /* on a phone (#821): the wall's name stands clear of every plate but its own rung's (the mind's above all), and the
+       verdict's line under the atom clears the atom plate's lower edge, with a gap of 2 px at least */
+    if (got && w < 500) {
+      const fit = await vp.waitForFunction(() => { const v = window.__stack, D = v.verdict(); if (!v || v.busy() || !D || Math.abs(v.S.F.V - 1) > 1e-6) { if (v && !v.busy()) { v.setFine('V', 0.7); v.letGo('V', 1); } return null; }
+        const RK = ['atom', 'switch', 'gate', 'block', 'chip', 'machine', 'mind'], P = v.plates(), b = document.querySelector('#stackv').getBoundingClientRect(), tag = document.querySelector('#stackv .sk-vd-wall:not(.was)'), line = document.querySelector('#stackv .sk-vd-line');
+        if (!D.on || P.length !== 7 || !tag || !line || !tag.getBoundingClientRect().width) return null;
+        const t = tag.getBoundingClientRect(), l = line.getBoundingClientRect(), own = RK.indexOf(tag.dataset.rung), hit = [];
+        P.forEach((p, i) => { if (i === own) return; const x0 = p.x + b.left, x1 = p.x + p.w + Math.max(0, p.skew) + b.left, y0 = p.y - p.d + b.top, y1 = p.y + b.top;
+          if (t.left < x1 && t.right > x0 && t.top < y1 + 2 && t.bottom > y0 - 2 && !(t.top >= y1 + 2 || t.bottom <= y0 - 2)) hit.push(RK[i]); });
+        const atom = P[0].y + b.top; return { hit, gap: Math.round(l.top - atom), own: tag.dataset.rung }; }, null, { timeout: 30000, polling: 700 }).then(r => r.jsonValue(), () => null);
+      if (!fit || fit.hit.length || fit.gap < 2) problems.push(tag + ': on a phone the wall\'s name covers another rung\'s plate, or the verdict line does not clear the atom plate by 2 px: ' + JSON.stringify(fit));
+    }
     await vp.close();
   }
 }

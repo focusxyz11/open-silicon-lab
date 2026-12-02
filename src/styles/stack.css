@@ -531,7 +531,7 @@
 .stackv .sk-vd-cost.none { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--muted) 40%, transparent); color: var(--muted); }
 .stackv .sk-vd-cost.ph { transform: translate(-100%, -50%); padding: 2px 7px; font-size: 11px; }
 .stackv .sk-vd-cost.ph span, .stackv .sk-vd-cost.ph small { display: none; }
-@media (max-width: 759px) { .stackv .sk-vd-line em { display: none; } .stackv .sk-vd-line { font-size: 11.5px; padding: 5px 12px; border-radius: 14px; width: auto; } .stackv .sk-vd-line b { font-size: 12.5px; } }
+@media (max-width: 759px) { .stackv .sk-vd-line em { display: none; } .stackv .sk-vd-line { font-size: 11.5px; padding: 5px 12px; border-radius: 14px; } .stackv .sk-vd-line b { font-size: 12.5px; } }
 .stackv .sk-vd-tag[data-off=up] b::before { content: '↑ '; }
 .stackv .sk-vd-tag[data-off=down] b::before { content: '↓ '; }
 .stackv .sk-vd-cost.short span, .stackv .sk-vd-cost.short small { display: none; }

@@ -61,7 +61,7 @@ export function mountVerdict(root) {
     const op = lvl === 'rung' && !ph ? PL[at] : null, tp = op || PL[RUNGS.length - 1], room = vw - right, lw = line.offsetWidth || 0;
     line.style.maxWidth = (ph ? vw - 32 : Math.min(720, room - 32)) + 'px';
     line.style.left = (ph ? vw / 2 : clamp(tp.x + (tp.w + tp.skew) / 2, 16 + lw / 2, room - 16 - lw / 2)) + 'px';
-    line.style.top = (ph ? Math.min(PL[0].y + 14, vh - bot - 4) : op ? Math.min(op.y + 26, vh - bot - 30) : top - 4) + 'px';
+    line.style.top = (ph ? PL[0].y + 8 : op ? Math.min(op.y + 26, vh - bot - 30) : top - 4) + 'px';
     /* a rung out of the picture holds its wall's name and its cost at the edge it lies beyond, an arrow saying which (on a
        phone they wait until the rung is back in the picture) */
     const lo = top + (ph || op ? 4 : 34), hi = vh - bot - 6, edge = (el, y) => { const off = y < lo ? 'up' : y > hi ? 'down' : ''; el.dataset.off = off; return clamp(y, lo, hi); };
@@ -69,13 +69,13 @@ export function mountVerdict(root) {
     tags.querySelectorAll('.sk-vd-tag').forEach(el => {
       const i = RUNGS.indexOf(el.dataset.rung), p = PL[i]; if (!p) return;
       if (el.classList.contains('sk-vd-wall')) {
-        const f = Math.max(0, Math.min(1, +el.dataset.pace)), was = el.classList.contains('was'), H = Math.max(18, p.d * 0.9);
+        const up = ph && PL[i + 1], f = Math.max(0, Math.min(1, +el.dataset.pace)), was = el.classList.contains('was'), H = Math.max(18, p.d * 0.9);
         const fx = p.x + f * p.w, bx = fx + p.skew, by = p.y - p.d;
         /* the part the wall takes off, hatched; the wall standing on the plate */
         if (!was) { const cut = document.createElementNS(SVG, 'polygon'); cut.setAttribute('points', [[fx, p.y], [p.x + p.w, p.y], [p.x + p.w + p.skew, by], [bx, by]].map(q => q.join(',')).join(' ')); cut.setAttribute('class', 'sk-vd-cut'); svg.appendChild(cut); }
         const w = document.createElementNS(SVG, 'polygon'); w.setAttribute('points', [[fx, p.y], [bx, by], [bx, by - H], [fx, p.y - H]].map(q => q.join(',')).join(' ')); w.setAttribute('class', 'sk-vd-wallp'); if (was) w.classList.add('was'); w.dataset.rung = el.dataset.rung; svg.appendChild(w);
         el.classList.toggle('ph', ph);
-        el.style.left = (ph ? Math.min(Math.max(fx + p.skew / 2, 70), vw - 70) : bx + 10) + 'px'; el.style.top = edge(el, ph ? p.y - H - 12 : by - H + 8) + 'px';
+        el.style.left = (ph ? Math.min(Math.max(fx + p.skew / 2, 70), vw - 70) : bx + 10) + 'px'; el.style.top = edge(el, ph ? Math.max(p.y - H - 12, up ? up.y + 6 + (el.offsetHeight || 20) / 2 : 0) : by - H + 8) + 'px';
         el.style.visibility = ph && el.dataset.off ? 'hidden' : '';
       } else {
         el.classList.toggle('ph', ph);
