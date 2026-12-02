@@ -73,7 +73,9 @@ export const AREAS = {
     /* a gallery of frontier ideas, and which machine fits which job (waiting for a view, src/data/waiting-words.json) */
     'para',
     /* one way through, the p-n junction (#683) */
-    'jn'],
+    'jn',
+    /* coupled spins that settle store memories, a prototype (#803) */
+    'settle'],
   blueprint: ['bp'],
   /* Hold, the first page (src/v2/hold.js) */
   hold: ['hd'],

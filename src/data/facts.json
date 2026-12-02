@@ -3588,6 +3588,18 @@
    "url": "https://www.imec-int.com/en/articles/superconducting-digital-technology-revolutionize-ai-and-machine-learning-roadmap",
    "value": "About 2×10⁻²⁰ J per switching event",
    "verified": "2026-11-30"
+  },
+  {
+   "id": "hopfield-capacity",
+   "topic": "neuro",
+   "detail": "A fully connected Hopfield network storing random patterns by the Hebbian rule stops recalling them when it holds more than about 0.138 patterns per spin, for large networks with little noise. Hopfield (1982) had estimated about 0.15 from simulations. A refereed paper (Physical Review Letters 55, 1530).",
+   "kind": "peer",
+   "label": "How many memories coupled spins hold",
+   "source": "Amit, Gutfreund and Sompolinsky (Physical Review Letters)",
+   "status": "new",
+   "url": "https://doi.org/10.1103/PhysRevLett.55.1530",
+   "value": "About 0.14 patterns per spin",
+   "verified": "2026-12-02"
   }
  ],
  "changes": [

@@ -1294,5 +1294,8 @@
  "game.ch.machine-radio.why": "The signals around a radio change in nanoseconds, so the parts that find and pull one out must reshape as fast. What does hardware look like when its job changes faster than software can?",
  "game.ch.pipeline.t": "No tick wasted",
  "game.ch.pipeline.goal": "Six instructions flow through a five-stage pipeline. Run them at 2 billion instructions a second or more, on at most 25 W.",
- "game.ch.pipeline.why": "A pipeline is how a chip does more without a faster clock: it overlaps the steps of many instructions. But an instruction that needs a result not ready yet must wait, and the pipeline fills with bubbles, ticks paid for in power that do nothing. How to cut the work into stages, and how to keep them busy, is where a computer's architecture shows."
+ "game.ch.pipeline.why": "A pipeline is how a chip does more without a faster clock: it overlaps the steps of many instructions. But an instruction that needs a result not ready yet must wait, and the pipeline fills with bubbles, ticks paid for in power that do nothing. How to cut the work into stages, and how to keep them busy, is where a computer's architecture shows.",
+ "game.ch.settle.t": "Spins that remember",
+ "game.ch.settle.goal": "Store at least 0.1 patterns per spin and still recall in 90 of 100 histories. Then try neighbours only.",
+ "game.ch.settle.why": "A memory chip keeps each bit apart and spends energy keeping it exact. Coupled spins do the opposite: they pull on one another until they settle, and what they settle into can be a memory. The same physics makes a magnet. It is where AI-native and physics-native meet: a network that remembers by settling, as a material would."
 }

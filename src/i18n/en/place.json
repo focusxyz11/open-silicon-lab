@@ -851,5 +851,6 @@
  "society.does.asked": {
   "one": "asked {n} on a question's map",
   "other": "asked {n} on a question's map"
- }
+ },
+ "grow.way-settle": "beside the Lab, a square of tiles lit as one pattern, a few the other way"
 }

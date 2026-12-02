@@ -51,7 +51,7 @@ export const ENGINES = {
   timing: 'src/engines/timing.js', rules: 'src/engines/rules.js', arch: 'src/engines/arch.js', path: 'src/engines/path.js',
   floorplan: 'src/engines/floorplan.js', placer: 'src/engines/placer.js',
   latch: 'src/engines/latch.js', sensor: 'src/engines/sensor.js', body: 'src/engines/body.js', emerge: 'src/engines/emerge.js',
-  time: 'src/engines/time.js'
+  time: 'src/engines/time.js', settle: 'src/engines/settle.js'
 };
 
 const C = by => ({ f: 'computed', by });
@@ -100,6 +100,8 @@ export const LABS = {
   latch: C('latch'), sensor: C('sensor'),
   /* the pipeline and its stalls: the engine's schedule of the textbook five stages, and the power curve's chip (#676) */
   pipeline: C('clockpower'),
+  /* spins that remember (#803, a prototype): the settle engine's Hopfield spins, checked against the known capacity */
+  settle: C('settle'),
   /* one way through: the junction by the abrupt depletion approximation and the ideal diode, with silicon's breakdown
      field as a round textbook figure; the backward current is the ideal trickle, not a measured leak (#683) */
   diode: C('dope'),

@@ -68,5 +68,7 @@ export const NOT_YET = [
   'design', 'bet', 'chip', 'life', 'agent', 'aichip', 'analog', 'bench', 'evolve', 'crystal', 'dope', 'fabline', 'etch',
   'litho', 'paradigms', 'grover', 'tiers', 'trigger', 'aibuild', 'clockpower', 'aiserve', 'bits', 'redundancy', 'mortal',
   'errors', 'riscv', 'halt', 'thousand', 'search', 'listen', 'corearch', 'machine', 'plan', 'noise', 'lens', 'strands',
-  'timing', 'rules', 'arch', 'floorplan', 'placer', 'latch', 'sensor', 'body', 'emerge', 'time'
+  'timing', 'rules', 'arch', 'floorplan', 'placer', 'latch', 'sensor', 'body', 'emerge', 'time',
+  /* spins that remember, a prototype (#803) */
+  'settle'
 ];
