@@ -41,13 +41,20 @@ test('every thread has the ten parts, a Mermaid map, its pictures beside it, and
   }
 });
 
-test('the threads are as make.mjs writes them: edit branches.mjs, never a thread', async () => {
+test('the threads are as make.mjs writes them: edit the branches\' home or start.mjs, never a thread', async () => {
   const { thread } = await import('../docs/discuss/make.mjs');
   for (const id of IDS) assert.equal(readFileSync(new URL(id + '.md', DIR), 'utf8'), thread(id), id + '.md differs from make.mjs: run node docs/discuss/make.mjs');
 });
 
+/* the living map (#757): the one link is Add to this question, a new post in the core questions' discussions with the
+   question filled in, opened apart */
 test('each card has one Discuss link, to the core questions\' discussions', async () => {
   const { cardHtml, DISCUSS } = await import('../src/v2/qcard.js');
-  assert.match(DISCUSS, /\/discussions\//);
-  for (const id of IDS) assert.equal(cardHtml(id).split('href="' + DISCUSS + '"').length - 1, 1, id);
+  assert.match(DISCUSS, /\/discussions\/.*category=core-questions/);
+  for (const id of IDS) {
+    const h = cardHtml(id);
+    assert.equal(h.split('href="' + DISCUSS).length - 1, 1, id);
+    assert.equal((h.match(/href="[^"]*\/discussions/g) || []).length, 1, id + ': no other link to the discussions');
+    assert.match(h, new RegExp('href="' + DISCUSS.replace(/[.?]/g, '\\$&') + '[^"]*" target="_blank" rel="noopener"'), id + ': opened apart');
+  }
 });

@@ -251,12 +251,27 @@ front kept in the ledger, each a point on its chart, are a task of their own.
 Each core question has one GitHub discussion in the category *Core questions* (#663), drafted as files in
 `docs/discuss/` (`<id>.md`, written by `docs/discuss/make.mjs` from the card's words, the meetings, the field's questions
 and an authored set of branches; pictures taken from the cards by `docs/discuss/capture.mjs`) and posted only when the
-owner runs *Post discussions*. They are an **inbox** (plan #672): the community's real form is to be a living question
-map inside the lab, on each card (#684). Each thread has the same ten parts, its map drawn in Mermaid (the question, its
+owner runs *Post discussions*. They are an **inbox** (plan #672): the community's real form is the living question map
+inside the lab, on each card (below). Each thread has the same ten parts, its map drawn in Mermaid (the question, its
 branches, the questions it meets), and never an answer; the reply form (`.github/DISCUSSION_TEMPLATE/core-questions.yml`)
-asks for something noticed, something tried, or a question behind the question, and which branch it touches. Each card
-(`#/q/<id>`) has a *Discuss* link to the category (`qc.ui.discuss`). The twice-monthly review turns the questions behind
-the question that keep coming back into new branches (`docs/discuss/README.md`).
+asks for something noticed, something tried, or a question behind the question, and which branch it touches. The
+twice-monthly review turns the questions behind the question that keep coming back into new branches
+(`docs/discuss/README.md`).
+
+## The living map, on every card
+
+Since 2 December 2026 (#757, from #684's prototype) every card (`#/q/<id>`) has a band of its own under its six parts:
+**the living map**. The question at the root; its branches, three to six sub-questions each with its question
+(`MAP` in `src/data/cards.js`, words `qc.map.<id>.b.*`: the one home the discussions read too); a branch the askings
+grew, dashed; then the questions it meets. On each branch the marks people placed, read from the ledger: what they
+**noticed** (a blue dot), **tried** (an amber diamond) or **asked** (a dashed ring), each at the lab address where it
+happened (`src/engines/ledger.js` `mapOf`; the kinds: `docs/reviews/community.md`). A branch tapped opens its question
+and the questions under it; a mark tapped is read with its words, who and *Where it happened*; on a desktop the reading
+sits beside the tree, on a phone under it; the address names what is read (`?branch=<id>`, `?note=<entry>`). With no
+entries yet, the map says so plainly. *Add to this question* is the card's one link to the discussions, a new post
+filled with the question, and the branch and place being read; the site writes nothing. Never an answer: the map
+holds only what was noticed, tried or asked. Marks on the level's picture (the prototype's `notePins`) are left for a
+follow-up.
 
 ## On the map
 

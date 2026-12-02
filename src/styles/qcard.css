@@ -240,3 +240,93 @@ body:has(#qcard:not([hidden])) .bar .loop { visibility: hidden; }
   .c2q .qc-say { margin: 18px 16px 0; }
   .c2q .qc-inlab { padding: 16px; grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ================= The living map (#757, from #684's prototype) =================
+   A band of its own under the card's six parts, in the card language: the mono kind line, the serif ask, body 15/1.5,
+   one arrival, nothing moves. The question at the root, its branches on one stem (a branch the askings grew dashed in
+   the lens's amber), then the questions it meets with their icons; on each branch the marks people placed, by kind:
+   noticed a filled dot in the lab's blue, tried a diamond in the amber, asked a dashed ring with a question mark. What
+   is tapped is read beside the tree on a desktop (the reading stays in view while the tree scrolls), under it below
+   761 px; Add to this question is the one way out. */
+.qc-card.c2q { grid-template-areas: 'alone' 'map' 'text' 'inlab'; }
+.qc-map { grid-area: map; scroll-margin-top: 84px; margin-top: 28px; border: 1px solid var(--line); border-radius: var(--c2-r); background: var(--panel); padding: 24px 28px 26px; }
+button.qc-go { background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+.qm-head { display: flex; flex-direction: column; gap: 6px; margin-bottom: 18px; }
+.qm-head h2 { margin: 0; font: var(--c2-ask-q); color: var(--ink); }
+.qm-lede { margin: 0; font: var(--c2-body); color: var(--muted); max-width: 46em; text-wrap: pretty; }
+.qm-key { margin: 4px 0 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font: var(--c2-meta); color: var(--muted); }
+.qm-key span { display: inline-flex; align-items: center; gap: 7px; }
+.qm-body { display: grid; grid-template-columns: minmax(0, 700px) 360px; justify-content: space-between; gap: 36px; align-items: start; }
+.qm-root { margin: 0; display: flex; align-items: center; gap: 10px; font: 600 15px/1.3 var(--sans); }
+.qc-map { --qm-stem: color-mix(in srgb, var(--ink) 24%, transparent); }
+.qm-bs { list-style: none; margin: 0 0 0 14px; padding: 2px 0 0; }
+.qm-b { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 14px; align-items: center; padding: 3px 0 3px 22px; }
+/* the stem: each branch carries its own piece of it, and the last ends at its twig */
+.qm-b::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; border-left: 1.5px solid var(--qm-stem); pointer-events: none; }
+.qm-b:last-child::before { display: none; }
+.qm-twig { position: absolute; left: 0; top: 0; width: 18px; height: 24px; border-left: 1.5px solid var(--qm-stem); border-bottom: 1.5px solid var(--qm-stem); border-bottom-left-radius: 10px; pointer-events: none; }
+.qm-bt { display: flex; flex-direction: column; gap: 2px; min-width: 0; text-align: left; background: transparent; border: 1px solid transparent; border-radius: 10px; padding: 7px 10px; margin-left: -4px; color: var(--ink); cursor: pointer; font: inherit; }
+.qm-bt:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.qm-bt:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.qm-b.on .qm-bt { border-color: color-mix(in srgb, var(--c2-q) 60%, transparent); background: color-mix(in srgb, var(--c2-q) 9%, transparent); }
+.qm-bt b { font: 600 14.5px/1.3 var(--sans); display: inline-flex; align-items: center; gap: 7px; }
+.qm-bt b svg { width: 15px; height: 15px; flex: none; fill: none; stroke: var(--warm); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.qm-bq { font: italic 400 15px/1.38 var(--serif); color: color-mix(in srgb, var(--ink) 78%, var(--muted)); text-wrap: pretty; }
+.qm-b.quiet .qm-bt b { color: var(--muted); font-weight: 500; }
+.qm-b.grown .qm-twig { border-left-style: dashed; border-bottom-style: dashed; border-color: var(--c2-q); }
+.qm-b.grown .qm-bt b { color: var(--c2-q); }
+.qm-sub { margin: 18px 0 4px; }
+.qm-meets .qm-bt { padding-top: 5px; padding-bottom: 5px; }
+.qm-meets .qm-bq { font: var(--c2-meta); color: var(--muted); }
+.qm-dots { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; max-width: 210px; }
+.qm-dot { width: 26px; height: 26px; padding: 0; display: inline-grid; place-items: center; border-radius: 50%; border: 1.5px solid var(--line); background: var(--panel-solid); color: var(--muted); font: 700 12px/1 var(--sans); cursor: pointer; font-style: normal; flex: none; }
+i.qm-dot, span.qm-dot { width: 18px; height: 18px; font-size: 10px; cursor: default; }
+.qm-dot.noticed { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+.qm-dot.tried { color: var(--c2-q); border-color: color-mix(in srgb, var(--c2-q) 55%, transparent); border-radius: 6px; }
+.qm-dot.asked { color: var(--ink); border-style: dashed; }
+button.qm-dot:hover, button.qm-dot:focus-visible { border-color: var(--ink); outline: none; }
+.qm-dot.on { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink) 18%, transparent); border-color: var(--ink); }
+.qm-more { height: 26px; padding: 0 8px; border-radius: 13px; border: 1px solid var(--line); background: transparent; color: var(--muted); font: 500 12px/1 var(--mono); cursor: pointer; }
+.qm-more:hover { color: var(--ink); border-color: var(--ink); }
+/* the reading: what was tapped, then the one way out */
+.qm-side { display: flex; flex-direction: column; gap: 16px; position: sticky; top: 76px; }
+.qm-read { border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; background: color-mix(in srgb, var(--bg) 45%, transparent); display: flex; flex-direction: column; gap: 9px; min-height: 108px; }
+.qm-read p, .qm-read ul { margin: 0; }
+.qm-rk { display: flex; align-items: center; gap: 8px; }
+.qm-ask { font: var(--c2-ask-q); font-size: 20px; color: var(--ink); text-wrap: pretty; }
+.qm-say, .qm-hint { font: var(--c2-meta); color: var(--muted); text-wrap: pretty; }
+.qm-empty { font: 600 15px/1.4 var(--sans); color: var(--ink); }
+.qm-pairq { font: italic 400 15.5px/1.4 var(--serif); }
+.qm-sub2 { margin-top: 4px !important; }
+.qm-under { padding: 0 0 0 18px; display: flex; flex-direction: column; gap: 6px; font: italic 400 15px/1.4 var(--serif); }
+.qm-under li::marker { color: var(--c2-q); }
+.qm-list { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.qm-list button { display: flex; gap: 9px; align-items: flex-start; width: 100%; text-align: left; background: transparent; border: 0; border-radius: 8px; padding: 5px 6px; margin-left: -6px; color: var(--ink); font: var(--c2-meta); cursor: pointer; }
+.qm-list button span:last-child { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.qm-list button:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.qm-words { margin: 0; font: var(--c2-body); color: var(--ink); text-wrap: pretty; overflow-wrap: anywhere; }
+.qm-who { font: var(--c2-meta); color: var(--muted); }
+.qm-add { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.qm-on { margin: 0; font: var(--c2-meta); color: var(--ink); overflow-wrap: anywhere; }
+.qm-why { margin: 0; font: var(--c2-meta); color: var(--muted); text-wrap: pretty; }
+@media (max-width: 1080px) {
+  .qc-map { margin: 0; border-radius: 0; border-width: 1px 0 0; padding: 26px 40px 28px; }
+}
+@media (max-width: 760px) {
+  .qm-body { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .qm-side { position: static; }
+}
+/* the phone: the same tree, a little tighter; the questions it meets by name alone; the reading under the tree */
+@media (max-width: 640px) {
+  .qc-map { margin-top: 12px; border-width: 1px; border-radius: var(--c2-r); padding: 18px 16px 20px; }
+  .qm-head h2 { font-size: 20px; }
+  .qm-lede { font-size: 14px; }
+  .qm-bs { margin-left: 12px; }
+  .qm-b { padding-left: 18px; gap: 4px 8px; }
+  .qm-twig { width: 14px; }
+  .qm-bq { font-size: 14.5px; }
+  .qm-meets .qm-bq { display: none; }
+  .qm-dots { max-width: 96px; gap: 4px; }
+  .qm-dot { width: 24px; height: 24px; }
+  .qm-read { padding: 14px 14px; }
+}

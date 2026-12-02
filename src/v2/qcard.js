@@ -24,12 +24,21 @@
    One card language (#686, docs/ONE-WORLD.md §8; the owner's choice from #661's prototype): the card's head is six
    parts, kind, the ask, why it matters, Try, Source and Ways in, styled in src/styles/qcard.css (with the tokens every
    card is to share); above 1080 px the picture first, the card a glass over its left edge and the picture drawn INSET px in, below
-   it the reading first. Its Discuss link (#663) leads to the core questions' discussions, the lab's inbox for them
-   (docs/discuss/). Rebuilt by Claude Opus 5.5 in the nightly build of 1 December 2026.
+   it the reading first. Rebuilt by Claude Opus 5.5 in the nightly build of 1 December 2026.
+
+   The living map (#757, from #684's prototype, docs/prototypes/living-map/NOTE.md): a band of its own under the card's
+   six parts, the community's place on the question. The question at the root, its branches (src/data/cards.js MAP, the
+   one home the discussions read too), a branch the askings grew (dashed), then the questions it meets; on each branch
+   the marks people placed, read from the ledger (src/engines/ledger.js mapOf: noticed, tried, asked). What is tapped
+   is read beside the tree on a desktop, under it on a phone: a branch (its question and the questions under it), or a
+   mark (its words, who, and the way to where it happened); the address says which (?branch=<id>, ?note=<entry>).
+   Never an answer, and the site writes nothing: Add to this question is the one link to the core questions'
+   discussions (#663, the lab's inbox, docs/discuss/), a new post with the question, the branch and the place filled in.
+   The ledger is fetched once, when a card first opens, as the first page's fronts do (src/v2/holdfronts.js ready).
 
    createQCard(stage, { levelHref, still }) → { show(id), hide() }; cardHtml(id, { levelHref, show, been, done }) is
-   the card's words and structure alone (no picture drawn), for the tests; the ways out are wayOf, fieldHref and
-   pairHref. */
+   the card's words and structure alone (no picture drawn, the map without its marks), for the tests, and
+   mapHtml(id, M, read) the map with them; the ways out are wayOf, fieldHref, pairHref and addHref. */
 import { t, has, fmtNum } from '../core/i18n.js';
 import { esc } from '../core/esc.js';
 import { facts } from '../core/facts.js';
@@ -39,15 +48,15 @@ import { FIELD } from '../data/questions.js';
 import { EXPERIMENTS } from '../data/experiments/index.js';
 import { stageOfPlace, STAGES, unOn } from '../engines/way.js';
 import { CHALLENGES, viewOfDepth, stored } from './loop.js';
-import { CARDS, WHY, SHARED_DEPTHS, CUT } from '../data/cards.js';
+import { CARDS, WHY, SHARED_DEPTHS, CUT, MAP, GROW, mapKey } from '../data/cards.js';
 import { clamp } from './qckit.js';
 import { keptOf, keepOn } from './qckept.js';
 import { REPO } from '../data/weave.js';
 
 export const IDS = QUESTIONS.map(q => q.id);
-/* the core questions' discussions on GitHub, the lab's inbox for them (docs/discuss/README.md): the category until each
-   question's thread is posted */
-export const DISCUSS = REPO + '/discussions/categories/core-questions';
+/* the core questions' discussions on GitHub, the lab's inbox for them (docs/discuss/README.md): a new post in their
+   category, its form's fields (.github/DISCUSSION_TEMPLATE/core-questions.yml) filled in by addHref */
+export const DISCUSS = REPO + '/discussions/new?category=core-questions';
 const Q = id => QUESTIONS.find(q => q.id === id);
 const icon = id => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + esc(Q(id).icon) + '"/></svg>';
 const w = (id, k, v) => t('qc.' + id + '.' + k, v);
@@ -156,6 +165,75 @@ function footHtml(id, levelHref, show, been, done) {
     (nC || nX ? '<p class="qc-bys" role="group" aria-label="' + esc(t('qc.ui.byAria')) + '">' + (nC ? by('ch', nC) : '') + (nX ? by('exp', nX) : '') + '</p>' : '');
 }
 
+/* ---- the living map (#757): the question, its branches, and on each the marks people placed. Never an answer ---- */
+const MARK = { noticed: '●', tried: '◆', asked: '?' };
+const DOTS = 6;   /* marks shown on a branch's row; the rest are counted, and read with the branch */
+/* a branch's name: its own words, a core question it meets, or (a new branch, not named by the review yet) the plain
+   word its entries gave it */
+export const branchName = (id, b) => ((MAP[id] || []).includes(b) ? t(mapKey(id, b)) : IDS.includes(b) ? t('frame.q.' + b) : b);
+/* the branches a card draws: its own, then the core questions it meets */
+export const mapGiven = id => (MAP[id] || []).concat(meetsOf(id).map(m => m.id));
+/* Add to this question: a new post in the core questions' discussions, with the question, and the branch and the place
+   when one is being read, filled in (the site writes nothing; the review turns good posts into entries) */
+export function addHref(id, b = null, at = null) {
+  const q = t('frame.q.' + id), bn = b ? branchName(id, b) : null;
+  const P = new URLSearchParams({ title: bn ? t('qc.map.form.titleB', { q, branch: bn }) : t('qc.map.form.title', { q }), question: q });
+  if (bn) P.set('branch', at ? t('qc.map.form.at', { branch: bn, at }) : bn);
+  return DISCUSS + '&' + P.toString();
+}
+const markBtn = (id, e, note) => '<button type="button" class="qm-dot ' + e.kind + (e.id === note ? ' on' : '') + '" data-qmnote="' + esc(e.id) + '" aria-pressed="' + (e.id === note) + '" aria-label="' +
+  esc(t('qc.map.markAria', { kind: t('qc.map.kind.' + e.kind), branch: branchName(id, e.branch), by: e.by })) + '" title="' + esc(t('qc.map.kind.' + e.kind)) + '">' + MARK[e.kind] + '</button>';
+/* one branch of the tree: a button that opens it (name and question; a meeting, its icon and what joins them), and its marks */
+function branchLi(id, B, read, quiet, meet) {
+  const on = read.b === B.id && !read.note, E = B.entries || [], m = meet ? meetsOf(id).find(x => x.id === B.id) : null;
+  const name = B.grown ? t('qc.map.grown', { n: B.asked }) : branchName(id, B.id);
+  const q = B.grown ? E.find(e => e.kind === 'asked').words : m ? t('frame.meet.' + m.key) : t(mapKey(id, B.id, '.q'));
+  const dots = E.slice(0, DOTS).map(e => markBtn(id, e, read.note)).join('') + (E.length > DOTS ? '<button type="button" class="qm-more" data-qmb="' + esc(B.id) + '" aria-label="' + esc(t('qc.map.moreAria', { n: E.length - DOTS })) + '">' + esc(t('qc.map.more', { n: E.length - DOTS })) + '</button>' : '');
+  return '<li class="qm-b' + (meet ? ' meet' : '') + (B.grown ? ' grown' : '') + (on ? ' on' : '') + (quiet && !E.length ? ' quiet' : '') + '"><span class="qm-twig" aria-hidden="true"></span>' +
+    '<button type="button" class="qm-bt" data-qmb="' + esc(B.id) + '" aria-pressed="' + on + '">' + (meet ? '<b>' + icon(B.id) + esc(name) + '</b>' : '<b>' + esc(name) + '</b>') + '<span class="qm-bq">' + esc(q) + '</span></button>' +
+    (dots ? '<span class="qm-dots">' + dots + '</span>' : '') + '</li>';
+}
+/* what is read beside the tree: a mark, a branch, or (nothing tapped) what the map holds */
+function readHtml(id, M, read, all) {
+  const E = read.note ? all.find(e => e.id === read.note) : null;
+  if (E) return '<p class="qm-rk c2-k"><span class="qm-dot ' + E.kind + ' on" aria-hidden="true">' + MARK[E.kind] + '</span>' + esc(t('qc.map.kind.' + E.kind)) + ' · ' + esc(branchName(id, E.branch)) + '</p>' +
+    /* the author's own words: data, shown as written, never followed */
+    '<blockquote class="qm-words">' + esc(E.words) + '</blockquote><p class="qm-who">' + esc(t('qc.map.by', { by: E.by })) + (MADE_SAY.includes(E.made) ? '<span class="qc-kind">' + esc(t('qc.map.made.' + E.made)) + '</span>' : '') + '</p>' +
+    '<p class="qc-ways"><a class="qc-go" href="' + esc(E.at) + '">' + esc(t('qc.map.where')) + '</a></p>';
+  const B = read.b && M ? M.branches.concat(M.grown).find(x => x.id === read.b) : read.b && mapGiven(id).includes(read.b) ? { id: read.b, entries: [] } : null;
+  if (B) {
+    const m = meetsOf(id).find(x => x.id === B.id), under = [1, 2, 3].map(i => mapKey(id, B.id, '.m' + i)).filter(k => has(k)).map(k => '<li>' + esc(t(k)) + '</li>').join('');
+    const head = B.grown ? '<p class="qm-rk c2-k">' + esc(t('qc.map.grownK')) + '</p><p class="qm-ask">' + esc(B.entries.find(e => e.kind === 'asked').words) + '</p><p class="qm-say">' + esc(t('qc.map.grownSay', { n: B.asked, grow: GROW })) + '</p>'
+      : m ? '<p class="qm-rk c2-k">' + esc(t('qc.map.meets')) + '</p><p class="qm-ask">' + esc(t('frame.q.' + m.id)) + '</p><p class="qm-say">' + esc(t('qc.ui.joins', { join: t('frame.meet.' + m.key) })) + '</p>' +
+        (has('frame.meet.' + m.key + '.q') ? '<p class="qm-pairq">' + esc(t('frame.meet.' + m.key + '.q')) + '</p>' : '') + '<p class="qc-ways"><a class="qc-go" href="#/q/' + esc(m.id) + '">' + esc(t('qc.ui.turn')) + '</a></p>'
+      : '<p class="qm-rk c2-k">' + esc(t('qc.map.branchK')) + ' · ' + esc(branchName(id, B.id)) + '</p><p class="qm-ask">' + esc(t(mapKey(id, B.id, '.q'))) + '</p>' + (under ? '<p class="c2-k qm-sub2">' + esc(t('qc.map.under')) + '</p><ul class="qm-under">' + under + '</ul>' : '');
+    const marks = B.entries.length ? '<p class="c2-k qm-sub2">' + esc(t('qc.map.marks', { n: B.entries.length })) + '</p><ul class="qm-list">' + B.entries.map(e => '<li><button type="button" data-qmnote="' + esc(e.id) + '"><span class="qm-dot ' + e.kind + '" aria-hidden="true">' + MARK[e.kind] + '</span><span>' + esc(e.words) + '</span></button></li>').join('') + '</ul>'
+      : M && !B.grown ? '<p class="qm-say">' + esc(t('qc.map.none')) + '</p>' : '';
+    return head + marks;
+  }
+  if (!M) return '<p class="qm-hint">' + esc(t('qc.map.wait')) + '</p>';
+  if (!M.n) return '<p class="qm-empty">' + esc(t('qc.map.empty')) + '</p><p class="qm-hint">' + esc(t('qc.map.emptyHint')) + '</p>';
+  return '<p class="qm-hint">' + esc(t('qc.map.pick')) + '</p>';
+}
+const MADE_SAY = ['person', 'ai', 'both', 'program', 'example'];
+/* the map: M, the question's map from the ledger (mapOf), or null until the ledger is in (the branches alone, no marks);
+   read: { b, note }, the branch open and the mark read */
+export function mapHtml(id, M = null, read = {}) {
+  const own = MAP[id] || [], meets = meetsOf(id).map(m => m.id), on = b => (M && M.branches.find(B => B.id === b)) || { id: b, entries: [] };
+  const all = M ? M.branches.concat(M.grown).flatMap(B => B.entries).concat(M.rest) : [], n = k => all.filter(e => e.kind === k).length;
+  const E = read.note ? all.find(e => e.id === read.note) : null, b = E ? E.branch : read.b, quiet = !!(M && M.n);
+  const key = M ? '<p class="qm-key">' + ['noticed', 'tried', 'asked'].map(k => '<span><i class="qm-dot ' + k + '" aria-hidden="true">' + MARK[k] + '</i>' + esc(t('qc.map.key.' + k, { n: n(k) })) + '</span>').join('') + '</p>' : '';
+  return '<header class="qm-head"><p class="c2-k c2-kind">' + esc(t('qc.map.k')) + '</p><h2>' + esc(t('qc.map.h')) + '</h2><p class="qm-lede">' + esc(t('qc.map.lede')) + '</p>' + key + '</header>' +
+    '<div class="qm-body"><div class="qm-tree" role="group" aria-label="' + esc(t('qc.map.aria')) + '"><p class="qm-root"><span class="qc-ring">' + icon(id) + '</span><span>' + esc(t('frame.q.' + id)) + '</span></p>' +
+    '<ol class="qm-bs">' + own.map(x => branchLi(id, on(x), read, quiet, false)).join('') + (M ? M.grown.map(B => branchLi(id, B, read, quiet, false)).join('') : '') + '</ol>' +
+    (meets.length ? '<p class="qm-sub c2-k">' + esc(t('qc.map.meets')) + '</p><ol class="qm-bs qm-meets">' + meets.map(x => branchLi(id, on(x), read, quiet, true)).join('') + '</ol>' : '') + '</div>' +
+    '<div class="qm-side"><div class="qm-read" data-qmread aria-live="polite">' + readHtml(id, M, read, all) + '</div>' +
+    /* the one link out to the discussions: the question, and the branch and place being read */
+    '<div class="qm-add"><a class="btn primary qm-gh" data-qmgh href="' + esc(addHref(id, b || null, E ? E.at : null)) + '" target="_blank" rel="noopener">' + esc(t('qc.map.add')) + '</a>' +
+    (b ? '<p class="qm-on">' + esc(E ? t('qc.map.addAt', { branch: branchName(id, b), at: E.at }) : t('qc.map.addOn', { branch: branchName(id, b) })) + '</p>' : '') +
+    '<p class="qm-why">' + esc(t('qc.map.addWhy')) + '</p></div></div></div>';
+}
+
 /* the card's part Ways in (#686): at most three pills, where it lives, then its challenges and its experiments counted;
    each scrolls to Where it lives below, lit by what it names */
 function inHtml(id) {
@@ -174,8 +252,8 @@ export function cardHtml(id, { levelHref = () => '#/', show = 'lens', been = new
   /* each question from the field, a way to where it is asked */
   const ask = k => { const g = fieldHref(id, k, levelHref); return '<li>' + (g ? '<a class="qc-ask" href="' + esc(g) + '">' + esc(t('field.' + k + '.q')) + '</a>' : esc(t('field.' + k + '.q'))) + (has('field.' + k + '.who') ? '<small>' + esc(t('field.' + k + '.who')) + '</small>' : '') + '</li>'; };
   const asks = field.slice(0, 3).map(ask).join('') || (C.ask ? ask(C.ask) : '');
-  /* the community's inbox for this question (#663): its discussion, where what people noticed, tried or asked is posted */
-  const talk = '<p class="qc-ways qc-talk"><a class="qc-go" href="' + esc(DISCUSS) + '" target="_blank" rel="noopener">' + esc(t('qc.ui.discuss')) + '</a></p>';
+  /* what people noticed, tried or asked about it: a move to the living map below, where Add to this question is */
+  const talk = '<p class="qc-ways qc-talk"><button type="button" class="qc-go" data-qmgo>' + esc(t('qc.map.jump')) + '</button></p>';
   return '<article class="qc-card c2 c2q" data-q="' + esc(id) + '">' +
     '<div class="qc-alone"><header class="qc-head"><p class="qc-kick"><span class="qc-ring">' + icon(id) + '</span><span class="c2-kind">' + esc(t('qc.c2.kind')) + '</span><span>' + esc(t('frame.q.' + id)) + '</span></p>' +
     '<h1 class="qc-q">' + esc(t(Q(id).word)) + '</h1><p class="qc-stand">' + esc(w(id, 'stand')) + '</p></header>' +
@@ -187,6 +265,8 @@ export function cardHtml(id, { levelHref = () => '#/', show = 'lens', been = new
     '<div class="c2-src"><span class="c2-k">' + esc(t('qc.c2.src')) + '</span><span class="qc-src" data-qcsrc>' + srcHtml(id, null) + '</span></div>' +
     /* 6 Ways in: where it lives, its challenges, its experiments, each a move to its place in the lab below */
     '<nav class="c2-in" aria-label="' + esc(t('qc.c2.in')) + '">' + inHtml(id) + '</nav></div>' +
+    /* the living map (#757): a band of its own under the six parts, its marks filled once the ledger is in */
+    '<section class="qc-map" data-qcmap aria-label="' + esc(t('qc.map.k')) + '">' + mapHtml(id) + '</section>' +
     '<aside class="qc-inlab" aria-label="' + esc(t('qc.ui.inlab')) + '">' +
     '<section class="qc-foot">' + footHtml(id, levelHref, show, been, done) + '</section>' +
     (M.length ? '<section><h2>' + esc(t('qc.ui.meets')) + '</h2><div class="qc-mks">' + M.map((m, i) => '<button type="button" class="qc-mk" data-meet="' + esc(m.id) + '" aria-pressed="' + (i === 0) + '" aria-label="' + esc(t('qc.ui.meetAria', { q: t('frame.q.' + m.id) })) + '" title="' + esc(t('frame.q.' + m.id)) + '">' + icon(m.id) + '</button>').join('') + '</div><div class="qc-join" data-qcjoin>' + joinHtml(id, M[0], levelHref) + '</div></section>' : '') +
@@ -216,12 +296,20 @@ function srcHtml(id, FACT) {
 /* the picture first (wider than 1080 px): the card is a glass over the picture's left edge, which draws INSET px in from
    it, so nothing it is about is under the card (src/styles/qcard.css); narrower, the reading first, one column */
 const WIDE = '(min-width: 1081px)', INSET = 44;
+/* the ledger, fetched once when a card first opens if the shell has not brought it yet (its idle preload); null if it
+   cannot be had, so the map claims nothing about what people placed */
+let mapLoad = null;
+const mapP = () => mapLoad || (mapLoad = import('../engines/ledger.js').then(L => (L.ledger().length ? L
+  : fetch('community/ledger.json').then(r => (r.ok ? r.json() : Promise.reject(new Error(String(r.status))))).then(list => { if (!L.ledger().length) L.useLedger(list); return L; })))
+  .catch(() => { mapLoad = null; return null; }));
 const PIC_MODULES = { 1: () => import('./qcpics1.js'), 2: () => import('./qcpics2.js'), 3: () => import('./qcpics3.js'), 4: () => import('./qcpics4.js') };
 
 export function createQCard(stage, { levelHref = () => '#/', still = () => false } = {}) {
   const el = document.createElement('section'); el.className = 'home qcv'; el.id = 'qcard'; el.hidden = true; el.setAttribute('aria-label', t('qc.ui.aria'));
   stage.insertBefore(el, document.getElementById('page'));
   let cur = null, show = 'lens', pic = null, st = null, P = {}, size = { W: 0, H: 0 }, dirty = false, raf = 0, drag = null, cv = null, ctx = null, box = null, n = 0, frames = 0;
+  /* the living map: the question's map once the ledger is in, and what is read on it (a branch open, a mark) */
+  let M = null, read = {};
   const $ = s => el.querySelector(s);
   const watch = new MutationObserver(() => palette()), dark = matchMedia('(prefers-color-scheme: dark)');
   const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => resize()) : null;
@@ -287,14 +375,38 @@ export function createQCard(stage, { levelHref = () => '#/', still = () => false
   const keptNote = () => { const k = $('[data-qckept]'); if (k) k.hidden = !keptOf(localStorage)[cur]; };
   const keep = () => { const K = KEEPS[cur]; if (K && pic && st) { keepOn(localStorage, cur, K.get(st)); keptNote(); } };
 
+  /* ---- the living map ---- */
+  function remap(focus) {
+    const m = $('[data-qcmap]'); if (!m) return;
+    m.innerHTML = mapHtml(cur, M, read);
+    if (focus) { const f = m.querySelector(focus); if (f) f.focus({ preventScroll: true }); }
+  }
+  /* the address says what is read: #/q/<id>?note=<entry> or ?branch=<branch> */
+  function fromHash() {
+    const Q = new URLSearchParams(location.hash.split('?')[1] || ''), note = Q.get('note'), b = Q.get('branch');
+    read = note ? { note } : b ? { b } : {};
+    return !!(note || b);
+  }
+  const address = () => { try { history.replaceState(null, '', '#/q/' + cur + (read.note ? '?note=' + encodeURIComponent(read.note) : read.b ? '?branch=' + encodeURIComponent(read.b) : '')); } catch (x) { /* a sandbox */ } };
+  const toMap = () => { const m = $('[data-qcmap]'); if (m) m.scrollIntoView({ behavior: still() ? 'auto' : 'smooth', block: 'start' }); };
+  /* on a phone the reading sits under the tree: what was tapped is brought into view */
+  const toRead = () => { if (!matchMedia('(max-width: 760px)').matches) return; const r = $('[data-qmread]'); if (r) r.scrollIntoView({ behavior: still() ? 'auto' : 'smooth', block: 'nearest' }); };
+  function mapIn(id, go) {
+    const m = n;
+    mapP().then(L => { if (m !== n) return; if (L) { M = L.mapOf(L.settled(), id, mapGiven(id)); remap(); } if (go) requestAnimationFrame(toMap); });
+  }
+
   function draw(id) {
-    cur = id; show = 'lens'; pic = null; drag = null;
+    cur = id; show = 'lens'; pic = null; drag = null; M = null;
+    const go = fromHash();
     el.innerHTML = '<div class="qc-wrap">' + cardHtml(id, Object.assign({ levelHref, show }, yours())) + '</div>';
     el.scrollTop = 0;
     box = $('[data-qcpic]'); cv = box.querySelector('canvas'); ctx = cv.getContext('2d'); size = { W: 0, H: 0 };
     if (ro) { ro.disconnect(); ro.observe(box); }
     const m = n;
     facts().then(F => { if (m === n) { const s = $('[data-qcsrc]'); if (s) s.innerHTML = srcHtml(id, F); } });
+    if (go) remap();
+    mapIn(id, go);
     PIC_MODULES[CARDS[id].pic]().then(mod => { if (m !== n) return;
       pic = mod.PICS[id]; st = { u: pic.u0, v: pic.v0 == null ? 0.5 : pic.v0 }; if (pic.setup) pic.setup(st);
       const was = keptOf(localStorage)[id]; if (was && KEEPS[id]) KEEPS[id].put(st, was); keptNote();
@@ -321,6 +433,12 @@ export function createQCard(stage, { levelHref = () => '#/', still = () => false
   /* it meets: one opened at a time. What lights where it lives: its marks, or its challenges or experiments (tapped
      again, its marks). A lit cell: its address, one move (a level with this lens on, a level's Do, a reading page) */
   el.addEventListener('click', e => {
+    /* the living map: a mark read, a branch opened (tapped again, closed), the move down to it */
+    const nt = e.target.closest('[data-qmnote]');
+    if (nt) { const id = nt.dataset.qmnote, inRead = !!nt.closest('[data-qmread]'); read = read.note === id ? {} : { note: id }; address(); remap(inRead ? '.qm-read>.qc-ways>a' : '.qm-dots [data-qmnote="' + id + '"]'); if (read.note) toRead(); return; }
+    const qb = e.target.closest('[data-qmb]');
+    if (qb) { const b = qb.dataset.qmb; read = read.b === b && !read.note ? {} : { b }; address(); remap('.qm-bt[data-qmb="' + b + '"]'); if (read.b) toRead(); return; }
+    if (e.target.closest('[data-qmgo]')) { toMap(); const f = $('[data-qmgh]'); if (f) f.focus({ preventScroll: true }); return; }
     const mk = e.target.closest('[data-meet]');
     if (mk) { el.querySelectorAll('[data-meet]').forEach(b => b.setAttribute('aria-pressed', String(b === mk))); const m = meetsOf(cur).find(x => x.id === mk.dataset.meet); if (m) $('[data-qcjoin]').innerHTML = joinHtml(cur, m, levelHref); return; }
     const by = e.target.closest('[data-qcshow]');
@@ -341,12 +459,12 @@ export function createQCard(stage, { levelHref = () => '#/', still = () => false
       if (!CARDS[id]) { location.replace('#/'); return; }
       el.hidden = false; n++;
       watch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); dark.addEventListener('change', palette);
-      if (id !== cur || !el.firstChild) draw(id); else { if (ro) ro.observe(box); palette(); resize(); refoot(); }
+      if (id !== cur || !el.firstChild) draw(id); else { if (ro) ro.observe(box); palette(); resize(); refoot(); if (fromHash()) { remap(); requestAnimationFrame(toMap); } }
       el.classList.toggle('still', still());
     },
     hide() { if (el.hidden) return; el.hidden = true; n++; watch.disconnect(); dark.removeEventListener('change', palette); if (ro) ro.disconnect(); if (raf) cancelAnimationFrame(raf); raf = 0; },
     /* for checks: the card open, and its controls (0..1) */
-    state: () => ({ q: el.hidden ? null : cur, u: st ? st.u : null, v: st ? st.v : null, drawn: !!pic, frames, show }),
+    state: () => ({ q: el.hidden ? null : cur, u: st ? st.u : null, v: st ? st.v : null, drawn: !!pic, frames, show, mapped: M ? M.n : -1, note: read.note || null, branch: read.b || null }),
     set: (u, v) => setUV(u, v == null ? st.v : v)
   };
   window.__qcard = api;
