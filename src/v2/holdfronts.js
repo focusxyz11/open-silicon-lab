@@ -1,7 +1,8 @@
 /* The four fronts of the first page, read from the engines (#755, decided 2 December 2026). Each of the four walls leads
    to one real challenge played elsewhere in the lab and judged there by an engine (src/data/hold.js FRONTS): the leak to
    inventing a transistor (the switch engine, src/engines/switch.js, its attempts on the 60 mV front), the distance to
-   arranging memory and logic (the block's front, geoEffFront in src/engines/lens.js), the power to the energy of one
+   arranging memory and logic (the block's front, geoEffFront in src/engines/lens.js, held at the chip where both
+   its lenses live, #771), the power to the energy of one
    answer (the energy puzzle, src/engines/budget.js) and the price to growing an architecture (src/engines/arch.js).
    Every attempt is a ledger entry (src/engines/ledger.js), the visitor's own as drafts kept in this browser (src/v2/game.js
    world). A front moves when a result of the visitor's beats the field's (it stands on the ledger's front, or wins a need
