@@ -61,6 +61,8 @@ export function dialsOf(o = {}) {
 /* the grid's width: spins sit row by row, side = ceil(sqrt(n)) */
 export const sideOf = n => Math.ceil(Math.sqrt(n));
 
+const NEAR = new Map();   // the nearest-neighbour lists already worked out, by spins and how many each hears (never written to)
+
 /* who each spin hears: hears others, as a flat list (spin i's are at i * hears .. i * hears + hears - 1).
    'near': the nearest on the grid (wrapped round at the edges, so every spin has as many), ties broken by index.
    'all': a random choice of others from the whole grid, from `seed` (everyone, in order, when hears is n - 1). */
@@ -71,6 +73,8 @@ export function neighbours(o, seed = 1) {
     return out;
   }
   if (wiring === 'near') {
+    const key = n + ':' + hears;                   // the same for every history: worked out once and kept
+    if (NEAR.has(key)) return NEAR.get(key);
     const w = sideOf(n), h = Math.ceil(n / w), d = new Float64Array(n), idx = new Int32Array(n);
     for (let i = 0; i < n; i++) {
       const xi = i % w, yi = (i / w) | 0;
@@ -82,6 +86,8 @@ export function neighbours(o, seed = 1) {
       const order = Array.from(idx).sort((a, b) => d[a] - d[b] || a - b);
       for (let c = 0; c < hears; c++) out[i * hears + c] = order[c];
     }
+    if (NEAR.size > 64) NEAR.clear();
+    NEAR.set(key, out);
     return out;
   }
   const r = rng(Math.imul(seed, 2246822519) + 7), pool = new Int32Array(n - 1);
