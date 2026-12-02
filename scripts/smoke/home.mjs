@@ -107,7 +107,7 @@ export default async function run() {
     await wall('leak', 'the leak cannot be tried', () => { const r = window.__p('leak').querySelector('input[type=range]'); if (r && r.value !== '240') { r.value = '240'; r.dispatchEvent(new Event('input', { bubbles: true })); } return !!window.__hold.S.tried.switch; });
     await play('a tried wall does not earn its question as one mark on its picture, or its card lacks its real challenge and what people are trying', href => { const s = document.querySelector('#hd-root .sec[data-id="leak"]'), m = window.__p('leak').querySelectorAll('.hq-mk.on'); return m.length === 1 && /^#\/q\//.test(m[0].getAttribute('href')) && (s.querySelector('.card .w-fr a.w-go') || {}).getAttribute?.('href') === href && !!s.querySelector('.w-ways button[data-way]:not([hidden]) b').textContent; }, FRONTS[0][1]);
     await wall('distance', 'the distance cannot be tried', () => { const b = window.__p('distance').querySelectorAll('.seg button'); if (b[2] && !window.__hold.S.tried.memory) { b[1].click(); b[2].click(); } return !!window.__hold.S.tried.memory; });
-    await wall('power', 'the power cannot be tried', () => { const b = window.__p('power').querySelector('.pbtn'); if (b && !window.__hold.S.tried.power) b.click(); return !!window.__hold.S.tried.power; });
+    await wall('power', 'the power cannot be tried', () => { const b = window.__p('power').querySelector('[tabindex="0"]'); if (b && !window.__hold.S.tried.power) b.dispatchEvent(new PointerEvent('pointerover', { bubbles: true })); return !!window.__hold.S.tried.power; });
     await wall('price', 'the price cannot be tried', () => { const b = window.__p('price').querySelectorAll('.seg button'); if (b[1] && !window.__hold.S.tried.cost) b[1].click(); return !!window.__hold.S.tried.cost; });
     /* each wall's card: its core question (a way to its card, never answered there) and the way into its real challenge,
        with the visitor's best and the field's, read from the engines once the page has drawn (#755) */
@@ -632,7 +632,7 @@ async function earned() {
   await ep.goto(base + 'index.html#/hold/leak');
   if (!(await ep.waitForFunction(() => window.__hold && window.__hold.state().laid, null, { timeout: 30000 }).then(() => true, () => false))) { problems.push(tag + ': the page does not open'); await ctx.close(); return; }
   const TRY = { leak: "const r = p.querySelector('input.rng'); if (r) { r.value = '120'; r.dispatchEvent(new Event('input', { bubbles: true })); }",
-    distance: "const b = p.querySelectorAll('.seg button'); if (b[1]) b[1].click();", power: "const b = p.querySelector('.pbtn'); if (b) b.click();",
+    distance: "const b = p.querySelectorAll('.seg button'); if (b[1]) b[1].click();", power: "const b = p.querySelector('[tabindex=\"0\"]'); if (b) b.dispatchEvent(new PointerEvent('pointerover', { bubbles: true }));",
     price: "const b = p.querySelectorAll('.seg button'); if (b[1]) b[1].click();", next: "const b = p.querySelector('.pbtn'); if (b && !b.disabled) b.click();",
     levels: "const b = p.querySelectorAll('.seg button'); if (b[1]) b[1].click();", eras: "const b = p.querySelectorAll('.seg button'); if (b[1]) b[1].click();",
     arr: "const b = p.querySelectorAll('.seg button'); if (b[1]) b[1].click();", machine: "const t = p.querySelector('.mtile:not([disabled])'); if (t) t.click();",
