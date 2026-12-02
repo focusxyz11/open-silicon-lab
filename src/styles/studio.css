@@ -28,6 +28,13 @@
 #studioui .sdarr { display: flex; flex-wrap: wrap; gap: 10px 22px; }
 #studioui .sdopts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
 #studioui .sdopts .chipb.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+/* at Package on a wider screen the strip stands over the card at the left, as wide as the card (its place set by
+   src/v2/glue/studio.js placePack), so the package and your die under it have the frame's height (#782): one setting
+   under the other, the choices a little closer */
+#studioui .sdctl.side { transform: none; max-width: none; padding: 12px 16px; }
+#studioui .sdctl.side .sdarr { gap: 12px; }
+#studioui .sdctl.side .sdgene { flex: 1 1 100%; }
+#studioui .sdctl.side .sdopts .chipb { padding: 5px 11px; }
 
 /* on a phone the strip spans the width (not half of it, as a box set at the middle would) and stands above the ways in
    and along, which stand above the card's peek: the picture's safe area keeps a band for both (src/v2/glue/studio.js) */

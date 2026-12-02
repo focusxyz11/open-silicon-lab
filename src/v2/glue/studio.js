@@ -48,6 +48,18 @@ function inset() {
      strip has two rows of settings, which wrap further where the words are wider: its band grows by the strip's own
      height, measured, so no part of the package or your die under it stands under the strip, at any width (#750) */
   const sh = tallStrip ? packStripH() : 0;
+  /* at Package on a wider screen, while the card rests at the bottom left (#782): the picture takes the room right of
+     the card, and of the strip standing over it (placePack), down to the foot; or, where the strip stands at the foot,
+     above its band. Clear of the ways in and along: at the foot's right on a desktop (the band at the right, above),
+     under the bar below 1100 px */
+  const d = tallStrip && dw && innerWidth > 720 ? dw.getBoundingClientRect() : null;
+  if (d && (packSide || (d.height > 0 && d.left < innerWidth / 2 && d.bottom > innerHeight - 60))) {
+    const s = packSide ? V.sui.querySelector(':scope > .sdctl').getBoundingClientRect() : d;
+    I.l = Math.max(I.l, Math.round(Math.max(s.right, d.right) + (packSide ? 36 : 28)));
+    I.b = packSide ? (innerWidth >= 1100 ? Math.max(I.b, 40) : 30) : Math.max(innerWidth >= 1100 ? 160 : 0, sh + 30);
+    V.sui.querySelectorAll('.wibox, .wobox').forEach(b => { const r = b.getBoundingClientRect(); if (r.width > 0 && r.height > 0 && r.top < innerHeight / 2) I.t = Math.max(I.t, Math.round(r.bottom + 14)); });
+    return I;
+  }
   I.b = innerWidth >= 1100 ? Math.max(I.b, 160, sh ? sh + 30 : 0) : innerWidth > 720 ? Math.max(I.b + 150, sh ? sh + 30 : 0) : I.b + (stripless ? 106 : tallStrip ? (sh ? sh + 118 : 290) : 234) + (linked ? 64 : 0);
   return I;
 }
@@ -65,6 +77,30 @@ function packStripH() {
   const el = V.sui && V.sui.querySelector(':scope > .sdctl'), r = el && !el.hidden ? el.getBoundingClientRect() : null;
   if (r && r.height > 0) packH = Math.round(r.height);
   return packH;
+}
+/* where the package's strip stands on a wider screen (#782). At the foot's centre (#750) it left the drawing, which
+   stands over your die, only the band above the strip and the card; so while the card rests at the bottom left, the
+   strip stands over it, right of the rail and as wide as the card, and the picture has the frame's height. Where it does
+   not fit there (a short window, wider words) it stands at the foot between the card and the frame's right; where the
+   card is a panel at the right (Do, Ask), at the foot between the way in and the panel */
+let packSide = false;
+function placePack() {
+  const el = V.sui && V.sui.querySelector(':scope > .sdctl'), dw = V.swFrame && V.swFrame.dock.parentNode;
+  packSide = false;
+  if (!el || !tallStrip || el.hidden || !dw || innerWidth <= 720) { if (el) { el.classList.remove('side'); el.style.width = el.style.bottom = ''; } return; }
+  const d = dw.getBoundingClientRect(), box = q => { const e = V.sui.querySelector(q), r = e && e.getBoundingClientRect(); return r && r.height > 0 ? r : null; };
+  const rail = box(':scope > .rail2'), top = Math.max(100, ...[':scope > .crumbs2', ':scope > .homebtn'].map(q => { const r = box(q); return r ? r.bottom : 0; })) + 16;
+  const cap = d.height > 0 && d.left < innerWidth / 2 && d.bottom > innerHeight - 60;
+  if (cap) {
+    const l = Math.round(Math.max(d.left, rail ? rail.right + 16 : 0)), w = Math.round(d.right) - l;
+    if (w >= 300) {
+      el.classList.add('side'); Object.assign(el.style, { left: l + 'px', width: w + 'px', maxWidth: '', bottom: Math.round(innerHeight - d.top + 12) + 'px' });
+      if (el.getBoundingClientRect().top >= top) { packSide = true; return; }
+    }
+  }
+  el.classList.remove('side'); el.style.width = el.style.bottom = '';
+  const wi = box('.wibox'), l = cap ? d.right + 20 : wi && wi.top > innerHeight / 2 ? wi.right + 16 : 24, r = cap ? innerWidth - (innerWidth >= 1100 ? 220 : 16) : d.left - 16;
+  el.style.left = Math.round((l + r) / 2) + 'px'; el.style.maxWidth = Math.round(r - l) + 'px';
 }
 /* the frame's own things the words on the picture keep clear of (src/v2/studio/view.js): the bar, the way out and the
    path, the rail, the strip, the ways in and along, the card */
@@ -129,10 +165,11 @@ export function create() {
     /* at Package the strip is watched too, at any width: its rows wrap as the web fonts arrive (#750) */
     const wrap = V.swFrame && V.swFrame.dock.parentNode, strip = tallStrip && V.sui.querySelector(':scope > .sdctl');
     if (!wrap || (innerWidth > 720 && !strip)) return;
-    insetKey = JSON.stringify(inset());
-    insetRo = new ResizeObserver(reframe); if (innerWidth <= 720) insetRo.observe(wrap); if (strip) insetRo.observe(strip);
+    placePack(); insetKey = JSON.stringify(inset());
+    /* and the card, at any width: on a wider screen the strip stands over it (#782) */
+    insetRo = new ResizeObserver(reframe); if (innerWidth <= 720 || strip) insetRo.observe(wrap); if (strip) insetRo.observe(strip);
   }
-  function reframe() { if (!insetRo) return; const k = JSON.stringify(inset()); if (k === insetKey || !view || view.at().flying) return; insetKey = k; view.resize(true); }
+  function reframe() { if (!insetRo) return; placePack(); const k = JSON.stringify(inset()); if (k === insetKey || !view || view.at().flying) return; insetKey = k; view.resize(true); }
   /* the card: where you are in one line, then in, out and along */
   function drawCard() {
     if (!V.swFrame || !rec) return;
@@ -238,6 +275,7 @@ export function create() {
     controls('<div class="sdarr">' + PACK.map(k => '<div class="sdgene" role="group" aria-label="' + esc(t('sd.pack.' + k)) + '"><p class="kicker">' + esc(t('sd.pack.' + k)) + '</p><div class="sdopts">' +
       CHOICES[k].map(o => '<button type="button" class="chipb' + (String(F[k]) === String(o) ? ' on' : '') + '" data-pack="' + k + '" data-opt="' + o + '" aria-pressed="' + (String(F[k]) === String(o)) + '" title="' + esc(t('sd.pack.' + k + '.' + String(o).replace('.', '_') + '.d')) + '">' + esc(t('sd.pack.' + k + '.' + String(o).replace('.', '_'), { v: v[k](o) })) + '</button>').join('') +
       '</div></div>').join('') + '</div><p class="sdnote">' + esc(t('sd.pack.note')) + '</p>');
+    placePack();
   }
   function packTo(k, o) {
     if (!PACK.includes(k) || !CHOICES[k].some(x => String(x) === o)) return;
@@ -264,6 +302,8 @@ export function create() {
     let el = V.sui.querySelector('.sdctl');
     if (!el) { el = document.createElement('div'); el.className = 'sdctl'; V.sui.appendChild(el); }
     el.hidden = !html; el.innerHTML = html;
+    /* standing over the card is the package's alone (placePack, called after) */
+    packSide = false; el.classList.remove('side'); el.style.width = el.style.bottom = '';
     /* on a wide screen, centred between the caption at the left and the ways in and along at the right */
     const dw = V.swFrame && V.swFrame.dock.parentNode;
     if (html && dw && innerWidth >= 1100) { const l = dw.getBoundingClientRect().right + 20, r = innerWidth - 220; el.style.left = Math.round((l + r) / 2) + 'px'; el.style.maxWidth = Math.round(r - l) + 'px'; }

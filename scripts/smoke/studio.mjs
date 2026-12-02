@@ -229,4 +229,31 @@ export default async function run() {
     }
     await page.close();
   }
+  /* the package fills its frame on a desktop (#782): with the card resting at the bottom left, the package's strip stands
+     over the card, and the package spans most of the room between the card and the ways along at the right, the drawing
+     (the package to your die under it) most of the frame's height, none of it under the strip or the card */
+  for (const [w, h] of [[1280, 820], [1024, 768]]) {
+    const tag = 'studio: the package fills its frame ' + w; S.at = tag;
+    const page = await browser3d.newPage({ viewport: { width: w, height: h }, colorScheme: 'dark', reducedMotion: 'reduce' });
+    page.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await page.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-stack'); } catch (e) { /* no storage */ } });
+    await page.goto(base + 'index.html#/fab/pkg');
+    for (const k of ['plate', 'immerse']) {
+      const got = await page.waitForFunction(k => {
+        const u = document.getElementById('studioui'), c = document.getElementById('studioCanvas'), b = document.querySelector('#studioui .sdctl [data-pack="sink"][data-opt="' + k + '"]');
+        if (b && u.dataset.sink !== k) b.click();
+        if (u.hidden || u.dataset.sink !== k || c.dataset.cooler !== k || c.dataset.level !== 'station' || c.dataset.flying || !c.dataset.pack || !c.dataset.bottom) return false;
+        const st = document.querySelector('#studioui .sdctl'), card = document.querySelector('#studioui > .dockwrap'), along = document.querySelector('#studioui .wobox'), crumbs = document.querySelector('#studioui > .crumbs2');
+        if (!st || !card || !along || !crumbs || !st.classList.contains('side')) return false;
+        const S = st.getBoundingClientRect(), D = card.getBoundingClientRect(), A = along.getBoundingClientRect(), T = crumbs.getBoundingClientRect(), o = c.getBoundingClientRect();
+        const [l, t, r] = c.dataset.pack.split(',').map(Number), q = { left: o.left + l, top: o.top + t, right: o.left + r, bottom: o.top + +c.dataset.bottom };
+        const meets = R => q.left < R.right && q.right > R.left && q.top < R.bottom && q.bottom > R.top;
+        /* the room right of the card: to the ways along on a desktop (at the foot's right), to the edge below 1100 px */
+        const room = (innerWidth >= 1100 ? A.left : innerWidth) - D.right, tall = innerHeight - T.bottom;
+        return !meets(S) && !meets(D) && (q.right - q.left) >= 0.7 * room && (q.bottom - q.top) >= 0.5 * tall;
+      }, k, { timeout: 30000, polling: 500 }).then(() => true, () => false);
+      if (!got) problems.push(tag + ': with ' + k + ' the package does not fill its frame (most of the room right of the card and of its height), or stands under the strip or the card');
+    }
+    await page.close();
+  }
 }
