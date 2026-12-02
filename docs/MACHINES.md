@@ -171,6 +171,8 @@ attempts is `architecture_field` and `list_ledger` (tested in `tests/archport.te
 **Next in Invent:** the machine (a new machine and its code invented together, against the hardware lottery). Anyone can raise a claim with a source or lower it with a break; machine attempts are kept in the ledger now
 (see Moore's law for ideas), claims are next.
 
+**Can a new machine survive long enough to get good?** The world's model (#731, `src/engines/world.js`, a prototype: `docs/prototypes/731/`, its picture on the branch `claude/proto-731`) says what learning curves and lock-in do to a newcomer if its guesses hold, and checks itself against the hardware lottery's shape.
+
 ## Liquid hardware
 
 Hardware is fixed and only software changes: that is the line this part of the lab melts. A block can now be a
