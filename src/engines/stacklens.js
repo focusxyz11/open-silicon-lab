@@ -25,16 +25,23 @@
               chip's gates (n, how many joined), the machine's chips (more.units), the mind's share of answers right (n,
               in percent). The atom's band gap belongs to its crystal, not to any one atom ('gap', n in eV); a switch
               alone joins nothing ('alone').
+     time     Time (#818): each rung's own pace, how long one of its steps takes, in seconds: the gate's delay, the block's
+              longer of its sum and its read, the chip's tick (1 / clock), the machine's instruction (1 / ips: its chips
+              work together, so the machine can step faster than one chip), the mind's answer (1 / aps). Painted on the
+              time lens's span of the world's time (src/engines/time.js SPAN, up to about 32 years), widened down to
+              10^-12 s (T_LO) so the gate's picoseconds paint rather than clamp to plain; s, the seconds; say the unit n is
+              in ('ps', 'ns', 'us', 'ms', 's'). The atom and the switch take no step of their own yet ('still').
      heat     not a lens of its own, a measure two lenses held can climb by (below): the carry's heat against the most a
               cold plate takes off a chip (path.js HEAT_LIMIT, a guess), painted on a scale of powers of ten around it.
 
    Two lenses held together (#449; docs/QUESTIONS.md "Holding two lenses", docs/PATH.md): the pair's shape is the lab's
    (src/data/frame.js MEETS, pairOf), and on the stack each shape is one thing the stack already is:
-     chain    the carry itself. chainOf(R, a, b) climbs the rungs by the pair's measure (measureOf: one of the four
+     chain    the carry itself. chainOf(R, a, b) climbs the rungs by the pair's measure (measureOf: one of the
               lenses that repaint, or heat), numbering the rungs it has a number for from the bottom up; a step is lit
               once its rung passes the measure's line (LINE: wrong once in 10^15, about once a fortnight at a billion a
               second; half the energy moving bits, or carrying data in and out; hotter than a cold plate takes; fluid;
-              chosen by someone other than the lab; more than one part joined), and the first lit step is where the
+              chosen by someone other than the lab; more than one part joined; slower than a tick of the fastest clock when
+              clocks stopped climbing, time.js PACES 'tick'), and the first lit step is where the
               problem is made, the ones above where it is carried.
      fork     a gene (geneOfPair: the gene the pair's question turns on), the same stack built two ways: forkOf(R, R2,
               a, b) paints both carries by the pair's measure, your stack left of a line you drag, the fork right of it.
@@ -43,8 +50,11 @@
               the one nobody has reached. */
 import { pairOf } from './frame.js';
 import { HEAT_LIMIT } from './path.js';
+import { SPAN, PACES } from './time.js';
 
-export const REPAINT = ['perfect', 'geo', 'line', 'human', 'body', 'emerge'];
+export const REPAINT = ['perfect', 'geo', 'line', 'human', 'body', 'emerge', 'time'];
+const T_LO = -12;                                     // 10^-12 s, a picosecond: the plainest Time paints a plate (SPAN.hi the fullest)
+const T_UNITS = [['ps', 1e-12], ['ns', 1e-9], ['us', 1e-6], ['ms', 1e-3], ['s', 1]];
 const JOINED_FULL = 8;                                // 10^8 switches joined: the fullest Emergence paints a plate
 const RUNGS = ['atom', 'switch', 'gate', 'block', 'chip', 'machine', 'mind'];
 const P_MIN = 40;                                     // one in 10^40 or rarer: the plainest a plate is painted
@@ -78,6 +88,16 @@ export function fluidOf(g, r) {
   return false;
 }
 const sig2 = x => +x.toPrecision(2);
+/* a rung's own pace: how long one of its steps takes, in seconds */
+function stepOf(R, r) {
+  const h = (R.rungs[r] || {}).hands; if (!h) return null;
+  if (r === 'gate') return h.delay;
+  if (r === 'block') return Math.max(h.aluDelay, h.readDelay);
+  if (r === 'chip') return h.clock > 0 ? 1 / h.clock : null;
+  if (r === 'machine') return h.ips > 0 ? 1 / h.ips : null;
+  if (r === 'mind') return h.aps > 0 ? 1 / h.aps : null;
+  return null;
+}
 
 export function paint(R, id, who = () => 'lab') {
   if (![...REPAINT, 'heat'].includes(id)) return null;
@@ -94,6 +114,13 @@ export function paint(R, id, who = () => 'lab') {
     } else if (id === 'geo') {
       if (broken || !Number.isFinite(hands.moving)) { out[r] = { v: null, say: 'none', n: null }; continue; }
       out[r] = r === 'atom' || r === 'switch' ? { v: 0, say: 'still', n: 0, h: 0 } : { v: clamp01(hands.moving), say: 'share', n: Math.round(hands.moving * 100), h: sig2(hands.heat) };
+    } else if (id === 'time') {
+      if (broken) { out[r] = { v: null, say: 'none', n: null }; continue; }
+      if (r === 'atom' || r === 'switch') { out[r] = { v: 0, say: 'still', n: 0 }; continue; }
+      const s = stepOf(R, r);
+      if (s == null || !Number.isFinite(s) || s <= 0) { out[r] = { v: null, say: 'none', n: null }; continue; }
+      const u = [...T_UNITS].reverse().find(([, k]) => s >= k) || T_UNITS[0];
+      out[r] = { v: clamp01((Math.log10(s) - T_LO) / (SPAN.hi - T_LO)), say: u[0], n: sig2(s / u[1]), s };
     } else if (id === 'heat') {
       if (broken || !Number.isFinite(hands.heat)) { out[r] = { v: null, say: 'none', n: null }; continue; }
       const x = hands.heat;
@@ -133,7 +160,7 @@ export function measureOf(a, b) {
   return BY_Q[a] || BY_Q[b] || 'perfect';
 }
 /* the line a chain's step passes */
-export const LINE = { perfect: 1e-15, geo: 0.5, heat: HEAT_LIMIT, line: 1, human: 1, body: 0.5, emerge: 1 };
+export const LINE = { perfect: 1e-15, geo: 0.5, heat: HEAT_LIMIT, line: 1, human: 1, body: 0.5, emerge: 1, time: PACES.find(p => p.id === 'tick').s };
 function lit(q, m) {
   if (!q || q.v == null) return false;
   if (m === 'perfect') return q.p > LINE.perfect;
@@ -141,6 +168,7 @@ function lit(q, m) {
   if (m === 'heat') return q.x > LINE.heat;
   if (m === 'body') return q.n / 100 >= LINE.body;
   if (m === 'emerge') return (q.parts || 0) > LINE.emerge;
+  if (m === 'time') return (q.s || 0) > LINE.time;
   return q.v >= 1;
 }
 export const shapeOf = (a, b) => { const P = pairOf(a, b); return P ? P.shape : null; };

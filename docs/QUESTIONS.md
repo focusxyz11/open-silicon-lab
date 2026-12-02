@@ -197,8 +197,16 @@ times more ticks one fetch waits (`src/engines/time.js`, computed, `LENSES.time`
 deposition chamber, the implanter, the wires and the logic, none of which has its parts' facts yet, so like *Body and
 world* it paints the block, the level with the closest facts, where it does not live yet (the block holds six): the
 paint is ready for the day it does. Its card (`#/q/time`) draws every sourced pace on one axis of time, from a tick to
-a car's life, with the world's pace as a band you drag; True is the five-minute rule. It is not painted on your stack
-yet (`src/engines/stacklens.js` `REPAINT`).
+a car's life, with the world's pace as a band you drag; True is the five-minute rule. On your stack (#818), where it
+lives at the mind, it repaints every plate by its own pace, read from the carry: how long one step takes, the gate's
+delay in picoseconds, the block's longer of its sum and its read, the chip's tick, the machine's instruction (its chips
+step together, so faster than one chip's tick), the mind's answer; the atom and the switch take no step of their own.
+The plates are painted on the card's span of the world's time, widened down to a picosecond so the gate paints
+(`src/engines/stacklens.js` `REPAINT`). It rises at the mind when your stack takes longer than a second for an answer
+(living cells, today; `RISES`, a small weight, so today's three marks stay). Held with *The next Moore's law* or *Fight
+or use physics*, the pair climbs by time on the stack: a step lights once it is slower than a tick of the fastest
+clock when clocks stopped climbing (`PACES`), so on today's stack the chain lights from the block, where a sum takes
+longer than a tick; held with *Perfect fails*, it still climbs by the copies going wrong.
 
 ## Holding two lenses
 
