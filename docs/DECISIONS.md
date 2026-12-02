@@ -496,3 +496,18 @@ after a discussion filed six tasks from it (#665 to #670). The decisions behind 
   missing in zh, fr and es and fails on a value copied unchanged from English (#783, option 1).
 - **The distance wall's front opens at the chip** (#771, option 2): the Geometry × Efficiency front is drawn at the chip
   level, where Efficiency is already a mark; the block keeps its six lenses.
+
+## Dec 2, 2026 (chat): parts acting together, and the chip's life loop
+
+- **The agent-based model is there to connect the lab's resources and processes** (the owner). Reason: an improvement
+  is not hard at one level but always hard for a system (#689).
+- **The key is the move from traditional to AI-native and physics-native** (the owner): AI does optimization and simple
+  tasks very well; the challenge is how to reorganize and redefine. Work filed from it: one shared engine for parts
+  acting together (#801), two prototypes at the block and the atom (#802, #803), a frame note (#805).
+- **Industry-level agent ideas are set aside** (markets, firms, supply chains beyond #731). Reason (the owner): they do
+  not cover what is expected; go back to the core questions.
+- **The chip's life loop (Open → Design → Make → Test → Ship → Use) is to be redesigned and redefined**, and probably
+  leaves the top bar (the owner; a direction, not yet final). Where the steps sit: #806 (`to-decide`, default: off the
+  bar); what the loop becomes: #807 (`to-discuss`).
+- **Open:** whether parts acting together becomes a third core visual system or a lens at each level (#804,
+  `to-decide`, default: a lens, decided after looking at #802 and #803).
