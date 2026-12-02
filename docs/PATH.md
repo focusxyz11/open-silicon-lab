@@ -395,6 +395,26 @@ cannot take yet (backside power's clock, energy and area at the chip waits on #6
 line's print routes are computed at their station); each becomes one more row of its rung's controls once the carry
 takes it.
 
+**The verdict** (#796, 2 December 2026; the owner's pick from the prototype #668, which stays on the named branch
+`claude/proto-668`). A dial's position never counts as a success; only the engine's verdict does
+(`verdictOf(before, after, aim)` in `src/engines/verdict.js`, `docs/ONE-WORLD.md` §4). After a dial is let go, Your stack
+draws the verdict both ways together, from `src/v2/stack/verdict.js`, in HTML and an SVG over the canvas (no words in the
+scene), and it stands until the stack changes again (another dial, a gene, a recipe): a verdict is not a passing toast.
+One line at the top of the picture says the verdict (*aim met*, *the limit moved*, *moved, but the limit did not*, *no
+effect*) and what happened to the limit; it is grey unless the limit moved, then the lab's blue. With a rung open the
+line stands under that rung's plate, where the dial was let go. **The wall:** the binding limit (the machine's heat or
+its links, or a wreck at its broken rung) stands as a red wall on its rung, as far along the plate as the pace it
+leaves (59% of the way at 59% of its pace), the part it takes off hatched; a wall that gave way to another stays as a
+dashed ghost, its name struck through. **The cost:** every figure more than 5% worse (the engine's trade-off) stands in
+red on its own rung, right of that rung's readouts, a chance as it now stands and what it was; with little room, only
+the change. What improved stays in what moved most. A rung out of the picture holds its wall's name and its cost at the
+edge it lies beyond, an arrow saying which. The example: from 0.70 V to 1 V the clock doubles (x2.16), and the verdict
+is *moved, but the limit did not*: its heat appears as a wall on the machine at 59% of its pace, and the machine's and
+the mind's pace are down 10%, both in red. The phone keeps all three, simpler: the line under the atom, the wall's name
+over it, each cost as its change alone at its plate's corner, and nothing for a rung out of the picture. The prototype's
+`?verdict=wall` and `?verdict=cost` are gone; both are always on. `window.__stack.verdict()` says what stands and where
+it is drawn, and `letGo(k, v)` lets a dial go as a hand would (the smoke test's check, `scripts/smoke/stack.mjs`).
+
 All of it shares **one record of your chip** (`docs/CHIP.md`): the design, the chip after each step of the line, and
 the carry, read and written by every part; the studio's drafted die and the line's stations are designed in
 `docs/prototypes/studio-fab/` (27 November 2026).
