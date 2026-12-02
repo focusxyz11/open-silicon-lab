@@ -48,13 +48,13 @@ The lab is live at https://opensilicon.cc/ (`index.html`): one world, seen by di
 
 ## Open
 
-Everything still open, checked against the code and the open issues on 2 December 2026, grouped by part. An item an issue covers cites it; the issue is labelled `task`, and its pull request says `Closes #<number>`. The nightly plan of 1 December is #743, closed with the night's report (the night of 2 December closed 11 task issues on two trains, #769 and #785, after the owner's session and the evening's train #762 had closed 5 more). The complete review of 2 December (`docs/reviews/complete-2026-12-02.md`, #754) filed #774 to #783: the next evening's queue.
+Everything still open, checked against the code and the open issues on 2 December 2026, grouped by part. An item an issue covers cites it; the issue is labelled `task`, and its pull request says `Closes #<number>`. The nightly plan of 1 December is #743, closed with the night's report (the night of 2 December closed 11 task issues on two trains, #769 and #785, after the owner's session and the evening's train #762 had closed 5 more). The complete review of 2 December (`docs/reviews/complete-2026-12-02.md`, #754) filed #774 to #783, all built the same day with #757 and #771 (train #794, PR #799). Still open from the day's builds: the island's own pages (`#/place/<id>`, `#/build`, `#/ecosystem`) still show the welcome card for about a second when opened cold (#774 fixed the reading pages; the rest needs `src/v2/glue/island.js`).
 
 ### For the owner
 
 - **#755, the first page's four fronts:** built 2 December with the table's default challenges; judge it on the screenshots of PR #767 (`pr-shots/task-hold/`). The power wall's 2030 guess dial is removed (owner, 2 December 2026: #795).
 - **Two prototypes to look at** (the engines merged, the drawings wait on branches): the world's model, *can a new kind of computer survive long enough to get good?* (#731, `claude/proto-731`, `#/do/world`; note and shots in `docs/prototypes/731/`: the lottery's shape is found, but rarely), and the wanted poster on the 60 mV front (#732, `claude/proto-732`; `docs/prototypes/732/`: the switch moves an answer's energy by under 1%, because memory takes the rest, and the architecture engine's traits never read the switch).
-- **Decide:** #771 (where the distance wall's front opens: `eff` is not in `MARKS.block`, which holds six lenses already) and #783 (the hold test wants every first-page key in zh, fr and es, so new words are copied in English, against the English-first decision). Look in a day session: #757 (the living question map's build, after #684's prototype) and #782 (the package station's drawing is small in its frame at 1280).
+- **Built on 2 December with the owner's answers and approvals** (train #794, PR #799): #783 (English first: a first-page key may be missing in zh, fr and es, a copied English value fails), #771 (the distance wall's front drawn at the chip, the block's model magnified), #757 (the living question map on all sixteen cards; marks on the picture and an open-port tool to write entries are not built yet) and #782 (the package fills its frame at 1280).
 - **#660's question wording:** the first moment is built with the default, "How many atoms does it take to make a switch?" (`hd.first.a.q`); the other two wordings are on #660. Read the new block cards' sentences and their fr/es/zh translations too (#637, PR #714).
 - **#663, the drafted discussions:** sixteen threads in `docs/discuss/` (the inbox, not the community's place); read `docs/discuss/emerge.md` rendered on GitHub before posting.
 - **#626's field questions:** built with the default (Gray and Putzolu's five-minute rule, Bennett's logical reversibility); RAIDR and Wirth's lean software are proposed in #646, not built.
@@ -83,7 +83,7 @@ Everything still open, checked against the code and the open issues on 2 Decembe
 - On a phone the landing leaves an empty strip between the square and the count, where Moore's law will rise; the source mark after the landing line can wrap alone in Spanish and French.
 - On a phone the way back to the chip is the small chip in the bar, which a newcomer may not find; the phone's block buttons say "the leak" where the desktop says "The leak".
 - The moments in the fifty years play by themselves since #755 (nothing to tap or drag). On touch, nothing lights when a block card's sentence is tapped (left as built in #637).
-- From the review of 2 December: on a phone the end of a wall's card stays under *The whole chip* (#776, priority); the power wall's "J an answer" and its lens's figure disagree (#779). `base.css` + `hold.css` are at about 57.3 of 60 KB.
+- A wall card's end clears *The whole chip* on a phone (#776), and one answer's energy is named in one unit from the power wall to Follow the joule (#779); the lens's own total still says only Wh (`src/v2/joule.js`). `base.css` + `hold.css` are at about 57.3 of 60 KB.
 
 ### The core questions
 
