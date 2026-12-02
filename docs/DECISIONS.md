@@ -491,3 +491,8 @@ after a discussion filed six tasks from it (#665 to #670). The decisions behind 
   again, carried into your stack and credited.
 - **The bar counts fronts moved** (of four), when a result beats your own best or the field's, never a box ticked.
 - **The fifty years stay a story to watch**, with no puzzles inside; they end at the walls.
+- **English first while building** (the owner, 2 December 2026): tasks add or change words in English only; a changed
+  text loses its translations and shows in English until a batch translation. The first page's test lets a key be
+  missing in zh, fr and es and fails on a value copied unchanged from English (#783, option 1).
+- **The distance wall's front opens at the chip** (#771, option 2): the Geometry × Efficiency front is drawn at the chip
+  level, where Efficiency is already a mark; the block keeps its six lenses.
