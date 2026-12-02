@@ -16,7 +16,7 @@ import { BETTER } from '../../engines/verdict.js';
 import { P, SW, oneIn, fmtX, rungName } from './model.js';
 
 /* the figure's own words, as the rung shows it (src/v2/stack/model.js see) */
-const WORD = { 'gate.delay': 'sk.f.delay', 'gate.energy': 'sk.f.energy', 'gate.fail': 'sk.f.wrong', 'chip.clock': 'sk.f.clock', 'chip.energy': 'sk.f.perInstr',
+export const WORD = { 'gate.delay': 'sk.f.delay', 'gate.energy': 'sk.f.energy', 'gate.fail': 'sk.f.wrong', 'chip.clock': 'sk.f.clock', 'chip.energy': 'sk.f.perInstr',
   'machine.ips': 'sk.f.ips', 'machine.power': 'sk.f.power', 'mind.right': 'sk.f.right', 'mind.energy': 'sk.f.perAnswer', 'mind.aps': 'sk.f.aps' };
 export const SHOW_MS = 4600;
 
