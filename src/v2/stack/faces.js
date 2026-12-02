@@ -67,8 +67,11 @@ export function figsOf(R, rung, face, k) {
       if (T) return [[L('tier'), t('sw.mat.' + T.mat), !T.ok], T.route === 'mono' ? [L('heat', { limit: fmtNum(T.limit) }), T.make == null ? '—' : fmtNum(T.make) + ' °C', !T.ok] : [L('bonded'), t('sk.route.bond'), !T.ok], [t('sk.f.read', { p: Math.round(100 * B.wireShare) }), fmtT(B.readDelay), B.wireShare > 0.2]];
       return [[t('sk.f.read', { p: Math.round(100 * B.wireShare) }), fmtT(B.readDelay), B.wireShare > 0.2], [L('gates'), fmtN(B.gates)]]; }
     if (rung === 'chip' && r.chip.hands) { const K = r.chip.hands, die = r.chip.more.die;
-      return k === 1 ? [[L('cost'), times(K.cost), K.cost > 1.5], [L('yield'), pct(K.yield), K.yield < 0.6], [L('area'), mm2(K.area)]]
-        : [[L('yield'), pct(K.yield), K.yield < 0.6], [L('good'), die ? fmtN(die.dies * die.yield) : '—'], [L('area'), mm2(K.area)]]; }
+      /* what a billion of its transistors cost (#770): the carry's, kept with the die (more.die.perBillion, #749), the
+         Test station's figure; the rung's mark below says how sure */
+      const pb = die && isFinite(die.perBillion) ? [L('perBillion'), fmtNum(die.perBillion, { style: 'currency', currency: 'USD', maximumFractionDigits: die.perBillion < 10 ? 2 : 0 })] : null;
+      return (k === 1 ? [[L('cost'), times(K.cost), K.cost > 1.5], [L('yield'), pct(K.yield), K.yield < 0.6], pb, [L('area'), mm2(K.area)]]
+        : [[L('yield'), pct(K.yield), K.yield < 0.6], [L('good'), die ? fmtN(die.dies * die.yield) : '—'], pb, [L('area'), mm2(K.area)]]).filter(Boolean); }
   }
   return [];
 }
