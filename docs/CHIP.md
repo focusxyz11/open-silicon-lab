@@ -77,8 +77,9 @@ The first task builds the record and turns the existing engines into station fun
 care)`, `designedOf`, `madeAt(record, step)`, `keepOf` and `fromKept` for `osl-chip`), and the carry reads the made
 part (`carryWith(stack, made)` in `src/engines/path.js`; `carry(stack)` runs the same line when there is no record).
 Every cell's copy strays by a seed of its id (`hashOf`), the same at every station. Package, the eighth station (#500),
-bonds your die to the tiers your shape stacks at the pitch your stack sets and cools them (a cold plate, or coolant in the
-silicon): the links between tiers and the heat they may shed come up the carry as the machine's pace (`docs/PATH.md`,
+bonds your die to the tiers your shape stacks at the pitch your stack sets and cools them with one of six coolers (a cold
+plate, a better plate, two-phase, water on the silicon, coolant in the silicon, immersion; each drawn as it works at
+`#/fab/pkg`, #750): the links between tiers and the heat they may shed come up the carry as the machine's pace (`docs/PATH.md`,
 "The package"). The studio and the line then draw it (the tasks named *Studio* and *Fab*). They follow
 the design guide `docs/prototypes/studio-fab/GUIDE.md`, written by Claude Fable 5.2 as the last design round for the
 studio and the fab: no further Fable round is planned.

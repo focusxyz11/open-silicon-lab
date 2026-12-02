@@ -16,7 +16,11 @@ export function madeView(ctx, P, cam, o) {
   ctx.save();
   /* the machine, cut open: its walls, the wafer edge-on on its stage, your die a short mark, the moving part */
   const Mc = S.machine;
-  if (S.step === 'pkg') { if (Mc.w * s > 30 && packageCut(ctx, S, X, Y, s, C, labels, words, t, o.time == null)) moving = true; }
+  /* at Package the canvas says, for checks, the cooler drawn and the drawing's lowest line on the screen (the package or
+     your die under it), which on a phone stands above the strip (#750) */
+  const cv = ctx.canvas && ctx.canvas.dataset; let pk = null;
+  if (cv) { delete cv.cooler; delete cv.bottom; }
+  if (S.step === 'pkg') { pk = Mc.w * s > 30 ? packageCut(ctx, S, X, Y, s, C, labels, words, t, o.time == null) : null; if (pk && pk.moving) moving = true; }
   else if (Mc.w * s > 30) {
     const mx = X(Mc.x), my = Y(Mc.y), mw = Mc.w * s, mh = Mc.h * s, ink = alpha(C.ink, 0.85);
     ctx.setLineDash([]); ctx.lineWidth = 1.3; ctx.strokeStyle = ink; ctx.beginPath(); ctx.moveTo(mx, my + mh * 0.08); ctx.lineTo(mx, my + mh); ctx.lineTo(mx + mw, my + mh); ctx.lineTo(mx + mw, my + mh * 0.08); ctx.lineTo(mx + mw * 0.75, my); ctx.lineTo(mx + mw * 0.25, my); ctx.closePath(); ctx.stroke();
@@ -61,6 +65,7 @@ export function madeView(ctx, P, cam, o) {
   const centre = DIES21.findIndex(q => q[0] === 0 && q[1] === 0);
   madeDie(ctx, P, cam, { C, made: { f, stopped: !!chip.stopped, failed: f === 6 && test ? !test.good[centre] : false, cells: chip.cells } });
   const dieW = d * s;
+  if (pk && cv) cv.bottom = String(Math.round(Math.max(pk.low, Y(d))));
   if (dieW > 140 && dieW < 1600) labels.push({ x: X(0), y: Y(0) - 8, text: words('sd.fab.yours'), kind: 'name', part: 'die' });
   /* a copy that strays, named; the cut through one switch */
   const mc = new Map((chip.cells || []).map(c => [c.id, c]));
@@ -70,7 +75,7 @@ export function madeView(ctx, P, cam, o) {
   /* the step's figures, from the record, under the wafer (on a phone too, where the wafer stands about 110 px across:
      the figure is what the line's care changes, GUIDE.md §3) */
   const R = S.report;
-  if (R && S.step === 'pkg') packageFigures(S, X, Y, s, labels, words);
+  if (R && S.step === 'pkg') packageFigures(S, X, Y, s, labels, words, pk);
   else if (R && Wf.r * s > 90 && Wf.r * s < 4000) {
     const key = { print: 'print', etch: 'etch', implant: 'specks', wires: 'specks', test: 'test' }[S.step];
     if (key) { const F = R.figures, fig = key === 'print' ? { x: F.spread.toFixed(2) } : key === 'etch' ? { x: F.spread.toFixed(2), n: F.strays } : key === 'specks' ? { x: F.specks.toFixed(2) } : { g: F.good, y: Math.round(F.yield * 100) };
@@ -98,38 +103,95 @@ function section(ctx, c, m, f, X, Y, s, C, labels, words) {
 
 /* ---- the package cut open (#500, GUIDE.md §3): your die on its board, on solder balls; the tiers your shape stacks on
    it (a tier of memory under the logic), bonded at the pitch you set, a bond a dot, the finer the denser; and the
-   cooling: a cold plate with its fins on the top tier, or coolant etched into the silicon, channels through every
-   tier. The one moving part is the coolant. A tier whose heat holds your machine back is tinted red (the record's
-   carry says so). Drawn from the bottom of its rectangle up; its words above it and under it. Returns whether it
-   moves ---- */
+   cooling your stack sets, each of the six drawn as it works (#750; the numbers are the carry's, src/engines/tiers.js
+   COOLERS): a cold plate with its fins; a better plate, water running through a channel inside it; two-phase, the
+   coolant boiling in the channel and leaving as bubbles; water straight on the silicon, jets falling on the top tier's
+   back under a sealed cap, no lid between; coolant etched into the silicon, channels through every tier; or the whole
+   package in a bath that boils on the chip, its vapour falling back from a cold coil. The one moving part is the
+   coolant. A tier whose heat holds your machine back is tinted red (the record's carry says so). Drawn from the bottom
+   of its rectangle up; its words above it and under it. Returns whether it moves and the lowest line it draws ---- */
+const COOL_WORD = { plate: 'sd.fab.plate', single: 'sd.fab.coolSingle', twophase: 'sd.fab.coolTwo', direct: 'sd.fab.coolDirect', silicon: 'sd.fab.coolSi', immerse: 'sd.fab.coolBath' };
 function packageCut(ctx, S, X, Y, s, C, labels, words, t, still) {
   const M = S.machine, p = (S.chip && S.chip.pack) || null, mx = X(M.x), my = Y(M.y), w = M.w * s, h = M.h * s, ink = alpha(C.ink, 0.85);
-  if (!p) return false;
-  const silicon = p.sink === 'silicon', layers = p.tiers > 1 ? p.tiers + 1 : 1, hot = S.run && S.run.by === 'heat';
-  ctx.setLineDash([]); ctx.lineWidth = 1.3; ctx.strokeStyle = ink;
-  /* the board, its solder balls under it, and the bumps the stack stands on */
+  if (!p) return null;
+  const sink = COOL_WORD[p.sink] ? p.sink : 'plate', layers = p.tiers > 1 ? p.tiers + 1 : 1, hot = S.run && S.run.by === 'heat';
+  /* where everything stands: the board, the bumps the stack stands on, the tiers from the bottom up (memory first when
+     there are tiers to stack) */
   const bx = mx + w * 0.06, bw = w * 0.88, bh = h * 0.06, by = my + h * 0.86 - bh;
-  ctx.fillStyle = alpha(C.ink, 0.12); ctx.fillRect(bx, by, bw, bh); ctx.strokeRect(bx, by, bw, bh);
-  ctx.fillStyle = alpha(C.ink, 0.55); for (let k = 0; k < 14; k++) { ctx.beginPath(); ctx.arc(bx + bw * (k + 0.5) / 14, by + bh + h * 0.028, Math.max(1.2, h * 0.022), 0, 6.2832); ctx.fill(); }
   const sx = mx + w * 0.18, sw = w * 0.64, base = by - h * 0.03, gap = layers > 1 ? h * 0.026 : 0;
-  ctx.fillStyle = alpha(C.ink, 0.5); for (let k = 0; k < 18; k++) { ctx.beginPath(); ctx.arc(sx + sw * (k + 0.5) / 18, base + h * 0.015, Math.max(1, h * 0.011), 0, 6.2832); ctx.fill(); }
-  /* the tiers, from the bottom up: memory first when there are tiers to stack */
   const lh = layers > 1 ? Math.min(h * 0.1, (h * 0.5 - gap * (layers - 1)) / layers) : h * 0.16, L = [];
   for (let i = 0; i < layers; i++) L.push({ y: base - (i + 1) * lh - i * gap, mem: layers > 1 && i === 0 });
+  const yTop = L[layers - 1].y, u = still ? 0 : t, flow = (k, m) => ((k / m + u * 0.25) % 1), lw = Math.max(1, Math.min(1.6, h / 140));
+  let low = by + bh + h * 0.05, top;
+  /* a chevron at (x, y) pointing along (dx, dy), a the length of its arms */
+  const chev = (x, y, dx, dy, a) => { ctx.beginPath(); ctx.moveTo(x - dx * a - dy * a * 0.75, y - dy * a + dx * a * 0.75); ctx.lineTo(x, y); ctx.lineTo(x - dx * a + dy * a * 0.75, y - dy * a - dx * a * 0.75); ctx.stroke(); };
+  const bubble = (x, y, r) => { ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill(); ctx.stroke(); };
+  ctx.setLineDash([]); ctx.lineWidth = 1.3; ctx.strokeStyle = ink;
+  /* immersion: the bath first, the package standing in it, sealed under a lid with a cold coil in the vapour above */
+  let bath = null;
+  if (sink === 'immerse') {
+    const x0 = mx + w * 0.015, x1 = mx + w * 0.985, tb = by + bh + h * 0.065, lvl = yTop - h * 0.12, tt = yTop - h * 0.29;
+    bath = { x0, x1, tb, lvl, tt };
+    ctx.fillStyle = alpha(C.accent, 0.13); ctx.beginPath(); ctx.moveTo(x0, tb); ctx.lineTo(x0, lvl);
+    for (let k = 0; k <= 24; k++) ctx.lineTo(x0 + (x1 - x0) * k / 24, lvl + Math.sin(k * 0.9 + u * 2) * Math.max(0.8, h * 0.006));
+    ctx.lineTo(x1, tb); ctx.closePath(); ctx.fill();
+    low = tb + 1; top = tt;
+  }
+  /* the board, its solder balls under it, and the bumps the stack stands on */
+  ctx.fillStyle = alpha(C.ink, 0.12); ctx.fillRect(bx, by, bw, bh); ctx.strokeStyle = ink; ctx.strokeRect(bx, by, bw, bh);
+  ctx.fillStyle = alpha(C.ink, 0.55); for (let k = 0; k < 14; k++) { ctx.beginPath(); ctx.arc(bx + bw * (k + 0.5) / 14, by + bh + h * 0.028, Math.max(1.2, h * 0.022), 0, 6.2832); ctx.fill(); }
+  ctx.fillStyle = alpha(C.ink, 0.5); for (let k = 0; k < 18; k++) { ctx.beginPath(); ctx.arc(sx + sw * (k + 0.5) / 18, base + h * 0.015, Math.max(1, h * 0.011), 0, 6.2832); ctx.fill(); }
+  /* the tiers */
   L.forEach(l => { ctx.fillStyle = l.mem ? alpha(C.accent, 0.14) : hot ? alpha(C.bad, 0.3) : C.panel; ctx.fillRect(sx, l.y, sw, lh); ctx.strokeStyle = ink; ctx.strokeRect(sx, l.y, sw, lh); });
   /* the bonds between tiers: a dot a bond, spaced as the pitch (20 µm: 8 across, 4.5 µm: 36) */
   const n = Math.max(2, Math.round(160 / p.pitch)), r = Math.max(0.8, Math.min(gap * 0.4, sw / n * 0.28));
   ctx.fillStyle = C.accent; for (let i = 1; i < layers; i++) { const yy = L[i].y + lh + gap / 2; for (let k = 0; k < n; k++) { ctx.beginPath(); ctx.arc(sx + sw * (k + 0.5) / n, yy, r, 0, 6.2832); ctx.fill(); } }
   /* the cooling, and the coolant moving through it */
-  const u = still ? 0 : t, flow = (k, m) => ((k / m + u * 0.25) % 1), yTop = L[layers - 1].y;
-  let top;
-  if (!silicon) {
+  if (sink === 'plate') {
     const ph = h * 0.07, py = yTop - ph - h * 0.01, fy = py - h * 0.1; ctx.strokeStyle = ink;
     ctx.fillStyle = alpha(C.ink, 0.2); ctx.fillRect(sx - w * 0.03, py, sw + w * 0.06, ph); ctx.strokeRect(sx - w * 0.03, py, sw + w * 0.06, ph);
     ctx.beginPath(); for (let k = 0; k <= 16; k++) { const fx = sx - w * 0.02 + (sw + w * 0.04) * k / 16; ctx.moveTo(fx, py); ctx.lineTo(fx, fy); } ctx.stroke();
     ctx.fillStyle = C.accent; for (let k = 0; k < 10; k++) ctx.fillRect(sx - w * 0.02 + (sw + w * 0.04) * flow(k, 10) - 2, py + ph * 0.5 - 2, 4, 4);
     top = fy;
-  } else {
+  } else if (sink === 'single' || sink === 'twophase') {
+    /* a plate on the top tier with a channel inside it, fed down a pipe at the left and drained up one at the right;
+       single-phase: water warming as it runs (blue to warm), arrows the way it flows; two-phase: the coolant boils on the
+       plate's hot floor, its bubbles growing as they run and rising out of the drain */
+    const two = sink === 'twophase', px = sx - w * 0.03, pw = sw + w * 0.06, ph = h * 0.1, py = yTop - ph - h * 0.008;
+    const cx0 = px + pw * 0.035, cx1 = px + pw * 0.965, cy = py + ph * 0.24, ch = ph * 0.52, pd = Math.max(5, pw * 0.055), pt = py - h * 0.085;
+    ctx.fillStyle = alpha(C.ink, 0.2); ctx.fillRect(px, py, pw, ph); ctx.strokeStyle = ink; ctx.lineWidth = 1.3; ctx.strokeRect(px, py, pw, ph);
+    const g = ctx.createLinearGradient(cx0, 0, cx1, 0);
+    g.addColorStop(0, alpha(C.accent, 0.45)); g.addColorStop(1, two ? alpha(C.accent, 0.12) : alpha(C.warm, 0.45));
+    ctx.fillStyle = g; ctx.fillRect(cx0, cy, cx1 - cx0, ch);
+    [[cx0, alpha(C.accent, 0.45)], [cx1 - pd, two ? alpha(C.accent, 0.12) : alpha(C.warm, 0.45)]].forEach(([x, f]) => { ctx.fillStyle = f; ctx.fillRect(x, pt, pd, cy - pt); ctx.strokeStyle = ink; ctx.beginPath(); ctx.moveTo(x, py); ctx.lineTo(x, pt); ctx.moveTo(x + pd, py); ctx.lineTo(x + pd, pt); ctx.stroke(); });
+    ctx.strokeStyle = C.accent; ctx.lineWidth = lw * 1.2; const a = Math.max(2.2, ch * 0.32);
+    chev(cx0 + pd / 2, pt + (cy - pt) * (0.35 + 0.3 * flow(0, 1)) + a, 0, 1, a);
+    if (!two) {
+      for (let k = 0; k < 7; k++) { const x = cx0 + pd + (cx1 - cx0 - pd * 2) * flow(k, 7); ctx.strokeStyle = alpha(C.accent, 0.95); chev(x + a, cy + ch / 2, 1, 0, a); }
+      ctx.strokeStyle = alpha(C.warm, 0.95); chev(cx1 - pd / 2, pt + (cy - pt) * (0.65 - 0.3 * flow(0, 1)) - a, 0, -1, a);
+    } else {
+      ctx.lineWidth = lw; ctx.strokeStyle = C.accent; ctx.fillStyle = alpha(C.bg, 0.6);
+      for (let k = 0; k < 14; k++) { const q = flow(k, 14), rr = Math.max(1, ch * (0.1 + 0.32 * q)), x = cx0 + pd + (cx1 - cx0 - pd * 2) * q; bubble(x, cy + ch - rr - ch * 0.04 - (ch - rr * 2 - ch * 0.08) * q * 0.6 * ((k % 3) / 2), rr); }
+      for (let k = 0; k < 4; k++) { const q = flow(k, 4), rr = Math.max(1, Math.min(pd * 0.36, ch * 0.42)); bubble(cx1 - pd / 2 + Math.sin(k * 2 + q * 6) * pd * 0.12, cy + ch / 2 - (cy + ch / 2 - pt) * q, rr); }
+    }
+    ctx.lineWidth = 1.3; top = pt;
+  } else if (sink === 'direct') {
+    /* water on the silicon: a cap sealed on the top tier's back (no lid, no plate between), fed at its middle, its jets
+       falling straight on the silicon and running out to drains at both sides; the wet face drawn in the coolant's colour */
+    const kx0 = sx + sw * 0.02, kx1 = sx + sw * 0.98, kh = h * 0.1, ky = yTop - kh, nt = ky + kh * 0.28, pd = Math.max(5, sw * 0.06), pt = ky - h * 0.07, mid = (kx0 + kx1) / 2;
+    ctx.fillStyle = alpha(C.accent, 0.22); ctx.fillRect(kx0, nt, kx1 - kx0, yTop - nt);
+    ctx.fillStyle = alpha(C.ink, 0.2); ctx.fillRect(kx0, ky, kx1 - kx0, nt - ky);
+    ctx.strokeStyle = ink; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(kx0, yTop); ctx.lineTo(kx0, ky); ctx.lineTo(kx1, ky); ctx.lineTo(kx1, yTop); ctx.moveTo(kx0, nt); ctx.lineTo(kx1, nt); ctx.stroke();
+    ctx.fillStyle = ink; const sl = Math.max(2, kh * 0.14); ctx.fillRect(kx0 - sl * 0.5, yTop - sl, sl * 1.4, sl); ctx.fillRect(kx1 - sl * 0.9, yTop - sl, sl * 1.4, sl);
+    [[mid - pd / 2, alpha(C.accent, 0.45)], [kx0 + sw * 0.03, alpha(C.warm, 0.45)], [kx1 - sw * 0.03 - pd, alpha(C.warm, 0.45)]].forEach(([x, f], i) => { const yb = i ? ky : ky; ctx.fillStyle = f; ctx.fillRect(x, pt, pd, yb - pt); ctx.strokeStyle = ink; ctx.beginPath(); ctx.moveTo(x, yb); ctx.lineTo(x, pt); ctx.moveTo(x + pd, yb); ctx.lineTo(x + pd, pt); ctx.stroke(); });
+    ctx.strokeStyle = C.accent; ctx.lineWidth = Math.max(1.5, lw * 1.6); ctx.beginPath(); ctx.moveTo(sx, yTop); ctx.lineTo(sx + sw, yTop); ctx.stroke();
+    const a = Math.max(2.2, (yTop - nt) * 0.22), jets = 7; ctx.lineWidth = lw * 1.2;
+    for (let k = 0; k < jets; k++) { const x = kx0 + (kx1 - kx0) * (k + 0.5) / jets; ctx.strokeStyle = alpha(C.accent, 0.5); ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(x, nt); ctx.lineTo(x, yTop - 2); ctx.stroke(); ctx.setLineDash([]);
+      ctx.strokeStyle = C.accent; chev(x, nt + (yTop - nt - a) * flow(k * 3, jets) + a, 0, 1, a); }
+    ctx.strokeStyle = C.accent; chev(mid, pt + (ky - pt) * (0.25 + 0.35 * flow(0, 1)) + a, 0, 1, a);
+    ctx.strokeStyle = alpha(C.warm, 0.95); [kx0 + sw * 0.03 + pd / 2, kx1 - sw * 0.03 - pd / 2].forEach(x => chev(x, pt + (ky - pt) * (0.75 - 0.35 * flow(0, 1)) - a, 0, -1, a));
+    ctx.lineWidth = 1.3; top = pt;
+  } else if (sink === 'silicon') {
     /* channels etched in every tier, fed at the left and drained at the right */
     const ix = mx + w * 0.1, ox = mx + w * 0.9;
     ctx.strokeStyle = alpha(C.accent, 0.9); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(ix, L[0].y + lh / 2); ctx.lineTo(ix, yTop - h * 0.04); ctx.moveTo(ox, L[0].y + lh / 2); ctx.lineTo(ox, yTop - h * 0.04); ctx.stroke();
@@ -138,22 +200,42 @@ function packageCut(ctx, S, X, Y, s, C, labels, words, t, still) {
       ctx.fillStyle = alpha(C.accent, 0.2); ctx.fillRect(sx, cy - ch / 2, sw, ch);
       ctx.fillStyle = C.accent; for (let k = 0; k < 9; k++) ctx.fillRect(sx + sw * flow(k, 9) - 2, cy - 1.5, 4, 3); });
     top = yTop - h * 0.04;
+  } else {
+    /* the bath: bubbles born on the chip rising to the surface, the cold coil in the vapour, drops falling back */
+    const { x0, x1, tb, lvl, tt } = bath, ky = tt + (lvl - tt) * 0.42, kr = Math.max(1.6, (lvl - tt) * 0.11);
+    ctx.lineWidth = lw; ctx.strokeStyle = C.accent; ctx.fillStyle = alpha(C.bg, 0.55);
+    /* bubbles born on the chip's top and on its sides, growing as they rise */
+    for (let k = 0; k < 10; k++) { const q = flow(k * 7, 10), j = (k * 0.618) % 1, rr = Math.max(1, h * (0.007 + 0.012 * q)); bubble(sx + sw * (0.06 + 0.88 * j) + Math.sin(q * 9 + k) * h * 0.005, yTop - rr - 1 - (yTop - lvl - rr * 2 - 2) * q, rr); }
+    [sx - w * 0.028, sx + sw + w * 0.028].forEach((x, side) => { for (let k = 0; k < 6; k++) { const q = ((k * 0.618 + side * 0.31) % 1 + u * 0.25) % 1, rr = Math.max(1, h * (0.006 + 0.013 * q)); bubble(x + Math.sin(q * 11 + k * 2.3) * w * 0.008, base - rr - (base - lvl - rr * 2) * q, rr); } });
+    ctx.strokeStyle = alpha(C.accent, 0.8); ctx.lineWidth = 1.2; ctx.beginPath(); for (let k = 0; k <= 24; k++) { const x = x0 + (x1 - x0) * k / 24, y = lvl + Math.sin(k * 0.9 + u * 2) * Math.max(0.8, h * 0.006); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke();
+    /* the coil, a tube running to and fro through the vapour, cold water inside it; drops fall from its lowest bends */
+    const cx0 = sx - w * 0.02, cx1 = sx + sw + w * 0.02, bends = 7, tube = (ww, c) => { ctx.strokeStyle = c; ctx.lineWidth = ww; ctx.beginPath(); ctx.moveTo(x1, ky - kr); ctx.lineTo(cx1, ky - kr);
+      for (let k = 0; k <= 60; k++) { const x = cx1 - (cx1 - cx0) * k / 60; ctx.lineTo(x, ky - kr * Math.cos(k / 60 * bends * Math.PI * 2)); } ctx.lineTo(x0, ky - kr); ctx.stroke(); };
+    tube(Math.max(2.6, kr * 0.8), ink); tube(Math.max(1.2, kr * 0.4), alpha(C.accent, 0.9));
+    ctx.fillStyle = C.accent; for (let k = 0; k < bends; k++) { const q = flow(k * 3, bends), x = cx1 - (cx1 - cx0) * (k + 0.5) / bends; ctx.beginPath(); ctx.arc(x, ky + kr + 2 + (lvl - ky - kr - 4) * q, Math.max(0.9, kr * 0.3), 0, 6.2832); ctx.fill(); }
+    ctx.strokeStyle = ink; ctx.lineWidth = 1.4; ctx.strokeRect(x0, tt, x1 - x0, tb - tt);
+    ctx.lineWidth = 1.3;
   }
+  ctx.canvas.dataset.cooler = sink;
   if (w > 120) labels.push({ x: mx, y: top - (w > 180 ? 50 : 28), text: words('sd.fab.machine.pkg'), kind: 'name', part: 'machine' });
   if (w > 180) {
-    labels.push({ x: sx - w * 0.03, y: top - 24, text: words(silicon ? 'sd.fab.coolSi' : 'sd.fab.plate'), kind: 'aside', part: 'cooling' });
-    labels.push({ x: bx, y: by + bh + h * 0.07, text: layers > 1 ? words('sd.fab.tiers', { n: p.tiers }) : words('sd.fab.oneDie'), kind: 'aside', part: 'tiers' });
+    labels.push({ x: sink === 'immerse' ? bath.x0 + 4 : sx - w * 0.03, y: top - 24, text: words(COOL_WORD[sink]), kind: 'aside', part: 'cooling' });
+    labels.push({ x: bx, y: Math.max(by + bh + h * 0.07, low + 4), text: layers > 1 ? words('sd.fab.tiers', { n: p.tiers }) : words('sd.fab.oneDie'), kind: 'aside', part: 'tiers' });
   }
-  return !still;
+  return { moving: !still, low };
 }
 /* the package's figures, from the record, between it and your die: the links its bonds offer, the heat it may shed,
    and what your machine does with them (the record's carry), each with its mark */
-function packageFigures(S, X, Y, s, labels, words) {
+function packageFigures(S, X, Y, s, labels, words, pk) {
   const M = S.machine, R = S.report, F = R.figures, p = S.chip && S.chip.pack;
   if (!p || M.w * s < 160 || M.w * s > 9000) return;
-  const x = X(M.x + M.w * 0.06), y = Y(M.y + M.h) + 6;
+  /* under the package's lowest line (the bath's floor when it stands in one); where the package is drawn small (a phone)
+     they close up under it, clear of your die below (the words of its tiers, met, are left out), #750 */
+  const x = X(M.x + M.w * 0.06), lowY = pk ? pk.low : Y(M.y + M.h), die = Y(0), line = 22;
+  let y = Math.max(Y(M.y + M.h) + 6, lowY + 26), step = 26;
+  if (y + step * 2 + line > die - 4) { y = lowY + 6; step = Math.max(line, Math.min(26, (die - 4 - line - y) / 2)); }
   labels.push({ x, y, text: words('sd.fab.fig.links', { p: F.pitch, n: Math.round(F.links).toLocaleString('en') }), kind: 'figure', part: 'figure', fid: R.fid.links });
-  labels.push({ x, y: y + 26, text: words('sd.fab.fig.shed', { x: F.shed.toFixed(2) }), kind: 'figure', part: 'shed', fid: R.fid.shed });
+  labels.push({ x, y: y + step, text: words('sd.fab.fig.shed', { x: F.shed.toFixed(2) }), kind: 'figure', part: 'shed', fid: R.fid.shed });
   const run = S.run;
-  if (run) labels.push({ x, y: y + 52, text: words(run.by === 'heat' ? 'sd.fab.fig.paceHeat' : run.by === 'links' ? 'sd.fab.fig.paceLinks' : 'sd.fab.fig.paceFull', { p: Math.round(run.pace * 100) }), kind: 'figure', part: 'pace', fid: run.fid, bad: run.pace < 1 });
+  if (run) labels.push({ x, y: y + step * 2, text: words(run.by === 'heat' ? 'sd.fab.fig.paceHeat' : run.by === 'links' ? 'sd.fab.fig.paceLinks' : 'sd.fab.fig.paceFull', { p: Math.round(run.pace * 100) }), kind: 'figure', part: 'pace', fid: run.fid, bad: run.pace < 1 });
 }
