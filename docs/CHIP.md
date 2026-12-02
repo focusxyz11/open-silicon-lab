@@ -139,7 +139,9 @@ chip and the machine that follow, and a ledger entry can say so. The floor is `s
   part as well as a design; a new field `on` names the entry or the part an entry is evidence about, for reproduce,
   challenge and the checks from outside the lab (#666). The ledger checks a part's id by its form alone.
 - **The open port** reads it: `part_lineage` (`docs/MCP.md`).
-- **No view shows it yet:** drawing the lineage on screen is a later task.
+- **Your stack shows it** (2 December 2026, #751): a rung's card names the part its figures are read off and every
+  part below it, each id linking to where that part is made, beside the model that carries its numbers (`docs/PATH.md`,
+  "Made from and the model"; `src/v2/stack/source.js`). The studio, the line and the ledger's pages do not show ids yet.
 
 ## The print route, the bond and the cost of a transistor (1 December 2026, #699)
 
