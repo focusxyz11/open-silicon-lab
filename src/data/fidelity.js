@@ -158,6 +158,29 @@ export const GUESSES = {
   'bond-rate': GUESS('tiers', 'BOND_RATE', [1e8, 1e10])
 };
 
+/* the guesses of the world's model (#731, src/engines/world.js: can a new kind of computer survive long enough to get
+   good?), each by the constant the engine sets and its range, the box its checker (lottery) searches. Beside GUESSES,
+   not in it: every row of GUESSES is a parameter of the carry (tests/path.test.mjs, #618), and these are not */
+export const WORLD_GUESSES = {
+  /* the cost above an architecture's limit kept at each doubling of all it has made (world.js LEARN, 0.8; Wright's law,
+     facts.json wright-law): from a third less a doubling to a twentieth */
+  'world-learn': GUESS('world', 'LEARN', [0.7, 0.95]),
+  /* the newcomer's first niche, a market of its own that takes it whatever it costs, as a share of the main market
+     (NICHE, 0.02): from none to almost a third */
+  'world-niche': GUESS('world', 'NICHE', [0, 0.3]),
+  /* how much adopters follow what others took, against the log of the two costs' ratio (FOLLOW, 1): from not at all to
+     a whole market's lead outweighing a cost twenty times lower */
+  'world-follow': GUESS('world', 'FOLLOW', [0, 3]),
+  /* the chance in each adopter's choice, the logit's spread in the same unit (NOISE, 0.2) */
+  'world-noise': GUESS('world', 'NOISE', [0.1, 1]),
+  /* adopters a period, each buying an equal part of it (ADOPTERS, 40): how much a period is luck */
+  'world-adopters': GUESS('world', 'ADOPTERS', [10, 400]),
+  /* the newcomer's limit, as a share of the incumbent's (EDGE, 0.25): from ten times better at the limit to no better */
+  'world-edge': GUESS('world', 'EDGE', [0.1, 1]),
+  /* how many times dearer the newcomer is at its start (GAP, 4) */
+  'world-gap': GUESS('world', 'GAP', [2, 20])
+};
+
 /* a fork's trait effects computed by an engine, by gene.option (src/engines/arch.js EFFECT, effectFid): the stacked
    shape's energy and ruggedness are the tiers lab's model (src/engines/tiers.js stackShape, #482), read since season 2;
    every other option's are the architecture engine's own choices, a guess */
