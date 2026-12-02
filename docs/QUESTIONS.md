@@ -213,9 +213,13 @@ Each pair in `MEETS` (`src/data/frame.js`) has a shape, the same grammar as the 
 - **A front:** the two measures against each other, today's best compromises as a line, your design a dot on it, the
   corner nobody has reached shaded, and an innovation, a second control, that moves the whole line. Only where one
   engine computes both measures at once (`front`, the function of `src/engines/lens.js` that does); a front is never
-  faked. At the block: *Geometry* × *Efficiency and use*, "moving data costs the energy" (`geoEffFront`: energy per
-  answer from the budget engine, scaled by the length of the trips; the hottest patch from the room the logic keeps;
-  the innovation, the memory moved into the rows in slices).
+  faked. The block's, held at the chip: *Geometry* × *Efficiency and use*, "moving data costs the energy"
+  (`geoEffFront`: energy per answer from the budget engine, scaled by the length of the trips; the hottest patch from
+  the room the logic keeps; the innovation, the memory moved into the rows in slices). Its model is one block's, but
+  the block carries six lenses and Efficiency is not one of them, so the pair is held at the chip, where both are
+  (the owner, 2 December 2026, #771): the front's numbers and attempts stay the block's, the card first says so
+  (`lp.front.from`), and on the chip's picture the rest of the chip dims, the block (the chip's portal) is outlined
+  and the block's own front is drawn magnified beside it, named over it (`FRONT_FROM` in `src/v2/lenspaint.js`).
 - **A fork:** the same level built two ways, split by a line you drag across the picture (a handle on it, or a control
   in the card), with the measures of both ways side by side. At the block: *Brain or copy* × *Fight or use physics*,
   "memory that computes" (`memoryFork`: exact bits against the numbers kept in the cells; energy per sum, answers off as

@@ -16,6 +16,7 @@ import { pairOf } from '../engines/frame.js';
 import { frontFigure } from './front.js';
 import { mark as fidMark } from './fid.js';
 import { LENSES, PAIRS } from '../data/fidelity.js';
+import { DEPTHS } from '../data/weave.js';
 
 const R = r => 'x="' + r[0] + '" y="' + r[1] + '" width="' + r[2] + '" height="' + r[3] + '"';
 const path = p => 'M' + p.map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('L');
@@ -246,9 +247,21 @@ export function squareTo(pts) {
 const PAIR = {};
 const keyOf = (a, b) => { const p = pairOf(a, b); return p ? p.a + '.' + p.b : null; };
 const pairState = k => PAIR[k] || (PAIR[k] = { p: 0, n: 0, celsius: 45, swing: 1, split: 0.5 });
+/* a front seen from the level above (#771, the owner, 2 December 2026): Geometry and Efficiency fuels use meet in a
+   model of one block (geoEffFront: where its logic and its memory sit, in the block's own joules), but at the block
+   Efficiency is not a lens (six a level at most), so the front is drawn at the chip, where both are. The model, its
+   numbers and the attempts kept stay the block's; on the chip's picture the rest of the chip dims, the block (the
+   chip's portal, DEPTHS in src/data/weave.js) is outlined, and the block's own front is drawn magnified beside it, a
+   name over it saying so (HTML, never words in the picture), the card saying what level the model is */
+const FRONT_FROM = { chip: 'block' };
+/* where the magnified block stands on the chip's plan: its left, its top, its side (at the bottom right, over the
+   shared memory and the edge, clear of the block's square at the top left and of the names the chip puts on its parts) */
+const LOUPE = [560, 560, 400];
+/* the level whose facts a pair is drawn from: a front's model level where it is seen from above, else the level */
+const modelLevel = (P, level) => (P.shape === 'front' && FRONT_FROM[level]) || level;
 /* a pair can be drawn at a level where both lenses paint it and its shape has what it needs */
 export function paintsPair(a, b, level) {
-  const P = pairOf(a, b); if (!P || !paints(a, level) || !paints(b, level)) return false;
+  const P = pairOf(a, b), at = P && modelLevel(P, level); if (!P || !paints(a, at) || !paints(b, at)) return false;
   return P.shape === 'fork' || (P.shape === 'front' && !!P.front) || (P.shape === 'chain' && !!P.chain);
 }
 const PLAN_W = 1000;
@@ -258,15 +271,26 @@ function chainPoints(F) {
   const d = digital(F, 0), w = d.wire || [[300, 500], [500, 500]], mid = w[Math.floor(w.length / 2)], start = w[0], mem = F.parts.find(p => p.kind === 'memory').rects[0];
   return [[430, 150], mid, start, [mem[0] + mem[2] / 2, mem[1] + mem[3] / 2]];
 }
+/* the block's front seen from the chip: the chip dimmed but for the block's square, the square outlined with the
+   block's picture in it, joined to the same picture magnified */
+function seenFrom(h, level) {
+  const [px, py, ps] = DEPTHS[level].portal, [lx, ly, L] = LOUPE, at = (x, y, s) => '<g transform="translate(' + x + ' ' + y + ') scale(' + (s / 1000).toFixed(4) + ')">' + h + '</g>';
+  return '<defs><clipPath id="lpLoupe"><rect x="' + lx + '" y="' + ly + '" width="' + L + '" height="' + L + '" rx="10"/></clipPath><clipPath id="lpPortal"><rect x="' + px + '" y="' + py + '" width="' + ps + '" height="' + ps + '"/></clipPath></defs>' +
+    '<path d="M-200 -200H1200V1200H-200Z M' + px + ' ' + py + 'h' + ps + 'v' + ps + 'h' + -ps + 'Z" fill="var(--bg)" fill-opacity=".62" fill-rule="evenodd"/>' +
+    '<g clip-path="url(#lpPortal)">' + at(px, py, ps) + '</g><rect x="' + px + '" y="' + py + '" width="' + ps + '" height="' + ps + '" fill="none" stroke="var(--accent)" stroke-width="5"/>' +
+    [[px + ps, py, lx + L, ly], [px, py + ps, lx, ly + L]].map(([x0, y0, x1, y1]) => '<line x1="' + x0 + '" y1="' + y0 + '" x2="' + x1 + '" y2="' + y1 + '" stroke="var(--accent)" stroke-width="3" stroke-dasharray="10 8"/>').join('') +
+    '<rect x="' + lx + '" y="' + ly + '" width="' + L + '" height="' + L + '" rx="10" fill="var(--panel-solid)" fill-opacity=".94"/><g clip-path="url(#lpLoupe)">' + at(lx, ly, L) + '</g>' +
+    '<rect x="' + lx + '" y="' + ly + '" width="' + L + '" height="' + L + '" rx="10" fill="none" stroke="var(--accent)" stroke-width="5"/>';
+}
 function pairSvg(a, b, level) {
-  const P = pairOf(a, b), k = P.a + '.' + P.b, S = pairState(k), F = factsOf(level);
+  const P = pairOf(a, b), k = P.a + '.' + P.b, S = pairState(k), F = factsOf(modelLevel(P, level));
   if (P.shape === 'front') {
     /* Geometry's paint with the logic where the control puts it, Efficiency's pulses, and the memory moved into the
-       rows in slices as the innovation grows; the array it left fades */
+       rows in slices as the innovation grows; the array it left fades. Seen from the chip, inside the block's square */
     const g = geometry(F, S.p), mem = g.mem; let h = PAINT.geo(F, g) + PAINT.eff(F, efficiency(F, valueOf('eff')));
     if (S.n > 0) { h += '<rect ' + R(mem) + ' rx="8" fill="var(--bg)" fill-opacity="' + (0.55 * S.n).toFixed(2) + '"/>';
       g.placed.forEach(r => { for (let i = 0; i < 4; i++) { const w = r[2] / 4 * 0.22 * S.n, x = r[0] + r[2] * (i + 0.5) / 4 - w / 2; h += '<rect x="' + x.toFixed(0) + '" y="' + (r[1] + 4) + '" width="' + w.toFixed(1) + '" height="' + (r[3] - 8) + '" rx="3" fill="var(--good)" fill-opacity=".85"/>'; } }); }
-    return h;
+    return modelLevel(P, level) === level ? h : seenFrom(h, level);
   }
   if (P.shape === 'fork') {
     /* the same block two ways, the line between them where you drag it: Brain or copy and Fight or use physics as
@@ -292,6 +316,8 @@ function pairPins(a, b, level) {
   const P = pairOf(a, b), k = P.a + '.' + P.b, S = pairState(k), F = factsOf(level);
   if (P.shape === 'chain') { const C = cleanOne(F, S.celsius, S.swing); return chainPoints(F).map((pt, i) => ({ at: pt, cls: 'lppin' + (C.steps[i].lit ? ' lit' : ''), html: String(i + 1), label: t('lp.chain.step.' + C.steps[i].id) })); }
   if (P.shape === 'fork') return [{ at: [S.split * PLAN_W, 300], cls: 'lppin lphandle', html: '⇔', label: t('lp.fork.drag'), drag: k }];
+  /* a front seen from above: a name over the magnified block */
+  if (modelLevel(P, level) !== level) return [{ at: [LOUPE[0] + LOUPE[2] / 2, LOUPE[1] - 40], cls: 'lbl3 part3 lpfrompin', html: t('lp.front.pin'), label: t('lp.front.pinL') }];
   return [];
 }
 
@@ -395,8 +421,10 @@ function frontTries(k, S) {
   return h + '</section>';
 }
 function pairBody(a, b, level) {
-  const P = pairOf(a, b), k = P.a + '.' + P.b, S = pairState(k), F = factsOf(level), at = (prop, v) => STEPS[prop].indexOf(v) < 0 ? 0 : STEPS[prop].indexOf(v);
-  if (P.shape === 'front') return frontChart(F, S, k) +
+  const P = pairOf(a, b), k = P.a + '.' + P.b, S = pairState(k), F = factsOf(modelLevel(P, level)), at = (prop, v) => STEPS[prop].indexOf(v) < 0 ? 0 : STEPS[prop].indexOf(v);
+  /* seen from the level above, the card first says what level the model describes */
+  const from = modelLevel(P, level) !== level ? '<p class="small lpfrom">' + esc(t('lp.front.from')) + '</p>' : '';
+  if (P.shape === 'front') return from + frontChart(F, S, k) +
     range(k, 'p', STEPS.p, at('p', S.p), t('lp.geo.lo'), t('lp.geo.hi'), t('lp.geo.ctl'), t('lp.geo.at', { v: pct(S.p) })) +
     range(k, 'n', STEPS.n, at('n', S.n), t('lp.front.nlo'), t('lp.front.nhi'), t('lp.front.n'), t('lp.front.nat', { v: pct(S.n) })) + frontTries(k, S);
   const hot = range(k, 'celsius', HOT, at('celsius', S.celsius), t('lp.physics.lo'), t('lp.physics.hi'), t('lp.physics.ctl'), t('lp.physics.at', { v: fmtNum(S.celsius) }));

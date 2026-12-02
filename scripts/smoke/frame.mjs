@@ -440,4 +440,19 @@ export default async function run() {
     const b = await lp.waitForFunction(h => { if (location.hash !== h) location.hash = h; const k = [...document.querySelectorAll('.f2head .f2k')].find(e => e.offsetParent && /across/.test(e.textContent)); return k ? k.textContent : false; }, '#/dive/block', { timeout: 90000, polling: 500 }).then(r => r.jsonValue(), () => null);
     if (!b || !/200 µm across/.test(b)) problems.push(tag + ': the dive\'s block card head lost its size (' + b + ')');
     await lp.close(); }
+
+  /* the block's front held at the chip (#771): #/on/geo+eff/dive/chip opens Geometry with Efficiency where both are
+     lenses; the card says its model is one block's, the picture dims the chip but for the block, drawn magnified beside
+     it with its name over it, and moving the memory into the logic draws the slices there */
+  { const tag = 'frame front at the chip', cp = await browser3d.newPage({ viewport: { width: 1280, height: 800 }, colorScheme: 'dark' }); cp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await cp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } });
+    await cp.goto(base + 'index.html#/on/geo+eff/dive/chip');
+    const got = await cp.waitForFunction(() => { if (location.hash !== '#/on/geo+eff/dive/chip') location.hash = '#/on/geo+eff/dive/chip';
+      const box = [...document.querySelectorAll('[data-lppair="eff.geo"][data-lplevel="chip"]')].find(e => e.offsetParent), svg = document.querySelector('.lenspaint:not([hidden]) svg[data-pair="eff.geo"]');
+      if (!box || !svg || !box.querySelector('.lpfrom') || !box.querySelector('.lpfront, svg') || !document.querySelector('.lenspins:not([hidden]) .lpfrompin')) return false;
+      const n = box.querySelector('[data-lppc="eff.geo:n"]'); if (!n) return false;
+      if (n.value !== '10') { n.value = '10'; n.dispatchEvent(new Event('input', { bubbles: true })); return false; }
+      return svg.innerHTML.includes('clip-path="url(#lpLoupe)"') && svg.innerHTML.includes('var(--good)'); }, null, { timeout: 120000, polling: 1000 }).then(() => true, () => false);
+    if (!got) problems.push(tag + ': #/on/geo+eff/dive/chip does not draw the block\'s front at the chip (the card saying its model is one block\'s, the block magnified on the picture, its slices as the memory moves in)');
+    await cp.close(); }
 }

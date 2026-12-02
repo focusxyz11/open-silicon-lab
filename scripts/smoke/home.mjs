@@ -213,6 +213,7 @@ export default async function run() {
   await earned();
   await moved();
   await cardEnd();
+  await frontLink();
 }
 
 /* the address says where the camera is, and what you did is kept (#418, #419): a block and a year are written into the
@@ -695,4 +696,20 @@ async function cardEnd() {
     return clear || { chip: [c.left, c.top, c.right, c.bottom].map(Math.round), button: [r.left, r.top, r.right, r.bottom].map(Math.round) }; }, null, { timeout: 30000 }).then(h => h.jsonValue(), () => null);
   if (got !== true) problems.push(tag + ': scrolled to its end, the distance wall\'s last chip lies under "The whole chip"' + (got ? ' (' + JSON.stringify(got) + ')' : ' (or the card never came)'));
   await ctx.close();
+}
+
+/* the distance wall's real challenge (#771): its card's link, followed, opens the block's front held at the chip, where
+   Geometry and Efficiency are both lenses, the pair's front drawn there */
+async function frontLink() {
+  const { browser3d, base, problems } = S, tag = 'home: the distance wall leads to its front';
+  const fp = await browser3d.newPage({ viewport: { width: 1280, height: 800 }, colorScheme: 'dark' }); fp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+  await fp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.removeItem('osl-hold'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } });
+  await fp.goto(base + 'index.html#/hold/distance');
+  const got = await fp.waitForFunction(() => {
+    if (/^#\/on\/geo\+eff\/dive\/chip$/.test(location.hash)) { const box = [...document.querySelectorAll('[data-lppair="eff.geo"][data-lplevel="chip"]')].find(e => e.offsetParent);
+      return !!box && !!document.querySelector('.lenspaint:not([hidden]) svg[data-pair="eff.geo"]'); }
+    const H = window.__hold; if (!H || !H.state().laid) return false; const s = H.state(); if (s.cur !== 'distance' || s.fly) { if (!s.fly) H.go('distance'); return false; }
+    const a = document.querySelector('#hd-root .sec[data-id="distance"] .card .w-fr a.w-go'); if (a && a.getAttribute('href') === '#/on/geo+eff/dive/chip') a.click(); return false; }, null, { timeout: 120000, polling: 1000 }).then(() => true, () => false);
+  if (!got) problems.push(tag + ': the distance wall\'s link does not open the block\'s front held at the chip (#/on/geo+eff/dive/chip)');
+  await fp.close();
 }
