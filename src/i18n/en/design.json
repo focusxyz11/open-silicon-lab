@@ -552,5 +552,10 @@
  "api.edge.front": "Place a plan on the block's front (energy for one answer against its hottest patch) that no attempt kept there beats on both.",
  "api.edge.niche": "{need}, {d} genes from today's computer: {n} recipes there could serve it and nobody has tried them.",
  "api.edge.need": "An open need nobody's architecture has won yet: {name}.",
- "api.edge.how": "Untried: no attempt yet. Tried: attempts, and none stands. Holding: an attempt or a design stands, to be beaten or broken. Broken: what stood was broken, or something does not work. Each edge names the tool and the arguments that start on it; the counts say how many of each kind and state there are."
+ "api.edge.how": "Untried: no attempt yet. Tried: attempts, and none stands. Holding: an attempt or a design stands, to be beaten or broken. Broken: what stood was broken, or something does not work. Each edge names the tool and the arguments that start on it; the counts say how many of each kind and state there are.",
+ "ledger.no.core": "Name the core question it is about, by its id (emerge, time, physics and so on).",
+ "ledger.no.branch": "Name the branch of the question's map it touches: one the map draws, a core question it meets, or a new one in one plain word.",
+ "ledger.no.mapAt": "Say where in the lab it happened: the address the bar shows, like #/on/emerge/dive/block.",
+ "ledger.no.mapWords": "Say it in your own plain words, 15 to 280 characters: no links, no markup.",
+ "ledger.no.asked": "An asking is a question: end it with a question mark."
 }

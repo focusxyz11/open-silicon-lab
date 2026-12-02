@@ -286,6 +286,19 @@
    of the panel, on the sheet */
 .stackv .skframe { z-index: 24; }
 .stackv.skcard .sk-ttl { visibility: hidden; }
+/* the side panel's width is kept clear of the head: the tabs, the face switch and the tools stand in the room left of it,
+   past the way out's name (#775) */
+@media (min-width: 760px) {
+  .stackv.skside .sk-head { left: 236px; right: var(--sk-hr, 0px); grid-template-columns: auto minmax(0, 1fr); padding: 0; gap: 4px 16px; }
+  .stackv.skside .sk-rail { grid-column: 1 / -1; grid-row: 1; justify-self: start; }
+  .stackv.skside .sk-faces { grid-column: 1; grid-row: 2; justify-self: start; margin-top: 0; }
+  .stackv.skside .sk-faces button { padding: 0 11px; }
+  .stackv.skside .sk-tools { grid-column: 2; grid-row: 2; justify-self: end; flex-wrap: wrap; justify-content: flex-end; gap: 4px 14px; }
+}
+/* a narrower desktop: the tools take a row of their own, under the faces, so none stands over another */
+@media (min-width: 760px) and (max-width: 1199px) {
+  .stackv.skside .sk-tools { grid-column: 1 / -1; grid-row: 3; justify-self: start; }
+}
 .stackv.skcard .sk-foot { left: var(--sk-fl, 12px); right: var(--sk-fr, 12px); bottom: var(--sk-fb, 12px); width: auto; transform: none; }
 .stackv.skcard .sk-dock { grid-template-columns: minmax(0, 1fr) auto auto; }
 .stackv.skcard .sk-dirs { grid-column: 1 / -1; grid-row: 2; }

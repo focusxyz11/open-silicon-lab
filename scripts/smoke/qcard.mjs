@@ -188,5 +188,51 @@ export default async function run() {
     await qp.evaluate(() => { location.hash = '#/q'; });
     await qp.waitForFunction(() => location.hash === '#/' && document.getElementById('qcard').hidden, null, { timeout: 20000 }).catch(() => problems.push(tag + ': #/q alone does not open the first page'));
     await qp.close();
+    /* the living map (#757): on every card its branches, the questions it meets and Add to this question, the one link
+       to the discussions, opened apart; an honest empty state where nobody has placed anything. With marks from the
+       ledger (three fixtures served with community/ledger.json here, never committed): a mark tapped is read beside the
+       tree on a desktop and under it on a phone, the address naming it (?note=), and kept by a reload; a branch opens
+       its questions (?branch=); a branch asked twice grows; no sideways scrolling */
+    {
+      const mp = await browser3d.newPage({ viewport: { width: w, height: h }, colorScheme: scheme, reducedMotion: 'reduce' });
+      mp.on('pageerror', e => problems.push(tag + ' map ' + S.at + ': ' + e.message));
+      await mp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-lang'); } catch (e) { /* no storage */ } });
+      const fix = (kind, branch, words, n) => ({ id: '2026-12-02-' + kind + '-smoke-' + n, kind, q: 'emerge', branch, at: '#/on/emerge/dive/block', words, by: 'Smoke', made: 'program', ai: 'the smoke test' });
+      const FIX = [fix('noticed', 'feedback', 'Two gates in a loop kept their bit while the input moved.', 'a'), fix('asked', 'noise', 'Does noise on the links move the step, or only blur it?', 'b'), fix('asked', 'noise', 'Could a little noise help a way across appear sooner?', 'c')];
+      await mp.route('**/community/ledger.json', async r => { const res = await r.fetch(); r.fulfill({ json: (await res.json()).concat(FIX) }); });
+      S.at = '#/q/perfect';
+      await mp.goto(base + 'index.html#/q/perfect');
+      for (const id of IDS) {
+        S.at = '#/q/' + id;
+        const m = await mp.waitForFunction(id => { if (location.hash !== '#/q/' + id) location.hash = '#/q/' + id; const c = window.__qcard, el = document.querySelector('#qcard [data-qcmap]');
+          if (!c || c.state().q !== id || c.state().mapped < 0 || !el) return null;
+          return { b: el.querySelectorAll('.qm-bs:not(.qm-meets) > .qm-b:not(.grown)').length, grown: el.querySelectorAll('.qm-b.grown').length, n: c.state().mapped, empty: !!el.querySelector('.qm-empty'),
+            out: [...document.querySelectorAll('#qcard a[href*="/discussions"]')].map(a => (a.target === '_blank' ? 'apart' : 'here') + (a.closest('[data-qcmap]') ? ' map' : '')) }; }, id, { timeout: 30000 }).then(x => x.jsonValue(), () => null);
+        if (!m) { problems.push(tag + ': #/q/' + id + ' has no living map read from the ledger'); continue; }
+        if (m.b < 3) problems.push(tag + ': #/q/' + id + ' maps ' + m.b + ' branches, not three or more');
+        if (m.out.length !== 1 || m.out[0] !== 'apart map') problems.push(tag + ': #/q/' + id + ' has not one Add to this question on its map, opened apart (' + m.out.join(', ') + ')');
+        if (id === 'emerge' ? m.n !== 3 || m.grown !== 1 : m.n !== 0 || !m.empty) problems.push(tag + ': #/q/' + id + ' shows ' + m.n + ' marks and ' + m.grown + ' grown branches (the ledger and its fixtures say otherwise), or no honest empty state');
+      }
+      S.at = '#/q/emerge';
+      const read = await mp.waitForFunction(id => { if (location.hash.split('?')[0] !== '#/q/emerge') location.hash = '#/q/emerge';
+        const c = window.__qcard, d = document.querySelector('#qcard .qm-dots [data-qmnote="' + id + '"]'); if (!c || c.state().q !== 'emerge' || !d) return null;
+        if (c.state().note !== id) d.click(); const r = document.querySelector('#qcard [data-qmread]'), tree = document.querySelector('#qcard .qm-tree').getBoundingClientRect(), side = document.querySelector('#qcard .qm-side').getBoundingClientRect();
+        return c.state().note === id && r.querySelector('.qm-words') ? { hash: location.hash, words: r.querySelector('.qm-words').textContent, where: r.querySelector('a.qc-go') && r.querySelector('a.qc-go').getAttribute('href'), beside: side.left >= tree.right - 1, under: side.top >= tree.bottom - 1,
+          wide: document.documentElement.scrollWidth > innerWidth + 1 } : null; }, FIX[0].id, { timeout: 15000 }).then(x => x.jsonValue(), () => null);
+      if (!read) problems.push(tag + ': on Emergence\'s map a mark tapped is not read');
+      else {
+        if (read.hash !== '#/q/emerge?note=' + FIX[0].id) problems.push(tag + ': the address does not name the mark read (' + read.hash + ')');
+        if (read.words !== FIX[0].words || read.where !== FIX[0].at) problems.push(tag + ': the mark read does not show its words as written and the way to where it happened');
+        if (w > 760 ? !read.beside : !read.under) problems.push(tag + ': the reading is not ' + (w > 760 ? 'beside' : 'under') + ' the tree');
+        if (read.wide) problems.push(tag + ': the map scrolls sideways');
+      }
+      const branch = await mp.waitForFunction(() => { const c = window.__qcard, b = document.querySelector('#qcard .qm-bt[data-qmb="scale"]'); if (!b) return false; if (c.state().branch !== 'scale') b.click();
+        return c.state().branch === 'scale' && location.hash === '#/q/emerge?branch=scale' && document.querySelectorAll('#qcard [data-qmread] .qm-under li').length >= 2; }, null, { timeout: 10000 }).then(() => true, () => false);
+      if (!branch) problems.push(tag + ': a branch opened does not show the questions under it, or the address does not name it');
+      await mp.goto('about:blank'); await mp.goto(base + 'index.html#/q/emerge?note=' + FIX[1].id);
+      const kept = await mp.waitForFunction(id => { const c = window.__qcard; return !!c && c.state().note === id && c.state().mapped === 3 && !!document.querySelector('#qcard .qm-dots [data-qmnote="' + id + '"][aria-pressed="true"]'); }, FIX[1].id, { timeout: 30000 }).then(() => true, () => false);
+      if (!kept) problems.push(tag + ': #/q/emerge?note=<entry> does not open with that mark read');
+      await mp.close();
+    }
   }
 }

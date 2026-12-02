@@ -39,8 +39,9 @@ export function read() {
   const s = load(localStorage), mine = new Set((s.drafts || []).map(d => d.id)), W = world(s);
   return Object.fromEntries(CHALS.map(id => [id, frontOf(id, W, mine)]));
 }
-const num = v => new Intl.NumberFormat(locale(), { maximumSignificantDigits: 3 }).format(v);
-const val = (id, v) => w('fr.' + id + '.v', { v: num(v), n: v });
+const num = (v, d = 3) => new Intl.NumberFormat(locale(), { maximumSignificantDigits: d }).format(v);
+/* the number said: the power's joules also in watt-hours, the unit Follow the joule gives its answer in (#779) */
+const val = (id, v) => w('fr.' + id + '.v', { v: num(v), n: v, wh: num(v / 3600, 2) });
 
 /* the ledger comes with the shell's idle preload; if it is not in yet, it is fetched once */
 let entries = null;

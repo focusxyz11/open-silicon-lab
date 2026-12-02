@@ -428,4 +428,16 @@ export default async function run() {
     await fp.waitForFunction(() => location.hash === '#/q/body' && !!window.__qcard && window.__qcard.state().q === 'body' && window.__qcard.state().drawn, null, { timeout: 60000, polling: 500 })
       .catch(() => problems.push(tag + ': #/q/body does not open its card'));
     await fp.close(); }
+
+  /* the line's station card says no size of the level (#777); the dive's card keeps its size */
+  { const tag = 'frame line size', lp = await browser3d.newPage({ viewport: { width: 1280, height: 800 }, colorScheme: 'dark' }); lp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await lp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } });
+    const headOf = hash => { if (location.hash !== hash) location.hash = hash; const k = [...document.querySelectorAll('.f2head .f2k')].find(e => e.offsetParent); return k ? k.textContent : false; };
+    await lp.goto(base + 'index.html#/line/crystal');
+    const a = await lp.waitForFunction(headOf, '#/line/crystal', { timeout: 90000, polling: 500 }).then(r => r.jsonValue(), () => null);
+    if (a === null) problems.push(tag + ': #/line/crystal shows no card head'); else if (/across/.test(a)) problems.push(tag + ': the crystal station\'s card head still says a size (' + a + ')');
+    await lp.evaluate(() => { location.hash = '#/dive/block'; });
+    const b = await lp.waitForFunction(h => { if (location.hash !== h) location.hash = h; const k = [...document.querySelectorAll('.f2head .f2k')].find(e => e.offsetParent && /across/.test(e.textContent)); return k ? k.textContent : false; }, '#/dive/block', { timeout: 90000, polling: 500 }).then(r => r.jsonValue(), () => null);
+    if (!b || !/200 µm across/.test(b)) problems.push(tag + ': the dive\'s block card head lost its size (' + b + ')');
+    await lp.close(); }
 }

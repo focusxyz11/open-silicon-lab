@@ -50,7 +50,7 @@ export default function lab(L) {
     h += '<div class="chips lactl">' + ['s', 'r'].map(b => '<button type="button" class="chipb" data-la-btn="' + b + '" aria-pressed="' + !!n[b] + '">' + esc(t('latch.btn.' + b + (n[b] ? '.up' : '.down'))) + '</button>').join('') +
       '<button type="button" class="chipb" data-la-loop aria-pressed="' + !n.loop + '">' + esc(t(n.loop ? 'latch.btn.cut' : 'latch.btn.join')) + '</button></div>';
     h += turns(n);
-    const msg = M.checkOf(s.seen) ? 'met' : n.s && n.r ? 'both' : n.s || n.r ? 'held' : k || (!n.loop ? 'cutRest' : n.last ? 'rest' : 'start');
+    const msg = M.checkOf(s.seen) ? 'met' : n.s && n.r ? 'both' : n.s || n.r ? 'held' : k || (!n.stable ? 'race' : !n.loop ? 'cutRest' : n.last ? 'rest' : 'start');
     h += '<p class="small lamsg ' + (msg === 'met' || msg === 'kept1' || msg === 'kept0' ? 'good' : msg === 'lost' ? 'warn' : '') + '">' + esc(t('latch.msg.' + msg)) + '</p>';
     if (!S.done[ch.id]) h += view.hint ? '<p class="small hint">' + esc(t('latch.hint')) + '</p>' : '<button type="button" class="link" data-hint>' + esc(t('game.hint')) + '</button>';
     else h += '<p class="small good">' + esc(t('latch.done')) + '</p>';

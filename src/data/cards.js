@@ -42,3 +42,37 @@ export const WHY = ['chip', 'ai', 'beyond'];
 export const SHARED_DEPTHS = ['block', 'gate', 'switch', 'atom'];
 /* the places of the Map's cut, in the loop's order: each digs a shaft of its levels (src/data/places.js) */
 export const CUT = ['studio', 'quarry', 'fab', 'test', 'port', 'datacentre', 'phones', 'cars'];
+
+/* The living map (#757; prototyped on Emergence, #684, docs/prototypes/living-map/NOTE.md): each core question's
+   branches, the sub-questions its map draws, its card's own controls first where it has them. The one home for them:
+   the card's map (src/v2/qcard.js) and the discussions' threads (docs/discuss/make.mjs) both read this list and its
+   words, qc.map.<id>.b.<branch> (the name), .q (its question) and .m1 to .m3 (the questions under it), or where MAP_WORDS
+   says they already are. An id is the
+   branch a ledger entry names (src/engines/ledger.js: noticed, tried, asked), so it is a plain word (a-z, 0-9, at most
+   24) and never a core question's id (those are the branches where it meets another question, read from MEETS) */
+export const MAP = {
+  emerge: ['scale', 'organization', 'exchange', 'feedback'],
+  perfect: ['clock', 'copies', 'world', 'test'],
+  dig: ['gap', 'noise', 'senses', 'enough'],
+  vn: ['vote', 'often', 'together', 'graceful'],
+  sutton: ['search', 'clever', 'cheaper', 'understanding'],
+  moore: ['year', 'yourline', 'up', 'afford'],
+  line: ['where', 'moves', 'special', 'reshaping'],
+  trust: ['big', 'proof', 'records', 'ai'],
+  physics: ['heat', 'matter', 'atoms', 'close'],
+  eff: ['eager', 'cost', 'saving', 'plant'],
+  nat: ['rule', 'nature', 'hard', 'copying'],
+  geo: ['apart', 'many', 'trip', 'shape'],
+  copy: ['kept', 'running', 'copying', 'sloppy'],
+  human: ['designs', 'together', 'who', 'depends'],
+  body: ['where', 'materials', 'world', 'copying'],
+  time: ['pace', 'memory', 'learning', 'ageing']
+};
+/* a branch's words already written elsewhere in the lab, where they are (nothing is written twice): a question from the
+   field or a meeting's own question that is also a branch's; mapKey gives the name of a branch's words, its name (part
+   ''), its question ('.q') or one under it ('.m1' to '.m3') */
+export const MAP_WORDS = { 'line.special.q': 'field.general.q', 'trust.records.q': 'frame.meet.human.trust.q', 'copy.sloppy.q': 'field.brain.q', 'human.who.m1': 'field.anyone.q', 'body.world.m1': 'field.moravec.q' };
+export const mapKey = (id, b, part = '') => MAP_WORDS[id + '.' + b + part] || 'qc.map.' + id + '.b.' + b + part;
+/* how many askings on a branch nobody drew grow it on the map, dashed, until the review gives it a name of its own (an
+   id above and its words). The twice-monthly review sets it (docs/reviews/community.md); two since the prototype */
+export const GROW = 2;

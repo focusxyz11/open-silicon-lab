@@ -503,12 +503,12 @@
  "hd.fr.moved": "You moved this front.",
  "hd.fr.not": "Beat your own best or the field's, and this front moves.",
  "hd.fr.leak.j": "The switch engine judges every switch you invent: how steeply it turns on, and the energy it takes against silicon.",
- "hd.fr.distance.j": "The block's model places every arrangement by the energy of one answer and its hottest patch.",
- "hd.fr.power.j": "The energy engine scores every plan by the energy, time and accuracy of one answer. How many more answers a cheaper one brings is a guess you set.",
+ "hd.fr.distance.j": "The block's model places every arrangement by the energy its block spends on one answer of a 70-billion-parameter model (500 words) and by its hottest patch.",
+ "hd.fr.power.j": "The energy engine scores every plan by the energy, time and accuracy of one answer: a 70-billion-parameter model writing 500 words. How many more answers a cheaper one brings is a guess you set.",
  "hd.fr.price.j": "The architecture engine grows every history you plant and counts the needs it wins.",
  "hd.fr.leak.v": "{v} mV per tenfold",
- "hd.fr.distance.v": "{v} J an answer",
- "hd.fr.power.v": "{v} J an answer",
+ "hd.fr.distance.v": "{v} J at the block",
+ "hd.fr.power.v": "{v} J an answer ({wh} Wh)",
  "hd.fr.price.v": {
   "one": "{n} need won",
   "other": "{n} needs won"
