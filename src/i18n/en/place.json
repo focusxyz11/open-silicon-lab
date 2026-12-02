@@ -416,6 +416,7 @@
  "grow.quarry-ingot": "a rack of grown crystals at the quarry, waiting for the saw",
  "grow.fab-implanter": "an ion implanter, firing dopants down a beam line",
  "grow.fab-anneal": "a laser anneal tool that heats a wafer for a thousandth of a second",
+ "grow.fab-diode": "a probe station testing a diode, two needles on one tiny die",
  "grow.fab-overlay": "a measuring tool that checks each layer against the last",
  "grow.fab-etch": "a row of etch chambers beside the factory line",
  "grow.fab-ald": "an ALD cluster tool, chambers around a robot, at the factory",
