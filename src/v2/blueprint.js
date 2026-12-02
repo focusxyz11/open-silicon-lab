@@ -1,8 +1,8 @@
-/* The blueprint: the first page (#/). One wheel holds the whole chip innovation ecosystem: around it a chip's life (the
+/* The blueprint (#/blueprint), the first page before Hold. One wheel holds the whole chip innovation ecosystem: around it a chip's life (the
    loop: Open, Design, Make, Test, Ship, Use), inward its scale (the world at the rim, the atom at the centre). A story
    in six chapters scrolls beside it and changes what the wheel shows: the whole of it, the world it takes, where it is
    stuck, what comes next, people and AI, and your move. Every dot on the wheel is a place in the lab and opens it.
-   Nothing 3D is drawn here. The first page is the one page translated so far (bp.* in src/i18n/<lang>/blueprint.json);
+   Nothing 3D is drawn here. It is translated (bp.* in src/i18n/<lang>/blueprint.json);
    its language picker sets the reader's language for the whole lab, where the rest falls back to English.
    Data: src/data/blueprint.js; geometry: src/engines/blueprint.js. The station map that was the first page before is
    src/v2/stations.js (#/stations). */

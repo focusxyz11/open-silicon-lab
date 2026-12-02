@@ -1,13 +1,13 @@
-/* The station map (#/stations), the first page until 22 November 2026 (the blueprint replaced it, src/v2/home.js). A wafer coming out of the fab, four toys played in seconds, the first things to try,
+/* The station map (#/stations), the first page until 22 November 2026 (the blueprint replaced it, src/v2/blueprint.js). A wafer coming out of the fab, four toys played in seconds, the first things to try,
    and the map of everything visual and interactive in the lab: design coming down, the factory building back up,
    scale in the middle, and one of the core questions at a time drawn as a thread through the stations it touches.
-   Every station opens its own view of the chip world; the island is one way in (#/island). Data: src/data/home.js;
-   logic: src/engines/home.js. Words are read with t(); the map's own are home.* */
+   Every station opens its own view of the chip world; the island is one way in (#/island). Data: src/data/stationmap.js;
+   logic: src/engines/stationmap.js. Words are read with t(); the map's own are home.* */
 import { esc } from '../core/esc.js';
 import { t, fmtNum, fmtWords } from '../core/i18n.js';
-import { MAP, STATIONS, LINES, ARROWS, LOOP_PATH, SCALE_PATH, THREADS, WAYS, STARTS, TOYS, SCALE, PATHS, NEW, INDEX } from '../data/home.js';
+import { MAP, STATIONS, LINES, ARROWS, LOOP_PATH, SCALE_PATH, THREADS, WAYS, STARTS, TOYS, SCALE, PATHS, NEW, INDEX } from '../data/stationmap.js';
 import { FILED } from '../data/frame.js';
-import * as H from '../engines/home.js';
+import * as H from '../engines/stationmap.js';
 
 const w = (k, o) => t('home.' + k, o);
 const ARROW = { down: '▼', up: '▲', left: '◀', right: '▶' };

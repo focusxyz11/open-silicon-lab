@@ -260,7 +260,7 @@ the question that keep coming back into new branches (`docs/discuss/README.md`).
 
 ## On the map
 
-The map of stations (`#/stations`, `src/data/home.js`) draws the questions as threads through its stations, one at a
+The map of stations (`#/stations`, `src/data/stationmap.js`) draws the questions as threads through its stations, one at a
 time. *Emergence* starts at the gate and climbs to the rack; *Body and world* waits (`THREAD_WAITS`), because it fits
 best where a chip senses the world, in a phone or a car, and the map has no station for either yet. *Time* starts at
 the deposition station (the clean room is there too) and runs through the implanter and the wires up to the logic.

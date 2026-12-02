@@ -41,7 +41,7 @@ means the community's record (the ledger), so it is not used here.
 | The place: the machine as a live block diagram, its layers, the agent's front, a challenge per need | `src/v2/machines.js`, `#/machines/<need>`, `#/machines/<need>/do`, `#/machines/<need>/<layer>` |
 | The front, one drawing shared with two lenses meeting (#315) | `src/v2/front.js` |
 | The challenges: two goals per need | `GOALS` in `src/data/blocks.js`; `play`, `bestFor`, `goalMisses` in `src/engines/machine.js` |
-| The ways in | the Lab's card on the island; the blueprint's stations (`src/data/blueprint.js`) and the map of stations (`src/data/home.js`) |
+| The ways in | the Lab's card on the island; the blueprint's stations (`src/data/blueprint.js`) and the map of stations (`src/data/stationmap.js`) |
 | The browser check | `scripts/smoke.mjs`, section `machines` |
 
 **How it is scored.** For the same work, software costs about 500 times a circuit made for it (a general-purpose chip

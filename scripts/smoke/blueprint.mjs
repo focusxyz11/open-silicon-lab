@@ -1,4 +1,4 @@
-/* the blueprint (#/blueprint, src/v2/home.js), the first page before Hold: nothing 3D is drawn there. One wheel, a chip's life round it and
+/* the blueprint (#/blueprint, src/v2/blueprint.js), the first page before Hold: nothing 3D is drawn there. One wheel, a chip's life round it and
    its scale inward, with every station on it leading to its view; six chapters, each repainting the wheel as it is
    read (the world's two ends, four walls each with its question and source, ten ways past them, people and AI, open
    work); the first page in four languages, and the island and the brand lead out and back */
