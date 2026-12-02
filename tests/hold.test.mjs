@@ -76,12 +76,28 @@ test('the four walls are the page\'s challenges: each leads to a real challenge 
   for (const id of RETIRED) { assert.ok(!CHALS.includes(id), id + ' is still a challenge'); assert.ok(WAIT.has('hd.ch.' + id), 'hd.ch.' + id + ' does not wait in src/data/waiting-words.json'); }
 });
 
-test('the first page says the same things in every language it is translated into', () => {
+/* English first (the owner, 2 December 2026, #783): a word is added or changed in English only, and a translation either
+   says it in its own language or leaves the key out, so the page shows English there (t() falls back to it) until a
+   batch translates it. A value copied unchanged from English would look translated and be skipped by that batch, so it
+   fails, unless it is the same by nature: a number or a symbol (no letters), a name (a chip's), a unit, or a word the
+   language spells as English does (listed below, by language). */
+const SAME_BY_NATURE = {
+  all: ['hd.chip.', 'hd.st.ghz', 'hd.st.mhz', 'hd.st.khz'],
+  zh: ['hd.tri.gen.who'],
+  fr: ['hd.unit.one', 'hd.unit.many', 'hd.t.source', 'hd.t.drain', 'hd.lv.3', 'hd.lv.0', 'hd.piece.mic', 'hd.form.circuit', 'hd.mo.gate.k',
+    'hd.era.chiplets.b', 'hd.sources', 'hd.src.k', 'hd.sk.machine.t'],
+  es: ['hd.unit.one', 'hd.lv.3', 'hd.piece.detect', 'hd.form.software', 'hd.reg.ctrl', 'hd.sk.chip.t', 'hd.first.a.chip', 'hd.era.chiplets.b']
+};
+test('the first page is said in each language it is translated into, or left to English, never copied from it (#783)', () => {
+  const letters = v => /\p{L}/u.test((typeof v === 'string' ? v : JSON.stringify(Object.values(v))).replace(/<[^>]+>|\{\w+\}/g, ' '));
   for (const l of LANGS) {
+    const same = [...SAME_BY_NATURE.all, ...(SAME_BY_NATURE[l] || [])];
     for (const [f, E] of [['hold', EN], ['shared', SH]]) {
       const W = read('src/i18n/' + l + '/' + f + '.json');
       assert.deepEqual(Object.keys(W).filter(k => !(k in E)), [], l + '/' + f + ' has words English does not');
-      assert.deepEqual(Object.keys(E).filter(k => !(k in W)), [], l + '/' + f + ' is missing words');
+      const copied = Object.keys(W).filter(k => JSON.stringify(W[k]) === JSON.stringify(E[k]) && letters(E[k])
+        && !same.some(s => (s.endsWith('.') ? k.startsWith(s) : k === s)));
+      assert.deepEqual(copied, [], l + '/' + f + ' copies these from English: delete them (English shows until they are translated), or, where the language says it the same way by nature, add them to SAME_BY_NATURE');
     }
   }
 });
