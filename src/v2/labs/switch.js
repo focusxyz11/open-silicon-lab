@@ -11,7 +11,9 @@
    (src/v2/stack/keep.js keepSwitch, #611); and a machine's block can be made of it (src/v2/machines.js, src/engines/machine.js).
    Below it the 60 mV front (#612): every switch attempt the ledger keeps (src/engines/ledger.js switchAttemptsAt), a
    point by its swing and its energy against silicon, people's and agents' told apart, a guess dotted and beating
-   nothing; Keep adds yours as a try entry, signed (src/v2/commons.js), ringed with its slip.
+   nothing; Keep adds yours as a try entry, signed (src/v2/commons.js), ringed with its slip. On it, one wanted poster
+   (#732, src/engines/poster.js): the band of swing and energy where hearing is won once your switch is carried up the
+   stack, a thread up to the need, and below the figure what the poster says and the guesses it rests on.
    A lab of the challenge player (src/v2/play.js): lab(L) -> { draw, click, input }. */
 import * as W from '../../engines/switch.js';
 import { mark as fidMark } from '../fid.js';
@@ -23,6 +25,8 @@ import { keepSwitch as keepStack, switchKept } from '../stack/keep.js';
 import { switchAttemptsAt } from '../../engines/ledger.js';
 import { world } from '../game.js';
 import { signHtml, signOf, keep as keepEntry, refusal, slipHtml, draftOf } from '../commons.js';
+/* the wanted poster on the front (#732, a prototype): the band where an open need is won, pinned by the poster engine */
+import * as PO from '../../engines/poster.js';
 
 /* a power of ten, raised in the same font as its number (#373): Unicode's superscript digits are not in the site's
    fonts, so they came from a fallback font ('10-1 0'). In a figure a tspan raised by dy (the exponent ends its text, so
@@ -214,6 +218,28 @@ export default function lab(L) {
 
   /* ---- the 60 mV front: everyone's switches, and yours ---- */
   const swDraft = key => { const d = view.swSlip && draftOf(S, view.swSlip); return d && d.sw === key ? d : null; };
+  /* the wanted poster (#732): the engine's band, drawn under the points, and a thread from it up to the need */
+  const needName = P => t('sw.poster.need.' + P.need);
+  function posterSvg(P) {
+    if (!P || !P.band) return '';
+    const B = P.band, x0 = qx(B.lo), x1 = qx(B.hi), yt = qy(B.top), xm = (x0 + x1) / 2, ty = QT + 30;
+    return '<g class="poster"><title>' + esc(t('sw.poster.tag', { need: needName(P) })) + '</title>' +
+      '<rect class="pband" x="' + f1(x0) + '" y="' + f1(yt) + '" width="' + f1(Math.max(2, x1 - x0)) + '" height="' + f1(QB - yt) + '"/>' +
+      '<line class="ptop" x1="' + f1(x0) + '" x2="' + f1(x1) + '" y1="' + f1(yt) + '" y2="' + f1(yt) + '"/>' +
+      '<line class="pthread" x1="' + f1(xm) + '" x2="' + f1(xm) + '" y1="' + f1(yt) + '" y2="' + (ty + 4) + '"/><circle class="pknot" cx="' + f1(xm) + '" cy="' + f1(yt) + '" r="2.4"/>' +
+      '<text class="lt tpost" x="' + f1(Math.max(Q0 + 4, xm - 4)) + '" y="' + ty + '">' + esc(t('sw.poster.tag', { need: needName(P) })) + '</text></g>';
+  }
+  function posterHtml(P) {
+    if (!P) return '';
+    const pc = v => nf(v * 100), recipe = P.key === 'far/charge/program/grid' ? t('sw.poster.grid') : P.key, ways = P.requires.map(m => t('sw.poster.way.' + m));
+    let h = '<div class="tswposter" data-swposter="' + esc(P.need) + '"><p class="kicker">' + esc(t('sw.poster.kicker', { need: needName(P) })) + '</p>';
+    h += '<p class="small">' + esc(t('sw.poster.from', { need: needName(P), recipe, now: pc(P.now) })) + '</p>';
+    if (P.band) h += '<p class="small">' + esc(t('sw.poster.band', { e: pc(P.line), lo: nf(P.band.lo), hi: nf(P.band.hi), n: P.points.length })) + '</p>';
+    h += '<p class="small tswpv ' + P.verdict + '">' + esc(P.verdict === 'beyond' ? t('sw.poster.beyond', { ways: ways.length > 1 ? t('sw.poster.or', { a: ways.slice(0, -1).join(', '), b: ways[ways.length - 1] }) : ways.join('') }) : t('sw.poster.' + P.verdict)) + '</p>';
+    h += '<p class="small muted">' + esc(t('sw.poster.answer', { m: pc(P.moving), p: nf(Math.max(1, Math.ceil((P.answer - 1) * 100))) })) + '</p>';
+    h += '<p class="small muted">' + esc(t('sw.poster.rests')) + '</p><ul class="small muted tswrests">' + P.rests.map(id => '<li data-rest="' + esc(id) + '">' + esc(t('sw.poster.rest.' + id)) + '</li>').join('') + '</ul>';
+    return h + '</div>';
+  }
   function frontFig(r, A) {
     const lim = W.swingLimit(r.T), on = A.filter(a => a.state === 'front').sort((a, b) => a.x - b.x), key = W.specKey(r.spec), mine = swDraft(key);
     let s = '<svg viewBox="0 0 ' + QW + ' ' + QH + '" role="img" aria-label="' + esc(t('sw.front.aria', { n: A.length, f: on.length })) + '">';
@@ -223,6 +249,7 @@ export default function lab(L) {
     /* the steeper side of the 60 mV line: only a new way to switch gets there */
     s += '<rect class="wall" x="' + Q0 + '" y="' + QT + '" width="' + f1(qx(lim) - Q0) + '" height="' + (QB - QT) + '"/><line class="line60" x1="' + f1(qx(lim)) + '" x2="' + f1(qx(lim)) + '" y1="' + QT + '" y2="' + QB + '"/>';
     s += '<text class="lt t60" x="' + f1(qx(lim) + 4) + '" y="' + (QT + 12) + '">' + esc(t('sw.fig.line', { mv: Math.round(lim) })) + '</text>';
+    s += posterSvg(PO.posterOf(PO.DRAWN));
     /* the ledger's front: the corner nothing beats on both, as a step down and to the left */
     if (on.length) { let d = 'M' + f1(qx(on[0].x)) + ' ' + QT; on.forEach((a, i) => { d += 'V' + f1(qy(a.y)) + (i < on.length - 1 ? 'H' + f1(qx(on[i + 1].x)) : 'H' + Q1); }); s += '<path class="fr" d="' + d + '"/>'; }
     /* today's silicon fin */
@@ -236,11 +263,11 @@ export default function lab(L) {
     /* yours now, before it is kept: an open ring where it would land */
     if (r.clean && !mine) s += '<circle class="now' + (r.fair ? '' : ' guess') + '" cx="' + f1(qx(r.swing)) + '" cy="' + f1(qy(r.energy)) + '" r="6"/><text class="lt tyou" x="' + f1(qx(r.swing) + 7) + '" y="' + f1(Math.max(QT + 10, qy(r.energy) - 9)) + '">' + esc(t('sw.front.you')) + '</text>';
     s += '<text class="cap" x="' + Q1 + '" y="' + (QH - 4) + '" text-anchor="end">' + esc(t('sw.front.x')) + '</text><text class="cap" x="' + Q0 + '" y="' + (QT - 3) + '">' + esc(t('sw.front.y')) + '</text>';
-    return '<figure class="tswqfig">' + s + '</svg><figcaption class="small muted tswkey"><span class="k pp"></span>' + esc(t('sw.front.key.people')) + ' <span class="k ag"></span>' + esc(t('sw.front.key.agents')) + ' <span class="k gs"></span>' + esc(t('sw.front.key.guess')) + ' <span class="k fr"></span>' + esc(t('sw.front.key.front')) + '</figcaption></figure>';
+    return '<figure class="tswqfig">' + s + '</svg><figcaption class="small muted tswkey"><span class="k pp"></span>' + esc(t('sw.front.key.people')) + ' <span class="k ag"></span>' + esc(t('sw.front.key.agents')) + ' <span class="k gs"></span>' + esc(t('sw.front.key.guess')) + ' <span class="k fr"></span>' + esc(t('sw.front.key.front')) + ' <span class="k pb"></span>' + esc(t('sw.poster.key')) + '</figcaption></figure>';
   }
   function frontHtml(r) {
     const A = switchAttemptsAt(world(S)), key = W.specKey(r.spec), mine = swDraft(key), there = A.find(a => a.sw === key && !a.draft), on = A.filter(a => a.state === 'front').length;
-    let h = '<section class="tswfront" data-swfront><p class="kicker">' + esc(t('sw.front.kicker')) + '</p><p class="small">' + esc(t('sw.front.lead')) + '</p>' + frontFig(r, A) + '<p class="small muted">' + esc(t('sw.front.n', { n: A.length, f: on })) + '</p>';
+    let h = '<section class="tswfront" data-swfront><p class="kicker">' + esc(t('sw.front.kicker')) + '</p><p class="small">' + esc(t('sw.front.lead')) + '</p>' + frontFig(r, A) + '<p class="small muted">' + esc(t('sw.front.n', { n: A.length, f: on })) + '</p>' + posterHtml(PO.posterOf(PO.DRAWN));
     if (mine) h += '<p class="small good">' + esc(t('sw.front.yours')) + '</p>' + slipHtml(S, mine.id);
     else if (there) h += '<p class="small">' + esc(t('sw.front.there', { by: there.by })) + '</p>';
     else if (!r.clean) h += '<p class="small muted">' + esc(t('sw.front.leaks')) + '</p>';
