@@ -17,7 +17,8 @@ import { proposeArrangement } from '../../engines/floorplan.js';
 import { keepGene, keepFine, keepSwitch, switchOfFine } from '../stack/keep.js';
 import { tailFor, versionOf, versionKey } from '../../engines/focus.js';
 import { stackOf, recipeOf, fineOf, aimOf } from '../../engines/path.js';
-import { recordOf } from '../../engines/chiprecord.js';
+import { recordOf, madeAt } from '../../engines/chiprecord.js';
+import { lineHtml, cardHtml, stationEngine } from '../modelcard.js';
 import * as SW from '../../engines/switch.js';
 import { CARE, CHOICES } from '../../data/path.js';
 import { STUDIO_MARKS } from '../../data/frame.js';
@@ -27,6 +28,12 @@ import { sizeOf } from '../../data/atlas.js';
 import { V, $, showStage, esc } from '../shell.js';
 
 export const STUDIO_LEVELS = ['chip', 'block', 'gate', 'switch'];
+/* where the card's numbers come from (#828, src/v2/modelcard.js), folded under the card's ways and opened on demand:
+   in the studio your chip's id and every part below it, with the design engine's card; inside a station, the card of
+   the engine that computes that station's figures. Open or shut, it stays so as the card is drawn again */
+let mcOpen = false;
+const mcBox = (key, body) => (!body ? '' : '<details class="mc-wrap" data-mcbox="' + key + '"' + (mcOpen ? ' open' : '') + '><summary data-mcsum>' + esc(t('model.ui.open')) + '</summary><div class="mc-body">' + body + '</div></details>');
+const mcTap = e => { const s = e.target.closest('[data-mcsum]'); if (s) mcOpen = !s.parentNode.open; };
 /* inside a station of the line (#512): the station (its machine and your wafer), then your die as made, down to a switch */
 export const FAB_LEVELS = ['station', 'chip', 'block', 'gate', 'switch'], FAB_STEPS = ['crystal', 'deposit', 'print', 'etch', 'implant', 'wires', 'test', 'pkg'];
 /* Arrange (#507): the recipe's shape and where it computes, four options each, set here and kept in your stack */
@@ -197,7 +204,9 @@ export function create() {
       make ? '<a class="chipb" data-along data-alongname="' + esc(t('sd.toMake', { level: nm(lv) })) + '" href="' + esc(make) + '">→ ' + esc(t('sd.toMake', { level: nm(lv) })) + '</a>' : '',
       use ? '<a class="chipb" href="' + esc(use) + '">' + esc(t('sd.toUse', { level: nm(lv) })) + '</a>' : '',
       '<a class="chipb" href="#/stack/design/' + esc(lv) + '">' + esc(t('sd.toStack')) + '</a>',
-      D.broken === 'empty' || D.broken === 'design' ? '<a class="chipb" href="#/bench/logic">' + esc(t('sd.toBench')) + '</a>' : ''));
+      D.broken === 'empty' || D.broken === 'design' ? '<a class="chipb" href="#/bench/logic">' + esc(t('sd.toBench')) + '</a>' : '')) +
+      mcBox('studio', lineHtml(D.part, { mine: !linked, phone: innerWidth <= 720 }) + cardHtml('design', D.fid && D.fid.cells, { phone: innerWidth <= 720, lead: 'model.ui.studioLead' }));
+    V.sui.dataset.part = D.part || '';
   }
   function showStudio(level, from) {
     fab = null; stripless = false; tallStrip = false;
@@ -212,7 +221,7 @@ export function create() {
       V.swFrame = V.frameOf(V.sui, { up: { href: '#/place/studio', label: t('place.back') }, path: [{ href: '#/island', label: t('place.back') }, { href: '#/place/studio', label: t('map.studio.t') }, { label: t('sd.k') }],
         rail: { label: t('sd.rail'), items: STUDIO_LEVELS.map(k => ({ id: k, label: t('depth.' + k + '.name'), size: sizeOf(k) })) },
         onRail: k => go(k), onLook: drawCard, scroll: true, caption: true, marksAt: studioMarks });
-      V.sui.onclick = e => { const g = e.target.closest('[data-sdgo]'); if (g) { e.preventDefault(); go(g.dataset.sdgo); }
+      V.sui.onclick = e => { mcTap(e); const g = e.target.closest('[data-sdgo]'); if (g) { e.preventDefault(); go(g.dataset.sdgo); }
         const a = e.target.closest('[data-gene]'); if (a) { e.preventDefault(); arrangeTo(a.dataset.gene, a.dataset.opt); }
         const lk = e.target.closest('[data-linkkeep]'); if (lk) { e.preventDefault(); if (lk.dataset.linkkeep === '1') keepLinked(); else linked = null; remakeArrangement(); }
         const p = e.target.closest('[data-place]'); if (p) { e.preventDefault(); placeBy(p.dataset.place); }
@@ -242,7 +251,7 @@ export function create() {
       V.swFrame = V.frameOf(V.sui, { up: { href: '#/line/' + fab, label: t('sd.fab.back') }, path: [{ href: '#/island', label: t('place.back') }, { href: '#/place/fab', label: t('map.fab.t') }, { href: '#/line/' + fab, label: t('depth.' + fab + '.name') }, { label: t('sd.fab.inside') }],
         rail: { label: t('sd.fab.rail'), items: FAB_LEVELS.map(k => ({ id: k, label: k === 'station' ? t('sd.fab.station') : t('depth.' + k + '.name'), size: k === 'station' ? 0.3 : sizeOf(k) })) },
         onRail: k => go(k), onLook: drawFabCard, scroll: true, caption: true, marksAt: d => (FAB_STEPS.includes(d) ? studioMarks(d) : []) });
-      V.sui.onclick = e => { const g = e.target.closest('[data-sdgo]'); if (g) { e.preventDefault(); go(g.dataset.sdgo); }
+      V.sui.onclick = e => { mcTap(e); const g = e.target.closest('[data-sdgo]'); if (g) { e.preventDefault(); go(g.dataset.sdgo); }
         const c = e.target.closest('[data-careset]'); if (c) { e.preventDefault(); careTo(+c.dataset.careset); }
         const k = e.target.closest('[data-pack]'); if (k) { e.preventDefault(); packTo(k.dataset.pack, k.dataset.opt); } };
       V.loading(false); careStrip();
@@ -288,14 +297,16 @@ export function create() {
     if (!V.swFrame || !rec || !fab) return;
     const i = FAB_LEVELS.indexOf(lv), k = FAB_STEPS.indexOf(fab), nm = l => (l === 'station' ? t('sd.fab.station') : t('depth.' + l + '.name')), st = s => t('depth.' + s + '.name');
     const prev = FAB_STEPS[k - 1], next = FAB_STEPS[k + 1], D = rec.designed;
-    const line = D.broken && k >= 2 ? t('sd.fab.stopped') : t('sd.fab.line.' + fab);
+    const line = D.broken && k >= 2 ? t('sd.fab.stopped') : t('sd.fab.line.' + fab), M = madeAt(rec, fab), E = M ? stationEngine(M.report) : null;
     V.swFrame.dock.innerHTML = V.lineHtml(t('sd.fab.k') + ' · ' + st(fab) + (lv !== 'station' ? ' · ' + nm(lv) : ''), line, null, V.aroundRow(
       i > 0 ? '<button type="button" class="chipb" data-out data-sdgo="' + FAB_LEVELS[i - 1] + '">↑ ' + esc(nm(FAB_LEVELS[i - 1])) + '</button>' : '',
       i < FAB_LEVELS.length - 1 ? '<button type="button" class="chipb" data-in data-inname="' + esc(nm(FAB_LEVELS[i + 1])) + '" data-sdgo="' + FAB_LEVELS[i + 1] + '">↓ ' + esc(nm(FAB_LEVELS[i + 1])) + '</button>' : '',
       prev ? '<a class="chipb" data-key="back" href="#/fab/' + prev + '/' + lv + '">← ' + esc(st(prev)) + '</a>' : '',
       next ? '<a class="chipb" data-key="next" data-along data-alongname="' + esc(st(next)) + '" href="#/fab/' + next + '/' + lv + '">→ ' + esc(st(next)) + '</a>' : '<a class="chipb" data-key="next" data-along href="#/line/' + fab + '">→ ' + esc(t('sd.fab.toLine')) + '</a>',
       fab === 'pkg' ? '<a class="chipb" href="#/stack/use/machine">' + esc(t('sd.fab.toStack')) + '</a>' : '',
-      lv !== 'station' ? '<a class="chipb" href="#/studio/' + esc(lv) + '">' + esc(t('sd.fab.toStudio', { level: nm(lv) })) + '</a>' : ''));
+      lv !== 'station' ? '<a class="chipb" href="#/studio/' + esc(lv) + '">' + esc(t('sd.fab.toStudio', { level: nm(lv) })) + '</a>' : '')) +
+      mcBox('fab', E ? cardHtml(E, { f: 'computed', by: E }, { phone: innerWidth <= 720, lead: 'model.ui.stationLead' }) : '');
+    V.sui.dataset.engine = E || '';
   }
   /* the strip of controls over the picture, made with the frame and filled for the level in view */
   function controls(html) {

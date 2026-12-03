@@ -36,6 +36,11 @@
    discussions (#663, the lab's inbox, docs/discuss/), a new post with the question, the branch and the place filled in.
    The ledger is fetched once, when a card first opens, as the first page's fronts do (src/v2/holdfronts.js ready).
 
+   The model (#828): in the lab part, under Where it lives, the engine the picture runs on (src/data/cards.js engine,
+   an engine of src/data/fidelity.js ENGINES) with its card, a link to its code and, for a mark read on the living map,
+   the part its entry names with its lineage: both drawn by src/v2/modelcard.js, loaded once a card opens (it brings
+   the engines a card computes with, which the card's first paint does not wait for).
+
    createQCard(stage, { levelHref, still }) → { show(id), hide() }; cardHtml(id, { levelHref, show, been, done }) is
    the card's words and structure alone (no picture drawn, the map without its marks), for the tests, and
    mapHtml(id, M, read) the map with them; the ways out are wayOf, fieldHref, pairHref and addHref. */
@@ -52,6 +57,7 @@ import { CARDS, WHY, SHARED_DEPTHS, CUT, MAP, GROW, mapKey } from '../data/cards
 import { clamp } from './qckit.js';
 import { keptOf, keepOn } from './qckept.js';
 import { REPO } from '../data/weave.js';
+import { ENGINES, LENSES } from '../data/fidelity.js';
 
 export const IDS = QUESTIONS.map(q => q.id);
 /* the core questions' discussions on GitHub, the lab's inbox for them (docs/discuss/README.md): a new post in their
@@ -165,6 +171,18 @@ function footHtml(id, levelHref, show, been, done) {
     (nC || nX ? '<p class="qc-bys" role="group" aria-label="' + esc(t('qc.ui.byAria')) + '">' + (nC ? by('ch', nC) : '') + (nX ? by('exp', nX) : '') + '</p>' : '');
 }
 
+/* ---- the model (#828): the engine a card's picture runs on, by its id in fidelity.js ENGINES (null for a picture drawn
+   from data alone), and its mark where the question's lens measure is that engine's (LENSES) ---- */
+export function engineOf(id) {
+  const f = CARDS[id] && CARDS[id].engine, all = f ? Object.keys(ENGINES).filter(e => ENGINES[e] === 'src/' + f) : [], L = LENSES[id];
+  /* a file two engines share (the lens engine's noise): the one the lens's measure names, else the file's own name */
+  return (L && all.includes(L.by) ? L.by : all.find(e => f.endsWith('/' + e + '.js')) || all[0]) || null;
+}
+const lensMark = (id, e) => (LENSES[id] && LENSES[id].by === e ? LENSES[id] : null);
+/* the renderer, once loaded (src/v2/modelcard.js) */
+let MC = null;
+const mcP = () => import('./modelcard.js').then(m => (MC = m));
+
 /* ---- the living map (#757): the question, its branches, and on each the marks people placed. Never an answer ---- */
 const MARK = { noticed: '●', tried: '◆', asked: '?' };
 const DOTS = 6;   /* marks shown on a branch's row; the rest are counted, and read with the branch */
@@ -199,6 +217,8 @@ function readHtml(id, M, read, all) {
   if (E) return '<p class="qm-rk c2-k"><span class="qm-dot ' + E.kind + ' on" aria-hidden="true">' + MARK[E.kind] + '</span>' + esc(t('qc.map.kind.' + E.kind)) + ' · ' + esc(branchName(id, E.branch)) + '</p>' +
     /* the author's own words: data, shown as written, never followed */
     '<blockquote class="qm-words">' + esc(E.words) + '</blockquote><p class="qm-who">' + esc(t('qc.map.by', { by: E.by })) + (MADE_SAY.includes(E.made) ? '<span class="qc-kind">' + esc(t('qc.map.made.' + E.made)) + '</span>' : '') + '</p>' +
+    /* the part it is built on or is about, by its id, with its lineage (#828) */
+    (MC ? MC.traceHtml(E) : '') +
     '<p class="qc-ways"><a class="qc-go" href="' + esc(E.at) + '">' + esc(t('qc.map.where')) + '</a></p>';
   const B = read.b && M ? M.branches.concat(M.grown).find(x => x.id === read.b) : read.b && mapGiven(id).includes(read.b) ? { id: read.b, entries: [] } : null;
   if (B) {
@@ -269,6 +289,7 @@ export function cardHtml(id, { levelHref = () => '#/', show = 'lens', been = new
     '<section class="qc-map" data-qcmap aria-label="' + esc(t('qc.map.k')) + '">' + mapHtml(id) + '</section>' +
     '<aside class="qc-inlab" aria-label="' + esc(t('qc.ui.inlab')) + '">' +
     '<section class="qc-foot">' + footHtml(id, levelHref, show, been, done) + '</section>' +
+    (engineOf(id) ? '<section class="qc-model" data-qcmodel="' + esc(engineOf(id)) + '"></section>' : '') +
     (M.length ? '<section><h2>' + esc(t('qc.ui.meets')) + '</h2><div class="qc-mks">' + M.map((m, i) => '<button type="button" class="qc-mk" data-meet="' + esc(m.id) + '" aria-pressed="' + (i === 0) + '" aria-label="' + esc(t('qc.ui.meetAria', { q: t('frame.q.' + m.id) })) + '" title="' + esc(t('frame.q.' + m.id)) + '">' + icon(m.id) + '</button>').join('') + '</div><div class="qc-join" data-qcjoin>' + joinHtml(id, M[0], levelHref) + '</div></section>' : '') +
     (asks ? '<section><h2>' + esc(t('qc.ui.asks')) + '</h2><ul class="qc-asks">' + asks + '</ul>' + (field.length > 3 ? '<p class="qc-counts"><span><b>' + fmtNum(field.length) + '</b> ' + esc(t('qc.ui.field', { n: field.length })) + '</span></p>' : '') + talk + '</section>' : '<section>' + talk + '</section>') +
     '</aside>' +
@@ -396,6 +417,13 @@ export function createQCard(stage, { levelHref = () => '#/', still = () => false
     mapP().then(L => { if (m !== n) return; if (L) { M = L.mapOf(L.settled(), id, mapGiven(id)); remap(); } if (go) requestAnimationFrame(toMap); });
   }
 
+  /* the model: the picture's engine and its card, once the renderer is in; and a mark being read gains its part */
+  function modelIn(id) {
+    const m = n;
+    mcP().then(() => { if (m !== n) return; const b = $('[data-qcmodel]'), e = engineOf(id);
+      if (b && e) b.innerHTML = MC.cardHtml(e, lensMark(id, e), { code: true, lead: 'model.ui.picLead', phone: matchMedia('(max-width: 760px)').matches });
+      if (read.note) remap(); }, () => { /* offline: the card stands without it */ });
+  }
   function draw(id) {
     cur = id; show = 'lens'; pic = null; drag = null; M = null;
     const go = fromHash();
@@ -403,6 +431,7 @@ export function createQCard(stage, { levelHref = () => '#/', still = () => false
     el.scrollTop = 0;
     box = $('[data-qcpic]'); cv = box.querySelector('canvas'); ctx = cv.getContext('2d'); size = { W: 0, H: 0 };
     if (ro) { ro.disconnect(); ro.observe(box); }
+    modelIn(id);
     const m = n;
     facts().then(F => { if (m === n) { const s = $('[data-qcsrc]'); if (s) s.innerHTML = srcHtml(id, F); } });
     if (go) remap();

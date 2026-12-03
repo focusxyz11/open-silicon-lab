@@ -141,7 +141,14 @@ chip and the machine that follow, and a ledger entry can say so. The floor is `s
 - **The open port** reads it: `part_lineage` (`docs/MCP.md`).
 - **Your stack shows it** (2 December 2026, #751): a rung's card names the part its figures are read off and every
   part below it, each id linking to where that part is made, beside the model that carries its numbers (`docs/PATH.md`,
-  "Made from and the model"; `src/v2/stack/source.js`). The studio, the line and the ledger's pages do not show ids yet.
+  "Made from and the model"; `src/v2/stack/source.js`).
+- **The studio, the line and the cards show it** (3 December 2026, #828; one renderer, `src/v2/modelcard.js`): the
+  studio names your chip as designed by its id with every part below it (switch, design, slice, program), beside the
+  design engine's card; a station inside the line (`#/fab/<station>`) shows the card of the engine its figures are
+  computed by (Print: `litho`; Deposit and Wires: `fabline`; Test: `chip`; Package: `tiers`); and a mark read on a
+  question card's living map names the part its entry is built on (`from`) or is evidence about (`on`), with its
+  lineage. The Lab's record of every entry does not show parts yet (its glue, `src/v2/glue/island.js`, can call the
+  same `traceHtml`).
 
 ## The print route, the bond and the cost of a transistor (1 December 2026, #699)
 

@@ -256,4 +256,27 @@ export default async function run() {
     }
     await page.close();
   }
+  /* where the numbers come from (#828, src/v2/modelcard.js), under the card's ways (opened on demand): your chip as
+     designed names its id and every part below it, with the design engine's card; a station of the line names the
+     engine its figures are computed by (Print: the lithography engine), with its card */
+  for (const [w, h, scheme] of [[1280, 820, 'dark'], [390, 844, 'light']]) {
+    const tag = 'studio: where the numbers come from ' + w; S.at = tag;
+    const page = await browser3d.newPage({ viewport: { width: w, height: h }, colorScheme: scheme, reducedMotion: 'reduce' });
+    page.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await page.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-stack'); } catch (e) { /* no storage */ } });
+    await page.goto(base + 'index.html#/studio/chip');
+    const chip = await page.waitForFunction(() => { if (!location.hash.startsWith('#/studio/chip')) location.hash = '#/studio/chip';
+      const u = document.getElementById('studioui'), d = u && document.querySelector('#studioui [data-mcbox="studio"]'), m = d && d.querySelector('[data-skmade]');
+      if (!u || u.hidden || !m || !u.dataset.part) return false;
+      const ids = [...m.querySelectorAll('li code')].map(c => c.textContent);
+      return m.dataset.skmade === u.dataset.part && ids[0] === u.dataset.part && ids.length >= 2 && !!d.querySelector('[data-skmodel="design"] [data-skin]'); }, null, { timeout: 60000, polling: 500 }).then(() => true, () => false);
+    if (!chip) problems.push(tag + ': the studio does not name your chip\'s id and the parts below it, with the design engine\'s card');
+    S.at = '#/fab/print';
+    await page.goto(base + 'index.html#/fab/print');
+    const fab = await page.waitForFunction(() => { if (!location.hash.startsWith('#/fab/print')) location.hash = '#/fab/print';
+      const u = document.getElementById('studioui'), c = u && document.querySelector('#studioui [data-mcbox="fab"] [data-skmodel="litho"]');
+      return !!c && u.dataset.engine === 'litho' && u.dataset.fab === 'print' && !!c.querySelector('[data-skin]') && document.documentElement.scrollWidth <= innerWidth + 1; }, null, { timeout: 60000, polling: 500 }).then(() => true, () => false);
+    if (!fab) problems.push(tag + ': Print does not show the card of the engine its figures are computed by (or scrolls sideways)');
+    await page.close();
+  }
 }

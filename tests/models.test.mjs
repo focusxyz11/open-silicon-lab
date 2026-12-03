@@ -110,3 +110,33 @@ test('the energy pair: one person at a time against a served batch, both compute
   const at = b => Math.abs(budget(JOB, { ...PLAN, batch: b }).total - J), n = R.served.batch;
   assert.ok(at(n) <= at(n - 1) && at(n) <= at(n + 1), 'the served batch is the whole number nearest the measurement');
 });
+
+test('the engines your chip is designed and made by have cards, each key nudged through its engine and every output ranked', () => {
+  for (const id of ['design', 'chip', 'litho', 'fabline', 'tiers']) {
+    assert.ok(CARDS[id] && !NOT_YET.includes(id), id + ' has a card and has left NOT_YET');
+    const M = modelOf(id), S = M && M.sensitivity;
+    assert.ok(S, id + ' computes from the lab\'s example');
+    for (const k of M.keys) {
+      const n = S.nudges.find(x => x.key === k);
+      assert.ok(n && (n.lo.out || n.hi.out), id + ': ' + k + ' is nudged through the engine and answered');
+      assert.ok([n.lo, n.hi].some(s => s.at !== M.base[k]), id + ': ' + k + ' moved');
+    }
+    for (const out of M.out) {
+      const r = S.rank[out];
+      assert.equal(r.length, M.keys.length, id + '.' + out + ' ranks every input');
+      for (let i = 1; i < r.length; i++) assert.ok(r[i - 1].swing >= r[i].swing, id + '.' + out + ' is ranked, most first');
+      assert.ok(r[0].swing > 0, id + '.' + out + ': some input moves it');
+      const [a, b] = M.band[out]; assert.ok(a <= S.base[out] && S.base[out] <= b, id + '.' + out + ' band holds the base');
+    }
+  }
+  /* what each engine is known to do, so a card that stops running its engine breaks */
+  const R = id => modelOf(id).sensitivity.rank;
+  assert.equal(R('design').slack[0].key, 'period', 'the clock moves the slack');
+  assert.equal(R('litho').noisePct[0].key, 'dose', 'only the dose moves the photons\' noise');
+  assert.equal(R('litho').noisePct[1].swing, 0);
+  assert.equal(R('fabline').perM3[0].key, 'size', 'the specks counted depend on the size counted alone');
+  assert.equal(R('chip').dies[0].key, 'area', 'a larger die fits fewer times');
+  assert.equal(R('tiers').need[0].key, 'rate', 'the links needed follow the bits a bond carries');
+  assert.equal(R('tiers').rise.find(x => x.key === 'rate').swing, 0, 'and the heat does not');
+  assert.equal(modelOf('litho').sensitivity.nudges.find(n => n.key === 'mirrors').hi.at, 12, 'the mirrors move one whole mirror');
+});
