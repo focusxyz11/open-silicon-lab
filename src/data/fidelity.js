@@ -43,7 +43,7 @@ export const ENGINES = {
   evolve: 'src/engines/evolve.js', crystal: 'src/engines/crystal.js', dope: 'src/engines/dope.js', fabline: 'src/engines/fabline.js',
   etch: 'src/engines/etch.js', litho: 'src/engines/litho.js', paradigms: 'src/engines/paradigms.js', grover: 'src/engines/grover.js', tiers: 'src/engines/tiers.js', trigger: 'src/engines/trigger.js',
   aibuild: 'src/engines/aibuild.js', clockpower: 'src/engines/clockpower.js', aiserve: 'src/engines/aiserve.js', bits: 'src/engines/bits.js',
-  redundancy: 'src/engines/redundancy.js', mortal: 'src/engines/mortal.js', errors: 'src/engines/errors.js', riscv: 'src/engines/riscv.js',
+  redundancy: 'src/engines/redundancy.js', vote: 'src/engines/vote.js', mortal: 'src/engines/mortal.js', errors: 'src/engines/errors.js', riscv: 'src/engines/riscv.js',
   halt: 'src/engines/halt.js', thousand: 'src/engines/thousand.js', search: 'src/engines/search.js', listen: 'src/engines/listen.js',
   corearch: 'src/engines/corearch.js', machine: 'src/engines/machine.js', budget: 'src/engines/budget.js', plan: 'src/data/partfacts.js',
   noise: 'src/engines/lens.js', lens: 'src/engines/lens.js',
@@ -77,7 +77,7 @@ export const LABS = {
   /* the scanner's wafers an hour come out at what the real machine is sold for (facts.json euv-throughput) */
   'euv-1000': { f: 'checked', by: 'litho', fact: 'euv-throughput' },
   'too-hot': C('dope'), 'ai-chip': C('aibuild'), 'power-curve': C('clockpower'), counter: C('clockpower'),
-  quantize: C('aiserve'), 'token-energy': C('aiserve'), prefill: C('aiserve'), chef: C('bits'), flaky: C('redundancy'), mortal: C('mortal'),
+  quantize: C('aiserve'), 'token-energy': C('aiserve'), prefill: C('aiserve'), chef: C('bits'), flaky: C('redundancy'), chain: C('vote'), mortal: C('mortal'),
   cluster: C('aiserve'),
   /* typical floorplans drawn in general terms, not any one product (src/engines/dies.js) */
   dieread: IDEA,

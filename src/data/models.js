@@ -119,5 +119,7 @@ export const NOT_YET = [
   'bet', 'life', 'agent', 'aichip', 'analog', 'bench', 'evolve', 'crystal', 'dope', 'etch',
   'paradigms', 'grover', 'trigger', 'aibuild', 'clockpower', 'aiserve', 'bits', 'redundancy', 'mortal',
   'errors', 'riscv', 'halt', 'thousand', 'search', 'listen', 'corearch', 'machine', 'plan', 'noise', 'lens', 'strands',
-  'timing', 'rules', 'arch', 'floorplan', 'placer', 'latch', 'sensor', 'body', 'emerge', 'time'
+  'timing', 'rules', 'arch', 'floorplan', 'placer', 'latch', 'sensor', 'body', 'emerge', 'time',
+  /* gates that vote, a prototype (#802) */
+  'vote'
 ];

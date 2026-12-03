@@ -1929,5 +1929,6 @@
  "model.mesh.holds": "It holds for a table that loses no light, at phase errors that are small and independent; real chips lose light and their errors drift together. The table and its seed are choices, never nudged.",
  "model.in.noise": "The phase noise",
  "model.in.n": "The number of inputs",
- "model.out.mesh.fidelity": "how close the table carried out is to the one asked for"
+ "model.out.mesh.fidelity": "how close the table carried out is to the one asked for",
+ "fid.by.vote": "the voting engine: a chain of noisy gates copied into bundles restored by noisy voters, 100 seeded histories"
 }
