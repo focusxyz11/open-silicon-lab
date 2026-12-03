@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Registers and the thread</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Besley:wght@500;600&family=Martian+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>/*CSS*/</style>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="#" aria-label="Open Silicon Lab">
+    <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path class="mk-t" d="M3 9l9-5 9 5-9 5z"/><path class="mk-r" d="M3 9v7l9 5v-7z"/><path d="M21 9v7l-9 5v-7z" opacity=".85"/><path class="mk-cell" d="M9.5 9l2.5-1.4L14.5 9 12 10.4z"/></svg>
+    <b>Open Silicon Lab</b>
+  </a>
+  <nav class="thread" id="thread" aria-label="The thread: the turn your machine is at"></nav>
+  <span class="bar-end"></span>
+</header>
+
+<main class="stage">
+  <div class="scene-head">
+    <h1 id="title">The switch</h1>
+    <p id="asks" class="asks">How does it work?</p>
+  </div>
+  <div class="view" id="view">
+    <div class="layers" id="layers"></div>
+    <div class="horizon" id="horizon" hidden>
+      <button class="hz hz-next" id="hzNext" aria-label="Drag to the next register"><span></span></button>
+      <button class="hz hz-prev" id="hzPrev" aria-label="Drag to the previous register"><span></span></button>
+    </div>
+  </div>
+  <div class="regs" id="regs" role="tablist" aria-label="Register"></div>
+  <p class="caption" id="caption"></p>
+  <section class="apart" id="apart" hidden></section>
+</main>
+
+<aside class="proto" id="proto" aria-label="Prototype options">
+  <button class="proto-tog" id="protoTog" aria-expanded="true">Prototype options</button>
+  <div class="proto-body" id="protoBody">
+    <p class="proto-note">Not part of the site. The options to choose between (#876, #852). Every number is the lab's engines'.</p>
+    <div class="opt" data-k="scene"><span>Object</span><button data-v="switch">The switch</button><button data-v="stack">Your stack</button></div>
+    <div class="opt" data-k="move"><span>Register move</span><button data-v="strip">A · strip on the thing</button><button data-v="horizon">B · drag the horizon</button></div>
+    <div class="opt" data-k="stackOpt"><span>Your stack</span><button data-v="two">A · two registers</button><button data-v="apart">B · verdict apart</button></div>
+    <div class="opt" data-k="predict"><span>Predict</span><button data-v="rungs">A · on every rung</button><button data-v="number">B · one number</button></div>
+    <div class="opt" data-k="thread"><span>Thread line</span><button data-v="ticks">A · seven marks</button><button data-v="trail">B · a trail</button></div>
+    <div class="opt opt-turn" data-k="mock"><span>Pretend turn</span><button data-v="auto">from your machine</button><button data-v="3">fork</button><button data-v="4">worse</button><button data-v="5">niche</button><button data-v="6">front</button></div>
+    <button class="reset" id="reset">Start again</button>
+  </div>
+</aside>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>/*JS*/</script>
+</body>
+</html>
