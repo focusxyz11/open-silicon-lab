@@ -18,15 +18,24 @@
 
    The runners, one per card (RUNS): the engine run from where the card starts (base), the range of each input, which
    are whole numbers, and run(inputs) -> { <out>: number } or null when refused. They call the engines' exported
-   functions only (path's carry, switch's switchOf, budget's budget), so they follow the engines as they change. */
+   functions only (path's carry, switch's switchOf, budget's budget; design's build and timing's timeDesign, litho's
+   euv, fabline's overlay and isoLimit, chip's dieOf, tiers' heat and links), so they follow the engines as they
+   change. */
 import { NUDGE, CARDS, RIVALS } from '../data/models.js';
 import { budget, JOB, PLAN, RANGE } from './budget.js';
 import { lowestSafe } from './clockpower.js';
 import * as SW from './switch.js';
 import * as P from './path.js';
 import * as A from './arch.js';
-import { EXAMPLE, V_RANGE } from '../data/path.js';
+import { EXAMPLE, V_RANGE, CARE } from '../data/path.js';
 import { GUESSES } from '../data/fidelity.js';
+import { build as buildDesign, START_DESIGN } from './design.js';
+import { timeDesign } from './timing.js';
+import { clocksOf, CLOCK_EXAMPLE } from './placer.js';
+import { euv, EUV_DEFAULTS, EUV_RANGE } from './litho.js';
+import { overlay, isoLimit, OVERLAY_DEFAULTS, OVERLAY_RANGE } from './fabline.js';
+import { dieOf } from './chip.js';
+import * as T from './tiers.js';
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const isNum = v => typeof v === 'number' && Number.isFinite(v);
@@ -105,7 +114,53 @@ const budgetRun = {
   run: x => { const r = budget(JOB, x); return r.ok ? r : null; }
 };
 
-export const RUNS = { path: pathRun, switch: switchRun, budget: budgetRun };
+/* ---- the engines your chip is designed and made by (#828), each from the lab's example ---- */
+const once = f => { let v; return () => (v === undefined ? (v = f()) : v); };
+/* the design: the lab's example design, built once (its text is a choice, not a number) and timed against a clock: the
+   lab's example clock to start (placer.js, x1.12 of its hand placement's delay); slack is what is left of the period */
+const EX_DESIGN = once(() => buildDesign(START_DESIGN));
+const designRun = {
+  base: () => ({ period: clocksOf(EX_DESIGN())[CLOCK_EXAMPLE] }),
+  range: () => null,
+  whole: () => false,
+  run: x => { const r = timeDesign(EX_DESIGN(), x.period); return r ? { slack: r.slack } : null; }
+};
+/* the print: today's EUV scanner at the line's dose (the care of the lab's example), its mirrors a whole number */
+const lithoRun = {
+  base: () => ({ ...EUV_DEFAULTS, dose: CARE.dose[EXAMPLE.care] }),
+  range: k => EUV_RANGE[k] || null,
+  whole: k => k === 'mirrors',
+  run: x => euv(x)
+};
+/* the line's own steps: a via landing on the wire below it (the chance one misses it), and the specks a cubic
+   metre of the cleanroom's air holds at the size counted (micrometres), in the class the lab's example's care sets */
+const fablineRun = {
+  base: () => ({ ...OVERLAY_DEFAULTS, size: 0.1 }),
+  range: k => OVERLAY_RANGE[k] || null,
+  whole: () => false,
+  run: x => ({ p: overlay(x).p, perM3: isoLimit(CARE.clean[EXAMPLE.care], x.size) })
+};
+/* the die at Test: today's computer's die as the carry hands it, on the line it is made on (its specks and pace) */
+const EX_LINE = once(() => { const R = P.carry(P.stackOf(A.TODAY, EXAMPLE)); return { area: R.rungs.chip.hands.area, defects: R.fab.defects, pace: R.fab.pace }; });
+const chipRun = {
+  base: () => ({ ...EX_LINE() }),
+  range: () => null,
+  whole: () => false,
+  run: x => { const d = dieOf(x.area, x.defects, x.pace); return { dies: d.dies, yield: d.yield, cost: d.cost }; }
+};
+/* the package: the stacked shape (tiers.js SHAPE_AT) at the lab's example package. The hottest tier's rise over the
+   coolant, solved again with a bond layer's and the board's resistances nudged (tiers.js heat, the powers its build
+   gives), and the links the busiest pair of tiers needs at the job's pace for the bits a bond carries (a guess) */
+const EX_PACK = once(() => { const S = T.packSetting(T.SHAPE_AT.tiers, T.PACK0.pitch, T.PACK0.sink), B = T.build(S);
+  return { S, B, powers: (B.memTier ? [B.memW] : []).concat(new Array(B.s.tiers).fill(B.logicW / B.s.tiers)) }; });
+const tiersRun = {
+  base: () => ({ rb: T.bondR(T.PACK0.pitch), rd: T.R_BOARD, rate: T.BOND_RATE }),
+  range: k => (k === 'rate' ? GUESSES['bond-rate'].range : null),
+  whole: () => false,
+  run: x => { const E = EX_PACK(), hot = Math.max(...T.heat(E.powers, E.B.footprint, E.B.s.cool, E.B.pack.sink, x.rb, x.rd)); return { rise: hot - T.T_COOL, need: T.links(E.S, x.rate).need }; }
+};
+
+export const RUNS = { path: pathRun, switch: switchRun, budget: budgetRun, design: designRun, litho: lithoRun, fabline: fablineRun, chip: chipRun, tiers: tiersRun };
 
 /* A rival pair (models.js RIVALS): both sides run through the engine. Returns { alone, served, ratio (alone over
    served), differs, why, fact, at: { alone, served } (the values of the input that differs) } */

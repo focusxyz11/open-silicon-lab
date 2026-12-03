@@ -1,0 +1,39 @@
+/* Where a view's numbers come from (#828, src/v2/modelcard.js): Made from, the model card, its rival pair and what a
+   ledger entry is built on, outside Your stack (the studio, a station of the line, a question card). Your stack keeps
+   its own sk-* rules (src/styles/stack.css); the same markup carries mc-* for here. Loaded with the views that show it
+   (src/core/styles.js ORDER). */
+.mc-wrap { margin: 10px 0 0; border-top: 1px solid var(--line); }
+.mc-wrap > summary { padding: 8px 0 2px; cursor: pointer; font: 600 13px/1.4 var(--sans); color: var(--muted); list-style-position: inside; }
+.mc-wrap > summary:hover, .mc-wrap[open] > summary { color: var(--ink); }
+.mc-wrap > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.mc-body { min-width: 0; }
+.mc-src { margin: 0 0 12px; padding: 10px 0 0; display: grid; gap: 6px; min-width: 0; }
+.mc-src + .mc-src { border-top: 1px solid var(--line); }
+.mc-src p { margin: 0; }
+.mc-src .small { font-size: 14px; line-height: 1.45; }
+.mc-src .mc-mk { font-weight: 600; margin-top: 4px; }
+.mc-pids { list-style: none; margin: 2px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.mc-pids li { min-width: 0; }
+.mc-pids li.own { flex-basis: 100%; }
+.mc-pids .mc-from { flex-basis: 100%; font-size: 13px; color: var(--muted); }
+.mc-pids :is(a, span) { display: inline-flex; gap: 8px; align-items: baseline; padding: 5px 10px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); text-decoration: none; font-size: 14px; max-width: 100%; }
+.mc-pids a:hover { border-color: var(--accent); }
+.mc-pids li.own :is(a, span) { border-color: var(--accent); }
+.mc-pids b { font-weight: 600; }
+.mc-pids code { font: 500 13.5px var(--mono); font-stretch: 85%; color: var(--muted); overflow-wrap: anywhere; }
+.mc-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 15px; }
+.mc-code { color: var(--muted); text-decoration: none; min-width: 0; }
+.mc-code code { font: 500 13px var(--mono); overflow-wrap: anywhere; }
+.mc-code:hover { color: var(--accent); }
+.mc-src ul.mc-list { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 14px; line-height: 1.45; }
+.mc-pair { display: grid; margin: 2px 0; gap: 4px 12px; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.mc-pair dt { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+.mc-pair dd { margin: 0; white-space: nowrap; text-align: right; }
+/* on a question card the model sits in Where it lives, under the cut */
+.qc-model:empty { display: none; }
+.qc-model { margin-top: 14px; }
+/* a phone: the lineage in one wrapping flow, the card its strongest line (docs/PHONE.md) */
+@media (max-width: 720px) {
+  .mc-pids li.own, .mc-pids .mc-from { flex-basis: auto; }
+  .mc-pids :is(a, span) { padding: 4px 8px; gap: 6px; }
+}

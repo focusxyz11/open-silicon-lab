@@ -463,6 +463,23 @@ a time (the Efficiency lens's main measure, the owner's choice until decided) ag
 several people sharing each reading of the weights (fitted to Google's measured prompt, so a guess, not a check). The
 lens shows them as two lines that start together and split. The first cards are the carry (`path`), the switch and the
 energy budget; their sensitivity is for the API and the deeper views to show, and nothing of it reaches the first page.
+Since 3 December 2026 (#828) the engines your chip is designed and made by have cards too: the design engine (the lab's
+example design timed against a clock), the print (`litho`: an EUV scanner's light, mirrors and dose), the line's own
+steps (`fabline`: a via's landing and the cleanroom's air), the die at Test (`chip`) and the tiers model (the stacked
+package's heat and links).
+
+**One renderer, every view** (#828). The card and *Made from* (a part's id and every part below it, each a link to where
+it is made) are drawn by `src/v2/modelcard.js` wherever an engine's numbers or a part are shown: Your stack's rung cards
+(through `src/v2/stack/source.js`, unchanged), the studio (your chip's id and lineage, with the design engine's card), a
+station inside the line (`#/fab/<station>`: the card of the engine that computes most of its figures, read off the
+report's own marks, `stationEngine`), a question card (`#/q/<id>`: the engine its picture runs on, its card or the
+question an engine with no card asks, and a link to its code, under *Where it lives*) and a mark read on a card's living
+map (the part its entry is built on, `from`, or evidence about, `on`, by its id with its lineage, `traceHtml`). In the
+studio and the line the card is folded under the card's ways, *Where these numbers come from*, opened on demand in the
+view's own panel (the frame's Read mode was the first choice; `src/v2/frame2.js` waits for decision #806, so the panel
+was used). Its words are `model.*` (the atlas area, which every view that shows it loads); its styles are the stack's
+own `sk-*` rules on Your stack and `src/styles/modelcard.css` everywhere else. It is loaded only beyond the first page:
+the question card brings it when a card opens, and the ledger's own record (the Lab's pages) does not show parts yet.
 
 ## 5. Adding something
 
