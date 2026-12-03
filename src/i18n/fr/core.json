@@ -155,6 +155,7 @@
  "game.ch.cim.t": "Le moins de bits qui suffisent encore",
  "game.ch.spikes.t": "Un détecteur fait d’impulsions",
  "game.ch.light.t": "Multiplier en chemin",
+ "game.ch.light-mesh.t": "Une table de poids en un seul passage de lumière",
  "game.ch.grover.t": "Un pas de trop",
  "game.ch.batch.t": "Le pari du lot : rapide pour un seul, ou occupé pour beaucoup ?",
  "game.ch.newest.t": "Regarder à l’intérieur : combien exigent l’usine la plus récente ?",

@@ -70,6 +70,8 @@ export const PLACED = [
   ['ch:agent', 'silicon', 'intelligence'], ['ch:mortal', 'silicon', 'intelligence'],
   /* light */
   ['go:side', 'light', 'physics'], ['ch:light', 'light', 'sums'],
+  /* a whole table of weights in one pass: what a processor of light would do (#827) */
+  ['ch:light-mesh', 'light', 'processor'],
   /* molecules: DNA */
   ['go:side', 'molecules', 'physics'], ['ch:bridge', 'molecules', 'logic'], ['ch:dnawta', 'molecules', 'intelligence'],
   /* neurons, living or copied in silicon */

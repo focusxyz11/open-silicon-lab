@@ -155,6 +155,7 @@
  "game.ch.cim.t": "Los menos bits que aún funcionan",
  "game.ch.spikes.t": "Un detector hecho de impulsos",
  "game.ch.light.t": "Multiplica mientras viaja",
+ "game.ch.light-mesh.t": "Una tabla de pesos en una sola pasada de luz",
  "game.ch.grover.t": "Un paso de más",
  "game.ch.batch.t": "La apuesta del lote: ¿rápido para uno u ocupado para muchos?",
  "game.ch.newest.t": "Mira dentro: ¿cuántos necesitan la fábrica más nueva?",

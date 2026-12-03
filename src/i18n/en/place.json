@@ -407,6 +407,7 @@
  "grow.way-cim": "a grid of memory cells at the Lab that multiplies where its numbers are stored",
  "grow.way-spikes": "a low post at the Lab whose lights stay dark until a pattern passes, then flash once",
  "grow.way-light": "two glass guides at the Lab that part and meet again, one glowing brighter than the other",
+ "grow.way-light-mesh": "a wider slab beside the first, a lattice of glowing glass guides crossing in columns, the light spreading out across them",
  "grow.way-quantum": "a quantum machine's cold stage at the Lab, hanging in its frame",
  "grow.dc-batch": "a second hall that answers many people at once",
  "grow.island-teardown": "a repair bench on the phone island where products are opened up",

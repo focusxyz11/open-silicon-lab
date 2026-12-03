@@ -51,7 +51,8 @@ export const ENGINES = {
   timing: 'src/engines/timing.js', rules: 'src/engines/rules.js', arch: 'src/engines/arch.js', path: 'src/engines/path.js',
   floorplan: 'src/engines/floorplan.js', placer: 'src/engines/placer.js',
   latch: 'src/engines/latch.js', sensor: 'src/engines/sensor.js', body: 'src/engines/body.js', emerge: 'src/engines/emerge.js',
-  time: 'src/engines/time.js'
+  time: 'src/engines/time.js',
+  mesh: 'src/engines/mesh.js'
 };
 
 const C = by => ({ f: 'computed', by });
@@ -89,6 +90,8 @@ export const LABS = {
   /* new ways to compute (#323): an adder of Toffoli gates ramped slowly, a model's layers laid across tiles */
   reversible: C('paradigms'), dataflow: C('paradigms'), tiers: C('tiers'), trigger: C('trigger'),
   spikes: C('paradigms'), light: C('paradigms'),
+  /* a table of weights in one pass of light: a mesh of the light lab's interferometers (#827) */
+  'light-mesh': C('mesh'),
   /* grow an architecture: a toy model of how architectures win, whose lesson is a shape (worse at first, one need, then
      more); its numbers are its own choices, so it is an idea drawn even though an engine runs it (src/engines/arch.js) */
   archniche: IDEA, archspread: IDEA,

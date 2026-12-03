@@ -58,6 +58,8 @@ async function readable() {
   for (const c of [['#/bench/logic/half', BK, '.bsurf .bk-logic .bk-ln'], ['#/bench/check/vote', BK, '.bsurf .bk-check .bk-say'], ['#/bench/check/full', BK, '.bsurf .bk-check .bk-say'],
     ['#/do/prove', BK, '.bsurf .bk-check .bk-say'], ['#/do/evolve', BK, '.bsurf .bk-gates .bk-g'], ['#/do/jobs', INST, '.fitline .fitk'],
     ['#/do/counter', INST, '.ckpc text.num:not(.want)', '[data-ckp-run]'], ['#/do/light', INST, '.lgtfig text.num ~ text.num ~ text.num ~ text.num', '[data-lgt-guess="bottom"]'],
+    /* the light lab's mesh (#827): the 4×4 on a phone, without the 8×8 (docs/PHONE.md) */
+    ['#/do/light-mesh', INST, INST],
     /* every other lab with an instrument of its own, as it opens (#606); the labs played on a place, the two whose
        powers of ten are raised in their own text, and the lanes' example of a lab alone are walked by hand (docs/PHONE.md) */
     ['#/do/agent', INST, INST], ['#/do/sig-heart', INST, INST], ['#/do/piece', INST, INST],

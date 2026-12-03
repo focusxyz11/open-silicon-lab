@@ -28,7 +28,16 @@ main.stage .f2stage .lgtfig svg text { font-size: calc(13px * var(--f2-k, .6)); 
 @media (max-width: 720px) {
   main.stage .f2stage .lgtfig svg text { font-size: calc(10px * var(--f2-k, 1)); }
   main.stage .f2stage .lgtfig svg text.times { font-size: calc(13px * var(--f2-k, 1)); }
+  /* the mesh: the share exact is on its bars and in the goal, so its words leave the passes' heading room (docs/PHONE.md) */
+  .lgtmesh svg text.exact { display: none; }
 }
+/* a table of weights in one pass (#827): the mesh's interferometers, the light out against the exact product, and the
+   share exact for each size */
+.lgtmesh .mzi { fill: var(--panel-solid); stroke: var(--line); stroke-width: 1; }
+.lgtmesh .obar { fill: var(--warm); opacity: .85; }
+.lgtmesh .sbar { fill: color-mix(in srgb, var(--bad) 70%, transparent); }
+ .lgtmesh .sbar.ok { fill: var(--accent); }
+ .lgtmesh .sbar.on { stroke: var(--ink); stroke-width: 1.2; }
 .lgtguess { margin: 10px 0; padding: 10px 12px; border-radius: 12px; border: 1px dashed var(--warm); background: color-mix(in srgb, var(--warm) 7%, transparent); }
  .lgtguess .kicker { margin-top: 0; }
 .lgtdial { margin: 6px 0; }

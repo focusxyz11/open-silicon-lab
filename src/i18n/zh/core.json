@@ -155,6 +155,7 @@
  "game.ch.cim.t": "还能用的最少位数",
  "game.ch.spikes.t": "用脉冲做一个探测器",
  "game.ch.light.t": "边传播边相乘",
+ "game.ch.light-mesh.t": "光一次穿过，乘完一整张权重表",
  "game.ch.grover.t": "多走了一步",
  "game.ch.batch.t": "批量的赌注：为一个人快，还是为许多人忙？",
  "game.ch.newest.t": "看看里面：有多少需要最新的工厂？",
