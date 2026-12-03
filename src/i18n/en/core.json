@@ -1300,5 +1300,11 @@
  "game.ch.pipeline.why": "A pipeline is how a chip does more without a faster clock: it overlaps the steps of many instructions. But an instruction that needs a result not ready yet must wait, and the pipeline fills with bubbles, ticks paid for in power that do nothing. How to cut the work into stages, and how to keep them busy, is where a computer's architecture shows.",
  "game.ch.light-mesh.t": "A table of weights in one pass of light",
  "game.ch.light-mesh.goal": "Set a mesh of interferometers to a 4 × 4 table of weights and find the most phase noise it bears (exact on 90% of passes, not at one step more); then find the size at which the same noise stops being exact.",
- "game.ch.light-mesh.why": "A neural network is mostly tables of weights multiplying lists of numbers. A mesh of interferometers does a whole table at once, as the light crosses it. But every interferometer's phase drifts, and the light meets more of them in a bigger mesh: the errors add up along its path."
+ "game.ch.light-mesh.why": "A neural network is mostly tables of weights multiplying lists of numbers. A mesh of interferometers does a whole table at once, as the light crosses it. But every interferometer's phase drifts, and the light meets more of them in a bigger mesh: the errors add up along its path.",
+ "game.ch.chain.t": "Gates that vote",
+ "game.ch.chain.goal": "Make a chain of 50 gates end right in at least 90 of 100 histories, with parts that fail one use in fifty, at the lowest energy you can.",
+ "game.ch.chain.why": "A computer keeps its parts apart and needs every gate exact. Von Neumann asked in 1956 whether parts acting together could give a whole more reliable than any of them. They can, but only while each part is good enough: past a threshold, more copies do not help.",
+ "game.ch.settle.t": "Spins that remember",
+ "game.ch.settle.goal": "Store at least 0.1 patterns per spin and still recall in 90 of 100 histories. Then try neighbours only.",
+ "game.ch.settle.why": "A memory chip keeps each bit apart and spends energy keeping it exact. Coupled spins do the opposite: they pull on one another until they settle, and what they settle into can be a memory. The same physics makes a magnet. It is where AI-native and physics-native meet: a network that remembers by settling, as a material would."
 }
