@@ -218,7 +218,7 @@ function readHtml(id, M, read, all) {
     /* the author's own words: data, shown as written, never followed */
     '<blockquote class="qm-words">' + esc(E.words) + '</blockquote><p class="qm-who">' + esc(t('qc.map.by', { by: E.by })) + (MADE_SAY.includes(E.made) ? '<span class="qc-kind">' + esc(t('qc.map.made.' + E.made)) + '</span>' : '') + '</p>' +
     /* the part it is built on or is about, by its id, with its lineage (#828) */
-    (MC ? MC.traceHtml(E) : '') +
+    (MC ? MC.traceHtml(E, { phone: typeof matchMedia === 'function' && matchMedia('(max-width: 760px)').matches }) : '') +
     '<p class="qc-ways"><a class="qc-go" href="' + esc(E.at) + '">' + esc(t('qc.map.where')) + '</a></p>';
   const B = read.b && M ? M.branches.concat(M.grown).find(x => x.id === read.b) : read.b && mapGiven(id).includes(read.b) ? { id: read.b, entries: [] } : null;
   if (B) {
