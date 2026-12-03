@@ -5,7 +5,11 @@
      tokenenergy  at the rack: the energy of one answer as a flow from the grid, through cooling and the rest of the
                   server, to the chip; first the building at its best, then the answer at half its energy;
      prefill      at the board: reading a prompt is one pass over all its tokens, writing is a pass for every token
-                  (the engine's challenge readFastWriteSlow).
+                  (the engine's challenge readFastWriteSlow);
+     cluster      at the data centre (played at its chip level, though it spans the building): the network that makes
+                  many GPUs one computer, a fat tree of switches that takes a
+                  tier more as the cluster doubles past a size, and its share of the cluster's power (the engine's
+                  challenge clusterGoal). On a phone the tree is left out: the bar and the count of tiers stay.
    What the player has tried is kept in the view; the checks below are pure, over the engine's results. */
 import * as A from '../../engines/aiserve.js';
 import { fmtWords } from '../../core/i18n.js';
@@ -40,6 +44,16 @@ function stepsOf(f, sc, xmax) {
   return out;
 }
 const fix = n => n.toFixed(1);
+
+/* ---- the cluster lab: the GPUs' dial is the exponent (2^3 to 2^17), and what it has seen is kept once each ---- */
+export const NET_RANGE = { exp: [3, 17, 1] };
+export const netKey = s => [s.exp, s.domain, s.optics, s.gpuW].join(':');
+/* the fat tree as drawn, from the GPUs up: every tier below the top has a switch for each half radix of GPUs (half its
+   ports face down), the top one for each full radix, as the engine counts them; at most `most` boxes stand for a row */
+export function treeRows(r, most = 12) {
+  return Array.from({ length: r.tiers }, (_, i) => { const n = Math.ceil(r.gpus / (i === r.tiers - 1 ? A.NET_RADIX : A.NET_RADIX / 2)); return { tier: i + 1, n, drawn: Math.min(n, most) }; });
+}
+export const NET_TIERS_MAX = 4;
 
 export default function lab(L) {
   const { S, ch, el, esc, t, head, reward, doneNote, win, draw, fx } = L, view = L.view;
@@ -192,14 +206,87 @@ export default function lab(L) {
     return h + '<p class="small muted">' + esc(t('srv.p.note')) + '</p>' + doneNote() + reward();
   }
 
-  const KIND = ch.kind, see = KIND === 'quantize' ? qSee : KIND === 'tokenenergy' ? eSee : pSee;
+  /* ================= the cluster's network: how big before the wires win? ================= */
+  const nSet = () => view.sn || (view.sn = { ...A.NET_DEFAULTS });
+  const nSeen = () => view.snSeen || (view.snSeen = [{ ...A.NET_DEFAULTS }]);
+  function nSee() { const s = { ...nSet() }, L2 = nSeen(); if (!L2.some(x => netKey(x) === netKey(s))) L2.push(s); if (A.clusterGoal(L2, view.snSaid).ok) win(); }
+  const watts = w => w >= 1e6 ? t('srv.net.mw', { v: (w / 1e6).toFixed(2) }) : w >= 1e3 ? t('srv.net.kw', { v: num(w / 1e3) }) : t('srv.net.w', { v: num(w) });
+  const gpus = e => t('srv.net.gpus', { n: fmtWords(2 ** e) });
+  const share = v => t('srv.pct', { v: (v * 100).toFixed(1) });          // to a tenth of a percent: 10.0% is not under 10%
+  /* the tree: a row for each tier of switches above the GPUs in their copper domains, the tiers not needed yet dashed;
+     a few boxes stand for each row, its count at the right. Pluggable optics hang under a switch as small blocks,
+     co-packaged ones are a band inside it. A tier just added rises in. */
+  function nTree(o, r) {
+    const W = 300, H = 204, L0 = 62, L1 = 246, yG = 168, dy = 34, rows = treeRows(r), grew = r.tiers > (view.snTiers ?? r.tiers);
+    view.snTiers = r.tiers;
+    const xs = n => Array.from({ length: n }, (_, i) => n === 1 ? (L0 + L1) / 2 : L0 + 6 + (L1 - L0 - 12) * i / (n - 1));
+    const nd = Math.min(r.domains, 12), dw = Math.min(38, (L1 - L0) / nd - 3), gx = xs(nd);
+    let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(r.tiers ? t('srv.net.aria', { t: r.tiers, n: fmtWords(r.switches), g: fmtWords(r.gpus) }) : t('srv.net.aria0', { g: fmtWords(r.gpus) })) + '">';
+    for (let i = r.tiers + 1; i <= NET_TIERS_MAX; i++) { const y = yG - i * dy; s += '<g class="ghost"><line x1="' + L0 + '" x2="' + L1 + '" y1="' + y + '" y2="' + y + '"/><text class="tn" x="4" y="' + (y + 3.5) + '">' + esc(t('srv.net.tier.' + i)) + '</text></g>'; }
+    let low = gx, lowY = yG - 7;
+    rows.forEach((row, i) => {
+      const y = yG - (i + 1) * dy, ux = xs(row.drawn), top = i === rows.length - 1;
+      let g = '';
+      low.forEach((x, j) => { const m = low.length === 1 ? (ux.length - 1) / 2 : j * (ux.length - 1) / (low.length - 1);
+        ux.forEach((u, k) => { if (Math.abs(k - m) <= 1.5) g += '<line class="lk" x1="' + x.toFixed(1) + '" y1="' + lowY + '" x2="' + u.toFixed(1) + '" y2="' + (y + 5) + '"/>'; }); });
+      ux.forEach(u => { g += '<rect class="sw" x="' + (u - 5.5).toFixed(1) + '" y="' + (y - 5) + '" width="11" height="10" rx="2"/>' +
+        (o.optics === 'cpo' ? '<rect class="cpob" x="' + (u - 3.5).toFixed(1) + '" y="' + (y - 1) + '" width="7" height="2.4" rx="1"/>' : '<rect class="plugm" x="' + (u - 4.5).toFixed(1) + '" y="' + (y + 5) + '" width="3" height="3"/><rect class="plugm" x="' + (u + 1.5).toFixed(1) + '" y="' + (y + 5) + '" width="3" height="3"/>'); });
+      g += '<text class="tn" x="4" y="' + (y + 3.5) + '">' + esc(t('srv.net.tier.' + row.tier)) + '</text><text class="cnt" x="' + (W - 4) + '" y="' + (y + 3.5) + '" text-anchor="end">' + esc(t('srv.net.count', { n: fmtWords(row.n) })) + '</text>';
+      s += '<g' + (top && grew ? ' class="grow"' : '') + '>' + g + '</g>';
+      low = ux; lowY = y - 5;
+    });
+    s += gx.map(x => '<rect class="dom" x="' + (x - dw / 2).toFixed(1) + '" y="' + (yG - 7) + '" width="' + dw.toFixed(1) + '" height="14" rx="5"/>').join('') +
+      '<text class="ax" x="' + (W / 2) + '" y="' + (yG + 24) + '" text-anchor="middle">' + esc(r.tiers ? t('srv.net.row', { n: fmtWords(r.gpus), d: fmtWords(r.domains), s: fmtWords(o.domain) }) : t('srv.net.row0', { n: fmtWords(r.gpus) })) + '</text>';
+    return '<figure class="srvfig srvn">' + s + '</svg><figcaption class="small muted">' + esc(t('srv.net.legend')) + '</figcaption></figure>';
+  }
+  /* the cluster's power as one bar: the network's share at the top (at the right on a phone), the goal's line dashed */
+  function nBar(r) {
+    const f = r.share, g = A.NET_GOAL.share;
+    return '<div class="srvnetbar" role="img" aria-label="' + esc(t('srv.net.bar.aria', { v: share(f), g: pct(g) })) + '">' +
+      '<span class="cap cn' + (f >= g ? ' over' : '') + '"><b>' + esc(share(f)) + '</b>' + esc(t('srv.net.bar.net')) + '</span>' +
+      '<span class="trk"><span class="fill"><span class="nf" style="--f:' + f.toFixed(4) + '"></span></span><span class="goal" style="--g:' + g + '"><span>' + esc(pct(g)) + '</span></span></span>' +
+      '<span class="cap cg"><b>' + esc(share(1 - f)) + '</b>' + esc(t('srv.net.bar.gpu')) + '</span></div>';
+  }
+  function cluster() {
+    const o = nSet(), r = A.clusterNetwork(o), G = A.NET_GOAL, M = A.clusterGoal(nSeen(), view.snSaid), done = S.done[ch.id];
+    let h = head() + '<p class="small srvintro">' + esc(t('srv.net.intro')) + '</p>';
+    const bigShare = M.big ? A.clusterNetwork(M.big).share : r.share;
+    h += gauges(M.ok, [{ l: t('srv.net.g.big', { n: fmtWords(2 ** G.big) }), ok: !!M.big, v: M.big || o.exp >= G.big ? share(bigShare) : gpus(o.exp), target: t('srv.net.t.big', { v: pct(G.share) }),
+      f: M.big ? 1 : o.exp < G.big ? (o.exp - NET_RANGE.exp[0]) / (G.big - NET_RANGE.exp[0]) * 0.97 : Math.min(1, G.share / r.share) * 0.97 },
+      { l: t('srv.net.g.tier'), ok: M.say, v: M.tier ? fmtWords(2 ** M.tier.exp) : t('srv.net.v.look'), target: M.tier ? t(M.say ? 'srv.net.v.said' : M.tier.both ? 'srv.net.v.ask' : 'srv.net.v.found') : '', f: M.say ? 1 : M.tier && M.tier.both ? 0.66 : M.tier ? 0.33 : 0 }]);
+    /* a phone draws no tree at all (its four rows do not read at 390 px): the bar and the count of tiers stand for it */
+    const narrow = typeof matchMedia === 'function' && matchMedia('(max-width: 720px)').matches;
+    h += '<div class="srvnet" data-f2="instrument">' + (narrow ? '' : nTree(o, r)) + nBar(r) + '<p class="srvtiercount"><span class="tpills" aria-hidden="true">' + Array.from({ length: NET_TIERS_MAX }, (_, i) => '<i' + (NET_TIERS_MAX - i <= r.tiers ? ' class="on"' : '') + '></i>').join('') + '</span><span>' + esc(t(r.tiers === 0 ? 'srv.net.tiers0' : r.tiers === 1 ? 'srv.net.tiers1' : 'srv.net.tiersN', { n: r.tiers, s: fmtWords(r.switches) })) + '</span></p></div>';
+    h += reads([[t('srv.net.r.tiers'), String(r.tiers)], [t('srv.net.r.switches'), fmtWords(r.switches)], [t('srv.net.r.ends'), fmtWords(r.transceivers)], [t('srv.net.r.power'), watts(r.netW)]]);
+    h += dial('sn-exp', t('srv.net.set.gpus'), gpus(o.exp), NET_RANGE.exp, o.exp);
+    h += '<p class="kicker">' + esc(t('srv.net.set.domain')) + '</p><div class="chips">' + A.NET_DOMAINS.map(n => pick('data-sn-domain', n, o.domain === n, t('srv.net.gpus', { n: fmtWords(n) }), t('srv.net.domain.s.' + n))).join('') + '</div>';
+    h += '<p class="kicker">' + esc(t('srv.net.set.optics')) + '</p><div class="chips">' + A.NET_OPTICS.map(k => pick('data-sn-optics', k, o.optics === k, t('srv.net.optics.' + k), t('srv.net.perLink', { v: A.NET_OPT_W[k] }))).join('') + '</div>';
+    h += '<p class="kicker">' + esc(t('srv.net.set.gpu')) + '</p><div class="chips">' + A.NET_GPU_W.map(w => pick('data-sn-gpu', w, o.gpuW === w, t('srv.net.gpu.' + w), t('srv.net.w', { v: fmtWords(w) }))).join('') + '</div>';
+    h += '<p class="small srvsay' + (r.share >= G.share ? ' bad' : '') + '">' + esc(r.tiers ? t('srv.net.now', { v: share(r.share), w: watts(r.netW) }) : t('srv.net.now0')) + '</p>';
+    /* the second goal, once a step that adds a tier has been seen */
+    if (M.tier) {
+      const T = M.tier, at = { exp: T.exp, domain: T.domain, gpuW: T.gpuW }, plug = A.clusterNetwork({ ...at, optics: 'plug' }), cpo = A.clusterNetwork({ ...at, optics: 'cpo' }), b = fmtWords(2 ** T.exp);
+      h += '<div class="srvfound"><p class="small">' + esc(t('srv.net.found', { a: fmtWords(2 ** (T.exp - 1)), b, t0: T.tiers - 1, t1: T.tiers })) + (T.both ? '' : ' ' + esc(t('srv.net.other', { b }))) + '</p>';
+      if (T.both) {
+        h += '<p class="kicker">' + esc(t('srv.net.ask', { b })) + '</p><div class="chips">' + A.NET_SAYS.map(k => pick('data-sn-say', k, view.snSaid === k, t('srv.net.say.' + k))).join('') + '</div>';
+        if (M.say) h += '<p class="small good">' + esc(t('srv.net.yes', { a: watts(plug.linkW), b: watts(cpo.linkW), c: share(plug.share), d: share(cpo.share) })) + '</p>';
+        else if (view.snSaid) h += '<p class="small srvsay bad">' + esc(t('srv.net.no.' + view.snSaid, { t: cpo.tiers, n: fmtWords(cpo.switches) })) + '</p>';
+      }
+      h += '</div>';
+    }
+    h += hint(M.ok || done, 'srv.net.hint');
+    if (done) h += '<p class="small good">' + esc(t('srv.net.done')) + '</p>';
+    return h + '<p class="small muted">' + esc(t('srv.net.note', { k: A.NET_RADIX, w: fmtWords(A.NET_SWITCH_W), h: Math.round((A.NET_HEADROOM - 1) * 100) })) + '</p>' + doneNote() + reward();
+  }
+
+  const KIND = ch.kind, see = KIND === 'quantize' ? qSee : KIND === 'tokenenergy' ? eSee : KIND === 'cluster' ? nSee : pSee;
   const after = () => { see(); draw(); fx(); return true; };
   /* where a dial's value lives: the view's settings, by the dial's id */
-  const DIALS = { 'sq-outliers': [qSet, 'outliers'], 'se-pue': [eSet, 'pue'], 'se-overhead': [eSet, 'overhead'], 'se-tokExp': [eSet, 'tokExp'], 'se-watts': [eSet, 'watts'], 'sp-prompt': [pSet, 'promptSlider'] };
+  const DIALS = { 'sq-outliers': [qSet, 'outliers'], 'se-pue': [eSet, 'pue'], 'se-overhead': [eSet, 'overhead'], 'se-tokExp': [eSet, 'tokExp'], 'se-watts': [eSet, 'watts'], 'sp-prompt': [pSet, 'promptSlider'], 'sn-exp': [nSet, 'exp'] };
   const setDial = (id, v) => { const d = DIALS[id]; if (!d) return false; d[0]()[d[1]] = v; return true; };
   if (KIND === 'tokenenergy' && !eSeen().length) eSeen().push({ s: { ...eSet() }, r: A.energyPerToken(eSet()) });
   return {
-    draw: KIND === 'quantize' ? quant : KIND === 'tokenenergy' ? energy : prefill,
+    draw: KIND === 'quantize' ? quant : KIND === 'tokenenergy' ? energy : KIND === 'cluster' ? cluster : prefill,
     click(e) { const q = s => e.target.closest(s);
       const n = q('[data-srv-nudge]'); if (n) { const [id, d] = n.dataset.srvNudge.split(':'), inp = el.querySelector('#' + id); if (!inp) return false; const step = +inp.step, v = Math.min(+inp.max, Math.max(+inp.min, +(+inp.value + step * +d).toFixed(2))); inp.value = v; return setDial(id, v) && after(); }
       const f = q('[data-sq-format]'); if (f) { qSet().format = f.dataset.sqFormat; return after(); }
@@ -208,6 +295,10 @@ export default function lab(L) {
       const a = q('[data-sp-answer]'); if (a) { pSet().answerTokens = +a.dataset.spAnswer; return after(); }
       const m = q('[data-sp-model]'); if (m) { pSet().paramsB = +m.dataset.spModel; return after(); }
       const c = q('[data-sp-chip]'); if (c) { pSet().chipId = c.dataset.spChip; return after(); }
+      const nd = q('[data-sn-domain]'); if (nd) { nSet().domain = +nd.dataset.snDomain; return after(); }
+      const no = q('[data-sn-optics]'); if (no) { nSet().optics = no.dataset.snOptics; return after(); }
+      const ng = q('[data-sn-gpu]'); if (ng) { nSet().gpuW = +ng.dataset.snGpu; return after(); }
+      const ns = q('[data-sn-say]'); if (ns) { view.snSaid = ns.dataset.snSay; return after(); }
       return false; },
     input(e) { const r = e.target.closest('[data-srv]'); if (!r) return false; return setDial(r.dataset.srv, +r.value) && after(); }
   };

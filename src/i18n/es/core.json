@@ -179,6 +179,7 @@
  "game.ch.quantize.t": "Cuatro bits, pese a los valores atípicos",
  "game.ch.token-energy.t": "Adónde va la energía de una respuesta",
  "game.ch.prefill.t": "Lee rápido, escribe lento",
+ "game.ch.cluster.t": "¿Hasta qué tamaño antes de que ganen los cables?",
  "machines.ui.kicker": "Máquinas con bloques compartidos",
  "game.ch.chef.t": "Mantén ocupado al chef",
  "game.ch.flaky.t": "Seis piezas poco fiables, un chip fiable",
