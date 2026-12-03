@@ -16,7 +16,7 @@ test('facts named by the tables exist in facts.json', () => {
 test('words: the lab names the formats, the challenges have title, goal and done, and every architecture its words', () => {
   /* srv.* in src/i18n/en/labs.json (the architectures' wait in src/data/waiting-words.json); the challenges as the lab plays them */
   const W = readWords();
-  for (const [id, done] of [['quantize', 'srv.q.done'], ['prefill', 'srv.p.done']]) for (const k of ['game.ch.' + id + '.t', 'game.ch.' + id + '.goal', done]) assert.ok(W[k], k);
+  for (const [id, done] of [['quantize', 'srv.q.done'], ['prefill', 'srv.p.done'], ['cluster', 'srv.net.done']]) for (const k of ['game.ch.' + id + '.t', 'game.ch.' + id + '.goal', done]) assert.ok(W[k], k);
   for (const f of Object.keys(S.QUANT_FORMATS)) assert.ok(W[`srv.q.format.${f}`]);
   for (const a of S.ARCHITECTURES) assert.ok(W[`srv.arch.${a.id}.t`] && W[`srv.arch.${a.id}.tag`]);
 });
@@ -111,6 +111,31 @@ test('cluster network: tiers grow with size, a domain that holds the cluster nee
   assert.ok(cpo.netW < plug.netW && cpo.share < plug.share && cpo.switches === plug.switches);
   near(cpo.linkW / plug.linkW, 39 / 60, 1e-9);
   assert.ok(S.clusterNetwork({ gpuW: 1000 }).share > plug.share);
+});
+
+test('the cluster lab\'s challenge: neither goal at the defaults, both reachable, and the tier counts only when it is one more', () => {
+  const s = (exp, optics = 'plug', o = {}) => ({ ...S.NET_DEFAULTS, exp, optics, ...o }), G = S.NET_GOAL;
+  const start = S.clusterGoal([S.NET_DEFAULTS], G.say);
+  assert.equal(start.big, null); assert.equal(start.tier, null); assert.equal(start.ok, false);
+  /* big: reachable at the smallest size it asks for, never with the hungrier network of a Blackwell cluster */
+  assert.ok(S.clusterGoal([s(G.big)]).big);
+  assert.equal(S.clusterGoal([s(G.big, 'cpo', { gpuW: S.NET_GPU_W[0] }), s(G.big - 1)]).big, null);
+  /* the step: both sides with the same optics, then the bigger size with the other optics too */
+  const step = [s(G.big), s(G.big + 1)];
+  assert.ok(S.clusterGoal(step).tier && !S.clusterGoal(step).tier.both);
+  assert.equal(S.clusterGoal(step, G.say).say, false, 'nothing is said before both optics are seen there');
+  const seen = [...step, s(G.big + 1, 'cpo')], g = S.clusterGoal(seen, G.say);
+  assert.deepEqual(g.tier, { exp: G.big + 1, domain: S.NET_DEFAULTS.domain, gpuW: S.NET_DEFAULTS.gpuW, tiers: 4, both: true });
+  assert.ok(g.say && g.ok);
+  for (const w of S.NET_SAYS.filter(x => x !== G.say)) assert.equal(S.clusterGoal(seen, w).ok, false, w);
+  /* what is said is so: co-packaged optics keeps the tiers and the switches, and every link draws less */
+  const plug = S.clusterNetwork(s(G.big + 1)), cpo = S.clusterNetwork(s(G.big + 1, 'cpo'));
+  assert.ok(cpo.tiers === plug.tiers && cpo.switches === plug.switches && cpo.linkW < plug.linkW);
+  /* a jump from no network (a domain that held the cluster) is not one more tier, nor are sizes with other GPUs */
+  assert.equal(S.clusterGoal([s(6), s(7), s(7, 'cpo')]).tier, null);
+  assert.equal(S.clusterGoal([s(11), s(12, 'plug', { gpuW: S.NET_GPU_W[0] }), s(12, 'cpo', { gpuW: S.NET_GPU_W[0] })]).tier, null);
+  assert.ok(S.clusterGoal([s(6, 'plug', { domain: 8 }), s(7, 'plug', { domain: 8 }), s(7, 'cpo', { domain: 8 })]).tier.both);
+  assert.ok(S.NET_DOMAINS.includes(S.NET_DEFAULTS.domain) && S.NET_GPU_W.includes(S.NET_DEFAULTS.gpuW));
 });
 
 test('architectures and real chips: data is whole and the comparison bars are on a log scale', () => {

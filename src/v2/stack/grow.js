@@ -16,6 +16,8 @@ import * as A from '../../engines/arch.js';
 import { t } from '../../core/i18n.js';
 import { esc } from '../../core/esc.js';
 import { mark as fidMark } from '../fid.js';
+import { forksAt } from '../../engines/ledger.js';
+import { ARCH_AGENTS } from '../../engines/population.js';
 
 export const GOAL_IDS = ['archniche', 'archspread'];
 const f1 = v => (+v).toFixed(1);
@@ -102,4 +104,17 @@ export function growHtml(c) {
   const st = c.st;
   return '<div class="sk-grow"><p class="small">' + esc(t('ar.grow.lead')) + '</p>' + GOAL_IDS.map(id => goalHtml(st, id, c.title(id), c.done(id))).join('') +
     curveHtml(st, c.tree, c.ghosts) + keepHtml(st, c.keep) + treeHtml(c.tree) + '</div>';
+}
+
+/* the ledger's forks your stack can take (#823): the kept forks made at the recipe your attempt stands at now (entries:
+   the attempts kept, settled), the newest first, one per author and fork, at most n; each offered as the engine's own
+   forks are (arch.js agentForks: needs it could win once polished, where it stands now, what it loses, what it opens),
+   with who proposed it and how AI was used. Taking one is the same fork as taking an engine's (arch.js forkOf) */
+export function ledgerForks(entries, st, n = 3) {
+  const now = A.scoreOf(st), seen = new Set();
+  return forksAt(entries, A.keyOf(st.g)).filter(e => st.g[e.facts.fork.gene] !== e.facts.fork.option).reverse()
+    .filter(e => { const k = e.facts.fork.gene + '/' + e.facts.fork.option + '|' + String(e.by).toLowerCase(); return !seen.has(k) && seen.add(k); }).slice(0, n)
+    .map(e => { const { gene, option } = e.facts.fork, sc = A.scoreOf(A.forkOf(st, gene, option)), could = A.NEEDS.filter(x => sc[x].could >= 1);
+      return { gene, option, could: could.length, now: Math.max(...A.NEEDS.map(x => sc[x].now)), lost: A.LINK[gene].filter(d => st.tries[d] > 0), gain: could.filter(x => now[x].could < 1),
+        ledger: { id: e.id, by: e.by, made: e.made, ai: e.ai || '', agent: ARCH_AGENTS.includes(e.made) } }; });
 }

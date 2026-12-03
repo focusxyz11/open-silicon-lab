@@ -141,7 +141,14 @@ chip and the machine that follow, and a ledger entry can say so. The floor is `s
 - **The open port** reads it: `part_lineage` (`docs/MCP.md`).
 - **Your stack shows it** (2 December 2026, #751): a rung's card names the part its figures are read off and every
   part below it, each id linking to where that part is made, beside the model that carries its numbers (`docs/PATH.md`,
-  "Made from and the model"; `src/v2/stack/source.js`). The studio, the line and the ledger's pages do not show ids yet.
+  "Made from and the model"; `src/v2/stack/source.js`).
+- **The studio, the line and the cards show it** (3 December 2026, #828; one renderer, `src/v2/modelcard.js`): the
+  studio names your chip as designed by its id with every part below it (switch, design, slice, program), beside the
+  design engine's card; a station inside the line (`#/fab/<station>`) shows the card of the engine its figures are
+  computed by (Print: `litho`; Deposit and Wires: `fabline`; Test: `chip`; Package: `tiers`); and a mark read on a
+  question card's living map names the part its entry is built on (`from`) or is evidence about (`on`), with its
+  lineage. The Lab's record of every entry does not show parts yet (its glue, `src/v2/glue/island.js`, can call the
+  same `traceHtml`).
 
 ## The print route, the bond and the cost of a transistor (1 December 2026, #699)
 
@@ -178,8 +185,9 @@ on 2 December 2026 (#749, below); the tests are `tests/stations.test.mjs` and `t
 What #699 left is done, in the record and the carry (`tests/chiprecord.test.mjs`):
 
 - **The plan asks for what your stack chose.** `recordOf` (`src/engines/chiprecord.js`) puts in the line's plan the
-  print route and resist (`printOf`: fine settings named `print` and `resist`, once they are choices in `CHOICES`; none
-  is yet, so the route is today's and the plan names none; the stack's `route` is its memory tier's, never the print's)
+  print route and resist (`printOf`, in `src/engines/path.js` since #824: the fine settings `print` and `resist` of
+  `CHOICES`, today's `single` and `car` left out, so a record that asks nothing new names none; the stack's `route` is its
+  memory tier's, never the print's)
   and `through` (`throughOf`: the innovations whose station is the bond and whose fine setting your stack chose, today
   backside power, `power: 'back'` from Your stack). Each is put in only when it is there.
 - **The bond is a station of the record, only for a chip that passes through it.** `stationsFor(through)` in
@@ -192,7 +200,18 @@ What #699 left is done, in the record and the carry (`tests/chiprecord.test.mjs`
   (`rungs.chip.more.die.perBillion`, dollars per billion transistors): read from the record's made report, or with no
   record from the Test station run on the die your stack makes, so the carry and the record agree. It is kept with the
   die, not in the chip's hands, which are the contract the rungs above are made of (`HANDS`) and read no price. The
-  stack's chip card does not show it yet: that is a change to `src/v2/stack/faces.js` (`figsOf`, the chip's make face).
+  stack's chip shows it as made (#770) and as used (#824).
+
+## The print route and the resist are choices of your stack (3 December 2026, #824)
+
+Your stack sets them at the gate as made (`docs/PATH.md`, "The print route and the resist"): `print` (one EUV exposure,
+three exposures, High-NA) and `resist` (today's, dry resist, directed self-assembly) in `CHOICES`. Chosen, they go into
+the record's plan (`route`, `resist`) and Print reports them beside today's figures (built in #699); today's chosen
+leaves the plan and the record as before, byte for byte. The carry with no record runs the same Print (`lineOf(care,
+fine)`) and prices the die as Test does (`testAt`: the route at the die's area, its pace, its tool's price and its
+steps), so High-NA changes the carry's `more.die.perBillion` by exactly what the Test station computes, and dry resist
+moves the spread and the sweet spot (`tests/chiprecord.test.mjs`). Test's specks come from the cleanroom's air, not from
+the dose, so the resist does not change the die's yield: its sweet spot is reported at Print (`defects`), an idea drawn.
 
 ## The studio's arrangement is in the address (1 December 2026, #681)
 The studio writes `version` (`<recipe>@<switch>`, as the stack does: `docs/PATH.md`, #616, #611) in its address once your arrangement is not today's computer or today's switch: `#/studio/chip?version=far/charge/program/stack`. Arrange, Take it on an agent's proposal and a level change all keep it. A link with a `version` that differs from yours is **drawn, not kept**: the record is made the same way from that recipe and switch (`recNow` in `src/v2/glue/studio.js`, your design and your line's care unchanged), the card says "From a link", and *Keep it as mine* writes it into your stack (`keepGene`, `keepSwitch`); *Back to mine* drops it. Arranging while a link is shown keeps it first, since you are working from it. Only the studio's levels carry it; the stations of the line (`#/fab/...`) do not yet.

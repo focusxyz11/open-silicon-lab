@@ -172,6 +172,16 @@ each held to the range written beside it, so a what-if is still the engine's own
 exception, a heat limit swapped outside the engine, is gone from the engine's side: its rule is the engine's, and a test
 checks they agree.
 
+Two guesses have their dotted dial on Your stack (#825, 3 December 2026): at the machine rung as used, *What a cold
+plate takes off a chip* (`heat-limit`, W/cm²) and *The bits a second one bond carries* (`bond-rate`, on a scale of powers
+of ten), each marked a guess, with the engine's value as a tick (`src/v2/stack/guess.js`). While one is held (a drag or
+the keyboard), the stack is carried again with it assumed (`carry(F, g, aim, assume)` in `src/v2/stack/model.js`), one
+carry a frame: the plates, the readouts and what moved most show the what-if, and the verdict says *a what-if*. Let go
+(the pointer lifted, the focus gone, Escape), it springs back to the carry it had. Nothing is written: the fine
+settings, the address, the saved state, *Keep this attempt* and the record are byte for byte as before. The phone draws
+the heat limit alone (`docs/PHONE.md`). The port's `what_if` gives `linked` beside the pace (`carryOut` in
+`src/engines/api.js`), so a `bond-rate` what-if shows in its answer (`tests/whatif.test.mjs`).
+
 **The model horizon.** Where an engine stops, the picture visibly changes register at a line. Today it lies between the
 switch (computed by the switch engine) and the gate (the path model, an idea drawn). Diving below the switch, or forking
 to a new carrier, you cross it and see it.

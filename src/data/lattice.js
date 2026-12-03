@@ -60,6 +60,8 @@ export const PLACED = [
   ['ch:newest', 'silicon', 'machine'], ['ch:sig-heart', 'silicon', 'machine'], ['ch:sig-bearing', 'silicon', 'machine'], ['ch:reg-jobs', 'silicon', 'machine'],
   ['ch:jevons', 'silicon', 'machine'],
   ['ch:sensor', 'silicon', 'machine'],
+  /* How big before the wires win? (#826): many machines made one by their network */
+  ['ch:cluster', 'silicon', 'machine'],
   ['ch:machine-hearing', 'silicon', 'machine'], ['ch:machine-wildfire', 'silicon', 'machine'], ['ch:machine-rover', 'silicon', 'machine'], ['ch:machine-radio', 'silicon', 'machine'],
   /* the pipeline and its stalls (#676): how a core overlaps its instructions */
   ['ch:pipeline', 'silicon', 'processor'],
@@ -70,6 +72,8 @@ export const PLACED = [
   ['ch:agent', 'silicon', 'intelligence'], ['ch:mortal', 'silicon', 'intelligence'],
   /* light */
   ['go:side', 'light', 'physics'], ['ch:light', 'light', 'sums'],
+  /* a whole table of weights in one pass: what a processor of light would do (#827) */
+  ['ch:light-mesh', 'light', 'processor'],
   /* molecules: DNA */
   ['go:side', 'molecules', 'physics'], ['ch:bridge', 'molecules', 'logic'], ['ch:dnawta', 'molecules', 'intelligence'],
   /* neurons, living or copied in silicon */

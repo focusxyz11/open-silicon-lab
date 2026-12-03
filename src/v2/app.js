@@ -34,7 +34,7 @@ export function start() {
   const GLUE = {'island': [], 'frame': [], 'flights': ['frame'], 'studio': ['frame'], 'chip': ['frame'], 'flat': ['frame'], 'supply': ['flat'], 'board': ['frame'], 'pages': ['frame'], 'stack': ['frame']}, glueP = {};
   const WORDS = { island: ['atlas', 'place', 'design', 'pages', 'shared'], frame: ['atlas', 'place', 'design', 'pages', 'shared'], pages: ['pages', 'hold'], stack: ['stack', 'labs'], studio: ['studio', 'labs'] };
   /* and the styles of its view (src/core/styles.js): the frame's with the frame, each view's own with its glue */
-  const STYLES = { island: ['frame', 'island'], frame: ['frame'], studio: ['studio'], flat: ['flat'], supply: ['supply'], pages: ['pages'], stack: ['stack'] };
+  const STYLES = { island: ['frame', 'island'], frame: ['frame'], studio: ['studio', 'modelcard'], flat: ['flat'], supply: ['supply'], pages: ['pages'], stack: ['stack'] };
   const glue = k => glueP[k] || (glueP[k] = Promise.all(GLUE[k].map(glue).concat(needWords(...(WORDS[k] || [])), needStyles(...(STYLES[k] || [])), beyond())).then(() => import('./glue/' + k + '.js')).then(m => { m.create(); afterPaint(() => { if (preloadOk()) needAllWords(); }); }));
   /* every route has a number (route): a view's move or tail that waited for its code stands aside if it changed (#365) */
   V.routeN = 0; const waits = (k, names, view) => names.forEach(n => { V[n] = (...a) => { const r = V.routeN; return glue(k).then(() => (view && r !== V.routeN ? null : V[n](...a))); }; });
@@ -404,7 +404,7 @@ export function start() {
   }
   let qc = null; /* a core question's card (#/q/<id>, src/v2/qcard.js) */
   function showQ(id) { showHome0(); if (hold) hold.hide(); if (blueprint) blueprint.hide(); if (stations) stations.hide(); const n = V.routeN;
-    return Promise.all([import('./qcard.js'), needWords('cards', 'atlas'), needStyles('qcard')]).then(([m]) => { if (n === V.routeN) (qc = qc || m.createQCard($('stage'), { levelHref, still })).show(id); }); }
+    return Promise.all([import('./qcard.js'), needWords('cards', 'atlas'), needStyles('qcard', 'modelcard')]).then(([m]) => { if (n === V.routeN) (qc = qc || m.createQCard($('stage'), { levelHref, still })).show(id); }); }
   function showMap(from) {
     hideViews();
     const part = from && ['line', 'bench'].includes(V.flatKind) && V.WE && isPart(V.lastPlace, diveId()) ? diveId() : null, pose = V.lineLeave; V.lineLeave = null;

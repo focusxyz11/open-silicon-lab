@@ -235,4 +235,27 @@ export default async function run() {
       await mp.close();
     }
   }
+  /* where the numbers come from (#828, src/v2/modelcard.js): a card names the engine its picture runs on, with its card (or
+     the question an engine with no card asks) and a link to its code, under Where it lives; a mark read on the living map
+     names the part its entry is evidence about, by its id (a fixture served with community/ledger.json, never committed) */
+  for (const [w, h, scheme] of [[1280, 900, 'dark'], [390, 844, 'light']]) {
+    const tag = 'qcard: the model ' + w; S.at = tag;
+    const page = await browser3d.newPage({ viewport: { width: w, height: h }, colorScheme: scheme, reducedMotion: 'reduce' });
+    page.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await page.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-lang'); } catch (e) { /* no storage */ } });
+    const part = 'p-de19fff35a03', note = { id: '2026-12-03-noticed-smoke-trace', kind: 'noticed', q: 'perfect', branch: 'test', at: '#/studio/chip', words: 'The test patterns catch a stuck wire in this slice.', by: 'Smoke', made: 'program', ai: 'the smoke test', on: part };
+    await page.route('**/community/ledger.json', async r => { const res = await r.fetch(); r.fulfill({ json: (await res.json()).concat([note]) }); });
+    await page.goto(base + 'index.html#/q/geo');
+    const card = await page.waitForFunction(() => { if (location.hash !== '#/q/geo') location.hash = '#/q/geo';
+      const m = document.querySelector('#qcard .qc-inlab [data-qcmodel="lens"] [data-skmodel="lens"]');
+      return !!m && !!m.querySelector('a.mc-code[href$="src/engines/lens.js"]') && m.textContent.length > 40 && document.documentElement.scrollWidth <= innerWidth + 1; }, null, { timeout: 30000, polling: 500 }).then(() => true, () => false);
+    if (!card) problems.push(tag + ': #/q/geo does not name the engine its picture runs on with its card and its code, under Where it lives (or scrolls sideways)');
+    S.at = '#/q/perfect?note=';
+    await page.goto(base + 'index.html#/q/perfect?note=' + note.id);
+    const traced = await page.waitForFunction(([id, part]) => { if (location.hash.split('?')[0] !== '#/q/perfect') location.hash = '#/q/perfect?note=' + id;
+      const r = document.querySelector('#qcard [data-qmread] [data-mctrace="on"]');
+      return !!r && r.dataset.mcpart === part && !!r.querySelector('li.own code') && r.querySelector('li.own code').textContent === part; }, [note.id, part], { timeout: 30000, polling: 500 }).then(() => true, () => false);
+    if (!traced) problems.push(tag + ': a mark read on the living map does not name the part its entry is evidence about, by its id');
+    await page.close();
+  }
 }

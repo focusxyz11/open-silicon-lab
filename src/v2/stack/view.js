@@ -33,7 +33,8 @@ import { theme } from '../../core/ui.js';
 import { mark, statusMark, grainOf, horizonAt } from '../fid.js';
 import * as MT from '../material.js';
 import { heart } from '../sound.js';
-import { FINE_OF, CHOICES, V_RANGE, ARRANGE, FORMATS } from '../../data/path.js';
+import { FINE_OF, CHOICES, V_RANGE, ARRANGE, FORMATS, CARE } from '../../data/path.js';
+import { routeOf, gainOf, sweetOf, RESIST0 } from '../../engines/litho.js';
 import { A, SW, P, G, RUNGS, EXAMPLE, GENE_AT, GENE_OF, RUNG_DIR, clamp, carry, see, stoneOf, marksOf, stackMarks, rungName, RECIPES, RIDX, BLOCK, NEEDS, POT, CAN, CELLCAN, fxOf, bestNeed, recipeName, population, census, times, pct, X0, beatOf, cracksOf, fmtE } from './model.js';
 import { holder, credit, plotCard, sinceVisit, sinceLine, seasonLine, portCard, champWords, pointEv, evWords, landmarksHtml, factOf } from './field.js';
 import { facts } from '../../core/facts.js';
@@ -48,6 +49,7 @@ import { tailFor, mapOf, versionOf, versionKey } from '../../engines/focus.js';
 import { switchOfFine } from './keep.js';
 import { diffsOf, diffHtml, SHOW_MS } from './diffs.js';
 import { mountVerdict } from './verdict.js';
+import { guessRows, wireGuess } from './guess.js';
 
 const NR = RUNGS.length, KEY = 'osl-stack';
 const lerp = (a, b, u) => a + (b - a) * u, ease = u => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2), smooth = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
@@ -108,7 +110,7 @@ export function createStack(host, opts = {}) {
   try { const k = JSON.parse(localStorage.getItem(KEY) || 'null'); if (k && k.A && A.isKey(A.keyOf(k.A.g)) && NEEDS.includes(k.aim)) { Object.assign(S.F, k.F); S.g = k.A.g; S.A = A.bring(k.A, brought()); S.T = k.T || A.treeOf(S.g); S.aim = k.aim; S.focus = k.focus || []; S.stones = Object.assign({}, k.stones || {}, brought()); S.first = k.first || {}; S.H = k.H && k.H.start ? k.H : null; S.slip = k.slip || null; S.slipKey = k.slipKey || null; swFrom = typeof k.swFrom === 'string' ? k.swFrom : null; } } catch (e) { /* a fresh start */ }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ F: S.F, aim: S.aim, A: S.A, T: S.T, focus: S.focus, stones: S.stones, first: S.first, H: S.H, slip: S.slip, slipKey: S.slipKey })); } catch (e) { /* not kept */ } };
   const extra = (F, g) => { const spec = SW.normal({ mat: F.mat, shape: F.shape, mech: F.mech, own: F.own }), sw = SW.switchOf(spec); return { F, g, spec, sw, M: sw.mat }; };
-  const make = (F, g, aim) => { const R = carry(F, g, aim); return { R, V: see(R), D: extra(R.fine, R.recipe) }; };
+  const make = (F, g, aim, assume) => { const R = carry(F, g, aim, assume); return { R, V: see(R), D: extra(R.fine, R.recipe) }; };
   let Y = make(S.F, S.g, S.aim), Yprev = Y, marks = [], QB = {}, lens = null, CEN = null, proposals = null, portOn = false, purposeOn = false, PFORM = PU.loadForm(), PSLIP = '', wave = null, pings = [], grewAt = -1e9;
   const R = () => Y.R;
   /* Grow an architecture, played here (#450, src/v2/stack/grow.js): the history of the line being grown, for the ledger
@@ -343,6 +345,26 @@ export function createStack(host, opts = {}) {
     DF = diffsOf(b4, R()); dfT = performance.now(); box.innerHTML = DF.map(diffHtml).join(''); box.classList.toggle('on', DF.length > 0);
     if (DF.length) dfTimers = [setTimeout(() => { box.classList.remove('on'); dirty = true; }, SHOW_MS), setTimeout(() => { if (!box.classList.contains('on')) { box.innerHTML = ''; DF = []; } }, SHOW_MS + 900)];
     dirty = true;
+  }
+  /* the guesses as dotted dials (#825, src/v2/stack/guess.js): while one is held, the stack is carried again with it
+     assumed (a what-if: the plates, readouts, what moved most and the verdict, which says so), one carry a frame; let
+     go, the stack springs back to the carry it had. Nothing is written: S.F, the address and the saved state are never
+     touched, and Keep and the record never see an assumed carry */
+  let GU = null, guB4 = null, guAt = '', guRaf = 0;
+  const guKey = () => JSON.stringify([S.F, S.g, S.aim]);
+  function holdGuess(id, v) {
+    if (!GU) { guB4 = Y; guAt = guKey(); }
+    GU = { [id]: v };
+    if (guRaf) return;
+    guRaf = requestAnimationFrame(() => { guRaf = 0; if (!GU) return; Yprev = Y; Y = make(S.F, S.g, S.aim, GU); QB = marksOf(R(), lensesAt); settle(guB4.R); dirty = true; ui(); });
+  }
+  function letGoGuess() {
+    if (!GU && !guB4) return;
+    GU = null; if (guRaf) { cancelAnimationFrame(guRaf); guRaf = 0; }
+    Yprev = Y; Y = guB4 && guAt === guKey() ? guB4 : make(S.F, S.g, S.aim); guB4 = null;
+    QB = marksOf(R(), lensesAt); VD.clear();
+    const box = $('.sk-diffs'); dfTimers.forEach(clearTimeout); dfTimers = []; box.classList.remove('on'); box.innerHTML = ''; DF = [];
+    dirty = true; ui();
   }
   /* the lab's ghost run (#615, docs/ONE-WORLD.md §5; src/engines/thread.js): the next link of the lab's own chain,
      computed from where your stack is, stands faintly beside the rung it touches as a dotted copy of the control it
@@ -844,7 +866,7 @@ export function createStack(host, opts = {}) {
     /* how the chip is fed (#748): from the front as today, or from the back (the innovation bspdn, #696, a fine setting the
        carry already reads); its catch is said under the choice, and what moved most names it with its evidence */
     if (r === 'chip' && !Rn.rungs.chip.passed) h += row(c('power'), seg('power', CHOICES.power.map(v => [v, t('sk.power.' + v), t('sk.power.' + v + '.d')]), F.power)) + '<p class="small muted sk-catch">' + esc(t('sk.power.catch.' + F.power)) + '</p>';
-    if (r === 'machine') h += row(c('units'), seg('ui', CHOICES.ui.map(k => [k, t('sk.unit.' + S.g.shape, { n: fmtNum(A.CARRY.shape[S.g.shape].units[k]) })]), F.ui));
+    if (r === 'machine') h += row(c('units'), seg('ui', CHOICES.ui.map(k => [k, t('sk.unit.' + S.g.shape, { n: fmtNum(A.CARRY.shape[S.g.shape].units[k]) })]), F.ui)) + guessRows(P.guessNow, phone());
     if (r === 'mind') h += row(c('aim'), seg('aim', NEEDS.map(n => [n, need(n)]), S.aim, NEEDS.filter(n => !A.potentialOf(S.g, n)))) + formatRows();
     return h + stonesRow(r) + doneBtn();
   }
@@ -863,7 +885,20 @@ export function createStack(host, opts = {}) {
       if (r === 'chip' && f.steps[k] === 'arrange') h += ARRANGE.map(geneRow).join('');
     } else if (charge || r === 'chip' || r === 'block') h += row(t('sk.face.care'), seg('care', CHOICES.care.map(v => [v, t('sk.care.' + v)]), F.care));
     if (face === 'make' && r === 'block' && !R().rungs.block.passed) h += tierRows();
+    if (face === 'make' && r === 'gate' && charge) h += printRows();
     return h;
+  }
+  /* how the gate's finest layers are printed and what catches the light (#824): two dials let go at the gate as made,
+     where the four print entries show (src/data/inventions.js), each with its catch under it, its numbers worked out by
+     the engine for your die (src/engines/litho.js routeOf, gainOf, sweetOf), never typed. The carry runs the line at the
+     route's pace and price (src/engines/path.js lineOf, testAt), so the cost of a billion transistors follows */
+  function printRows() {
+    const F = S.F, c = k => t('sk.ctl.' + k), K = R().rungs.chip, area = K && K.more && K.more.die ? K.more.die.area : 0, care = R().fab.care;
+    const rt = routeOf(F.print, area), pc = x => fmtNum(Math.round(Math.abs(x - 1) * 100)) + '%', g = gainOf(F.resist);
+    const rc = t('sk.print.catch.' + F.print, { hp: rt.hp, masks: rt.masks, steps: fmtNum(rt.steps), days: fmtNum(Math.round(rt.days)), pace: pc(rt.pace), spread: pc(rt.spread) }) + (rt.stitched ? ' ' + t('sk.print.stitched') : '');
+    const rs = t('sk.resist.catch.' + F.resist, { gain: fmtNum(g), spread: pc(1 / Math.sqrt(g)), sweet: fmtNum(Math.round(sweetOf(F.resist))), was: fmtNum(Math.round(sweetOf(RESIST0))), dose: fmtNum(CARE.dose[care] || CARE.dose[1]) });
+    return row(c('print'), seg('print', CHOICES.print.map(v => [v, t('sk.print.' + v), t('sk.print.' + v + '.d')]), F.print)) + '<p class="small muted sk-catch">' + esc(rc) + '</p>' +
+      row(c('resist'), seg('resist', CHOICES.resist.map(v => [v, t('sk.resist.' + v), t('sk.resist.' + v + '.d')]), F.resist)) + '<p class="small muted sk-catch">' + esc(rs) + '</p>';
   }
   /* the ripple (#694, plan #691): an innovation applied is a dial let go on the rung it enters. The block's memory may be
      built as a tier of its own matter on the logic (#692: tier, route, judged by src/engines/tiers.js tierOf): any matter
@@ -884,6 +919,10 @@ export function createStack(host, opts = {}) {
   const doneBtn = () => '<button type="button" class="btn sk-done" data-out="1">' + esc(t('sk.ctl.done')) + '</button>';
   let popKey = null;
   const pop = () => { if (!popKey) return false; popKey = null; $('.sk-pop').hidden = true; return true; };
+  /* the agents' forks (#823): the engine's own, then the forks the ledger keeps at the recipe your attempt stands at, each
+     with who proposed it and how AI was used (src/v2/stack/grow.js ledgerForks); extra: settled entries added to the
+     ledger's, for the smoke test's fixture */
+  function askAgents(extra) { proposals = A.agentForks(S.A).concat(GR.ledgerForks((opts.entries ? opts.entries() : []).concat(Array.isArray(extra) ? extra : []), S.A)); ui(); }
   function closeAll() { pop(); proposals = null; portOn = false; purposeOn = false; }
   function openPop(k, anchor) {
     if (popKey === k) { pop(); return; }
@@ -962,7 +1001,7 @@ export function createStack(host, opts = {}) {
     const cs = $('.sk-cards');
     if (purposeOn && !proposals) { const k = 'purpose|' + PSLIP; if (cs.dataset.k !== k) { cs.dataset.k = k; cs.innerHTML = PU.cardHtml(PFORM, opts.purposeCtx ? opts.purposeCtx() : {}, opts.signHtml ? opts.signHtml() : '', PSLIP); } }
     else if (portOn && !proposals) { cs.dataset.k = ''; cs.innerHTML = portCard(POP); }
-    else if (proposals) (cs.dataset.k = '', cs.innerHTML = proposals.length ? '<p>' + esc(t('ar.ag.how')) + ' <button type="button" class="lnk" data-fork="x">' + esc(t('sk.agent.dismiss')) + '</button></p><div class="sk-hand">' + proposals.map((p, k) => '<div class="sk-prop"><span class="k">' + esc(t('sk.agent.proposes')) + '</span><b>' + esc(optName(p.gene, p.option)) + '</b><span>' + esc(t('ar.gene.' + p.gene).toLowerCase()) + '</span><span class="n">' + esc(t('ar.ag.could', { n: p.could })) + '</span><span class="' + (p.lost.length ? 'lose' : '') + '">' + esc(p.lost.length ? t('ar.ag.lost', { dirs: dirList(p.lost) }) : t('ar.ag.keeps')) + '</span><button type="button" class="btn primary" data-fork="' + k + '">' + esc(t('ar.ag.take')) + '</button></div>').join('') + '</div>' : '<div class="sk-prop none"><span>' + esc(t('ar.ag.none')) + '</span><button type="button" class="btn" data-fork="x">' + esc(t('sk.agent.dismiss')) + '</button></div>');
+    else if (proposals) (cs.dataset.k = '', cs.innerHTML = proposals.length ? '<p>' + esc(t('ar.ag.how')) + ' <button type="button" class="lnk" data-fork="x">' + esc(t('sk.agent.dismiss')) + '</button></p><div class="sk-hand">' + proposals.map((p, k) => '<div class="sk-prop' + (p.ledger ? ' led' : '') + '"' + (p.ledger ? ' data-led="' + esc(p.ledger.id) + '"' : '') + '><span class="k">' + esc(p.ledger ? t('sk.agent.from', { who: p.ledger.by }) : t('sk.agent.proposes')) + '</span>' + (p.ledger ? '<span class="ai">' + esc(p.ledger.ai ? t('sk.agent.ai', { ai: p.ledger.ai }) : t('sk.agent.byHand')) + '</span>' : '') + '<b>' + esc(optName(p.gene, p.option)) + '</b><span>' + esc(t('ar.gene.' + p.gene).toLowerCase()) + '</span><span class="n">' + esc(t('ar.ag.could', { n: p.could })) + '</span><span class="' + (p.lost.length ? 'lose' : '') + '">' + esc(p.lost.length ? t('ar.ag.lost', { dirs: dirList(p.lost) }) : t('ar.ag.keeps')) + '</span><button type="button" class="btn primary" data-fork="' + k + '">' + esc(t('ar.ag.take')) + '</button></div>').join('') + '</div>' : '<div class="sk-prop none"><span>' + esc(t('ar.ag.none')) + '</span><button type="button" class="btn" data-fork="x">' + esc(t('sk.agent.dismiss')) + '</button></div>');
     const cards = !!proposals || portOn || purposeOn; cs.hidden = !cards; root.classList.toggle('cards', cards); root.classList.toggle('proposing', purposeOn && !proposals);
     const si = $('.sk-since'), sx = SINCES[phone() ? 1 : 0]; si.hidden = lvl !== 'field' || cards; if (si.textContent !== sx) si.textContent = sx; if (!si.hidden) sinceH = si.getBoundingClientRect().height + 8;
     const ck = cards + '|' + purposeOn; if (ck !== lastCards) { lastCards = ck; const wasAll = lastRl === 'field'; requestAnimationFrame(() => { measure(); if (anim) return; if (view.level === 'stack') fly(poseStack(view.n, view.r), 450); else if (view.level === 'rung') fly(poseRung(view.n, view.r, view.i), 450); else if (wasAll) fly(poseField(), 450); }); }
@@ -1132,9 +1171,9 @@ export function createStack(host, opts = {}) {
     else if (d.out) goOut();
     else if (d.dir) { const x = d.dir, i = S.focus.indexOf(x); if (i >= 0) S.focus.splice(i, 1); else { S.focus.push(x); if (S.focus.length > A.FOCUS_MAX) S.focus.shift(); } save(); ui(); }
     else if (d.mark) { const m = marks[+d.mark]; if (m && card().mark) card().mark(m); }
-    else if (d.fork) { if (d.fork !== 'x') { const p = proposals[+d.fork]; proposals = null; byAgent.add(p.gene); setGene(p.gene, p.option); } else { proposals = null; ui(); } }
+    else if (d.fork) { if (d.fork !== 'x') { const p = proposals[+d.fork]; proposals = null; if (!p.ledger || p.ledger.agent) byAgent.add(p.gene); setGene(p.gene, p.option); } else { proposals = null; ui(); } }
     else if (b.classList.contains('sk-grow1')) grow(1); else if (b.classList.contains('sk-grow5')) grow(5);
-    else if (b.classList.contains('sk-ask')) { proposals = A.agentForks(S.A); ui(); }
+    else if (b.classList.contains('sk-ask')) askAgents();
     else if (b.classList.contains('sk-explore')) port();
     else if (b.classList.contains('sk-propose')) propose();
     else if (d.port) { portOn = false; ui(); }
@@ -1149,6 +1188,7 @@ export function createStack(host, opts = {}) {
     /* a dial or a field of the purpose: checked by the engine as it moves, kept in this browser until kept as a draft */
     if (e.target.closest && e.target.closest('.sk-purpose')) { PU.readInput(PFORM, e.target); PU.saveForm(PFORM); const v = PU.verdict(PFORM, opts.purposeCtx ? opts.purposeCtx() : {}), pv = $('.sk-pv'), kb = $('[data-pkeep]');
       if (pv) { pv.textContent = v.words; pv.classList.toggle('ok', v.ok); } if (kb) kb.disabled = !v.ok; } });
+  const GW = wireGuess(root, holdGuess, letGoGuess);
   root.addEventListener('focusin', e => { const b = e.target.closest && e.target.closest('.sk-sr [data-rung]'); hoverRung = b ? +b.dataset.rung : -1; if (e.target.closest && e.target.closest('.sk-plot')) { hover = plotCur || { n: view.n, ri: view.r }; } dirty = true; });
   root.addEventListener('focusout', e => { if (e.target.closest && e.target.closest('.sk-plot')) { hover = null; dirty = true; } });
   $('.sk-dock').addEventListener('pointerover', e => { const b = e.target.closest('[data-dir]'); hoverDir = b ? b.dataset.dir : null; dirty = true; });
@@ -1261,7 +1301,7 @@ export function createStack(host, opts = {}) {
     ctx.fillStyle = C.ink(0.12); ctx.fillRect(x + 4, y + 8, s, s); ctx.fillStyle = MC.panel; ctx.fillRect(x, y, s, s);
     ctx.strokeStyle = C.ink(0.35); ctx.lineWidth = 1; ctx.beginPath(); for (let k = 1; k < 3; k++) { ctx.moveTo(x + k * s / 3, y); ctx.lineTo(x + k * s / 3, y + s); ctx.moveTo(x, y + k * s / 3); ctx.lineTo(x + s, y + k * s / 3); } ctx.stroke();
     ctx.fillStyle = C.acc(0.95); ctx.fillRect(x + 2 * s / 3, y, s / 3, s / 3); ctx.strokeStyle = C.acc(0.95); ctx.lineWidth = 2; ctx.strokeRect(x, y, s, s); }
-  const api = { S, view, cam, A, setLens, outlines: () => Object.assign({}, OUTL), landmarks: () => POP.filter(a => a.built).map(a => ({ key: a.key, ids: a.landmarks.map(k => k.id), ev: pointEv(a), waits: !!a.waits })), card: () => $('.sk-card').hidden ? '' : $('.sk-card').textContent, plotOf: key => ({ n: aimN(), ri: RIDX.get(key) }), paintNow: () => (lens && SL.REPAINT.includes(lens.id) ? SL.paint(R(), lens.id, whoAt) : null), pair: () => { const P = pairNow(shown()); return P && { shape: P.shape, measure: P.measure, gene: P.gene || null, option: P.option || null, chain: P.chain || null, left: P.left, right: P.right || null, split, front: P.shape === 'front' ? frontNow() : null }; }, setSplit, setForkOpt, setNeedB, grown: () => ({ st: S.A, tree: S.T, hist: S.H, slip: S.slip }), backTo, face: () => face, setFace, setStep, step: r => stepAt(r), goField, goNear, goStack, goRung, goOut, setGene, setFine, setAim, grow, port, propose, purpose: () => ({ col: COL, form: PFORM, on: purposeOn }), field: () => ({ POP, CEN, since: SINCE }), ask: () => { proposals = A.agentForks(S.A); ui(); }, busy: () => !!anim, mine: () => [aimN(), mineRi()], at: (n, ri) => { const rc = plotRect(n, ri), b = root.getBoundingClientRect(), a = proj(rc.x + PW / 2, rc.y + PD / 2); return [a[0] + b.left, a[1] + b.top]; }, plates: () => PL, figureBoxes: () => { const b = root.getBoundingClientRect(); return FB.map(q => ({ x0: q[0] + b.left, y0: q[1] + b.top, x1: q[2] + b.left, y1: q[3] + b.top })); }, readouts: () => RB.slice(), carry: () => Y, materials: () => TURN.vals.slice(), horizon: () => (HZ ? { k: HZ.k, below: RUNGS[HZ.k - 1], above: RUNGS[HZ.k], y: HZ.y } : null), grains: () => { const sh = shown(); return Object.fromEntries(RUNGS.map(r => [r, grainOf(face === 'use' ? sh.Y.V.fid[r] : FX.fidOf(sh.Y.R, r, face))])); }, beat: () => { const b = life.beat; return { bpm: b.bpm, clean: b.clean, falters: b.falters, wreck: b.wreck, right: b.right, pitch: b.pitch, from: life.cracks[0] || null, cracks: life.cracks.slice(), pulses: life.pulses.reduce((o, q) => (o[q.k] = (o[q.k] || 0) + 1, o), {}), at: life.at && life.at.where, sound: heart.on() }; }, marks: () => marks, verdict: () => VD.now(), letGo: (k, v) => { const b4 = R(); setFine(k, v); if (R() !== b4) settle(b4); return R() !== b4; }, diffs: () => ({ on: $('.sk-diffs').classList.contains('on') && !$('.sk-diffs').classList.contains('away'), since: performance.now() - dfT, items: $$('.sk-diffs .sk-diff').map(el => { const r = el.getBoundingClientRect(); return { rung: el.dataset.rung, text: el.textContent, x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, off: el.dataset.off || '', refused: el.classList.contains('refused'), better: el.dataset.better || '', ev: [...el.querySelectorAll('.ev b')].map(b => b.className.slice(2)), opacity: +getComputedStyle(el.parentNode).opacity }; }) }), top: () => stackMarks(QB, 3), lens: () => lens, questions: () => Object.fromEntries(RUNGS.map(r => [r, (QB[r] || []).map(m => m.id)])), ghost: () => { const el = $('.sk-ghost'), r = el.getBoundingClientRect(); return GH ? { id: GH.link.id, rung: GH.link.at.rung, changes: GH.changes.map(c => Object.assign({}, c)), on: !el.hidden && !el.classList.contains('away'), x: r.left + r.width / 2, y: r.top + r.height / 2, off: el.dataset.off || '' } : null; }, takeGhost, taken: () => ghTaken.slice(), held: () => !!(held && held.on), RECIPES, RIDX };
+  const api = { S, view, cam, A, setLens, outlines: () => Object.assign({}, OUTL), landmarks: () => POP.filter(a => a.built).map(a => ({ key: a.key, ids: a.landmarks.map(k => k.id), ev: pointEv(a), waits: !!a.waits })), card: () => $('.sk-card').hidden ? '' : $('.sk-card').textContent, plotOf: key => ({ n: aimN(), ri: RIDX.get(key) }), paintNow: () => (lens && SL.REPAINT.includes(lens.id) ? SL.paint(R(), lens.id, whoAt) : null), pair: () => { const P = pairNow(shown()); return P && { shape: P.shape, measure: P.measure, gene: P.gene || null, option: P.option || null, chain: P.chain || null, left: P.left, right: P.right || null, split, front: P.shape === 'front' ? frontNow() : null }; }, setSplit, setForkOpt, setNeedB, grown: () => ({ st: S.A, tree: S.T, hist: S.H, slip: S.slip }), backTo, face: () => face, setFace, setStep, step: r => stepAt(r), goField, goNear, goStack, goRung, goOut, setGene, setFine, setAim, grow, port, propose, purpose: () => ({ col: COL, form: PFORM, on: purposeOn }), field: () => ({ POP, CEN, since: SINCE }), ask: extra => askAgents(extra), proposals: () => (proposals || []).map(p => ({ gene: p.gene, option: p.option, ledger: p.ledger ? Object.assign({}, p.ledger) : null })), busy: () => !!anim, mine: () => [aimN(), mineRi()], at: (n, ri) => { const rc = plotRect(n, ri), b = root.getBoundingClientRect(), a = proj(rc.x + PW / 2, rc.y + PD / 2); return [a[0] + b.left, a[1] + b.top]; }, plates: () => PL, figureBoxes: () => { const b = root.getBoundingClientRect(); return FB.map(q => ({ x0: q[0] + b.left, y0: q[1] + b.top, x1: q[2] + b.left, y1: q[3] + b.top })); }, readouts: () => RB.slice(), carry: () => Y, materials: () => TURN.vals.slice(), horizon: () => (HZ ? { k: HZ.k, below: RUNGS[HZ.k - 1], above: RUNGS[HZ.k], y: HZ.y } : null), grains: () => { const sh = shown(); return Object.fromEntries(RUNGS.map(r => [r, grainOf(face === 'use' ? sh.Y.V.fid[r] : FX.fidOf(sh.Y.R, r, face))])); }, beat: () => { const b = life.beat; return { bpm: b.bpm, clean: b.clean, falters: b.falters, wreck: b.wreck, right: b.right, pitch: b.pitch, from: life.cracks[0] || null, cracks: life.cracks.slice(), pulses: life.pulses.reduce((o, q) => (o[q.k] = (o[q.k] || 0) + 1, o), {}), at: life.at && life.at.where, sound: heart.on() }; }, marks: () => marks, verdict: () => VD.now(), letGo: (k, v) => { const b4 = R(); setFine(k, v); if (R() !== b4) settle(b4); return R() !== b4; }, diffs: () => ({ on: $('.sk-diffs').classList.contains('on') && !$('.sk-diffs').classList.contains('away'), since: performance.now() - dfT, items: $$('.sk-diffs .sk-diff').map(el => { const r = el.getBoundingClientRect(); return { rung: el.dataset.rung, text: el.textContent, x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, off: el.dataset.off || '', refused: el.classList.contains('refused'), better: el.dataset.better || '', ev: [...el.querySelectorAll('.ev b')].map(b => b.className.slice(2)), opacity: +getComputedStyle(el.parentNode).opacity }; }) }), top: () => stackMarks(QB, 3), lens: () => lens, questions: () => Object.fromEntries(RUNGS.map(r => [r, (QB[r] || []).map(m => m.id)])), ghost: () => { const el = $('.sk-ghost'), r = el.getBoundingClientRect(); return GH ? { id: GH.link.id, rung: GH.link.at.rung, changes: GH.changes.map(c => Object.assign({}, c)), on: !el.hidden && !el.classList.contains('away'), x: r.left + r.width / 2, y: r.top + r.height / 2, off: el.dataset.off || '' } : null; }, takeGhost, taken: () => ghTaken.slice(), held: () => !!(held && held.on), guess: () => (GU ? Object.assign({}, GU) : null), assumed: () => R().assumed || null, letGoGuess: () => GW.release(), RECIPES, RIDX };
   /* the questions on the stack, for the card: the strongest at a rung (or across the stack), the one marked at a rung */
   const marksAt = (key, n = 6) => (view.level === 'field' || !onMine() ? [] : stackMarks(QB, n, RUNGS.includes(key) ? [key] : null));
   return {

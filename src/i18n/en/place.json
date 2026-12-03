@@ -433,6 +433,7 @@
  "grow.dc-quant": "a memory store that keeps the weights in fewer bits",
  "grow.dc-token": "a meter yard that reads where each answer's energy goes",
  "grow.dc-prefill": "a hall that reads a prompt at once and writes word by word",
+ "grow.dc-net": "a network yard by the data centre: tiers of switches, lit along their links",
  "fab.ui.kicker": "Made in",
  "fab.ui.lead": "Software changes the same day. Everything else has to be made first, and where it is made sets how many tries fit in a year.",
  "fab.ui.none": "Nothing in this machine needs making: its parts are software or bought ready-made. A try takes a day.",
@@ -851,5 +852,6 @@
  "society.does.asked": {
   "one": "asked {n} on a question's map",
   "other": "asked {n} on a question's map"
- }
+ },
+ "grow.way-light-mesh": "a wider slab beside the first, a lattice of glowing glass guides crossing in columns, the light spreading out across them"
 }

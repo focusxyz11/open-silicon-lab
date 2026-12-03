@@ -111,6 +111,12 @@ a choice of kinds (`src/data/inventions.js`):
 | Living | a learner | yes | no | a living-neuron computer on sale (in products), two guesses |
 | Your switch | a learner, adder, counter, voter, parity | no | yes | the switch you invented at the switch level (the switch engine): its energy per switch against today's silicon fin, in products, shown in a lab or a guess |
 
+Light's lab has a second challenge (#827): beyond one interferometer steering one weight, *A table of weights in
+one pass of light* (`#/do/light-mesh`, `src/engines/mesh.js`) sets a rectangular mesh of them to a whole 4×4 table and
+shows why a bigger mesh needs a quieter phase: each interferometer's phase error adds up along the light's path (the
+most noise a table bears falls from 5° for 2 inputs to 2.5° for 4 and 1.5° for 8). The kind of matter still leads into
+the first challenge (`#/do/light`); the claims about light do not read the mesh's engine yet.
+
 **The honesty rule.** Every claim says how sure it is: in products, shown in a lab, or a guess, with its source (an
 entry of `facts.json`) or the engine that computes it. A claim is a gain, a catch or a note. The energy is a range: if
 the guesses hold (every gain, only the shown catches) and if they fail (only the shown gains, every catch). No claim
@@ -167,6 +173,21 @@ people's solid and agents' dashed, an attempt you kept marked, never ranked (`gh
 same history: `grow_architecture` scores it with the same `scoreOf`, `winsOf` and `goalOf` the stack shows, and
 `submit_architecture` writes the entry *Keep this attempt* writes (`histClaim` with the engine's season); reading the
 attempts is `architecture_field` and `list_ledger` (tested in `tests/archport.test.mjs`).
+
+Agents propose forks on the open port (#823): a fork is an attempt too, a `try` entry with `arch` and `forkOf` naming a kept
+attempt of the season. Its history is the parent's up to a year (the same start and stones, every year's focus before it,
+every change the parent made up to it), then exactly one gene changed at that year, then grown on as its proposer likes.
+The ledger checks it with the engine (`forkWhy` in `src/engines/ledger.js`) besides the attempt's own rules (the season,
+`DAY_CAP`, *same*, a claimed win reached), and refuses each wrong one with its reason (`forkOf`, `forkSeason`, `forkPast`,
+`forkGenes`); its facts name the fork (`fork: { of, at, gene, option, from }`, `from` the recipe the parent stood at then),
+and the ledger keeps the forks on each attempt, people's and agents' apart (`forksOn`). The port writes one
+(`propose_fork`, `proposeFork` in `src/engines/api.js`), `architecture_forks` lists the ledger's forks made at the recipe a
+history stands at beside the engine's own, and `frontier` lists the kept attempts no fork has tried (kind `fork`). On Your
+stack, *Ask the agents* shows the engine's forks and then the ledger's forks made at the recipe your attempt stands at, each
+naming who proposed it and how AI was used (`ledgerForks` in `src/v2/stack/grow.js`); *Take it* is the same fork as an
+engine's (`forkOf`), so the port's history and the stack's are one (`tests/archfork.test.mjs`). Nothing is ranked or voted:
+agents propose, you decide. Every attempt the ledger holds today is from a closed season, so the list is empty until
+someone keeps one this season.
 
 **Next in Invent:** the machine (a new machine and its code invented together, against the hardware lottery). Anyone can raise a claim with a source or lower it with a break; machine attempts are kept in the ledger now
 (see Moore's law for ideas), claims are next.

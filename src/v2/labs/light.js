@@ -6,8 +6,11 @@
    drift shift it on every pass). The goal is the engine's own check (lightGoal): a weight of a quarter, exact on at
    least 90% of 200 passes at this noise and no longer at one step more: the noise where it stops being exact. How sure
    each claim about light is comes from the matter it models (src/data/inventions.js light).
+   The second challenge (kind 'lightmesh', #827): a table of weights in one pass, a mesh of these interferometers from
+   src/engines/mesh.js (meshLab below).
    A lab of the challenge player (src/v2/play.js): lab(L) -> { draw, click, input }. */
 import * as P from '../../engines/paradigms.js';
+import * as Mesh from '../../engines/mesh.js';
 import { matterOf } from '../../data/inventions.js';
 import { claimList } from '../fid.js';
 import { needWords } from '../../core/i18n.js';
@@ -32,6 +35,7 @@ export function edgeOf(goal, th) {
 export const phaseFor = share => 2 * Math.asin(Math.sqrt(share)) * 180 / Math.PI;
 
 export default function lab(L) {
+  if (L.ch.kind === 'lightmesh') return meshLab(L);
   const { S, ch, el, esc, t, head, reward, doneNote, win, draw, fx } = L, view = L.view;
   const set = () => view.lgt || (view.lgt = Object.assign({ guess: null }, START));
   const pct = v => t('lgt.pct', { v: Math.round(v * 100) });
@@ -114,5 +118,105 @@ export default function lab(L) {
       const n = q('[data-lgt-nudge]'); if (n) { const [k, d] = n.dataset.lgtNudge.split(':'), [lo, hi, step] = RANGE[k]; o[k] = Math.min(hi, Math.max(lo, +(o[k] + step * +d).toFixed(2))); return after(); }
       return false; },
     input(e) { const r = e.target.closest('[data-lgt]'); if (!r) return false; set()[r.dataset.lgt] = +r.value; return after(); }
+  };
+}
+
+/* A table of weights in one pass of light (kind 'lightmesh', #827), from src/engines/mesh.js: four numbers ride in on
+   four guides as brightness; a rectangle of the interferometers above, each set to its own θ and φ (Mesh.decompose),
+   carries out a whole 4×4 table of weights as the light crosses it. Two dials: the mesh's size (2, 4 or 8 inputs; the
+   phone 2 or 4, docs/PHONE.md) and the phase noise, the light lab's own steps. The picture is what the engine computes:
+   the light on every guide after each column on one noisy pass (Mesh.run), the fidelity of each of 200 passes, and the
+   share of passes exact for every size at this noise. The goals are the engine's own (Mesh.meshGoal): the 4×4 exact at
+   the most noise it bears, then the size at which the same noise stops being exact. */
+export const MESH_START = { n: Mesh.MESH_START.n, noise: Mesh.MESH_START.noise, table: null };
+/* the sizes offered here: the phone leaves out the 8×8, whose 28 interferometers do not read at its width */
+const phone = () => typeof matchMedia === 'function' && matchMedia('(max-width: 720px)').matches;
+export const sizesOn = narrow => (narrow ? Mesh.MESH_SIZES.slice(0, 2) : Mesh.MESH_SIZES);
+/* the numbers sent in: brightness falling from the top guide down, all the light adding to one */
+export function inputsOf(n) { const w = Array.from({ length: n }, (_, i) => n - i), sum = w.reduce((a, b) => a + b, 0); return w.map(v => Math.sqrt(v / sum)); }
+/* the engine's goals, kept by their settings */
+const MGOALS = {};
+export const meshGoalOf = (n, noise, table) => { const k = n + ':' + noise + ':' + table; return MGOALS[k] || (MGOALS[k] = Mesh.meshGoal({ n, noise, table })); };
+
+function meshLab(L) {
+  const { S, ch, el, esc, t, head, reward, doneNote, win, draw, fx } = L, view = L.view;
+  const set = () => view.lgm || (view.lgm = Object.assign({}, MESH_START));
+  const pct = v => t('lgt.pct', { v: Math.round(v * 100) });
+  const deg = v => t('lgt.deg', { v: Number.isInteger(v) ? v : v.toFixed(1) });
+  const sz = n => t('lgt.mesh.size', { n });
+  if (!view.lgtWords) { view.lgtWords = 1; needWords('pages').then(() => { view.lgtWords = 2; if (el.isConnected) draw(); }); }
+  const sizes = () => sizesOn(phone());
+  /* the size shown: an 8×8 chosen on a wide screen is drawn as the 4×4 on a phone */
+  const nOf = o => (sizes().includes(o.n) ? o.n : sizes()[sizes().length - 1]);
+
+  function figure(o, G, n) {
+    const Wd = 480, H = 262, mesh = Mesh.meshFor(n), U = Mesh.tableFor(n), x = inputsOf(n), noise = P.rad(P.LIGHT_NOISES[o.noise]);
+    const R = Mesh.run(mesh, x, { noise }), want = Mesh.product(U, x).map(a => a.re * a.re + a.im * a.im);
+    const x0 = 78, x1 = 360, top = 30, gap = Math.min(36, 140 / (n - 1)), yg = g => top + g * gap, cw = (x1 - x0) / mesh.cols, xb = c => x0 + c * cw, xc = c => x0 + (c + 0.5) * cw;
+    let s = '<svg viewBox="0 0 ' + Wd + ' ' + H + '" role="img" aria-label="' + esc(t('lgt.mesh.aria', { n: sz(n), k: mesh.cells.length, v: deg(P.LIGHT_NOISES[o.noise]), e: pct(G.exact) })) + '">';
+    s += '<text class="ax" x="' + ((x0 + x1) / 2) + '" y="12" text-anchor="middle">' + esc(t('lgt.mesh.fig.mesh', { k: mesh.cells.length, c: mesh.cols })) + '</text>';
+    /* the guides, then the light on each stretch: before a column's interferometers as it arrives, after them as it leaves */
+    for (let g = 0; g < n; g++) s += '<path class="guide" d="M' + (x0 - 8) + ' ' + yg(g) + 'H' + (x1 + 8) + '"/>';
+    const beam = (xa, xz, y, p) => p > 0.004 ? '<path class="beam halo" d="M' + xa.toFixed(1) + ' ' + y + 'H' + xz.toFixed(1) + '" stroke-width="' + (2 + 6 * Math.sqrt(p)).toFixed(1) + '" opacity="' + (0.1 + 0.25 * Math.sqrt(p)).toFixed(2) + '"/><path class="beam" d="M' + xa.toFixed(1) + ' ' + y + 'H' + xz.toFixed(1) + '" stroke-width="' + (0.8 + 2 * Math.sqrt(p)).toFixed(1) + '" opacity="' + (0.25 + 0.75 * Math.sqrt(p)).toFixed(2) + '"/>' : '';
+    for (let c = 0; c < mesh.cols; c++) for (let g = 0; g < n; g++) s += beam(c ? xb(c) : x0 - 8, xc(c), yg(g), R.stages[c][g]) + beam(xc(c), c === mesh.cols - 1 ? x1 + 8 : xb(c + 1), yg(g), R.stages[c + 1][g]);
+    /* each interferometer: a box across its two guides, its heater warmer as its θ grows */
+    const bw = Math.min(18, cw * 0.62);
+    for (const c of mesh.cells) {
+      const cxp = xc(c.col), ya = yg(c.m) - 5, h = gap + 10, warm = (c.theta % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) / (2 * Math.PI);
+      s += '<rect class="mzi" x="' + (cxp - bw / 2).toFixed(1) + '" y="' + ya.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="3"/>' +
+        '<rect class="heat" x="' + (cxp - bw / 4).toFixed(1) + '" y="' + (yg(c.m) + gap / 2 - 1.5).toFixed(1) + '" width="' + (bw / 2).toFixed(1) + '" height="3" rx="1" opacity="' + (0.25 + 0.75 * warm).toFixed(2) + '"/>';
+    }
+    /* the numbers in (their brightness) and the light out against the exact product (a tick) */
+    s += '<text class="ax" x="' + (x0 - 22) + '" y="12" text-anchor="middle">' + esc(t('lgt.mesh.fig.in')) + '</text><text class="ax" x="' + (x1 + 14) + '" y="12">' + esc(t('lgt.mesh.fig.out')) + '</text>';
+    const big = n <= 4, bl = 80;
+    for (let g = 0; g < n; g++) {
+      const y = yg(g), p = R.power[g], w = want[g];
+      s += '<circle class="pulse" cx="' + (x0 - 18) + '" cy="' + y + '" r="' + (1.5 + 5 * x[g]).toFixed(1) + '" opacity="' + (0.35 + 0.65 * x[g]).toFixed(2) + '"/>';
+      if (big) s += '<text class="num" x="' + (x0 - 28) + '" y="' + (y + 3) + '" text-anchor="end">' + x[g].toFixed(2) + '</text>';
+      s += '<rect class="obar" x="' + (x1 + 14) + '" y="' + (y - 3) + '" width="' + (bl * Math.min(1, p)).toFixed(1) + '" height="6" rx="1.5"/><line class="aim" x1="' + (x1 + 14 + bl * Math.min(1, w)).toFixed(1) + '" x2="' + (x1 + 14 + bl * Math.min(1, w)).toFixed(1) + '" y1="' + (y - 6) + '" y2="' + (y + 6) + '"/>';
+    }
+    /* the passes: the fidelity of each of 200 noisy passes of this table, the band of exact beside it */
+    const fs = Mesh.meshPasses({ n, noise }), LO = 0.96, y0 = 212, y1 = 240, px0 = 16, px1 = 280, xs = v => (px0 + (px1 - px0) * (Math.max(LO, Math.min(1, v)) - LO) / (1 - LO)).toFixed(1);
+    s += '<text class="ax" x="' + px0 + '" y="' + (y0 - 12) + '">' + esc(t('lgt.mesh.fig.passes', { n: fs.length, v: deg(P.LIGHT_NOISES[o.noise]) })) + '</text>';
+    s += '<rect class="band" x="' + xs(Mesh.MESH_EXACT) + '" y="' + y0 + '" width="' + (xs(1) - xs(Mesh.MESH_EXACT)).toFixed(1) + '" height="' + (y1 - y0) + '"/><line class="axis" x1="' + px0 + '" x2="' + px1 + '" y1="' + y1 + '" y2="' + y1 + '"/>';
+    [0.96, 0.97, 0.98, 0.99, 1].forEach(v => { s += '<line class="axis" x1="' + xs(v) + '" x2="' + xs(v) + '" y1="' + y1 + '" y2="' + (y1 + 3) + '"/><text class="ax" x="' + xs(v) + '" y="' + (y1 + 14) + '" text-anchor="' + (v === 1 ? 'end' : v === LO ? 'start' : 'middle') + '">' + (v === 1 ? '1' : v.toFixed(2)) + '</text>'; });
+    fs.forEach((v, k) => { const jy = y0 + 3 + ((k * 37) % 29) / 29 * (y1 - y0 - 6); s += '<circle class="pass' + (v >= Mesh.MESH_EXACT ? ' ok' : '') + '" cx="' + xs(v) + '" cy="' + jy.toFixed(1) + '" r="1.6"/>'; });
+    /* the sizes: the share of passes exact for each at this noise, the line it must reach */
+    const bx = i => 340 + i * 46, by0 = 210, by1 = 240, byv = v => by1 - (by1 - by0) * v;
+    s += '<text class="ax" x="' + (bx(0) - 4) + '" y="' + (y0 - 12) + '">' + esc(t('lgt.mesh.fig.sizes')) + '</text>';
+    sizes().forEach((m, i) => { const e = Mesh.meshExact({ n: m, noise }), ok = e >= P.LIGHT_EXACT;
+      s += '<rect class="sbar' + (ok ? ' ok' : '') + (m === n ? ' on' : '') + '" data-lgt-mesh-bar="' + m + '" x="' + bx(i) + '" y="' + byv(e).toFixed(1) + '" width="28" height="' + Math.max(0.5, (by1 - by0) * e).toFixed(1) + '" rx="2"/>' +
+        '<text class="ax' + (m === n ? ' lv' : '') + '" x="' + (bx(i) + 14) + '" y="' + (by1 + 14) + '" text-anchor="middle">' + esc(sz(m)) + '</text>'; });
+    s += '<line class="aim" x1="' + (bx(0) - 4) + '" x2="' + (bx(sizes().length - 1) + 32) + '" y1="' + byv(P.LIGHT_EXACT).toFixed(1) + '" y2="' + byv(P.LIGHT_EXACT).toFixed(1) + '"/>';
+    s += '<text class="exact' + (G.exact >= P.LIGHT_EXACT ? ' good' : ' bad') + '" x="' + px1 + '" y="' + (y0 - 12) + '" text-anchor="end">' + esc(t('lgt.fig.exact', { v: pct(G.exact) })) + '</text>';
+    s += '</svg>';
+    return '<figure class="lgtfig lgtmesh" data-f2="instrument" data-lgt-mesh-n="' + n + '" data-lgt-mesh-noise="' + P.LIGHT_NOISES[o.noise] + '">' + s + '<figcaption class="small muted">' + esc(t('lgt.mesh.legend')) + '</figcaption></figure>';
+  }
+  function goalbox(o, G, n) {
+    const e4 = Mesh.meshExact({ n: 4, noise: P.rad(P.LIGHT_NOISES[o.noise]) }), T = P.LIGHT_EXACT, gs = [
+      { k: 'table', ok: G.table, v: G.table ? deg(P.LIGHT_NOISES[o.table == null ? o.noise : o.table]) : pct(e4), target: t('lgt.mesh.t.table', { v: pct(T) }), f: G.table ? 1 : Math.min(0.95, o.noise / Math.max(1, Mesh.edgeOf(4) || 1)) },
+      { k: 'size', ok: G.size, v: G.size ? sz(n) : pct(G.exact), target: t('lgt.mesh.t.size', { v: pct(T) }), f: G.size ? 1 : G.exact >= T ? 0.3 : 0.6 }];
+    return '<div class="goalbox' + (G.ok ? ' ok' : '') + '" data-f2="goal"><p class="kicker">' + esc(t(G.ok ? 'game.reached' : 'game.goalNow')) + '</p>' + gs.map(g => '<div class="gauge' + (g.ok ? ' ok' : '') + '" data-lgt-mesh-goal="' + g.k + '"><span class="gl">' + esc(t('lgt.mesh.g.' + g.k)) + '</span><span class="gv">' + esc(g.v) + ' <span class="muted">' + esc(g.target) + '</span></span><span class="gbar"><span style="width:' + (g.f * 100).toFixed(0) + '%"></span></span></div>').join('') + '</div>';
+  }
+  const dial = (id, max, value, now) => '<div class="lgtdial"><label class="lab" for="lgt-mesh-' + id + '"><b>' + esc(t('lgt.mesh.set.' + id)) + '</b> <output>' + esc(value) + '</output></label><div class="lgtstep"><button type="button" class="chipb" data-lgm-nudge="' + id + ':-1" aria-label="' + esc(t('lgt.less')) + '">−</button><input type="range" id="lgt-mesh-' + id + '" data-lgm="' + id + '" min="0" max="' + max + '" step="1" value="' + now + '"><button type="button" class="chipb" data-lgm-nudge="' + id + ':1" aria-label="' + esc(t('lgt.more')) + '">+</button></div></div>';
+  function bench() {
+    const o = set(), n = nOf(o), G = meshGoalOf(n, o.noise, o.table);
+    let h = head() + '<p class="small lgtintro">' + esc(t('lgt.mesh.intro')) + '</p>' + goalbox(o, G, n) + figure(o, G, n);
+    h += dial('n', sizes().length - 1, sz(n), sizes().indexOf(n)) + dial('noise', P.LIGHT_NOISES.length - 1, t('lgt.v.n', { v: deg(P.LIGHT_NOISES[o.noise]) }), o.noise);
+    const say = G.ok ? 'met' : !G.table ? (G.tableNow ? 'table' : n !== 4 ? 'four' : G.exact >= P.LIGHT_EXACT ? 'more' : 'noisy') : G.exact >= P.LIGHT_EXACT ? 'size' : 'below';
+    h += '<p class="small lgtmsg ' + (G.ok || say === 'table' ? 'good' : say === 'noisy' || say === 'below' ? 'bad' : '') + '">' + esc(t('lgt.mesh.msg.' + say, { v: pct(G.exact), n: sz(n), b: G.below ? sz(G.below) : '' })) + '</p>';
+    if (view.lgtWords === 2) h += '<div class="lgtclaims"><p class="kicker">' + esc(t('lgt.claims')) + '</p>' + claimList(matterOf('light')) + '</div>';
+    if (!S.done[ch.id]) h += view.hint ? '<p class="small hint">' + esc(t('lgt.mesh.hint')) + '</p>' : '<button type="button" class="link" data-hint>' + esc(t('game.hint')) + '</button>';
+    else { const e = Mesh.MESH_SIZES.map(m => { const i = Mesh.edgeOf(m); return deg(i == null ? 0 : P.LIGHT_NOISES[i]); }); h += '<p class="small good">' + esc(t('lgt.mesh.done', { a: e[0], b: e[1], c: e[2] })) + '</p>'; }
+    return h + '<p class="small muted">' + esc(t('lgt.mesh.note')) + '</p>' + doneNote() + reward();
+  }
+  /* after each move: the 4×4 found at its edge is kept (the engine checks the step again), and a win is the engine's */
+  const after = () => { const o = set(), n = nOf(o), G = meshGoalOf(n, o.noise, o.table); if (G.tableNow) o.table = o.noise; if (meshGoalOf(n, o.noise, o.table).ok) win(); draw(); fx(); return true; };
+  const put = (k, i) => { const o = set(); if (k === 'n') o.n = sizes()[Math.max(0, Math.min(sizes().length - 1, i))]; else o.noise = Math.max(0, Math.min(P.LIGHT_NOISES.length - 1, i)); };
+  return {
+    draw: bench,
+    click(e) { const b = e.target.closest('[data-lgm-nudge]'); if (!b) return false; const o = set(), [k, d] = b.dataset.lgmNudge.split(':');
+      put(k, (k === 'n' ? sizes().indexOf(nOf(o)) : o.noise) + +d); return after(); },
+    input(e) { const r = e.target.closest('[data-lgm]'); if (!r) return false; put(r.dataset.lgm, +r.value); return after(); }
   };
 }

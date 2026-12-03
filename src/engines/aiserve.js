@@ -147,8 +147,8 @@ export function energyPerToken(s = ENERGY_DEFAULTS) {
 
 /* ---------- cluster network ---------- */
 export const NET_RADIX = 64, NET_SWITCH_W = 1500, NET_OPT_W = { plug: 60, cpo: 9 + 30 }, NET_HEADROOM = 1.25;   // per link, in watts
-const NET_DOMAINS = [8, 72, 576];             // GPUs on one copper scale-up fabric: server, rack, multi-rack (2027)
-const NET_GPU_W = [1000, 2300];               // Blackwell, Rubin
+export const NET_DOMAINS = [8, 72, 576];      // GPUs on one copper scale-up fabric: server, rack, multi-rack (2027)
+export const NET_GPU_W = [1000, 2300];        // Blackwell, Rubin
 export const NET_DEFAULTS = { exp: 13, domain: 72, optics: 'plug', gpuW: 2300 };   // GPUs = 2^exp, exp 3 to 17
 /* Returns { gpus, tiers (0: all in one domain), switches, transceivers, linkW, switchW, netW, gpuW (with headroom), share (of
    cluster power), domains } */
@@ -161,6 +161,31 @@ export function clusterNetwork(s = NET_DEFAULTS) {
   const links = N * tiers, linkW = links * NET_OPT_W[optics];
   const sw = tiers ? Math.ceil(N / (k / 2)) * (tiers - 1) + Math.ceil(N / k) : 0, swW = sw * NET_SWITCH_W, net = linkW + swW, it = N * gpuW * NET_HEADROOM;
   return { gpus: N, tiers, switches: sw, transceivers: 2 * links, linkW, switchW: swW, netW: net, gpuW: it, share: net / (it + net), domains: Math.ceil(N / domain) };
+}
+
+/* The cluster lab's challenge, How big before the wires win? (src/v2/labs/serve.js, kind cluster), over the settings the
+   player has seen (each { exp, domain, optics, gpuW }) and the answer said (an id of NET_SAYS):
+     big   a cluster of at least 2^NET_GOAL.big GPUs whose network takes under NET_GOAL.share of its power;
+     tier  a step of one GPU doubling that adds a tier to a network that had one already (same domain, optics and GPU),
+           with both optics seen at the bigger size (both); its { exp, domain, gpuW, tiers } at the bigger size;
+     say   what co-packaged optics changes there, said rightly: every link draws less, the tiers and switches stay.
+   Returns { big (the settings, or null), tier (or null), say, ok }. */
+export const NET_GOAL = { big: 16, share: 0.10, say: 'links' };
+export const NET_SAYS = ['tier', 'links', 'switches'];
+export const NET_OPTICS = Object.keys(NET_OPT_W);
+const sameRig = (a, b) => a.domain === b.domain && a.gpuW === b.gpuW;
+export function clusterGoal(seen = [], said = null) {
+  const S = seen.map(s => ({ ...NET_DEFAULTS, ...s })), tiersOf = s => clusterNetwork(s).tiers;
+  const big = S.find(s => s.exp >= NET_GOAL.big && clusterNetwork(s).share < NET_GOAL.share) || null;
+  let tier = null;
+  for (const b of S) {
+    const tb = tiersOf(b);
+    if (tb < 2 || !S.some(a => sameRig(a, b) && a.optics === b.optics && a.exp === b.exp - 1 && tiersOf(a) === tb - 1)) continue;
+    const both = NET_OPTICS.every(o => S.some(c => sameRig(c, b) && c.exp === b.exp && c.optics === o));
+    if (!tier || (both && !tier.both)) tier = { exp: b.exp, domain: b.domain, gpuW: b.gpuW, tiers: tb, both };
+  }
+  const say = !!(tier && tier.both && said === NET_GOAL.say);
+  return { big, tier, say, ok: !!(big && say) };
 }
 
 /* ---------- data only: the architecture explorer and the real chips ---------- */

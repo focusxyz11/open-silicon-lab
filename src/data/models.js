@@ -30,6 +30,48 @@ export const CARDS = {
     fixed: ['mat', 'shape', 'mech', 'care', 'lib', 'adder', 'vote', 'regs', 'stages', 'ui', 'bits', 'pitch', 'sink'],
     out: ['energy', 'aps', 'right', 'moving', 'heat']
   },
+  /* the engines your chip is designed and made by (#828): the studio's design, then the line's stations, each card
+     starting from the lab's example (src/engines/sensitivity.js RUNS). The design engine (src/engines/design.js): the
+     lab's example design, built and timed against the lab's example clock; the text and the job are choices */
+  design: {
+    assumes: ['model.design.assumes.n130', 'model.design.assumes.lib', 'model.design.assumes.wires'],
+    holds: 'model.design.holds',
+    keys: ['period'],
+    fixed: ['p', 'code', 'node'],
+    out: ['slack']
+  },
+  /* the print (src/engines/litho.js euv): an EUV scanner at the line's dose, its light, mirrors and dose */
+  litho: {
+    assumes: ['model.litho.assumes.photons', 'model.litho.assumes.mirrors', 'model.litho.assumes.overhead'],
+    holds: 'model.litho.holds',
+    keys: ['power', 'reflect', 'mirrors', 'dose'],
+    fixed: ['route', 'resist'],
+    out: ['wph', 'noisePct']
+  },
+  /* the line's own steps (src/engines/fabline.js): a via landing on the wire below it, and the cleanroom's air */
+  fabline: {
+    assumes: ['model.fabline.assumes.normal', 'model.fabline.assumes.iso', 'model.fabline.assumes.alone'],
+    holds: 'model.fabline.holds',
+    keys: ['shift', 'sigma', 'size'],
+    fixed: ['clean', 'mode'],
+    out: ['p', 'perM3']
+  },
+  /* the die at Test (src/engines/chip.js dieOf): how many dies a wafer holds, how many no speck lands on, and the cost */
+  chip: {
+    assumes: ['model.chip.assumes.poisson', 'model.chip.assumes.edge', 'model.chip.assumes.fixed'],
+    holds: 'model.chip.holds',
+    keys: ['area', 'defects', 'pace'],
+    fixed: ['wafer'],
+    out: ['dies', 'yield', 'cost']
+  },
+  /* the package (src/engines/tiers.js): the stacked shape at the lab's example package, its heat and its links */
+  tiers: {
+    assumes: ['model.tiers.assumes.steady', 'model.tiers.assumes.job', 'model.tiers.assumes.rate'],
+    holds: 'model.tiers.holds',
+    keys: ['rb', 'rd', 'rate'],
+    fixed: ['tiers', 'pitch', 'sink'],
+    out: ['rise', 'need']
+  },
   /* the switch (src/engines/switch.js): an invented material's four dials, from where they start (silicon's values) */
   switch: {
     assumes: ['model.switch.assumes.compact', 'model.switch.assumes.room', 'model.switch.assumes.band'],
@@ -65,8 +107,11 @@ export const RIVALS = {
 
 /* the engines (fidelity.js ENGINES) that have no card yet */
 export const NOT_YET = [
-  'design', 'bet', 'chip', 'life', 'agent', 'aichip', 'analog', 'bench', 'evolve', 'crystal', 'dope', 'fabline', 'etch',
-  'litho', 'paradigms', 'grover', 'tiers', 'trigger', 'aibuild', 'clockpower', 'aiserve', 'bits', 'redundancy', 'mortal',
+  'bet', 'life', 'agent', 'aichip', 'analog', 'bench', 'evolve', 'crystal', 'dope', 'etch',
+  'paradigms', 'grover', 'trigger', 'aibuild', 'clockpower', 'aiserve', 'bits', 'redundancy', 'mortal',
   'errors', 'riscv', 'halt', 'thousand', 'search', 'listen', 'corearch', 'machine', 'plan', 'noise', 'lens', 'strands',
   'timing', 'rules', 'arch', 'floorplan', 'placer', 'latch', 'sensor', 'body', 'emerge', 'time'
 ];
+/* the mesh (src/engines/mesh.js, #827) waits for its card: a card needs its runner in src/engines/sensitivity.js, which
+   that change did not touch. On a line of its own, so the list above changes without it */
+NOT_YET.push('mesh');

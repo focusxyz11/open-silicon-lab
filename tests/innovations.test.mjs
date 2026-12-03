@@ -126,6 +126,10 @@ test('an innovation a fine setting takes names a real choice, and the carry read
   assert.ok(Math.abs(hotOf(innovationOf('bspdn')) - 89 / 75) < 1e-12, 'backside power\'s heat catch is its hotspot factor');
   assert.equal(hotOf(innovationOf('ru-airgap')), 1, 'an entry with no heat catch leaves the hotspots');
   for (const s of CHOICES.sink.filter(k => k !== 'plate')) assert.ok(innovationFor('sink', s), s + ': each cooler above the plate is an innovation with its evidence');
+  /* the print route and the resist (#824): each of the four print entries is a choice of the line, and each choice other
+     than today's is one of them */
+  assert.deepEqual(['multipattern', 'high-na', 'dry-resist', 'dsa'].map(id => innovationOf(id).choice), [{ fine: 'print', value: 'multi' }, { fine: 'print', value: 'high' }, { fine: 'resist', value: 'dry' }, { fine: 'resist', value: 'dsa' }]);
+  for (const [f, today] of [['print', 'single'], ['resist', 'car']]) for (const v of CHOICES[f]) assert.equal(!!innovationFor(f, v), v !== today, f + ' ' + v);
 });
 
 /* measured against claimed in the machines' verdict (#700): a gain measured with a maker's claim beside it counts the claim

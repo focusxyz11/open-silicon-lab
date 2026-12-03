@@ -391,9 +391,29 @@ the route's, from `facts.json`; the trip to the memory marked a guess); and the 
 the tier on its wiring (bonds beneath it when bonded, dashed red and crossed out when refused) and its making's heat as a
 gauge against the back end's limit, its figures the tier's matter and that heat. The phone keeps what moved most without
 the bar or the badges (`docs/PHONE.md`). Not yet a dial: the entries of `src/data/inventions.js` whose changes the carry
-cannot take yet (backside power's clock, energy and area at the chip waits on #696 making it a choice of the carry; the
-line's print routes are computed at their station); each becomes one more row of its rung's controls once the carry
-takes it.
+cannot take yet; each becomes one more row of its rung's controls once the carry takes it.
+
+**The guesses as dotted dials** (#825, 3 December 2026): the machine rung as used holds two guesses the carry leans on,
+the heat a cold plate takes off a chip and the bits a second one bond carries, as dotted dials (`src/v2/stack/guess.js`,
+`docs/ONE-WORLD.md`, "Pins, dials and guesses"). Held, the stack is a what-if (the verdict says so); let go, it springs
+back. They are not fine settings: `setFine`, the address and the saved state never see them.
+
+**The print route and the resist** (#824, 3 December 2026): two dials at the gate as made, where the four print entries
+show (`multipattern`, `high-na`, `dry-resist`, `dsa`, each with its `choice`): *How it is printed* (one EUV exposure,
+today's; three exposures; High-NA) and *The resist* (today's chemically amplified resist; dry resist; directed
+self-assembly), each with its catch under it, its numbers worked out by `src/engines/litho.js` for your die (`routeOf`:
+masks, steps, days, the line's pace, the spread, half a field stitched for a large die; `gainOf`, `sweetOf`), never
+typed. They are fine settings `print` and `resist` (`CHOICES`, `EXAMPLE` today's), held by the switch rung in `FINE_OF`
+like the line's care, since the first figure they move is the copies' spread (nothing beneath the rung that holds a
+setting moves), and dialled where the entries show them (`printRows` in `src/v2/stack/view.js`). The carry runs the line
+your stack asks for (`lineOf(care, fine)` in `src/engines/path.js` runs Print with the route and resist, so its spread and
+pace are theirs) and prices the die as the Test station does (`testAt`: Print's route at the die's area, the scanner's
+hours by the tool's price, the steps added), so a route changes the die's dollars and the cost of a billion transistors,
+with a record and without. Letting one go is a dial let go: what moved most names what the line moved itself
+(`madeMoves`: the copies' spread at the switch, the cost of a billion transistors at the chip, both better lower; the
+rungs' contract `MOVED` often does not move at a working voltage), with the route's and the resist's facts as evidence
+(the resist's gain a claim); the verdict says it moved and draws a dearer transistor as a cost. The cost of a billion
+transistors shows on the chip as used too (`see` in `src/v2/stack/model.js`), not only as made.
 
 **The verdict** (#796, 2 December 2026; the owner's pick from the prototype #668, which stays on the named branch
 `claude/proto-668`). A dial's position never counts as a success; only the engine's verdict does

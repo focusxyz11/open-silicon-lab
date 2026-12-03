@@ -35,6 +35,9 @@
                it alone: a closed season's attempts keep their season's record (src/data/field.js PAST), never grown
                again by a retuned engine. At most DAY_CAP a day are scored per author, people and agents alike;
                the rest are kept, over the cap, unscored.
+               A fork (#823) is one too, with forkOf naming a kept attempt of the season: its history the parent's up
+               to a year, then one gene changed there, grown on (forkWhy below). An agent proposes it; a person takes it
+               on Your stack or not.
      purpose   a need proposed for the field of architectures (#481, src/engines/arch.js purposeWhy): its id, name,
                what it is for, its trait weights and musts in WANT's form, and the season it was proposed in. Not too
                easy (no recipe built and no attempt kept beats today's computer at it yet), not too hard (some recipe
@@ -133,7 +136,7 @@ const FIELDS = {
   break: ['kind', 'of', 'by', 'github', 'made', 'ai', 'words', 'case', 'about', 'on'],
   /* a try: cases that were meant to break a design and did not. The trace of an attack that failed: what a
      design has survived is why it can be trusted, and where the next attacker need not look */
-  try: ['kind', 'of', 'by', 'github', 'made', 'ai', 'words', 'cases', 'puzzle', 'machine', 'chef', 'front', 'plan', 'choice', 'pick', 'arch', 'season', 'sw', 'about', 'on'],
+  try: ['kind', 'of', 'by', 'github', 'made', 'ai', 'words', 'cases', 'puzzle', 'machine', 'chef', 'front', 'plan', 'choice', 'pick', 'arch', 'season', 'forkOf', 'sw', 'about', 'on'],
   question: ['kind', 'at', 'part', 'under', 'q', 'noticed', 'by', 'github', 'made', 'ai', 'about', 'on'],
   report: ['kind', 'at', 'part', 'say', 'words', 'by', 'github', 'made', 'ai'],
   fix: ['kind', 'of', 'words', 'pr', 'by', 'github', 'made', 'ai'],
@@ -226,12 +229,37 @@ function whatIfIn(x, depth = 0) {
   if (Array.isArray(x)) return x.some(v => whatIfIn(v, depth + 1));
   return Object.keys(x).some(k => (ASSUMED.has(k) && x[k] != null) || whatIfIn(x[k], depth + 1));
 }
+/* a fork of a kept attempt (#823): a history that is its parent's up to a year (every year's focus before it and every
+   change up to it), then exactly one gene changed at that year, then grown on as its proposer likes. The parent is an
+   attempt at an architecture of the season being scored, kept in the ledger; so is the fork. Its facts name the fork:
+   the parent, the year, the gene and its option, and the recipe the parent stood at then (from), so a stack at that
+   recipe can offer it. Plain data from the entries alone */
+function forkWhy(e, W) {
+  const P = typeof e.forkOf === 'string' && own(W.byId, e.forkOf) ? W.byId[e.forkOf] : null;
+  if (!P || !P.ok || P.kind !== 'try' || P.arch == null) return no('forkOf');
+  if (P.past || Arch.seasonOf(P) !== W.version || Arch.seasonOf(e) !== W.version) return no('forkSeason');
+  const pc = P.arch.changes || [], fc = e.arch.changes || [], same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  let k = 0; while (k < pc.length && k < fc.length && same(pc[k], fc[k])) k++;
+  const c = fc[k];
+  if (!c || c.gene == null) return no('forkGenes');
+  const at = c.at;
+  /* before the fork the parent's: every year's focus before it, every change of the parent's up to it */
+  const stones = h => JSON.stringify(Object.entries(h.stones || {}).sort());
+  if (e.arch.start !== P.arch.start || stones(e.arch) !== stones(P.arch) || at > P.arch.years.length || (k < pc.length && pc[k].at <= at)) return no('forkPast');
+  if (!same(e.arch.years.slice(0, at).map(f => f.slice().sort()), P.arch.years.slice(0, at).map(f => f.slice().sort()))) return no('forkPast');
+  /* exactly one gene changed, at that year: a new option for it, and nothing else changed then */
+  const before = Arch.replay({ start: P.arch.start, stones: P.arch.stones || {}, years: P.arch.years.slice(0, at), changes: pc.slice(0, k) }).st;
+  if (before.g[c.gene] === c.option || fc.slice(k + 1).some(x => x.at === at)) return no('forkGenes');
+  return { ok: true, fork: { of: P.id, at, gene: c.gene, option: c.option, from: Arch.keyOf(before.g) } };
+}
 export function checkEntry(e, W) {
   if (!isObj(e)) return no('id');
   if (whatIfIn(e)) return no('assumed');
   const m = typeof e.id === 'string' ? ID.exec(e.id) : null; if (!m || !realDay(m[1])) return no('id');
   if (m[2] !== e.kind || !KINDS.includes(e.kind)) return no('kind');
   if (Object.keys(e).some(k => k !== 'id' && k !== 'draft' && !FIELDS[e.kind].includes(k))) return no('fields');
+  /* a fork names the attempt it forks, and only an attempt at an architecture can be one (#823) */
+  if (e.forkOf != null && !(e.kind === 'try' && e.arch != null)) return no('fields');
   /* the sender's GitHub account, when the entry names it (#484: CI compares it with the pull request's author) */
   if (e.github != null && !(typeof e.github === 'string' && /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/.test(e.github))) return no('github');
   if (!plain(e.by, 2, 40)) return no('by');
@@ -292,12 +320,14 @@ export function checkEntry(e, W) {
     if (sameIn(W.arch) || sameIn(W.archPast) || sameIn(W.archOver)) return no('same');
     /* a closed season's attempt is not grown again by today's engine: its facts are the season's record, as they stood
        when it closed (src/data/field.js PAST); one the record does not hold is kept, unscored */
+    /* a fork of a kept attempt (#823): checked against its parent before it is grown */
+    const fk = e.forkOf != null ? forkWhy(e, W) : null; if (fk && !fk.ok) return fk;
     if (sv < W.version) { const P = W.past, rec = own(P, String(sv)) && isObj(P[sv]) && isObj(P[sv].facts) && own(P[sv].facts, e.id) ? P[sv].facts[e.id] : null; return { ok: true, facts: rec, past: true }; }
     const R = Arch.replay(e.arch), miss = e.arch.wins.filter(n => !R.wins.includes(n));
     if (miss.length) return no('archWin', { need: miss[0], reached: R.wins });
     const kn = Arch.knownOf(R.st.g);
-    return { ok: true, st: R.st, facts: { g: Arch.keyOf(R.st.g), wins: Arch.NEEDS.filter(n => e.arch.wins.includes(n)), reached: R.wins, years: R.st.year, forks: (e.arch.changes || []).filter(c => c.gene != null).length,
-      attempts: Math.round(R.st.log.reduce((a, x) => a + x.attempts, 0)), novelty: Arch.novelty(R.st.g), built: kn ? kn.id : null } };
+    return { ok: true, st: R.st, facts: Object.assign({ g: Arch.keyOf(R.st.g), wins: Arch.NEEDS.filter(n => e.arch.wins.includes(n)), reached: R.wins, years: R.st.year, forks: (e.arch.changes || []).filter(c => c.gene != null).length,
+      attempts: Math.round(R.st.log.reduce((a, x) => a + x.attempts, 0)), novelty: Arch.novelty(R.st.g), built: kn ? kn.id : null }, fk ? { fork: fk.fork } : {}) };
   }
   /* an attempt at a front: its two controls' values, new among the attempts there; where it lands is the front's model's */
   if (e.kind === 'try' && e.front != null) {
@@ -453,7 +483,7 @@ const table = () => Object.create(null);
 const beats = (a, b) => a.facts.transistors <= b.facts.transistors && a.facts.ps <= b.facts.ps && (a.facts.transistors < b.facts.transistors || a.facts.ps < b.facts.ps);
 /* opts (for the tests): the engine's season and the closed seasons' record, as they would stand after a season closes */
 export function settle(list, opts = {}) {
-  const W = { version: Number.isInteger(opts.version) ? opts.version : Arch.VERSION, past: isObj(opts.past) ? opts.past : PAST, entries: [], byId: table(), pieces: table(), cases: table(), puzzles: table(), machines: table(), chef: table(), fronts: table(), switches: [], choices: table(), built: table(), on: table(), reality: [], arch: [], archPast: [], archOver: [], archState: table(), purposes: [], purposesPast: [], genome: [], refused: [], feed: [] };
+  const W = { version: Number.isInteger(opts.version) ? opts.version : Arch.VERSION, past: isObj(opts.past) ? opts.past : PAST, entries: [], byId: table(), pieces: table(), cases: table(), puzzles: table(), machines: table(), chef: table(), fronts: table(), switches: [], choices: table(), built: table(), on: table(), reality: [], arch: [], archPast: [], archOver: [], archState: table(), forks: table(), purposes: [], purposesPast: [], genome: [], refused: [], feed: [] };
   const daily = table();
   const key = x => (isObj(x) && typeof x.id === 'string' ? x.id : '');
   (Array.isArray(list) ? list : []).slice().sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0)).forEach(raw => {
@@ -482,6 +512,7 @@ export function settle(list, opts = {}) {
         const dk = norm(e.by) + '|' + (ID.exec(e.id) || [])[1], n = (daily[dk] || 0) + 1; daily[dk] = n;
         if (n > DAY_CAP) { W.archOver.push(e.id); e.over = true; e.state = 'over'; e.firstTry = false; e.firstIn = []; }
         else { W.arch.push(e.id); e.state = 'tried'; W.archState[e.id] = r.st;
+          if (e.facts && e.facts.fork) (W.forks[e.facts.fork.of] = W.forks[e.facts.fork.of] || []).push(e.id);
           /* the first scored attempt to win an open purpose wins it, for itself and its proposer (#481) */
           e.firstFor = [];
           W.purposes.forEach(pid => { const P = W.byId[pid]; if (!P.wonBy && Arch.scoreFor(r.st, Arch.wantOf(P)).wins) { P.wonBy = e.id; P.state = 'met'; e.firstFor.push(P.purpose); } }); }
@@ -684,6 +715,13 @@ export function archAttempts(W) {
   return { all, people: all.filter(e => !ARCH_AGENTS.includes(e.made)), agents: all.filter(e => ARCH_AGENTS.includes(e.made)), first: W.archFirst || table(), square: W.archSquare || table(), tried: W.archTried || table(),
     past: (W.archPast || []).map(id => W.byId[id]), over: (W.archOver || []).map(id => W.byId[id]) };
 }
+/* the forks the ledger holds on an attempt (#823), in the order kept: people's and agents' apart, never ranked */
+export function forksOn(W, id) {
+  const all = ((W.forks || table())[id] || []).map(f => W.byId[f]);
+  return { all, people: all.filter(e => !ARCH_AGENTS.includes(e.made)), agents: all.filter(e => ARCH_AGENTS.includes(e.made)) };
+}
+/* the kept forks made at a recipe (a key), of a list of attempts: what a stack standing at that recipe can be offered */
+export const forksAt = (list, key) => (Array.isArray(list) ? list : []).filter(e => e && e.facts && e.facts.fork && e.facts.fork.from === key);
 /* the proposed purposes of the current season, in the order kept, with the open need now; and the closed seasons' (#481) */
 export function purposesOf(W) { return { all: (W.purposes || []).map(id => W.byId[id]), past: (W.purposesPast || []).map(id => W.byId[id]), open: W.openPurpose || null }; }
 /* the open genome's proposals, in the order kept: each a guess until a fact backs it (state guess or backed) */

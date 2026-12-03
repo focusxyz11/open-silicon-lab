@@ -28,8 +28,9 @@ import { build, normalDesign } from './design.js';
 import { maskSet, checkRules } from './rules.js';
 import { floorplanOf, heatOf } from './floorplan.js';
 import { handOf, normalPlace, timeLayout, clocksOf, wireOf, CLOCKS, CLOCK_EXAMPLE } from './placer.js';
-import { stackOf, recipeOf, fineOf, aimOf, carry, carryWith, areaOf, TIERS } from './path.js';
+import { stackOf, recipeOf, fineOf, aimOf, carry, carryWith, areaOf, TIERS, PRINT_FINE, printOf } from './path.js';
 import { STATION_FNS, runLine, bareChip, careOf, BOND } from './stations.js';
+import { ROUTE0, RESIST0 } from './litho.js';
 import { KIND, VERSION, stationsFor } from '../data/chiprecord.js';
 import { RUNGS, CHOICES } from '../data/path.js';
 import { innovationsAt } from '../data/inventions.js';
@@ -73,11 +74,14 @@ function cellNear(B, p) {
    its own settings (the recipe, the aim, the fine settings but the switch's, your placement and clock), made from those
    parts. R, if given, is the stack's carry already run */
 const SWITCH_KEYS = ['mat', 'shape', 'mech', 'own'];
+/* the print route and the resist as today's (#824) ask nothing new, so they leave the chip's id as it was before they
+   were choices; chosen, they are the chip's own settings like any other */
+const PRINT_TODAY = { print: ROUTE0, resist: RESIST0 };
 export function partsOf(stack, design, R) {
   const st = stack || stackOf(), C = R || carry(st), F = fineOf(st), d = designIn(design);
   const spec = C.rungs.switch && C.rungs.switch.more && C.rungs.switch.more.spec;
   const sw = spec ? partOf({ kind: 'switch', of: spec }) : null, D = designParts(d);
-  const own = Object.fromEntries(Object.entries(F).filter(([k]) => !SWITCH_KEYS.includes(k)));
+  const own = Object.fromEntries(Object.entries(F).filter(([k, v]) => !SWITCH_KEYS.includes(k) && PRINT_TODAY[k] !== v));
   const chip = partOf({ kind: 'chip', of: { recipe: recipeOf(st), aim: aimOf(st), fine: own, place: (d && d.place) || null, clock: d && d.clock != null ? d.clock : null },
     from: [sw, D.design, D.program].filter(Boolean).map(p => p.id) });
   return { switch: sw, design: D.design, slice: D.slice, program: D.program, chip };
@@ -130,18 +134,14 @@ export const assumedOf = x => !x || typeof x !== 'object' ? null : x.assumed || 
 
 /* ---- what your stack asks of the line beyond the design (#749) ----
    The print route and its resist (stations.js print: litho.js ROUTES, RESISTS), from the fine settings of your stack
-   named print and resist once they are choices (src/data/path.js CHOICES; the stack's route is its memory tier's, not
-   the print's). None is a choice yet, so the route is today's and the plan names none: Print is exactly today's.
+   named print and resist (#824, src/data/path.js CHOICES; the stack's route is its memory tier's, not the print's):
+   printOf in src/engines/path.js, which the carry's line reads too. Today's route and resist leave the plan as before,
+   so Print is exactly today's.
    through: the innovations your stack chose whose station is the bond (src/data/inventions.js station 'bond', each taken
    by a fine setting: backside power by power 'back'); the line runs the bond after the wires for them (stations.js
    runLine), and none leaves the plan as before. Each is put in the plan only when it is there, so a record that asks
    nothing new is today's to the byte */
-export const PRINT_FINE = { route: 'print', resist: 'resist' };
-export function printOf(fine) {
-  const F = fine || {}, out = {};
-  for (const [k, f] of Object.entries(PRINT_FINE)) if (CHOICES[f] && F[f] != null && CHOICES[f].includes(F[f])) out[k] = F[f];
-  return out;
-}
+export { PRINT_FINE, printOf };
 export const throughOf = fine => innovationsAt({ station: BOND.id }).filter(e => e.station === BOND.id && e.choice && fine && String(fine[e.choice.fine]) === String(e.choice.value)).map(e => e.id);
 
 /* ---- the record ---- */

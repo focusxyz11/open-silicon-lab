@@ -179,6 +179,7 @@
  "game.ch.quantize.t": "Cuatro bits, pese a los valores atípicos",
  "game.ch.token-energy.t": "Adónde va la energía de una respuesta",
  "game.ch.prefill.t": "Lee rápido, escribe lento",
+ "game.ch.cluster.t": "¿Hasta qué tamaño antes de que ganen los cables?",
  "machines.ui.kicker": "Máquinas con bloques compartidos",
  "game.ch.chef.t": "Mantén ocupado al chef",
  "game.ch.flaky.t": "Seis piezas poco fiables, un chip fiable",
@@ -219,5 +220,6 @@
  "loop.mapOut": "Mapa: aléjate desde aquí y mira dónde estás en el conjunto",
  "loop.as.open": "mientras sigue abierto",
  "game.ch.latch.t": "Dos puertas que recuerdan",
- "game.ch.sensor.t": "Pensar antes de mover los datos"
+ "game.ch.sensor.t": "Pensar antes de mover los datos",
+ "game.ch.light-mesh.t": "Una tabla de pesos en una sola pasada de luz"
 }

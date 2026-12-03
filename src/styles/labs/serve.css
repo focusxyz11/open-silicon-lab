@@ -1,5 +1,5 @@
 /* The lab serve's own styles (src/data/labs/serve.js, css: true), loaded when one of its challenges is played (src/core/styles.js). */
-/* serving a language model (src/v2/labs/serve.js): quantization, energy per token, prefill and decode */
+/* serving a language model (src/v2/labs/serve.js): quantization, energy per token, prefill and decode, the cluster's network */
 .srvintro { margin: 4px 0 10px; }
 .srvfig { margin: 8px 0; }
  .srvfig svg { display: block; width: 100%; height: auto; }
@@ -41,5 +41,53 @@
 .srvpick span { font-size: 11px; font-weight: 400; opacity: .75; }
 .srvsay { margin: 8px 0; padding: 8px 10px; border-radius: 10px; background: color-mix(in srgb, var(--ink) 6%, transparent); }
 .srvsay.bad { color: var(--ink); background: color-mix(in srgb, var(--bad) 12%, transparent); }
+/* the cluster's network (kind cluster): the fat tree, and beside it the bar of the cluster's power */
+.srvnet { display: grid; grid-template-columns: minmax(0, 1fr) 76px; gap: 12px; align-items: stretch; margin: 8px 0; }
+ .srvnet .srvfig { margin: 0; }
+.srvn .tn { font: 600 10px var(--sans); fill: var(--ink); }
+ .srvn .ghost .tn { font-weight: 400; fill: var(--muted); }
+ .srvn .ghost line { stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 3; }
+.srvn .cnt { font: 600 10.5px var(--mono); fill: var(--muted); }
+.srvn .lk { stroke: var(--accent); stroke-opacity: .5; stroke-width: .8; }
+.srvn .sw { fill: var(--panel-solid); stroke: var(--ink); stroke-width: 1.1; }
+ .srvn .plugm { fill: var(--warm); }
+ .srvn .cpob { fill: var(--accent); }
+.srvn .dom { fill: color-mix(in srgb, var(--warm) 22%, transparent); stroke: var(--warm); stroke-width: 1; }
+.srvn .grow { animation: srvgrow .7s ease-out both; }
+@keyframes srvgrow { from { opacity: 0; transform: translateY(10px); } }
+@media (prefers-reduced-motion: reduce) { .srvn .grow { animation: none; } }
+.srvnetbar { display: grid; grid-template-rows: auto minmax(120px, 1fr) auto; justify-items: center; gap: 6px; padding: 2px 0 30px; }
+ .srvnetbar .cap { display: grid; justify-items: center; font-size: 11px; line-height: 1.25; color: var(--muted); text-align: center; }
+ .srvnetbar .cap b { font: 600 13px var(--mono); color: var(--ink); }
+ .srvnetbar .cn b { color: var(--warm); }
+ .srvnetbar .cn.over b { color: var(--bad); }
+.srvnetbar .trk { position: relative; width: 26px; height: 100%; }
+ .srvnetbar .fill { position: absolute; inset: 0; border-radius: 8px; overflow: hidden; background: color-mix(in srgb, var(--ink) 24%, transparent); }
+ .srvnetbar .nf { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--f) * 100%); background: var(--warm); }
+ .srvnetbar .goal { position: absolute; left: -6px; right: -6px; top: calc(var(--g) * 100%); border-top: 2px dashed var(--ink); }
+ .srvnetbar .goal span { position: absolute; left: calc(100% + 3px); top: -8px; font: 600 10px var(--mono); color: var(--ink); }
+.srvtiercount { display: none; margin: 4px 0 8px; font-weight: 600; }
+/* on the stage (Do): the tree fills the picture area beside its bar, its words kept at their size on the screen */
+main.stage .f2stage .srvnet[data-f2] { margin: 0; grid-template-columns: minmax(0, 1fr) 96px; gap: 20px; }
+main.stage .f2stage .srvnet[data-f2] .srvn { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+main.stage .f2stage .srvnet[data-f2] .srvn svg { flex: 1 1 0; min-height: 0; width: 100%; height: 100%; }
+main.stage .f2stage .srvn svg text { font-size: calc(15px * var(--f2-k, .6)); }
+main.stage .f2stage .srvn svg :is(line, rect) { vector-effect: non-scaling-stroke; }
+main.stage .f2stage .srvn figcaption { font: var(--f2-small); }
+.srvfound { margin: 8px 0; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); }
+ .srvfound > p:first-child { margin-top: 0; }
 @media (max-width: 720px) { .srvread { grid-template-columns: 1fr 1fr; } .srvmap { display: none; }
+  /* the phone: the bar and the count of tiers, without the tree (docs/PHONE.md) */
+  .srvnet, main.stage .f2stage .srvnet[data-f2] { grid-template-columns: 1fr; gap: 4px; }
+  .srvn, main.stage .f2stage .srvnet[data-f2] .srvn { display: none; }
+  .srvtiercount { display: flex; align-items: center; gap: 12px; }
+  .srvtiercount .tpills { display: grid; gap: 3px; flex: none; }
+  .srvtiercount .tpills i { display: block; width: 46px; height: 7px; border-radius: 3px; border: 1px dashed var(--line); }
+  .srvtiercount .tpills i.on { border: 0; background: var(--ink); }
+  main.stage .f2stage .srvnet[data-f2] { align-content: center; }
+  .srvnetbar { grid-template-rows: none; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 14px 0 4px; }
+  .srvnetbar .cg { order: 0; } .srvnetbar .trk { order: 1; width: 100%; height: 22px; } .srvnetbar .cn { order: 2; }
+  .srvnetbar .nf { top: 0; bottom: 0; left: auto; right: 0; height: auto; width: calc(var(--f) * 100%); }
+  .srvnetbar .goal { top: -6px; bottom: -6px; left: auto; right: calc(var(--g) * 100%); border-top: 0; border-left: 2px dashed var(--ink); }
+  .srvnetbar .goal span { left: auto; right: -12px; top: -15px; }
 }
