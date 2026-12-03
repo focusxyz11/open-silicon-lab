@@ -1,5 +1,7 @@
 # Gates that vote: how can a whole be more reliable than its parts? (#802)
 
+> Joined the labs as built, 3 December 2026 (the owner's decision): the challenge `chain` is the second of the lab `vote`, and the picture is on `main`. The notes below are the prototype's, kept as they were.
+
 This is a prototype for the owner to judge by looking. The model merges (PR #832: `src/engines/vote.js`, `tests/vote.test.mjs`). The picture stays on this branch, `claude/proto-802`, and is not merged.
 
 ## What the model is

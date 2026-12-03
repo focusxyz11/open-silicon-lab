@@ -214,7 +214,7 @@ export const FILED = {
   /* the pipeline and its stalls, at the studio's job (#676): ticks lost to waiting, and a clock kept slow enough to stay
      cool */
   'pipeline': ['line', 'moore'],
-  /* spins that remember (#803, a prototype): physical law that computes, and a memory no spin holds alone */
+  /* spins that remember (#803): physical law that computes, and a memory no spin holds alone */
   'settle': ['physics', 'emerge'],
   }
 };

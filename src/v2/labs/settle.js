@@ -1,4 +1,4 @@
-/* Spins that remember (kind 'settle', at the atom; #803, a prototype), from src/engines/settle.js: coupled spins that
+/* Spins that remember (kind 'settle', at the atom; #803), from src/engines/settle.js: coupled spins that
    settle store memories and recall them. The same picture is a magnet and a memory (Hopfield 1982).
    The picture, flat (2.5D reads better here than 3D): three squares of spins, the stored pattern (with one spin and the
    others it hears marked), the damaged cue, and where the middle history settled; below, the fan of 100 histories of

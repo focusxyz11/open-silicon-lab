@@ -104,7 +104,7 @@ export const LABS = {
   latch: C('latch'), sensor: C('sensor'),
   /* the pipeline and its stalls: the engine's schedule of the textbook five stages, and the power curve's chip (#676) */
   pipeline: C('clockpower'),
-  /* spins that remember (#803, a prototype): the settle engine's Hopfield spins, checked against the known capacity */
+  /* spins that remember (#803): the settle engine's Hopfield spins, checked against the known capacity */
   settle: C('settle'),
   /* one way through: the junction by the abrupt depletion approximation and the ideal diode, with silicon's breakdown
      field as a round textbook figure; the backward current is the ideal trickle, not a measured leak (#683) */

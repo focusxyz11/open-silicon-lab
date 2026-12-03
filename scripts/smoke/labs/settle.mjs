@@ -1,4 +1,4 @@
-/* the labs section's check of the lab settle (src/data/labs/settle.js, #803, a prototype): its challenge played to its
+/* the labs section's check of the lab settle (src/data/labs/settle.js, #803): its challenge played to its
    win on the labs' flat page, in Do mode (scripts/smoke/labs.mjs gives the page and the moves). Each poll stores 15
    patterns in 144 spins, everyone wired, following strongly */
 export default async ({ fp, adr, inDo, playLab, problems, tag }) => {

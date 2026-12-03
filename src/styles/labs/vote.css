@@ -40,7 +40,7 @@
  .rdthfig .rdq { fill: var(--warm); stroke: var(--panel-solid); stroke-width: 1; }
  .rdthfig .rdql { fill: var(--warm); font-weight: 600; }
 
-/* Gates that vote (#802, a prototype): the bundle and its voters beside the fan of 100 histories */
+/* Gates that vote (#802): the bundle and its voters beside the fan of 100 histories */
 .vcfig { margin: 8px 0; }
  .vcfig svg { display: block; width: 100%; height: auto; }
 .vcfig .ax { font: 8px var(--sans); fill: var(--muted); }

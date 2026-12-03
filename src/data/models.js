@@ -120,8 +120,8 @@ export const NOT_YET = [
   'paradigms', 'grover', 'trigger', 'aibuild', 'clockpower', 'aiserve', 'bits', 'redundancy', 'mortal',
   'errors', 'riscv', 'halt', 'thousand', 'search', 'listen', 'corearch', 'machine', 'plan', 'noise', 'lens', 'strands',
   'timing', 'rules', 'arch', 'floorplan', 'placer', 'latch', 'sensor', 'body', 'emerge', 'time',
-  /* gates that vote, a prototype (#802) */
+  /* gates that vote (#802) */
   'vote',
-  /* spins that remember, a prototype (#803) */
+  /* spins that remember (#803) */
   'settle'
 ];

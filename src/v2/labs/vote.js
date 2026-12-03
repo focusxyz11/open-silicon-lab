@@ -95,7 +95,7 @@ export default function lab(L) {
   };
 }
 
-/* ===================== Gates that vote (kind 'vchain', #802, a prototype on the branch claude/proto-802) =====================
+/* ===================== Gates that vote (kind 'vchain', #802, docs/prototypes/802/) =====================
    From src/engines/vote.js, on the shared engine of parts acting together (together.js): a chain of 50 gates, each
    failing now and then; each gate copied into a bundle of lines, and after it rows of majority voters that restore the
    bundle, the voters as noisy as the gates. The four dials are the Emergence question's (scale, organization,

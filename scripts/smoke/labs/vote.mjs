@@ -3,6 +3,6 @@
 export default async ({ fp, adr, inDo, playLab, problems, tag }) => {
   /* the two thinnest core questions: a reliable whole from flaky parts (vote.js), a mind that cannot be copied (mortal.js) */
   await playLab('flaky', "['mul', 'mem', 'add'].forEach(b => CL('[data-rd=\"' + b + ':3\"]:not([aria-pressed=\"true\"])'))", 'Six flaky parts, one reliable chip');
-  /* gates that vote (#802, a prototype): five copies, neighbours' wiring, five inputs, one row of voters */
+  /* gates that vote (#802): five copies, neighbours' wiring, five inputs, one row of voters */
   await playLab('chain', "SET('[data-vc-r=\"copies\"]', 2); CL('[data-vc=\"wiring:ring\"]:not([aria-pressed=\"true\"])'); CL('[data-vc=\"inputs:5\"]:not([aria-pressed=\"true\"])'); CL('[data-vc=\"stages:1\"]:not([aria-pressed=\"true\"])')", 'Gates that vote');
 };

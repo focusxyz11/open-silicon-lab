@@ -1,5 +1,7 @@
 # Spins that remember: coupled spins that settle store memories (#803)
 
+> Joined the labs as built, 3 December 2026 (the owner's decision): the lab `settle` is on `main`. The notes below are the prototype's, kept as they were.
+
 A prototype, for the owner to judge by looking. The model merges (PR from `claude/evening-settle`); the picture waits
 on this branch, [`claude/proto-803`](https://github.com/focusxyz11/open-silicon-lab/tree/claude/proto-803).
 

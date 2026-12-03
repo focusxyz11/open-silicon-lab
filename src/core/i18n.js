@@ -74,7 +74,7 @@ export const AREAS = {
     'para',
     /* one way through, the p-n junction (#683) */
     'jn',
-    /* coupled spins that settle store memories, a prototype (#803) */
+    /* coupled spins that settle store memories (#803) */
     'settle'],
   blueprint: ['bp'],
   /* Hold, the first page (src/v2/hold.js) */
