@@ -375,6 +375,7 @@ export default async function run() {
   await verdict();
   await phonePlates();
   await ghost();
+  await ledgerFork();
   await yourSwitch();
   await ripple();
   await backPower();
@@ -549,6 +550,33 @@ async function ghost() {
     await gp.waitForFunction(() => { const v = window.__stack, g = v.ghost(); if (Math.abs(v.S.F.V - 0.35) > 1e-6) { v.setFine('V', 0.35); return false; } return !!g && g.id === 'wreck' && g.rung === 'mind'; }, null, { timeout: 20000, polling: 700 })
       .catch(() => problems.push(tag + ': after your own change to 0.35 V the ghost does not follow your machine to the wreck'));
     await gp.close();
+  }
+}
+
+/* the ledger's forks among the agents' (#823): a fork kept in the ledger at your recipe (a settled entry, the fixture
+   given to the view's ask) shows beside the engine's forks with who proposed it and how AI was used, and Take it grows
+   your attempt along it. Desktop at night, phone by day */
+async function ledgerFork() {
+  const { browser3d, base, problems } = S;
+  for (const [w, h, scheme] of [[1280, 820, 'dark'], [390, 844, 'light']]) {
+    const tag = 'stack: a fork from the ledger ' + w, fp = await browser3d.newPage({ viewport: { width: w, height: h }, colorScheme: scheme, reducedMotion: 'reduce' });
+    fp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await fp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-stack'); localStorage.removeItem('osl-lang'); } catch (e) { /* no storage */ } });
+    await fp.goto(base + 'index.html#/stack');
+    /* asked with the fixture (redone until the card is drawn): a fork of the shape, at the recipe you stand at */
+    const card = await fp.waitForFunction(() => { const v = window.__stack; if (!v || v.busy() || v.view.level !== 'stack') return null;
+      const el = document.querySelector('#stackv .sk-cards:not([hidden]) .sk-prop.led[data-led="2026-12-03-try-smoke-fork-a1b2"]');
+      if (!el) { const g = v.S.A.g, option = v.A.OPTIONS.shape.find(o => o !== g.shape);
+        v.ask([{ id: '2026-12-03-try-smoke-fork-a1b2', kind: 'try', by: 'Smoke agent', made: 'ai', ai: 'A smoke test fixture, proposed by no model.', facts: { fork: { of: 'none', at: 1, gene: 'shape', option, from: v.A.keyOf(g) } } }]); return null; }
+      const r = el.getBoundingClientRect();
+      return { text: el.textContent, option: v.proposals().find(p => p.ledger) && v.proposals().find(p => p.ledger).option, engine: v.proposals().filter(p => !p.ledger).length, inView: r.left >= 0 && r.right <= innerWidth + 1 && r.width > 0 }; }, null, { timeout: 40000, polling: 600 }).then(x => x.jsonValue(), () => null);
+    if (!card) { problems.push(tag + ': asking the agents with a ledger fork at your recipe does not show its card'); await fp.close(); continue; }
+    if (!/Smoke agent/.test(card.text) || !/smoke test fixture/.test(card.text) || !card.engine || !card.inView) problems.push(tag + ': the ledger\'s fork does not name who proposed it and how AI was used beside the engine\'s forks: ' + JSON.stringify(card));
+    /* Take it: the same fork as an engine's (redone until the recipe has the fork's option) */
+    await fp.waitForFunction(o => { const v = window.__stack; if (v.carry().R.recipe.shape === o) return true; const b = document.querySelector('#stackv .sk-prop.led [data-fork]'); if (b && !v.busy()) b.click(); return false; }, card.option, { timeout: 20000, polling: 600 })
+      .catch(() => problems.push(tag + ': taking the ledger\'s fork does not grow your attempt along it'));
+    if (await fp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) problems.push(tag + ': the stack scrolls sideways');
+    await fp.close();
   }
 }
 

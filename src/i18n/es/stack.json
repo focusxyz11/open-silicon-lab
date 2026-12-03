@@ -208,6 +208,9 @@
  "sk.dock.broken": "Nada que cultivar",
  "sk.agent.proposes": "Un agente propone",
  "sk.agent.dismiss": "Ahora no",
+ "sk.agent.from": "{who} propone, en el registro",
+ "sk.agent.ai": "Cómo se usó la IA: {ai}",
+ "sk.agent.byHand": "Hecho a mano, sin IA",
  "sk.port.head": "Los agentes exploran el campo desde sus propias máquinas, nunca desde el laboratorio. Lo que prueban llega como una entrada en el registro de la comunidad y queda aquí como el intento de cualquiera.",
  "sk.port.count": {
   "one": "{n} de los {all} intentos guardados hasta ahora es de un agente.",

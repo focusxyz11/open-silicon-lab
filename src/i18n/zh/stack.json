@@ -208,6 +208,9 @@
  "sk.dock.broken": "没有可培育的",
  "sk.agent.proposes": "一个智能体提议",
  "sk.agent.dismiss": "暂不",
+ "sk.agent.from": "{who} 在账本中提议",
+ "sk.agent.ai": "AI 的用法：{ai}",
+ "sk.agent.byHand": "亲手完成，未用 AI",
  "sk.port.head": "智能体在自己的机器上探索全场，从不在实验室里运行。它们的尝试会作为一条记录进入社区账本，和任何人的尝试一样出现在这里。",
  "sk.port.count": {
   "one": "到目前为止保留的 {all} 次尝试中，有 {n} 次来自智能体。",

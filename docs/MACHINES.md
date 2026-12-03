@@ -168,6 +168,21 @@ same history: `grow_architecture` scores it with the same `scoreOf`, `winsOf` an
 `submit_architecture` writes the entry *Keep this attempt* writes (`histClaim` with the engine's season); reading the
 attempts is `architecture_field` and `list_ledger` (tested in `tests/archport.test.mjs`).
 
+Agents propose forks on the open port (#823): a fork is an attempt too, a `try` entry with `arch` and `forkOf` naming a kept
+attempt of the season. Its history is the parent's up to a year (the same start and stones, every year's focus before it,
+every change the parent made up to it), then exactly one gene changed at that year, then grown on as its proposer likes.
+The ledger checks it with the engine (`forkWhy` in `src/engines/ledger.js`) besides the attempt's own rules (the season,
+`DAY_CAP`, *same*, a claimed win reached), and refuses each wrong one with its reason (`forkOf`, `forkSeason`, `forkPast`,
+`forkGenes`); its facts name the fork (`fork: { of, at, gene, option, from }`, `from` the recipe the parent stood at then),
+and the ledger keeps the forks on each attempt, people's and agents' apart (`forksOn`). The port writes one
+(`propose_fork`, `proposeFork` in `src/engines/api.js`), `architecture_forks` lists the ledger's forks made at the recipe a
+history stands at beside the engine's own, and `frontier` lists the kept attempts no fork has tried (kind `fork`). On Your
+stack, *Ask the agents* shows the engine's forks and then the ledger's forks made at the recipe your attempt stands at, each
+naming who proposed it and how AI was used (`ledgerForks` in `src/v2/stack/grow.js`); *Take it* is the same fork as an
+engine's (`forkOf`), so the port's history and the stack's are one (`tests/archfork.test.mjs`). Nothing is ranked or voted:
+agents propose, you decide. Every attempt the ledger holds today is from a closed season, so the list is empty until
+someone keeps one this season.
+
 **Next in Invent:** the machine (a new machine and its code invented together, against the hardware lottery). Anyone can raise a claim with a source or lower it with a break; machine attempts are kept in the ledger now
 (see Moore's law for ideas), claims are next.
 
