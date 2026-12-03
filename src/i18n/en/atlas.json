@@ -1921,5 +1921,13 @@
  "model.out.chip.yield": "the share of good dies",
  "model.out.chip.cost": "what a good die costs",
  "model.out.tiers.rise": "the hottest tier's rise over the coolant",
- "model.out.tiers.need": "the links the tiers need"
+ "model.out.tiers.need": "the links the tiers need",
+ "model.name.mesh": "The light mesh",
+ "model.mesh.assumes.lossless": "It loses no light: the table it carries out is a unitary one, so every pass keeps all the power it was given.",
+ "model.mesh.assumes.gauss": "Each interferometer's two phases are off by a random amount, Gaussian and independent of every other phase's, fresh on every pass.",
+ "model.mesh.assumes.rect": "The interferometers sit in the rectangular arrangement (Clements et al., 2016), each acting on two neighbouring guides.",
+ "model.mesh.holds": "It holds for a table that loses no light, at phase errors that are small and independent; real chips lose light and their errors drift together. The table and its seed are choices, never nudged.",
+ "model.in.noise": "The phase noise",
+ "model.in.n": "The number of inputs",
+ "model.out.mesh.fidelity": "how close the table carried out is to the one asked for"
 }

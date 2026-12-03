@@ -87,5 +87,13 @@
  "model.name.litho": "L’impression",
  "model.name.fabline": "Les étapes de la ligne",
  "model.name.chip": "La puce au test",
- "model.name.tiers": "Le modèle des étages"
+ "model.name.tiers": "Le modèle des étages",
+ "model.name.mesh": "Le maillage de lumière",
+ "model.mesh.assumes.lossless": "Il ne perd aucune lumière : la table qu'il exécute est unitaire, donc chaque passage garde toute la puissance reçue.",
+ "model.mesh.assumes.gauss": "Les deux phases de chaque interféromètre s'écartent au hasard, selon une loi gaussienne, indépendamment de toutes les autres, de nouveau à chaque passage.",
+ "model.mesh.assumes.rect": "Les interféromètres suivent la disposition rectangulaire (Clements et al., 2016), chacun agissant sur deux guides voisins.",
+ "model.mesh.holds": "Il tient pour une table sans perte de lumière, avec des erreurs de phase petites et indépendantes ; les vraies puces perdent de la lumière et leurs erreurs dérivent ensemble. La table et sa graine sont des choix, jamais poussés.",
+ "model.in.noise": "Le bruit de phase",
+ "model.in.n": "Le nombre d'entrées",
+ "model.out.mesh.fidelity": "la proximité de la table exécutée avec celle demandée"
 }
