@@ -42,11 +42,12 @@ export const LAB_ALSO = {
 };
 /* the labs' own engines, imported by these labs alone (the crystal and the etch are stations of your chip's record,
    src/engines/stations.js, #505, and the tiers model its Package station, #500: core; the vote's engine, redundancy.js,
-   is read by its core question's card too, src/v2/qcpics1.js, #550: core) */
+   is read by its core question's card too, src/v2/qcpics1.js, #550: core; the light lab's mesh, mesh.js, is run by its
+   model card in src/engines/sensitivity.js, #844: core) */
 const LAB_ENGINES = { analog: ['analog'], corearch: ['corearch'], dies: ['dies'],
   evolve: ['evolve'], fabsteps: ['overlay', 'implant', 'semiconductor', 'junction'], grover: ['grover'], halt: ['halt'],
   rvpuzzles: ['rv'], search: ['search'], strands: ['bridge'], trigger: ['trigger'],
-  latch: ['latch'], sensor: ['sensor'], mesh: ['light'] };
+  latch: ['latch'], sensor: ['sensor'] };
 const labSections = labs => ['labs', ...new Set(labs.flatMap(l => LAB_ALSO[l] || []))];
 
 /* a view's or a lab's files → the sections that open them */

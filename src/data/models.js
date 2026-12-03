@@ -72,6 +72,15 @@ export const CARDS = {
     fixed: ['tiers', 'pitch', 'sink'],
     out: ['rise', 'need']
   },
+  /* the light mesh (src/engines/mesh.js, #844): a table of weights set on interferometers, the 4-input mesh at the lab's
+     2 degrees of phase noise; the table and its seed are choices */
+  mesh: {
+    assumes: ['model.mesh.assumes.lossless', 'model.mesh.assumes.gauss', 'model.mesh.assumes.rect'],
+    holds: 'model.mesh.holds',
+    keys: ['noise', 'n'],
+    fixed: ['table', 'seed'],
+    out: ['fidelity']
+  },
   /* the switch (src/engines/switch.js): an invented material's four dials, from where they start (silicon's values) */
   switch: {
     assumes: ['model.switch.assumes.compact', 'model.switch.assumes.room', 'model.switch.assumes.band'],
@@ -112,6 +121,3 @@ export const NOT_YET = [
   'errors', 'riscv', 'halt', 'thousand', 'search', 'listen', 'corearch', 'machine', 'plan', 'noise', 'lens', 'strands',
   'timing', 'rules', 'arch', 'floorplan', 'placer', 'latch', 'sensor', 'body', 'emerge', 'time'
 ];
-/* the mesh (src/engines/mesh.js, #827) waits for its card: a card needs its runner in src/engines/sensitivity.js, which
-   that change did not touch. On a line of its own, so the list above changes without it */
-NOT_YET.push('mesh');

@@ -112,7 +112,7 @@ test('the energy pair: one person at a time against a served batch, both compute
 });
 
 test('the engines your chip is designed and made by have cards, each key nudged through its engine and every output ranked', () => {
-  for (const id of ['design', 'chip', 'litho', 'fabline', 'tiers']) {
+  for (const id of ['design', 'chip', 'litho', 'fabline', 'tiers', 'mesh']) {
     assert.ok(CARDS[id] && !NOT_YET.includes(id), id + ' has a card and has left NOT_YET');
     const M = modelOf(id), S = M && M.sensitivity;
     assert.ok(S, id + ' computes from the lab\'s example');
@@ -139,4 +139,12 @@ test('the engines your chip is designed and made by have cards, each key nudged 
   assert.equal(R('tiers').need[0].key, 'rate', 'the links needed follow the bits a bond carries');
   assert.equal(R('tiers').rise.find(x => x.key === 'rate').swing, 0, 'and the heat does not');
   assert.equal(modelOf('litho').sensitivity.nudges.find(n => n.key === 'mirrors').hi.at, 12, 'the mirrors move one whole mirror');
+});
+
+test('the light mesh has a card: a quieter phase and a smaller mesh keep the table nearer the one asked for', () => {
+  const M = modelOf('mesh'), r = M.sensitivity.rank.fidelity;
+  assert.ok(!NOT_YET.includes('mesh') && M.keys.join() === 'noise,n');
+  assert.deepEqual(r.map(x => x.key).sort(), ['n', 'noise'], 'both inputs are ranked');
+  const lo = M.sensitivity.nudges.find(x => x.key === 'noise');
+  assert.ok(lo.lo.out.fidelity > M.sensitivity.base.fidelity && M.sensitivity.base.fidelity > lo.hi.out.fidelity, 'less noise, nearer');
 });

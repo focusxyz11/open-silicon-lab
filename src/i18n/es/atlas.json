@@ -87,5 +87,13 @@
  "model.name.litho": "La impresión",
  "model.name.fabline": "Los pasos de la línea",
  "model.name.chip": "El chip en la prueba",
- "model.name.tiers": "El modelo de capas"
+ "model.name.tiers": "El modelo de capas",
+ "model.name.mesh": "La malla de luz",
+ "model.mesh.assumes.lossless": "No pierde luz: la tabla que ejecuta es unitaria, así que cada pasada conserva toda la potencia recibida.",
+ "model.mesh.assumes.gauss": "Las dos fases de cada interferómetro se desvían al azar, de forma gaussiana e independiente de las demás, de nuevo en cada pasada.",
+ "model.mesh.assumes.rect": "Los interferómetros siguen la disposición rectangular (Clements et al., 2016), cada uno sobre dos guías vecinas.",
+ "model.mesh.holds": "Vale para una tabla que no pierde luz, con errores de fase pequeños e independientes; los chips reales pierden luz y sus errores derivan juntos. La tabla y su semilla son elecciones, nunca se empujan.",
+ "model.in.noise": "El ruido de fase",
+ "model.in.n": "El número de entradas",
+ "model.out.mesh.fidelity": "cuánto se acerca la tabla ejecutada a la pedida"
 }

@@ -36,6 +36,8 @@ import { euv, EUV_DEFAULTS, EUV_RANGE } from './litho.js';
 import { overlay, isoLimit, OVERLAY_DEFAULTS, OVERLAY_RANGE } from './fabline.js';
 import { dieOf } from './chip.js';
 import * as T from './tiers.js';
+import { meshFidelity } from './mesh.js';
+import { rad } from './paradigms.js';
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const isNum = v => typeof v === 'number' && Number.isFinite(v);
@@ -160,7 +162,16 @@ const tiersRun = {
   run: x => { const E = EX_PACK(), hot = Math.max(...T.heat(E.powers, E.B.footprint, E.B.s.cool, E.B.pack.sink, x.rb, x.rd)); return { rise: hot - T.T_COOL, need: T.links(E.S, x.rate).need }; }
 };
 
-export const RUNS = { path: pathRun, switch: switchRun, budget: budgetRun, design: designRun, litho: lithoRun, fabline: fablineRun, chip: chipRun, tiers: tiersRun };
+/* the light mesh (#844): the lab's 4-input mesh at 2 degrees of phase noise, the size a whole number and the noise in
+   degrees (the light lab's steps, mesh.js LIGHT_NOISES), its mean fidelity over the lab's 200 passes; its table and seed are choices */
+const meshRun = {
+  base: () => ({ noise: 2, n: 4 }),
+  range: k => (k === 'noise' ? [0, 10] : [2, 8]),
+  whole: k => k === 'n',
+  run: x => ({ fidelity: meshFidelity({ n: x.n, noise: rad(x.noise) }) })
+};
+
+export const RUNS = { path: pathRun, switch: switchRun, budget: budgetRun, design: designRun, litho: lithoRun, fabline: fablineRun, chip: chipRun, tiers: tiersRun, mesh: meshRun };
 
 /* A rival pair (models.js RIVALS): both sides run through the engine. Returns { alone, served, ratio (alone over
    served), differs, why, fact, at: { alone, served } (the values of the input that differs) } */

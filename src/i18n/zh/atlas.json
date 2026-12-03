@@ -87,5 +87,13 @@
  "model.name.litho": "光刻",
  "model.name.fabline": "产线的工序",
  "model.name.chip": "测试时的芯片",
- "model.name.tiers": "多层模型"
+ "model.name.tiers": "多层模型",
+ "model.name.mesh": "光网格",
+ "model.mesh.assumes.lossless": "它不损失光:所执行的表是幺正的,每一次通过都保留全部功率。",
+ "model.mesh.assumes.gauss": "每个干涉仪的两个相位都有随机偏差,服从高斯分布,彼此独立,每次通过都重新取值。",
+ "model.mesh.assumes.rect": "干涉仪按矩形方式排列(Clements 等,2016),每个作用于相邻的两条波导。",
+ "model.mesh.holds": "它适用于不损失光的表,相位误差小且彼此独立;真实芯片会损失光,误差也会一起漂移。表和它的种子是选择,不会被推动。",
+ "model.in.noise": "相位噪声",
+ "model.in.n": "输入的个数",
+ "model.out.mesh.fidelity": "所执行的表与所要的表有多接近"
 }
