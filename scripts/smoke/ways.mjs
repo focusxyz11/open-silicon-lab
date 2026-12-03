@@ -65,42 +65,41 @@ export default async function run() {
     await tp.close();
   }
   /* one way down through a chip (#230): the dive is the way down; the stack is the same level as made, reached along
-     the loop (Make in the bar, underlined beforehand), with the address and the bar saying Make, and along back
-     returns to the dive at the same level. Neither card offers a second way down, and an old address of the stack
+     the loop (← from Use: Ship and Test, where a gate is not drawn, carry it, and Make picks it up; the steps left the
+     bar in #806), and along back (→) returns to the dive at the same level. Neither card offers a second way down, and an old address of the stack
      is the same place. A page of its own, as it moves between views */
   S.at = 'ways stack'; { const tag = 'ways stack', sp = await browser3d.newPage({ viewport: { width: 1280, height: 800 } });
     sp.on('pageerror', e => problems.push(tag + ': ' + e.message));
     await sp.goto(base + 'index.html#/dive/gate');
     const ways = ui => [...document.querySelectorAll(ui + ' .dock [data-in], ' + ui + ' .wayin:not([hidden]) .wigo')].map(e => e.getAttribute('href') || 'row ' + e.dataset.rowgo);
-    await sp.waitForFunction(() => location.hash === '#/dive/gate' && !!document.querySelector('#loop [data-stage="make"].holds') && !!document.querySelector('#diveui .rail2 [aria-current][data-rail="gate"]'), null, { timeout: 90000, polling: 1000 })
-      .catch(() => problems.push(tag + ': at the dive\'s gate, the bar does not underline Make'));
+    await sp.waitForFunction(() => location.hash === '#/dive/gate' && !!document.querySelector('#diveui .rail2 [aria-current][data-rail="gate"]'), null, { timeout: 90000, polling: 1000 })
+      .catch(() => problems.push(tag + ': the dive did not open at the gate'));
     if ((await sp.evaluate(ways, '#diveui')).some(h => /^#\/chip\//.test(h))) problems.push(tag + ': the dive offers the stack as a way down');
-    await sp.waitForFunction(() => { if (location.hash === '#/dive/gate') { const b = document.querySelector('#loop [data-stage="make"]'); if (b) b.click(); }
-      const c = document.querySelector('#chipui .rail2 [aria-current]'), s = document.querySelector('#loop [aria-current]');
-      return location.hash === '#/chip/2/build' && !document.getElementById('chipui').hidden && !!c && c.dataset.rail === 'gate' && !!s && s.dataset.stage === 'make' && /Print/.test(document.querySelector('#chipui .dock').textContent); }, null, { timeout: 90000, polling: 2000 })
-      .catch(() => problems.push(tag + ': along to Make from the dive\'s gate does not land on the gate as made, with the address and the bar saying Make'));
+    await sp.waitForFunction(() => { if (location.hash !== '#/chip/2/build') document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }));
+      const c = document.querySelector('#chipui .rail2 [aria-current]');
+      return location.hash === '#/chip/2/build' && !document.getElementById('chipui').hidden && !!c && c.dataset.rail === 'gate' && /Print/.test(document.querySelector('#chipui .dock').textContent); }, null, { timeout: 90000, polling: 2500 })
+      .catch(() => problems.push(tag + ': along to Make from the dive\'s gate (← ← ←) does not land on the gate as made'));
     /* the stack's only way down is its own next level; no flat dive beside it */
     const inStack = await sp.evaluate(ways, '#chipui');
     if (!inStack.length || inStack.some(h => !/^row /.test(h))) problems.push(tag + ': the gate as made offers another way down: ' + inStack.join(', '));
     if (/flat dive/i.test(await sp.textContent('#chipui').catch(() => ''))) problems.push(tag + ': the stack still offers the flat dive');
-    if (!(await sp.$('#loop [data-stage="use"].holds'))) problems.push(tag + ': in the stack, the bar does not underline Use');
-    await sp.waitForFunction(() => { if (location.hash === '#/chip/2/build') { const b = document.querySelector('#loop [data-stage="use"]'); if (b) b.click(); }
-      const c = document.querySelector('#diveui .rail2 [aria-current]'), s = document.querySelector('#loop [aria-current]');
-      return location.hash === '#/dive/gate' && !document.getElementById('diveui').hidden && !!c && c.dataset.rail === 'gate' && !!s && s.dataset.stage === 'use'; }, null, { timeout: 90000, polling: 2000 })
-      .catch(() => problems.push(tag + ': along back to Use from the gate as made does not return to the dive\'s gate'));
+    await sp.waitForFunction(() => { if (location.hash !== '#/dive/gate') document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
+      const c = document.querySelector('#diveui .rail2 [aria-current]');
+      return location.hash === '#/dive/gate' && !document.getElementById('diveui').hidden && !!c && c.dataset.rail === 'gate'; }, null, { timeout: 90000, polling: 2500 })
+      .catch(() => problems.push(tag + ': along back to Use from the gate as made (→ → →) does not return to the dive\'s gate'));
     /* an old address of the stack still opens it, and the address then says where you are */
     await sp.evaluate(() => { location.hash = '#/chip/1'; });
-    await sp.waitForFunction(() => location.hash === '#/chip/1/build' && !!document.querySelector('#chipui .rail2 [aria-current][data-rail="block"]') && ((document.querySelector('#loop [aria-current]') || {}).dataset || {}).stage === 'make', null, { timeout: 90000, polling: 1000 })
-      .catch(() => problems.push(tag + ': an old address of the stack does not open the block as made, saying Make'));
+    await sp.waitForFunction(() => location.hash === '#/chip/1/build' && !!document.querySelector('#chipui .rail2 [aria-current][data-rail="block"]'), null, { timeout: 90000, polling: 1000 })
+      .catch(() => problems.push(tag + ': an old address of the stack does not open the block as made'));
     await sp.close(); }
   /* along keeps the level round the loop (#368): → from the dive's gate (Use) wraps round to the Lab (Open), where there
-     is no gate, and says what comes next (the bar underlines Design, the card offers the gate as designed); the next →
+     is no gate, and says what comes next (the card offers the gate as designed); the next →
      picks the gate up again in the studio, on the die as designed (#506). And → at the end of the line and of the studio goes where Next says */
   S.at = 'ways round'; { const tag = 'ways round', rp = await browser3d.newPage({ viewport: { width: 1280, height: 800 } }), wait = { timeout: 90000, polling: 2000 };
     rp.on('pageerror', e => problems.push(tag + ': ' + e.message));
     await rp.goto(base + 'index.html#/dive/gate');
     await rp.waitForFunction(() => { if (location.hash === '#/dive/gate' && document.querySelector('#diveui .rail2 [aria-current][data-rail="gate"]')) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
-      return location.hash === '#/place/lab' && !!document.querySelector('#loop [data-stage="design"].holds') && !!document.querySelector('#sheet:not([hidden]) .around [data-key="next"][href="#/studio/gate"]'); }, null, wait)
+      return location.hash === '#/place/lab' && !!document.querySelector('#sheet:not([hidden]) .around [data-key="next"][href="#/studio/gate"]'); }, null, wait)
       .catch(() => problems.push(tag + ': → from the dive\'s gate does not wrap round to the Lab with the gate as designed offered next'));
     await rp.waitForFunction(() => { if (location.hash === '#/place/lab' && document.querySelector('#sheet:not([hidden]) .around [data-key="next"]')) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
       return location.hash === '#/studio/gate'; }, null, wait)

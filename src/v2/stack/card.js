@@ -142,12 +142,7 @@ export function wear(V, host, view, o = {}) {
     if (up) { up.setAttribute('href', F.up.href); up.setAttribute('aria-label', F.up.label); }
     if (crumbs) crumbs.innerHTML = F.path.slice(first ? 2 : 1).map((p, i) => (i ? '<span aria-hidden="true">›</span>' : '') + (p.href ? '<a href="' + esc(p.href) + '">' + esc(p.label) + '</a>' : '<b>' + esc(p.label) + '</b>')).join('');
     if (first && crumbs) crumbs.insertAdjacentHTML('afterbegin', '<a href="#/">' + esc(t('frame2.backFirst')) + '</a><span aria-hidden="true">›</span>');
-    unlit();
   }
-  /* the loop in the bar lights no stage while the stack is reached from the first page: it is not the Lab's Use */
-  const loop = document.getElementById('loop');
-  const unlit = () => { if (first && !el.hidden && loop) loop.querySelectorAll('[data-stage][aria-current]').forEach(b => b.removeAttribute('aria-current')); };   /* i18n-ok: a selector */
-  if (loop && typeof MutationObserver === 'function') new MutationObserver(unlit).observe(loop, { childList: true, subtree: true });
   /* the ladder alone: the genes and the dock (fifty years of polish, the agents) wait one step away */
   const parts = () => [host.querySelector('.sk-genes'), host.querySelector('.sk-dock')].filter(Boolean);
   const showWhole = on => { parts().forEach(p => { p.style.display = on ? '' : 'none'; }); again(); };

@@ -417,7 +417,7 @@ export function createHold(host, ctx = {}) {
   const bar = () => document.querySelector('.bar');
   return {
     show() { host.hidden = false; host.style.scrollBehavior = 'auto';
-      const b = bar(), lp = b && b.querySelector('#loop'); if (lp && top.parentNode !== b) lp.after(top); if (b) b.prepend(skip);
+      const b = bar(), lp = b && b.querySelector('#barnow'); if (lp && top.parentNode !== b) lp.after(top); if (b) b.prepend(skip);
       LIVE.on = true; fit(); chipState(); loop(true); idleTouch(); fromAddr(); if (frM) frM.fill(story);
       return prepare().then(() => { if (LIVE.on) fit(); }); },
     hide() { endIntro(); host.hidden = true; LIVE.on = false; loop(false); setHolding(false); top.remove(); skip.remove(); clearTimeout(sayTm); }

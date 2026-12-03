@@ -6,7 +6,7 @@
    (.b-stage, the chip under a camera: .d-world); the story scrolls over it (.b-story, its cards). */
 .home.holdhome{padding-top:0;background:var(--bg);overscroll-behavior:contain;overflow-anchor:none;scrollbar-width:none}
 .home.holdhome::-webkit-scrollbar{display:none}
-body.firstpage .bar .loop{display:none}
+body.firstpage .bar .barnow{display:none}
 .hbar{--u:1px;--mid:var(--muted);--hair:var(--line);--red:#e5401a;--paper:var(--bg);flex:1;min-width:0;display:flex;align-items:center;gap:18px;padding:0 6px 0 10px}
 .hbar button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 .hold{--paper:var(--bg);--red:#d63a14;--mid:var(--muted);--hair:rgba(40,60,90,.2);--soft:rgba(22,32,46,.05);--plate:#ecf1f7;--card:rgba(244,247,251,.86);--go:var(--accent);--u:1px;--barH:calc(var(--u)*52)}

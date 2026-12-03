@@ -196,10 +196,6 @@ export function create() {
     if (!cell || !phone()) { P.hidden = true; pickCell = null; return; }
     pickCell = cell.dataset.cell; cell.classList.add('picked'); const [r, st] = pickCell.split('.');
     P.innerHTML = '<p class="kicker">' + esc(rowName(r)) + ' · ' + esc(t('loop.stage.' + st)) + '</p><div class="wm-pc">' + cell.innerHTML + '</div>'; P.hidden = false; }
-  /* the bar's stage, hovered: the cell where along would land from where you were (src/v2/app.js) */
-  V.mapPreview = stage => { const g = V.page.querySelector('.cwmap .wm-world'); if (!g || V.page.hidden) return; g.querySelectorAll('.wm-cell.pv').forEach(c => c.classList.remove('pv'));
-    const from = cameFrom(); if (!stage || !from) return; const to = Focus.alongFrom(from, stage); if (!to) return; const f = Focus.focusOf(to); if (!f.stage) return;
-    const c = g.querySelector('.wm-cell[data-cell="' + cellKey(f.rung === 'world' || !f.rung ? 'world' : f.rung, f.stage) + '"]'); if (c) c.classList.add('pv'); };
   V.page.addEventListener('click', e => {
     if (!e.target.closest('.cwmap')) return;
     const sb = e.target.closest('[data-wmsure]'); if (sb) { sureOn = !sureOn; const m = V.page.querySelector('.cwmap'); m.classList.toggle('sure', sureOn); sb.setAttribute('aria-pressed', String(sureOn)); m.querySelector('.wm-sk2').hidden = !sureOn; return; }

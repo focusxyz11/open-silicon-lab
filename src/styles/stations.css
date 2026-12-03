@@ -329,7 +329,3 @@ button.bk-pin { cursor: pointer; }
 @container (max-width: 480px) { .bk-tag.g, .bk-tag.c { font-size: 9px; }
 }
 
-/* the phone's bar: the loop keeps every stage in sight beside Your log */
-@media (max-width: 720px) {
-  .loop button { padding: 12px 5px; }
-}

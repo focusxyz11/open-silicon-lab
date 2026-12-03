@@ -15,8 +15,9 @@ simpler design it gets instead, and whether that is built.
   every thing). A shorter phone word is a word of its own in `src/i18n/`, not a cut sentence.
 - **Desktop untouched.** A phone design lives in a phone media query (`max-width: 720px`, or narrower where a sheet
   already uses 560 or 420 px) or a phone branch of the view (`phone()` in `src/v2/frame2.js`). Nothing changes at 1280 px.
-- What every view keeps on a phone: the bar (the logo, the loop, Break it ⚑, the three ways in as their marks alone, the
-  language where the page is translated, day or night), no sideways scrolling, and its main control on screen.
+- What every view keeps on a phone: the bar (the logo, *Reading* while you read, Break it ⚑, the three ways in as their marks
+  alone, the language where the page is translated, day or night; the chip-life steps left the bar on 3 December
+  2026, #806), no sideways scrolling, and its main control on screen.
 
 Checked at 390 × 844 by touch, in day and night: by hand on 29 November 2026 (#586), and on every run by the smoke
 section `explore-phone` (`phoneViews`: no sideways scrolling, the main control on screen and uncovered, Break it in the
@@ -52,6 +53,7 @@ bar), with the instruments' words checked by `readable`.
 ## The bar on a phone
 
 The bar fits itself (`fitBar` in `src/v2/frame2.js`): where there is no room, the ways in are their marks alone, then
-Reading is its mark, then the stage lit is its dot. On 29 November the first step moved into `base.css` for every phone
-(the ways in are always their marks alone at 560 px and under), and a loop with no stage lit (the blueprint, the map of
-stations) closes up its dots, because those pages do not load `frame.css`.
+Reading is its mark. On 29 November the first step moved into `base.css` for every phone (the ways in are always their
+marks alone at 560 px and under). Since the six chip-life steps left the bar (3 December 2026, #806) the phone's bar
+is the same as the desktop's, only narrower: the logo, Break it, the ways in as marks and day or night, with *Reading*
+beside the logo on a reading page; nothing is left out on purpose any more.

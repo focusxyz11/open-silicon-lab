@@ -45,7 +45,6 @@
 .dochip.done { border-color: var(--line); background: transparent; }
 .dochip.engine { border-style: dashed; border-color: var(--muted); background: transparent; }
 .plot3.guard { border-style: solid; border-color: var(--good); background: var(--panel-solid); }
-.loop li { position: relative; display: flex; align-items: center; }
 /* the first card: one sentence and the way to follow the chip, where every card sits */
 .hero { left: 50%; bottom: 20px; width: min(760px, calc(100% - 32px)); max-width: none; transform: translateX(-50%); border-radius: 22px; padding: 18px 22px 16px; }
 .hero.away { transform: translate(-50%, 16px); }
@@ -296,10 +295,6 @@ button.opens { width: 100%; text-align: left; border: 0; border-left: 3px solid 
 .stl button { display: grid; justify-items: center; gap: 6px; padding: 0; border: 0; background: none; cursor: pointer; color: var(--muted); font: 500 12px var(--sans); max-width: 100%; }
 .stl button:hover, .stl button:focus-visible { color: var(--ink); }
 .stl button[aria-current] { color: var(--ink); font-weight: 700; }
-/* the phone's bar: the loop keeps every stage in sight beside Your log */
-@media (max-width: 720px) {
-  .loop button { padding: 12px 5px; }
-}
 
 .lsnstates .chipb[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
 .lsnlayer svg { display: block; width: 1000px; height: 1000px; overflow: visible; }

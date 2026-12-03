@@ -117,7 +117,7 @@ export default async function run() {
     if (side > 1) problems.push(tag + ': the page scrolls sideways by ' + side + ' px');
     await pp.close(); }
   /* a narrow phone in 3D (#275): the names on the gate keep apart (src/v2/kit3d.js), none covering another nor the
-     frame's own things; on a reading page Your log does not cover the loop's dots */
+     frame's own things; on a reading page the ways in do not cover Reading in the bar */
   { const tag = 'frame phone names', np = await browser3d.newPage({ viewport: { width: 360, height: 780 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' }); np.on('pageerror', e => problems.push(tag + ': ' + e.message));
     await np.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } });
     await np.goto(base + 'index.html#/dive/gate');
@@ -129,9 +129,9 @@ export default async function run() {
       return N.length >= 3 && N.every((a, i) => N.every((b, j) => i === j || !cross(a, b)) && K.every(k => !cross(a, k))); }, null, { timeout: 90000, polling: 1000 })
       .catch(() => problems.push(tag + ': on a phone, names on the gate cover each other or the frame'));
     await np.waitForFunction(() => { if (location.hash !== '#/w/fail') location.hash = '#/w/fail';
-      const bar = document.querySelector('.bar.f2reading'), ol = bar && bar.querySelector('.loop ol'), log = document.getElementById('ways'); if (!ol || !log) return false;
-      const L = ol.getBoundingClientRect(), G = log.getBoundingClientRect(), loop = bar.querySelector('.loop'); return L.right <= G.left && loop.scrollWidth <= loop.clientWidth + 1; }, null, { timeout: 30000, polling: 1000 })
-      .catch(() => problems.push(tag + ': on a reading page, the ways in cover the loop\'s dots'));
+      const bar = document.querySelector('.bar.f2reading'), rk = bar && bar.querySelector('.barnow .f2rk'), log = document.getElementById('ways'); if (!rk || !log) return false;
+      const R = rk.getBoundingClientRect(), G = log.getBoundingClientRect(), now = bar.querySelector('.barnow'); return R.width > 0 && R.right <= G.left && now.scrollWidth <= now.clientWidth + 1 && !bar.querySelector('[data-stage]'); }, null, { timeout: 30000, polling: 1000 })
+      .catch(() => problems.push(tag + ': on a reading page, the ways in cover Reading in the bar'));
     await np.close(); }
   /* the gate on a phone (#436): framed closer, so it spans most of the width, and its names stand above and below it,
      never on it. Each name's point is on its part at the plan's edge (gate3d.js narrow.anchors), so the points span the
@@ -155,7 +155,7 @@ export default async function run() {
     }
     await gp.close(); }
   /* Read (#273): a question's page is a reading page in the frame, a column of about 70 characters at 18 to 18.5 px
-     with its picture pinned beside it (first on a phone, under the title); the bar says Reading and lights no stage;
+     with its picture pinned beside it (first on a phone, under the title); the bar says Reading (it holds no stages, #806);
      the way back leads to where you came from (here, your log) */
   for (const [w, h] of [[1280, 800], [390, 844]]) {
     const tag = 'frame read ' + w, rp = await browser.newPage({ viewport: { width: w, height: h } }); rp.on('pageerror', e => problems.push(tag + ': ' + e.message));
@@ -163,12 +163,12 @@ export default async function run() {
     await rp.goto(base + 'index.html#/log');
     await rp.waitForFunction(() => { if (location.hash !== '#/w/fail' && document.querySelector('#page:not([hidden]) [data-jump]')) location.hash = '#/w/fail';
       const page = document.querySelector('#page.f2rd:not([hidden])'), art = page && page.querySelector('.f2read.world'), col = art && art.querySelector('.f2col'), pic = art && art.querySelector('.f2pic'), head = art && art.querySelector('.f2rhead'), p = col && col.querySelector('p');
-      const bar = document.querySelector('.bar.f2reading'), rk = bar && bar.querySelector('.loop .f2rk'), back = page && page.querySelector('.f2back');
+      const bar = document.querySelector('.bar.f2reading'), rk = bar && bar.querySelector('.barnow .f2rk'), back = page && page.querySelector('.f2back');
       if (!col || !pic || !head || !p || !rk || !back) return false;
       const fs = parseFloat(getComputedStyle(p).fontSize), C = col.getBoundingClientRect(), P = pic.getBoundingClientRect(), H = head.getBoundingClientRect(), ch = C.width / (fs * 0.5);
       const placed = innerWidth > 720 ? P.right <= C.left && getComputedStyle(pic).position === 'sticky' && P.top >= 60 && P.bottom <= innerHeight + 1 : P.top >= H.bottom - 1 && C.top >= P.bottom - 1;
-      return fs >= 18 && fs <= 18.5 && (innerWidth <= 720 || (ch >= 60 && ch <= 80)) && placed && !!rk.textContent.trim() && !bar.querySelector('.loop [aria-current]') && back.getAttribute('href') === '#/log'; }, null, { timeout: 60000, polling: 1000 })
-      .catch(() => problems.push(tag + ': a question\'s page is not a reading column of about 70 characters at 18 to 18.5 px with its picture beside it (first on a phone), the bar saying Reading with no stage lit and a way back to the log'));
+      return fs >= 18 && fs <= 18.5 && (innerWidth <= 720 || (ch >= 60 && ch <= 80)) && placed && !!rk.textContent.trim() && !bar.querySelector('[data-stage]') && back.getAttribute('href') === '#/log'; }, null, { timeout: 60000, polling: 1000 })
+      .catch(() => problems.push(tag + ': a question\'s page is not a reading column of about 70 characters at 18 to 18.5 px with its picture beside it (first on a phone), the bar saying Reading and a way back to the log'));
     const side = await rp.evaluate(() => Math.max(document.documentElement.scrollWidth - innerWidth, (() => { const p = document.querySelector('#page'); return p ? p.scrollWidth - p.clientWidth : 0; })()));
     if (side > 1) problems.push(tag + ': the page scrolls sideways by ' + side + ' px');
     await rp.close(); }
