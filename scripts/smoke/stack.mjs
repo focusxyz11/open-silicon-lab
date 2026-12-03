@@ -573,8 +573,10 @@ async function ledgerFork() {
       if (v.A.novelty(v.S.g) < 2) { v.setGene('carrier', 'spikes'); v.setGene('told', 'events'); return null; }
       if (!el) { const g = v.S.A.g, option = v.A.OPTIONS.shape.find(o => o !== g.shape);
         v.ask([{ id: '2026-12-03-try-smoke-fork-a1b2', kind: 'try', by: 'Smoke agent', made: 'ai', ai: 'A smoke test fixture, proposed by no model.', facts: { fork: { of: 'none', at: 1, gene: 'shape', option, from: v.A.keyOf(g) } } }]); return null; }
-      const r = el.getBoundingClientRect();
-      return { text: el.textContent, option: v.proposals().find(p => p.ledger) && v.proposals().find(p => p.ledger).option, engine: v.proposals().filter(p => !p.ledger).length, inView: r.left >= 0 && r.right <= innerWidth + 1 && r.width > 0 }; }, null, { timeout: 40000, polling: 600 }).then(x => x.jsonValue(), () => null);
+      /* in sight: slid into the hand's row if the row slides, the row inside the window */
+      el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      const r = el.getBoundingClientRect(), hand = el.parentNode.getBoundingClientRect();
+      return { text: el.textContent, option: v.proposals().find(p => p.ledger) && v.proposals().find(p => p.ledger).option, engine: v.proposals().filter(p => !p.ledger).length, inView: r.width > 0 && r.left >= hand.left - 1 && r.right <= hand.right + 1 && hand.left >= -1 && hand.right <= innerWidth + 1 }; }, null, { timeout: 40000, polling: 600 }).then(x => x.jsonValue(), () => null);
     if (!card) { problems.push(tag + ': asking the agents with a ledger fork at your recipe does not show its card'); await fp.close(); continue; }
     if (!/Smoke agent/.test(card.text) || !/smoke test fixture/.test(card.text) || !card.engine || !card.inView) problems.push(tag + ': the ledger\'s fork does not name who proposed it and how AI was used beside the engine\'s forks: ' + JSON.stringify(card));
     /* Take it: the same fork as an engine's (redone until the recipe has the fork's option) */
