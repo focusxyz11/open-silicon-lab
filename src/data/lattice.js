@@ -34,14 +34,14 @@ export const PLACED = [
   ['go:side', 'everyday', 'physics'],
   /* silicon */
   ['ch:crystal', 'silicon', 'physics'], ['ch:too-hot', 'silicon', 'physics'], ['ch:furnace', 'silicon', 'physics'], ['ch:shallow', 'silicon', 'physics'],
-  ['ch:litho-finest', 'silicon', 'physics'], ['ch:euv-1000', 'silicon', 'physics'], ['ch:grover', 'silicon', 'physics'],
+  ['ch:litho-finest', 'silicon', 'physics'], ['ch:euv-1000', 'silicon', 'physics'], ['ch:grover', 'silicon', 'physics'], ['ch:settle', 'silicon', 'physics'],
   ['lv:datacentre/atom', 'silicon', 'physics'], ['lv:quarry/crystal', 'silicon', 'physics'], ['lv:fab/implant', 'silicon', 'physics'],
   ['ch:transistor', 'silicon', 'switch'], ['ch:noise', 'silicon', 'switch'], ['ch:noise-big', 'silicon', 'switch'], ['ch:reversible', 'silicon', 'switch'],
   ['ch:etch', 'silicon', 'switch'], ['ch:bottom', 'silicon', 'switch'],
   /* one way through (#683): the p-n junction, the first one-way door a switch is made of */
   ['ch:diode', 'silicon', 'switch'],
   ['lv:datacentre/switch', 'silicon', 'switch'], ['lv:fab/etch', 'silicon', 'switch'], ['lv:fab/deposit', 'silicon', 'switch'],
-  ['ch:vote', 'silicon', 'logic'], ['ch:prove', 'silicon', 'logic'], ['ch:evolve', 'silicon', 'logic'], ['ch:flaky', 'silicon', 'logic'],
+  ['ch:vote', 'silicon', 'logic'], ['ch:prove', 'silicon', 'logic'], ['ch:evolve', 'silicon', 'logic'], ['ch:flaky', 'silicon', 'logic'], ['ch:chain', 'silicon', 'logic'],
   ['ch:search', 'silicon', 'logic'], ['ch:maskof', 'silicon', 'logic'], ['ch:vias', 'silicon', 'logic'],
   ['ch:latch', 'silicon', 'logic'],
   ['lv:datacentre/gate', 'silicon', 'logic'], ['lv:studio/logic', 'silicon', 'logic'], ['lv:studio/gates', 'silicon', 'logic'], ['lv:fab/print', 'silicon', 'logic'],

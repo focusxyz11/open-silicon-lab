@@ -54,7 +54,7 @@ export const AREAS = {
   /* an architecture's needs and genes go with the ledger, whose record names them */
   design: ['design', 'bench', 'build', 'ledger', 'api', 'core', 'ar.need', 'ar.gene'],
   labs: ['td', 'tier', 'trg', 'bet', 'aib', 'agent', 'srv', 'ana', 'ckp', 'rv', 'er', 'cim', 'grv', 'semi', 'imp', 'ovl', 'eu',
-    'lt', 'cz', 'fl', 'mo', 'rd', 'evolve', 'xray', 'xr', 'gauge', 'carch',
+    'lt', 'cz', 'fl', 'mo', 'rd', 'vote', 'evolve', 'xray', 'xr', 'gauge', 'carch',
     'pb', 'th', 'srch', 'halt',
     /* spiking neurons and light (#322) */
     'spk', 'lgt',
@@ -73,7 +73,9 @@ export const AREAS = {
     /* a gallery of frontier ideas, and which machine fits which job (waiting for a view, src/data/waiting-words.json) */
     'para',
     /* one way through, the p-n junction (#683) */
-    'jn'],
+    'jn',
+    /* coupled spins that settle store memories (#803) */
+    'settle'],
   blueprint: ['bp'],
   /* Hold, the first page (src/v2/hold.js) */
   hold: ['hd'],

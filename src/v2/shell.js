@@ -43,17 +43,10 @@ export function logRoute(move, now, then) { const was = focusAt; focusAt = now;
   needFocus(then).then(m => { V.focus = m.focusOf(now); if (was == null) return;
     V.routes.push({ from: was, to: now, move, route: m.routeFor(move === 'turn' ? 'along' : move, m.focusOf(was), V.focus) }); if (V.routes.length > 40) V.routes.shift(); }).catch(() => { /* fetched again on the next route */ }); }
 if (typeof window !== 'undefined') window.__focus = { now: () => V.focus, routes: () => V.routes.slice(), of: h => (F.m ? F.m.focusOf(h) : null), ready: () => needFocus().then(() => true) };
-/* where along would land, in words (Focus.previewOf): the bar's stage says it before you take it (#578). A level is named
-   by the dive's own word for it (depth.<level>.name, in core.json in every language); the machine's is the word the
-   stack names its rung with (sk.machine), so the shell needs none of the stack's area (#616) */
-export const landsWords = P => { if (!P) return null; const v = { stage: t('loop.stage.' + P.stage), as: t('loop.as.' + P.stage) };
-  if (P.place) v.place = t('map.' + P.place + '.t'); if (P.level) v.level = t('depth.' + P.level + '.name'); if (P.view) v.view = t('loop.view.' + P.view);
-  return t('loop.pv.' + P.kind, v) + (P.carry ? '. ' + t('loop.pv.carry', { level: t('depth.' + P.carry + '.name') }) : ''); };
-/* the bar: on the Map, a stage pointed at lights the cell where along would land (src/v2/glue/pages.js mapPreview); and
-   the Map is the world pulled back (#578): from any view one zoom out, the view closing into the cell where you were */
-export function wireBar(loop, mapBtn, hereAddr, partsOf) {
-  const pv = s => V.mapPreview && V.mapPreview(s), on = e => { const s = e.target.closest && e.target.closest('[data-stage]'); pv(s ? s.dataset.stage : null); };
-  loop.addEventListener('mouseover', on); loop.addEventListener('focusin', on); loop.addEventListener('mouseleave', () => pv(null)); loop.addEventListener('focusout', () => pv(null));
+/* the bar's Map: the world pulled back (#578), from any view one zoom out, the view closing into the cell where you
+   were. (The bar held the chip-life steps until 3 December 2026, #806; where along would land, Focus.previewOf, waits
+   for the loop's new form, #807: its words wait in src/data/waiting-words.json) */
+export function wireBar(mapBtn, hereAddr, partsOf) {
   mapBtn.title = t('loop.mapOut'); mapBtn.setAttribute('aria-label', t('loop.mapOut'));
   mapBtn.addEventListener('click', e => { if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || !F.m) return; const to = F.m.mapOf(hereAddr());
     if (partsOf(location.hash)[0] === 'log') return; e.preventDefault(); V.nextMove = 'out'; location.hash = to; });

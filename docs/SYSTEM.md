@@ -80,10 +80,10 @@ things inside a place follow each other in time they are **steps**; where one is
 | Move | Means | Touch and mouse | Keys |
 | --- | --- | --- | --- |
 | **In · out** | scale: into the part in view, or up to the level above | scroll, pinch, tap the part, the rail, ↑ top left (on the island it leads to the world around it) | ↓ ↑; Escape goes out |
-| **Along** | the chip's life: another stage, keeping your level where that level exists there; on a row of steps, the step before or after | the loop in the bar; *Next* in a place's card; swipe on the line | ← → |
+| **Along** | the chip's life: another stage, keeping your level where that level exists there; on a row of steps, the step before or after | the island's places round the loop; *Next* in a place's card; swipe on the line (the bar held the six steps until #806) | ← → |
 
 Along holds the depth (`alongTo`, tested for every level): a gate in use → the gate being printed → the gates you
-designed. A stage that will keep your level is underlined in the bar. Where a level does not exist at a stage,
+designed. Where a level does not exist at a stage,
 along lands at that stage's place on the island. `TWINS` in the atlas says which level is which at each stage.
 
 | Level | Designed (studio) | Made (factory) | Used (dive) |
@@ -205,16 +205,14 @@ window of text:
 - **The phone sheet**: on a phone the card is a sheet at three heights (a peek that shows the whole question, half,
   full); in Do the controls stay in it under the instrument; notices go into it and never cover the picture.
 - **Read**: a question's page, the questions, machines and your log are a reading page in the frame, a column of about
-  70 characters at 18 to 18.5 px with its picture pinned beside it (first on a phone); the bar says *Reading* and
-  lights no stage, and a way back leads to where you came from.
+  70 characters at 18 to 18.5 px with its picture pinned beside it (first on a phone); the bar says *Reading*, and a way back leads to where you came from.
 
 One type scale: titles and the question in Besley, everything read in Atkinson Hyperlegible Next and never below
 15 px, names on the picture 14 px, figures in Martian Mono. The parts of the frame:
 
 - **The scene** fills the screen. A part's name sits on the part; a figure is a reading on the part; a question is a
   mark on the part. Words are HTML over projected points, never drawn into the scene.
-- **Two rails** say where you are, one for each move: the loop in the bar (the stage lit; a tap moves along) and
-  the levels at the side (a tap moves in or out), each with its rough size (Rack · 2 m, Chip · 2 cm, Switch · 50 nm:
+- **The rail** says where you are: the levels at the side (a tap moves in or out), each with its rough size (Rack · 2 m, Chip · 2 cm, Switch · 50 nm:
   `sizeOf` in the atlas, from the depths' own `m`); while the view moves between two levels, the card says how many
   times closer the next one is (on a phone, where the rail is hidden, the card says the level's size at rest). The
   way out is top left, with the place's name. A live goal may sit top right. Nothing at the edges holds a paragraph.
@@ -237,7 +235,10 @@ One type scale: titles and the question in Besley, everything read in Atkinson H
   **Ask** lists the questions at the level, what people and agents asked there, and shows the questions as marks
   on their parts. Do and Ask are filled from the atlas, so a view gets them by saying which level it shows.
 
-**The bar.** It never hides: the lab's mark (home), the loop, *Your log*, the theme. There is no menu of sections
+**The bar.** It never hides: the lab's mark (home), Break it, the three ways in (the island, the Map, your stack),
+GitHub, the language and the theme; while you read it says *Reading*. The six chip-life steps (Open → Use) stood in
+it until 3 December 2026, when the owner took them off (#806, kept on `claude/before-bar-2026-12`): the loop is met
+on the island and the Map, and *along* is the keys and the island's next stop. There is no menu of sections
 (the comparison behind `?menu=1` was retired on 26 November 2026, #384).
 One reading page is opened on purpose: **your log** (`#/log`: a jump to any place, level or challenge by name,
 also on the `/` key; what is next for your chip; the questions you met; the challenges by step). The commons has no page: **the Lab's inside**
@@ -344,7 +345,7 @@ four sums after every tap, and one tap fixes it (the design engine still decides
 text). The voter and the full adder play the same way, with a tray of pieces where a gate is not enough (`TAPS` in
 `src/v2/game.js`; a test checks each has exactly one winning tap). Everything you do answers: a wrong check shakes, a row that turns right flashes, a gauge that reaches its
 target pops, a win bursts in the dock while the island grows where it happened and the camera leans in
-(`map.punch`), the stage in the bar bumps and counts one up, and your log glows. Your chip stands at the stage you are
+(`map.punch`), the place's count on the island goes down, and the Map in the bar glows (your log there counts each step). Your chip stands at the stage you are
 looking at, and its pin pulses. With reduced motion none of it moves.
 
 Text has a budget: about one sentence per story step, one line per card. Longer reading (notes, sources, the full
@@ -386,9 +387,9 @@ step(), doList() } from the frame.
   at 18.25 px, its picture pinned beside it on a desktop (at the left, where the stage is in Do) and first on a
   phone, under the title. The words can try the picture: a button marked data-f2try brings it into view and to the
   hand, and a part marked data-f2x="<id>" in the words lights the same mark in the picture, and back. The bar says
-  you are reading and lights no stage; a way back leads to where you came from. A page says what its picture is with
-  readHtml({ head, picture, text }); the shell needs no hook: each time it draws the page or the bar, boot()'s
-  watchers wear them the new way (readPage, bar).
+  you are reading (bar(), in its slot #barnow, on every change of address); a way back leads to where you came from.
+  A page says what its picture is with readHtml({ head, picture, text }); the shell needs no hook: each time it draws
+  the page, boot()'s watcher wears it the new way (readPage).
 ```
 
 ## 4b. How true: one mark for how far a picture goes
@@ -492,7 +493,7 @@ and it is drawn in the one world, not on a separate page.
 - **A question:** a stop at its depth (`src/data/weave.js`); every view of that level shows it.
 - **A challenge:** `CHALLENGES` with its place and level (`docs/WORLD.md`).
 - **A story:** data in `src/v2/stories.js`, its home in `STORIES`; it drives an existing scene.
-- **A place or an island:** give it a stage of the loop (`PLACE_STAGE` in `src/engines/way.js`); the bar and the
+- **A place or an island:** give it a stage of the loop (`PLACE_STAGE` in `src/engines/way.js`); along, the Map and the
   cards need nothing else.
 - **A view:** only one of the six kinds, wearing the frame. A new kind needs a reason this document can take.
 - **Its mark:** a new challenge, level of the dive, lens or machine claim gets its mark of how true it is in
@@ -510,11 +511,11 @@ and it is drawn in the one world, not on a separate page.
 | Dive | the earlier site's flat zoom in the frame (`#/dive/<depth>`), chip to atom, giving way at a level to its model in 3D where one is drawn (the chips as reliefs, the wafer, the boards, the gate, the switch, the atom; `L3` in `src/v2/glue/flat.js`), the flat drawing the fallback; the flight goes on into it |
 | Line | the earlier site's factory in the frame (`#/line/<step>`): a wafer travelling between the machines, step by step; your design at printing, etching and wiring |
 | Bench | the studio in the frame (`#/bench/<level>[/<challenge>]`): one design of your own, live on a surface laid over the step's square (`src/v2/bench.js`): pick a piece at the job, write it at describe, scrub the waves at check, flip inputs at gates, drag cells at layout, peel the masks; a challenge played there uses the same surface (as its instrument in Do mode); masks lead to the line |
-| Along | `src/engines/way.js`: from the loop in the bar and the ← → keys; holds the level through used, made and designed |
+| Along | `src/engines/way.js`: from the ← → keys and the island's next stop (the bar's steps until #806); holds the level through used, made and designed |
 | One look | the flat views and the line's machines in the 3D views' palette and light |
 | Everything inside | every place's levels, every question and the supply map open in the chip world's own views |
 | Questions inside | every question's trail walks through the chip world's own views; none leads to the earlier site |
 | First minute | the intro shot, one sentence, a glowing start; the first win in one tap; feedback for wrong, right, reached and won |
 | One stage | one renderer and one GL canvas for the island, the data centre, the chip, the board and the line's machines; the views made and compiled ahead while the island is shown |
 | No cuts | the camera dives into a place and rises out of it; views zoom in, out, turn or slide into each other; the bar, the dock and the ornaments stay; code preloaded, spinner only when slow |
-| The bar and the card | the bar never hides and carries the loop; one card with Look · Do · Ask on the island and in every view, worn in three modes (a caption, the side panel with a stage, a reading page); challenges played in place; the address follows you; ↑ ↓ ← → and Escape everywhere |
+| The bar and the card | the bar never hides and carries the ways in (no chip-life steps since #806); one card with Look · Do · Ask on the island and in every view, worn in three modes (a caption, the side panel with a stage, a reading page); challenges played in place; the address follows you; ↑ ↓ ← → and Escape everywhere |

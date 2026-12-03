@@ -35,7 +35,6 @@
 .dochip.engine .kicker { color: var(--muted); }
 .qcard .kicker { margin: 0 0 4px; }
 .society .rec b { font-size: 15px; }
-.loop li { position: relative; display: flex; align-items: center; }
 .sheet > .kicker { margin-top: 2px; }
 .breakp .kicker { font: 700 15px/1.35 var(--sans); letter-spacing: 0; text-transform: none; color: var(--muted); }
 .readx > .kicker { color: var(--qc); }

@@ -1,7 +1,8 @@
 /* The shell (docs/reviews/structure.md). The lab is one grid: across it a chip's life, the loop (need, design, make,
-   test, ship, use, and back to the need), and down it scale (a place, then its levels to the atom). The bar holds the
-   loop: it says which stage you are at and moves you along, holding your level where it exists there
-   (src/engines/way.js). The side rail holds the levels. Everything else is one card at the bottom, the same on the
+   test, ship, use, and back to the need), and down it scale (a place, then its levels to the atom). The loop is met
+   on the island (its road, each place's next stop), and along moves you round it, holding your level where it exists
+   there (src/engines/way.js; ← → in a view of levels). The bar holds the ways in: the island, the Map, your stack (its
+   chip-life steps left it on 3 December 2026, #806). The side rail holds the levels. Everything else is one card at the bottom, the same on the
    island and in every view, with three faces: Look (what this is, and the two moves from here: in, and on round the
    loop), Do (its challenges, played right there, in the card of the view that shows their level: src/v2/play.js)
    and Ask (its questions, and what people and agents have asked). There is no menu: the commons is the need, the
@@ -25,7 +26,7 @@ import * as Field from './field.js';
 import { setBetScene, setChipScene } from '../app/betscene.js';
 import { createHold } from './hold.js';
 import { boot as frame2Boot, reading as frame2Reading } from './frame2.js';
-import { V, $, showStage, esc, hue, qColor, follow, followW, been, F, needFocus, logRoute, landsWords, wireBar } from './shell.js';
+import { V, $, showStage, esc, hue, qColor, follow, followW, been, F, needFocus, logRoute, wireBar } from './shell.js';
 
 export function start() {
   /* each view's glue (src/v2/glue/) loads when its view first opens, after the glue it builds on, with its areas' words
@@ -164,10 +165,10 @@ export function start() {
   /* each view is made once, even when the prewarm and a visit ask for it at the same moment */
   V.dcP = null; V.chipP = null; V.boardP = null;
 
-  /* ---- the loop: a chip's life in the bar, on every view. It is where you are (the stage lit) and how you move
-     along: a tap goes to that stage, holding the level you are at wherever that level exists there (a gate as used,
-     as made, as designed), and otherwise to that stage's place on the island (src/engines/way.js) ---- */
-  const hudEl = $('loop');
+  /* ---- along: a chip's life, round the loop. A move goes to that stage, holding the level you are at wherever that
+     level exists there (a gate as used, as made, as designed), and otherwise to that stage's place on the island
+     (src/engines/way.js). It is taken with ← → in a view of levels (the keys, below) and on the island from place to
+     place; the bar no longer holds the six stages (#806) ---- */
   /* the address of what is in view now: moving inside a view (deeper, along the line) changes it too */
   const liveHash = () => !vui.hidden && V.flatKind !== 'supply' && V.WE && V.diveD >= 0 && diveId() ? (V.flatKind === 'dive' ? '#/dive/' + diveId() + (V.diveWorld !== 'datacentre' ? '/' + V.diveWorld : '') : '#/' + V.flatKind + '/' + diveId()) + (V.flatTail ? V.flatTail() : '')
     : !cui.hidden ? '#/chip/' + V.chipRow + '/build' : !pui.hidden ? '#/place/datacentre/' + V.dcLv : !fui.hidden ? '#/place/phones/' + V.phLv : !kui.hidden ? '#/place/cars/' + V.caLv : !sui.hidden ? (V.fabNow && V.fabNow() ? '#/fab/' + V.fabNow().step + '/' + V.fabNow().level : '#/studio/' + (V.studioLevel ? V.studioLevel() : 'chip')) : location.hash;
@@ -179,21 +180,16 @@ export function start() {
   const here = () => { const h = liveHash(), L = Way.unOn(location.hash), p = partsOf(L), k = p[0];
     if (h !== L && (['dive', 'line', 'chip'].includes(k) || (k === 'bench' && !p[2]) || (k === 'place' && (!pui.hidden || !fui.hidden || !kui.hidden || !sui.hidden)))) { arrive(h, 'replace'); shownAt = h; }
     hud(); };
-  let hudKey = '';   /* the bar is rewritten only when what it says (with the address) changes: each rewrite sets off frame2's watchers (#366) */
-  function hud() {
-    const W = whereNow(), chipS = Game.chipAt(S);
-    const loopHtml = '<ol>' + Way.STAGES.map((s, i) => { const st = s === 'open' ? null : Game.stepState(S, s), full = !!st && st.done === st.total, name = t('loop.stage.' + s), held = W.stage !== s && Way.holds(W, s), pv = F.m && W.stage !== s && landsWords(F.m.previewOf(hereAddr(), s, W.carry));
-      return '<li><button type="button" data-stage="' + s + '"' + (s === W.stage ? ' aria-current="step"' : '') + ' class="' + (full ? 'full' : '') + (s === chipS ? ' chip' : '') + (held ? ' holds' : '') + '" title="' + esc(pv || (held ? t('loop.same', { as: t('loop.as.' + s) }) : t('loop.at.' + s))) + '" aria-label="' + esc(st ? t('game.stepAria', { n: i, step: name, done: st.done, total: st.total }) : t('loop.at.open')) + '"><span class="ld">' + (full ? '✓' : '') + '</span><span class="ln">' + esc(name) + '</span></button></li>'; }).join('') + '</ol>';
-    if (loopHtml + location.hash !== hudKey || !hudEl.querySelector(':scope > ol')) { hudKey = loopHtml + location.hash; hudEl.innerHTML = loopHtml; }
-    $('breakbtn').setAttribute('aria-label', t('break.btn')); $('breakbtn').title = t('break.btn');
-  }
+  /* the bar's own words, kept in step with the language (the bar holds no stage since #806: where you are is the
+     address, the ways in and, while you read, frame2's Reading) */
+  function hud() { const b = $('breakbtn'), k = t('break.btn'); if (b.title !== k) { b.setAttribute('aria-label', k); b.title = k; } }
   function along(stage) {   /* keeping the question you hold (Focus.alongFrom); where your level is not drawn, it steps to the stage's place and says why */
     const W = whereNow(), to = F.m ? F.m.alongFrom(hereAddr(), stage, W.carry) : Way.alongTo(W, stage), c = to && Way.carryOf(W, to.split('?')[0]); if (!to) return; V.alongCarry = c ? { at: to, level: c } : null;
     V.nextMove = 'along'; clearTimeout(V.turnT); V.turnT = setTimeout(() => { V.nextMove = null; }, 400);
     if (!to.startsWith('#/place/')) toast(t('loop.same', { as: t('loop.as.' + stage) })); else if (c) toast(t('loop.stepped', { level: t('depth.' + c + '.name'), as: t('loop.as.' + stage), place: t('map.' + Way.STAGE_PLACE[stage] + '.t') }));
     if (location.hash === to) route(); else location.hash = to;
   }
-  hudEl.addEventListener('click', e => { const s = e.target.closest('[data-stage]'); if (s) along(s.dataset.stage); }); wireBar(hudEl, $('logbtn'), hereAddr, h => partsOf(h));
+  wireBar($('logbtn'), hereAddr, h => partsOf(h));
 
   /* ---- the hero: what this is, and where to start ---- */
   /* the first card over the island: where the questions are (on the pictures, as marks beside their parts; the
@@ -298,13 +294,11 @@ export function start() {
   /* an entry of yours was kept (or dropped): the island shows it at once, as yours, and says who can see it */
   function kept(e) { save(); refresh(true); if (e) { toast(t('ledger.toast')); if (V.map && !$('mapCanvas').hidden) V.map.punch(); } }
   /* something was won: the island grows, the HUD moves on, a note says what appeared */
-  /* a win is felt: the island grows where it happened and the camera leans in, the step in the bar bumps and counts
-     one up, the next challenge glows, and a toast says what grew */
+  /* a win is felt: the island grows where it happened and the camera leans in, its place's count of what is left
+     goes down, the Map in the bar glows (Your log there counts each step), and a toast says what grew */
   function won(ch) {
     refresh(true); toast(ch.grows ? t('game.toast', { what: t('grow.' + ch.grows) }) : t(ch.kind === 'break' ? 'game.toastBreak' : 'game.toastJob'));
     if (V.map && !$('mapCanvas').hidden) V.map.punch();
-    const b = ch.step && hudEl.querySelector('[data-stage="' + ch.step + '"]');
-    if (b && !still()) { b.classList.add('bump'); const plus = document.createElement('span'); plus.className = 'plus'; plus.setAttribute('aria-hidden', 'true'); plus.textContent = '+1'; b.parentNode.appendChild(plus); setTimeout(() => plus.remove(), 1500); }
     if (!still()) $('logbtn').classList.add('glow');
   }
   const toastEl = $('toast'); let toastT = 0;

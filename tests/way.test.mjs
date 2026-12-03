@@ -80,7 +80,8 @@ test('a challenge is played where its level is shown, or met at its place', () =
   for (const c of CHALLENGES) { const h = doHome(c), W = whereOf('#/do/' + c.id);
     if (h) { assert.match(h, /^#\/(bench|dive|line)\//); assert.equal(W.level, c.at, c.id + ' is not played at its level'); }
     else assert.equal(W.place, c.place, c.id); }
-  assert.ok(CHALLENGES.filter(c => c.at && !doHome(c)).length <= 2, 'most challenges with a level are played at it');
+  // the cap is three, raised from two by the owner on 3 December 2026: fed, token-energy and the cluster (at the building)
+  assert.ok(CHALLENGES.filter(c => c.at && !doHome(c)).length <= 3, 'most challenges with a level are played at it (at most three have a level with no view of its own: fed, token-energy, cluster; the owner decided it on 3 December 2026)');
 });
 
 test('the port shows agents the same world: from the island, every name look gives can be looked at again, and every level is reached', async () => {

@@ -914,8 +914,6 @@ main.stage .hero .btn { font-size: 15px; }
 .wm-cell.here, .wm-cell[data-here] { z-index: 2; box-shadow: inset 0 0 0 2px var(--accent), 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent); border-radius: 6px; }
 .wm-in { margin-top: 4px; padding: 3px 10px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-weight: 650; text-decoration: none; }
 .wm-in:hover { filter: brightness(1.08); }
-/* where along would land: the bar's stage, pointed at */
-.wm-cell.pv { z-index: 3; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 70%, transparent); outline: 2px dashed var(--accent); outline-offset: -6px; border-radius: 6px; }
 /* the island: its places stand on the ground line, the loop */
 .wm-isle { flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 6px; padding-top: 10px; padding-bottom: 12px; border-top: 0; border-bottom: 2px solid var(--ink); background: transparent; }
 .wm-pl { display: grid; grid-template-columns: 13px minmax(0, 1fr); align-items: center; min-width: 0; }

@@ -44,7 +44,7 @@ export default async function run() {
     await play('the first page does not open as one chip, with its one count of four fronts in the bar', () => !document.getElementById('home').hidden && !!window.__hold && document.querySelectorAll('#hd-root .dblk .plate').length === 11 &&
       !document.querySelector('.bar .hbar .d-map') && !document.querySelector('.bar .hbar .b-chap') && document.querySelectorAll('.bar .hbar .tally [data-ch]').length === 4 && /^\d+\/4$/.test(document.querySelector('.bar .hbar .tally .tl-s').textContent), null, 20000);
     if (await hp.evaluate(() => !document.getElementById('mapCanvas').hidden)) problems.push(tag + ': the island is drawn behind the first page');
-    if (!(await hp.evaluate(() => document.body.classList.contains('firstpage') && getComputedStyle(document.getElementById('loop')).display === 'none'))) problems.push(tag + ': the loop shows on the first page');
+    if (!(await hp.evaluate(() => document.body.classList.contains('firstpage') && getComputedStyle(document.getElementById('barnow')).display === 'none' && !document.querySelector('.bar [data-stage]')))) problems.push(tag + ': the bar\'s Reading slot shows on the first page, or the bar still holds the chip-life steps (#806)');
     /* it opens quietly, on the square, the count and the hold button: Moore's law waits under the window (on a phone its
        place says how to move), and the readouts wait for the first press */
     await play('the first page does not open on the square alone, without the curve', () => { const b = document.querySelector('#hd-root .b-band'), r = b.getBoundingClientRect(), s = b.querySelector('.b-start'), st = document.querySelector('#hd-root .b-hud .stats');

@@ -557,3 +557,18 @@ From a chat with the owner on what made Nand to Tetris work and what still holds
   owner's call. Machines' goals fold into turn `niche` (#853).
 - **The proposed answer to #807:** the chip-life loop becomes the chip's faces (as designed, as made, as used, the
   *along* move), and the thread takes the bar's place (#852, after #806). #807 closes when the prototype is picked.
+
+## Dec 3, 2026 (day): the owner's answers to the open decisions
+
+- **The chip-life steps leave the top bar** (#806, option 1, the owner). The bar keeps the lab's name, Break it,
+  Island · Map · Stack, GitHub, the language and day or night; the island's loop road, the Map and *along* stay. The
+  bar with the steps is kept on `claude/before-bar-2026-12`. What takes the bar's place is #852 (the thread line).
+- **Parts acting together becomes a third core visual system** (#804, option 1, the owner; it replaces the default,
+  option 2, built the night before, which had built nothing). One interaction world and one picture language (agents,
+  local rules, the four Emergence dials, a fan of histories), opened at whatever level you stop at in the dive, to the
+  dive's standard. It starts as a prototype in a day session: #849.
+- **The voting gates and the settling spins join the labs as built** (#802, #803, the owner): `chain` in the
+  flaky-parts lab at the block, the new lab `settle` at the atom. They will be the first levels the third system draws.
+- **The cluster's network is played at the building** (#826, the owner): `tests/way.test.mjs` now allows three
+  challenges whose level has no view of its own (`fed`, `token-energy`, `cluster`), up from two.
+

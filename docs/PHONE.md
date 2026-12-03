@@ -15,8 +15,9 @@ simpler design it gets instead, and whether that is built.
   every thing). A shorter phone word is a word of its own in `src/i18n/`, not a cut sentence.
 - **Desktop untouched.** A phone design lives in a phone media query (`max-width: 720px`, or narrower where a sheet
   already uses 560 or 420 px) or a phone branch of the view (`phone()` in `src/v2/frame2.js`). Nothing changes at 1280 px.
-- What every view keeps on a phone: the bar (the logo, the loop, Break it ⚑, the three ways in as their marks alone, the
-  language where the page is translated, day or night), no sideways scrolling, and its main control on screen.
+- What every view keeps on a phone: the bar (the logo, *Reading* while you read, Break it ⚑, the three ways in as their marks
+  alone, the language where the page is translated, day or night; the chip-life steps left the bar on 3 December
+  2026, #806), no sideways scrolling, and its main control on screen.
 
 Checked at 390 × 844 by touch, in day and night: by hand on 29 November 2026 (#586), and on every run by the smoke
 section `explore-phone` (`phoneViews`: no sideways scrolling, the main control on screen and uncovered, Break it in the
@@ -44,12 +45,15 @@ bar), with the instruments' words checked by `readable`.
 | **The blueprint** (`#/blueprint`; `src/v2/blueprint.js`) | The wheel, the stations and the walls, the words under it. | — | The wheel as one picture whose words can be read: the six stages and five of the nine scales (The world, Machine, Chip, Gate, Atom), all 11 px or more; the dots' own names, the walls' and the heart's words are left to the chapters' text. Under the story, every station listed by stage as a tap (the dots' links), with its scale in small type (`bp.places.*`). | Yes (30 November, #604); the bar fixed on 29 November (the loop ran under ⚑ and Map showed its word). |
 | **The map of stations** (`#/stations`; `src/v2/stations.js`) | The wafer, the counts, the stations. | — | One column. | Yes; the bar fixed on 29 November as the blueprint's. |
 | **The light mesh** (`#/do/light-mesh`; `src/v2/labs/light.js`, #827) | The mesh with the light on its guides, the light out against the exact product, the fidelity of each pass and the share exact by size; both goals; the two dials. | The 8×8: the size dial offers 2 and 4 inputs, since 28 interferometers do not read at 390 px (an 8×8 chosen on a wide screen is drawn as the 4×4); and the words *exact: n%* over the passes (the bars and the goal say it). | The same instrument with smaller words. Its second goal is still reachable: one step past the 4×4's edge, the 4×4 stops being exact while the 2×2 holds. | Yes (#827). |
+| **Gates that vote** (`#/do/chain`; `src/v2/labs/vote.js`, #802) | The goal's three meters (right at the end, the energy, how often a part fails), the fan of 100 histories with those that ended wrong in red, the dials and the line of what happened. | The bundle and its voters beside the fan (the wiring shows in the dials' words), and the meters' small words under their figures. | Only the fan is drawn, as wide as the screen; the card under it. Its words are small at 390 px (a question in `docs/prototypes/802/`). | Yes (#802, as the prototype was built). |
+| **Spins that remember** (`#/do/settle`; `src/v2/labs/settle.js`, #803) | The whole lab: the two gauges, the three squares (stored, damaged, settled) and the fan of 100 histories, the five dials. | The gauges' small words under their figures. | The same picture, narrower: the squares and the fan stacked in one figure as wide as the screen, the card under it (whether the phone should get only the fan is a question in `docs/prototypes/803/`). | Yes (#803, as the prototype was built). |
 | **The pipeline lab** (`#/do/pipeline`; `src/v2/labs/pipeline.js`, #676) | The goal's two meters, the five stages at one tick and the program tick by tick, the clock and the two fixes. | Each instruction's operands in the chart (its name stays, `lw`, `add`), every other tick's number, all but the first two waits in the list (*and 3 more waits*). | The chart's rows taller and its words larger in the same picture; the fixes one under the other and the readings two by two; a shorter end line of its own (`ckp.pl.endsShort`). | Yes (#676). The chart's letters are about 9 px at 390 px; accepted: the colours and rings carry it, and the legend names them. |
 | **The cluster's network** (`#/do/cluster`; `src/v2/labs/serve.js`, #826) | The goal's two meters, the bar of the cluster's power (across, the network's share at its right end, the goal's line dashed) and the count of tiers as a small stack with the number of switches. | The fat tree itself: four tiers of boxes and links do not read at 390 px. | The instrument is the bar and the tier count; the dials, the readings and the question about the optics in the sheet under it. | Yes (#826). |
 
 ## The bar on a phone
 
 The bar fits itself (`fitBar` in `src/v2/frame2.js`): where there is no room, the ways in are their marks alone, then
-Reading is its mark, then the stage lit is its dot. On 29 November the first step moved into `base.css` for every phone
-(the ways in are always their marks alone at 560 px and under), and a loop with no stage lit (the blueprint, the map of
-stations) closes up its dots, because those pages do not load `frame.css`.
+Reading is its mark. On 29 November the first step moved into `base.css` for every phone (the ways in are always their
+marks alone at 560 px and under). Since the six chip-life steps left the bar (3 December 2026, #806) the phone's bar
+is the same as the desktop's, only narrower: the logo, Break it, the ways in as marks and day or night, with *Reading*
+beside the logo on a reading page; nothing is left out on purpose any more.

@@ -21,15 +21,16 @@ export function boot() {
   const link = (e, on) => { const m = e.target.closest && e.target.closest('.f2read [data-f2x]'); if (m) lightMark(m, on); };
   document.addEventListener('pointerover', e => link(e, true)); document.addEventListener('pointerout', e => link(e, false));
   document.addEventListener('focusin', e => link(e, true)); document.addEventListener('focusout', e => link(e, false));
-  /* the shell draws the page and the bar; each time it does, they are worn the new way (no hook in the shell) */
-  const page = document.getElementById('page'), loop = document.getElementById('loop');
+  /* the shell draws the page, and each time it does the page is worn the new way (no hook in the shell); the bar says
+     where you are from the address alone, so it follows each move */
+  const page = document.getElementById('page'), now = document.getElementById('barnow');
   if (page && typeof MutationObserver === 'function') new MutationObserver(() => readPage(page)).observe(page, { childList: true, subtree: true });
-  if (loop && typeof MutationObserver === 'function') new MutationObserver(() => bar(loop)).observe(loop, { childList: true });
-  /* a phone (#275): the ways in beside the loop, the notices in the sheet */
+  const said = () => { bar(now); fitBar(); }; addEventListener('hashchange', said); said();
+  /* a phone (#275): Reading beside the ways in, the notices in the sheet */
   const log = document.getElementById('ways'), fit = () => fitBar();
-  if (typeof MutationObserver === 'function') [loop, log].forEach(n => { if (n) new MutationObserver(fit).observe(n, { childList: true, subtree: true, attributes: true }); });
+  if (typeof MutationObserver === 'function') [now, log].forEach(n => { if (n) new MutationObserver(fit).observe(n, { childList: true, subtree: true, attributes: true }); });
   addEventListener('resize', () => { fit(); notices(); }); fit();
-  /* a sheet or a font that arrives later changes how wide the loop is: the bar is fitted again (#380) */
+  /* a sheet or a font that arrives later changes how wide Reading is: the bar is fitted again (#380) */
   document.addEventListener('load', e => { if (e.target && e.target.tagName === 'LINK') fit(); }, true);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
   /* Do: a challenge played in the island's sheet gets the stage too (doSheet, below) */
@@ -90,18 +91,17 @@ function readPage(page) {
   a.setAttribute('aria-label', t('frame2.back', { where: nameOf(to) }));
   at.prepend(a);
 }
-/* the bar while you read: it says so, and lights no stage (the loop still leads out to any stage). The Map pulled back
-   from where you were (#/log/from/<address>, #578) is not read: it is that place seen from far, so the bar keeps its
-   stage lit (the shell lights it from the address pulled back from) */
+/* the bar while you read: it says so, between the lab's name and the ways in (the bar holds no chip-life steps since
+   3 December 2026, #806). The Map pulled back from where you were (#/log/from/<address>, #578) is not read: it is that
+   place seen from far */
 const pulledBack = (h = location.hash) => /^#\/log\/from\//.test(h);
-export function bar(loop) {
-  if (!loop) return; const on = reading() && !pulledBack(), b = loop.closest('.bar'); if (b) b.classList.toggle('f2reading', on);
-  if (!on) { const was = loop.querySelector(':scope > .f2rk'); if (was) was.remove(); return; }
+export function bar(slot) {
+  if (!slot) return; const on = reading() && !pulledBack(), b = slot.closest('.bar'); if (b) b.classList.toggle('f2reading', on);
+  const was = slot.querySelector(':scope > .f2rk'); if (!on) { if (was) was.remove(); return; }
   /* a page that is a place of its own (machines from shared blocks, #320) names where you are, not Reading */
-  const at = PLACE_PAGES[routeOf(location.hash)], was = loop.querySelector(':scope > .f2rk');
+  const at = PLACE_PAGES[routeOf(location.hash)];
   if (was) { if (was.classList.contains('f2rplace') !== !!at) was.remove(); else return; }
-  loop.querySelectorAll('[aria-current]').forEach(n => n.removeAttribute('aria-current'));
-  const k = document.createElement('p'); k.className = 'f2rk' + (at ? ' f2rplace' : ''); k.innerHTML = '<span class="f2ri" aria-hidden="true"></span>' + esc(t(at || 'frame2.reading')); loop.prepend(k);
+  const k = document.createElement('p'); k.className = 'f2rk' + (at ? ' f2rplace' : ''); k.innerHTML = '<span class="f2ri" aria-hidden="true"></span>' + esc(t(at || 'frame2.reading')); slot.prepend(k);
 }
 
 /* the first sentence of a card's words, and the rest */
@@ -344,12 +344,11 @@ export function notices() {
     else if (n.parentNode !== to) to.appendChild(n);
   }
 }
-/* the bar on a phone: the ways in never cover the loop's dots; where there is no room they are marks, then Reading, then the stage lit */
+/* the bar on a phone: the ways in never cover Reading; where there is no room they are marks, then Reading is its mark */
 function fitBar() {
-  const b = document.querySelector('.bar'), log = document.getElementById('ways'), loop = document.getElementById('loop'); if (!b || !log || !loop) return;
-  b.classList.remove('f2logmark', 'f2tight', 'f2dots'); if (!phone()) return;
-  const ol = loop.querySelector('ol'), full = () => (ol || loop).getBoundingClientRect().right > log.getBoundingClientRect().left - 2 || loop.scrollWidth > loop.clientWidth + 1;
+  const b = document.querySelector('.bar'), log = document.getElementById('ways'), now = document.getElementById('barnow'); if (!b || !log || !now) return;
+  b.classList.remove('f2logmark', 'f2tight'); if (!phone()) return;
+  const k = now.querySelector('.f2rk'), full = () => !!k && (k.getBoundingClientRect().right > log.getBoundingClientRect().left - 2 || now.scrollWidth > now.clientWidth + 1);
   if (full()) b.classList.add('f2logmark');
   if (full()) b.classList.add('f2tight');
-  if (full()) b.classList.add('f2dots');
 }

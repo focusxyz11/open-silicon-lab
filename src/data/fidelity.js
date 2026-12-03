@@ -43,7 +43,7 @@ export const ENGINES = {
   evolve: 'src/engines/evolve.js', crystal: 'src/engines/crystal.js', dope: 'src/engines/dope.js', fabline: 'src/engines/fabline.js',
   etch: 'src/engines/etch.js', litho: 'src/engines/litho.js', paradigms: 'src/engines/paradigms.js', grover: 'src/engines/grover.js', tiers: 'src/engines/tiers.js', trigger: 'src/engines/trigger.js',
   aibuild: 'src/engines/aibuild.js', clockpower: 'src/engines/clockpower.js', aiserve: 'src/engines/aiserve.js', bits: 'src/engines/bits.js',
-  redundancy: 'src/engines/redundancy.js', mortal: 'src/engines/mortal.js', errors: 'src/engines/errors.js', riscv: 'src/engines/riscv.js',
+  redundancy: 'src/engines/redundancy.js', vote: 'src/engines/vote.js', mortal: 'src/engines/mortal.js', errors: 'src/engines/errors.js', riscv: 'src/engines/riscv.js',
   halt: 'src/engines/halt.js', thousand: 'src/engines/thousand.js', search: 'src/engines/search.js', listen: 'src/engines/listen.js',
   corearch: 'src/engines/corearch.js', machine: 'src/engines/machine.js', budget: 'src/engines/budget.js', plan: 'src/data/partfacts.js',
   noise: 'src/engines/lens.js', lens: 'src/engines/lens.js',
@@ -52,7 +52,7 @@ export const ENGINES = {
   floorplan: 'src/engines/floorplan.js', placer: 'src/engines/placer.js',
   latch: 'src/engines/latch.js', sensor: 'src/engines/sensor.js', body: 'src/engines/body.js', emerge: 'src/engines/emerge.js',
   time: 'src/engines/time.js',
-  mesh: 'src/engines/mesh.js'
+  mesh: 'src/engines/mesh.js', settle: 'src/engines/settle.js'
 };
 
 const C = by => ({ f: 'computed', by });
@@ -77,7 +77,7 @@ export const LABS = {
   /* the scanner's wafers an hour come out at what the real machine is sold for (facts.json euv-throughput) */
   'euv-1000': { f: 'checked', by: 'litho', fact: 'euv-throughput' },
   'too-hot': C('dope'), 'ai-chip': C('aibuild'), 'power-curve': C('clockpower'), counter: C('clockpower'),
-  quantize: C('aiserve'), 'token-energy': C('aiserve'), prefill: C('aiserve'), chef: C('bits'), flaky: C('redundancy'), mortal: C('mortal'),
+  quantize: C('aiserve'), 'token-energy': C('aiserve'), prefill: C('aiserve'), chef: C('bits'), flaky: C('redundancy'), chain: C('vote'), mortal: C('mortal'),
   cluster: C('aiserve'),
   /* typical floorplans drawn in general terms, not any one product (src/engines/dies.js) */
   dieread: IDEA,
@@ -104,6 +104,8 @@ export const LABS = {
   latch: C('latch'), sensor: C('sensor'),
   /* the pipeline and its stalls: the engine's schedule of the textbook five stages, and the power curve's chip (#676) */
   pipeline: C('clockpower'),
+  /* spins that remember (#803): the settle engine's Hopfield spins, checked against the known capacity */
+  settle: C('settle'),
   /* one way through: the junction by the abrupt depletion approximation and the ideal diode, with silicon's breakdown
      field as a round textbook figure; the backward current is the ideal trickle, not a measured leak (#683) */
   diode: C('dope'),
