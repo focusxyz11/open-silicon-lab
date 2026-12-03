@@ -57,11 +57,12 @@ import trigger from './trigger.js';
 import latch from './latch.js';
 import sensor from './sensor.js';
 import pipeline from './pipeline.js';
+import settle from './settle.js';
 import junction from './junction.js';
 
 export const LABS = [agent, teardown, analog, bench, evolve, crystal, implant, overlay, films, litho, cim, grover, semiconductor,
   aibuild, clockpower, serve, bits, vote, mortal, dies, errors, rv, pbits, thousand, search, halt, listen, corearch, spikes, light,
-  reversible, dataflow, switchLab, arch, bridge, tiers, trigger, latch, sensor, pipeline, junction];
+  reversible, dataflow, switchLab, arch, bridge, tiers, trigger, latch, sensor, pipeline, junction, settle];
 
 /* a challenge as the loop reads it (src/v2/game.js CHALLENGES): the rest of a lab's challenge is gathered from it
    (OPENS, GROW_AT, the experiments' challenges, the order) */

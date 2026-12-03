@@ -34,7 +34,7 @@ export const PLACED = [
   ['go:side', 'everyday', 'physics'],
   /* silicon */
   ['ch:crystal', 'silicon', 'physics'], ['ch:too-hot', 'silicon', 'physics'], ['ch:furnace', 'silicon', 'physics'], ['ch:shallow', 'silicon', 'physics'],
-  ['ch:litho-finest', 'silicon', 'physics'], ['ch:euv-1000', 'silicon', 'physics'], ['ch:grover', 'silicon', 'physics'],
+  ['ch:litho-finest', 'silicon', 'physics'], ['ch:euv-1000', 'silicon', 'physics'], ['ch:grover', 'silicon', 'physics'], ['ch:settle', 'silicon', 'physics'],
   ['lv:datacentre/atom', 'silicon', 'physics'], ['lv:quarry/crystal', 'silicon', 'physics'], ['lv:fab/implant', 'silicon', 'physics'],
   ['ch:transistor', 'silicon', 'switch'], ['ch:noise', 'silicon', 'switch'], ['ch:noise-big', 'silicon', 'switch'], ['ch:reversible', 'silicon', 'switch'],
   ['ch:etch', 'silicon', 'switch'], ['ch:bottom', 'silicon', 'switch'],

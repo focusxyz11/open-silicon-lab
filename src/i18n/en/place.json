@@ -854,5 +854,6 @@
   "other": "asked {n} on a question's map"
  },
  "grow.way-light-mesh": "a wider slab beside the first, a lattice of glowing glass guides crossing in columns, the light spreading out across them",
- "grow.studio-chain": "a long row of small blocks in bundles beside the studio, voters lit between them"
+ "grow.studio-chain": "a long row of small blocks in bundles beside the studio, voters lit between them",
+ "grow.way-settle": "beside the Lab, a square of tiles lit as one pattern, a few the other way"
 }
