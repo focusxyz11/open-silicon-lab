@@ -64,7 +64,7 @@ async function readable() {
     ['#/do/floor', INST, INST], ['#/do/maskof', INST, INST], ['#/do/crystal', INST, INST],
     ['#/do/furnace', INST, INST], ['#/do/vias', INST, INST], ['#/do/etch', INST, INST], ['#/do/bottom', INST, INST],
     ['#/do/cim', INST, INST], ['#/do/grover', INST, INST], ['#/do/ai-chip', INST, INST], ['#/do/power-curve', INST, INST],
-    ['#/do/quantize', INST, INST], ['#/do/token-energy', INST, INST], ['#/do/prefill', INST, INST],
+    ['#/do/quantize', INST, INST], ['#/do/token-energy', INST, INST], ['#/do/prefill', INST, INST], ['#/do/cluster', INST, INST],
     ['#/do/chef', INST, INST], ['#/do/flaky', INST, INST], ['#/do/mortal', INST, INST], ['#/do/dieread', INST, INST],
     ['#/do/silent', INST, INST], ['#/do/rvrun', INST, INST], ['#/do/noise', INST, INST],
     ['#/do/thousand', INST, INST], ['#/do/search', INST, INST], ['#/do/halt', INST, INST], ['#/do/ear', INST, INST],

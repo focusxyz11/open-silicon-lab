@@ -183,6 +183,8 @@ export const FILED = {
   /* Listen and tell, the ear test at the block (#316) */
   'ear': ['dig', 'eff'],
   'corearch': ['line', 'eff', 'geo'],
+  /* How big before the wires win?, the cluster's network at the building (#826) */
+  'cluster': ['geo', 'eff', 'emerge'],
   /* Invent a transistor, at the switch (#329) */
   'transistor': ['physics', 'moore', 'nat'],
   /* grow an architecture that does not exist yet: win one need, then spread to three */

@@ -77,6 +77,7 @@ export const LABS = {
   'euv-1000': { f: 'checked', by: 'litho', fact: 'euv-throughput' },
   'too-hot': C('dope'), 'ai-chip': C('aibuild'), 'power-curve': C('clockpower'), counter: C('clockpower'),
   quantize: C('aiserve'), 'token-energy': C('aiserve'), prefill: C('aiserve'), chef: C('bits'), flaky: C('redundancy'), mortal: C('mortal'),
+  cluster: C('aiserve'),
   /* typical floorplans drawn in general terms, not any one product (src/engines/dies.js) */
   dieread: IDEA,
   /* the errors engine's stops in a training run match Llama 3's (facts.json llama3-interruptions) */

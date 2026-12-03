@@ -179,6 +179,7 @@
  "game.ch.quantize.t": "4 位，哪怕有离群值",
  "game.ch.token-energy.t": "一个回答的能量去了哪里",
  "game.ch.prefill.t": "读得快，写得慢",
+ "game.ch.cluster.t": "集群多大，线路就占了上风？",
  "machines.ui.kicker": "用共享模块拼成的机器",
  "game.ch.chef.t": "让厨师一直有活干",
  "game.ch.flaky.t": "六个不靠谱的部件，一颗靠谱的芯片",
