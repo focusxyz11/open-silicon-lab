@@ -24,6 +24,7 @@ Learners new to chips with basic hardware knowledge, up to engineers. Plain word
 They follow from the key concepts above.
 - **Few and deep:** never a textbook, a wiki or a project for everything (the lesson of the restart, 9 November 2026). Connect, don't add: integrate into what exists before making a new page or system.
 - **Diverse:** no single winner; the best is the best for a need. Agents explore, people choose.
+- **One view, one register** (3 December 2026, `docs/ONE-WORLD.md` §4): every view is built for one purpose: *Explain* (no exact numbers), *Structure* (names only), *Trade-off* (ratios and ranges), *Build* (exact, from real tools) or *System* (how often). Never blend them in one picture; the *Register* move goes between them on the same object. Challenges live only in *Trade-off*, *Build* and *System*. An exaggerated picture or an analogy never feeds a result.
 - **One world**, seen by diving (scale) and along the journey (process); the zoom is continuous, each depth inside the previous one's portal (`docs/FRAME.md`, `docs/ONE-WORLD.md`).
 - **Every part explains itself:** a new part needs `part.*` and `what.*` words.
 - **Questions, not answers;** the question behind the question matters more. A stop gives a question, something true to notice, and what people are trying.

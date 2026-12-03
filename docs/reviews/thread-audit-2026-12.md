@@ -57,3 +57,25 @@ judged, so it starts in a day session (#852).
 | 2. See it first | the thread line on the bar, predict then reveal (#852) | day session with the owner |
 | 3. Fold in | Machines at `niche` (#853), the Map shows your turn (#854); then the world model at `worse`, the cameras lighting your recipe | night, the later items filed after phase 2 |
 | 4. Test with people | the 90-second newcomer test (`docs/ONE-WORLD.md` §7) walked on the thread; the owner decides each perspective | then |
+
+## Registers: the views checked (3 December 2026, afternoon)
+
+After the owner observed that the lab mixes goals (a picture for understanding cannot also be a precise simulation),
+the levels were rethought in three rounds and version 3 approved: five registers, two roles, three tags
+(`docs/ONE-WORLD.md` §4). Every core view, checked against it:
+
+| View | Built for | Today | Fix |
+| --- | --- | --- | --- |
+| Hold: the fifty years | Spark, Explain | clean | kept a story on 2 December |
+| Hold: the four walls | Explain, then Trade-off | clean | the step into challenges is visible |
+| The dive | Explain | mixed | lens repaints carry engine readouts: orders of magnitude here, exact one register away (#877) |
+| The line | Explain | mixed | yield and cost belong to Trade-off (#877) |
+| Your stack | Structure and Trade-off | mixed | the main one: the ladder and the verdict as two registers of one stack; ratios and ranges (#876) |
+| Question cards | Spark, Explain | clean | never answer |
+| The labs (42) | Trade-off, mostly | unknown | each names its register (#851) |
+| Listen | Explain (an analogy) | mixed | its guessed levels drive *too hot* (#878) |
+| `cleanOne`'s noise | Explain | mixed | exaggerated noise drives a chain of results (#878) |
+| The Reality Port | Build | hidden | a narrow, visible port (#879) |
+| The field, the world model, parts acting together | System | at risk | its own language, a fan of histories (#849) |
+| The ledger | Record | clean | replayed, never edited |
+| The Map, the lattice | Structure | clean | keep it free of numbers |
