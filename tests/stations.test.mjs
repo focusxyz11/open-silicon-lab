@@ -9,6 +9,9 @@ import * as S from '../src/engines/stations.js';
 import * as L from '../src/engines/litho.js';
 import { STEPS } from '../src/data/chiprecord.js';
 import { heatAfter } from '../src/engines/fabline.js';
+import { dieOf, defectsOf, START } from '../src/engines/chip.js';
+import { CARE, EXAMPLE } from '../src/data/path.js';
+import { ENGINES, GUESSES, LINE_GUESSES, TIERS_GUESSES, WORLD_GUESSES, POSTER_GUESSES } from '../src/data/fidelity.js';
 
 const facts = JSON.parse(readFileSync(new URL('../src/data/facts.json', import.meta.url), 'utf8')).facts;
 const factOf = id => facts.find(f => f.id === id);
@@ -60,6 +63,33 @@ test('the dose has a sweet spot near 60 mJ/cm², and a better resist moves it lo
   assert.ok(at(d, 'print').chip.spread < at(t, 'print').chip.spread, 'more photons caught: a narrower spread');
   assert.equal(at(d, 'print').chip.pace, at(t, 'print').chip.pace, 'at the same pace');
   for (const r of L.RESISTS.filter(x => x.entry)) for (const f of r.facts) assert.equal(factOf(f).kind, 'claim', r.id + ' rests on a claim');
+});
+
+test('the resist\'s dose moves the die\'s yield in Test (#862)', () => {
+  const D0 = defectsOf(START.gen), sp = r => at(r, 'print').chip.specks, Y = r => at(r, 'test').chip.test.yield;
+  const t = run({}), d = run({ resist: 'dry' }), s = run({ resist: 'dsa' }), d2 = run({ resist: 'dry' }, 2), t2 = run({}, 2);
+  assert.equal(sp(t), at(t, 'deposit').chip.specks, 'today\'s resist: the specks are the air\'s, as before');
+  assert.equal(sp(t), D0, 'and today\'s line has the chip engine\'s defects');
+  /* the share the print makes, laid down again by the dose's defects against today's (computed, not copied) */
+  const ratio = L.doseDefects(CARE.dose[EXAMPLE.care], 'dry') / L.doseDefects(CARE.dose[EXAMPLE.care], L.RESIST0);
+  assert.ok(Math.abs(sp(d) - (D0 * (1 - S.PRINT_SHARE) + D0 * S.PRINT_SHARE * ratio)) < 1e-12 * D0, 'dry resist at today\'s dose: its share scaled by the dose\'s defects');
+  assert.ok(sp(d) > sp(t) && Y(d) < Y(t), 'today\'s dose overexposes a dry resist: more specks, fewer whole dies');
+  assert.ok(Y(s) < Y(t), 'self-assembly too');
+  assert.ok(Math.abs(Y(d) - dieOf(0.5, sp(d), 1).yield) < 1e-12, 'Test reads the print\'s specks through the chip engine');
+  assert.ok(sp(d2) > sp(t2) && Y(d2) < Y(t2), 'at a harder dose (care 2) the dry resist is further from its sweet spot');
+  assert.ok(sp(d2) - at(d2, 'deposit').chip.specks * (1 - S.PRINT_SHARE) > sp(d) - at(d, 'deposit').chip.specks * (1 - S.PRINT_SHARE), 'and its print lays down more');
+  /* the dose is the dial: at the resist's own sweet spot its share falls to the least the model allows */
+  assert.ok(S.printSpecks(D0, L.sweetOf('dry'), 'dry') < S.printSpecks(D0, CARE.dose[EXAMPLE.care], 'dry'), 'at its sweet spot a dry resist leaves fewer specks than at today\'s dose');
+  assert.ok(S.printSpecks(D0, L.sweetOf('dry'), 'dry') < D0, 'and fewer than today\'s line');
+  assert.ok(Math.abs(S.printSpecks(D0, CARE.dose[EXAMPLE.care], L.RESIST0) - D0) < 1e-12, 'today\'s dose and resist: today\'s specks exactly');
+  assert.equal(S.fabOf(d, 1).fab.defects, sp(d), 'the stack\'s carry reads the print\'s specks');
+  assert.deepEqual(run({ resist: 'dry' }).map(m => m.chip.specks), d.map(m => m.chip.specks), 'the same plan, the same specks: deterministic');
+  /* the guess the link leans on is listed where guesses are */
+  const g = LINE_GUESSES['print-share'];
+  assert.equal(g.status, 'guess'); assert.equal(g.at, 'PRINT_SHARE'); assert.ok(ENGINES[g.by], 'an engine of ENGINES');
+  assert.ok(g.range[0] < g.range[1] && S.PRINT_SHARE >= g.range[0] && S.PRINT_SHARE <= g.range[1], 'its value lies in its range');
+  for (const T of [GUESSES, TIERS_GUESSES, WORLD_GUESSES, POSTER_GUESSES]) assert.ok(!('print-share' in T), 'in no other table');
+  for (const v of g.range) assert.ok(S.printSpecks(D0, CARE.dose[EXAMPLE.care], 'dry', v) > D0, 'dry at today\'s dose costs specks across the range');
 });
 
 test('the bond: a named station between the wires and Test, for a design that passes through it', () => {
