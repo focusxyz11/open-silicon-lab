@@ -66,3 +66,15 @@ test('the port\'s attempt is the entry the lab\'s Keep writes, and the ledger ac
   const e = Object.assign({ id: R.entry.id }, f), r = tryEntry(e);
   assert.equal(r.ok, true, r.reason); assert.deepEqual(r.facts.wins, Arch.winsOf(st));
 });
+
+// Every architecture on one map (#866): the port's field gives every attempt and every built recipe the rungs it keeps
+// and when its structure is set, as the field does, and the map they make, its top right mostly empty
+test('architecture_field returns route and set for every point, and the map', () => {
+  const Fd = API.architectureField(), P = population(archAttempts(settled()).all);
+  assert.equal(Fd.built.length, Arch.FIELD_LANDMARKS.length);
+  for (const a of Fd.built.concat(Fd.attempts)) { assert.ok(Array.isArray(a.route) && a.route.length >= 1); assert.ok(Arch.SETS.includes(a.set)); }
+  for (const b of Fd.built) { const g = Arch.FIELD_LANDMARKS.find(p => p.landmarks[0].id === b.built).g; assert.deepEqual([b.route, b.set], [Arch.routeOf(g), Arch.setOf(g, null)]); }
+  assert.ok(Fd.niches.every(n => !n.champion || (n.champion.route && n.champion.set)));
+  assert.deepEqual(Fd.map.sets, Arch.SETS); assert.ok(Fd.map.topRight.recipes > 0);
+  assert.equal(Fd.map.cells.reduce((s, c) => s + c.built + c.attempts, 0), P.length);
+});
