@@ -282,6 +282,15 @@ proposal's compass in the bar, which would have been a small window again (Fable
 Built (#578): `src/v2/glue/pages.js` and `src/styles/pages.css`; the bar's *Map* opens it at `#/log/from/<address>`, and
 the bar's stages named where *along* lands (`previewOf` in `src/engines/focus.js`) until the six steps left the bar on
 3 December 2026 (#806); `previewOf` stays, its words waiting in `src/data/waiting-words.json` for the loop's new form (#807).
+**Your turn on the Map** (#854): your machine stands on the Map as Hold's square, in the cell of the turn `turnOf` reads
+from your machine (your stack as kept, its grown architecture as `{ grown }`, the ledger's attempts; before Hold's wall,
+no stack: a stack kept, a wall tried or moved, or your stack visited says you are past it). The square sits where that
+turn's way in lives (its working default, read from what plays it in `TURNS`: its first challenge, else Hold's part, else
+its first wall's challenge, else its first engine's view, the field or Machines): `shrink` and `walls` on the first
+page's row, `moving` in the chip in use, `fork` at the switch in use, and the field's three on the machine at Open, where
+the field and the ledger are. Beside it the thread's seven beads, yours lit and the three acts spaced, and the turn's
+name; a dashed line ties the end of your trail to it when it stands in the grid. No list of turns, nothing ticked or
+locked; the key names it *your machine*. On a phone the square stands alone in its cell (`docs/PHONE.md`).
 
 **The first sixty seconds.** The square, one press, one wreck, one recovery. **Community traces.** Worn stones where many
 people won, other people's runs as ghosts on the field, the ledger's first-attempt flags.
