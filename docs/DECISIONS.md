@@ -588,3 +588,23 @@ From a chat with the owner on what made Nand to Tetris work and what still holds
   "If a computer can evolve itself from its own physics, who or what is its designer?" and "Will the next computers be
   designed, or grown?" (two options framed in the question). Tasks #863 (the frame, id `self`), #864 (questions from the
   field and meetings), #865 (the card, its repaint, its rising).
+
+## Dec 3, 2026 (evening): registers, one view, one purpose
+
+- **The lab's levels are registers** (the owner's observation: a complete visual design is built for understanding and
+  sacrifices precision; a conceptual visual shows concept and structure; a real simulation must be precise to build a
+  real chip; an agent-based model shows the whole system evolving; the lab mixes these, and cannot present one picture
+  both for understanding and for precise simulation). Rethought in three rounds with Claude; version 3 approved: five
+  registers (*Explain*, *Structure*, *Trade-off*, *Build*, *System*; *Trade-off* is Claude's addition, where the engines
+  live and challenges are judged), two roles (*Spark*, *Record*), three tags on every element (rung, domain, how sure),
+  and one object moving between registers. Written in `docs/ONE-WORLD.md` §4 and `CLAUDE.md`.
+- **One view, one register; the *Register* move** joins the interaction language (the owner approved; its form
+  prototyped first, #876). Challenges live only in *Trade-off*, *Build* and *System*.
+- **The future focus decides the weight:** only *Structure*, *Trade-off* and *System* can hold emerging, claimed or
+  unknown results honestly, so they carry the lab; *Build* is a narrow port to reality, never a copy of today's
+  industry; the lab is not a chip wiki (the owner: today's knowledge is not built for the future).
+- **Defaults until the owner looks:** Your stack becomes two registers of one view (the ladder, *Structure*; the
+  verdict, *Trade-off*), its numbers as ratios and ranges (#876). Tasks: #877 (precision leak, the dive and the line),
+  #878 (`to-decide`, exaggeration leak, default: decouple drawing from computing), #879 (`to-decide`, the Build register,
+  default: through the ledger, checked in CI), #851 extended (every view and lab names its register), a note on #849
+  (parts acting together is the *System* register).
