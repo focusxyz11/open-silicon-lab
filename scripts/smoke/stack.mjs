@@ -563,9 +563,12 @@ async function ledgerFork() {
     fp.on('pageerror', e => problems.push(tag + ': ' + e.message));
     await fp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-stack'); localStorage.removeItem('osl-lang'); } catch (e) { /* no storage */ } });
     await fp.goto(base + 'index.html#/stack');
-    /* asked with the fixture (redone until the card is drawn): a fork of the shape, at the recipe you stand at */
+    /* asked with the fixture (redone until the card is drawn): a fork of the shape, at the recipe you stand at, two genes
+       from today's */
     const card = await fp.waitForFunction(() => { const v = window.__stack; if (!v || v.busy() || v.view.level !== 'stack') return null;
       const el = document.querySelector('#stackv .sk-cards:not([hidden]) .sk-prop.led[data-led="2026-12-03-try-smoke-fork-a1b2"]');
+      /* a recipe two genes from today's, so the engine proposes forks too */
+      if (v.A.novelty(v.S.g) < 2) { v.setGene('carrier', 'spikes'); v.setGene('told', 'events'); return null; }
       if (!el) { const g = v.S.A.g, option = v.A.OPTIONS.shape.find(o => o !== g.shape);
         v.ask([{ id: '2026-12-03-try-smoke-fork-a1b2', kind: 'try', by: 'Smoke agent', made: 'ai', ai: 'A smoke test fixture, proposed by no model.', facts: { fork: { of: 'none', at: 1, gene: 'shape', option, from: v.A.keyOf(g) } } }]); return null; }
       const r = el.getBoundingClientRect();
