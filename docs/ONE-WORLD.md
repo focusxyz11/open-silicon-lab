@@ -220,6 +220,28 @@ computed by an engine, so nothing is made up.
 3. **The field: beyond the wall.** Change the carrier: worse at first, improved by attempts, and one point among
    everyone's.
 
+**Seven turns** (the owner, 3 December 2026; proposed in chat and approved). The chain of consequences is the mechanism;
+the turns give it a direction. Each turn is one higher concept a person leaves with, met as a challenge first, with a
+judgment no test settles, while AI computes and tests. The first two are told (the fifty years stay a story to watch,
+#755); the five after are played on the four walls and the field.
+
+| Act | Turn | Kind | Played by | You judge | You leave with |
+| --- | --- | --- | --- | --- | --- |
+| Hold | `shrink` | story | the fifty years | nothing yet: watch what keeps getting cheaper | shrinking paid for itself, for a while |
+| Hold | `walls` | story ends | the four walls | which wall binds for what you care about | one limit binds at a time |
+| Your stack | `moving` | challenge | power and distance: energy per answer | predict what a change moves, then check | moving a bit costs more than computing with it |
+| Your stack | `fork` | challenge | leak: Invent a transistor, tiers, innovations | which first principle to change, and why | every rung hands a contract up |
+| The field | `worse` | challenge | price: Grow an architecture | worse in principle, or only unpolished? | fifty years of polish is a head start, not a law |
+| The field | `niche` | challenge | one spec, many architectures (#667) | which need, on what evidence | no best computer, only the best for a need |
+| The field | `front` | challenge | the field and the ledger | what to try next, and what to believe | where the engines stop, nobody knows yet |
+
+`front` leads back to `fork`: the open front is where the community's attempts start new forks. Two rules keep it from
+becoming a path: **your turn is read from your machine** (`turnOf`, written as `RISES` writes conditions, #850), and
+**every turn opens on a working default**, so anyone can start at any turn, as Nand to Tetris's built-in chips let a
+learner skip a project. The thread is drawn as a line on the bar where the chip-life steps were (prototype first, #852,
+after #806); the loop's stages stay as the chip's faces, as designed, as made, as used, reached by *along* (the proposed
+answer to #807). The Map marks your turn (#854). The structure checked against it: `docs/reviews/thread-audit-2026-12.md`.
+
 **The lab's ghost run.** One default chain is written as data: `THREAD` in `src/data/thread.js` (#577), for a newcomer
 to follow or ignore and as a test fixture. It is never the default path or a guide; your stack shows it as a ghost
 beside yours (#615). Every link says what it changes, what the engines answer (each number within a tolerance, so a small
