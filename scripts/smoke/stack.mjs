@@ -382,6 +382,7 @@ export default async function run() {
   await source();
   await perBillion();
   await roomBesideCard();
+  await timeOnTheStack();
 }
 
 /* hold means carry (#579): from the first page's last block, holding its picture carries the square into your stack with
@@ -757,5 +758,27 @@ async function roomBesideCard() {
     if (!hit) problems.push(tag + ': the rung did not settle beside its card with figures drawn');
     else if (!hit.ok) problems.push(tag + ': something covers the plates\' figures or is cut at the edge: ' + JSON.stringify(hit));
     await rp.close();
+  }
+}
+
+/* the question on time on the stack (#818, #836): held at the mind, it paints every plate with how long one of its steps
+   takes: the atom and the switch take no step of their own yet, every rung above has a step in seconds that its unit
+   word (ps, ns, us, ms, s) matches, and the mind's answer is the longest */
+async function timeOnTheStack() {
+  const { browser3d, base, problems } = S;
+  for (const [w, h, scheme] of [[1280, 820, 'dark'], [390, 844, 'light']]) {
+    const tag = 'stack time lens ' + w, tp = await browser3d.newPage({ viewport: { width: w, height: h }, colorScheme: scheme, reducedMotion: 'reduce' });
+    tp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await tp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-stack'); localStorage.removeItem('osl-lang'); } catch (e) { /* no storage */ } });
+    await tp.goto(base + 'index.html#/stack');
+    await tp.waitForFunction(() => { const v = window.__stack; if (!v || v.busy() || v.view.level !== 'stack') return false; v.setLens({ rung: 'mind', id: 'time' }); const P = v.paintNow();
+      if (!P || Object.keys(P).length !== 7 || !v.lens() || v.lens().id !== 'time') return false;
+      const unit = s => (s < 1e-9 ? 'ps' : s < 1e-6 ? 'ns' : s < 1e-3 ? 'us' : s < 1 ? 'ms' : 's'), up = ['gate', 'block', 'chip', 'machine', 'mind'];
+      return P.atom.say === 'still' && P.switch.say === 'still' && up.every(r => P[r].s > 0 && P[r].say === unit(P[r].s)) && up.every(r => P.mind.s >= P[r].s); }, null, { timeout: 60000, polling: 500 })
+      .catch(() => problems.push(tag + ': the question on time does not repaint every plate with how long one step takes (the atom and the switch still, the rest in seconds, the mind longest)'));
+    await tp.waitForFunction(() => { const v = window.__stack; v.setLens(null); return v.paintNow() === null; }, null, { timeout: 20000, polling: 500 })
+      .catch(() => problems.push(tag + ': closing the question on time does not leave the stack plain'));
+    if (await tp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) problems.push(tag + ': the stack scrolls sideways');
+    await tp.close();
   }
 }

@@ -595,5 +595,21 @@
  "sk.verdict.pace": "{p} de su ritmo",
  "sk.verdict.wreck": "nada por encima funciona",
  "sk.verdict.gave": "cedió",
- "sk.verdict.noCost": "ningún coste que muestre la pila"
+ "sk.verdict.noCost": "ningún coste que muestre la pila",
+ "sk.lens.time.still": "aún no da ningún paso por sí sola",
+ "sk.lens.time.none": "aquí no hay nada construido",
+ "sk.lens.time.ps": "un paso en {n} ps (un picosegundo: una millonésima de millonésima de segundo)",
+ "sk.lens.time.ns": "un paso en {n} ns (un nanosegundo: una milmillonésima de segundo)",
+ "sk.lens.time.us": "un paso en {n} µs (un microsegundo: una millonésima de segundo)",
+ "sk.lens.time.ms": "un paso en {n} ms (un milisegundo: una milésima de segundo)",
+ "sk.lens.time.s": "un paso en {n} segundos",
+ "sk.pair.short.time.still": "—",
+ "sk.pair.short.time.none": "—",
+ "sk.pair.short.time.ps": "{n} ps",
+ "sk.pair.short.time.ns": "{n} ns",
+ "sk.pair.short.time.us": "{n} µs",
+ "sk.pair.short.time.ms": "{n} ms",
+ "sk.pair.short.time.s": "{n} s",
+ "sk.pair.measure.time": "cuánto dura un paso",
+ "sk.here.timeSlow": "Tu pila tarda más de un segundo en cada respuesta. El mundo no la espera: una voz, una mano que se tiende, un coche en la carretera se mueven cada uno a su ritmo, y una respuesta que llega cuando el momento ya pasó no responde a nada. ¿A cuáles de los ritmos del mundo puede seguir tu pila?"
 }

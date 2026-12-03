@@ -595,5 +595,21 @@
  "sk.verdict.pace": "{p} de son rythme",
  "sk.verdict.wreck": "rien au-dessus ne marche",
  "sk.verdict.gave": "a cédé",
- "sk.verdict.noCost": "aucun coût que la pile montre"
+ "sk.verdict.noCost": "aucun coût que la pile montre",
+ "sk.lens.time.still": "ne fait encore aucun pas de lui-même",
+ "sk.lens.time.none": "rien de construit ici",
+ "sk.lens.time.ps": "un pas en {n} ps (une picoseconde : un millionième de millionième de seconde)",
+ "sk.lens.time.ns": "un pas en {n} ns (une nanoseconde : un milliardième de seconde)",
+ "sk.lens.time.us": "un pas en {n} µs (une microseconde : un millionième de seconde)",
+ "sk.lens.time.ms": "un pas en {n} ms (une milliseconde : un millième de seconde)",
+ "sk.lens.time.s": "un pas en {n} secondes",
+ "sk.pair.short.time.still": "—",
+ "sk.pair.short.time.none": "—",
+ "sk.pair.short.time.ps": "{n} ps",
+ "sk.pair.short.time.ns": "{n} ns",
+ "sk.pair.short.time.us": "{n} µs",
+ "sk.pair.short.time.ms": "{n} ms",
+ "sk.pair.short.time.s": "{n} s",
+ "sk.pair.measure.time": "la durée d’un pas",
+ "sk.here.timeSlow": "Votre pile met plus d’une seconde à chaque réponse. Le monde ne l’attend pas : une voix, une main qui se tend, une voiture sur la route avancent chacune à leur rythme, et une réponse qui arrive quand le moment est passé ne répond à rien. Quels rythmes du monde votre pile peut-elle encore suivre ?"
 }
