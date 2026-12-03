@@ -380,7 +380,12 @@ export const RISES = [
      nothing until the world changes, so the world, not a model of it, sets what is worked on (Brooks's reflexes, an
      event camera's pixels). It does not hold on a stack told by a program, which works through every input whatever
      happens; and not on a stack that answers no better than a guess, where nothing of the world gets through */
-  { rung: 'mind', q: 'body', w: 3, when: { all: [{ gene: 'told', is: 'events' }, { hand: 'mind.right', over: 0.5 }] }, say: 'bodyEvents' }
+  { rung: 'mind', q: 'body', w: 3, when: { all: [{ gene: 'told', is: 'events' }, { hand: 'mind.right', over: 0.5 }] }, say: 'bodyEvents' },
+  /* Time (#818): at the mind, when your stack takes longer than a second for an answer (living cells, today), the world
+     does not wait for it: a voice, a hand reaching out, a road move faster, and the paces decide what it can follow. A
+     small weight: it does not hold on today's stack or along the lab's ghost run (src/data/thread.js), so today's three
+     marks stay */
+  { rung: 'mind', q: 'time', w: 1, when: { hand: 'mind.aps', under: 1 }, say: 'timeSlow' }
 ];
 
 /* the marks on the studio's and the line's own parts (#514, docs/prototypes/studio-fab/GUIDE.md §2, §3): at each level of
