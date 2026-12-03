@@ -393,6 +393,11 @@ gauge against the back end's limit, its figures the tier's matter and that heat.
 the bar or the badges (`docs/PHONE.md`). Not yet a dial: the entries of `src/data/inventions.js` whose changes the carry
 cannot take yet; each becomes one more row of its rung's controls once the carry takes it.
 
+**The guesses as dotted dials** (#825, 3 December 2026): the machine rung as used holds two guesses the carry leans on,
+the heat a cold plate takes off a chip and the bits a second one bond carries, as dotted dials (`src/v2/stack/guess.js`,
+`docs/ONE-WORLD.md`, "Pins, dials and guesses"). Held, the stack is a what-if (the verdict says so); let go, it springs
+back. They are not fine settings: `setFine`, the address and the saved state never see them.
+
 **The print route and the resist** (#824, 3 December 2026): two dials at the gate as made, where the four print entries
 show (`multipattern`, `high-na`, `dry-resist`, `dsa`, each with its `choice`): *How it is printed* (one EUV exposure,
 today's; three exposures; High-NA) and *The resist* (today's chemically amplified resist; dry resist; directed

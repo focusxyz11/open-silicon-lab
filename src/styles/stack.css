@@ -544,3 +544,18 @@
 .stackv .sk-vd-tag[data-off=up] b::before { content: '↑ '; }
 .stackv .sk-vd-tag[data-off=down] b::before { content: '↓ '; }
 .stackv .sk-vd-cost.short span, .stackv .sk-vd-cost.short small { display: none; }
+
+/* the guesses as dotted dials (#825, src/v2/stack/guess.js; docs/ONE-WORLD.md, "Pins, dials and guesses"): a dotted track
+   and a dotted thumb, the guess's own line, the engine's value a tick; held, it is a what-if, let go, it springs back */
+.sk-glead { margin: 10px 0 2px; }
+.sk-guess .sk-lbl { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.sk-gtrack { position: relative; display: inline-flex; align-items: center; width: min(260px, 44vw); }
+.sk-ctl input.sk-gin, .skframe .sk-ctl input.sk-gin { -webkit-appearance: none; appearance: none; width: 100%; height: 30px; margin: 0; background: transparent; cursor: grab; accent-color: var(--accent); }
+.sk-gin:active { cursor: grabbing; }
+.sk-gin::-webkit-slider-runnable-track { height: 0; border-top: 2px dotted var(--muted); }
+.sk-gin::-moz-range-track { height: 0; border-top: 2px dotted var(--muted); background: transparent; }
+.sk-gin::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 18px; height: 18px; margin-top: -10px; border-radius: 50%; border: 2px dotted var(--accent); background: var(--bg); }
+.sk-gin::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; border: 2px dotted var(--accent); background: var(--bg); }
+.sk-gin:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.sk-gtrack .now { position: absolute; top: 50%; width: 2px; height: 14px; transform: translate(-1px, -50%); background: var(--ink); opacity: .5; pointer-events: none; }
+.sk-guess .sk-gout { color: var(--muted); min-width: 9ch; }

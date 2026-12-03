@@ -43,7 +43,8 @@ export const pct = m => (m >= 0.995 ? '100%' : m >= 0.1 ? Math.round(m * 100) + 
 const mob = v => fmtNum(Math.round(v)) + ' cm²/Vs';
 
 /* ---------- the carry, through the lab's engine ---------- */
-export const carry = (F, g, aim) => P.carry(P.stackOf(g, F, aim));
+/* assume: guesses held as a what-if (#825, src/v2/stack/guess.js), never kept */
+export const carry = (F, g, aim, assume) => P.carry(P.stackOf(g, F, aim), assume ? { assume } : undefined);
 export const X0 = P.X0;
 /* the mind's heartbeat (docs/ONE-WORLD.md §5, #575), from the carry alone: answers a second set its pace (a picture of
    them, not a clock: from 30 beats a minute at a thousand answers a second to 90 at a million), how often it is right

@@ -377,6 +377,7 @@ export default async function run() {
   await ghost();
   await ledgerFork();
   await printRoute();
+  await guesses();
   await yourSwitch();
   await ripple();
   await backPower();
@@ -620,6 +621,53 @@ async function printRoute() {
     else if (used.print !== 'high') problems.push(tag + ': the route did not stay chosen on the way to the chip as used: ' + JSON.stringify(used));
     if (await rp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) problems.push(tag + ': the stack scrolls sideways');
     await rp.close();
+  }
+}
+
+/* the guesses as dotted dials (#825): at the machine rung as used, on the stacked shape (held by its heat), the heat limit
+   held at the top of its range lifts the pace and the verdict says it is a what-if; let go, the stack springs back to the
+   carry it had, and the fine settings, the address and the saved state are as they were. Desktop: the pointer's move and
+   the keyboard; phone: the heat limit alone */
+async function guesses() {
+  const { browser3d, base, problems } = S;
+  for (const [w, h, scheme] of [[1280, 820, 'dark'], [390, 844, 'light']]) {
+    const tag = 'stack: the guesses ' + w, gp = await browser3d.newPage({ viewport: { width: w, height: h }, colorScheme: scheme, reducedMotion: 'reduce' });
+    gp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await gp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-stack'); localStorage.removeItem('osl-lang'); } catch (e) { /* no storage */ } });
+    await gp.goto(base + 'index.html#/stack');
+    /* the stacked shape, the machine rung's controls with the dotted dials (redone until drawn); the state before kept */
+    const dials = await gp.waitForFunction(() => { const v = window.__stack; if (!v || v.busy()) return null;
+      if (v.S.g.shape !== 'stack') { v.setGene('shape', 'stack'); return null; }
+      if (v.view.level !== 'rung' || v.view.i !== 5 || v.face() !== 'use') { if (location.hash !== '#/stack/machine') location.hash = '#/stack/machine'; return null; }
+      const doBtn = document.querySelector('#stackv .skframe .modes3 [data-mode="do"]'); if (doBtn && doBtn.getAttribute('aria-selected') !== 'true') { doBtn.click(); return null; }
+      const ins = [...document.querySelectorAll('#stackv .sk-ctl .sk-gin')]; if (!ins.length) return null;
+      window.__guessFrom = { Y: v.carry(), F: JSON.stringify(v.S.F), hash: location.hash, kept: localStorage.getItem('osl-stack') };
+      return { n: ins.length, ids: ins.map(i => i.dataset.guess), mark: !!document.querySelector('#stackv .sk-ctl .sk-guess .mst.s-guess'), by: v.carry().R.rungs.machine.more.pack.by }; }, null, { timeout: 40000, polling: 600 }).then(x => x.jsonValue(), () => null);
+    if (!dials) { problems.push(tag + ': the machine rung as used shows no dotted dial for the guesses'); await gp.close(); continue; }
+    const want = w < 760 ? ['heat-limit'] : ['heat-limit', 'bond-rate'];
+    if (JSON.stringify(dials.ids) !== JSON.stringify(want) || !dials.mark || dials.by !== 'heat') problems.push(tag + ': the dials are not the guesses expected, each marked a guess, on a machine its heat holds: ' + JSON.stringify(dials));
+    /* held at the top of its range (redone until the carry assumes it): pace up, the verdict a what-if */
+    const held = await gp.waitForFunction(() => { const v = window.__stack, el = document.querySelector('#stackv .sk-gin[data-guess="heat-limit"]'), A = v.assumed();
+      if (!A) { if (el) { el.value = el.max; el.dispatchEvent(new Event('input', { bubbles: true })); } return null; }
+      const vd = v.verdict(), ips = v.carry().R.rungs.machine.hands.ips;
+      return vd && /what-if/i.test(vd.line) && ips > window.__guessFrom.Y.R.rungs.machine.hands.ips && JSON.stringify(v.S.F) === window.__guessFrom.F ? { A, ips, line: vd.line } : null; }, null, { timeout: 20000, polling: 500 }).then(x => x.jsonValue(), () => null);
+    if (!held) problems.push(tag + ': holding the heat limit at the top of its range does not lift the pace as a what-if: ' + await gp.evaluate(() => JSON.stringify({ a: window.__stack.assumed(), v: window.__stack.verdict() })));
+    /* let go (the pointer lifted, redone until it springs back): the carry it had, nothing kept */
+    const back = await gp.waitForFunction(() => { const v = window.__stack, el = document.querySelector('#stackv .sk-gin[data-guess="heat-limit"]'), F0 = window.__guessFrom;
+      if (v.guess()) { if (el) el.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); return null; }
+      return v.carry() === F0.Y && !v.assumed() && JSON.stringify(v.S.F) === F0.F && location.hash === F0.hash && localStorage.getItem('osl-stack') === F0.kept && el && el.value === el.dataset.now; }, null, { timeout: 20000, polling: 500 }).then(() => true, () => false);
+    if (!back) problems.push(tag + ': letting the guess go does not spring the stack back with nothing kept: ' + await gp.evaluate(() => JSON.stringify({ g: window.__stack.guess(), a: window.__stack.assumed(), hash: location.hash, same: window.__stack.carry() === window.__guessFrom.Y })));
+    /* the keyboard (desktop): a key holds it, Escape lets it go */
+    if (w >= 760) {
+      await gp.focus('#stackv .sk-gin[data-guess="heat-limit"]').catch(() => {});
+      for (let i = 0; i < 3; i++) await gp.keyboard.press('ArrowRight');
+      const keyHeld = await gp.waitForFunction(() => !!window.__stack.assumed(), null, { timeout: 10000, polling: 300 }).then(() => true, () => false);
+      await gp.keyboard.press('Escape');
+      const keyBack = await gp.waitForFunction(() => !window.__stack.assumed() && window.__stack.carry() === window.__guessFrom.Y, null, { timeout: 10000, polling: 300 }).then(() => true, () => false);
+      if (!keyHeld || !keyBack) problems.push(tag + ': the keyboard does not hold the guess and let it go: ' + JSON.stringify({ keyHeld, keyBack }));
+    }
+    if (await gp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) problems.push(tag + ': the stack scrolls sideways');
+    await gp.close();
   }
 }
 

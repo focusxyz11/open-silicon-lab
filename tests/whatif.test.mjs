@@ -47,3 +47,23 @@ test('no tool of the port submits a what-if: none takes an assume but what_if, a
   assert.ok(lines.length > 20);
   for (const l of lines) assert.equal(/assume/i.test(l), l.startsWith("'what_if'"), l.slice(0, 30) + ': takes an assume only if it is what_if');
 });
+
+/* the port says linked (#825): every answer with a package gives the share of the signals between tiers the bonds carry,
+   yours and the what-if's; a bond-rate what-if moves the what-if's alone. Your stack's dotted dials ask the same carry
+   (src/v2/stack/model.js carry with assume, src/v2/stack/guess.js), each value held to its range */
+test('linked is in every answer with a package, and a bond-rate what-if moves only the what-if\'s', async () => {
+  for (const shape of ['few', 'grid', 'stack', 'swarm']) {
+    const R = API.whatIf({ recipe: { shape }, assume: { 'bond-rate': 1e8 } });
+    for (const side of [R.yours, R.whatIf]) if (side.pace) assert.equal(typeof side.pace.linked, 'number', shape + ': linked is said');
+  }
+  const a = API.whatIf({ recipe: { shape: 'stack' } }), b = API.whatIf({ recipe: { shape: 'stack' }, assume: { 'bond-rate': 1e8 } });
+  assert.deepEqual(b.yours.pace, a.yours.pace, 'yours unchanged by the what-if');
+  assert.ok(b.whatIf.pace.linked < a.yours.pace.linked, 'the what-if\'s linked moved');
+  const G = await import('../src/v2/stack/guess.js');
+  for (const id of G.DIALS) {
+    const [lo, hi] = GUESSES[id].range;
+    assert.ok(Math.abs(G.valueAt(id, 0) - lo) < 1e-9 * hi && Math.abs(G.valueAt(id, G.STEPS) - hi) < 1e-9 * hi, id + ': the dial spans its range');
+    assert.equal(G.posOf(id, G.valueAt(id, 73)), 73, id + ': a position and its value agree');
+  }
+  assert.ok(Math.abs(G.valueAt('bond-rate', G.STEPS / 2) - 1e9) < 1, 'the bond rate on a scale of powers of ten');
+});
