@@ -219,6 +219,16 @@ export const WORLD_GUESSES = {
   'world-gap': GUESS('world', 'GAP', [2, 20])
 };
 
+/* the line's own guesses (#862, src/engines/stations.js), each by the engine whose figure it stands in for, the constant
+   the line sets and its range. Beside GUESSES, not in it: every row of GUESSES is a parameter of the carry
+   (tests/path.test.mjs, #618), and these are not */
+export const LINE_GUESSES = {
+  /* the share of today's line's specks the print makes, at today's dose with today's resist (stations.js PRINT_SHARE,
+     0.2): the part a resist chosen lays down again by its dose's defects (litho.js doseDefects). From a twentieth (the
+     air makes nearly all) to half */
+  'print-share': GUESS('litho', 'PRINT_SHARE', [0.05, 0.5])
+};
+
 /* a fork's trait effects computed by an engine, by gene.option (src/engines/arch.js EFFECT, effectFid): the stacked
    shape's energy and ruggedness are the tiers lab's model (src/engines/tiers.js stackShape, #482), read since season 2;
    every other option's are the architecture engine's own choices, a guess */

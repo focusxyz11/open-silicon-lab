@@ -95,6 +95,21 @@ function deposit(chip, care) {
     report: report('deposit', { adds: ['film', 'air', 'specks'], wrong: film.voided ? [{ what: 'void' }] : [],
       figures: { coveragePct: film.coveragePct, specks }, fid: { coveragePct: C('fabline'), perM3: C('fabline'), specks: C('fabline') } }) };
 }
+/* the specks the print leaves (#862): today's line's specks (chip.js defectsOf) are its air's and its print's together, and
+   PRINT_SHARE of them, at today's dose with today's resist, are the print's: the random holes and bridges too few or too
+   many photons make (a guess, src/data/fidelity.js LINE_GUESSES print-share). Deposit counts all of them by the air
+   (the specks it hands on); Print keeps the air's part and lays its own share down again, scaled by the dose's defects
+   with the plan's resist against today's (litho.js doseDefects, an idea drawn around facts.json litho-dose-sweet). So at
+   today's dose and resist the specks are today's exactly, a resist that wants a lower dose leaves more at today's dose
+   and fewer at a gentle one, and Test (chip.js dieOf) reads the result: the resist and the dose move the die's yield.
+   Only a resist chosen does it: with today's resist the care keeps its specks as the air's (its dose moves the spread
+   and the pace), as before #862 */
+export const PRINT_SHARE = 0.2;
+const DOSE0 = doseDefects(CARE.dose[EXAMPLE.care], RESIST0);
+export function printSpecks(specks, dose, resist, share = PRINT_SHARE) {
+  if (!(specks >= 0)) return specks;
+  return specks * (1 - share) + defectsOf(CHIP_START.gen) * share * doseDefects(dose, resist || RESIST0) / DOSE0;
+}
 function print(chip, care) {
   const P = chip.plan, c = careOf(care), e = euv({ dose: CARE.dose[c] });
   /* the route and the resist (#699): none, today's print exactly */
@@ -103,9 +118,12 @@ function print(chip, care) {
   const stopped = P.broken || null;
   const cells = stopped ? [] : P.cells.map(x => { const jit = (hashOf(x.id) - 0.5) * spread; return { id: x.id, type: x.type, width: 1 + jit * WIDTH, jit }; });
   const masks = stopped || !P.masks ? null : { drawn: P.masks.drawn, total: P.masks.total };
-  const base = { chip: step(chip, 'print', { print: { dose: e.dose, noisePct: e.noisePct, wph: e.wph }, spread, pace, masks, cells, stopped }),
-    report: report('print', { adds: ['print', 'spread', 'pace', 'masks', 'cells'], wrong: stopped ? [{ what: stopped }] : [], cost: { wph: e.wph },
-      figures: { spread, pace, noisePct: e.noisePct }, fid: { dose: IDEA('path'), noisePct: C('litho'), wph: C('litho'), spread: C('litho'), pace: C('litho'), width: IDEA('litho') } }) };
+  /* the dose's own specks (#862): a resist chosen, Print takes back its share of the line's specks and lays down the
+     dose's; today's resist, the specks Deposit counted */
+  const specks = P.resist && P.resist !== RESIST0 ? printSpecks(chip.specks, e.dose, P.resist) : chip.specks;
+  const base = { chip: step(chip, 'print', { print: { dose: e.dose, noisePct: e.noisePct, wph: e.wph }, spread, pace, masks, cells, stopped, specks }),
+    report: report('print', { adds: ['print', 'spread', 'pace', 'masks', 'cells', 'specks'], wrong: stopped ? [{ what: stopped }] : [], cost: { wph: e.wph },
+      figures: { spread, pace, noisePct: e.noisePct, specks }, fid: { dose: IDEA('path'), noisePct: C('litho'), wph: C('litho'), spread: C('litho'), pace: C('litho'), width: IDEA('litho'), specks: { f: 'idea', by: 'litho', fact: 'litho-dose-sweet' } } }) };
   if (!chosen) return base;
   /* a route or a resist chosen: what it adds, said beside today's figures */
   const resist = P.resist || RESIST0, route = Object.assign({}, Rt, { resist, sweet: sweetOf(resist), defects: doseDefects(e.dose, resist) });
@@ -241,7 +259,7 @@ export function fabOf(made, care) {
   const at = id => (made.find(m => m.step === id) || {}).chip || {}, P = at('print'), D = at('deposit'), T = at('test'), K = at('pkg');
   const fab = {
     care: careOf(care), dose: P.print.dose, noise: P.print.noisePct, spread: P.spread, wph: P.print.wph, pace: P.pace,
-    iso: D.air.iso, air: D.air.perM3, defects: D.specks,
+    iso: D.air.iso, air: D.air.perM3, defects: P.specks != null ? P.specks : D.specks,
     fid: { spread: C('litho'), pace: C('litho'), defects: C('fabline'), density: { f: 'figures', fact: DENSITY.fact }, area: IDEA('bet'), yield: C('chip'), cost: C('chip') }
   };
   if (P.route) fab.route = P.route;
