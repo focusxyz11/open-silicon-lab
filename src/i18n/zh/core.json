@@ -220,5 +220,6 @@
  "loop.mapOut": "地图：从这里拉远，看看你在整体中的位置",
  "loop.as.open": "还在开放阶段时",
  "game.ch.latch.t": "会记忆的两个门",
- "game.ch.sensor.t": "数据动身之前先思考"
+ "game.ch.sensor.t": "数据动身之前先思考",
+ "game.ch.light-mesh.t": "光一次穿过，乘完一整张权重表"
 }

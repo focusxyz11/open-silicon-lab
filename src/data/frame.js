@@ -204,6 +204,8 @@ export const FILED = {
   'trigger': ['trust', 'dig', 'human'],
   /* spiking neurons and light, new ways to compute (#322) */
   'spikes': ['physics', 'copy'], 'light': ['physics', 'geo'],
+  /* a table of weights in one pass of light: each phase's error adds up along the path, so a bigger mesh needs a quieter phase (#827) */
+  'light-mesh': ['physics', 'geo', 'moore'],
   /* the question on time (#625): Through the factory in time is its own (months, at the clean room: how long a wafer
      waits when the factory runs full). It joins the challenges that turn on a timescale: quick, a chip needed fast;
      phone, a phone's chip living through its years; bottom, what an even coat costs in time; furnace, a furnace's

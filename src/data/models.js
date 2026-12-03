@@ -70,3 +70,6 @@ export const NOT_YET = [
   'errors', 'riscv', 'halt', 'thousand', 'search', 'listen', 'corearch', 'machine', 'plan', 'noise', 'lens', 'strands',
   'timing', 'rules', 'arch', 'floorplan', 'placer', 'latch', 'sensor', 'body', 'emerge', 'time'
 ];
+/* the mesh (src/engines/mesh.js, #827) waits for its card: a card needs its runner in src/engines/sensitivity.js, which
+   that change did not touch. On a line of its own, so the list above changes without it */
+NOT_YET.push('mesh');

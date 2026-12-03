@@ -111,6 +111,12 @@ a choice of kinds (`src/data/inventions.js`):
 | Living | a learner | yes | no | a living-neuron computer on sale (in products), two guesses |
 | Your switch | a learner, adder, counter, voter, parity | no | yes | the switch you invented at the switch level (the switch engine): its energy per switch against today's silicon fin, in products, shown in a lab or a guess |
 
+Light's lab has a second challenge (#827): beyond one interferometer steering one weight, *A table of weights in
+one pass of light* (`#/do/light-mesh`, `src/engines/mesh.js`) sets a rectangular mesh of them to a whole 4×4 table and
+shows why a bigger mesh needs a quieter phase: each interferometer's phase error adds up along the light's path (the
+most noise a table bears falls from 5° for 2 inputs to 2.5° for 4 and 1.5° for 8). The kind of matter still leads into
+the first challenge (`#/do/light`); the claims about light do not read the mesh's engine yet.
+
 **The honesty rule.** Every claim says how sure it is: in products, shown in a lab, or a guess, with its source (an
 entry of `facts.json`) or the engine that computes it. A claim is a gain, a catch or a note. The energy is a range: if
 the guesses hold (every gain, only the shown catches) and if they fail (only the shown gains, every catch). No claim

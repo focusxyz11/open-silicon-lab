@@ -3588,6 +3588,30 @@
    "url": "https://www.imec-int.com/en/articles/superconducting-digital-technology-revolutionize-ai-and-machine-learning-roadmap",
    "value": "About 2×10⁻²⁰ J per switching event",
    "verified": "2026-11-30"
+  },
+  {
+   "id": "clements-mesh",
+   "topic": "photonic",
+   "detail": "A rectangular arrangement of interferometers that can set any lossless table of n inputs: n(n−1)/2 interferometers in n columns, half the footprint of the older triangular design (Reck et al., 1994) and more robust to losses. A refereed paper (Optica 3, 1460, 2016).",
+   "kind": "peer",
+   "label": "The rectangular mesh of interferometers",
+   "source": "Clements, Humphreys, Metcalf, Kolthammer and Walmsley (Optica)",
+   "status": "new",
+   "url": "https://ui.adsabs.harvard.edu/abs/10.1364/OPTICA.3.001460/abstract",
+   "value": "Any n×n lossless table with n(n−1)/2 interferometers in n columns, 2016",
+   "verified": "2026-12-03"
+  },
+  {
+   "id": "shen-mesh",
+   "topic": "photonic",
+   "detail": "The first neural network run on a mesh of interferometers on one silicon chip: 56 Mach-Zehnder interferometers and 213 phase shifters in a 22-mode circuit. On spoken vowels it was right on 138 of 180 cases (76.7%), against 91.7% in simulation; the paper puts the gap mainly down to how precisely the phases could be set, and to the detectors' noise. A refereed paper (Nature Photonics 11, 441, 2017).",
+   "kind": "peer",
+   "label": "Deep learning on a mesh of interferometers",
+   "source": "Shen, Harris, Skirlo et al. (Nature Photonics; arXiv:1610.02365)",
+   "status": "new",
+   "url": "https://arxiv.org/abs/1610.02365",
+   "value": "56 interferometers on one chip, 2017",
+   "verified": "2026-12-03"
   }
  ],
  "changes": [
