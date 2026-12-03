@@ -32,7 +32,7 @@ export const LIVE = { on: false };
 /* ---- what the visitor has set and done ---- */
 export const S = { night: false, first: 0, d: 0, press: 0, holding: false, done: {}, past: {}, tried: {}, out: {}, T: 0,
   job: 2, bug: { n: 0, worst: false }, light: 0,
-  leak: 0, dist: 0, distK: 0, power: { g: 600, shown: 0 }, price: 0, next: { pos: 0, at: 0, goal: 0 },
+  leak: 0, dist: 0, distK: 0, price: 0, next: { pos: 0, at: 0, goal: 0 },
   lv: 0, lvK: 0, era: 0, eraSeen: {}, arr: 0, arrSeen: {}, need: 0, forms: {}, kept: false, agent: null, place: null,
   cq: { hz: false, cores: false, w: false, maxD: 0 } };
 const subs = []; export const onChange = f => subs.push(f); export const changed = what => { subs.forEach(f => f(what)); keepSoon(); };
@@ -43,7 +43,7 @@ const num = (v, a, b, d) => (typeof v === 'number' && v >= a && v <= b ? v : d),
 let keepTm = 0;
 export function keep() { clearTimeout(keepTm); keepTm = 0; const q = S.cq;
   try { localStorage.setItem(HOLD_KEY, JSON.stringify({ first: S.first, done: { ...S.past, ...S.done }, tried: S.tried, kept: S.kept, place: S.place, need: S.need, forms: S.forms, agent: S.agent, eraSeen: S.eraSeen, arrSeen: S.arrSeen,
-    leak: S.leak, dist: S.dist, price: S.price, power: S.power, cq: { hz: q.hz, cores: q.cores, w: q.w, maxD: q.maxD } })); } catch (e) { /* no storage */ } }
+    leak: S.leak, dist: S.dist, price: S.price, cq: { hz: q.hz, cores: q.cores, w: q.w, maxD: q.maxD } })); } catch (e) { /* no storage */ } }
 const keepSoon = () => { clearTimeout(keepTm); keepTm = setTimeout(keep, 300); };
 addEventListener('pagehide', () => { if (keepTm) keep(); });
 export function restore() { let o = null; try { o = JSON.parse(localStorage.getItem(HOLD_KEY) || 'null'); } catch (e) { o = null; } if (!o || typeof o !== 'object') return;
@@ -52,9 +52,8 @@ export function restore() { let o = null; try { o = JSON.parse(localStorage.getI
   S.eraSeen = pick(o.eraSeen, k => +k >= 0 && +k < ERAS.length); S.arrSeen = pick(o.arrSeen, k => ARR.some(a => a[0] === k));
   S.need = Math.round(num(o.need, 0, NEEDS.length - 1, 0)); S.forms = Object.fromEntries(Object.entries(obj(o.forms)).filter(([k, v]) => k.length < 40 && FORMS.includes(v)));
   S.place = LOOP.some(l => l[1] === o.place) ? o.place : null; S.kept = o.kept === true; S.agent = o.agent && Number.isFinite(o.agent.n) ? { n: o.agent.n, ok: !!o.agent.ok } : null;
-  const p = obj(o.power), q = obj(o.cq);
+  const q = obj(o.cq);
   S.leak = num(o.leak, 0, 330, 0); S.dist = Math.round(num(o.dist, 0, 2, 0)); S.price = o.price === 1 ? 1 : 0;
-  S.power = { g: num(p.g, 100, 1550, 600), shown: p.shown ? 1 : 0 };
   Object.assign(S.cq, { hz: q.hz === true, cores: q.cores === true, w: q.w === true, maxD: num(q.maxD, 0, DWALL, 0) }); }
 /* a front moved, as the engines judge it (src/v2/holdfronts.js): once moved it stays moved */
 export function done(id) { if (S.done[id] || !CHALS.includes(id)) return; S.done[id] = 1; changed('done'); toast('<i></i>' + w('toast.front', { n: Object.keys(S.done).length, of: CHALS.length }) + ' · ' + w('ch.' + id)); }

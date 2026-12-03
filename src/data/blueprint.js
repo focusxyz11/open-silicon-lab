@@ -108,7 +108,7 @@ export const NEXT = [
   { id: 'cim', stage: 'use', ring: 'block', off: 0.55, status: 'product', attacks: 'memory', fact: 'encharge-en100', href: '#/dive/block' },
   { id: 'stack', stage: 'use', ring: 'chip', off: -0.55, status: 'product', attacks: 'memory', fact: 'hbm4', href: '#/dive/chip' },
   { id: 'light', stage: 'ship', ring: 'dc', off: 0.4, status: 'product', attacks: 'power', fact: 'cpo-production', href: '#/place/datacentre/2' },
-  { id: 'spikes', stage: 'design', ring: 'block', off: -0.6, status: 'lab', attacks: 'power', fact: 'hala-point', href: '#/machines' },
+  { id: 'spikes', stage: 'design', ring: 'block', off: -0.6, status: 'lab', attacks: 'power', fact: 'hala-point', href: '#/do/spikes' },
   { id: 'pbits', stage: 'design', ring: 'switch', off: 0.7, status: 'lab', attacks: 'switch', fact: 'landauer-measured', href: '#/dive/switch' },
   { id: 'liquid', stage: 'design', ring: 'chip', off: 0.6, status: 'product', attacks: 'cost', href: '#/machines' },
   { id: 'machines', stage: 'open', ring: 'machine', off: 0.45, status: 'guess', attacks: 'cost', href: '#/machines' },

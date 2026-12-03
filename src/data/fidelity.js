@@ -173,6 +173,23 @@ export const POSTER_GUESSES = {
   'today-fin': { f: 'idea', status: 'guess', by: 'arch', at: 'START' }
 };
 
+/* the tiers model's own guesses (src/engines/tiers.js): three figures it leans on that no fact backs, each by the
+   constant the engine sets and its range. Beside GUESSES, not in it: every row of GUESSES is a parameter of the carry
+   (tests/path.test.mjs, #618), and these are not (making them so is a change to the carry and the what-if). No view
+   shows them yet; they are the record a later dial or the open port can read */
+export const TIERS_GUESSES = {
+  /* how often a cell is written when it is used as working memory near the sums (tiers.js WRITES, 1e3 a second): from a
+     cell hardly touched, once a second, to a cache line hit every microsecond */
+  'tiers-writes': GUESS('tiers', 'WRITES', [1, 1e6]),
+  /* the heat each memory die of an HBM stack makes in a column a mm² wide (tiers.js HBM_W, 0.01 W; about 13 W a stack
+     of 100 mm²): a factor of about three each side. The stacked case of hbmOnGpu is a check against imec's 141.7 °C
+     (facts.json heat-hbm-on-gpu), and this guess moves it */
+  'tiers-hbm-w': GUESS('tiers', 'HBM_W', [0.003, 0.03]),
+  /* the path to the second heat sink, under the package (tiers.js R_TWO, 150, three times the top plate's): from the top
+     plate's own path (50) to about ten times it; only the eased case leans on it */
+  'tiers-r-two': GUESS('tiers', 'R_TWO', [50, 500])
+};
+
 /* the guesses of the world's model (#731, src/engines/world.js: can a new kind of computer survive long enough to get
    good?), each by the constant the engine sets and its range, the box its checker (lottery) searches. Beside GUESSES,
    not in it: every row of GUESSES is a parameter of the carry (tests/path.test.mjs, #618), and these are not */

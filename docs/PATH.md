@@ -201,7 +201,7 @@ across a standard 6.5 mm channel, Marvell's custom 1.5 mm between (`mem-channel`
 within its footprint. The *where* gene's far, near and in keep their own numbers; the curve is what they sit on. HBM-PIM
 (−62% energy on one workload, reported) and zHBM (3× claimed) are entries at the machine (`hbm-pim`, `zhbm`). Left: the
 device's own energy and speed do not yet change the tier's numbers (it is the near place's), and the guesses `WRITES`,
-`HBM_W` and `R_TWO` are not yet in `src/data/fidelity.js` `GUESSES` (another file); no view draws the devices yet.
+`HBM_W` and `R_TWO` are marked, with their ranges, in `src/data/fidelity.js` `TIERS_GUESSES` (beside `GUESSES`, not in it: they are not the carry's parameters yet); no view draws the devices yet.
 
 **The package: bond route, link ladder and substrate** (#698, 1 December 2026; from the frontier research). Bond pitch
 is the machine rung's main dial in 2026: bonds a mm² grow as one over its square. The pitch (`pitch`, a fine setting of

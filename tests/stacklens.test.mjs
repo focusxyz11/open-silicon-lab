@@ -61,6 +61,38 @@ test('Only humans: each plate tinted by who chose it', () => {
   assert.equal(p.gate.say, 'you'); assert.equal(p.chip.say, 'agent'); assert.equal(p.atom.say, 'lab'); assert.equal(p.atom.v, 0); assert.equal(p.gate.v, 1);
 });
 
+test('Time: each rung\'s own pace, from the gate\'s picoseconds to the mind\'s answer, read from the carry (#818)', () => {
+  const R = carryAt(), p = L.paint(R, 'time'), H = r => R.rungs[r].hands;
+  assert.deepEqual(Object.keys(p), RUNGS, 'all seven');
+  for (const r of RUNGS) assert.ok(words['sk.lens.time.' + p[r].say], 'sk.lens.time.' + p[r].say);
+  assert.ok(['atom', 'switch'].every(r => p[r].say === 'still' && p[r].v === 0), 'the atom and the switch take no step of their own');
+  /* the numbers are the carry's, in the unit the words say */
+  assert.equal(p.gate.say, 'ps'); assert.ok(Math.abs(p.gate.s - H('gate').delay) < 1e-24);
+  assert.equal(p.block.s, Math.max(H('block').aluDelay, H('block').readDelay));
+  assert.ok(Math.abs(p.chip.s * H('chip').clock - 1) < 1e-12); assert.ok(Math.abs(p.mind.s * H('mind').aps - 1) < 1e-12);
+  assert.ok(Math.abs(p.chip.n - +(1e9 / H('chip').clock).toPrecision(2)) < 1e-9 && p.chip.say === 'ns', 'the chip\'s tick in nanoseconds');
+  /* the paint grows from the gate to the mind (the machine's chips step together, so it can step faster than one chip) */
+  const up = ['gate', 'block', 'chip', 'mind'];
+  for (let i = 1; i < up.length; i++) assert.ok(p[up[i]].v > p[up[i - 1]].v, up[i] + ' slower than ' + up[i - 1]);
+  assert.ok(p.gate.v > 0 && p.mind.v < 1, 'on the span of the world\'s time, not clamped');
+  /* a slower clock paints the chip's plate further along */
+  const slow = L.paint(carryAt({ V: 0.4 }), 'time');
+  assert.ok(slow.chip.v > p.chip.v && slow.chip.s > p.chip.s);
+  /* a wreck: the rungs above it say nothing is built */
+  const wreck = L.paint(carryAt({ mat: 'graphene' }), 'time');
+  for (const r of RUNGS) assert.ok(words['sk.lens.time.' + wreck[r].say], 'wreck ' + r);
+});
+
+test('Time as a pair\'s measure: a chain lights from the block, slower than a tick of the fastest clock', () => {
+  assert.equal(L.measureOf('moore', 'time'), 'time'); assert.equal(L.measureOf('physics', 'time'), 'time');
+  assert.equal(L.measureOf('perfect', 'time'), 'perfect', 'Perfect fails comes first');
+  const c = L.chainOf(carryAt(), 'moore', 'time');
+  assert.deepEqual(c.steps.map(s => s.rung), ['atom', 'switch', 'gate', 'block', 'chip', 'machine', 'mind']);
+  assert.ok(!c.steps.find(s => s.rung === 'gate').lit, 'a gate switches inside one tick');
+  assert.equal(c.from, 'block', 'a sum takes longer than a tick');
+  assert.ok(c.steps.find(s => s.rung === 'mind').lit);
+});
+
 /* ---- two lenses held (#449): the chain is the carry, the fork a gene split by a line, the front the field for two needs ---- */
 test('every pair the lab names has a shape the stack draws, and a measure the stack paints', () => {
   for (const m of MEETS) {

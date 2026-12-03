@@ -43,6 +43,10 @@ From the *Emergence* question, the same at every level: **scale, organization, i
 - Hooker, 2020, "The hardware lottery": [arXiv:2009.06489](https://arxiv.org/abs/2009.06489). Ideas win by fitting the hardware at hand.
 - Larooij and Törnberg, 2025, on validation as the central challenge of generative (LLM-driven) agent models. Author, year and subject only; the title is to be checked before it is linked.
 
+## The block: gates that vote (#802)
+
+`src/engines/vote.js` (tests `tests/vote.test.mjs`): a chain of 50 noisy gates, each copied into a bundle restored by noisy majority voters (von Neumann 1956), the four dials as copies, wiring, inputs per voter and restoring rows. It shows von Neumann's threshold: in the model, three-input voters with one restoring row stop saving the chain at a part error of about 0.09 (0.085 found by the fan with 99 copies, 0.092 for a bundle too large to count); as the rows grow it rises toward 1/6, the threshold of noisy three-input majority voting (Hajek and Weller 1991). The picture waits on the branch `claude/proto-802` (`docs/prototypes/802/` there).
+
 ## What is open
 
 #804 (the third system or a lens), and the redefinition of the chip's life loop (the discussion issue filed the same day; see also #806, #807).

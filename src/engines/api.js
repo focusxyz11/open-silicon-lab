@@ -489,7 +489,7 @@ const handsOut = h => (h ? Object.fromEntries(Object.entries(h).map(([k, v]) => 
 function carryOut(R) {
   const pk = R.rungs.machine && R.rungs.machine.more.pack;
   return { broken: R.broken, rungs: Object.fromEntries(Object.entries(R.rungs).map(([r, x]) => [r, handsOut(x.hands)])),
-    pace: pk ? { pace: sig(pk.pace), heatLimit: sig(pk.limit), by: pk.by } : null, against: { need: R.against.need, now: sig(R.against.now), could: sig(R.against.could) } };
+    pace: pk ? { pace: sig(pk.pace), linked: sig(pk.linked), heatLimit: sig(pk.limit), by: pk.by } : null, against: { need: R.against.need, now: sig(R.against.now), could: sig(R.against.could) } };
 }
 export function whatIf({ recipe, fine, aim, assume } = {}) {
   const g = Arch.normal(Object.assign({}, Arch.TODAY, recipe && typeof recipe === 'object' && !Array.isArray(recipe) ? recipe : {}));

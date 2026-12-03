@@ -7,7 +7,7 @@ import './ledger.setup.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { FIDS, rankOf, STATUS_MAX, ENGINES, LABS, KINDS, labFid, LEVELS, LENSES, PAIRS, FRONTS } from '../src/data/fidelity.js';
+import { FIDS, rankOf, STATUS_MAX, ENGINES, LABS, KINDS, labFid, LEVELS, LENSES, PAIRS, FRONTS, GUESSES, WORLD_GUESSES, TIERS_GUESSES } from '../src/data/fidelity.js';
 import { CHALLENGES } from '../src/v2/game.js';
 import { WORLDS } from '../src/data/weave.js';
 import { MODELS } from '../src/engines/lens.js';
@@ -163,4 +163,16 @@ test('every mark has its words, and is drawn as a mark that can be tapped', () =
 test('every rung of your stack says how true it is, so its grain has a mark to come from', async () => {
   const { carry, A } = await import('../src/v2/stack/model.js'), { EXAMPLE, RUNGS } = await import('../src/data/path.js');
   for (const c of A.OPTIONS.carrier) { const R = carry(EXAMPLE, Object.assign({}, A.TODAY, { carrier: c }), 'any'); for (const r of RUNGS) if (R.rungs[r].hands) assert.ok(R.rungs[r].fid && FIDS.includes(R.rungs[r].fid.f), c + ' ' + r + ': no mark'); }
+});
+
+/* the tiers model's guesses (#817) are marked in a table of their own, each held to a range the engine's value lies in */
+test('the tiers\' guesses WRITES, HBM_W and R_TWO are marked, each by tiers, with its value inside its range', async () => {
+  const T = await import('../src/engines/tiers.js'), { ASSUMES } = await import('../src/engines/path.js');
+  assert.deepEqual(Object.values(TIERS_GUESSES).map(g => g.at).sort(), ['HBM_W', 'R_TWO', 'WRITES']);
+  for (const [id, g] of Object.entries(TIERS_GUESSES)) {
+    assert.equal(g.status, 'guess', id); assert.equal(g.by, 'tiers', id); assert.ok(ENGINES[g.by], id + ': an engine of ENGINES');
+    assert.equal(typeof T[g.at], 'number', id + ': ' + g.at + ' is an export of tiers.js');
+    assert.ok(g.range[0] < g.range[1] && T[g.at] >= g.range[0] && T[g.at] <= g.range[1], id + ': the value lies in its range');
+    assert.ok(!(id in GUESSES) && !(id in WORLD_GUESSES) && !ASSUMES.includes(id), id + ': in no other table');
+  }
 });
