@@ -235,9 +235,12 @@ test('a record that asks nothing new passes through no bond and equals the recor
     assert.deepEqual(r.made, S.runLine(S.bareChip(planBefore(r)), r.care), 'made exactly as before');
     assert.ok(!('through' in r.made[0].chip.plan) && !('route' in r.made[0].chip.plan) && !('resist' in r.made[0].chip.plan), 'the plan names nothing new');
   }
-  /* the print route and its resist: not fine settings of the stack yet, so the route is today's */
-  assert.ok(!CHOICES[R.PRINT_FINE.route] && !CHOICES[R.PRINT_FINE.resist], 'no print route or resist among the stack\'s choices yet');
-  assert.deepEqual(R.printOf(EXAMPLE), {}); assert.deepEqual(R.printOf({ route: 'bond' }), {}, 'the memory tier\'s route is not the print\'s');
+  /* the print route and its resist (#824): fine settings of the stack now, today's left out of the plan, so the record is
+     today's to the byte */
+  assert.ok(CHOICES[R.PRINT_FINE.route] && CHOICES[R.PRINT_FINE.resist], 'the print route and the resist are the stack\'s choices');
+  assert.deepEqual(R.printOf(EXAMPLE), {}, 'today\'s route and resist ask nothing new'); assert.deepEqual(R.printOf({ route: 'bond' }), {}, 'the memory tier\'s route is not the print\'s');
+  assert.deepEqual(R.printOf({ print: 'single', resist: 'car' }), {});
+  assert.deepEqual(R.printOf({ print: 'high', resist: 'dry' }), { route: 'high', resist: 'dry' });
   assert.deepEqual(R.throughOf(EXAMPLE), [], 'today\'s chip passes through no bond');
 });
 
@@ -253,4 +256,27 @@ test('the chip rung carries what a billion transistors cost, read from the made 
   const k0 = R0.used.rungs.chip, k2 = R2.used.rungs.chip;
   assert.notEqual(k0.more.die.perBillion, k2.more.die.perBillion, 'the line\'s care moves what a transistor costs');
   close(k0.more.die.perBillion / k2.more.die.perBillion, k0.hands.cost / k2.hands.cost, 'as it moves the cost of a good die of the same area');
+});
+
+/* the print route and the resist as dials (#824): High-NA puts route 'high' in the plan, Print reports it, and the carry's
+   cost of a billion transistors is the Test station's, with a record and without; dry resist moves the spread and the
+   sweet spot. Today's chosen is the record of before */
+test('a print route or a resist chosen goes into the plan; the carry prices it as the Test station does', () => {
+  const today = R.recordOf(P.stackOf(undefined, { print: 'single', resist: 'car' }), ok('full'), 1);
+  assert.deepEqual(today.made, R.recordOf(ST, ok('full'), 1).made, 'today\'s chosen: made as before');
+  assert.ok(!('route' in today.made[0].chip.plan) && !('resist' in today.made[0].chip.plan));
+  for (const care of CHOICES.care) {
+    const st = P.stackOf(undefined, { print: 'high' }), r = R.recordOf(st, ok('full'), care), T = at(r, 'test').test, T0 = at(R.recordOf(ST, ok('full'), care), 'test').test;
+    assert.equal(r.made[0].chip.plan.route, 'high', 'the plan names the route'); assert.equal(at(r, 'print').route.id, 'high', 'Print reports it');
+    assert.ok(R.madeAt(r, 'print').report.adds.includes('route'));
+    assert.ok(T.perBillion > T0.perBillion, 'High-NA: a dearer tool, a dearer transistor');
+    assert.equal(r.used.rungs.chip.more.die.perBillion, T.perBillion, 'the record\'s carry reads Test');
+    close(P.carry(R.withCare(st, care)).rungs.chip.more.die.perBillion, T.perBillion, 'with no record, the carry prices the route as Test does');
+    close(P.carry(R.withCare(st, care)).rungs.chip.hands.cost, r.used.rungs.chip.hands.cost, 'and the die\'s cost');
+  }
+  const dry = R.recordOf(P.stackOf(undefined, { resist: 'dry' }), ok('full'), 1), base = R.recordOf(ST, ok('full'), 1);
+  assert.equal(dry.made[0].chip.plan.resist, 'dry'); assert.ok(!('route' in dry.made[0].chip.plan), 'the route stays today\'s');
+  assert.ok(at(dry, 'print').spread < at(base, 'print').spread, 'dry resist catches more light: the copies spread less');
+  assert.ok(at(dry, 'print').route.sweet < 60 && at(dry, 'print').route.resist === 'dry', 'and its sweet spot moves lower');
+  assert.ok(P.carry(P.stackOf(undefined, { resist: 'dry' })).rungs.switch.hands.sigma < P.carry(ST).rungs.switch.hands.sigma, 'the carry\'s switch spreads less too');
 });

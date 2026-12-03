@@ -117,6 +117,7 @@ import * as A from './arch.js';
 import * as SW from './switch.js';
 import { E16 } from './paradigms.js';
 import { runLine, bareChip, fabOf, dieAt, packageOf, STATION_FNS } from './stations.js';
+import { routeOf, ROUTE0, RESIST0 } from './litho.js';
 import { AREA_FIXED } from './bet.js';
 import { BOND_RATE, memTierOf, tiersOf, FETCH_BITS, coolerOf, HOT, memOver, bondOf, wholeOf } from './tiers.js';
 import { innovate, factorOf } from './machine.js';
@@ -230,11 +231,24 @@ function baseAcc(b) {
 /* the line run with a care (CARE): the spread of the copies against today's line (from the print's photon noise), its
    pace against today's (the scanner's wafers an hour), the specks a cm² (from the cleanroom's air), each with the
    engine behind it and its mark */
+/* the print route and its resist your stack asks of the line (#824): the plan's route and resist, read from the fine
+   settings print and resist (src/data/path.js CHOICES; the fine route is the memory tier's, not the print's). Today's
+   (litho.js ROUTE0, RESIST0) is left out, so a plan that asks nothing new is today's to the byte; the record's line
+   (src/engines/chiprecord.js) and the carry's (lineOf) read the same */
+export const PRINT_FINE = { route: 'print', resist: 'resist' };
+const PRINT0 = { route: ROUTE0, resist: RESIST0 };
+export function printOf(fine) {
+  const F = fine || {}, out = {};
+  for (const [k, f] of Object.entries(PRINT_FINE)) if (CHOICES[f] && F[f] != null && CHOICES[f].includes(F[f]) && F[f] !== PRINT0[k]) out[k] = F[f];
+  return out;
+}
+/* the line your stack runs on with no record: its care, and the print route and resist it asks for (#824), up to the
+   wires; the same stations the record's line runs, so its print's spread and pace are the route's and the resist's */
 const LINES = new Map();
-export function lineOf(care) {
-  const c = CHOICES.care.includes(care) ? care : EXAMPLE.care;
-  if (!LINES.has(c)) LINES.set(c, fabOf(runLine(bareChip(), c, 'wires'), c).fab);
-  return LINES.get(c);
+export function lineOf(care, fine) {
+  const c = CHOICES.care.includes(care) ? care : EXAMPLE.care, pr = printOf(fine), k = c + '|' + (pr.route || '') + '|' + (pr.resist || '');
+  if (!LINES.has(k)) LINES.set(k, fabOf(runLine(bareChip(pr), c, 'wires'), c).fab);
+  return LINES.get(k);
 }
 /* the area of a die of n gates of s switches each, cm²: its switches at the line's density, each gate taking k of a fin
    gate's area (the switch's shape: a stacked pair about half, #499), and its pads and edges */
@@ -242,7 +256,13 @@ export const areaOf = (n, s, k = 1) => (n * s * k / DENSITY.perMm2 + AREA_FIXED)
 
 /* the Test station's report on a die of this area cut on this line, with no record (#749): its die, its dollars and
    what a billion of its transistors cost (stations.js test, the same function the record's line runs) */
-const testAt = (area, line) => STATION_FNS.test({ plan: { area, late: false }, specks: line.defects, pace: line.pace, cells: [], done: [], stopped: null }).chip.test;
+/* A route chosen at Print (#824) is priced as the record's line prices it: Print's route at this die's area (a large die
+   stitched at High-NA, more slowly) and its pace, which Test turns into the scanner's hours by the tool's price and the
+   steps it adds */
+function testAt(area, line) {
+  const R0 = line.route || null, Rt = R0 ? routeOf(R0.id, area) : null, pace = Rt ? line.pace / R0.pace * Rt.pace : line.pace;
+  return STATION_FNS.test(Object.assign({ plan: { area, late: false }, specks: line.defects, pace, cells: [], done: [], stopped: null }, Rt ? { route: Rt } : {})).chip.test;
+}
 
 /* ---- the carry ---- */
 /* a forked rung's contract: today's example rung, its energy divided by factor, its time multiplied by slow, failing
@@ -256,7 +276,7 @@ function forkHands(rung, factor, slow, ref) {
   return out;
 }
 function carryOf(g, F, aim, ref, made, Gs = GUESSED) {
-  const L = made ? fabOf(made, F.care) : { fab: lineOf(F.care), die: null }, line = L.fab, R = { recipe: g, fine: F, aim, broken: null, traits: A.traitsOf(g, aim), rungs: {}, fab: line };
+  const L = made ? fabOf(made, F.care) : { fab: lineOf(F.care, F), die: null }, line = L.fab, R = { recipe: g, fine: F, aim, broken: null, traits: A.traitsOf(g, aim), rungs: {}, fab: line };
   const e = k => A.forkEnergy(k, g[k], aim), e2 = (k, o) => A.forkEnergy(k, o, aim), eC = e('carrier'), eW = e('where'), eT = e('told'), eS = e('shape');
   const C = A.CARRY.carrier[g.carrier], charge = !A.isFork('carrier', g.carrier), skips = C.skips || [];
   /* power fed from the back (#696): the innovation the chip's power setting takes (src/data/inventions.js bspdn) */
@@ -346,8 +366,9 @@ function carryOf(g, F, aim, ref, made, Gs = GUESSED) {
        record's), or, with no record, the Test station's on the die your stack makes (testAt); never computed here. Kept
        with the die, not in the hands: the hands are the contract the rungs above are made of (HANDS), and none reads a
        price */
-    const die = Object.assign(T ? { area: T.area, defects: line.defects, dies: T.dies, yield: T.yield, wafer: T.wafer, cost: T.cost } : dieAt(area, line.defects, line.pace),
-      { perBillion: (T || testAt(area, line)).perBillion });
+    const T2 = T || (line.route ? testAt(area, line) : null);
+    const die = Object.assign(T2 ? { area: T2.area, defects: line.defects, dies: T2.dies, yield: T2.yield, wafer: T2.wafer, cost: T2.cost } : dieAt(area, line.defects, line.pace),
+      { perBillion: (T2 || testAt(area, line)).perBillion });
     /* a memory tier bonded on holds with the bond's join: fewer chips whole, each good one dearer */
     const join = memOn ? TR.join : 1;
     let ch = { clock: 1e12 / period, cpi: CPI[SG], energy: Ei * 1e-15, wrong: q, gates: coreG, area: die.area, yield: die.yield * join, cost: die.cost / join / (ref || die.cost),
@@ -457,6 +478,22 @@ export function movesOf(Ra, Rb) {
     if (!(a > 0) || !(b > 0)) continue;
     const d = decades(a, b, p), score = Math.abs(d) / (p ? CHANCE_SCALE : 1);
     out.push({ rung, field, chance: !!p, ratio: b / a, from: a, to: b, score });
+  }
+  return out.sort((x, y) => y.score - x.score);
+}
+/* what the line moved (#824): a print route or a resist let go changes the line, and often none of MOVED (the contract
+   between the rungs is the same at a working voltage): the copies' spread (the switch's sigma) and what a billion
+   transistors cost (the die's figure, kept beside the hands). Scored as movesOf scores them, both better lower; only
+   those that moved */
+export const MADE_MOVED = [['switch', 'sigma'], ['chip', 'perBillion']];
+const madeFig = (R, rung, f) => { const d = f === 'perBillion' && R && R.rungs && R.rungs.chip && R.rungs.chip.more && R.rungs.chip.more.die; return f === 'perBillion' ? (d && Number.isFinite(d.perBillion) ? d.perBillion : null) : figOf(R, rung, f); };
+export function madeMoves(Ra, Rb) {
+  const out = [];
+  for (const [rung, field] of MADE_MOVED) {
+    const a = madeFig(Ra, rung, field), b = madeFig(Rb, rung, field);
+    if (!(a > 0) || !(b > 0)) continue;
+    const score = Math.abs(Math.log10(b / a));
+    if (score >= MOVED_MIN) out.push({ rung, field, chance: false, ratio: b / a, from: a, to: b, score, better: b < a });
   }
   return out.sort((x, y) => y.score - x.score);
 }

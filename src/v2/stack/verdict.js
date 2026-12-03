@@ -14,7 +14,7 @@
 import { t } from '../../core/i18n.js';
 import { esc } from '../../core/esc.js';
 import { verdictOf, MOVED_LIMIT } from '../../engines/verdict.js';
-import { RUNGS, oneIn, pct } from './model.js';
+import { RUNGS, oneIn, pct, P } from './model.js';
 import { howFar, WORD } from './diffs.js';
 
 const SVG = 'http://www.w3.org/2000/svg', clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -37,14 +37,19 @@ export function mountVerdict(root) {
     const v = before && after && before !== after ? verdictOf(before, after, aim) : null;
     if (!v) { clear(); return; }
     V = v; AFTER = after; box.classList.add('on');
-    line.className = 'sk-vd-line v-' + V.verdict;
-    line.innerHTML = '<em>' + esc(t('sk.verdict.eyebrow')) + '</em><b>' + esc(t('sk.verdict.' + V.verdict)) + '</b><span>' + esc(sentence(V)) + '</span>' + (V.assumed ? '<i>' + esc(t('sk.verdict.assumed')) + '</i>' : '');
+    /* the print route or the resist let go (#824): the line moved what the rungs' contract does not hold (the copies'
+       spread, the cost of a billion transistors, path.js madeMoves); it moved, and a dearer transistor is a cost */
+    const lineSet = before.fine && after.fine && (before.fine.print !== after.fine.print || before.fine.resist !== after.fine.resist), made = lineSet ? P.madeMoves(before, after) : [];
+    const word = V.verdict === 'none' && made.length ? 'moved' : V.verdict, madeWorse = made.filter(m => !m.better && m.ratio > 1.05).map(m => ({ rung: m.rung, field: m.field, chance: false, from: m.from, to: m.to }));
+    const worse = V.worse.concat(madeWorse); V.shown = word;
+    line.className = 'sk-vd-line v-' + word;
+    line.innerHTML = '<em>' + esc(t('sk.verdict.eyebrow')) + '</em><b>' + esc(t('sk.verdict.' + word)) + '</b><span>' + esc(sentence(V)) + '</span>' + (V.assumed ? '<i>' + esc(t('sk.verdict.assumed')) + '</i>' : '');
     const walls = [];
     if (V.limit.after) walls.push({ b: V.limit.after, now: true });
     if (V.limit.before && MOVED_LIMIT.includes(V.limit.change) && V.limit.change !== 'eased') walls.push({ b: V.limit.before, now: false });
     const wallHtml = walls.map(w => '<div class="sk-vd-tag sk-vd-wall' + (w.now ? '' : ' was') + '" data-rung="' + esc(w.b.rung) + '" data-by="' + esc(w.b.by) + '" data-pace="' + (w.b.pace || 0) + '"><b>' + esc(t('sk.verdict.wall.' + w.b.by)) + '</b><span>' +
       esc(w.now ? (w.b.by === 'clean' ? t('sk.verdict.wreck') : t('sk.verdict.pace', { p: pct(w.b.pace) })) : t('sk.verdict.gave')) + '</span></div>').join('');
-    const costHtml = V.worse.length ? V.worse.map(m => '<div class="sk-vd-tag sk-vd-cost" data-rung="' + esc(m.rung) + '" data-field="' + esc(m.field) + '"><b>' + esc(m.chance ? oneIn(m.to) : howFar({ chance: false, ratio: m.to / m.from })) + '</b><span>' + esc(t(WORD[m.rung + '.' + m.field])) + '</span>' +
+    const costHtml = worse.length ? worse.map(m => '<div class="sk-vd-tag sk-vd-cost" data-rung="' + esc(m.rung) + '" data-field="' + esc(m.field) + '"><b>' + esc(m.chance ? oneIn(m.to) : howFar({ chance: false, ratio: m.to / m.from })) + '</b><span>' + esc(t(WORD[m.rung + '.' + m.field])) + '</span>' +
       (m.chance ? '<small>' + esc(t('sk.diff.was', { v: oneIn(m.from) })) + '</small>' : '') + '</div>').join('')
       : '<div class="sk-vd-tag sk-vd-cost none" data-rung="mind"><span>' + esc(t('sk.verdict.noCost')) + '</span></div>';
     tags.innerHTML = wallHtml + costHtml;
@@ -99,7 +104,7 @@ export function mountVerdict(root) {
   function now() {
     if (!V) return null; const b = root.getBoundingClientRect(), on = box.classList.contains('on') && !box.classList.contains('away');
     const at = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width }; };
-    return { verdict: V.verdict, change: V.limit.change, on, line: line.textContent,
+    return { verdict: V.verdict, shown: V.shown, change: V.limit.change, on, line: line.textContent,
       walls: [...tags.querySelectorAll('.sk-vd-wall')].map(el => Object.assign({ rung: el.dataset.rung, by: el.dataset.by, was: el.classList.contains('was'), text: el.textContent, color: getComputedStyle(el.querySelector('b')).color }, at(el))),
       /* each wall as drawn, and the plate of its rung (front edge, back edge), to see that it stands on it */
       drawn: [...svg.querySelectorAll('.sk-vd-wallp')].map(w => { const r = w.getBoundingClientRect(), p = LP[RUNGS.indexOf(w.dataset.rung)];

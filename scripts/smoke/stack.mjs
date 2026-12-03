@@ -375,6 +375,9 @@ export default async function run() {
   await verdict();
   await phonePlates();
   await ghost();
+  await ledgerFork();
+  await printRoute();
+  await guesses();
   await yourSwitch();
   await ripple();
   await backPower();
@@ -548,6 +551,124 @@ async function ghost() {
     /* your own hand at 0.35 V: the edge has nothing left to change, the ghost follows your machine to the wreck */
     await gp.waitForFunction(() => { const v = window.__stack, g = v.ghost(); if (Math.abs(v.S.F.V - 0.35) > 1e-6) { v.setFine('V', 0.35); return false; } return !!g && g.id === 'wreck' && g.rung === 'mind'; }, null, { timeout: 20000, polling: 700 })
       .catch(() => problems.push(tag + ': after your own change to 0.35 V the ghost does not follow your machine to the wreck'));
+    await gp.close();
+  }
+}
+
+/* the ledger's forks among the agents' (#823): a fork kept in the ledger at your recipe (a settled entry, the fixture
+   given to the view's ask) shows beside the engine's forks with who proposed it and how AI was used, and Take it grows
+   your attempt along it. Desktop at night, phone by day */
+async function ledgerFork() {
+  const { browser3d, base, problems } = S;
+  for (const [w, h, scheme] of [[1280, 820, 'dark'], [390, 844, 'light']]) {
+    const tag = 'stack: a fork from the ledger ' + w, fp = await browser3d.newPage({ viewport: { width: w, height: h }, colorScheme: scheme, reducedMotion: 'reduce' });
+    fp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await fp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-stack'); localStorage.removeItem('osl-lang'); } catch (e) { /* no storage */ } });
+    await fp.goto(base + 'index.html#/stack');
+    /* asked with the fixture (redone until the card is drawn): a fork of the shape, at the recipe you stand at, two genes
+       from today's */
+    const card = await fp.waitForFunction(() => { const v = window.__stack; if (!v || v.busy() || v.view.level !== 'stack') return null;
+      const el = document.querySelector('#stackv .sk-cards:not([hidden]) .sk-prop.led[data-led="2026-12-03-try-smoke-fork-a1b2"]');
+      /* a recipe two genes from today's, so the engine proposes forks too */
+      if (v.A.novelty(v.S.g) < 2) { v.setGene('carrier', 'spikes'); v.setGene('told', 'events'); return null; }
+      if (!el) { const g = v.S.A.g, option = v.A.OPTIONS.shape.find(o => o !== g.shape);
+        v.ask([{ id: '2026-12-03-try-smoke-fork-a1b2', kind: 'try', by: 'Smoke agent', made: 'ai', ai: 'A smoke test fixture, proposed by no model.', facts: { fork: { of: 'none', at: 1, gene: 'shape', option, from: v.A.keyOf(g) } } }]); return null; }
+      /* in sight: slid into the hand's row if the row slides, the row inside the window */
+      el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      const r = el.getBoundingClientRect(), hand = el.parentNode.getBoundingClientRect();
+      return { text: el.textContent, option: v.proposals().find(p => p.ledger) && v.proposals().find(p => p.ledger).option, engine: v.proposals().filter(p => !p.ledger).length, inView: r.width > 0 && r.left >= hand.left - 1 && r.right <= hand.right + 1 && hand.left >= -1 && hand.right <= innerWidth + 1 }; }, null, { timeout: 40000, polling: 600 }).then(x => x.jsonValue(), () => null);
+    if (!card) { problems.push(tag + ': asking the agents with a ledger fork at your recipe does not show its card'); await fp.close(); continue; }
+    if (!/Smoke agent/.test(card.text) || !/smoke test fixture/.test(card.text) || !card.engine || !card.inView) problems.push(tag + ': the ledger\'s fork does not name who proposed it and how AI was used beside the engine\'s forks: ' + JSON.stringify(card));
+    /* Take it: the same fork as an engine's (redone until the recipe has the fork's option) */
+    await fp.waitForFunction(o => { const v = window.__stack; if (v.carry().R.recipe.shape === o) return true; const b = document.querySelector('#stackv .sk-prop.led [data-fork]'); if (b && !v.busy()) b.click(); return false; }, card.option, { timeout: 20000, polling: 600 })
+      .catch(() => problems.push(tag + ': taking the ledger\'s fork does not grow your attempt along it'));
+    if (await fp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) problems.push(tag + ': the stack scrolls sideways');
+    await fp.close();
+  }
+}
+
+/* the print route and the resist as dials at the gate (#824): on the gate as made, two rows with their catches; High-NA
+   let go moves the carry's cost of a billion transistors as the Test station prices it, what moved most names it with
+   its evidence and the verdict says it moved; the figure shows on the chip as used too. Desktop at night, phone by day */
+async function printRoute() {
+  const { browser3d, base, problems } = S;
+  for (const [w, h, scheme] of [[1280, 820, 'dark'], [390, 844, 'light']]) {
+    const tag = 'stack: the print route ' + w, rp = await browser3d.newPage({ viewport: { width: w, height: h }, colorScheme: scheme, reducedMotion: 'reduce' });
+    rp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await rp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-stack'); localStorage.removeItem('osl-lang'); } catch (e) { /* no storage */ } });
+    await rp.goto(base + 'index.html#/stack/make/gate');
+    /* the rows, today's chosen, each with its catch (redone until the gate's controls are drawn) */
+    const rows = await rp.waitForFunction(() => { const v = window.__stack; if (!v || v.busy() || v.view.level !== 'rung' || v.face() !== 'make') return null;
+      const doBtn = document.querySelector('#stackv .skframe .modes3 [data-mode="do"]'); if (doBtn && doBtn.getAttribute('aria-selected') !== 'true') { doBtn.click(); return null; }
+      const pr = document.querySelectorAll('#stackv .sk-ctl [data-k="print"]'), rs = document.querySelectorAll('#stackv .sk-ctl [data-k="resist"]'), on = q => document.querySelector('#stackv .sk-ctl [data-k="' + q + '"][aria-pressed="true"]');
+      return pr.length === 3 && rs.length === 3 && on('print') && on('resist') ? { print: on('print').dataset.v, resist: on('resist').dataset.v, catches: document.querySelectorAll('#stackv .sk-ctl .sk-catch').length, pb: v.carry().R.rungs.chip.more.die.perBillion } : null; }, null, { timeout: 40000, polling: 600 }).then(x => x.jsonValue(), () => null);
+    if (!rows) { problems.push(tag + ': the gate as made does not show how it is printed and the resist as dials'); await rp.close(); continue; }
+    if (rows.print !== 'single' || rows.resist !== 'car' || rows.catches < 2) problems.push(tag + ': today\'s route and resist are not chosen, each with its catch: ' + JSON.stringify(rows));
+    /* High-NA let go (redone until the carry runs it): the cost moves, what moved most and the verdict say so */
+    const moved = await rp.waitForFunction(pb0 => { const v = window.__stack; if (v.busy()) return null;
+      if (v.carry().R.fine.print !== 'high') { const b = document.querySelector('#stackv .sk-ctl [data-k="print"][data-v="high"]'); if (b) b.click(); return null; }
+      const pb = v.carry().R.rungs.chip.more.die.perBillion, d = v.diffs(), vd = v.verdict();
+      const item = d.items.find(x => x.rung === 'chip');
+      return pb !== pb0 && item && item.ev.length && vd && vd.shown === 'moved' ? { pb, item: item.text, ev: item.ev, costs: vd.costs.map(c => c.field) } : null; }, rows.pb, { timeout: 30000, polling: 600 }).then(x => x.jsonValue(), () => null);
+    if (!moved) problems.push(tag + ': High-NA let go does not move the cost of a billion transistors, name it with its evidence and say the verdict: ' + await rp.evaluate(() => JSON.stringify({ fine: window.__stack.carry().R.fine.print, d: window.__stack.diffs(), v: window.__stack.verdict() })));
+    else if (!moved.costs.includes('perBillion')) problems.push(tag + ': the dearer transistor is not drawn as the verdict\'s cost: ' + JSON.stringify(moved));
+    /* as used, the chip shows the same figure (redone until the card reads it) */
+    const used = await rp.waitForFunction(() => { const v = window.__stack; if (!v || v.busy()) return null;
+      if (v.view.level !== 'rung' || v.face() !== 'use' || window.__stack.view.i !== 4) { location.hash = '#/stack/chip'; return null; }
+      const look = document.querySelector('#stackv .skframe .modes3 [data-mode="look"]'); if (look && look.getAttribute('aria-selected') !== 'true') { look.click(); return null; }
+      const pb = v.carry().R.rungs.chip.more.die.perBillion, dd = [...document.querySelectorAll('#stackv .skframe .dock .sk-figs dt')].find(x => /billion/i.test(x.textContent));
+      const dollars = dd && dd.nextElementSibling ? dd.nextElementSibling.textContent : '';
+      return dd && Math.abs(parseFloat(dollars.replace(/[^0-9.]/g, '')) - pb) <= Math.max(0.006, pb * 0.005) ? { pb, dollars, print: v.carry().R.fine.print } : null; }, null, { timeout: 40000, polling: 700 }).then(x => x.jsonValue(), () => null);
+    if (!used) problems.push(tag + ': the chip as used does not show the cost of a billion transistors');
+    else if (used.print !== 'high') problems.push(tag + ': the route did not stay chosen on the way to the chip as used: ' + JSON.stringify(used));
+    if (await rp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) problems.push(tag + ': the stack scrolls sideways');
+    await rp.close();
+  }
+}
+
+/* the guesses as dotted dials (#825): at the machine rung as used, on the stacked shape (held by its heat), the heat limit
+   held at the top of its range lifts the pace and the verdict says it is a what-if; let go, the stack springs back to the
+   carry it had, and the fine settings, the address and the saved state are as they were. Desktop: the pointer's move and
+   the keyboard; phone: the heat limit alone */
+async function guesses() {
+  const { browser3d, base, problems } = S;
+  for (const [w, h, scheme] of [[1280, 820, 'dark'], [390, 844, 'light']]) {
+    const tag = 'stack: the guesses ' + w, gp = await browser3d.newPage({ viewport: { width: w, height: h }, colorScheme: scheme, reducedMotion: 'reduce' });
+    gp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await gp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-stack'); localStorage.removeItem('osl-lang'); } catch (e) { /* no storage */ } });
+    await gp.goto(base + 'index.html#/stack');
+    /* the stacked shape, the machine rung's controls with the dotted dials (redone until drawn); the state before kept */
+    const dials = await gp.waitForFunction(() => { const v = window.__stack; if (!v || v.busy()) return null;
+      if (v.S.g.shape !== 'stack') { v.setGene('shape', 'stack'); return null; }
+      if (v.view.level !== 'rung' || v.view.i !== 5 || v.face() !== 'use') { if (location.hash !== '#/stack/machine') location.hash = '#/stack/machine'; return null; }
+      const doBtn = document.querySelector('#stackv .skframe .modes3 [data-mode="do"]'); if (doBtn && doBtn.getAttribute('aria-selected') !== 'true') { doBtn.click(); return null; }
+      const ins = [...document.querySelectorAll('#stackv .sk-ctl .sk-gin')]; if (!ins.length) return null;
+      window.__guessFrom = { Y: v.carry(), F: JSON.stringify(v.S.F), hash: location.hash, kept: localStorage.getItem('osl-stack') };
+      return { n: ins.length, ids: ins.map(i => i.dataset.guess), mark: !!document.querySelector('#stackv .sk-ctl .sk-guess .mst.s-guess'), by: v.carry().R.rungs.machine.more.pack.by }; }, null, { timeout: 40000, polling: 600 }).then(x => x.jsonValue(), () => null);
+    if (!dials) { problems.push(tag + ': the machine rung as used shows no dotted dial for the guesses'); await gp.close(); continue; }
+    const want = w < 760 ? ['heat-limit'] : ['heat-limit', 'bond-rate'];
+    if (JSON.stringify(dials.ids) !== JSON.stringify(want) || !dials.mark || dials.by !== 'heat') problems.push(tag + ': the dials are not the guesses expected, each marked a guess, on a machine its heat holds: ' + JSON.stringify(dials));
+    /* held at the top of its range (redone until the carry assumes it): pace up, the verdict a what-if */
+    const held = await gp.waitForFunction(() => { const v = window.__stack, el = document.querySelector('#stackv .sk-gin[data-guess="heat-limit"]'), A = v.assumed();
+      if (!A) { if (el) { el.value = el.max; el.dispatchEvent(new Event('input', { bubbles: true })); } return null; }
+      const vd = v.verdict(), ips = v.carry().R.rungs.machine.hands.ips;
+      return vd && /what-if/i.test(vd.line) && ips > window.__guessFrom.Y.R.rungs.machine.hands.ips && JSON.stringify(v.S.F) === window.__guessFrom.F ? { A, ips, line: vd.line } : null; }, null, { timeout: 20000, polling: 500 }).then(x => x.jsonValue(), () => null);
+    if (!held) problems.push(tag + ': holding the heat limit at the top of its range does not lift the pace as a what-if: ' + await gp.evaluate(() => JSON.stringify({ a: window.__stack.assumed(), v: window.__stack.verdict() })));
+    /* let go (the pointer lifted, redone until it springs back): the carry it had, nothing kept */
+    const back = await gp.waitForFunction(() => { const v = window.__stack, el = document.querySelector('#stackv .sk-gin[data-guess="heat-limit"]'), F0 = window.__guessFrom;
+      if (v.guess()) { if (el) el.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); return null; }
+      return v.carry() === F0.Y && !v.assumed() && JSON.stringify(v.S.F) === F0.F && location.hash === F0.hash && localStorage.getItem('osl-stack') === F0.kept && el && el.value === el.dataset.now; }, null, { timeout: 20000, polling: 500 }).then(() => true, () => false);
+    if (!back) problems.push(tag + ': letting the guess go does not spring the stack back with nothing kept: ' + await gp.evaluate(() => JSON.stringify({ g: window.__stack.guess(), a: window.__stack.assumed(), hash: location.hash, same: window.__stack.carry() === window.__guessFrom.Y })));
+    /* the keyboard (desktop): a key holds it, Escape lets it go */
+    if (w >= 760) {
+      await gp.focus('#stackv .sk-gin[data-guess="heat-limit"]').catch(() => {});
+      for (let i = 0; i < 3; i++) await gp.keyboard.press('ArrowRight');
+      const keyHeld = await gp.waitForFunction(() => !!window.__stack.assumed(), null, { timeout: 10000, polling: 300 }).then(() => true, () => false);
+      await gp.keyboard.press('Escape');
+      const keyBack = await gp.waitForFunction(() => !window.__stack.assumed() && window.__stack.carry() === window.__guessFrom.Y, null, { timeout: 10000, polling: 300 }).then(() => true, () => false);
+      if (!keyHeld || !keyBack) problems.push(tag + ': the keyboard does not hold the guess and let it go: ' + JSON.stringify({ keyHeld, keyBack }));
+    }
+    if (await gp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) problems.push(tag + ': the stack scrolls sideways');
     await gp.close();
   }
 }

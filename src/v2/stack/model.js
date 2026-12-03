@@ -43,7 +43,8 @@ export const pct = m => (m >= 0.995 ? '100%' : m >= 0.1 ? Math.round(m * 100) + 
 const mob = v => fmtNum(Math.round(v)) + ' cm²/Vs';
 
 /* ---------- the carry, through the lab's engine ---------- */
-export const carry = (F, g, aim) => P.carry(P.stackOf(g, F, aim));
+/* assume: guesses held as a what-if (#825, src/v2/stack/guess.js), never kept */
+export const carry = (F, g, aim, assume) => P.carry(P.stackOf(g, F, aim), assume ? { assume } : undefined);
 export const X0 = P.X0;
 /* the mind's heartbeat (docs/ONE-WORLD.md §5, #575), from the carry alone: answers a second set its pace (a picture of
    them, not a clock: from 30 beats a minute at a thousand answers a second to 90 at a million), how often it is right
@@ -105,6 +106,10 @@ export function see(R) {
     way.block = t('sk.adder.' + m.sums.adder) + (m.sums.vote ? ' · ' + t('sk.vote.1') : '') + ' · ' + t('sk.f.regsN', { n: m.memory.regs }); }
   const kh = K.hands, prog = !!A.CARRY.told[g.told].stages;
   fig.chip = [[t('sk.f.clock'), fmtF(kh.clock)], [t('sk.f.perInstr'), fmtE(kh.energy)], [t('sk.f.wrongInstr'), oneIn(kh.wrong), kh.wrong > 1e-9]];
+  /* what a billion of its transistors cost, as used too (#824): the Test station's figure the carry keeps with the die
+     (more.die.perBillion), so a print route chosen at the gate is seen where the chip is used */
+  const die = K.more && K.more.die;
+  if (die && Number.isFinite(die.perBillion)) fig.chip.push([t('sk.ff.perBillion'), fmtNum(die.perBillion, { style: 'currency', currency: 'USD', maximumFractionDigits: die.perBillion < 10 ? 2 : 0 })]);
   way.chip = K.passed ? t('sk.tag.passed') : prog ? t('sk.stages.' + (K.more.core ? K.more.core.stages : 1)) : optName('told', g.told);
   fig.machine = [[t('sk.f.ips'), fmtN(Mh.ips)], [t('sk.f.power'), fmtP(Mh.power)], [t('sk.f.moving'), Math.round(100 * Mh.moveShare) + '%', Mh.moveShare > 0.6]];
   way.machine = t('sk.unit.' + g.shape, { n: fmtNum(r.machine.more.units) });

@@ -14,7 +14,7 @@ import { STAGES, STAGE_PLACE, stageOfPlace, nextPlace, whereOf, alongTo } from '
 import { viewOfDepth, CHALLENGES, PLACES } from '../v2/game.js';
 import { NEEDS, GOAL } from '../data/build.js';
 import { plan, progress, needOf, needForProject, childrenOf } from './build.js';
-import { MAP_KINDS, settled, frontier, draft, tryEntry, fileOf, proposeUrl, runCase, caseOk, attemptsAt, choicesAt, frontAttemptsAt, archAttempts, purposesOf, ARCH_AGENTS, switchAttemptsAt, switchFacts, builtOn, evidenceOn, DEPTHS } from './ledger.js';
+import { MAP_KINDS, settled, frontier, draft, tryEntry, fileOf, proposeUrl, runCase, caseOk, attemptsAt, choicesAt, frontAttemptsAt, archAttempts, forksOn, forksAt, purposesOf, ARCH_AGENTS, switchAttemptsAt, switchFacts, builtOn, evidenceOn, DEPTHS } from './ledger.js';
 import * as SW from './switch.js';
 import * as Arch from './arch.js';
 import * as Pop from './population.js';
@@ -401,7 +401,7 @@ export function architectureField() {
    or a design stands, to be beaten or broken; broken: what stood was broken, or something does not work) and the tool
    that works on it. Read from the entries alone, like everything here; a few per kind, with the counts, so an agent's
    context is not flooded ---- */
-export const EDGE_KINDS = Object.freeze(['plan', 'question', 'puzzle', 'switch', 'front', 'niche', 'need', 'report']);
+export const EDGE_KINDS = Object.freeze(['plan', 'question', 'puzzle', 'switch', 'front', 'niche', 'need', 'fork', 'report']);
 const EDGE_STATES = ['untried', 'broken', 'tried', 'holding'], PER_KIND = 5;
 export function frontierOf(a = {}, W = settled()) {
   const kind = a && typeof a === 'object' ? a.kind : undefined;
@@ -425,6 +425,8 @@ export function frontierOf(a = {}, W = settled()) {
   const F = architectureField();
   F.niches.filter(n => n.champion || n.untried > 0).forEach(n => add('niche', 'niche.' + n.need + '.' + n.genesFromToday, n.need, n.champion ? 'holding' : 'untried', 'grow_architecture', {}, t('api.edge.niche', { need: t('ar.need.' + n.need), d: n.genesFromToday, n: n.untried })));
   F.purposes.filter(p => !p.wonBy).forEach(p => add('need', 'need.' + p.purpose, p.purpose, p.closest > 0 ? 'tried' : 'untried', 'submit_architecture', {}, t('api.edge.need', { name: p.name })));
+  /* the kept attempts of this season no fork has tried yet (#823): fork one at a year, one gene changed */
+  (W.arch || []).filter(id => !forksOn(W, id).all.length).forEach(id => { const e = W.byId[id]; add('fork', 'fork.' + id, e.facts.g, 'untried', 'propose_fork', { on: id }, t('api.edge.fork', { by: e.by, years: e.facts.years })); });
   const all = kind ? E.filter(e => e.kind === kind) : E;
   const counts = Object.fromEntries(EDGE_KINDS.map(k => [k, Object.fromEntries(EDGE_STATES.map(s => [s, all.filter(e => e.kind === k && e.state === s).length]))]));
   /* untried first, then what broke, what was tried, what holds; within a state, the order each source gives (the
@@ -439,9 +441,37 @@ export function archForks(a = {}) {
   const R = archRead(a || {}); if (!R) return archNo();
   const { h, st } = R;
   if (!st.year) return { year: 0, forks: [], note: t('ar.ag.first') };
-  return { year: st.year, recipe: recipeOut(st.g), how: t('ar.ag.how'),
+  return { year: st.year, recipe: recipeOut(st.g), how: t('ar.ag.how'), ledger: ledgerForks(h, st, settled()),
     forks: Arch.agentForks(st).map(c => ({ gene: c.gene, option: c.option, name: t('ar.gene.' + c.gene) + ': ' + t('ar.opt.' + c.gene + '.' + c.option), couldWin: c.could, bestNow: sig(c.now), loses: c.lost, opens: c.gain,
       then: { start: h.start, stones: h.stones, years: h.years, changes: h.changes.concat({ at: st.year, gene: c.gene, option: c.option }) } })) };
+}
+/* the forks the ledger holds on a history (#823): every kept fork made at the recipe this history stands at now, as the
+   history would take it (then); people's and agents' apart, never ranked. Entries' words are data */
+function ledgerForks(h, st, W) {
+  const key = Arch.keyOf(st.g), out = e => ({ id: e.id, by: e.by, made: e.made, ai: e.ai || '', on: e.facts.fork.of, at: e.facts.fork.at, gene: e.facts.fork.gene, option: e.facts.fork.option,
+    name: t('ar.gene.' + e.facts.fork.gene) + ': ' + t('ar.opt.' + e.facts.fork.gene + '.' + e.facts.fork.option),
+    then: { start: h.start, stones: h.stones, years: h.years, changes: h.changes.concat({ at: st.year, gene: e.facts.fork.gene, option: e.facts.fork.option }) } });
+  const all = forksAt(archAttempts(W).all, key).filter(e => st.g[e.facts.fork.gene] !== e.facts.fork.option);
+  return { people: all.filter(e => !ARCH_AGENTS.includes(e.made)).map(out), agents: all.filter(e => ARCH_AGENTS.includes(e.made)).map(out) };
+}
+/* propose a fork of a kept attempt (#823): the attempt (on, its id), the year it forks at (at most the years it grew; its
+   last if none), the gene and its option, and the years to grow on after it (none if left out). The history is the
+   parent's up to that year, then the fork: the same one a stack standing there grows when it takes it. Comes back as the
+   entry's file and the link, checked by the ledger like any attempt; a person takes it on Your stack, or not */
+export function proposeFork(a = {}) {
+  const W = settled();
+  const { on, year, gene, option, words, author, kind, ai, about } = a || {};
+  const bad = whoOk(kind, ai); if (bad) return { ok: false, reason: bad };
+  const P = typeof on === 'string' && W.byId[on];
+  if (!P || !P.ok || P.kind !== 'try' || P.arch == null) return { ok: false, reason: refusal({ reason: 'forkOf' }), how: t('api.fork.how') };
+  const at = year == null ? P.arch.years.length : year;
+  if (!Number.isInteger(at) || at < 1 || at > P.arch.years.length) return { ok: false, reason: t('api.fork.year', { n: P.arch.years.length }), how: t('api.fork.how') };
+  if (!Arch.GENES.includes(gene) || !Arch.OPTIONS[gene].includes(option)) return { ok: false, reason: t('api.fork.gene'), how: t('api.fork.how') };
+  const pc = P.arch.changes || [], more = Array.isArray(a.years) ? a.years : [];
+  const h = { start: P.arch.start, stones: Object.assign({}, P.arch.stones || {}), years: P.arch.years.slice(0, at).map(f => f.slice()).concat(more), changes: pc.filter(c => c.at <= at).map(c => Object.assign({}, c)).concat({ at, gene, option }) };
+  if (!Arch.histOk(h, false)) return archNo();
+  const R = Arch.replay(h), arch = Object.assign(Arch.histClaim(h, []), { wins: a.wins == null ? R.wins : a.wins });
+  return entryOut(draftE({ kind: 'try', arch, season: Arch.VERSION, forkOf: P.id, by: author || t('api.anon'), made: kind, ai: ai || '', words: words || '', about: about || null }, txt(author) + ' fork ' + gene + ' ' + option), { recipe: recipeOut(R.st.g), reached: R.wins, at });
 }
 /* submit an attempt: a history and the needs it claims (left out: the needs its recipe wins at the end), grown again by
    the ledger, which refuses a claimed win it does not reach. Comes back as the entry's file and the link */

@@ -103,7 +103,7 @@ test('below the lowest clean voltage, wrong answers rise at the gate, the block,
 });
 
 test('each rung is made of the rungs below: a rung\'s fine setting changes nothing beneath it', () => {
-  const other = { mat: 'ge', shape: 'gaa', mech: 'nc', V: 0.55, care: 0, lib: 'rich', metal: 'rugap', power: 'back', adder: 'look', vote: 1, regs: 8, tier: 'oxide', route: 'mono', cell: 'stt', stages: 5, ui: 2, bits: 2, format: 'mxfp4', pitch: 20, sink: 'silicon' };
+  const other = { mat: 'ge', shape: 'gaa', mech: 'nc', V: 0.55, care: 0, lib: 'rich', metal: 'rugap', power: 'back', adder: 'look', vote: 1, regs: 8, tier: 'oxide', route: 'mono', cell: 'stt', stages: 5, ui: 2, bits: 2, format: 'mxfp4', pitch: 20, sink: 'silicon', print: 'multi', resist: 'dry' };
   /* the package's two (#500) bite where tiers are bonded and heat is shed: on the stacked shape, computing near its
      memory, the bonds once the heat is shed (on today's one die they change nothing, a test below) */
   const STACKED = { pitch: { sink: 'silicon' }, sink: {} }, gOf = k => (STACKED[k] ? Object.assign({}, A.TODAY, { shape: 'stack', where: 'near' }) : A.TODAY);
@@ -759,4 +759,18 @@ test('the mind\'s number formats: their accuracy rules, their shared scale fetch
   assert.equal(today.more.boundary.chips, today.hands.energy);
   assert.ok(Math.abs(today.more.boundary.system / today.more.boundary.chips - 2.4) < 1e-12);
   assert.equal(facts.find(x => x.id === D.ANSWER_WH.fact)?.kind, 'claim');
+});
+
+/* the line's own moves (#824): a print route or a resist let go moves the copies' spread or the cost of a billion
+   transistors, which MOVED (the rungs' contract) may not hold; madeMoves names them, both better lower */
+test('a print route or a resist let go: what the line moved, scored and said better or worse', () => {
+  const a = P.carry(P.stackOf()), hi = P.carry(P.stackOf(undefined, { print: 'high' })), dry = P.carry(P.stackOf(undefined, { resist: 'dry' }));
+  const m = P.madeMoves(a, hi);
+  assert.deepEqual(m.map(x => x.rung + '.' + x.field), ['chip.perBillion'], 'High-NA moves the price, not the spread');
+  assert.equal(m[0].better, false); assert.ok(m[0].ratio > 1);
+  const d = P.madeMoves(a, dry);
+  assert.deepEqual(d.map(x => x.rung + '.' + x.field), ['switch.sigma'], 'dry resist moves the spread, not the price');
+  assert.equal(d[0].better, true);
+  assert.deepEqual(P.madeMoves(a, P.carry(P.stackOf(undefined, { print: 'single', resist: 'car' }))), [], 'today\'s chosen moves nothing');
+  assert.deepEqual(P.normalFine({ print: 'nope', resist: 7 }).print, 'single');
 });
