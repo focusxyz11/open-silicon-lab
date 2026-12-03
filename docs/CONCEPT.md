@@ -216,11 +216,35 @@ Every replaced version is kept on a named branch, so nothing is lost and earlier
 
 ## 10. Principles
 
-- **Innovation is the center.** That is why the lab is challenge-based and visual-first.
-- **Questions, not answers.** A stop gives a question, something true to notice, and what people are trying.
-- **One world.** One grid, one shared state, one interaction language, one continuous camera; nothing is written twice.
-- **No linear path.** Pick any question and go deeper or higher. Nothing is locked behind information or a challenge.
-- **True, and honest about how true.** Every number has a source; every picture has a mark; guesses are labelled as guesses.
+The canonical list (the owner, 3 December 2026). `CLAUDE.md` carries the same key concepts for every build.
+
+**The aim:** the future, the next generation of computer architecture, with innovation at the center.
+
+**Key concepts, always.** Everything else follows from these five.
+
+| Concept | What it means |
+| --- | --- |
+| **First principles** (now and always) | Build from physics up. Every link is computed; nothing is magic. |
+| **Challenge-based** (vital) | Face a real challenge first; the idea is what you find. |
+| **Visual-first** | The picture explains; words are its caption. |
+| **AI-native** | AI computes, tests and explores; people judge, choose and understand the higher concepts. |
+| **Self-organizing** (the future) | Design only the floor; the community grows the rest. |
+
+**What makes a challenge real.** It is judged by an engine with its trade-offs (a dial's position never counts, #668); it is open-ended, worth playing again, carried into your stack, and credited when it beats your own best or the field's (#755). It comes before any explanation. And a challenge an AI can finish alone is a trick: a real one still needs a person's judgment after the AI has done its work.
+
+**The kernel test.** Does it change or show your machine on the thread (`docs/ONE-WORLD.md` §5)? It names a turn, a rung or a lens; if it names none, it is a perspective, reached from the kernel, never a world of its own (#851).
+
+**Rules that follow.**
+
+- **Questions, not answers.** Never answer a core question directly; the question behind it matters more. A stop gives a question, something true to notice, and what people are trying.
+- **One world.** One grid, one shared state, one interaction language, one continuous camera; nothing is written twice. Connect, don't add.
+- **No linear path.** Pick any question and go deeper or higher. Nothing is locked behind information or a challenge; there are many ways in.
+- **True, and honest about how true.** Every number has a source; every picture has a mark; guesses are labelled as guesses; no rule or connection is invented.
+- **Diverse.** No single winner: the best is the best for a need. Agents explore; people choose.
+- **Few and deep.** Never a textbook, a wiki or a project for everything (the lesson of the restart, 9 November 2026).
+
+**Quality bars.**
+
 - **Every element well designed, or left out.** The interface is held to the standard of a modern game; the content must be even better than the look.
 - **Desktop first where it is richer.** The phone gets a simpler lab on purpose, never a squeezed desktop.
 - **Universal.** Every kind of chip, not only AI chips, with special weight on RISC-V, open hardware and an AI-native view.

@@ -1,0 +1,59 @@
+# The structure checked against the main thread (3 December 2026)
+
+Done in chat with the owner, 3 December 2026, after a discussion of what made Nand to Tetris work and what still holds
+for an AI-native lab. The principles that came out of it are in `docs/CONCEPT.md` §10 and `CLAUDE.md`; the thread's
+seven turns are in `docs/ONE-WORLD.md` §5. This note sorts every part of the lab by one test, **the kernel test**: does
+it change or show your machine on the thread? The owner approved the sorting and the phases; each part's own fate
+(especially *off the thread*) stays the owner's call, and nothing is deleted unread.
+
+## What Nand to Tetris teaches, and what changes
+
+Nand to Tetris works because of five moves, not one: one primitive and one goal; you use what you built; a clear
+contract at every layer, with built-in chips so a learner can skip a layer and still have a machine; tests as the
+teacher; and honesty about what it leaves out (each module ends with a *Perspective*). It calls itself
+*self-contained*: closed, everything needed inside.
+
+The lab already has the counterparts: the carry is "you use what you built", the engines are the test scripts, the
+model horizon is the Perspective, today's silicon at every rung is the built-in chip. What changes in the AI era: an AI
+can pass every Nand to Tetris test in minutes, so implementing to a spec cannot be the person's core act. The person
+predicts, chooses and judges. And simplicity no longer comes for free: a semester and two authors kept Nand to Tetris
+small; AI removed the cost of adding. So the lab keeps a **closed kernel** (the stack, the carry, the engines, a working
+default at every rung) inside an **open frontier** where the community self-organizes (forks, new carriers, questions,
+the ledger).
+
+## The sorting
+
+| Kernel: the thread runs here | Cameras: keep, they must show your machine | Fold in: good pieces, wrong place | Off the thread: perspectives |
+| --- | --- | --- | --- |
+| Your stack and the carry: the spine | The dive and the flights: should light your recipe | 42 labs, 79 challenges: each names its turn, rung or lens (#851) | The island and its loop road: a chip's life as a place, reached by *along* |
+| Hold: turns `shrink` and `walls` | The studio and the line: already faces | Machines: turn `niche` (#853) | The chip-life steps on the bar: leave it (#806) |
+| The four fronts: turns `moving`, `fork`, `worse` | Question cards and lenses: rise from your state | The world model (#731): turn `worse`, after the owner looks at its prototype | The ecosystem, What if?, the supply map |
+| The field: turns `niche`, `front` | The Map: should show your turn (#854) | Follow the joule: turn `moving`'s instrument | The blueprint and the stations: keep or fold, the owner's call |
+| Engines, facts, how sure | Parts acting together (#849): the time camera, opened at a rung, serving its lenses | Catch the silent errors: a lens, *Whole beats parts* | Listen, Read, the videos: other senses and media |
+| The ledger: credit and the open front | | Bench and build: the Lab at the open front | |
+
+## Turn by turn: built and missing
+
+| Turn | Built | Missing |
+| --- | --- | --- |
+| `shrink` | Hold's fifty years, a story to watch | nothing |
+| `walls` | the four walls, block cards, the count of fronts moved | pushing a wall lands in your stack |
+| `moving` | the power front, Follow the joule, what moved most | **predict first, then the engine reveals** (#852) |
+| `fork` | Invent a transistor, tiers, innovations, the verdict both ways | the prediction step; the fork credited as a front |
+| `worse` | Grow an architecture, the field; the world model on `claude/proto-731` | a polish curve for your fork; #731 joins here |
+| `niche` | `src/engines/spec.js` (#667), Machines | Machines' goals are not challenges (#853); no niche verdict |
+| `front` | the ledger, agents propose forks (#823), the wanted poster on `claude/proto-732` | no attempts this season; the front as a picture |
+| all | the ghost run (`THREAD`), `RISES` | `turnOf` (#850); every part names its place (#851); the thread line on the bar (#852) |
+
+The largest single gap is **predict, then reveal**: the AI-native core act, missing everywhere. It must be seen to be
+judged, so it starts in a day session (#852).
+
+## The phases
+
+| Phase | What | Where |
+| --- | --- | --- |
+| 0. Write it down | the canonical principles, the seven turns, the kernel test, this note | this PR |
+| 1. The thread engine | `TURNS` and `turnOf` (#850); the kernel test in CI (#851) | night |
+| 2. See it first | the thread line on the bar, predict then reveal (#852) | day session with the owner |
+| 3. Fold in | Machines at `niche` (#853), the Map shows your turn (#854); then the world model at `worse`, the cameras lighting your recipe | night, the later items filed after phase 2 |
+| 4. Test with people | the 90-second newcomer test (`docs/ONE-WORLD.md` §7) walked on the thread; the owner decides each perspective | then |

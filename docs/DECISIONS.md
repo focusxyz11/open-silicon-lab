@@ -533,3 +533,27 @@ after a discussion filed six tasks from it (#665 to #670). The decisions behind 
   sharing `src/engines/together.js`, with no world of its own. Reason (the recommendation): revisit a third system once
   two or three levels exist and read as one language. Nothing was built beyond the two engines; the pictures wait on
   `claude/proto-802` and `claude/proto-803` for the owner's look.
+
+## Dec 3, 2026 (day): key concepts, the seven turns, the kernel test
+
+From a chat with the owner on what made Nand to Tetris work and what still holds for an AI-native lab (the note:
+`docs/reviews/thread-audit-2026-12.md`).
+
+- **Key concepts, always:** first principles (for now and always), challenge-based (vital), visual-first, AI-native and
+  self-organizing (for the future); the general goal is the future, the next generation of computer architecture.
+  Reason (the owner): AI can pass the tests in minutes, so people should understand the higher-level concepts. One
+  canonical list in `docs/CONCEPT.md` §10, carried in `CLAUDE.md`, with the rules that follow (two added from earlier
+  statements: *few and deep*, *diverse*) and the quality bars.
+- **What makes a challenge real** (the owner's #755 and #668, with two tests added and approved): judged by an engine,
+  open-ended, worth playing again, carried into your stack, credited; the challenge comes before any explanation; a
+  challenge an AI can finish alone is a trick.
+- **The main thread is seven turns** in the three acts (`shrink`, `walls`, `moving`, `fork`, `worse`, `niche`, `front`;
+  `docs/ONE-WORLD.md` §5), proposed by Claude and approved by the owner. Read from the state of your machine, never
+  followed; every turn opens on a working default. Reason (the owner): the main thread must be organized; the chain of
+  consequences gave order but no direction. Tasks #850 (`turnOf`), #852 (prototype: the thread line, predict then
+  reveal), #854 (the Map).
+- **The kernel test:** anything new names a turn, a rung or a lens, or is a perspective (#851). The structure sorted
+  against it (kernel, cameras, fold in, off the thread) and the phases approved; each perspective's fate stays the
+  owner's call. Machines' goals fold into turn `niche` (#853).
+- **The proposed answer to #807:** the chip-life loop becomes the chip's faces (as designed, as made, as used, the
+  *along* move), and the thread takes the bar's place (#852, after #806). #807 closes when the prototype is picked.

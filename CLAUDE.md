@@ -7,10 +7,23 @@ This file is the short guide; each area's full description lives in its doc (mov
 ## What it is (from the owner, 22 November 2026)
 A new form, not a format: not a course, a wiki or a game. **Innovation is the center**, so the lab is challenge-based and visual-first, AI-native, out to reinvent the engine of computing. **The next generation of computer architecture is the highest priority** (`docs/ROADMAP.md`, "First"): the work that moves it comes first (issues labelled `priority`).
 
+## Key concepts, always (from the owner, 3 December 2026)
+The aim is the future: the next generation of computer architecture, with innovation at the center. Five concepts decide everything below them (the canonical list: `docs/CONCEPT.md` §10):
+- **First principles,** for now and always: build from physics up; every link computed, nothing magic.
+- **Challenge-based,** vital: face a real challenge first; the idea is what you find. A real challenge is judged by an engine with its trade-offs (a dial's position never counts, #668), open-ended, worth playing again, carried into your stack, and credited when it beats your own best or the field's (#755). The challenge comes before any explanation, and a challenge an AI can finish alone is a trick: a real one still needs a person's judgment.
+- **Visual-first:** the picture explains; words are its caption.
+- **AI-native:** AI computes, tests and explores; people judge, choose and understand the higher concepts. AI can pass the tests in minutes; people should understand why.
+- **Self-organizing,** for the future: design only the floor; the community grows the rest.
+
+**The main thread** is seven turns, read from the state of your machine, never followed (`docs/ONE-WORLD.md` §5, #850). **The kernel test** for anything new: does it change or show your machine on the thread? It names a turn, a rung or a lens; if it names none, it is a perspective, reached from the kernel, never a world of its own (#851).
+
 ## Who it is for
 Learners new to chips with basic hardware knowledge, up to engineers. Plain words first; explain any term the first time.
 
 ## Principles (from the project owner)
+They follow from the key concepts above.
+- **Few and deep:** never a textbook, a wiki or a project for everything (the lesson of the restart, 9 November 2026). Connect, don't add: integrate into what exists before making a new page or system.
+- **Diverse:** no single winner; the best is the best for a need. Agents explore, people choose.
 - **One world**, seen by diving (scale) and along the journey (process); the zoom is continuous, each depth inside the previous one's portal (`docs/FRAME.md`, `docs/ONE-WORLD.md`).
 - **Every part explains itself:** a new part needs `part.*` and `what.*` words.
 - **Questions, not answers;** the question behind the question matters more. A stop gives a question, something true to notice, and what people are trying.
