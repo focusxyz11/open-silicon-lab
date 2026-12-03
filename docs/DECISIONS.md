@@ -524,3 +524,12 @@ after a discussion filed six tasks from it (#665 to #670). The decisions behind 
 - **The evening's order of work** (the owner, the same day): unblockers first, isolated tasks, splits, then filling the
   night, with the labels `unblocks`, `day-session` and the sizes. Described in [WORKFLOW.md](WORKFLOW.md), "The three
   shifts".
+
+## Dec 3, 2026 (night): parts acting together, a lens at each level (default)
+
+- **Parts acting together is a lens at each level, not a third core visual system** (#804, option 2, built with its
+  default after its deadline, 3 December 2026, 1:30 AM New York time; it can be changed). Each level's prototype joins
+  as a lab under its core question (the block's voting under `vn`, the atom's settling under `physics` and `emerge`),
+  sharing `src/engines/together.js`, with no world of its own. Reason (the recommendation): revisit a third system once
+  two or three levels exist and read as one language. Nothing was built beyond the two engines; the pictures wait on
+  `claude/proto-802` and `claude/proto-803` for the owner's look.
