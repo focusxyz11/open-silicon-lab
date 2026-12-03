@@ -1101,6 +1101,7 @@
  "home.q.body": "How much of intelligence comes from computation inside, and how much from the body, its materials, its senses and its interaction with the world?",
  "home.q.emerge": "Under what conditions do interacting parts give rise to capabilities that none of them has alone, and what do scale, organization, information exchange and feedback each contribute?",
  "home.q.time": "How do the timescales of computation, memory, learning, and environmental change shape what a system can do, adapt to, and become?",
+ "home.q.self": "Can a machine build a machine more complex than itself?",
  "game.ch.chef.t": "Keep the chef busy",
  "game.ch.chef.goal": "The processor is a chef who gets faster every round; memory is the pantry. Keep the chef cooking at every level of chips, from one wire to a data centre, without spending more than each level allows.",
  "game.ch.chef.why": "Information weighs nothing, but it always rides on something physical: a charge on a wire, a pulse of light. So moving one bit costs energy, time, wires, money and a chance of error, and nothing outruns light. Chips have grown faster much more quickly than memory has, so a faster chip waits more of its time for data.",

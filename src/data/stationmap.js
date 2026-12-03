@@ -97,7 +97,11 @@ export const THREADS = [
   /* the question on time (#625): a wafer's months through the clean room and the deposition chamber's slow coat, the
      implanter's flash of heat, a chip made one lap of the loop at a time, and up to the logic, where a table that keeps
      its inputs could compute for less energy, given time (Bennett) */
-  { id: 'time', home: 'deposit', path: ['deposit', 'implant', 'wires', 'logic'] }
+  { id: 'time', home: 'deposit', path: ['deposit', 'implant', 'wires', 'logic'] },
+  /* Machines that build machines (#863): the gates a blind search finds that no one drew, the block whose cells software
+     arranged, the switch whose shape might one day grow by itself, and up to the need, where a thousand designs pass
+     every check and a person chooses */
+  { id: 'self', home: 'gates', path: ['gates', 'block', 'switch', 'need'] }
 ].map(x => Object.assign({ word: 'home.q.' + x.id }, x));
 /* Body and world fits best where a chip senses the world, in a phone or a car; the map has no station for either yet
    (their levels are reached through the data centre's and the port's stations, where other questions start), so its

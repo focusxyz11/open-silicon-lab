@@ -608,3 +608,14 @@ From a chat with the owner on what made Nand to Tetris work and what still holds
   #878 (`to-decide`, exaggeration leak, default: decouple drawing from computing), #879 (`to-decide`, the Build register,
   default: through the ledger, checked in CI), #851 extended (every view and lab names its register), a note on #849
   (parts acting together is the *System* register).
+
+## Dec 3, 2026 (evening): the seventeenth question joins the frame
+
+- **Machines that build machines, `self`, joins the frame** (#863; the owner's wording, decided in the afternoon): "Can
+  a machine build a machine more complex than itself?" Filed by what each item asks, never invented to fill it: home to
+  the circuit a blind search found and nobody can explain (`limit-evolve`, re-homed from *Compute beats cleverness*,
+  which it joins), joining the search that beats a person's circuit, the thousand designs that pass, the spins that
+  settle and two stops (`idea.block`, `make.switch`). It pushes no lens out of a level holding six (`MAX_AT`), so it
+  lives at the need for now; filing `scale.gates` under it would push *Digital meets physical* out at the gates, and
+  `evolve`, `mortal` and `agent` already join two: left for the owner. Its card waits for #865, its questions from the
+  field and meetings for #864.

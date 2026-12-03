@@ -104,7 +104,7 @@ flowchart LR
 
 ## 6. The questions: a hidden frame
 
-The lab is framed by sixteen core questions. **They are never shown as a list on the site.** Each is a **lens**: at any level, a question that lives there leaves a small mark beside the part it is about (at most three while you look). Tap one and the world drains to grey while what the question is about rises. A question also rises by itself when your stack makes it real.
+The lab is framed by seventeen core questions. **They are never shown as a list on the site.** Each is a **lens**: at any level, a question that lives there leaves a small mark beside the part it is about (at most three while you look). Tap one and the world drains to grey while what the question is about rises. A question also rises by itself when your stack makes it real.
 
 A core question must be open (no preset answer), hold up the whole framework, go beyond chips, pull people in, and lead deeper. The benchmark is the first one.
 
@@ -125,6 +125,8 @@ A core question must be open (no preset answer), hold up the whole framework, go
 | Only humans | When AI makes generating options free and tools spread to everyone, what can only humans bring, alone and together? |
 | Body and world | How much of intelligence comes from computation inside, and how much from the body, its materials, its senses and its interaction with the world? |
 | Emergence | Under what conditions do interacting parts give rise to capabilities that none of them has alone, and what do scale, organization, information exchange and feedback each contribute? |
+| Time | How do the timescales of computation, memory, learning, and environmental change shape what a system can do, adapt to, and become? |
+| Machines that build machines | Can a machine build a machine more complex than itself? (after von Neumann, 1949) |
 
 Under each core question sit **questions from the field**: real people stuck at a real turning point, with their sources. Each core question takes a different form at each level. The question behind the question matters more than any answer the lab could give.
 
@@ -255,7 +257,7 @@ The canonical list (the owner, 3 December 2026). `CLAUDE.md` carries the same ke
 
 ## 11. Where it is heading, and what is still open
 
-**Now:** one world (the shared state, the six moves and a design system for how a picture explains), the sixteen questions as the spine, the studio and the factory as two faces of the same rungs, and a simpler phone version.
+**Now:** one world (the shared state, the six moves and a design system for how a picture explains), the seventeen questions as the spine, the studio and the factory as two faces of the same rungs, and a simpler phone version.
 
 **First priority:** the next generation of computer architecture: machines built from shared blocks for each need, inventing a transistor, growing architectures that do not exist yet, and new ways to compute (light, spikes, reversible logic, dataflow) as matter for the stack. See [ROADMAP.md](ROADMAP.md).
 
