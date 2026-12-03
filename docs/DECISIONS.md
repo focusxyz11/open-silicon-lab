@@ -572,3 +572,19 @@ From a chat with the owner on what made Nand to Tetris work and what still holds
 - **The cluster's network is played at the building** (#826, the owner): `tests/way.test.mjs` now allows three
   challenges whose level has no view of its own (`fed`, `token-energy`, `cluster`), up from two.
 
+
+## Dec 3, 2026 (afternoon): the seventeenth core question, and the map of the future
+
+- **The framework's paths are families of routes on one map**, not sections: from logic to RISC-V to a next-generation
+  intelligent computer, from matter to intelligent things, from physics directly to compute, from molecules to living
+  logic (the owner's framework, 25 November). Every architecture gets two coordinates: the rungs it keeps (`route`) and
+  when, and by whom, its structure is set (`set`: people, search, use). The field is drawn as that map. Proposed by
+  Claude, approved by the owner. Tasks #866 (the coordinates), #867 (prototype: the field as the map of the future).
+- **From AI-native to physics-native and self-evolving is the next big question, and its own core question**, the
+  seventeenth (the owner). Wording, chosen by the owner from three options: **"Can a machine build a machine more
+  complex than itself?"**, after von Neumann's question on self-reproducing automata (1949 lectures, book 1966). Reason:
+  a lasting classic with its AI-era meaning; open (life does it, factories do not); the thread's last four turns are an
+  evolutionary loop a self-evolving machine would run by itself, so the question asks what is left for people. Rejected:
+  "If a computer can evolve itself from its own physics, who or what is its designer?" and "Will the next computers be
+  designed, or grown?" (two options framed in the question). Tasks #863 (the frame, id `self`), #864 (questions from the
+  field and meetings), #865 (the card, its repaint, its rising).
