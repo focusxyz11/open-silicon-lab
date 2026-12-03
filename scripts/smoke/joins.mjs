@@ -37,7 +37,9 @@ export default async function run() {
      and left again 150 ms later, before its code is in; once that code has arrived, the island is still the view shown */
   { const tag = 'late view'; S.at = tag; const lp = await browser3d.newPage({ viewport: { width: 1280, height: 800 } });
     lp.on('pageerror', e => problems.push(tag + ': ' + e.message));
-    await lp.addInitScript(() => { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); });
+    /* the browser keeps only 250 resource entries unless told otherwise, and the island asks for about that many before
+       the place's code: room for more, so the glue's arrival is always seen (#802, #803) */
+    await lp.addInitScript(() => { performance.setResourceTimingBufferSize(2000); localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); });
     await lp.goto(base + 'index.html#/island');
     await lp.waitForFunction(() => !document.getElementById('mapCanvas').hidden, null, { timeout: 60000 }).catch(() => problems.push(tag + ': the island did not open'));
     await lp.evaluate(() => { location.hash = '#/place/datacentre/0'; setTimeout(() => { location.hash = '#/island'; }, 150); });
