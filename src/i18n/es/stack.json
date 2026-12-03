@@ -593,6 +593,7 @@
  "sk.lens.time.us": "un paso en {n} µs (un microsegundo: una millonésima de segundo)",
  "sk.lens.time.ms": "un paso en {n} ms (un milisegundo: una milésima de segundo)",
  "sk.lens.time.s": "un paso en {n} segundos",
+ "sk.lens.time.work": "sus chips trabajan juntos, así que el paso de la máquina puede ser más corto que el de un solo chip",
  "sk.pair.short.time.still": "—",
  "sk.pair.short.time.none": "—",
  "sk.pair.short.time.ps": "{n} ps",
