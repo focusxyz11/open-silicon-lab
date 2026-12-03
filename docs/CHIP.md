@@ -147,8 +147,10 @@ chip and the machine that follow, and a ledger entry can say so. The floor is `s
   design engine's card; a station inside the line (`#/fab/<station>`) shows the card of the engine its figures are
   computed by (Print: `litho`; Deposit and Wires: `fabline`; Test: `chip`; Package: `tiers`); and a mark read on a
   question card's living map names the part its entry is built on (`from`) or is evidence about (`on`), with its
-  lineage. The Lab's record of every entry does not show parts yet (its glue, `src/v2/glue/island.js`, can call the
-  same `traceHtml`).
+  lineage. The Lab's record of every entry shows it too (3 December 2026, #845): an entry with `from` or `on` naming a part
+  gets the same `traceHtml` under its line; one with neither shows nothing new. `src/v2/glue/island.js` loads
+  `modelcard.js` by dynamic import only when the record is opened (never on the first page or in the idle preload, which
+  would grow by about 220 KB) and draws the record again once it is in.
 
 ## The print route, the bond and the cost of a transistor (1 December 2026, #699)
 

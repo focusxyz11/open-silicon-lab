@@ -3,7 +3,8 @@
    and a thing that moves, followed.
    Glue of the shell (src/v2/app.js): create() runs once, when the view first opens; what it shares with the shell and
    the other views is on V (src/v2/shell.js). */
-import { t } from '../../core/i18n.js';
+import { t, needWords } from '../../core/i18n.js';
+import { needStyles } from '../../core/styles.js';
 import { REPO } from '../../data/weave.js';
 import { childrenOf } from '../../engines/build.js';
 import { WAYS } from '../../data/ways.js';
@@ -203,6 +204,11 @@ export function create() {
      island behind it. The computer, then a piece of it, then the designs for that piece, each an entry of the ledger;
      and beside the computer, the record, who is here, and who makes what. There is no Build page. ---- */
   const LAB_STEPS = ['computer', 'record', 'society', 'mix'];
+  /* the record names the part an entry is built on or about, drawn by src/v2/modelcard.js (#828), loaded by dynamic import
+     only when the record is opened: never on the first page, never in the idle preload (tests/load.test.mjs) */
+  let MC = null, mcAsked = false;
+  const mcLoad = () => { if (mcAsked) return; mcAsked = true;
+    Promise.all([import('../modelcard.js'), needWords('atlas'), needStyles('modelcard')]).then(([m]) => { MC = m; if (V.cur && V.cur.place === 'lab' && V.cur.step === 'record' && !V.cur.piece) drawPlace(); }).catch(() => { mcAsked = false; }); };
   function labParts() {
     const C = Game.community(V.S), P = {};
       /* the commons: the computer and whose pieces are inside it, what is open now, the record, and who makes what */
@@ -217,7 +223,7 @@ export function create() {
       /* the record: every entry, the newest first, each with who made it and where it stands now */
       const line = e => { const T = e.kind === 'break' ? W.byId[e.of] : null, T2 = e.kind === 'try' && !e.puzzle && !e.machine && !e.chef && !e.arch && !e.sw ? W.byId[e.of] : null, what = e.kind === 'design' ? t('ledger.rec.design', { title: e.title, piece: t('build.need.' + e.piece + '.t') }) : e.kind === 'break' ? t('ledger.rec.break', { title: T.title }) : T2 ? t('ledger.rec.try', { title: T2.title, n: e.facts.cases }) : e.kind === 'report' || e.kind === 'fix' || e.kind === 'gene' || e.kind === 'purpose' || e.kind === 'reality' || e.puzzle || e.machine || e.chef || e.arch || e.sw ? Game.entryWords(e, V.S) : e.q,
           links = (e.from && W.byId[e.from] ? ' · ' + esc(t('ledger.rec.from', { who: W.byId[e.from].by })) + ' ' + esc(W.byId[e.from].title) : '') + (e.tries && e.tries.length ? ' · ' + esc(t('ledger.tries', { n: e.tries.length })) : '') + (e.about ? ' · ' + esc(t('ledger.rec.about', { q: Game.aboutWords(e.about, W) })) : '');
-        return '<li class="rec ' + e.kind + (e.draft ? ' draft' : '') + ' ' + e.state + '"><span class="made ' + esc(e.made) + '"></span><span><b>' + esc(what) + '</b><span class="small muted"> · ' + byLine(e) + ' · ' + esc(e.id.slice(0, 10)) + ' · ' + esc(t('ledger.state.' + (e.draft ? 'draft' : e.state))) + (e.brokenBy ? ' · ' + esc(t('ledger.brokenBy', { who: W.byId[e.brokenBy].by })) : '') + links + '</span>' + (e.draft ? slipHtml(V.S, e.id) : '') + '</span></li>'; };
+        return '<li class="rec ' + e.kind + (e.draft ? ' draft' : '') + ' ' + e.state + '"><span class="made ' + esc(e.made) + '"></span><span><b>' + esc(what) + '</b><span class="small muted"> · ' + byLine(e) + ' · ' + esc(e.id.slice(0, 10)) + ' · ' + esc(t('ledger.state.' + (e.draft ? 'draft' : e.state))) + (e.brokenBy ? ' · ' + esc(t('ledger.brokenBy', { who: W.byId[e.brokenBy].by })) : '') + links + '</span>' + (MC && (e.from || e.on) ? MC.traceHtml(e, { phone: typeof matchMedia === 'function' && matchMedia('(max-width: 760px)').matches }) : '') + (e.draft ? slipHtml(V.S, e.id) : '') + '</span></li>'; };
       P.record = '<h2>' + esc(t('page.build.record')) + '</h2><p class="small muted">' + esc(t('page.build.recordD')) + '</p><ol class="record">' + W.entries.slice().reverse().map(line).join('') + '</ol>';
       /* the society: every maker and what their entries add up to. Roles are read, not given. */
       const SO = Game.societyOf(W), list = a => a.map(esc).join(', ');
@@ -245,6 +251,7 @@ export function create() {
         (ds.length ? '<p class="kicker">' + esc(t('lab.designs', { n: ds.length })) + '</p>' + ds.map(V.designCard).join('') : '') + (job ? V.jobCard(job) : '') +
         '<div class="nav"><button type="button" class="btn ghost" data-key="back" data-labstep="computer">' + esc(t('lab.step.computer')) + '</button><span></span></div>'; }
     const P = labParts();
+    if (step === 'record') mcLoad();
     return head + (step === 'computer' ? '<p class="small muted">' + esc(t('page.build.lead')) + '</p>' + P.computer + P.open : step === 'mix' ? P.mix + P.how : P[step]) +
       '<div class="nav">' + (i ? '<button type="button" class="btn ghost" data-key="back" data-labstep="' + LAB_STEPS[i - 1] + '">' + esc(t('story.back')) + '</button>' : '<button type="button" class="btn ghost" data-key="back" data-labstep="">' + esc(t('map.lab.t')) + '</button>') +
       (LAB_STEPS[i + 1] ? '<button type="button" class="btn primary" data-key="next" data-labstep="' + LAB_STEPS[i + 1] + '">' + esc(t('lab.step.' + LAB_STEPS[i + 1])) + '</button>' : '<a class="btn primary" data-key="next" href="#/place/studio">' + esc(t('loop.next', { place: t('map.studio.t') })) + '</a>') + '</div>';

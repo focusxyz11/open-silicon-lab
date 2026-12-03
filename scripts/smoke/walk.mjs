@@ -229,6 +229,10 @@ export const explore = async (tag, viewport, scheme) => {
   await page.waitForSelector('.stopx .asked1.draft .slip', { timeout: 10000 }).catch(() => problems.push(tag + ': a question asked under a question was not kept'));
   await page.evaluate(() => { location.hash = '#/build/record'; });
   await page.waitForSelector('#sheet .record .rec', { timeout: 10000 }).catch(() => problems.push(tag + ': the build page shows no record'));
+  /* the record names the part an entry is evidence about or built on, by its id, with its lineage (#845); the ledger's reality entries name one */
+  await page.waitForFunction(() => { if (location.hash !== '#/build/record') location.hash = '#/build/record';
+    const r = document.querySelector('#sheet .record .rec [data-mctrace]'); return !!r && /^p-[0-9a-f]{12}$/.test(r.dataset.mcpart) && !!r.querySelector('li.own code') && document.documentElement.scrollWidth <= innerWidth + 1; }, null, { timeout: 20000, polling: 500 })
+    .catch(() => problems.push(tag + ': the Lab\'s record does not show the part an entry is built on or about'));
   await page.evaluate(() => { location.hash = '#/build/mix'; }); await page.waitForSelector('#sheet .mix .mbar', { timeout: 10000 }).catch(() => {});
   if (!(await page.$('#sheet .mix .mbar'))) problems.push(tag + ': the build page does not show who makes what');
   if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) problems.push(tag + ': the build page scrolls sideways');
