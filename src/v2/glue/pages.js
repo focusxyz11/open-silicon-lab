@@ -38,6 +38,7 @@ import { FIDS, rankOf, LEVELS as FID_LEVELS, labFid } from '../../data/fidelity.
 import { glyph } from '../fid.js';
 import { QUESTIONS } from '../../data/frame.js';
 import { footHtml as labFoot } from '../foot.js';
+import { FRONTS, HOLD_KEY } from '../../data/hold.js';
 
 export function create() {
   Object.assign(V, { showPage, showRead, showMachines, showWorld, showEcosystem, showWhatif, leaveWhatif, askStop });
@@ -153,7 +154,7 @@ export function create() {
       '<a href="#/log"' + (latOn ? '' : ' aria-current="true"') + '>' + esc(t('page.map.byLife')) + '</a><a href="#/log/lattice"' + (latOn ? ' aria-current="true"' : '') + '>' + esc(t('page.map.byMatter')) + '</a></p>';
     const beenN = Game.PLACES.filter(p => B['#/place/' + p]).length;
     /* the key, right over the picture it reads */
-    const key = '<p class="wm-key small">' + [[1, 'keyBeen'], [0, 'keyHere'], [4, 'moreK'], [2, 'keyTodo'], [3, 'keyDone']].filter(([k]) => !latOn || k !== 4).map(([k, w]) => '<span class="wm-ki k' + k + '"><span class="wm-k' + k + '"></span>' + esc(t('page.map.' + w)) + '</span>').join('') + '</p>';
+    const key = '<p class="wm-key small">' + [[5, 'thK'], [1, 'keyBeen'], [0, 'keyHere'], [4, 'moreK'], [2, 'keyTodo'], [3, 'keyDone']].filter(([k]) => !latOn || (k !== 4 && k !== 5)).map(([k, w]) => '<span class="wm-ki k' + k + '"><span class="wm-k' + k + '"></span>' + esc(t('page.map.' + w)) + '</span>').join('') + '</p>';
     /* how sure: a tint over the grid, and its four marks */
     const sure = '<div class="wm-sure"><button type="button" class="chipb" data-wmsure aria-pressed="' + sureOn + '">' + glyph('computed') + esc(t('page.map.sure')) + '</button>' +
       '<span class="wm-sk2 small"' + (sureOn ? '' : ' hidden') + '>' + esc(t('page.map.sureK')) + ' ' + FIDS.map(f => '<span class="wm-fk f-' + f + '"><i></i>' + esc(t('fid.' + f + '.t')) + '</span>').join('') + '</span></div>';
@@ -176,9 +177,40 @@ export function create() {
     const R = g.getBoundingClientRect(), pts = stops.slice(-16).map(({ k, a }) => { const c = a && a.offsetWidth ? (a.closest('.wm-pl') || a) : g.querySelector('.wm-cell[data-cell="' + k + '"]'); if (!c || !c.offsetWidth) return null; const r = c.getBoundingClientRect();
       return a ? [r.left - R.left + 4, r.top - R.top + r.height / 2] : [r.left - R.left + Math.min(18, r.width / 2), r.top - R.top + Math.min(r.height / 2, 22)]; }).filter(Boolean);
     svg.setAttribute('viewBox', '0 0 ' + Math.round(R.width) + ' ' + Math.round(R.height)); svg.setAttribute('width', Math.round(R.width)); svg.setAttribute('height', Math.round(R.height));
-    if (pts.length < 2) { svg.innerHTML = ''; return; }
-    svg.innerHTML = '<polyline points="' + pts.map(p => p.map(v => v.toFixed(1)).join(',')).join(' ') + '"/>' + pts.slice(0, -1).map(p => '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3"/>').join('');
+    /* your machine's mark (markTurn), tied to the end of the trail by a dashed line when it stands in the grid (on the
+       first page's row above it, it stands alone: a line across the whole grid would say nothing) */
+    const sq = g.querySelector('.wm-turn .wm-tsq'), sr = sq && sq.offsetParent && sq.getBoundingClientRect(), end = pts[pts.length - 1];
+    const tie = sr && end ? '<path class="wm-tl" d="M' + end[0].toFixed(1) + ',' + end[1].toFixed(1) + 'L' + (sr.left - R.left + sr.width / 2).toFixed(1) + ',' + (sr.top - R.top + sr.height / 2).toFixed(1) + '"/>' : '';
+    if (pts.length < 2) { svg.innerHTML = tie; return; }
+    svg.innerHTML = tie + '<polyline points="' + pts.map(p => p.map(v => v.toFixed(1)).join(',')).join(' ') + '"/>' + pts.slice(0, -1).map(p => '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3"/>').join('');
   }
+  /* your machine on the main thread (#854, docs/ONE-WORLD.md §5): the turn turnOf reads from your stack as kept (its
+     grown architecture, src/v2/stack/keep.js), the ledger's attempts and whether you are past Hold's wall, drawn as
+     Hold's square in the cell of that turn's way in (its working default), the thread's seven beads beside it with
+     yours lit, and a dashed line from the end of your trail to it. Read, never followed: nothing ticked, nothing locked.
+     The engines come once the Map opens (src/engines/turns.js), then the mark is drawn */
+  let turnMods = null;
+  const turnModsIn = () => turnMods ? Promise.resolve(turnMods) : Promise.all([import('../../engines/turns.js'), import('../stack/keep.js')]).then(([T, K]) => (turnMods = { T, K }));
+  /* a turn's way in, from what plays it (src/data/turns.js by): its first challenge, else Hold's part (the fifty years,
+     or the walls at the first wall's block), else its first wall's challenge, else the view of its first engine */
+  const FRONT_IN = Object.fromEntries(FRONTS.map(f => [f[0], f[1]])), ENGINE_IN = { spec: '#/machines', arch: '#/stack/field', population: '#/stack/field', ledger: '#/stack/field' };
+  const turnIn = T => { const b = T.by || {}, c = b.challenges && Game.challengeOf(b.challenges[0]); if (c) return V.doHref(c);
+    if (b.hold) return b.hold[0] === 'years' ? '#/hold/years' : '#/hold/' + (b.fronts || ['chip'])[0];
+    if (b.fronts) return FRONT_IN[b.fronts[0]]; return ENGINE_IN[(b.engines || [])[0]] || '#/stack/field'; };
+  /* past Hold's wall: a stack kept, a wall of the first page tried or moved, or your stack visited */
+  const heldPast = () => { try { const o = JSON.parse(localStorage.getItem(HOLD_KEY) || 'null'); if (o && ((o.tried && Object.keys(o.tried).length) || Game.firstPage(localStorage).some(c => c.done))) return true; } catch (e) { /* not kept */ }
+    return Object.keys(beenSet()).some(h => h.startsWith('#/stack')); };
+  function turnNow() { if (!turnMods) return null; const { T, K } = turnMods; let kept = null; try { kept = JSON.parse(localStorage.getItem(K.KEY) || 'null'); } catch (e) { kept = null; }
+    const stack = kept || heldPast() ? K.stackKept(localStorage) : null; let id;
+    try { id = T.turnOf(stack, Game.world(V.S).entries, { grown: kept && kept.A }); } catch (e) { id = stack ? 'walls' : 'shrink'; }
+    return T.TURNS.find(x => x.id === id) || T.TURNS[0]; }
+  function markTurn() { const g = V.page.querySelector('.cwmap .wm-world'); if (latOn || !g) return; V.page.querySelectorAll('.cwmap .wm-turn').forEach(x => x.remove());
+    const T = turnNow(); if (!T) return; const L = turnMods.T.TURNS, n = L.indexOf(T), href = turnIn(T), name = t('page.map.th.' + T.id);
+    const f = Focus.focusOf(href), at = T.act === 'hold' ? V.page.querySelector('.cwmap .wm-fl') : g.querySelector('.wm-cell[data-cell="' + cellKey(f.rung && f.rung !== 'world' ? f.rung : 'machine', f.rung && f.stage ? f.stage : 'open') + '"]');
+    if (!at) return; const say = t('page.map.thMe', { n: n + 1, of: L.length, name });
+    const mk = document.createElement('a'); mk.className = 'wm-turn'; mk.dataset.turn = T.id; mk.href = href; mk.title = say; mk.setAttribute('aria-label', say);
+    mk.innerHTML = '<span class="wm-tsq" aria-hidden="true"></span><span class="wm-tth" aria-hidden="true">' + L.map((x, i) => '<i' + (i === n ? ' class="on"' : '') + (i && L[i - 1].act !== x.act ? ' data-act' : '') + '></i>').join('') + '</span><b>' + esc(name) + '</b>';
+    at.insertBefore(mk, at.querySelector(':scope > .wm-n, :scope > .wm-more, :scope > .wm-br')); }
   /* opened by its address alone, the Map marks where you came from by the reading page's way back (src/v2/frame2.js) */
   function markHere() { if (latOn || Focus.fromOf(location.hash)) return; const to = cameFrom(), g = V.page.querySelector('.cwmap .wm-world'); if (!to || !g) return;
     const f = Focus.focusOf(to), at = to.split('?')[0];
@@ -217,7 +249,9 @@ export function create() {
     V.page.innerHTML = '<div class="inner">' + mapHtml() + '<p class="small muted wm-note">' + esc(t('page.preview')) + '</p>' + footHtml() + '</div>'; V.page.hidden = false; V.page.scrollTop = 0;
     /* drawn once more when the reading page's way back is in (where you came from, if the address does not say) */
     if (!latOn) { portalHere(); pickCell = null; }
-    requestAnimationFrame(() => { if (latOn) return drawWires(V.page); markHere(); drawTrail(); const h = V.page.querySelector('.cwmap .wm-cell.here'); if (h && phone()) pick(h); });
+    requestAnimationFrame(() => { if (latOn) return drawWires(V.page); markHere(); markTurn(); drawTrail(); const h = V.page.querySelector('.cwmap .wm-cell.here'); if (h && phone()) pick(h); });
+    /* your machine's turn, once its engines have come */
+    if (!latOn && !turnMods) turnModsIn().then(() => { if (latOn || V.page.hidden || V.partsOf(location.hash)[0] !== 'log') return; markTurn(); drawTrail(); const p = V.page.querySelector('.cwmap .wm-cell.picked'); if (p) pick(p); }, () => { /* the Map stays without it */ });
   }
   /* Your log (#/you; #/challenges opens it at the challenges), reached from the foot of every page: never a list of
      everything. At the top, three counts; then two columns: what you did (the next challenge, then the challenges of
