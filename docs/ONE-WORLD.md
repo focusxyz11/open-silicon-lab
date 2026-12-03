@@ -242,6 +242,24 @@ learner skip a project. The thread is drawn as a line on the bar where the chip-
 after #806); the loop's stages stay as the chip's faces, as designed, as made, as used, reached by *along* (the proposed
 answer to #807). The Map marks your turn (#854). The structure checked against it: `docs/reviews/thread-audit-2026-12.md`.
 
+**Each turn's condition, as built** (#850: `TURNS` in `src/data/turns.js`, read by `turnOf(stack, ledger, { grown })`
+in `src/engines/turns.js`; your turn is the furthest whose condition holds, so a later turn can be reached without an
+earlier one). The data records each refinement of the conditions first proposed, checked against the engines:
+
+| Turn | Reached when |
+| --- | --- |
+| `shrink` | always: the floor. With no stack yet (before Hold's wall), it is your turn |
+| `walls` | there is a stack at all. One that is still the lab's example (today's recipe, the fine settings of `EXAMPLE`) stays here |
+| `moving` | any fine setting of the carry differs from the lab's example (a voltage out of range is held to it first, so a setting the carry does not take changes no turn) |
+| `fork` | a gene away from today's recipe (`TODAY`); the switch invented (its material, shape or way of switching); a memory tier on the logic; or a fine setting at a value an innovation takes (`src/data/inventions.js`, `choice`). A memory tier's device alone does not count: it matters only on a tier, which forks already |
+| `worse` | a gene away from today, and the stack's figure for any program (the need `any`, the general measure) under today's computer's. A fork by fine settings alone keeps today's recipe, which the architecture engine scores level with today by definition, so it never reaches `worse` |
+| `niche` | the stack's figure wins some need (the architecture engine's own wins), on the state grown in its recipe, else on a new start. The spec engine (#667) plays this turn but is not read by it: it compares implementations of one spec, not your stack |
+| `front` | for a need it wins, it stands above that niche's champion (that need, at its distance from today) on the field: the built recipes and the current season's attempts in the ledger. Level with a built recipe is not above it; a niche nobody holds yet counts, as the ledger's first-in credit does |
+
+The ghost run reaches `walls` at its start and `moving` at every link: it moves only the voltage and the line's care,
+which fork nothing, and it starts past the wall (`THREAD_NOT` in `src/data/turns.js`; `tests/thread.test.mjs` checks
+`turnOf` link by link).
+
 **The lab's ghost run.** One default chain is written as data: `THREAD` in `src/data/thread.js` (#577), for a newcomer
 to follow or ignore and as a test fixture. It is never the default path or a guide; your stack shows it as a ghost
 beside yours (#615). Every link says what it changes, what the engines answer (each number within a tolerance, so a small

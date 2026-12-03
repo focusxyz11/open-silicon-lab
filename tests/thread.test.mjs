@@ -11,6 +11,8 @@ import { RUNGS, FINE_OF, CHOICES, V_RANGE } from '../src/data/path.js';
 import { RISES, QUESTIONS } from '../src/data/frame.js';
 import { whenOf } from '../src/engines/frame.js';
 import { GUESSES } from '../src/data/fidelity.js';
+import { TURNS, THREAD_NOT } from '../src/data/turns.js';
+import { turnOf } from '../src/engines/turns.js';
 
 const pick = (o, path) => path.split('.').reduce((v, k) => (v == null ? v : v[k]), o);
 const valueOf = (R, c) => { if (c.hand) { const [r, f] = c.hand.split('.'); return pick(R, 'rungs.' + r + '.hands.' + f); } const [r, ...p] = c.more.split('.'); return pick(R, ['rungs', r, 'more'].concat(p).join('.')); };
@@ -36,11 +38,15 @@ function changed(st, d) {
 function play(thread) {
   const bad = [], st0 = stackOf(TODAY, START.fine), R0 = carry(st0), at = { start: { st: st0, R: R0 } };
   if (JSON.stringify(sorted(risen(R0))) !== JSON.stringify(sorted(START.holds.map(key)))) bad.push('start: risen ' + sorted(risen(R0)) + ', the thread says ' + sorted(START.holds.map(key)));
+  if (turnOf(st0, [], { R: R0 }) !== START.turn) bad.push('start: reaches the turn ' + turnOf(st0, [], { R: R0 }) + ', the thread says ' + START.turn);
   let prev = at.start;
   for (const L of thread) {
     const before = L.from ? at[L.from] : prev;
     if (!before) { bad.push(L.id + ': branches from ' + L.from + ', not a link before it'); continue; }
     const st = changed(before.st, L.do), R = carry(st), Rb = before.R;
+    /* the turn the link reaches (#850): read from the stack once taken, never said by the link alone */
+    const turn = turnOf(st, [], { R });
+    if (turn !== L.turn) bad.push(L.id + ': reaches the turn ' + turn + ', the thread says ' + L.turn);
     for (const c of L.expect) if (!holds(c, R, Rb)) bad.push(L.id + ': ' + JSON.stringify(c) + ' does not hold (' + (c.hand || c.more ? valueOf(R, c) : '') + ')');
     const now = risen(R), was = risen(Rb), fresh = sorted([...now].filter(k => !was.has(k)));
     if (JSON.stringify(fresh) !== JSON.stringify(sorted(L.rises.map(key)))) bad.push(L.id + ': rises ' + fresh + ', the thread says ' + sorted(L.rises.map(key)));
@@ -100,9 +106,19 @@ test('the test notices a chain that drifts: a wreck that no longer raises Perfec
   /* the 1 V branch said to raise nothing: Geometry rises at the chip when the heat is over the limit (#618) */
   const still = clone(THREAD); still.find(L => L.id === 'hot').rises = [];
   assert.ok(play(still).some(s => s.startsWith('hot: rises geo@chip')));
+  /* a link said to reach a turn its stack does not: the voltage forks nothing (#850) */
+  const forked = clone(THREAD); forked.find(L => L.id === 'lower').turn = 'fork';
+  assert.ok(play(forked).some(s => s.startsWith('lower: reaches the turn moving')));
 });
 
 test('a what-if on the ghost run is asked and never kept: the next link stands on the carry as the lab computes it', () => {
   const hot = THREAD.find(L => L.whatIf), st = changed(stackOf(TODAY, {}), hot.do), W = carry(st, { assume: hot.whatIf.assume });
   assert.ok(W.assumed && !('assumed' in carry(st)));
+});
+
+test('the ghost run names its turns (#850): each a turn of the thread, and every turn it does not reach says why', () => {
+  const ids = TURNS.map(T => T.id), reached = new Set([START.turn, ...THREAD.map(L => L.turn)]);
+  for (const id of reached) assert.ok(ids.includes(id), id + ': a turn of the thread');
+  assert.deepEqual(ids.filter(id => !reached.has(id)), Object.keys(THREAD_NOT), 'the turns not reached are the ones THREAD_NOT names, in order');
+  for (const L of THREAD) assert.ok(ids.indexOf(L.turn) >= ids.indexOf(START.turn), L.id + ': never before the start\'s turn');
 });
