@@ -593,6 +593,7 @@
  "sk.lens.time.us": "one step in {n} µs (a microsecond: a millionth of a second)",
  "sk.lens.time.ms": "one step in {n} ms (a millisecond: a thousandth of a second)",
  "sk.lens.time.s": "one step in {n} seconds",
+ "sk.lens.time.work": "its chips work together, so the machine’s step can be shorter than one chip’s",
  "sk.pair.short.time.still": "—",
  "sk.pair.short.time.none": "—",
  "sk.pair.short.time.ps": "{n} ps",
