@@ -33,7 +33,8 @@ import { theme } from '../../core/ui.js';
 import { mark, statusMark, grainOf, horizonAt } from '../fid.js';
 import * as MT from '../material.js';
 import { heart } from '../sound.js';
-import { FINE_OF, CHOICES, V_RANGE, ARRANGE, FORMATS } from '../../data/path.js';
+import { FINE_OF, CHOICES, V_RANGE, ARRANGE, FORMATS, CARE } from '../../data/path.js';
+import { routeOf, gainOf, sweetOf, RESIST0 } from '../../engines/litho.js';
 import { A, SW, P, G, RUNGS, EXAMPLE, GENE_AT, GENE_OF, RUNG_DIR, clamp, carry, see, stoneOf, marksOf, stackMarks, rungName, RECIPES, RIDX, BLOCK, NEEDS, POT, CAN, CELLCAN, fxOf, bestNeed, recipeName, population, census, times, pct, X0, beatOf, cracksOf, fmtE } from './model.js';
 import { holder, credit, plotCard, sinceVisit, sinceLine, seasonLine, portCard, champWords, pointEv, evWords, landmarksHtml, factOf } from './field.js';
 import { facts } from '../../core/facts.js';
@@ -863,7 +864,20 @@ export function createStack(host, opts = {}) {
       if (r === 'chip' && f.steps[k] === 'arrange') h += ARRANGE.map(geneRow).join('');
     } else if (charge || r === 'chip' || r === 'block') h += row(t('sk.face.care'), seg('care', CHOICES.care.map(v => [v, t('sk.care.' + v)]), F.care));
     if (face === 'make' && r === 'block' && !R().rungs.block.passed) h += tierRows();
+    if (face === 'make' && r === 'gate' && charge) h += printRows();
     return h;
+  }
+  /* how the gate's finest layers are printed and what catches the light (#824): two dials let go at the gate as made,
+     where the four print entries show (src/data/inventions.js), each with its catch under it, its numbers worked out by
+     the engine for your die (src/engines/litho.js routeOf, gainOf, sweetOf), never typed. The carry runs the line at the
+     route's pace and price (src/engines/path.js lineOf, testAt), so the cost of a billion transistors follows */
+  function printRows() {
+    const F = S.F, c = k => t('sk.ctl.' + k), K = R().rungs.chip, area = K && K.more && K.more.die ? K.more.die.area : 0, care = R().fab.care;
+    const rt = routeOf(F.print, area), pc = x => fmtNum(Math.round(Math.abs(x - 1) * 100)) + '%', g = gainOf(F.resist);
+    const rc = t('sk.print.catch.' + F.print, { hp: rt.hp, masks: rt.masks, steps: fmtNum(rt.steps), days: fmtNum(Math.round(rt.days)), pace: pc(rt.pace), spread: pc(rt.spread) }) + (rt.stitched ? ' ' + t('sk.print.stitched') : '');
+    const rs = t('sk.resist.catch.' + F.resist, { gain: fmtNum(g), spread: pc(1 / Math.sqrt(g)), sweet: fmtNum(Math.round(sweetOf(F.resist))), was: fmtNum(Math.round(sweetOf(RESIST0))), dose: fmtNum(CARE.dose[care] || CARE.dose[1]) });
+    return row(c('print'), seg('print', CHOICES.print.map(v => [v, t('sk.print.' + v), t('sk.print.' + v + '.d')]), F.print)) + '<p class="small muted sk-catch">' + esc(rc) + '</p>' +
+      row(c('resist'), seg('resist', CHOICES.resist.map(v => [v, t('sk.resist.' + v), t('sk.resist.' + v + '.d')]), F.resist)) + '<p class="small muted sk-catch">' + esc(rs) + '</p>';
   }
   /* the ripple (#694, plan #691): an innovation applied is a dial let go on the rung it enters. The block's memory may be
      built as a tier of its own matter on the logic (#692: tier, route, judged by src/engines/tiers.js tierOf): any matter

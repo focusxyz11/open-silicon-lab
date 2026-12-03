@@ -111,22 +111,22 @@ export const ENTRIES = [
       { at: 'chip.cost', kind: 'catch', guess: 1.1 },
       { kind: 'note', fact: 'tsmc-a16' }] },
   /* the print route (#699, src/engines/litho.js ROUTES): standard EUV printed three times, or High-NA once */
-  { id: 'multipattern', rung: 'line:print', station: 'print',
+  { id: 'multipattern', rung: 'line:print', station: 'print', choice: { fine: 'print', value: 'multi' },
     shows: { rung: 'gate', face: 'make', cells: ['silicon.logic'], stop: 'scale.scanner', station: 'print', questions: ['moore', 'eff'] },
     changes: [
       { at: 'switch.sigma', kind: 'catch', engine: 'litho', facts: ['litho-multi-steps'] },
       { at: 'chip.cost', kind: 'catch', engine: 'litho', facts: ['litho-multi-steps', 'litho-na-specs', 'fab-steps', 'fab-cycle-time'] },
       { kind: 'note', fact: 'litho-smic-n3' }] },
-  { id: 'high-na', rung: 'line:print', station: 'print',
+  { id: 'high-na', rung: 'line:print', station: 'print', choice: { fine: 'print', value: 'high' },
     shows: { rung: 'gate', face: 'make', cells: ['silicon.logic'], stop: 'scale.scanner', station: 'print', questions: ['moore', 'eff'] },
     changes: [
       { at: 'chip.cost', kind: 'catch', engine: 'litho', facts: ['litho-na-specs', 'high-na-price', 'high-na-fleet', 'litho-high-na-field'] },
       { kind: 'note', fact: 'intel-14a' }] },
   /* the dose's helpers (#699, src/engines/litho.js RESISTS): more photons caught, or a rough print healed */
-  { id: 'dry-resist', rung: 'line:print', station: 'print',
+  { id: 'dry-resist', rung: 'line:print', station: 'print', choice: { fine: 'resist', value: 'dry' },
     shows: { rung: 'gate', face: 'make', cells: ['silicon.physics'], stop: 'scale.scanner', station: 'print', questions: ['physics', 'moore'] },
     changes: [{ at: 'switch.sigma', kind: 'gain', engine: 'litho', facts: ['litho-dry-resist', 'litho-dose-sweet'] }] },
-  { id: 'dsa', rung: 'line:print', station: 'print',
+  { id: 'dsa', rung: 'line:print', station: 'print', choice: { fine: 'resist', value: 'dsa' },
     shows: { rung: 'gate', face: 'make', cells: ['silicon.physics'], stop: 'scale.scanner', station: 'print', questions: ['physics', 'emerge'] },
     changes: [{ at: 'switch.sigma', kind: 'gain', engine: 'litho', facts: ['litho-dsa', 'litho-dose-sweet'] }] },
   /* the ladder of coolers (#695, src/engines/tiers.js COOLERS): each takes more heat off a chip than a lidded cold plate,

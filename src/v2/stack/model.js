@@ -105,6 +105,10 @@ export function see(R) {
     way.block = t('sk.adder.' + m.sums.adder) + (m.sums.vote ? ' · ' + t('sk.vote.1') : '') + ' · ' + t('sk.f.regsN', { n: m.memory.regs }); }
   const kh = K.hands, prog = !!A.CARRY.told[g.told].stages;
   fig.chip = [[t('sk.f.clock'), fmtF(kh.clock)], [t('sk.f.perInstr'), fmtE(kh.energy)], [t('sk.f.wrongInstr'), oneIn(kh.wrong), kh.wrong > 1e-9]];
+  /* what a billion of its transistors cost, as used too (#824): the Test station's figure the carry keeps with the die
+     (more.die.perBillion), so a print route chosen at the gate is seen where the chip is used */
+  const die = K.more && K.more.die;
+  if (die && Number.isFinite(die.perBillion)) fig.chip.push([t('sk.ff.perBillion'), fmtNum(die.perBillion, { style: 'currency', currency: 'USD', maximumFractionDigits: die.perBillion < 10 ? 2 : 0 })]);
   way.chip = K.passed ? t('sk.tag.passed') : prog ? t('sk.stages.' + (K.more.core ? K.more.core.stages : 1)) : optName('told', g.told);
   fig.machine = [[t('sk.f.ips'), fmtN(Mh.ips)], [t('sk.f.power'), fmtP(Mh.power)], [t('sk.f.moving'), Math.round(100 * Mh.moveShare) + '%', Mh.moveShare > 0.6]];
   way.machine = t('sk.unit.' + g.shape, { n: fmtNum(r.machine.more.units) });

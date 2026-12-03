@@ -376,6 +376,7 @@ export default async function run() {
   await phonePlates();
   await ghost();
   await ledgerFork();
+  await printRoute();
   await yourSwitch();
   await ripple();
   await backPower();
@@ -580,6 +581,45 @@ async function ledgerFork() {
       .catch(() => problems.push(tag + ': taking the ledger\'s fork does not grow your attempt along it'));
     if (await fp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) problems.push(tag + ': the stack scrolls sideways');
     await fp.close();
+  }
+}
+
+/* the print route and the resist as dials at the gate (#824): on the gate as made, two rows with their catches; High-NA
+   let go moves the carry's cost of a billion transistors as the Test station prices it, what moved most names it with
+   its evidence and the verdict says it moved; the figure shows on the chip as used too. Desktop at night, phone by day */
+async function printRoute() {
+  const { browser3d, base, problems } = S;
+  for (const [w, h, scheme] of [[1280, 820, 'dark'], [390, 844, 'light']]) {
+    const tag = 'stack: the print route ' + w, rp = await browser3d.newPage({ viewport: { width: w, height: h }, colorScheme: scheme, reducedMotion: 'reduce' });
+    rp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await rp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-stack'); localStorage.removeItem('osl-lang'); } catch (e) { /* no storage */ } });
+    await rp.goto(base + 'index.html#/stack/make/gate');
+    /* the rows, today's chosen, each with its catch (redone until the gate's controls are drawn) */
+    const rows = await rp.waitForFunction(() => { const v = window.__stack; if (!v || v.busy() || v.view.level !== 'rung' || v.face() !== 'make') return null;
+      const doBtn = document.querySelector('#stackv .skframe .modes3 [data-mode="do"]'); if (doBtn && doBtn.getAttribute('aria-selected') !== 'true') { doBtn.click(); return null; }
+      const pr = document.querySelectorAll('#stackv .sk-ctl [data-k="print"]'), rs = document.querySelectorAll('#stackv .sk-ctl [data-k="resist"]'), on = q => document.querySelector('#stackv .sk-ctl [data-k="' + q + '"][aria-pressed="true"]');
+      return pr.length === 3 && rs.length === 3 && on('print') && on('resist') ? { print: on('print').dataset.v, resist: on('resist').dataset.v, catches: document.querySelectorAll('#stackv .sk-ctl .sk-catch').length, pb: v.carry().R.rungs.chip.more.die.perBillion } : null; }, null, { timeout: 40000, polling: 600 }).then(x => x.jsonValue(), () => null);
+    if (!rows) { problems.push(tag + ': the gate as made does not show how it is printed and the resist as dials'); await rp.close(); continue; }
+    if (rows.print !== 'single' || rows.resist !== 'car' || rows.catches < 2) problems.push(tag + ': today\'s route and resist are not chosen, each with its catch: ' + JSON.stringify(rows));
+    /* High-NA let go (redone until the carry runs it): the cost moves, what moved most and the verdict say so */
+    const moved = await rp.waitForFunction(pb0 => { const v = window.__stack; if (v.busy()) return null;
+      if (v.carry().R.fine.print !== 'high') { const b = document.querySelector('#stackv .sk-ctl [data-k="print"][data-v="high"]'); if (b) b.click(); return null; }
+      const pb = v.carry().R.rungs.chip.more.die.perBillion, d = v.diffs(), vd = v.verdict();
+      const item = d.items.find(x => x.rung === 'chip');
+      return pb !== pb0 && item && item.ev.length && vd && vd.shown === 'moved' ? { pb, item: item.text, ev: item.ev, costs: vd.costs.map(c => c.field) } : null; }, rows.pb, { timeout: 30000, polling: 600 }).then(x => x.jsonValue(), () => null);
+    if (!moved) problems.push(tag + ': High-NA let go does not move the cost of a billion transistors, name it with its evidence and say the verdict: ' + await rp.evaluate(() => JSON.stringify({ fine: window.__stack.carry().R.fine.print, d: window.__stack.diffs(), v: window.__stack.verdict() })));
+    else if (!moved.costs.includes('perBillion')) problems.push(tag + ': the dearer transistor is not drawn as the verdict\'s cost: ' + JSON.stringify(moved));
+    /* as used, the chip shows the same figure (redone until the card reads it) */
+    const used = await rp.waitForFunction(() => { const v = window.__stack; if (!v || v.busy()) return null;
+      if (v.view.level !== 'rung' || v.face() !== 'use' || window.__stack.view.i !== 4) { location.hash = '#/stack/chip'; return null; }
+      const look = document.querySelector('#stackv .skframe .modes3 [data-mode="look"]'); if (look && look.getAttribute('aria-selected') !== 'true') { look.click(); return null; }
+      const pb = v.carry().R.rungs.chip.more.die.perBillion, dd = [...document.querySelectorAll('#stackv .skframe .dock .sk-figs dt')].find(x => /billion/i.test(x.textContent));
+      const dollars = dd && dd.nextElementSibling ? dd.nextElementSibling.textContent : '';
+      return dd && Math.abs(parseFloat(dollars.replace(/[^0-9.]/g, '')) - pb) <= Math.max(0.006, pb * 0.005) ? { pb, dollars, print: v.carry().R.fine.print } : null; }, null, { timeout: 40000, polling: 700 }).then(x => x.jsonValue(), () => null);
+    if (!used) problems.push(tag + ': the chip as used does not show the cost of a billion transistors');
+    else if (used.print !== 'high') problems.push(tag + ': the route did not stay chosen on the way to the chip as used: ' + JSON.stringify(used));
+    if (await rp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) problems.push(tag + ': the stack scrolls sideways');
+    await rp.close();
   }
 }
 

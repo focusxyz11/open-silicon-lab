@@ -252,5 +252,13 @@
  "xray.found": 12,
  "xr.g.found": 40,
  "tier.limit": 90,
- "tier.limitP": 28
+ "tier.limitP": 28,
+ "sk.ctl.print": 22,
+ "sk.ctl.resist": 12,
+ "sk.print.high": 12,
+ "sk.print.multi": 19,
+ "sk.print.single": 20,
+ "sk.resist.car": 25,
+ "sk.resist.dry": 14,
+ "sk.resist.dsa": 17
 }
