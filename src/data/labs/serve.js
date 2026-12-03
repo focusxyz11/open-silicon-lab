@@ -6,6 +6,6 @@ export default {
     { id: 'quantize', step: 'use', place: 'datacentre', at: 'chip', kind: 'quantize', grows: 'dc-quant', opens: 'think.chip', exp: 'think-where' },
     { id: 'token-energy', step: 'use', place: 'datacentre', at: 'rack', kind: 'tokenenergy', grows: 'dc-token', opens: 'divide.rack', exp: 'divide-one' },
     { id: 'prefill', step: 'use', place: 'datacentre', at: 'chip', kind: 'prefill', grows: 'dc-prefill', opens: 'think.board', exp: 'think-adding' },
-    { id: 'cluster', step: 'use', place: 'datacentre', at: 'chip', kind: 'cluster', grows: 'dc-net', opens: 'divide.building', exp: 'divide-one' }
+    { id: 'cluster', step: 'use', place: 'datacentre', at: 'building', kind: 'cluster', grows: 'dc-net', opens: 'divide.building', exp: 'divide-one' }
   ]
 };
