@@ -585,5 +585,21 @@
  "sk.verdict.pace": "{p}的速度",
  "sk.verdict.wreck": "上面的一切都无法工作",
  "sk.verdict.gave": "已失守",
- "sk.verdict.noCost": "堆栈里看不到成本"
+ "sk.verdict.noCost": "堆栈里看不到成本",
+ "sk.lens.time.still": "还没有自己的一步",
+ "sk.lens.time.none": "这里还没有造出东西",
+ "sk.lens.time.ps": "每一步 {n} ps（皮秒：万亿分之一秒）",
+ "sk.lens.time.ns": "每一步 {n} ns（纳秒：十亿分之一秒）",
+ "sk.lens.time.us": "每一步 {n} µs（微秒：百万分之一秒）",
+ "sk.lens.time.ms": "每一步 {n} ms（毫秒：千分之一秒）",
+ "sk.lens.time.s": "每一步 {n} 秒",
+ "sk.pair.short.time.still": "—",
+ "sk.pair.short.time.none": "—",
+ "sk.pair.short.time.ps": "{n} ps",
+ "sk.pair.short.time.ns": "{n} ns",
+ "sk.pair.short.time.us": "{n} µs",
+ "sk.pair.short.time.ms": "{n} ms",
+ "sk.pair.short.time.s": "{n} s",
+ "sk.pair.measure.time": "一步要多久",
+ "sk.here.timeSlow": "你的堆栈每给出一个答案都要超过一秒。世界不会等它：一句话、一只伸出的手、路上的一辆车，各有各的节奏，而在那一刻过去之后才到的答案，什么也没有回答。世界的哪些节奏，你的堆栈还跟得上？"
 }
