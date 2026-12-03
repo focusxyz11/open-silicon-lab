@@ -415,8 +415,6 @@ button.qlmeet:hover { border-style: solid; background: color-mix(in srgb, var(--
 @keyframes ring { 0% { opacity: .8; transform: scale(1); } 70%, 100% { opacity: 0; transform: scale(1.6); } }
 .lvchips a { transition: border-color .2s, background .2s, transform .15s ease; }
 .lvchips a:active { transform: scale(.94); }
-@keyframes bump { 0% { transform: scale(1); } 35% { transform: scale(1.45); } 100% { transform: scale(1); } }
-@keyframes plus { 0% { opacity: 0; transform: translate(-50%, 6px); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, 34px); } }
 .won { position: relative; }
 @media (prefers-reduced-motion: reduce) { .hero.intro, .btn.pulse, .pin3.here::after { animation: none !important; }
 }
@@ -527,11 +525,7 @@ pre.code { margin: 4px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 
 .made.program { background: var(--muted); }
 .society .rec b { font-size: 15px; }
-.loop .bump { animation: bump .7s cubic-bezier(.2, 1.6, .4, 1); }
-.loop .plus { position: absolute; left: 50%; top: -4px; transform: translateX(-50%); font: 800 12px var(--mono); color: var(--good); pointer-events: none; animation: plus 1.4s ease-out forwards; }
 .logbtn.glow { animation: pulse 1.6s ease-in-out 3; }
-@media (max-width: 1080px) { .loop [aria-current] .ln { display: inline; } 
-}
 
 /* the first card: one sentence and the way to follow the chip, where every card sits */
 .hero { left: 50%; bottom: 20px; width: min(760px, calc(100% - 32px)); max-width: none; transform: translateX(-50%); border-radius: 22px; padding: 18px 22px 16px; }
@@ -1343,15 +1337,11 @@ main.stage:has(> section.f2stage:not([hidden])) > .toast { top: auto; bottom: 40
 .f2back:hover, .f2back:focus-visible { border-color: var(--accent); }
 .f2back .f2wa { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 8%, transparent); font-weight: 700; }
 .f2back .f2wk { color: var(--muted); }
-/* the bar while reading: Reading where the stage would be lit, the stages quieter, still a way out to any of them */
-header.bar.f2reading .loop { display: flex; align-items: center; gap: 12px; }
-.bar.f2reading .loop .f2rk { flex: none; display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 7px 14px; border-radius: 999px; background: var(--ink); color: var(--bg); font: 700 15px var(--sans); }
-.bar.f2reading .loop .f2ri { width: 14px; height: 11px; border: 2px solid currentColor; border-top: 0; border-radius: 0 0 3px 3px; background: linear-gradient(currentColor, currentColor) 50% 0 / 2px 100% no-repeat; }
-.bar.f2reading .loop .f2rk.f2rplace .f2ri { width: 12px; height: 12px; border: 2px solid currentColor; border-radius: 3px; background: none; }
-.bar.f2reading .loop ol { opacity: .72; }
-.bar.f2reading .loop ol:hover, .bar.f2reading .loop ol:focus-within { opacity: 1; }
-/* with the ways in beside it, the bar has room for Reading and the stages' names only on a wide screen: below, the stages are their dots (each still named on hover and to a screen reader) */
-@media (max-width: 1440px) { .bar.f2reading .loop .ln { display: none; } header.bar.f2reading .loop button { padding: 8px 9px; } }
+/* the bar while reading: it says so (or names the place a page is, machines from shared blocks), between the lab's
+   name and the ways in */
+.bar.f2reading .barnow .f2rk { flex: none; display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 7px 14px; border-radius: 999px; background: var(--ink); color: var(--bg); font: 700 15px var(--sans); }
+.bar.f2reading .barnow .f2ri { width: 14px; height: 11px; border: 2px solid currentColor; border-top: 0; border-radius: 0 0 3px 3px; background: linear-gradient(currentColor, currentColor) 50% 0 / 2px 100% no-repeat; }
+.bar.f2reading .barnow .f2rk.f2rplace .f2ri { width: 12px; height: 12px; border: 2px solid currentColor; border-radius: 3px; background: none; }
 /* the reading page: the picture at the left, the head and the column at the right */
 .f2read { --f2-rw: 36em; display: grid; grid-template-columns: minmax(0, 1fr) min(var(--f2-rw), 56%); grid-template-rows: auto 1fr; grid-template-areas: "pic head" "pic col"; column-gap: clamp(32px, 3.4vw, 72px); align-items: start; font-size: 18.25px; }
 .f2read.f2nopic { grid-template-columns: min(var(--f2-rw), 100%); grid-template-areas: "head" "col"; justify-content: center; }
@@ -1398,19 +1388,16 @@ main.stage .f2try:hover, main.stage .f2try:focus-visible { background: color-mix
   .page.f2rd .f2rhead h1 { font-size: 28px; }
   .page.f2rd .f2rhead .lead { font-size: 18px; margin-bottom: 18px; }
   main.stage .f2try .f2ta::before { content: '↑'; }
-  /* the bar: Reading takes the place of the stages' names */
-  header.bar.f2reading .loop { gap: 4px; }
-  .bar.f2reading .loop .f2rk { padding: 6px 11px; font-size: 13px; }
-  .bar.f2reading .loop .f2ri, .bar.f2reading .loop li + li::before { display: none; }
-  .bar.f2reading .loop .ln { display: none; }
-  header.bar.f2reading .loop button { padding: 12px 5px; }
+  /* the bar: Reading, smaller, its word alone */
+  .bar.f2reading .barnow .f2rk { padding: 6px 11px; font-size: 13px; }
+  .bar.f2reading .barnow .f2ri { display: none; }
 }
 
 /* ---- a phone (#275): the sheet at three heights (src/v2/frame2.js, sheet()): the peek, the level's name and its
    whole question; half the screen; the whole of it under the way out. The sheet's words scroll inside it and its handle
    stays at its top. While a lab's instrument has the stage the sheet stays under it. The notices sit at the top of
    the sheet, never over the picture; the names on the picture keep apart (src/v2/kit3d.js), a lifted name's stem
-   reaching down to its point; the bar's log becomes a mark when the loop needs its room ---- */
+   reaching down to its point; the bar's ways in become marks when Reading needs their room ---- */
 @media (max-width: 720px) {
   main.stage .f2 > .dockwrap { overflow: visible; max-height: none; }
   .f2 > .dockwrap > .dock { flex: 0 1 auto; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; margin: 0 -6px; padding: 0 6px 2px; }
@@ -1440,15 +1427,8 @@ main.stage .f2try:hover, main.stage .f2try:focus-visible { background: color-mix
   /* the bar: the ways in as their marks, their words kept for a screen reader */
   .bar.f2logmark .wy .lg { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   /* and on a narrower phone, with Break it in the bar too, Reading is its mark alone (its word kept for a screen reader) */
-  .bar.f2tight .loop .f2rk { padding: 7px 9px; gap: 0; font-size: 0; }
-  /* and where there is still no room, the stage lit is its dot alone too */
-  .bar.f2dots .loop [aria-current] .ln { display: none; }
-  .bar.f2dots .loop [aria-current] { padding: 7px; }
-  header.bar.f2reading.f2dots .loop button { padding: 12px 3px; }
-  header.bar.f2dots { gap: 3px; }
-  .bar.f2dots .wy { padding: 7px 4px; }
-  header.bar.f2reading.f2dots .loop { gap: 2px; }
-  .bar.f2reading.f2tight .loop .f2ri { display: block; }
+  .bar.f2tight .barnow .f2rk { padding: 7px 9px; gap: 0; font-size: 0; }
+  .bar.f2reading.f2tight .barnow .f2ri { display: block; }
 }
 
 /* ---- the seam note in the card in sight, at its top, on every screen (src/v2/frame2.js, notices); in the caption

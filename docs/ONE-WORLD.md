@@ -240,7 +240,8 @@ the first link, not in a second one below 0.44 V; and nothing then raised a ques
 your trail and *more here* on cells you have not finished, like a ship's log in a game of discovery. This replaces the
 proposal's compass in the bar, which would have been a small window again (Fable's review).
 Built (#578): `src/v2/glue/pages.js` and `src/styles/pages.css`; the bar's *Map* opens it at `#/log/from/<address>`, and
-the bar's stages name where *along* lands (`previewOf` in `src/engines/focus.js`, said by `landsWords` in `src/v2/shell.js`).
+the bar's stages named where *along* lands (`previewOf` in `src/engines/focus.js`) until the six steps left the bar on
+3 December 2026 (#806); `previewOf` stays, its words waiting in `src/data/waiting-words.json` for the loop's new form (#807).
 
 **The first sixty seconds.** The square, one press, one wreck, one recovery. **Community traces.** Worn stones where many
 people won, other people's runs as ghosts on the field, the ledger's first-attempt flags.
@@ -249,7 +250,7 @@ people won, other people's runs as ghosts on the field, the ledger's first-attem
 
 | Part of the lab | Becomes |
 | --- | --- |
-| The loop in the bar | the stage, changed by *along*, which keeps the thing and its rung; where *along* lands is shown before you take it (answers #524 with a rule, not a menu) |
+| The loop in the bar (off the bar since #806) | the stage, changed by *along*, which keeps the thing and its rung; where *along* lands is shown before you take it (answers #524 with a rule, not a menu) |
 | The faces of the stack | the stages that have a full ladder (design, make, use); one name, one axis |
 | The Map behind the bar | the world pulled back, with your trail |
 | Hold | *hold* keeps one meaning, carry; its twelve challenges become beats on the curve |

@@ -198,11 +198,11 @@ export function alongFrom(address, stage, carry) {
   const b = focusOf(to); if (a.camera.on != null) b.camera.on = a.camera.on; else { b.question = a.question; b.camera.q = true; }
   return addressOf(b);
 }
-/* along from an address, told before you take it (the bar's stage, #578): where it lands, as what to name. Null where
-   you are already at that stage.
+/* along from an address, told before you take it (the bar's stage did, #578, until the steps left the bar, #806):
+   where it lands, as what to name. Null where you are already at that stage.
      { stage, to, kind, level, view, place, carry }  kind: level (a level, as it is at that stage, in a view), view (a
-     view with no level), place (the stage's place on the island); carry: the level carried there, if any. The shell
-     says it in words (src/v2/shell.js landsWords) */
+     view with no level), place (the stage's place on the island); carry: the level carried there, if any. Its words
+     (loop.pv.*, loop.view.*) wait in src/data/waiting-words.json for the loop's new form (#807) */
 export const VIEW_WORD = { dive: 'dive', line: 'line', bench: 'bench', studio: 'studio', chip: 'chip', stack: 'stack', fab: 'fab', flight: 'flight', board: 'board' };
 export function previewOf(address, stage, carry) {
   const W = whereOf(address); if (carry && W.view === 'island') W.carry = carry;

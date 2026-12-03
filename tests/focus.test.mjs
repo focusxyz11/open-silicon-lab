@@ -107,7 +107,7 @@ test('the Map is the world pulled back: it holds the address it came from, and i
   for (const c of CHALLENGES) { const f = focusOf('#/do/' + encodeURIComponent(c.id)); assert.equal(addressOf(f), '#/do/' + encodeURIComponent(c.id)); }
 });
 
-test('the bar names where along lands, for every row of the ways in, in words that exist', () => {
+test('where along lands can be named, for every row of the ways in, in words that exist (they wait for the loop\'s new form, #807)', () => {
   const EN = readWords('en');
   for (const h of ROWS) for (const s of STAGES) {
     const P = previewOf(h, s); if (!P) { assert.equal(alongTo(whereOf(h), s), null, h + ' → ' + s); continue; }

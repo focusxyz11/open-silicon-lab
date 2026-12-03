@@ -7,9 +7,6 @@
    measures take darker ones (the prototype's), the canvas reading them from the card (#548) */
 :root[data-theme=light] .qcv { --warm: #c0720a; --good: #1c9460; --bad: #d2433a; }
 @media (prefers-color-scheme: light) { :root:not([data-theme]) .qcv { --warm: #c0720a; --good: #1c9460; --bad: #d2433a; } }
-/* the loop in the bar lights no stage on a card, which reads as nowhere: hidden there, as on the first page, until
-   the ways in (#524) say what stands there */
-body:has(#qcard:not([hidden])) .bar .loop { visibility: hidden; }
 .qc-wrap { max-width: 1240px; margin: 0 auto; padding: 14px 20px 48px; }
 .qc-card { display: grid; grid-template-columns: minmax(0, 1fr) 344px; grid-template-areas: 'alone inlab' 'text text'; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); overflow: hidden; }
 .qc-alone { grid-area: alone; min-width: 0; display: flex; flex-direction: column; padding-bottom: 22px; }

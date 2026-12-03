@@ -14,11 +14,11 @@ export const explore = async (tag, viewport, scheme) => {
     const which = /negative value/.test(m.text()) ? page.evaluate(() => [...document.querySelectorAll('svg[viewBox], rect[height^="-"]')].filter(e => e.tagName === 'rect' || +(e.getAttribute('viewBox') || '').split(/[\s,]+/)[3] < 0).slice(0, 2).map(e => { const o = e.closest('svg'), q = o && o.parentElement; return (o && o.getAttribute('class') || 'svg') + ' in ' + (q ? q.tagName.toLowerCase() + '.' + String(q.className).split(' ').join('.') : '?'); }).join('; ')).catch(() => '') : Promise.resolve('');
     which.then(w => problems.push(tag + ': console' + at + ': ' + m.text() + (w ? ' [' + w + ']' : ''))); });
   await page.goto(base + 'index.html#/island');
-  /* the structure (docs/reviews/structure.md): no menu; the bar holds the loop, six stages from the need round to use.
-     Following the chip opens the place where the loop starts, the Lab, and every place's card offers the next: the
-     studio comes after it, and its first challenge is under Do */
-  await page.waitForSelector('#loop [data-stage]', { timeout: 15000 }).catch(() => problems.push(tag + ': the bar does not hold the loop'));
-  if ((await page.$$('#loop [data-stage]')).length !== 6) problems.push(tag + ': the loop does not show its six stages');
+  /* the structure (docs/reviews/structure.md): no menu; the bar holds the ways in (the island, the Map, your stack), and
+     no chip-life steps since #806: the loop is met on the island. Following the chip opens the place where the loop
+     starts, the Lab, and every place's card offers the next: the studio comes after it, and its first challenge is under Do */
+  await page.waitForFunction(() => document.querySelectorAll('.bar #ways a.wy').length === 3, null, { timeout: 15000 }).catch(() => problems.push(tag + ': the bar does not hold the three ways in'));
+  if (await page.$('.bar [data-stage]')) problems.push(tag + ': the bar still holds the chip-life steps (#806)');
   if (await page.$('#sections')) problems.push(tag + ': the menu of sections shows without being asked for');
   /* the first card over the island: where the questions are (marks on the pictures, a way to the first ones) and the
      next challenges; never a list of questions from the worlds (#305) */
@@ -32,23 +32,24 @@ export const explore = async (tag, viewport, scheme) => {
   await page.click('#hero [data-unfold]').catch(() => problems.push(tag + ': the folded questions cannot be opened again'));
   await page.click('#hero [data-start]');
   await page.waitForFunction(() => location.hash === '#/place/lab' && !!document.querySelector('#sheet [data-key="next"]'), null, { timeout: 15000 }).catch(() => problems.push(tag + ': following the chip did not open the Lab, where the loop starts'));
-  if ((await page.getAttribute('#loop [aria-current]', 'data-stage').catch(() => '')) !== 'open') problems.push(tag + ': at the Lab the loop does not light its first stage, what is open');
   /* no one way on: the next stage of a chip's life is one of the places around, not the only one */
   if ((await page.$$('#sheet .around [data-place]')).length < 3) problems.push(tag + ': a place offers no places around it');
   await page.click('#sheet [data-key="next"]').catch(() => problems.push(tag + ': the Lab offers no next place'));
-  await page.waitForFunction(() => { const c = document.querySelector('#loop [aria-current]'); return c && c.dataset.stage === 'design'; }, null, { timeout: 10000 }).catch(() => problems.push(tag + ': the next place after the Lab is not the studio'));
+  await page.waitForFunction(() => location.hash === '#/place/studio' && !!document.querySelector('#sheet [data-door="do"]'), null, { timeout: 10000 }).catch(() => problems.push(tag + ': the next place after the Lab is not the studio'));
   await page.click('#sheet [data-door="do"]').catch(() => problems.push(tag + ': the studio has no Do'));
   await page.click('#sheet [data-open="half"]').catch(() => problems.push(tag + ': the studio does not offer the first challenge'));
   /* the first challenge is fixed by tapping the wrong gate: OR becomes XOR, and the table checks at once */
   await page.waitForSelector('#sheet .player .tapcode [data-op]', { timeout: 10000 }).catch(() => problems.push(tag + ': the first challenge did not open with its gates to tap'));
   if (!(await page.$('#sheet .verdict.bad'))) problems.push(tag + ': the first challenge does not show its wrong row before any tap');
+  /* the studio's name on the island counts what is left to do there: the win takes one off */
+  const left = () => page.evaluate(() => { const f = document.querySelector('#mapLabels .place3[data-place="studio"] .flag'); return f ? f.textContent : ''; });
+  const leftBefore = await left();
   await page.click('#sheet [data-op="0"]');
   await page.waitForSelector('#sheet .won', { timeout: 10000 }).catch(() => problems.push(tag + ': a right design did not win the challenge'));
   if (!/grew/i.test(await page.textContent('#toast').catch(() => ''))) problems.push(tag + ': winning did not say what grew');
   if (!(await page.$('#sheet .opens[href^="#/ask/"]'))) problems.push(tag + ': the first win opens no question');
-  /* the first win of the design stage, out of every challenge on that step (src/v2/game.js), so a new challenge there needs no edit here */
-  { const designs = (await import('../../src/v2/game.js')).CHALLENGES.filter(c => c.step === 'design').length;
-    if (!new RegExp('\\b1 of ' + designs + '\\b').test(await page.getAttribute('#loop [data-stage="design"]', 'aria-label').catch(() => ''))) problems.push(tag + ': the tracker did not count the win (1 of ' + designs + ')'); }
+  await page.waitForFunction(b => { const f = document.querySelector('#mapLabels .place3[data-place="studio"] .flag'); return !!f && /^\d+$/.test(b) && (f.textContent === String(+b - 1) || (b === '1' && f.textContent === '✓')); }, leftBefore, { timeout: 10000 })
+    .catch(async () => problems.push(tag + ': the studio\'s count on the island did not take the win off (' + leftBefore + ' → ' + await left() + ')'));
   await page.click('#sheet [data-next]').catch(() => problems.push(tag + ': no way on to the next challenge'));
   if (!/voter/i.test(await page.textContent('#sheet .player h3').catch(() => ''))) problems.push(tag + ': the next challenge is not the majority voter');
   /* back to the studio's card: in Do mode on a desktop the way back is where you are, over the picture (the player's
@@ -260,8 +261,8 @@ export const explore = async (tag, viewport, scheme) => {
   /* inside a chip there is one way down, the dive; the layers of the chip as made are the same levels, along the loop */
   S.at = tag + ' ' + '#/dive/block'; await page.evaluate(() => { location.hash = '#/dive/block'; });
   await page.waitForFunction(() => { const c = document.querySelector('#diveui .rail2 [aria-current]'); return c && c.dataset.rail === 'block'; }, null, { timeout: 15000 }).catch(() => problems.push(tag + ': the dive did not open at the block'));
-  /* along: Make in the bar turns the block to the same level as made, the stack's row of wires */
-  await page.click('#loop [data-stage="make"]').catch(() => problems.push(tag + ': no way along the loop from the block'));
+  /* along (no longer in the bar, #806): the block as made, the stack's row of wires, is the same level at Make */
+  S.at = tag + ' ' + '#/chip/1/build'; await page.evaluate(() => { location.hash = '#/chip/1/build'; });
   await page.waitForFunction(() => location.hash === '#/chip/1/build' && /Wires/.test((document.querySelector('#chipui .dock') || {}).textContent || ''), null, { timeout: 15000 }).catch(() => {});
   /* the frame: the rail, Look · Do · Ask from the atlas */
   if (!/Wires/.test(await page.textContent('#chipui .dock').catch(() => ''))) problems.push(tag + ': turning to made does not name the step that made this layer');
@@ -285,8 +286,10 @@ export const explore = async (tag, viewport, scheme) => {
   await page.waitForFunction(() => { const c = document.querySelector('#diveui .rail2 [aria-current]'); return c && c.dataset.rail === 'gate'; }, null, { timeout: 15000 }).catch(() => problems.push(tag + ': the dive did not open at the gate'));
   await page.click('#diveui .wayin:not([hidden]) .wigo[data-divego]').catch(() => problems.push(tag + ': no way deeper in the dive'));
   await page.waitForFunction(() => { const c = document.querySelector('#diveui .rail2 [aria-current]'); return c && c.dataset.rail === 'switch'; }, null, { timeout: 15000 }).catch(() => problems.push(tag + ': going deeper in the dive did not reach the switch'));
-  if (!(await page.$('#loop [data-stage="make"].holds'))) problems.push(tag + ': the loop does not say that Make holds the level in view');
-  await page.click('#loop [data-stage="make"]').catch(() => problems.push(tag + ': no way along the loop from the dive'));
+  /* along from the dive with the keys: ← three times, Use → Ship → Test → Make, the switch carried past the stages
+     where it is not drawn and picked up again at Make (src/engines/way.js alongStep, carryOf) */
+  await page.waitForFunction(() => { if (location.hash !== '#/chip/3/build' && !document.activeElement.closest('input, textarea, select')) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }));
+    return location.hash === '#/chip/3/build'; }, null, { timeout: 30000, polling: 2500 }).catch(() => problems.push(tag + ': no way along the loop from the dive (← to Make)'));
   await page.waitForFunction(() => location.hash === '#/chip/3/build' && /Etch/.test((document.querySelector('#chipui .dock') || {}).textContent || ''), null, { timeout: 15000 }).catch(() => problems.push(tag + ': turning the switch to made did not open its layer as made'));
   /* and from the layer as made, its step on the factory's line (in the card's rest: Read more, or the sheet opened) */
   await page.waitForFunction(() => { const a = document.querySelector('#chipui .dock a[href="#/line/etch"]'); if (a && a.offsetParent) return true;
