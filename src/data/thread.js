@@ -29,6 +29,9 @@
      holds    questions risen before that still stand: { q, at }
      whatIf   a guess asked about at the link (src/data/fidelity.js GUESSES, src/engines/path.js carry(stack,
               { assume })), with what the what-if answers: { assume, expect }; asked, never kept
+     turn     the turn of the main thread the link reaches (TURNS in src/data/turns.js, read by src/engines/turns.js
+              turnOf on the stack once the link is taken; #850). START's turn is the example's own. The ghost reaches
+              walls and moving only: src/data/turns.js THREAD_NOT says which it does not reach and why
 
    What the chain says, link by link (the words a view will give it are its own):
      lower    the switch's voltage from 0.70 V to 0.40 V: the clock falls from 731 to 93 MHz, answers a second from
@@ -54,12 +57,12 @@ export const TOL = 0.1;
 const Q = (q, at) => ({ q, at });
 
 export const START = {
-  recipe: 'today', fine: {},
+  recipe: 'today', fine: {}, turn: 'walls',
   holds: [Q('dig', 'atom'), Q('geo', 'block'), Q('trust', 'chip'), Q('geo', 'machine'), Q('emerge', 'gate'), Q('emerge', 'mind')]
 };
 
 export const THREAD = [
-  { id: 'lower', do: { fine: 'V', value: 0.40 }, at: { rung: 'switch' },
+  { id: 'lower', turn: 'moving', do: { fine: 'V', value: 0.40 }, at: { rung: 'switch' },
     expect: [
       { hand: 'chip.clock', near: 93e6 }, { hand: 'chip.clock', fell: 0.87 },
       { hand: 'mind.aps', near: 80000 }, { hand: 'mind.aps', fell: 0.81 },
@@ -70,16 +73,16 @@ export const THREAD = [
       { hand: 'gate.fail', under: 1e-12 }, { hand: 'mind.right', near: 0.972, tol: 0.01 }
     ],
     rises: [Q('physics', 'switch')], holds: [Q('geo', 'machine')] },
-  { id: 'edge', do: { fine: 'V', value: 0.35 }, at: { rung: 'gate' },
+  { id: 'edge', turn: 'moving', do: { fine: 'V', value: 0.35 }, at: { rung: 'gate' },
     expect: [{ hand: 'gate.fail', over: 1e-12 }, { hand: 'mind.right', near: 0.972, tol: 0.01 }],
     rises: [Q('perfect', 'gate')], holds: [Q('physics', 'switch')] },
-  { id: 'wreck', do: { fine: 'V', value: 0.32 }, at: { rung: 'mind' },
+  { id: 'wreck', turn: 'moving', do: { fine: 'V', value: 0.32 }, at: { rung: 'mind' },
     expect: [{ hand: 'chip.wrong', over: 1e-3 }, { more: 'mind.lam', over: 0.5 }, { hand: 'mind.right', near: 0.24 }],
     rises: [Q('copy', 'mind'), Q('perfect', 'block')], holds: [Q('perfect', 'gate'), Q('physics', 'switch')] },
-  { id: 'careful', do: { fine: 'care', value: 2 }, at: { rung: 'gate', stage: 'make' },
+  { id: 'careful', turn: 'moving', do: { fine: 'care', value: 2 }, at: { rung: 'gate', stage: 'make' },
     expect: [{ hand: 'switch.sigma', fell: 0.21 }, { hand: 'gate.fail', fell: 0.84 }, { hand: 'mind.right', near: 0.75 }, { fine: 'V', is: 0.32 }],
     rises: [Q('emerge', 'mind')], holds: [Q('perfect', 'gate'), Q('copy', 'mind')] },
-  { id: 'hot', from: 'start', do: { fine: 'V', value: 1 }, at: { rung: 'machine' },
+  { id: 'hot', turn: 'moving', from: 'start', do: { fine: 'V', value: 1 }, at: { rung: 'machine' },
     expect: [{ hand: 'machine.heat', near: 253 }, { more: 'machine.pack.limit', near: 150 }, { more: 'machine.pack.by', is: 'heat' },
       { more: 'machine.pack.pace', near: 0.59 }, { hand: 'gate.fail', under: 1e-12 }],
     rises: [Q('geo', 'chip')], holds: [Q('geo', 'machine')],

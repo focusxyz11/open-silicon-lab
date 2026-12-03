@@ -593,6 +593,7 @@
  "sk.lens.time.us": "un pas en {n} µs (une microseconde : un millionième de seconde)",
  "sk.lens.time.ms": "un pas en {n} ms (une milliseconde : un millième de seconde)",
  "sk.lens.time.s": "un pas en {n} secondes",
+ "sk.lens.time.work": "ses puces travaillent ensemble : le pas de la machine peut donc être plus court que celui d’une seule puce",
  "sk.pair.short.time.still": "—",
  "sk.pair.short.time.none": "—",
  "sk.pair.short.time.ps": "{n} ps",

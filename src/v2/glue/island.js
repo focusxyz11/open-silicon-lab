@@ -23,6 +23,9 @@ import { firstSentence } from '../frame2.js';
 
 export function create() {
   Object.assign(V, { openMover, openPlace, drawPlace, openQuestion, handOf });
+  /* opened cold at the island's own pages (a place, the Lab's build, the ecosystem), the welcome card is put away at once, as the
+     reading pages' is (#774): it was away only after the map was made, and showed for about a second before (#861) */
+  if (/^#\/(place\/[a-z]+|build|ecosystem)(\/|\?|$)/.test(location.hash)) $('hero').classList.add('away');
   /* between the island and the line, where the island stands the station (src/v2/map3d.js stationPlace): one camera.
      Going in, the island has flown to the line's eye (src/v2/app.js enter, V.handNext); coming out to the place that
      stands it, the island starts where the line's camera is (V.lineLeave, taken by the island's from). Both pictures

@@ -593,6 +593,7 @@
  "sk.lens.time.us": "每一步 {n} µs（微秒：百万分之一秒）",
  "sk.lens.time.ms": "每一步 {n} ms（毫秒：千分之一秒）",
  "sk.lens.time.s": "每一步 {n} 秒",
+ "sk.lens.time.work": "这台机器的芯片一起工作，所以机器的一步可以比单颗芯片的一步更短",
  "sk.pair.short.time.still": "—",
  "sk.pair.short.time.none": "—",
  "sk.pair.short.time.ps": "{n} ps",

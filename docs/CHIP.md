@@ -167,7 +167,8 @@ the line, inside it and with no new page:
   the same; each further mask adds a twentieth to the spread). With no route, the line is exactly today's.
 - **The dose's sweet spot** (`doseDefects`, `SWEET`, `RESISTS`): an independent model's fewest defects near 60 mJ/cm²
   (an estimate), and two helpers that move it lower: dry resist (3–5x the light caught) and directed self-assembly (a
-  3–4x lower dose), both claims, read at their cautious end. A resist chosen narrows the copies' spread at the same dose.
+  3–4x lower dose), both claims, read at their cautious end. A resist chosen narrows the copies' spread at the same dose,
+  and its dose's defects set the print's share of the specks Test reads (#862, below).
 - **The bond** (`BOND` in `src/engines/stations.js`): a named station between the wires and Test, at a 200–300 °C anneal
   that must stay under the 400 °C the wires allow. It runs for a design that passes through it (the plan's `through`:
   innovations whose station is the bond in `src/data/inventions.js`, today backside power). Since #749 (2 December 2026) a
@@ -212,8 +213,26 @@ the record's plan (`route`, `resist`) and Print reports them beside today's figu
 leaves the plan and the record as before, byte for byte. The carry with no record runs the same Print (`lineOf(care,
 fine)`) and prices the die as Test does (`testAt`: the route at the die's area, its pace, its tool's price and its
 steps), so High-NA changes the carry's `more.die.perBillion` by exactly what the Test station computes, and dry resist
-moves the spread and the sweet spot (`tests/chiprecord.test.mjs`). Test's specks come from the cleanroom's air, not from
-the dose, so the resist does not change the die's yield: its sweet spot is reported at Print (`defects`), an idea drawn.
+moves the spread and the sweet spot (`tests/chiprecord.test.mjs`). Its sweet spot is reported at Print (`defects`), an
+idea drawn, and since #862 it reaches the die's yield (below).
+
+## The resist's dose changes the die's yield (3 December 2026, #862)
+
+Today's line's specks (`defectsOf`) are its air's and its print's together. A share of them, `PRINT_SHARE` (0.2), is the
+print's at today's dose with today's resist: the random holes and bridges too few or too many photons make. Deposit counts
+every speck by the air, as before; with a resist chosen, Print keeps the air's part and lays its own share down again,
+scaled by the dose's defects with that resist against today's (`printSpecks` in `src/engines/stations.js`, reading
+`litho.js` `doseDefects`). Test reads the print's specks (`chip.js` `dieOf`), and so does the stack's carry (`fabOf`
+hands them up as the line's `defects`). On a 0.5 cm² die: today's resist at today's care, 0.10 specks a cm² and 95% of
+dies whole; dry resist or self-assembly at the same 50 mJ/cm², 0.14 and 93% (the dose is past their sweet spot, 20
+mJ/cm² at their cautious end); at the most careful care (80 mJ/cm², cleaner air) today's resist reaches 99.5%, a dry resist only 92%.
+At its own sweet spot a dry resist would leave fewer specks than today's line, but no care offers that low a dose yet:
+the care couples the dose to the air, so a gentle dose comes only with dirty air.
+
+The share is a guess (`LINE_GUESSES` `print-share` in `src/data/fidelity.js`, range 0.05–0.5), and the curve it scales
+is an idea drawn around one model's figure (facts.json `litho-dose-sweet`, an estimate); Print's `specks` carry that
+mark. With today's resist the specks are the air's at every care, as before (the care's dose moves the spread and the
+pace only), so the stack's lines and records without a resist are unchanged (`tests/stations.test.mjs`).
 
 ## The studio's arrangement is in the address (1 December 2026, #681)
 The studio writes `version` (`<recipe>@<switch>`, as the stack does: `docs/PATH.md`, #616, #611) in its address once your arrangement is not today's computer or today's switch: `#/studio/chip?version=far/charge/program/stack`. Arrange, Take it on an agent's proposal and a level change all keep it. A link with a `version` that differs from yours is **drawn, not kept**: the record is made the same way from that recipe and switch (`recNow` in `src/v2/glue/studio.js`, your design and your line's care unchanged), the card says "From a link", and *Keep it as mine* writes it into your stack (`keepGene`, `keepSwitch`); *Back to mine* drops it. Arranging while a link is shown keeps it first, since you are working from it. Only the studio's levels carry it; the stations of the line (`#/fab/...`) do not yet.
