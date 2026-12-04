@@ -1,0 +1,15 @@
+* sky130 nfet_01v8, Id against Vg, typical corner
+.param mc_mm_switch=0 mc_pr_switch=0
+.include "/tmp/pdk/fdpr/models/mini_all.spice"
+.include "/tmp/pdk/fdpr/cells/nfet_01v8/sky130_fd_pr__nfet_01v8__tt.corner.spice"
+.include "/tmp/pdk/fdpr/cells/nfet_01v8/sky130_fd_pr__nfet_01v8__mismatch.corner.spice"
+.temp 27
+Vd d 0 1.8
+Vg g 0 0
+X1 d g 0 0 sky130_fd_pr__nfet_01v8 w=1 l=0.15
+.dc Vg 0 1.8 0.02
+.control
+run
+wrdata /tmp/pdk/idvg.txt -i(Vd)
+.endc
+.end
