@@ -391,7 +391,9 @@ export function allRecipes() {
              one of two reasons (lattice.js PAST, #888): it learns without gates (living neurons: atom, machine, mind
              kept), or its physics does the layer's work directly, marked only with a fact that shows it (light: the
              switch and the gate passed, by diffraction and interference; superconducting logic builds its gates, and
-             p-bits have no column of their own, made in silicon, so both keep all seven). CARRY's skips are the
+             so far do p-bits, so both keep all seven). A carrier's cells are read in its matter's column, or in a
+             column of its own where the lattice gives it one (COLUMN: p-bits, made in silicon, stand in theirs, #910,
+             so their cells can be passed without silicon's). CARRY's skips are the
              rungs passed by learning, which Your stack builds that way (src/engines/path.js), and tests/arch.test.mjs
              holds them to it; a rung passed directly is on the map only, and the stack still builds it, until a new
              season adopts it into CARRY (a change of the scores' tables, so of the print).
@@ -407,9 +409,15 @@ export function allRecipes() {
 export const SETS = ['people', 'search', 'use'];
 /* who sets a structure by search: an AI alone or a program that searches (src/engines/ledger.js MADE) */
 export const SEARCH_MADE = ['ai', 'program'];
+/* the lattice's column a carrier stands in (#910): its own where the lattice gives it one beside the matter it is made of
+   (p-bits: made in silicon, CARRY's matter, with a column of their own, so a cell can be passed for them without being
+   passed for every silicon design), else its matter's. Read by the map and the lattice only, never by the scores: not
+   among tables(), so no season moves with it */
+export const COLUMN = { pbit: 'pbits' };
+export const columnOf = g => { const k = normal(g).carrier, c = CARRY.carrier[k]; return COLUMN[k] || (c ? c.matter : null); };
 /* the rungs a recipe's carrier goes past without building them, bottom up (none for today's computer): all of them, or
-   only those passed for one reason (how: 'learns' or 'direct', src/data/lattice.js PAST) */
-export const passedOf = (g, how) => { const c = CARRY.carrier[normal(g).carrier]; const P = passedBy(c && c.matter, how); return RUNGS.filter(r => P.includes(LAYER[r])); };
+   only those passed for one reason (how: 'learns' or 'direct', src/data/lattice.js PAST), as its column's cells say */
+export const passedOf = (g, how) => { const P = passedBy(columnOf(g), how); return RUNGS.filter(r => P.includes(LAYER[r])); };
 /* the rungs it keeps, bottom up */
 export const routeOf = g => { const P = passedOf(g); return RUNGS.filter(r => !P.includes(r)); };
 /* when its structure is set: from the recipe, and for an attempt from its ledger entry (its field made) */

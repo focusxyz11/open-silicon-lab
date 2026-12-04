@@ -37,20 +37,21 @@ const specOfAny = sw => (typeof sw === 'string' ? SW.specOf(sw) : SW.normal(sw |
    germanium, gallium nitride, carbon tubes or a material of your own) */
 const swMatter = sw => (specOfAny(sw).mat === 'si' ? 'silicon' : 'yours');
 export const switchCell = sw => cellKey(swMatter(sw), 'switch');
-/* where a recipe stands: in its carrier's matter, on the lowest rung where it leaves today's computer (the atom only
-   when the matter changes: spikes and reversible charge are still silicon, and leave it at the switch). Today's own
-   recipe stands nowhere: it is the lattice's spine already */
+/* where a recipe stands: in its carrier's column (its matter's, or its own: p-bits, #910, src/engines/arch.js columnOf),
+   on the lowest rung where it leaves today's computer (the atom only when the matter changes: spikes, reversible charge
+   and p-bits are still made in silicon, and leave it at the switch). Today's own recipe stands nowhere: it is the
+   lattice's spine already */
 export function recipeCell(g) {
-  const G = Arch.normal(g), c = carryOf(G), m = c.matter || 'silicon';
+  const G = Arch.normal(g), c = carryOf(G), m = Arch.columnOf(G) || 'silicon';
   const rs = new Set(Arch.GENES.filter(k => G[k] !== Arch.TODAY[k]).flatMap(k => GENE_RUNGS[k] || []));
-  if (m === 'silicon') rs.delete('atom');
+  if ((c.matter || 'silicon') === 'silicon') rs.delete('atom');
   const r = RUNGS.find(x => rs.has(x)); return r ? { cell: cellKey(m, LAYER[r]), rung: r } : null;
 }
 /* the cells your stack crosses, from its matter at the bottom to the mind: each rung in its carrier's matter, the rungs
    it passes by left out; a stack of silicon with a switch of another material stands in the open column at the atom
    and the switch, whose fine settings that material is */
 export function stackPath(g, fine) {
-  const c = carryOf(g), m = c.matter || 'silicon', skips = c.skips || [], own = m === 'silicon' && fine ? swMatter(fine) : m;
+  const c = carryOf(g), m = Arch.columnOf(g) || 'silicon', skips = c.skips || [], own = m === 'silicon' && fine ? swMatter(fine) : m;
   return { id: 'yours', strands: [RUNGS.filter(r => !skips.includes(r)).map(r => cellKey(r === 'atom' || r === 'switch' ? own : m, LAYER[r]))], marks: [] };
 }
 /* an attempt's cell, read by what it carries, never by a list of kinds: a cell it names (matter and layer), a recipe
@@ -166,7 +167,7 @@ export function latticeHtml(o) {
   /* the ladder: each layer one of the stack's plates, its rung's name on it and the layer's under it, up one spine */
   const rows = LAYERS.slice().reverse().map(l => rungLink(l, 'lat-lh', '<span class="lat-plate"><b>' + esc(rname(RUNG_OF[l])) + '</b></span><span class="lat-lw"><b>' + esc(lname(l)) + '</b><span class="small">' + esc(t('page.lat.l.' + l + '.d')) + '</span></span>', ' data-l="' + l + '" data-rung="' + RUNG_OF[l] + '"') + MATTERS.map(m => cellHtml(m, l)).join('')).join('');
   return '<div class="lat' + (P ? ' pathon' : '') + '" data-lat data-path="' + (P ? P.id : '') + '"' + (P && P.id === 'yours' ? ' data-strand="' + P.strands[0].join(' ') + '"' : '') + ' data-matter="' + m0 + '">' + paths + tabs +
-    '<p class="wm-axis wm-across small">' + esc(t('page.lat.across')) + '</p><div class="lat-grid">' + heads + rows + '<svg class="lat-wire" aria-hidden="true"></svg></div></div>';
+    '<p class="wm-axis wm-across small">' + esc(t('page.lat.across')) + '</p><div class="lat-grid" style="--lat-forks:' + (MATTERS.length - 1) + '">' + heads + rows + '<svg class="lat-wire" aria-hidden="true"></svg></div></div>';
 }
 
 /* the wire of the lit path: from cell to cell in order, through the gutters between them, so it never crosses a cell's

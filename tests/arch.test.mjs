@@ -342,7 +342,9 @@ test('every recipe has a route, the rungs it keeps, from its carrier\'s matter a
        directly add to the route only (#888) */
     assert.deepEqual(A.passedOf(g, 'learns'), C.skips || [], g.carrier + ': the lattice and CARRY agree');
     assert.deepEqual(p, RUNGS.filter(x => A.passedOf(g, 'learns').includes(x) || A.passedOf(g, 'direct').includes(x)), 'passed by learning or directly');
-    assert.deepEqual(p.map(x => LAYER[x]), passedBy(C.matter));
+    assert.deepEqual(p.map(x => LAYER[x]), passedBy(A.columnOf(g)));
+    /* its column: its matter's, or its own where the lattice gives it one (#910) */
+    assert.equal(A.columnOf(g), A.COLUMN[g.carrier] || C.matter);
     /* the route follows the carrier alone: the other genes choose rungs, they never pass one */
     assert.deepEqual(r, A.routeOf({ carrier: g.carrier }));
   }
@@ -357,6 +359,22 @@ test('every recipe has a route, the rungs it keeps, from its carrier\'s matter a
   assert.deepEqual(A.passedOf({ carrier: 'light' }, 'learns'), []);
   assert.deepEqual(A.passedOf({ carrier: 'living' }, 'direct'), []);
   for (const c of ['pbit', 'superconducting', 'charge', 'spikes', 'reversible']) assert.equal(A.routeOf({ carrier: c }).length, RUNGS.length, c + ' keeps all seven');
+  /* p-bits (#910): made in silicon (CARRY, unchanged) but read in their own column, so their route follows its cells,
+     not silicon's; it passes none yet, every network so far summing its bits in a microcontroller */
+  const { MATTERS, CELLS } = await import('../src/data/lattice.js');
+  assert.equal(A.CARRY.carrier.pbit.matter, 'silicon');
+  assert.equal(A.columnOf({ carrier: 'pbit' }), 'pbits'); assert.ok(MATTERS.includes('pbits'));
+  for (const o of A.OPTIONS.carrier) assert.ok(MATTERS.includes(A.columnOf({ carrier: o })), o + ': a column of the lattice');
+  assert.deepEqual(A.passedOf({ carrier: 'pbit' }).map(x => LAYER[x]), passedBy('pbits'));
+  /* were a fact to show p-bits doing the gates' work directly, their route would lose the gate, and silicon's would not */
+  const keep = CELLS['pbits.logic']; CELLS['pbits.logic'] = { past: ['pbits-factor-2019'] };
+  try {
+    assert.deepEqual(A.routeOf({ carrier: 'pbit' }), RUNGS.filter(x => x !== 'gate'));
+    assert.deepEqual(A.passedOf({ carrier: 'pbit' }, 'direct'), ['gate']);
+    assert.equal(A.setOf({ carrier: 'pbit', told: 'program' }, null), 'people', 'computing directly is set once, not in use');
+    for (const c of ['charge', 'spikes', 'reversible']) assert.equal(A.routeOf({ carrier: c }).length, RUNGS.length, c + ': silicon keeps its gates');
+  } finally { CELLS['pbits.logic'] = keep; }
+  assert.equal(A.routeOf({ carrier: 'pbit' }).length, RUNGS.length);
   /* the route is the map's: the scores and the stack read CARRY, which is unchanged, so light's contract skips nothing */
   assert.deepEqual(A.CARRY.carrier.light.skips || [], []);
 });
@@ -378,6 +396,11 @@ test('every recipe and attempt has a set: people by design, search by an agent, 
   assert.equal(A.setOf({ carrier: 'light', told: 'graph' }, { made: 'person' }), 'people');
   assert.equal(A.setOf({ carrier: 'light', told: 'program' }, { made: 'ai' }), 'search');
   assert.equal(A.setOf({ carrier: 'light', told: 'learns' }, { made: 'ai' }), 'use', 'learning still sets it in use');
+  /* p-bits (#910): set once by whoever set their couplings, by search when an agent found them, in use only by learning */
+  assert.equal(A.setOf({ carrier: 'pbit', told: 'program' }, null), 'people');
+  assert.equal(A.setOf({ carrier: 'pbit', told: 'graph' }, { made: 'ai' }), 'search');
+  assert.equal(A.setOf({ carrier: 'pbit', told: 'learns' }, null), 'use');
+  assert.deepEqual(A.placeOf({ carrier: 'pbit' }, null), { route: A.routeOf({ carrier: 'pbit' }), set: 'people' });
   for (const g of A.allRecipes()) {
     const s = A.setOf(g);
     assert.ok(A.SETS.includes(s) && s !== 'search', 'without an entry nobody searched');
