@@ -36,10 +36,11 @@ flowchart LR
   Q -.-|"checking a designer you cannot follow"| R1(["Compute beats cleverness"])
   Q -.-|"what tests cannot catch"| R2(["Perfect fails"])
   Q -.-|"proof or redundancy"| R3(["Whole beats parts"])
+  Q -.-|"trusted by what it measures"| R4(["Machines that build machines"])
   classDef q fill:#f0b44c,stroke:#c0720a,color:#1a1206
   classDef r fill:transparent,stroke-dasharray:4 3
   class Q q
-  class R0,R1,R2,R3 r
+  class R0,R1,R2,R3,R4 r
 ```
 
 **It meets** (each opens that question's thread):
@@ -48,6 +49,7 @@ flowchart LR
 - [Compute beats cleverness](https://github.com/focusxyz11/open-silicon-lab/discussions?discussions_q=label%3Aq%3Asutton): checking a designer you cannot follow. *How do you check a designer whose reasons you cannot follow?*
 - [Perfect fails](https://github.com/focusxyz11/open-silicon-lab/discussions?discussions_q=label%3Aq%3Aperfect): what tests cannot catch. *If every copy differs a little, what can a test of a few copies say about the rest?*
 - [Whole beats parts](https://github.com/focusxyz11/open-silicon-lab/discussions?discussions_q=label%3Aq%3Avn): proof or redundancy. *Should you prove a design right once, or build it so a fault does not matter?*
+- [Machines that build machines](https://github.com/focusxyz11/open-silicon-lab/discussions?discussions_q=label%3Aq%3Aself): trusted by what it measures. *A part no one designed passes every test: can it be trusted where it was not tested?*
 
 ## Meet it in the lab
 

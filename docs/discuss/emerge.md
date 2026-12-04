@@ -35,10 +35,11 @@ flowchart LR
   Q -.-|"reliability no part has alone"| R0(["Whole beats parts"])
   Q -.-|"what scale buys"| R1(["Compute beats cleverness"])
   Q -.-|"what exchange between parts costs"| R2(["Geometry"])
+  Q -.-|"a whole no part was drawn to be"| R3(["Machines that build machines"])
   classDef q fill:#f0b44c,stroke:#c0720a,color:#1a1206
   classDef r fill:transparent,stroke-dasharray:4 3
   class Q q
-  class R0,R1,R2 r
+  class R0,R1,R2,R3 r
 ```
 
 **It meets** (each opens that question's thread):
@@ -46,6 +47,7 @@ flowchart LR
 - [Whole beats parts](https://github.com/focusxyz11/open-silicon-lab/discussions?discussions_q=label%3Aq%3Avn): reliability no part has alone. *Can a whole stay right while its parts fail, only from how the parts act on each other, with no spares designed in?*
 - [Compute beats cleverness](https://github.com/focusxyz11/open-silicon-lab/discussions?discussions_q=label%3Aq%3Asutton): what scale buys. *When more computing brings an ability that smaller systems never show, is it the size itself, or what the size lets the parts organize?*
 - [Geometry](https://github.com/focusxyz11/open-silicon-lab/discussions?discussions_q=label%3Aq%3Ageo): what exchange between parts costs. *If abilities appear when parts exchange information, how much does the distance between them decide what can appear?*
+- [Machines that build machines](https://github.com/focusxyz11/open-silicon-lab/discussions?discussions_q=label%3Aq%3Aself): a whole no part was drawn to be. *When a search builds a machine, can the machine do what none of the parts it chose was meant to do?*
 
 ## Meet it in the lab
 

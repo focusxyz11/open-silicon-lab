@@ -77,7 +77,11 @@ export const FILED = {
      meets Brain or copy, where memory sits. Bennett: a computation that keeps every bit costs time instead of energy,
      and joins Fight or use physics, letting physical law run the logic near its floor (it brings that lens to the
      logic, a level with room) */
-  gray: ['time', 'copy'], bennett: ['time', 'physics']
+  gray: ['time', 'copy'], bennett: ['time', 'physics'],
+  /* Machines that build machines' own (#864): von Neumann's, whether the machines a machine builds can grow more
+     complex over generations, a time; Thompson's, a circuit no one designed that works for reasons no one wired, so
+     it is trusted only by what it measures (each brings self to a level with room: the clean room, the test) */
+  neumann: ['self', 'time'], thompson: ['self', 'trust']
   },
   stops: {
   'think.rack': ['emerge', 'dig'], 'think.board': ['emerge', 'line', 'eff'], 'think.chip': ['emerge', 'dig'], 'think.block': ['copy', 'dig', 'emerge'],
@@ -274,13 +278,13 @@ export const MARKS = {
   masks: { moore: 'masks', line: 'reticle', perfect: 'masks', dig: 'reticle' },
   crystal: { perfect: 'melt', physics: 'sand', moore: 'ingot', human: 'furnace', sutton: 'furnace' },
   slice: { moore: 'saw', perfect: 'wafers' },
-  clean: { moore: 'filters', human: 'track', time: 'pod' },
+  clean: { moore: 'filters', human: 'track', time: 'pod', self: 'tool' },
   deposit: { moore: 'gas', physics: 'tool', perfect: 'pod', line: 'efem', human: 'xfer', time: 'tool' },
   print: { moore: 'scanner', perfect: 'pod', physics: 'light', eff: 'efem' },
   etch: { perfect: 'tool', moore: 'plasma', human: 'people', sutton: 'efem', trust: 'pod' },
   implant: { perfect: 'beam', moore: 'pod', physics: 'efem', time: 'heater' },
   wires: { moore: 'loop', geo: 'polish', line: 'pod', time: 'loop' },
-  test: { trust: 'needles', perfect: 'map', line: 'pod', geo: 'efem', vn: 'shelf' },
+  test: { trust: 'needles', perfect: 'map', line: 'pod', geo: 'efem', vn: 'shelf', self: 'map' },
   pkg: { geo: 'memory', perfect: 'lid', moore: 'substrate', eff: 'die', physics: 'substrate', copy: 'memory' },
   ship: { perfect: 'trays', vn: 'tray', trust: 'boxes', human: 'datacentre', line: 'phone', moore: 'car' }
 };
@@ -347,7 +351,18 @@ export const MEETS = [
      measures of any of them yet, so none is a front */
   { a: 'moore', b: 'time', shape: 'chain' },
   { a: 'physics', b: 'time', shape: 'fork' },
-  { a: 'perfect', b: 'time', shape: 'chain' }
+  { a: 'perfect', b: 'time', shape: 'chain' },
+  /* Machines that build machines (#864): with Fixed or fluid where a design that builds itself is fixed only when it
+     stops growing (a fork, at the need); with Emergence where what a search found works as a whole no part was drawn to
+     be (a chain, at the need); with Only humans where the machine walks the thread itself (a fork, at the need: what is
+     left for people); with Time where each generation of machines builds the next (a chain, at the clean room, von
+     Neumann's); with Trust without inspection where a part no one designed is trusted by what it measures (a fork, at
+     the test, Thompson's). No engine computes both measures of any, so none is a front, and none names an engine */
+  { a: 'line', b: 'self', shape: 'fork' },
+  { a: 'emerge', b: 'self', shape: 'chain' },
+  { a: 'human', b: 'self', shape: 'fork' },
+  { a: 'self', b: 'time', shape: 'chain' },
+  { a: 'self', b: 'trust', shape: 'fork' }
 ];
 
 /* Your stack (docs/PATH.md, "The core questions in the stack"; src/v2/stack/): the questions are met there as they
