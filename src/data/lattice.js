@@ -134,6 +134,10 @@ export function cellOf(m, l) {
   const has = placedAt(m, l), c = CELLS[cellKey(m, l)];
   return { has, real: Array.isArray(c) ? c : [], open: c === 'open' || (!has.length && c == null), past: c === 'past' };
 }
+/* the layers a matter passes by, from the bottom up: its cells marked past (#866). The architecture engine reads it for
+   the rungs a recipe keeps (src/engines/arch.js routeOf); a matter with no cell marked past passes none, and so does one
+   not on the lattice */
+export const passedBy = m => LAYERS.filter(l => CELLS[cellKey(m, l)] === 'past');
 export const pathOf = id => PATHS.find(p => p.id === id) || null;
 /* the cells a path lights, each once, in the order met */
 export const pathCells = id => { const p = pathOf(id); return p ? [...new Set(p.strands.flat())] : []; };
