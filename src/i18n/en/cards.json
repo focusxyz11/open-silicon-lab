@@ -111,7 +111,7 @@
  "qc.perfect.l.late": "arrives late",
  "qc.perfect.l.wafer": "one wafer",
  "qc.dig.stand": "A 0 and a 1 are an agreement about a messy, continuous world. Everything digital rests on how well that agreement holds.",
- "qc.dig.cap": "One wire carrying sixteen bits. Above the dashed line the machine reads a 1, below it a 0. Ringed in red: a bit the noise carried across the line.",
+ "qc.dig.cap": "One wire carrying sixteen bits. Above the dashed line the machine reads a 1, below it a 0. Ringed in red: a bit the noise carried across the line. The noise is drawn larger than life, so it can be seen: on a real wire it is about a thousandth of the swing.",
  "qc.dig.h": "How far apart a 0 and a 1 are kept",
  "qc.dig.h0": "small swing",
  "qc.dig.h1": "big swing",

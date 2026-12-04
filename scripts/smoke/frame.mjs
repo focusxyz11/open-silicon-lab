@@ -261,7 +261,8 @@ export default async function run() {
       .catch(() => problems.push(tag + ': no lens at the block reads more in its world, or Read more does not open its page'));
     await rp.close(); }
   /* two lenses held (#315): at the block, Fight or use physics with Brain or copy a fork, whose line drags across the
-     picture; with Digital meets physical a chain, whose steps light as it heats; and Emergence's own loop, opened.
+     picture; with Digital meets physical a chain, whose first step lights as it heats (a real wire's, #878); and
+     Emergence's own loop, opened.
      Efficiency fuels use and its front with Geometry (#326) left the block when Hopfield's question brought Emergence
      there (#564; six lenses at most; the owner chose this, 29 November 2026) */
   { const tag = 'frame meets', mp = await browser3d.newPage({ viewport: { width: 1280, height: 800 }, colorScheme: 'dark' }); mp.on('pageerror', e => problems.push(tag + ': ' + e.message));
@@ -286,8 +287,12 @@ export default async function run() {
     await mp.waitForFunction(hold, ['physics', 'dig', 'dig.physics'], { timeout: 30000, polling: 500 }).catch(() => problems.push(tag + ': holding Fight or use physics and Digital meets physical draws no chain'));
     await mp.waitForFunction(() => { const r = document.querySelector('[data-lppc="dig.physics:celsius"]'); if (!r) return false;
       if (r.value !== r.max) { r.value = r.max; r.dispatchEvent(new Event('input', { bubbles: true })); return false; }
-      return document.querySelectorAll('.lenspins .lppin.lit').length === 4 && document.querySelectorAll('#diveui .dock .lpchain li.lit').length === 4; }, null, { timeout: 20000, polling: 500 })
-      .catch(() => problems.push(tag + ': heating the block does not light the chain\'s steps'));
+      /* #878: the steps are a real wire's, so heat lights the first and no other; the picture's shaking is marked drawn
+         larger than life, on the picture and in the card */
+      const li = document.querySelectorAll('#diveui .dock .lpchain li');
+      return document.querySelectorAll('.lenspins .lppin.lit').length === 1 && li.length === 4 && li[0].classList.contains('lit') && document.querySelectorAll('#diveui .dock .lpchain li.lit').length === 1 &&
+        !!document.querySelector('.lenspins .lpdrawnpin') && !!document.querySelector('#diveui .dock [data-lpdrawn]'); }, null, { timeout: 20000, polling: 500 })
+      .catch(() => problems.push(tag + ': heating the block does not light the chain\'s first step alone, or its picture is not marked drawn larger than life'));
     await mp.evaluate(() => { const p = document.querySelector('#diveui .dock [data-putdown="dig"]'); if (p) p.click(); });
     /* the block's own Emergence (#564), its second control the loop: opened, the memory forgets */
     await mp.waitForFunction(() => { const f = document.querySelector('#diveui'); if (!f || f.hidden) return false;

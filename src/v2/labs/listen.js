@@ -2,7 +2,8 @@
    hidden; the lab plays the block in one of four states made from the engines (src/engines/listen.js: busy and
    healthy, waiting on memory, too hot with bits going wrong, saving power) and asks which. Once answered, the picture
    shows and lights in time with the same sound, so the ear learns what it heard. Won by eight right of the last ten;
-   the card shows the learner's own run of answers getting better. The sound is src/v2/sound.js, the picture
+   the card shows the learner's own run of answers getting better. The hiss and the clicks are drawn larger than life,
+   and marked so (#878); the verdict reads only the state named against the state played. The sound is src/v2/sound.js, the picture
    src/v2/listen.js. The state being played is on the instrument (data-ear-state), so a test can play it without audio.
    lab(L) gets the player's pieces and returns { draw, click, input }. */
 import * as Ln from '../../engines/listen.js';
@@ -33,6 +34,8 @@ export default function lab(L) {
     h += '<figure class="earfig' + (hidden ? ' hid' : '') + '" data-f2="instrument" data-ear-state="' + esc(X.cur || '') + '">' + svgOf(LEVEL, hidden ? 'saving' : X.cur, true, 'role="img" aria-label="' + esc(t(hidden ? 'ear.hidAria' : 'ear.picAria', { state: X.cur ? t('hear.state.' + X.cur) : '' })) + '"') +
       (hidden ? '<div class="earcover"><span class="lsnwave big" aria-hidden="true"><i></i><i></i><i></i></span><b>' + esc(t(X.cur ? 'ear.cover' : 'ear.start')) + '</b></div>' : '') + '</figure>';
     h += '<p class="small muted">' + esc(t('hear.scale.' + LEVEL)) + '</p>';
+    /* the mark (#878): the hiss and the clicks are drawn larger than life; nothing judged reads them */
+    h += '<p class="small eardrawn" data-ear-drawn>' + esc(t('ear.drawn')) + '</p>';
     h += '<button type="button" class="btn' + (X.cur && !X.answered ? '' : ' primary') + ' earplay" data-ear-play>' + esc(t(!X.cur ? 'ear.play' : X.answered ? 'ear.next' : 'ear.again')) + '</button>';
     h += '<div class="earans" role="group" aria-label="' + esc(t('ear.ask')) + '">' + Ln.STATES.map(s => { const c = X.answered ? (s === X.cur ? ' right' : s === X.pick ? ' wrong' : '') : '';
       return '<button type="button" class="chipb' + c + '" data-ear-ans="' + s + '"' + (X.cur && !X.answered ? '' : ' disabled') + '>' + esc(t('hear.state.' + s)) + '</button>'; }).join('') + '</div>';

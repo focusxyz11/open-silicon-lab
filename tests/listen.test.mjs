@@ -11,7 +11,7 @@ import { TIME_SCALE, sizeOf } from '../src/data/atlas.js';
 import { kitchen } from '../src/engines/bits.js';
 import { budget, JOB } from '../src/engines/budget.js';
 import { power, lowestSafe } from '../src/engines/clockpower.js';
-import { cleanOne } from '../src/engines/lens.js';
+import { cleanOne, misread } from '../src/engines/lens.js';
 import { copies, PLAN as GUARD } from '../src/engines/errors.js';
 import { factsOf } from '../src/data/partfacts.js';
 import { CHALLENGES, OPENS, GROWTH, flagged } from '../src/v2/game.js';
@@ -52,8 +52,12 @@ test('every voice\'s input comes from an engine call', () => {
     assert.equal(V.hum.celsius, L.ROOM_C + L.THETA * P.total, s + ': the temperature');
     /* noise and wrong bits: the chain of making a clean 1 at that temperature, and nothing at the block to catch them */
     const C = cleanOne(undefined, V.hum.celsius, 1);
-    assert.equal(V.hiss.noise, C.measures.noise, s + ': the hiss');
-    assert.equal(V.wrong.perWire, copies(GUARD.logic, C.measures.misread).silent, s + ': the wrong bits');
+    assert.equal(V.hiss.noise, C.measures.noise, s + ': the noise, a real wire\'s');
+    assert.equal(V.wrong.perWire, copies(GUARD.logic, C.measures.misread).silent, s + ': the wrong bits, a real wire\'s');
+    /* what is played: the chain's drawing, larger than life (#878) */
+    assert.equal(V.hiss.drawn, C.drawn, s + ': the hiss plays the drawn noise');
+    assert.ok(Math.abs(V.hiss.gain - L.SOUND.hiss.swing * C.drawn) < 1e-12, s + ': its loudness');
+    assert.equal(V.wrong.drawn, copies(GUARD.logic, misread(C.drawn)).silent, s + ': the clicks play the drawn wrong bits');
     assert.equal(V.wrong.wires, wires, s + ': one bit a tick on each of the block\'s wires');
   }
   assert.equal(L.voices('busy', 'gate'), null, 'a level that does not sound has no voices');
@@ -68,7 +72,7 @@ test('the four states sound different in what an ear can tell', () => {
   assert.ok(sums('busy') > 0.95 && V.busy.fetch.stop === 0 && wrongs('busy') === 0);
   /* waiting on memory: the work stops most of the time */
   assert.ok(V.wait.fetch.wait > 0.5 && sums('wait') < 0.5, 'waiting is heard as gaps in the work');
-  /* too hot: louder and higher hum, more hiss, and wrong bits */
+  /* too hot: louder and higher hum, more hiss, and clicks (both drawn larger than life, #878) */
   assert.ok(V.hot.hum.gain > V.busy.hum.gain && V.hot.hum.hz > V.busy.hum.hz + 50 && V.hot.hiss.gain > 2 * V.busy.hiss.gain);
   assert.ok(wrongs('hot') >= 10, 'too hot is heard as clicks');
   /* saving power: half the ticks, a lower and quieter hum */
@@ -107,4 +111,22 @@ test('the ear test is a challenge at the block, filed under Digital meets physic
   const src = readFileSync(new URL('../src/data/labs/index.js', import.meta.url), 'utf8');
   assert.match(src, /listen\b/, 'the lab is registered, and plays its kind');
   assert.ok(LABS.some(l => l.name === 'listen' && kindsOf(l).includes('listen')), 'the lab is registered, and plays its kind');
+});
+
+/* #878: an Intuition picture never feeds a result. The sound draws the hiss and the clicks larger than life; every
+   result the voices give is a real wire's, and the ear test's verdict reads only the answers */
+test('the hiss and the clicks are drawn larger than life; the results are a real wire\'s', () => {
+  for (const s of L.STATES) {
+    const V = L.voices(s);
+    assert.ok(V.hiss.drawn > 10 * V.hiss.noise && Math.abs(V.hiss.larger - V.hiss.drawn / V.hiss.noise) < 1e-9, s + ': drawn many times a real wire\'s');
+    assert.ok(V.hiss.noise < 0.01, s + ': a real wire shakes by less than a hundredth of its swing');
+    assert.equal(V.inputs.misread, 0, s + ': a real wire turns no bit wrong at this heat');
+    assert.equal(V.wrong.perWire, 0, s + ': so no wrong bit is a result');
+    assert.deepEqual(V.inputs.facts, ['leak-ktc', 'leak-wire-cap', 'leak-vdd'], s + ': the real wire\'s sources');
+  }
+  /* the clicks of the hot block are the drawing's only: the real rate would play none */
+  const S = L.score('hot', 30, 5);
+  assert.ok(S.events.filter(e => e.v === 'wrong').length >= 10 && S.voices.wrong.perWire === 0, 'clicks drawn, none real');
+  /* the verdict reads the answers alone, never the sound */
+  assert.equal(L.earWon(Array(10).fill(true)), true);
 });

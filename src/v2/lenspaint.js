@@ -303,18 +303,23 @@ function pairSvg(a, b, level) {
     return '<defs>' + clip('lpL', -200, +X + 200) + clip('lpR', X, 1400) + '</defs><g clip-path="url(#lpL)">' + left + '</g><g clip-path="url(#lpR)">' + right + '</g>' +
       '<line x1="' + X + '" y1="-10" x2="' + X + '" y2="1010" stroke="var(--ink)" stroke-width="6" stroke-dasharray="18 10"/>';
   }
-  /* a chain: the logic warming with the temperature, the wire's bits read with the noise the heat makes, and the steps
+  /* a chain: the logic warming with the temperature, the wire's bits read with the noise the heat makes, drawn larger
+     than life (cleanOne's drawn, #878: the picture only; the steps and the card read a real wire's), and the steps
      joined in order (their numbers are pins over the picture) */
   const C = cleanOne(F, S.celsius, S.swing), pts = chainPoints(F), rows = F.parts.filter(p => p.kind === 'logic' && p.by === 'program').flatMap(p => p.rects);
   const hot = (S.celsius - HOT[0]) / (HOT[HOT.length - 1] - HOT[0]);
-  return rows.map(r => '<rect ' + R(r) + ' rx="6" fill="var(--bad)" fill-opacity="' + (0.06 + 0.4 * hot).toFixed(2) + '"/>').join('') + PAINT.dig(F, digital(F, C.noise)) +
+  return rows.map(r => '<rect ' + R(r) + ' rx="6" fill="var(--bad)" fill-opacity="' + (0.06 + 0.4 * hot).toFixed(2) + '"/>').join('') + PAINT.dig(F, digital(F, C.drawn)) +
     '<path d="' + path(pts) + '" fill="none" stroke="var(--warm)" stroke-width="6" stroke-dasharray="4 14" stroke-linecap="round"/>';
 }
 /* the pins over the picture, in plan coordinates: a chain's numbered steps, lit once past their threshold; a fork's
    handle on its line */
 function pairPins(a, b, level) {
   const P = pairOf(a, b), k = P.a + '.' + P.b, S = pairState(k), F = factsOf(level);
-  if (P.shape === 'chain') { const C = cleanOne(F, S.celsius, S.swing); return chainPoints(F).map((pt, i) => ({ at: pt, cls: 'lppin' + (C.steps[i].lit ? ' lit' : ''), html: String(i + 1), label: t('lp.chain.step.' + C.steps[i].id) })); }
+  /* a chain's steps lit by a real wire's numbers, and the mark over its drawn wire: drawn larger than life (#878). A
+     phone's picture is too small for one more name over it: there the card carries the mark alone */
+  if (P.shape === 'chain') { const C = cleanOne(F, S.celsius, S.swing), pts = chainPoints(F), roomy = typeof matchMedia !== 'function' || !matchMedia('(max-width: 720px)').matches;
+    return pts.map((pt, i) => ({ at: pt, cls: 'lppin' + (C.steps[i].lit ? ' lit' : ''), html: String(i + 1), label: t('lp.chain.step.' + C.steps[i].id) }))
+      .concat(roomy ? [{ at: [pts[1][0] - 150, pts[1][1] - 110], cls: 'lbl3 part3 lpdrawnpin', html: t('lp.chain.drawnPin'), label: t('lp.chain.drawnPinL', { n: fmtNum(Math.round(C.larger)) }) }] : []); }
   if (P.shape === 'fork') return [{ at: [S.split * PLAN_W, 300], cls: 'lppin lphandle', html: '⇔', label: t('lp.fork.drag'), drag: k }];
   /* a front seen from above: a name over the magnified block */
   if (modelLevel(P, level) !== level) return [{ at: [LOUPE[0] + LOUPE[2] / 2, LOUPE[1] - 40], cls: 'lbl3 part3 lpfrompin', html: t('lp.front.pin'), label: t('lp.front.pinL') }];
@@ -432,7 +437,9 @@ function pairBody(a, b, level) {
     const C = cleanOne(F, S.celsius, S.swing), sci = v => (v < 1e-30 ? t('lp.none') : t('lp.oneIn', { v: fmtWords(Math.round(1 / v)) }));
     return '<ol class="lpchain">' + C.steps.map((s, i) => '<li class="' + (s.lit ? 'lit' : '') + '"><b>' + (i + 1) + '</b><span>' + esc(t('lp.chain.step.' + s.id)) + '</span><em>' + esc(t(s.lit ? 'lp.chain.lit' : 'lp.chain.unlit')) + '</em></li>').join('') + '</ol>' +
       hot + range(k, 'swing', SWING, at('swing', S.swing), t('lp.chain.lo'), t('lp.chain.hi'), t('lp.chain.swing'), t('lp.chain.at', { v: fmtNum(S.swing) })) +
-      '<div class="lpms">' + meter(t('lp.chain.noise'), t('lp.pct', { v: fmtNum(+(C.noise * 100).toPrecision(2)) })) + meter(t('lp.chain.misread'), sci(C.measures.misread)) + meter(t('lp.chain.kept'), sci(C.measures.kept)) + meter(t('lp.chain.energy'), t('lp.times', { v: fmtNum(+C.measures.energy.toPrecision(3)) })) + '</div>';
+      '<div class="lpms">' + meter(t('lp.chain.noise'), t('lp.pct', { v: fmtNum(+(C.noise * 100).toPrecision(2)) })) + meter(t('lp.chain.misread'), sci(C.measures.misread)) + meter(t('lp.chain.kept'), sci(C.measures.kept)) + meter(t('lp.chain.energy'), t('lp.times', { v: fmtNum(+C.measures.energy.toPrecision(3)) })) + '</div>' +
+      /* the mark (#878): the picture is drawn larger than life, the numbers are a real wire's, each with its source */
+      '<p class="small muted lpdrawn" data-lpdrawn><b>' + esc(t('lp.chain.drawnPin')) + '.</b> ' + esc(t('lp.chain.drawn', { n: fmtNum(Math.round(C.larger)), mv: fmtNum(+(C.real.volts * 1e3).toPrecision(2)), um: fmtNum(Math.round(C.real.um)) })) + '</p>';
   }
   /* a fork: the two ways side by side; where an engine measures both (memory that computes), its measures; any other,
      each lens's own */
