@@ -52,7 +52,8 @@ export const ENGINES = {
   floorplan: 'src/engines/floorplan.js', placer: 'src/engines/placer.js',
   latch: 'src/engines/latch.js', sensor: 'src/engines/sensor.js', body: 'src/engines/body.js', emerge: 'src/engines/emerge.js',
   time: 'src/engines/time.js',
-  mesh: 'src/engines/mesh.js', settle: 'src/engines/settle.js'
+  mesh: 'src/engines/mesh.js', settle: 'src/engines/settle.js',
+  generations: 'src/engines/generations.js'
 };
 
 const C = by => ({ f: 'computed', by });

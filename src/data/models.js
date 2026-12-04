@@ -123,5 +123,7 @@ export const NOT_YET = [
   /* gates that vote (#802) */
   'vote',
   /* spins that remember (#803) */
-  'settle'
+  'settle',
+  /* machines that build machines (#908) */
+  'generations'
 ];
