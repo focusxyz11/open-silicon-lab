@@ -3708,6 +3708,42 @@
    "url": "https://irds.ieee.org/images/files/pdf/2022/2022IRDS_ES.pdf",
    "value": "0.70 V in 2022, 0.65 V in 2025 and 2028, 0.60 V from 2031",
    "verified": "2026-12-04"
+  },
+  {
+   "id": "leak2-rram-tc",
+   "topic": "cim",
+   "detail": "A refereed paper on a measured 1 kbit HfOx RRAM array and a compact model fitted to it (Xu, Sun, Zhu, Wang and Qin, 2021; arXiv 2105.05534, whose page lists the journal DOI 10.1088/1361-6463/ac296d). A cell's resistance moves with temperature as R(T) = R0 [1 + Tα (T − T0)], and cells of the same resistance move differently: in the low conductance range (12.5 to 25 µS) they can be treated as one Tα of −0.004 per kelvin, spread between cells by a coefficient of variation of 5.48% (16.3% in the middle range, 32.62% in the high one). Read by Fight or use physics and the fork memory that computes (src/engines/lens.js CIM_TC, CIM_TC_CV) for how heat spreads an analog array's cells.",
+   "kind": "peer",
+   "label": "How heat spreads an analog memory array's cells",
+   "source": "Xu et al., Statistical temperature coefficient distribution in analog RRAM array (2021)",
+   "status": "new",
+   "url": "https://arxiv.org/abs/2105.05534",
+   "value": "Tα ≈ −0.004 per K, spread between cells 5.48% (low conductance range)",
+   "verified": "2026-12-04"
+  },
+  {
+   "id": "leak2-array-scale",
+   "topic": "cim",
+   "detail": "A refereed conference paper (IEEE International Electron Devices Meeting, 2021) on about 10,000 doped Ge2Sb2Te5 phase-change cells and networks of more than 1.1 million of them: the shift of conductance with temperature and drift can be corrected by a simple scaling of the whole array, preventing a significant loss of accuracy. Read by Fight or use physics (src/engines/lens.js cimSigma): the shift every cell shares is taken out by one scale, leaving the spread between cells.",
+   "kind": "peer",
+   "label": "One scale for the whole array corrects the shift with heat",
+   "source": "Boybat-Kara et al., Temperature sensitivity of analog in-memory computing using phase-change memory (IEDM 2021)",
+   "status": "new",
+   "url": "https://www.research.ibm.com/publications/temperature-sensitivity-of-analog-in-memory-computing-using-phase-change-memory",
+   "value": "A simple array-level scaling corrects the conductance shift from temperature and drift",
+   "verified": "2026-12-04"
+  },
+  {
+   "id": "leak2-neurram-relax",
+   "topic": "cim",
+   "detail": "NeuRRAM, a compute-in-memory chip of 48 RRAM cores (Wan et al.; arXiv 2108.07879, published in Nature, 2022): after write-verify programming, a cell's conductance relaxes; the measured spread of the relaxation is about 2.8 µS, close to a tenth of the 40 µS range, and about 2 µS after three rounds of reprogramming; the largest, 3.87 µS, at about 12 µS. Bounds the guess of how far a cell starts off its weight at room temperature (src/data/fidelity.js CIM_GUESSES cim-room).",
+   "kind": "peer",
+   "label": "How far an analog memory cell lands from its weight",
+   "source": "Wan et al., NeuRRAM (arXiv 2108.07879; Nature 2022)",
+   "status": "new",
+   "url": "https://arxiv.org/abs/2108.07879",
+   "value": "Relaxation spread about 2 µS of a 40 µS range after three rounds (3.87 µS at worst)",
+   "verified": "2026-12-04"
   }
  ],
  "changes": [

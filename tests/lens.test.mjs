@@ -104,3 +104,50 @@ test('the chain computes a real wire, √(kT/C) against today\'s supply, and onl
   assert.ok(!/C\.drawn\)?\s*[<>]/.test(src) && !/sci\(C\.drawn/.test(src), 'no result reads the drawing');
   for (const k of ['lp.chain.drawnPin', 'lp.chain.drawnPinL', 'lp.chain.drawn']) assert.ok(EN[k], k + ': the mark has its words');
 });
+
+/* #909: the analog array's error with heat no longer reads the drawn noise. physics() and memoryFork() grow each cell's
+   error by a measured array's spread between cells (facts.json leak2-rram-tc), the shift every cell shares taken out by
+   one scale for the array (leak2-array-scale), on the room's error, a marked guess held to its range (CIM_GUESSES) */
+test('the analog array\'s error with heat is a measured array\'s spread on a guessed room error, never the drawn noise', async () => {
+  const L = await import('../src/engines/lens.js'), { CIM_GUESSES } = await import('../src/data/fidelity.js'), { CIM_ERR } = await import('../src/engines/bits.js');
+  const { readFileSync } = await import('node:fs'), FACT = Object.fromEntries(JSON.parse(readFileSync(new URL('../src/data/facts.json', import.meta.url), 'utf8')).facts.map(f => [f.id, f]));
+  /* every figure it reads has a source, and the source says the figure */
+  for (const id of L.CIM_FACTS.concat('leak2-neurram-relax')) assert.ok(FACT[id] && FACT[id].url && FACT[id].source && FACT[id].verified && FACT[id].kind === 'peer', id + ': a refereed, sourced fact');
+  assert.match(FACT['leak2-rram-tc'].value, /−0\.004 per K/); assert.equal(L.CIM_TC, 0.004);
+  assert.match(FACT['leak2-rram-tc'].value, /5\.48%/); assert.equal(L.CIM_TC_CV, 0.0548);
+  assert.match(FACT['leak2-array-scale'].value, /array-level scaling/);
+  /* the room's error is the guess, its value inside its range, and a what-if is held to it */
+  const g = CIM_GUESSES['cim-room'];
+  assert.equal(g.status, 'guess'); assert.equal(g.at, 'CIM_ROOM'); assert.equal(L.CIM_ROOM, CIM_ERR);
+  assert.ok(g.range[0] < L.CIM_ROOM && L.CIM_ROOM < g.range[1]);
+  assert.equal(L.cimSigma(25).assumed, null);
+  assert.deepEqual(L.cimSigma(25, { 'cim-room': 9 }).assumed, { 'cim-room': g.range[1] }, 'held to its range');
+  assert.equal(L.cimSigma(25, { 'cim-room': -1 }).room, g.range[0]);
+  const F = factsOf('block');
+  for (const c of L.HOT) {
+    const S = L.cimSigma(c), P = L.physics(F, c), K = L.memoryFork(F, c);
+    /* the room's error and the heat's spread, independent, their squares added */
+    const heat = L.CIM_TC * L.CIM_TC_CV * Math.abs(c - 25);
+    assert.ok(Math.abs(S.heat - heat) < 1e-15 && Math.abs(S.sigma - Math.hypot(L.CIM_ROOM, heat)) < 1e-15, c + ' °C: the error is the room\'s and the heat\'s spread');
+    assert.equal(P.sigma, S.sigma); assert.deepEqual(P.facts, L.CIM_FACTS);
+    /* the fork's answers off are physics()'s */
+    assert.equal(K.computes.off, P.measures.off); assert.deepEqual(K.cim, P.cim); assert.equal(K.exact.off, 0);
+    /* never the drawing: above room temperature the drawn noise is many times larger */
+    if (c > 25) assert.ok(L.drawnNoise(c) > 1.5 * P.sigma, c + ' °C: the result does not read the drawn noise');
+  }
+  /* what a learner sees: a fifth of a percent of spread for every ten degrees; a few more answers off when hot, most of
+     them off from the room's error already; the drawing's growth would have put every answer off by 85 °C */
+  assert.ok(Math.abs(L.cimSigma(35).heat - 0.0022) < 0.0001);
+  const off = c => L.physics(F, c).measures.off;
+  assert.ok(off(105) > off(25) && off(105) < 0.5, 'hotter, a few more answers off, not all');
+  assert.ok(L.HOT.every((c, i) => !i || off(c) >= off(L.HOT[i - 1])), 'never fewer as it heats');
+  assert.equal(L.physics(F, 105, { 'cim-room': g.range[0] }).assumed['cim-room'], g.range[0]);
+  assert.ok(L.physics(F, 25, { 'cim-room': g.range[1] }).measures.off > off(25), 'a worse room error, as a what-if, more off');
+  /* no result in lens.js reads the drawn noise: its formula lives only in drawnNoise, read by cleanOne's drawn */
+  const src = readFileSync(new URL('../src/engines/lens.js', import.meta.url), 'utf8');
+  assert.equal((src.match(/ni\(/g) || []).length, 2, 'silicon\'s own carriers are read only by the drawing (drawnNoise)');
+  assert.match(src, /drawnNoise = \(celsius = 25\) => CIM_ERR \* Math\.sqrt\(ni\(celsius \+ 273\.15\) \/ ni\(298\.15\)\)/);
+  assert.equal((src.match(/drawnNoise\(/g) || []).length, 1, 'drawnNoise is read once: by cleanOne, as its drawing');
+  /* the card says so, with its words */
+  assert.ok(EN['lp.physics.cim'] && /\{pp\}/.test(EN['lp.physics.cim']) && /guess/.test(EN['lp.physics.cim']), 'the fork card marks the source and the guess');
+});
