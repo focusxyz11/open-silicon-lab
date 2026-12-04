@@ -12,6 +12,7 @@ import * as Way from '../../engines/way.js';
 import * as A from '../../engines/arch.js';
 import { build } from '../../engines/design.js';
 import * as Now from '../studio/now.js';
+import { exactHtml, exactClick } from '../studio/exact.js';
 import * as PL from '../../engines/placer.js';
 import { proposeArrangement } from '../../engines/floorplan.js';
 import { keepGene, keepFine, keepSwitch, switchOfFine } from '../stack/keep.js';
@@ -205,7 +206,8 @@ export function create() {
       use ? '<a class="chipb" href="' + esc(use) + '">' + esc(t('sd.toUse', { level: nm(lv) })) + '</a>' : '',
       '<a class="chipb" href="#/stack/design/' + esc(lv) + '">' + esc(t('sd.toStack')) + '</a>',
       D.broken === 'empty' || D.broken === 'design' ? '<a class="chipb" href="#/bench/logic">' + esc(t('sd.toBench')) + '</a>' : '')) +
-      mcBox('studio', lineHtml(D.part, { mine: !linked, phone: innerWidth <= 720 }) + cardHtml('design', D.fid && D.fid.cells, { phone: innerWidth <= 720, lead: 'model.ui.studioLead' }));
+      mcBox('studio', lineHtml(D.part, { mine: !linked, phone: innerWidth <= 720 }) + cardHtml('design', D.fid && D.fid.cells, { phone: innerWidth <= 720, lead: 'model.ui.studioLead' })) +
+      exactHtml(V.S, designNow());
     V.sui.dataset.part = D.part || '';
   }
   function showStudio(level, from) {
@@ -221,7 +223,7 @@ export function create() {
       V.swFrame = V.frameOf(V.sui, { up: { href: '#/place/studio', label: t('place.back') }, path: [{ href: '#/island', label: t('place.back') }, { href: '#/place/studio', label: t('map.studio.t') }, { label: t('sd.k') }],
         rail: { label: t('sd.rail'), items: STUDIO_LEVELS.map(k => ({ id: k, label: t('depth.' + k + '.name'), size: sizeOf(k) })) },
         onRail: k => go(k), onLook: drawCard, scroll: true, caption: true, marksAt: studioMarks });
-      V.sui.onclick = e => { mcTap(e); const g = e.target.closest('[data-sdgo]'); if (g) { e.preventDefault(); go(g.dataset.sdgo); }
+      V.sui.onclick = e => { if (exactClick(e, V.S, designNow(), redraw => { V.save(); if (redraw) drawCard(); })) return; mcTap(e); const g = e.target.closest('[data-sdgo]'); if (g) { e.preventDefault(); go(g.dataset.sdgo); }
         const a = e.target.closest('[data-gene]'); if (a) { e.preventDefault(); arrangeTo(a.dataset.gene, a.dataset.opt); }
         const lk = e.target.closest('[data-linkkeep]'); if (lk) { e.preventDefault(); if (lk.dataset.linkkeep === '1') keepLinked(); else linked = null; remakeArrangement(); }
         const p = e.target.closest('[data-place]'); if (p) { e.preventDefault(); placeBy(p.dataset.place); }

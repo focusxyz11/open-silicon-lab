@@ -263,7 +263,7 @@ The studio writes `version` (`<recipe>@<switch>`, as the stack does: `docs/PATH.
 you invent. The lab is a static site, so it never runs the tool in the page; your design gets there through the ledger
 (option 1 of #879, built as the default after its deadline, 4 December 2026; it can be changed):
 
-- **Send it.** Under the studio card's ways (once the card draws it: *Left to do*, below), *Exact · a real tool* says in one line where your design stands. Opened, a
+- **Send it.** Under the studio card's ways, *Exact · a real tool* says in one line where your design stands. Opened, a
   design not yet in the ledger has a plain line (a real tool will check it, and its verdict will be recorded and shown
   here), the signature every entry has (your name, your GitHub account, who made it) and *Make its entry*: the entry of
   your design, the kind `design` (`piece`: the job's piece of the shared computer, `pieceOf`; `code`; `by`, `made` and
@@ -282,7 +282,5 @@ you invent. The lab is a static site, so it never runs the tool in the page; you
   (the ALU slice's since 1 December 2026) and has nothing to send. A clocked design or the core says that no tool checks it
   from outside yet; a design that is not right says the bench comes first.
 
-**Left to do:** the panel (*Exact · a real tool*, with *Make its entry*) is built in `src/v2/studio/exact.js` and reads
-the ledger the site already loads, but the studio's card does not draw it yet: two lines in `src/v2/glue/studio.js`,
-held by another task on 4 December 2026 (in `drawCard`, `+ exactHtml(V.S, designNow())` after the card's ways; first in
-`V.sui.onclick`, `if (exactClick(e, V.S, designNow(), redraw => { V.save(); if (redraw) drawCard(); })) return;`).
+**The card draws it** (`src/v2/glue/studio.js`: `exactHtml` after the card's ways in `drawCard`, `exactClick` first in
+`V.sui.onclick`), wired by the night of 4 December 2026 once the studio's glue was free.
