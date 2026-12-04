@@ -13,8 +13,8 @@ import { settle, draft, fileOf, checkEntry, mapOf, MAP_KINDS, KINDS } from '../s
 
 const EN = readWords();
 useTexts(EN);
-/* Machines that build machines waits for its card and the map on it (#865) */
-const IDS = QUESTIONS.map(q => q.id).filter(id => id !== 'self');
+/* every core question, Machines that build machines since its card (#865) */
+const IDS = QUESTIONS.map(q => q.id);
 const DAY = '2026-12-02';
 const mark = (o, name = 'fixture') => draft(Object.assign({ kind: 'noticed', q: 'emerge', branch: 'feedback', at: '#/on/emerge/dive/block', words: 'Two gates in a loop kept a bit while the input moved.', by: 'Ada', made: 'person' }, o), name, DAY);
 

@@ -16,9 +16,10 @@ const EN = readWords();
 useTexts(EN);
 const FACTS = Object.fromEntries(JSON.parse(readFileSync(new URL('../src/data/facts.json', import.meta.url), 'utf8')).facts.map(f => [f.id, f]));
 const ALL = QUESTIONS.map(q => q.id);
-/* every core question has its card (the two added on 28 November got theirs with #566, the question on time with #627);
-   Machines that build machines waits for its card (#865), and until then #/q/self behaves as for an id it does not know */
-const WAITING = ['self'];
+/* every core question has its card (the two added on 28 November got theirs with #566, the question on time with #627,
+   Machines that build machines with #865); a question added later waits here for its card, and until then #/q/<id>
+   behaves as for an id it does not know */
+const WAITING = [];
 const IDS = ALL.filter(id => !WAITING.includes(id));
 
 test('every core question has a card, and every card is a core question', () => {

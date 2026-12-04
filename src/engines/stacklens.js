@@ -31,6 +31,15 @@
               time lens's span of the world's time (src/engines/time.js SPAN, up to about 32 years), widened down to
               10^-12 s (T_LO) so the gate's picoseconds paint rather than clamp to plain; s, the seconds; say the unit n is
               in ('ps', 'ns', 'us', 'ms', 's'). The atom and the switch take no step of their own yet ('still').
+     self     Machines that build machines (#865): what set each rung's structure, by the carry's genes and who chose it:
+              a person who drew it (0), programs that arranged what people wrote (0.5), or a machine or the matter
+              itself (1). The atom settles into its crystal by itself ('settles'); the switch's shape is drawn by people
+              and printed by machines far more complex than it ('drawn'); the gate is a cell people drew once, copied by
+              programs ('copied'); programs place the block's cells ('placed'); the chip, the machine and the mind are
+              set by learning when your stack learns ('learns'), else fixed the day it is made (the chip, 'fixed') or
+              set by a program people wrote ('written'). Living matter grows every rung from a description it copies
+              ('grows'); a rung an agent's search chose, and you kept (who, as Only humans reads it), is 'agent'. The
+              generations engine (src/engines/generations.js) is the card's; this is the stack's own reading.
      heat     not a lens of its own, a measure two lenses held can climb by (below): the carry's heat against the most a
               cold plate takes off a chip (path.js HEAT_LIMIT, a guess), painted on a scale of powers of ten around it.
 
@@ -41,7 +50,7 @@
               once its rung passes the measure's line (LINE: wrong once in 10^15, about once a fortnight at a billion a
               second; half the energy moving bits, or carrying data in and out; hotter than a cold plate takes; fluid;
               chosen by someone other than the lab; more than one part joined; slower than a tick of the fastest clock when
-              clocks stopped climbing, time.js PACES 'tick'), and the first lit step is where the
+              clocks stopped climbing, time.js PACES 'tick'; set by a machine or the matter, not drawn), and the first lit step is where the
               problem is made, the ones above where it is carried.
      fork     a gene (geneOfPair: the gene the pair's question turns on), the same stack built two ways: forkOf(R, R2,
               a, b) paints both carries by the pair's measure, your stack left of a line you drag, the fork right of it.
@@ -52,7 +61,8 @@ import { pairOf } from './frame.js';
 import { HEAT_LIMIT } from './path.js';
 import { SPAN, PACES } from './time.js';
 
-export const REPAINT = ['perfect', 'geo', 'line', 'human', 'body', 'emerge', 'time'];
+/* self last, so the pairs with Fixed or fluid, Only humans, Emergence and Time keep their measure (measureOf) */
+export const REPAINT = ['perfect', 'geo', 'line', 'human', 'body', 'emerge', 'time', 'self'];
 const T_LO = -12;                                     // 10^-12 s, a picosecond: the plainest Time paints a plate (SPAN.hi the fullest)
 const T_UNITS = [['ps', 1e-12], ['ns', 1e-9], ['us', 1e-6], ['ms', 1e-3], ['s', 1]];
 const JOINED_FULL = 8;                                // 10^8 switches joined: the fullest Emergence paints a plate
@@ -86,6 +96,18 @@ export function fluidOf(g, r) {
   if (r === 'machine') return g.told === 'program';
   if (r === 'mind') return g.told === 'learns' || g.told === 'program';
   return false;
+}
+/* what set a rung's structure (self): a person (0), programs from what people wrote (0.5), a machine or the matter (1) */
+export function setBy(g, r, w) {
+  if (w === 'agent') return { v: 1, say: 'agent' };
+  if (g.carrier === 'living') return { v: 1, say: 'grows' };
+  if (r === 'atom') return { v: 1, say: 'settles' };
+  if (r === 'switch') return { v: 0, say: 'drawn' };
+  if (r === 'gate') return { v: 0, say: 'copied' };
+  if (r === 'block') return { v: 0.5, say: 'placed' };
+  if (g.told === 'learns') return { v: 1, say: 'learns' };
+  if (r === 'chip' && g.told === 'fixed') return { v: 0, say: 'fixed' };
+  return { v: 0, say: 'written' };
 }
 const sig2 = x => +x.toPrecision(2);
 /* a rung's own pace: how long one of its steps takes, in seconds */
@@ -143,6 +165,9 @@ export function paint(R, id, who = () => 'lab') {
     } else if (id === 'human') {
       const w = who(r);
       out[r] = { v: w === 'lab' ? 0 : 1, say: w, n: null };
+    } else if (id === 'self') {
+      if (broken) { out[r] = { v: null, say: 'none', n: null }; continue; }
+      out[r] = Object.assign(setBy(R.recipe, r, who(r)), { n: null });
     }
   }
   return out;
@@ -160,7 +185,7 @@ export function measureOf(a, b) {
   return BY_Q[a] || BY_Q[b] || 'perfect';
 }
 /* the line a chain's step passes */
-export const LINE = { perfect: 1e-15, geo: 0.5, heat: HEAT_LIMIT, line: 1, human: 1, body: 0.5, emerge: 1, time: PACES.find(p => p.id === 'tick').s };
+export const LINE = { perfect: 1e-15, geo: 0.5, heat: HEAT_LIMIT, line: 1, human: 1, body: 0.5, emerge: 1, time: PACES.find(p => p.id === 'tick').s, self: 1 };
 function lit(q, m) {
   if (!q || q.v == null) return false;
   if (m === 'perfect') return q.p > LINE.perfect;
