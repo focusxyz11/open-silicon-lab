@@ -2,6 +2,6 @@
 export default {
   name: 'dies', css: true,
   challenges: [
-    { id: 'dieread', step: 'test', place: 'test', at: 'test', kind: 'xray', grows: 'test-xray', opens: 'divide.test', exp: 'divide-cores' }
+    { id: 'dieread', step: 'test', place: 'test', at: 'test', kind: 'xray', grows: 'test-xray', opens: 'divide.test', exp: 'divide-cores', rung: 'chip', lens: 'geo' }
   ]
 };

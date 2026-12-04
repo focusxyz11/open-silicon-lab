@@ -2,6 +2,6 @@
 export default {
   name: 'dataflow', css: true,
   challenges: [
-    { id: 'dataflow', step: 'use', place: 'datacentre', at: 'chip', kind: 'dataflow', grows: 'way-dataflow', opens: 'divide.chip', growAt: 'lab', exp: 'divide-general' }
+    { id: 'dataflow', step: 'use', place: 'datacentre', at: 'chip', kind: 'dataflow', grows: 'way-dataflow', opens: 'divide.chip', growAt: 'lab', exp: 'divide-general', rung: 'chip', lens: 'geo' }
   ]
 };

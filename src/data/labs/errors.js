@@ -3,6 +3,6 @@
 export default {
   name: 'errors', css: true,
   challenges: [
-    { id: 'silent', step: 'ship', place: 'port', at: 'ship', kind: 'errors', grows: 'port-errors', opens: 'fail.ship', exp: 'fail-enough' }
+    { id: 'silent', step: 'ship', place: 'port', at: 'ship', kind: 'errors', grows: 'port-errors', opens: 'fail.ship', exp: 'fail-enough', rung: 'chip', lens: 'trust' }
   ]
 };

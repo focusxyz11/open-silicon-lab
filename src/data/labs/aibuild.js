@@ -3,6 +3,6 @@
 export default {
   name: 'aibuild', css: true,
   challenges: [
-    { id: 'ai-chip', step: 'design', place: 'studio', at: 'masks', kind: 'aibuild', grows: 'studio-aichip', opens: 'scale.masks', exp: 'scale-afford' }
+    { id: 'ai-chip', step: 'design', place: 'studio', at: 'masks', kind: 'aibuild', grows: 'studio-aichip', opens: 'scale.masks', exp: 'scale-afford', rung: 'gate', lens: 'moore' }
   ]
 };

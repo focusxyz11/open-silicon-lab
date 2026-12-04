@@ -27,26 +27,31 @@ export const STEP_PLACE = { quarry: 'make' };
    'spot' (find the broken chip with a few test patterns). Each happens at a place and a level inside it
    (place, at: a depth of src/data/places.js), on the step of the loop it belongs to. grows: what appears.
    These are the loop's own, played by the player itself (src/v2/play.js; the bets drawn by src/v2/labs/bets.js); every other kind is a lab's, and each lab
-   declares its challenges in a file of its own (src/data/labs/), gathered below. */
+   declares its challenges in a file of its own (src/data/labs/), gathered below.
+   The kernel test (#851, docs/LABS.md, tests/kernel.test.mjs): every challenge names where it changes or shows your
+   machine on the main thread, by one or more of turn (a turn of src/data/turns.js that plays it), rung (the rung of
+   your stack the Map places its level on, src/engines/focus.js rungOf) and lens (its home question, where that one
+   rises on your stack: a row of RISES, src/data/frame.js); one that names none is a perspective
+   (src/data/perspectives.js). */
 const LOOP_CHALLENGES = [
-  { id: 'half', step: 'design', place: 'studio', at: 'logic', kind: 'design', p: 'half', grows: 'masks' },
-  { id: 'vote', step: 'design', place: 'studio', at: 'check', kind: 'design', p: 'vote', grows: 'studio-screen' },
-  { id: 'full', step: 'design', place: 'studio', at: 'check', kind: 'design', p: 'full', grows: 'studio-wing' },
-  { id: 'prove', step: 'design', place: 'studio', at: 'check', kind: 'bet', bet: 'prove', grows: 'studio-proof' },
-  { id: 'months', step: 'make', place: 'fab', at: 'clean', kind: 'chip', goal: 'months', grows: 'fab-trucks' },
-  { id: 'quick', step: 'make', place: 'fab', at: 'deposit', kind: 'chip', goal: 'quick', grows: 'fab-line' },
-  { id: 'cheaper', step: 'make', place: 'fab', at: 'wafer', kind: 'bet', bet: 'cheaper', grows: 'fab-wafers' },
-  { id: 'onebad', step: 'make', place: 'fab', at: 'wafer', kind: 'bet', bet: 'onebad', grows: 'test-dies' },
-  { id: 'spot', step: 'test', place: 'test', at: 'test', kind: 'spot', p: 'full', grows: 'test-probe' },
-  { id: 'cores', step: 'test', place: 'test', at: 'test', kind: 'chip', goal: 'cores', grows: 'test-hall' },
-  { id: 'phone', step: 'use', place: 'phones', at: 'soc', kind: 'life', mission: 'phone', grows: 'island-phones' },
-  { id: 'car', step: 'use', place: 'cars', at: 'mcu', kind: 'life', mission: 'car', grows: 'island-cars' },
-  { id: 'dclife', step: 'ship', place: 'port', at: 'ship', kind: 'life', mission: 'datacentre', grows: 'dc-hall' },
-  { id: 'fed', step: 'use', place: 'datacentre', at: 'board', kind: 'chip', goal: 'fed', grows: 'dc-solar' },
-  { id: 'fast', step: 'use', place: 'datacentre', at: 'chip', kind: 'chip', goal: 'fast', grows: 'clock-tower' },
-  { id: 'oxen', step: 'use', place: 'datacentre', at: 'chip', kind: 'bet', bet: 'oxen', grows: 'dc-cores' },
-  { id: 'jevons', step: 'use', place: 'power', kind: 'bet', bet: 'jevons', grows: 'power-store' },
-  { id: 'batch', step: 'use', place: 'datacentre', at: 'chip', kind: 'bet', bet: 'batch', grows: 'dc-batch' }
+  { id: 'half', step: 'design', place: 'studio', at: 'logic', kind: 'design', p: 'half', grows: 'masks', rung: 'gate', lens: 'dig' },
+  { id: 'vote', step: 'design', place: 'studio', at: 'check', kind: 'design', p: 'vote', grows: 'studio-screen', rung: 'gate', lens: 'vn' },
+  { id: 'full', step: 'design', place: 'studio', at: 'check', kind: 'design', p: 'full', grows: 'studio-wing', rung: 'gate', lens: 'dig' },
+  { id: 'prove', step: 'design', place: 'studio', at: 'check', kind: 'bet', bet: 'prove', grows: 'studio-proof', rung: 'gate', lens: 'trust' },
+  { id: 'months', step: 'make', place: 'fab', at: 'clean', kind: 'chip', goal: 'months', grows: 'fab-trucks', rung: 'atom', lens: 'time' },
+  { id: 'quick', step: 'make', place: 'fab', at: 'deposit', kind: 'chip', goal: 'quick', grows: 'fab-line', rung: 'switch', lens: 'moore' },
+  { id: 'cheaper', step: 'make', place: 'fab', at: 'wafer', kind: 'bet', bet: 'cheaper', grows: 'fab-wafers', rung: 'chip', lens: 'perfect' },
+  { id: 'onebad', step: 'make', place: 'fab', at: 'wafer', kind: 'bet', bet: 'onebad', grows: 'test-dies', rung: 'chip', lens: 'perfect' },
+  { id: 'spot', step: 'test', place: 'test', at: 'test', kind: 'spot', p: 'full', grows: 'test-probe', rung: 'chip', lens: 'trust' },
+  { id: 'cores', step: 'test', place: 'test', at: 'test', kind: 'chip', goal: 'cores', grows: 'test-hall', rung: 'chip', lens: 'perfect' },
+  { id: 'phone', step: 'use', place: 'phones', at: 'soc', kind: 'life', mission: 'phone', grows: 'island-phones', rung: 'chip', lens: 'perfect' },
+  { id: 'car', step: 'use', place: 'cars', at: 'mcu', kind: 'life', mission: 'car', grows: 'island-cars', rung: 'chip', lens: 'perfect' },
+  { id: 'dclife', step: 'ship', place: 'port', at: 'ship', kind: 'life', mission: 'datacentre', grows: 'dc-hall', rung: 'chip', lens: 'vn' },
+  { id: 'fed', step: 'use', place: 'datacentre', at: 'board', kind: 'chip', goal: 'fed', grows: 'dc-solar', rung: 'machine', lens: 'geo' },
+  { id: 'fast', step: 'use', place: 'datacentre', at: 'chip', kind: 'chip', goal: 'fast', grows: 'clock-tower', rung: 'chip', lens: 'line' },
+  { id: 'oxen', step: 'use', place: 'datacentre', at: 'chip', kind: 'bet', bet: 'oxen', grows: 'dc-cores', rung: 'chip', lens: 'line' },
+  { id: 'jevons', step: 'use', place: 'power', kind: 'bet', bet: 'jevons', grows: 'power-store', lens: 'eff' },
+  { id: 'batch', step: 'use', place: 'datacentre', at: 'chip', kind: 'bet', bet: 'batch', grows: 'dc-batch', rung: 'chip', lens: 'eff' }
 ];
 /* every challenge: the loop's own, then each lab's in the order of src/data/labs/index.js, then each need's (#674), a
    challenge with an `after` placed right after the challenge it names (the order the next thing to do and the lists by step follow) */

@@ -3,6 +3,6 @@
 export default {
   name: 'rv', css: true,
   challenges: [
-    { id: 'rvrun', step: 'design', place: 'lab', kind: 'rv', piece: 'core', grows: 'lab-cpu', opens: 'think.chip', exp: 'think-slice' }
+    { id: 'rvrun', step: 'design', place: 'lab', kind: 'rv', piece: 'core', grows: 'lab-cpu', opens: 'think.chip', exp: 'think-slice', lens: 'line' }
   ]
 };

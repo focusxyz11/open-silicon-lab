@@ -2,6 +2,6 @@
 export default {
   name: 'agent', css: true,
   challenges: [
-    { id: 'agent', step: 'design', place: 'lab', kind: 'agent', grows: 'lab-desk', opens: 'idea.check', exp: 'idea-ai', after: 'jevons' }
+    { id: 'agent', step: 'design', place: 'lab', kind: 'agent', grows: 'lab-desk', opens: 'idea.check', exp: 'idea-ai', after: 'jevons', lens: 'trust' }
   ]
 };

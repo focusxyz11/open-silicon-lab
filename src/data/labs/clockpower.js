@@ -3,7 +3,7 @@
 export default {
   name: 'clockpower', css: true,
   challenges: [
-    { id: 'power-curve', step: 'use', place: 'datacentre', at: 'block', kind: 'powercurve', grows: 'blk-power', opens: 'life.block', growAt: 'studio', exp: 'life-event' },
-    { id: 'counter', step: 'use', place: 'datacentre', at: 'gate', kind: 'counter', grows: 'gate-counter', opens: 'fail.gate', growAt: 'studio', exp: 'fail-margin' }
+    { id: 'power-curve', step: 'use', place: 'datacentre', at: 'block', kind: 'powercurve', grows: 'blk-power', opens: 'life.block', growAt: 'studio', exp: 'life-event', rung: 'block', lens: 'eff' },
+    { id: 'counter', step: 'use', place: 'datacentre', at: 'gate', kind: 'counter', grows: 'gate-counter', opens: 'fail.gate', growAt: 'studio', exp: 'fail-margin', rung: 'gate', lens: 'perfect' }
   ]
 };

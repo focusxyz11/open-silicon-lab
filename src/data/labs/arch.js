@@ -3,7 +3,7 @@
 export default {
   name: 'arch', css: true,
   challenges: [
-    { id: 'archniche', step: 'design', place: 'lab', kind: 'arch', grows: 'lab-grow', opens: 'divide.chip', exp: 'divide-general' },
-    { id: 'archspread', step: 'design', place: 'lab', kind: 'arch', grows: 'lab-spread', opens: 'strange.gate', exp: 'strange-gate' }
+    { id: 'archniche', step: 'design', place: 'lab', kind: 'arch', grows: 'lab-grow', opens: 'divide.chip', exp: 'divide-general', turn: 'worse', lens: 'line' },
+    { id: 'archspread', step: 'design', place: 'lab', kind: 'arch', grows: 'lab-spread', opens: 'strange.gate', exp: 'strange-gate', turn: 'worse', lens: 'moore' }
   ]
 };

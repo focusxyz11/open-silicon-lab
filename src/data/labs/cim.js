@@ -2,6 +2,6 @@
 export default {
   name: 'cim', css: true,
   challenges: [
-    { id: 'cim', step: 'use', place: 'datacentre', at: 'block', kind: 'cim', grows: 'way-cim', opens: 'divide.block', growAt: 'lab', exp: 'divide-wall' }
+    { id: 'cim', step: 'use', place: 'datacentre', at: 'block', kind: 'cim', grows: 'way-cim', opens: 'divide.block', growAt: 'lab', exp: 'divide-wall', rung: 'block', lens: 'copy' }
   ]
 };

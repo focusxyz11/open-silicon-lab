@@ -2,6 +2,6 @@
 export default {
   name: 'mortal', css: true,
   challenges: [
-    { id: 'mortal', step: 'use', place: 'datacentre', at: 'switch', kind: 'mortal', grows: 'way-mortal', opens: 'life.switch', growAt: 'lab', exp: 'life-synapse' }
+    { id: 'mortal', step: 'use', place: 'datacentre', at: 'switch', kind: 'mortal', grows: 'way-mortal', opens: 'life.switch', growAt: 'lab', exp: 'life-synapse', rung: 'switch', lens: 'copy' }
   ]
 };
