@@ -16,6 +16,16 @@ transistor at *Principle*, *Intuition*, *Engineering*, *Exact* and *Ensemble*. E
 Open `index.html` (one file, about 230 KB). Sources: `src/`. Build from the repository's root:
 `npm install --no-save esbuild && node docs/prototypes/876/grid/build.mjs --min`.
 
+## Round two (the self-review, 3 December 2026)
+
+| Found | Changed |
+| --- | --- |
+| No challenge: challenge-based is a key concept, yet *Try to beat silicon* opened a chart with no goal | The challenge comes first in the panel where a level has one. *Engineering*: Invent a transistor's four goals, judged by the switch engine. *Ensemble*: a billion-copy chip alive in 99 of 100 after ten years, at the lowest voltage you can, judged by the model at fixed terms, with your best kept |
+| "The same transistor" was said, not shown | A thread row: one question (*how steeply does it turn on?*) answered at all five levels at once, each at its fidelity, live, each a way into its level |
+| *Engineering* and *Exact* are not the same generation (the engine's flat silicon turns on at about 0.36 V, SkyWater 130 nm at about 0.6 V) | Said beside the readouts: compare swings, not voltages |
+| *Engineering*'s looks claimed to be in proportion | Labelled as what they are: the shape, drawn plainly |
+| The drawings had no accessible names | Each takes its caption as its label |
+
 ## What each level runs
 
 | Level | Its model | Its numbers |

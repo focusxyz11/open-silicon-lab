@@ -101,7 +101,7 @@ const engPlot = (E, box, opts = {}) => { const [x0, y0, x1, y1] = box, lo = -13,
   return `${grid}${axes(x0, y0, x1, y1, 'gate voltage (V) →', 'current (A per µm)')}
     <path d="${path(E.refPts)}" class="ref"/>${w60}<path d="${path(E.pts)}" class="yours"/>
     ${opts.point === false ? '' : `<line x1="${X(E.V)}" x2="${X(E.V)}" y1="${y0}" y2="${y1}" class="vline"/><circle cx="${X(E.V)}" cy="${Y(E.at)}" r="6" class="dot"/>`}
-    ${opts.labels === false ? '' : `<text x="${X(v1) + 8}" y="${Y(l0 + (v1 - v0) / s60) + 4}" class="mono sm wallt halo">the ${Math.round(E.limit)} mV line: nothing over a barrier is steeper (shaded)</text>
+    ${opts.labels === false ? '' : `<text x="${X(v0) - 8}" y="${Y(l0 + (v1 - v0) / s60) + 16}" class="mono sm wallt" text-anchor="end">the ${Math.round(E.limit)} mV line:</text><text x="${X(v0) - 8}" y="${Y(l0 + (v1 - v0) / s60) + 30}" class="mono sm wallt" text-anchor="end">nothing steeper (shaded)</text>
     <text x="${x1 - 4}" y="${Y(E.refPts[E.refPts.length - 1][1]) - 10}" class="mono sm reft" text-anchor="end">silicon fin, today</text>`}`; };
 const device = (shape, x, y, s) => { const g = (d, c) => `<path d="${d}" class="${c}"/>`; const S = v => v * s;
   if (shape === 'fin') return `<g transform="translate(${x} ${y})">${g(`M${S(-60)} 0 H${S(60)}`, 'ax')}${g(`M${S(-14)} 0 V${S(-70)} H${S(14)} V0`, 'chanf')}${g(`M${S(-34)} 0 V${S(-90)} H${S(34)} V0 H${S(24)} V${S(-80)} H${S(-24)} V0Z`, 'gatef')}</g>`;
@@ -110,7 +110,7 @@ const device = (shape, x, y, s) => { const g = (d, c) => `<path d="${d}" class="
   return `<g transform="translate(${x} ${y})">${g(`M${S(-70)} 0 H${S(70)} V${S(-24)} H${S(-70)}Z`, 'chanf')}${g(`M${S(-28)} ${S(-28)} h${S(56)} v${S(-50)} h${S(-56)}Z`, 'gatef')}${g(`M${S(-28)} ${S(-24)} h${S(56)} v${S(-4)} h${S(-56)}Z`, 'oxf')}</g>`; };
 export const engineering = {
   looks: E => svg(`${device(E.spec.shape, 210, 330, 2.2)}<text x="210" y="380" class="mono" text-anchor="middle">${E.matName}, ${E.shapeName.toLowerCase()}</text>
-    <text x="210" y="402" class="mono sm" text-anchor="middle">in proportion: gate, channel, insulator</text>
+    <text x="210" y="402" class="mono sm" text-anchor="middle">its shape, drawn plainly: gate, channel, insulator</text>
     ${engPlot(E, [470, 380, 760, 90], { labels: false })}`, 'en'),
   concept: E => { const x0 = 110, y0 = 390, x1 = 740, y1 = 90, lx = v => Math.log10(v), X = v => x0 + (x1 - x0) * (lx(v) + 2) / 3, Y = v => y0 - (y0 - y1) * (lx(v) + 1) / 2;
     let pts = ''; const used = [[X(1), Y(1) - 10]]; for (const m of M.MATERIALS) { if (!M.shapesFor(m).includes(E.spec.shape)) continue; const r = E.others[m.id]; if (!r || !r.clean) continue; const cx = X(Math.min(10, Math.max(0.01, r.speed))), cy = Y(Math.min(10, Math.max(0.1, r.energy))); let ly = cy + 4; while (used.some(([ux, uy]) => Math.abs(ux - cx) < 170 && Math.abs(uy - ly) < 14)) ly += 14; used.push([cx, ly]); pts += `<circle cx="${cx}" cy="${cy}" r="5" class="other"/><text x="${cx + 10}" y="${ly}" class="mono sm">${E.names[m.id]}</text>`; }
@@ -227,7 +227,7 @@ export const ensemble = {
     lines = `<clipPath id="upto"><rect x="0" y="0" width="${Xy(S.years)}" height="${H}"/></clipPath><clipPath id="after"><rect x="${Xy(S.years)}" y="0" width="${W}" height="${H}"/></clipPath>` + lines;
     let ticks = ''; for (let y = 0; y <= 20; y += 5) ticks += `<text x="${Xy(y)}" y="${y0 + 18}" class="emono" text-anchor="middle">${y}</text>`;
     return svg(`<rect width="${W}" height="${H}" class="enbg"/>${lines}
-      <line x1="${x0}" x2="${x1}" y1="${Y(r.limit)}" y2="${Y(r.limit)}" class="ewall"/><text x="${x1}" y="${Y(r.limit) - 8}" class="emono halo" text-anchor="end">the wall at ${f(S.V, 3)} V</text>
+      <line x1="${x0}" x2="${x1}" y1="${Y(r.limit)}" y2="${Y(r.limit)}" class="ewall"/><rect x="${x1 - 170}" y="${Y(r.limit) - 26}" width="170" height="20" rx="4" class="lblbg"/><text x="${x1 - 8}" y="${Y(r.limit) - 11}" class="emono" text-anchor="end">the wall at ${f(S.V, 3)} V</text>
       <line x1="${Xy(S.years)}" x2="${Xy(S.years)}" y1="${y0}" y2="${y1}" class="eyear"/>
       <line x1="${x0}" x2="${x1}" y1="${y0}" y2="${y0}" class="eax"/><line x1="${x0}" x2="${x0}" y1="${y0}" y2="${y1}" class="eax"/>${ticks}
       <text x="${x1}" y="${y0 + 38}" class="emono" text-anchor="end">years in use →</text><text x="${x0 + 6}" y="${y1 - 10}" class="emono">each line: one chip's worst copy (${M.CHIPS} seeded chips)</text>`, 'enx'); }

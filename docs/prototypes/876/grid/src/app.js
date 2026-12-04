@@ -27,7 +27,7 @@ const SHP = { planar: 'Flat', fin: 'Fin', gaa: 'Gate all around', sheet: 'Sheet'
 const MCH = { therm: 'Over a barrier', tunnel: 'Tunnelling', nc: 'A ferroelectric gate' };
 
 /* one thing, one state: temperature, length and width carry between the levels that share them */
-const S = { level: 'principle', part: 'looks', T: 300, L: 0.15, W: 1, pr: { vg: 0.3 }, in: { vg: 1.2 }, en: { spec: { ...M.START_ENG }, V: 0.7 }, ex: { c: 'tt' }, es: { avt: M.AVT, years: 10, copies: 1e9, V: 1.1, wear: 30 } };
+const S = { level: 'principle', part: 'looks', T: 300, L: 0.15, W: 1, pr: { vg: 0.3 }, in: { vg: 1.2 }, en: { spec: { ...M.START_ENG }, V: 0.7 }, ex: { c: 'tt' }, es: { avt: M.AVT, years: 10, copies: 1e9, V: 1.1, wear: 30 }, best: null, tried: {} };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const snap = (v, list) => list.reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a));
 const Tc = () => S.T - 273.15;
@@ -76,15 +76,42 @@ function numbers(lv) {
   if (lv === 'principle') { const r = M.principle(v.vg, v.T), n = (0.6 - v.vg) * 1000 / r.S;
     return row(`${f(r.S, 3)} mV`, 'of gate voltage for each tenfold more current') + row(`×${Dr.sup ? '10' + Dr.sup(Math.round(r.decades)) : ''}`, 'current against 0 V') + row(n > 0.05 ? `1 in 10${Dr.sup(Math.round(n))}` : 'nearly all', 'electrons with enough heat to clear the top'); }
   if (lv === 'intuition') { const r = v.r; return r.open ? row(`about ${M.about(r.electrons).toLocaleString('en')}`, 'electrons in the channel') + row(`about ${f(M.about(r.t * 1e12), 1)} ps`, 'to cross') + row(`about ${f(M.about(r.amps * 1e3), 1)} mA`, 'flowing') : row('closed', `below about ${r.VT_ABOUT} V there is no channel`); }
-  if (lv === 'engineering') { const r = v.r; let s = row(`${Math.round(r.swing)} mV`, `swing, per tenfold (the line: ${Math.round(v.limit)} mV)`);
+  if (lv === 'engineering') { const r = v.r;
+    let s = row(`${Math.round(r.swing)} mV`, `swing, per tenfold (the line: ${Math.round(v.limit)} mV)`);
     s += r.clean ? row(`${f(r.vmin, 2)} V`, 'its lowest clean voltage') + row(`×${f(r.energy, 2)}`, 'energy a switch, against the silicon fin') + row(`×${f(r.speed, 2)}`, 'speed, against the silicon fin') : row('never off', 'no band gap: it cannot switch cleanly', 'warn');
-    if (S.en.spec.mat === 'si' && S.en.spec.shape === 'planar' && S.en.spec.mech === 'therm') { const x = M.exact('tt', 27, 1, 1); s += `<p class="cross">One level down: a real flat silicon switch, 1 µm long (SkyWater 130 nm in ngspice), turns on at <b>${Math.round(x.ss)} mV</b> a tenfold. This model says ${Math.round(r.swing)}: the same direction, both above the line.</p>`; }
+    if (S.en.spec.mat === 'si' && S.en.spec.shape === 'planar' && S.en.spec.mech === 'therm') { const x = M.exact('tt', 27, 1, 1); s += `<p class="cross">One level down: a real flat silicon switch, 1 µm long (SkyWater 130 nm in ngspice), turns on at <b>${Math.round(x.ss)} mV</b> a tenfold. This model says ${Math.round(r.swing)}: the same direction, both above the line. Compare swings, not voltages: this engine models a switch of today's scale (threshold about ${f(r.vt, 2)} V), the real one is an older, open 130 nm process (about 0.6 V).</p>`; }
     return s; }
   if (lv === 'exact') { const e = M.exact(v.c, v.T, v.W, v.L);
     return `<table class="xt"><tr><td>on-current</td><td>${f(e.ion * 1e6)} µA/µm</td></tr><tr><td>off-current</td><td>${f(e.ioff * 1e12)} pA/µm</td></tr><tr><td>threshold, drain 0.05 V</td><td>${e.vtLin.toFixed(3)} V</td></tr><tr><td>threshold, drain 1.8 V</td><td>${e.vtSat.toFixed(3)} V</td></tr><tr><td>swing</td><td>${f(e.ss)} mV/dec</td></tr><tr><td>drain-induced lowering</td><td>${f(e.dibl)} mV/V</td></tr></table><p class="src">ngspice ${M.D.tool.version} · ${M.D.models.device} · ${M.D.models.repo} ${M.D.models.commit.slice(0, 7)}</p>`; }
   const r = v.r, pct = x => `${(x * 100).toFixed(x > 0 && x < 0.01 ? 1 : 0)}%`;
   return row(pct(r.dead), 'of chips never work: dead from the start') + row(pct(r.failed), `have failed by year ${v.years}`) + (r.median != null ? row(`${f(r.median, 2)} years`, 'the middle of the later failures') : '') +
     row(`${f(r.sigma * 1000, 2)} mV`, `one spread within a chip, at W ${v.W} · L ${v.L} µm`) + `<p class="src">The spread is ngspice's, from ${M.MC_N} copies; the chip-to-chip spread assumes the corners sit three spreads out; wear is a guess.</p>`;
+}
+
+const GOALS = ['off', 'energy', 'steep', 'factory'];
+const GOAL_NAME = { off: 'turns off', energy: 'less energy than silicon', steep: 'past the 60 mV line', factory: 'a factory could make it' };
+/* one question at every level: how steeply does it turn on? Each answers at its own fidelity, live */
+function thread() {
+  const p = view('principle'), e = view('engineering'), x = view('exact'), n = view('ensemble'), ex = M.exact(x.c, x.T, x.W, x.L);
+  const cells = [
+    ['principle', `${f(M.principle(0, p.T).S, 3)} mV`, `the floor, at ${Math.round(p.T)} K: nothing over a barrier is steeper`],
+    ['intuition', 'about 100 mV', 'it opens gradually: about ten times more for each tenth of a volt (rough)'],
+    ['engineering', e.r.clean ? `${Math.round(e.r.swing)} mV` : 'never off', `${MAT[S.en.spec.mat].toLowerCase()}, ${SHP[S.en.spec.shape].toLowerCase()}: the engine's compact physics`],
+    ['exact', `${f(ex.ss, 3)} mV`, `ngspice, ${x.c}, ${x.Tc} °C, L ${x.L} µm`],
+    ['ensemble', `${f(n.r.ss * 1000, 2)} mV`, `in every copy alike; what spreads is the threshold (${f(n.r.sigma * 1000, 2)} mV)`]];
+  return `<span class="tq">One question at every level: <b>how steeply does it turn on?</b> <i>mV of gate for each tenfold more current</i></span><div class="tcells">${cells.map(([lv, big, small]) => `<button data-level="${lv}" class="tc ${lv === S.level ? 'on' : ''}"><i>${LEVELS.find(l => l.id === lv).name}</i><b>${big}</b><span>${small}</span></button>`).join('')}</div>`;
+}
+
+/* ---------- the challenge comes first, where a level has one (judged by its engine, never by a dial's position) ---------- */
+function challenge(lv) {
+  const v = view(lv), pct = x => `${(x * 100).toFixed(x > 0 && x < 0.01 ? 1 : 0)}%`;
+  if (lv === 'engineering') { const r = v.r; for (const k of GOALS) if (r.goals[k]) S.tried[k] = true; return `<div class="chal"><b>The challenge</b> (Invent a transistor's four goals, judged by the engine): ${GOALS.map(k => `<span class="goal ${r.goals[k] ? 'met' : ''} ${S.tried[k] ? 'ever' : ''}">${r.goals[k] ? '✓' : '·'} ${GOAL_NAME[k]}</span>`).join('')}<small>${GOALS.filter(k => S.tried[k]).length} of 4 met by a switch you tried${GOALS.every(k => S.tried[k]) ? ': won' : ''}</small></div>`; }
+  if (lv === 'ensemble') {
+  const ch = M.ensemble({ W: v.W, L: v.L, Tc: v.Tc, avt: v.avt, years: 10, copies: 1e9, V: v.V, wear: 30 }), met = ch.failed <= 0.01;
+  if (met && (S.best == null || v.V < S.best.V - 1e-9)) S.best = { V: v.V, avt: v.avt, Tc: v.Tc };
+  const chal = `<div class="chal"><b>The challenge:</b> a chip of a billion copies, alive in 99 of 100 after ten years, at the lowest voltage you can. Change the voltage, the spread (a better process) or the temperature.<span class="goal ${met ? 'met' : ''}">${met ? '✓ met' : '· not yet'} at ${v.V.toFixed(2)} V: ${pct(ch.failed)} fail</span><small>${S.best ? `your lowest that met it: ${S.best.V.toFixed(2)} V (spread ${S.best.avt.toFixed(1)} mV·µm, ${Math.round(S.best.Tc)} °C)` : 'judged by the model with a billion copies, ten years and wear at its guess, whatever the dials show'}</small></div>`;
+    return chal; }
+  return '';
 }
 
 /* ---------- the page ---------- */
@@ -105,11 +132,13 @@ function renderDials() {
 }
 let fadeT = 0;
 function renderStage(fade) {
-  const st = $('#stage'), html = drawOf(S.level, S.part);
+  const st = $('#stage'), html = drawOf(S.level, S.part).replace('role="img"', `role="img" aria-label="${(S.part === 'set' ? CAP[S.level].model : CAP[S.level][S.part]).replace(/"/g, '&quot;')}"`);
   if (fade) { st.classList.add('fade'); clearTimeout(fadeT); fadeT = setTimeout(() => st.classList.remove('fade'), 30); }
   st.innerHTML = html;
   $('#cap').textContent = S.part === 'set' ? 'What you set, and the model answering: move a dial on the right.' : CAP[S.level][S.part];
   $('#nums').innerHTML = numbers(S.level);
+  const c = challenge(S.level); $('#chal').innerHTML = c; $('#chal').hidden = !c;
+  $('#thread').innerHTML = thread();
   const others = ['looks', 'concept', 'mechanism', 'model'].filter(p => p !== (S.part === 'set' ? 'model' : S.part));
   $('#thumbs').innerHTML = others.map(p => `<button class="thumb" data-part="${p}" aria-label="${PARTS.find(x => x.id === p).name}">${drawOf(S.level, p)}<span>${PARTS.find(x => x.id === p).name}</span></button>`).join('');
   anim.start();
