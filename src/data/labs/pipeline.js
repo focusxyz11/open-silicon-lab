@@ -4,6 +4,6 @@
 export default {
   name: 'pipeline', css: true,
   challenges: [
-    { id: 'pipeline', step: 'design', place: 'studio', at: 'need', kind: 'pipeline', grows: 'studio-pipeline', opens: 'think.logic', exp: 'idea-two-ways' }
+    { id: 'pipeline', step: 'design', place: 'studio', at: 'need', kind: 'pipeline', grows: 'studio-pipeline', opens: 'think.logic', exp: 'idea-two-ways', rung: 'chip', lens: 'line' }
   ]
 };

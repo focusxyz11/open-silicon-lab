@@ -293,6 +293,36 @@ export function play(id, plan, goal) {
   return { m, extra, best: b ? b.energy : Infinity, ok, won: ok && !!b && m.score.energy <= b.energy * (1 + 1e-6) };
 }
 
+/* ---- the verdict both ways (#796, #853): what holds your machine from the goal, and what it paid against today's ----
+   A need's challenge is played at turn niche of the main thread (src/data/turns.js): there is no best computer, only
+   the best for a need. Today's machine is the one a need starts from (startPlan: every part a circuit where it can be,
+   in a giant fab). goalVerdict(id, plan, goal) reads play and adds nothing to how a goal is won:
+     won      play's own verdict, within a millionth of the least; a worse figure never hides it
+     binding  what holds it from the goal, the first of: a rule of the grammar broken { by: 'rule', rule, part }, a rule
+              of the need missed { by: 'miss', rule, part }, the goal's own rule missed { by: 'goal', rule, part? }, or
+              its energy above the least a machine that keeps the goal can spend { by: 'energy', now, best }; null once
+              won. Like the stack's binding limit (src/engines/verdict.js bindingOf), one wall at a time
+     figures  the four the agent weighs, against today's machine, { id, now, today, change }: energy (less is better),
+              parts that can still change and parts exact (more is better), days a try (fewer is better; a machine its fab
+              cannot make never comes back). change: 'worse' or 'better' when it moved by more than WORSE, else 'same'
+   WORSE is the stack's own trade-off rule (src/engines/verdict.js WORSE, 5%; tests/needs.test.mjs keeps them equal),
+   kept here so the machines' view does not load the stack's engines for one number */
+export const WORSE = 0.05;
+export const FIGURES = [['energy', -1], ['changes', 1], ['exact', 1], ['days', -1]];
+const figuresOf = m => ({ energy: m.score.energy, changes: m.score.changes, exact: m.score.exact, days: m.check.breaks.some(x => x.rule === 'fab') ? Infinity : m.score.days });
+const changeOf = (now, today, dir) => {
+  if (now === today) return 'same';
+  const up = now > today * (1 + WORSE), down = now < today * (1 - WORSE);
+  return (dir > 0 ? down : up) ? 'worse' : (dir > 0 ? up : down) ? 'better' : 'same';
+};
+export function goalVerdict(id, plan, goal) {
+  const P = play(id, plan, goal), m = P.m, T = figuresOf(machine(id, startPlan(id))), N = figuresOf(m);
+  const first = m.check.breaks[0], miss = m.meets.misses[0], extra = P.extra[0];
+  const binding = P.won ? null : first ? { by: 'rule', rule: first.rule, part: first.part } : miss ? { by: 'miss', rule: miss.rule, part: miss.part }
+    : extra ? { by: 'goal', rule: extra.rule, part: extra.part || null } : { by: 'energy', now: m.score.energy, best: P.best };
+  return { won: P.won, play: P, binding, figures: FIGURES.map(([f, dir]) => ({ id: f, now: N[f], today: T[f], change: changeOf(N[f], T[f], dir) })) };
+}
+
 /* how a block is checked: by a piece of the community's plan (its state there: built, open, partly, engine) or by a
    lab's engine; P is the build's plan (src/engines/build.js plan()), optional */
 export function checkOf(blockId, P) {

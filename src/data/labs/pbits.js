@@ -2,7 +2,7 @@
 export default {
   name: 'pbits', css: true,
   challenges: [
-    { id: 'noise', step: 'use', place: 'datacentre', at: 'switch', kind: 'pbits', grows: 'way-pbits', opens: 'strange.switch', growAt: 'lab', exp: 'strange-switch' },
-    { id: 'noise-big', step: 'use', place: 'datacentre', at: 'switch', kind: 'pbits', grows: 'way-factor', opens: 'think.switch', growAt: 'lab', exp: 'strange-switch' }
+    { id: 'noise', step: 'use', place: 'datacentre', at: 'switch', kind: 'pbits', grows: 'way-pbits', opens: 'strange.switch', growAt: 'lab', exp: 'strange-switch', rung: 'switch', lens: 'physics' },
+    { id: 'noise-big', step: 'use', place: 'datacentre', at: 'switch', kind: 'pbits', grows: 'way-factor', opens: 'think.switch', growAt: 'lab', exp: 'strange-switch', rung: 'switch', lens: 'physics' }
   ]
 };

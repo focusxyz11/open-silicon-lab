@@ -3,6 +3,6 @@
 export default {
   name: 'corearch', css: true,
   challenges: [
-    { id: 'corearch', step: 'design', place: 'lab', kind: 'corearch', piece: 'core', grows: 'lab-arch', opens: 'divide.chip', exp: 'think-slice' }
+    { id: 'corearch', step: 'design', place: 'lab', kind: 'corearch', piece: 'core', grows: 'lab-arch', opens: 'divide.chip', exp: 'think-slice', lens: 'line' }
   ]
 };

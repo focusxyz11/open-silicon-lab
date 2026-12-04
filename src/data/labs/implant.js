@@ -2,7 +2,7 @@
 export default {
   name: 'implant', css: true,
   challenges: [
-    { id: 'furnace', step: 'make', place: 'fab', at: 'implant', kind: 'implant', grows: 'fab-implanter', opens: 'make.implant', exp: 'make-impure' },
-    { id: 'shallow', step: 'make', place: 'fab', at: 'implant', kind: 'implant', grows: 'fab-anneal', opens: 'fail.implant', exp: 'make-impure' }
+    { id: 'furnace', step: 'make', place: 'fab', at: 'implant', kind: 'implant', grows: 'fab-implanter', opens: 'make.implant', exp: 'make-impure', rung: 'atom', lens: 'physics' },
+    { id: 'shallow', step: 'make', place: 'fab', at: 'implant', kind: 'implant', grows: 'fab-anneal', opens: 'fail.implant', exp: 'make-impure', rung: 'atom', lens: 'moore' }
   ]
 };
