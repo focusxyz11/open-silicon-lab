@@ -1,0 +1,99 @@
+/* VOICE   the lab's own: calm, exact
+   IDEA    one question asked five ways; each level a complete instrument in its own genre
+   PICTURE the two structures side by side (or as two curves) in every level, always Beside left and warm, On the logic right and teal
+   COLOUR  the lab's palette; Beside warm, On the logic teal, red only for a wall; each level takes its genre's ground
+   TYPE    Besley titles and Mechanism's captions, Atkinson Hyperlegible Next text, Martian Mono figures and tool output */
+:root { color-scheme: light dark;
+  --bg: light-dark(#dfe8f2, #0b1120); --panel: light-dark(#ffffff, #111a2b); --line: light-dark(rgba(40,60,90,.16), rgba(160,180,210,.18));
+  --ink: light-dark(#16202e, #eef2f8); --muted: light-dark(#5b6a80, #9aa8bd); --bad: #ff6b62;
+  --b: light-dark(#b8700a, #f0a83a); --n: light-dark(#0e8c7e, #3fd0bc);
+  --sans: "Atkinson Hyperlegible Next", system-ui, sans-serif; --serif: "Besley", Georgia, serif; --mono: "Martian Mono", ui-monospace, monospace; }
+:root[data-theme=light] { color-scheme: light } :root[data-theme=dark] { color-scheme: dark }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--sans); overflow-x: clip; }
+button, input { font: inherit; color: inherit; }
+.kb { color: var(--b); font-weight: 700; } .kn { color: var(--n); font-weight: 700; }
+
+.top { max-width: 1160px; margin: 0 auto; padding: 34px max(4vw, 16px) 6px; display: flex; gap: 16px; align-items: center; }
+.top h1 { margin: 0; font: 600 clamp(26px, 3.4vw, 40px)/1.08 var(--serif); text-wrap: balance; }
+.sub { margin: 6px 0 0; color: var(--muted); }
+.pair { flex: none; width: 54px; height: 54px; position: relative; }
+.pair span { position: absolute; width: 22px; height: 22px; border-radius: 5px; }
+.pb { left: 2px; top: 16px; border: 2px solid var(--b); } .pn { right: 2px; top: 6px; border: 2px solid var(--n); box-shadow: 0 16px 0 -2px var(--panel), 0 16px 0 0 var(--n); }
+
+.levels { position: sticky; top: 10px; z-index: 5; display: flex; gap: 4px; width: max-content; max-width: calc(100% - 32px); overflow-x: auto; margin: 18px auto 0; padding: 5px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 12px 30px rgba(0,0,0,.18); }
+.levels button { flex: none; border: 0; background: transparent; padding: 9px 16px; border-radius: 999px; font-weight: 700; font-size: 14px; color: var(--muted); cursor: pointer; min-height: 40px; }
+.levels button[aria-selected=true] { background: var(--ink); color: var(--bg); }
+.goal { text-align: center; margin: 10px 0 0; color: var(--muted); font: 500 17px var(--serif); }
+
+.stage { max-width: 1160px; margin: 14px auto 0; padding: 0 max(4vw, 16px) 80px; }
+.lv { border-radius: 22px; overflow: hidden; border: 1px solid var(--line); }
+.panes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pane { position: relative; padding: 16px 18px 14px; }
+.pane + .pane { border-left: 1px solid var(--line); }
+.pane h2 { margin: 0 0 6px; font: 700 15px var(--sans); }
+.pane svg, .fig svg { width: 100%; height: auto; display: block; }
+.ctl { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; padding: 14px 18px; border-top: 1px solid var(--line); }
+.ctl label { display: flex; gap: 10px; align-items: center; font-size: 14px; }
+.ctl input[type=range] { width: min(240px, 50vw); accent-color: var(--ink); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; gap: 2px; }
+.seg button { border: 0; background: transparent; border-radius: 999px; padding: 6px 12px; font-size: 13px; cursor: pointer; min-height: 34px; }
+.seg button[aria-pressed=true] { background: var(--ink); color: var(--bg); }
+.read { margin: 0; padding: 14px 18px 18px; border-top: 1px solid var(--line); font-size: 16px; max-width: 80ch; }
+.read small { display: block; margin-top: 4px; color: var(--muted); font-size: 13px; }
+.out { font: 600 13px var(--mono); }
+
+/* Concept: a diagram. One ink, no light, no motion */
+.lv-concept { background: var(--panel); }
+.lv-concept .eq { font: 400 12.5px var(--mono); color: var(--muted); margin: 8px 0 4px; }
+.lv-concept .eq b { color: var(--ink); font-weight: 600; }
+.bar { height: 12px; display: flex; border: 1px solid var(--ink); }
+.bar i { display: block; height: 100%; }
+
+/* Mechanism: a lit documentary frame. Depth, light, only what flows moves */
+.lv-mechanism { background: radial-gradient(120% 120% at 20% 0%, #24406a, #0c1628 55%, #060b15); color: #eaf1fb; border-color: #1b2a44; }
+.lv-mechanism .pane + .pane { border-color: rgba(255,255,255,.08); }
+.lv-mechanism .pane h2 { font: 500 17px var(--serif); }
+.lv-mechanism .ctl, .lv-mechanism .read { border-color: rgba(255,255,255,.08); }
+.lv-mechanism .read { font: 500 17px/1.5 var(--serif); color: #f1e7d4; }
+.lv-mechanism .read small { color: #aebbd0; font-family: var(--sans); }
+.lv-mechanism .seg { border-color: rgba(255,255,255,.18); }
+.lv-mechanism .seg button[aria-pressed=true] { background: #f1e7d4; color: #0c1628; }
+
+/* Model: an instrument. Ink on a grid, your point, walls */
+.lv-model { background: var(--panel); }
+.fig { padding: 14px 18px 6px; }
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--line); }
+.card { padding: 12px 18px; display: grid; gap: 4px; }
+.card + .card { border-left: 1px solid var(--line); }
+.card .row { display: flex; justify-content: space-between; gap: 10px; font-size: 13.5px; color: var(--muted); }
+.card .row b { font: 600 14px var(--mono); color: var(--ink); white-space: nowrap; }
+.card .row b.bad { color: var(--bad); }
+
+/* Real: a tool's own canvas. Dense, exact, plain; dark in both themes */
+.lv-real { background: #15181c radial-gradient(#2a3038 .7px, transparent .8px) 0 0 / 10px 10px; color: #cfd6de; border-color: #23282f; font-family: var(--mono); }
+.lv-real .pane + .pane, .lv-real .ctl, .lv-real .read { border-color: #262b32; }
+.lv-real .pane h2 { font: 600 13px var(--mono); }
+.rec { display: grid; gap: 2px; padding: 8px 0; border-top: 1px dashed #2c323a; font-size: 12px; }
+.rec .v { font-size: 13.5px; color: #eef2f6; }
+.rec .s { color: #8a96a3; } .rec a { color: #8fb8ff; }
+.rec.no .v { color: #6d7884; }
+.sum { margin-top: 8px; padding-top: 8px; border-top: 1px solid #3a414a; font-size: 13px; color: #57d38c; }
+.lv-real input[type=number] { width: 150px; background: #0e1013; border: 1px solid #333a42; border-radius: 6px; padding: 6px 8px; font: 13px var(--mono); color: #eef2f6; }
+.lv-real .read { font: 400 13.5px/1.6 var(--mono); }
+.lv-real .read small { color: #8a96a3; }
+.lv-real .seg { border-color: #333a42; } .lv-real .seg button[aria-pressed=true] { background: #cfd6de; color: #15181c; }
+.lv-real label { color: #cfd6de; }
+
+/* System: an ensemble. Many translucent histories; time runs left to right */
+.lv-system { background: var(--panel); }
+
+@media (max-width: 720px) {
+  .panes, .cards { grid-template-columns: 1fr; }
+  .pane + .pane, .card + .card { border-left: 0; border-top: 1px solid var(--line); }
+  .lv-mechanism .pane + .pane { border-top-color: rgba(255,255,255,.08); }
+  .lv-real .pane + .pane { border-top-color: #262b32; }
+  .levels button { padding: 8px 12px; font-size: 13px; }
+  .top { padding-top: 22px; }
+}
