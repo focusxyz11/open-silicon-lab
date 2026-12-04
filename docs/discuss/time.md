@@ -35,10 +35,11 @@ flowchart LR
   Q -.-|"the factory's months against the doubling"| R0(["The next Moore's law"])
   Q -.-|"slower steps that waste less"| R1(["Fight or use physics"])
   Q -.-|"what time does to a copy that passed"| R2(["Perfect fails"])
+  Q -.-|"each generation builds the next"| R3(["Machines that build machines"])
   classDef q fill:#f0b44c,stroke:#c0720a,color:#1a1206
   classDef r fill:transparent,stroke-dasharray:4 3
   class Q q
-  class R0,R1,R2 r
+  class R0,R1,R2,R3 r
 ```
 
 **It meets** (each opens that question's thread):
@@ -46,6 +47,7 @@ flowchart LR
 - [The next Moore's law](https://github.com/focusxyz11/open-silicon-lab/discussions?discussions_q=label%3Aq%3Amoore): the factory's months against the doubling. *Chips get better every couple of years and a wafer takes months to make: how much of the pace does the factory's queue eat?*
 - [Fight or use physics](https://github.com/focusxyz11/open-silicon-lab/discussions?discussions_q=label%3Aq%3Aphysics): slower steps that waste less. *Could physical law do the computing for almost no energy, if it were given the time?*
 - [Perfect fails](https://github.com/focusxyz11/open-silicon-lab/discussions?discussions_q=label%3Aq%3Aperfect): what time does to a copy that passed. *A copy passes every test today: how long until time makes it fail, and can heat or rest repair it?*
+- [Machines that build machines](https://github.com/focusxyz11/open-silicon-lab/discussions?discussions_q=label%3Aq%3Aself): each generation builds the next. *Tools build chips and chips design the next tools: does each turn take less time, or more?*
 
 ## Meet it in the lab
 

@@ -36,10 +36,11 @@ flowchart LR
   Q -.-|"who can afford to make chips"| R1(["The next Moore's law"])
   Q -.-|"who decides what a chip is for"| R2(["Fixed or fluid"])
   Q -.-|"open records"| R3(["Trust without inspection"])
+  Q -.-|"what is left when the machine walks the thread"| R4(["Machines that build machines"])
   classDef q fill:#f0b44c,stroke:#c0720a,color:#1a1206
   classDef r fill:transparent,stroke-dasharray:4 3
   class Q q
-  class R0,R1,R2,R3 r
+  class R0,R1,R2,R3,R4 r
 ```
 
 **It meets** (each opens that question's thread):
@@ -48,6 +49,7 @@ flowchart LR
 - [The next Moore's law](https://github.com/focusxyz11/open-silicon-lab/discussions?discussions_q=label%3Aq%3Amoore): who can afford to make chips. *If every new generation costs more to make, how many people will still be able to make chips at all?*
 - [Fixed or fluid](https://github.com/focusxyz11/open-silicon-lab/discussions?discussions_q=label%3Aq%3Aline): who decides what a chip is for. *Who decides what a chip is for, and what happens when the job changes after it is made?*
 - [Trust without inspection](https://github.com/focusxyz11/open-silicon-lab/discussions?discussions_q=label%3Aq%3Atrust): open records. *Would open records of how a chip was designed and made be enough to trust it?*
+- [Machines that build machines](https://github.com/focusxyz11/open-silicon-lab/discussions?discussions_q=label%3Aq%3Aself): what is left when the machine walks the thread. *If a machine can design, make and test the next machine, what is left for people to do?*
 
 ## Meet it in the lab
 
