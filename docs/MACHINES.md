@@ -40,7 +40,7 @@ means the community's record (the ledger), so it is not used here.
 | The engine: the grammar's check, a need's rules, the score, the agent | `src/engines/machine.js`, `tests/machine.test.mjs` |
 | The place: the machine as a live block diagram, its layers, the agent's front, a challenge per need | `src/v2/machines.js`, `#/machines/<need>`, `#/machines/<need>/do`, `#/machines/<need>/<layer>` |
 | The front, one drawing shared with two lenses meeting (#315) | `src/v2/front.js` |
-| The challenges: two goals per need | `GOALS` in `src/data/blocks.js`; `play`, `bestFor`, `goalMisses` in `src/engines/machine.js` |
+| The challenges: two goals per need | `GOALS` in `src/data/blocks.js`; `play`, `bestFor`, `goalMisses`, `goalVerdict` in `src/engines/machine.js` |
 | The ways in | the Lab's card on the island; the blueprint's stations (`src/data/blueprint.js`) and the map of stations (`src/data/stationmap.js`) |
 | The browser check | `scripts/smoke.mjs`, section `machines` |
 
@@ -83,6 +83,14 @@ machine wins. The first goal is always to keep the need's rules with the least e
 hearing aid, the wildfire sensor and the radio: a try within a week; the rover: its guide exact too). The engine
 checks it (`play`): the least energy is worked out over every plan in every place, as the agent tries them, counting
 only what is shown, so the scoring is unchanged. Goals won are kept in this browser only.
+
+Each need's challenge is played at turn `niche` of the main thread (`turn: 'niche'` on `NEED_CHALLENGES`, #853). It is
+judged by this engine, not `src/engines/spec.js`, which compares implementations of one spec and holds no need. In Do the
+verdict is drawn both ways (#796, `goalVerdict`): what holds the machine stands as a wall, one at a time (a grammar rule,
+a rule of the need, the goal's own rule, or energy above the least), in the panel, on the part it holds or on its meter;
+each figure (energy, parts that can change, parts exact, days a try) is set against today's machine (`startPlan`): red
+when more than 5% worse (`WORSE`, the stack's), green when better. A win is never hidden: the wall goes, the win shows,
+and what it paid stays red. The Map's turn mark opens the first need not yet won (#906).
 
 **A need won is a challenge won (#674).** Each need's challenge is one of the game's challenges, declared beside the
 goals (`NEED_CHALLENGES` in `src/data/blocks.js`: its id, `machine-<need>`, the need, the question it opens and the
