@@ -1,7 +1,8 @@
 /* The lattice (#411): the Map's second arrangement (#/log/lattice[/<path>]). Across, kinds of matter; up, layers from
    physics to intelligence. Each cell lists what the lab has there (its challenges, levels and pages, read from the
    lab's own data by id), says whether the thing is real elsewhere (a fact with its source) or still open, or that this
-   matter climbs past the layer. One of six paths can be lit at a time: its cells numbered, the things of the lab it
+   matter climbs past the layer: because it learns without gates, or because its physics does the layer's work
+   directly, shown with the facts that say so (#888). One of six paths can be lit at a time: its cells numbered, the things of the lab it
    passes lit, and a wire drawn from cell to cell in the gutters between them. On a narrow screen it is one column of
    matter at a time. The data is src/data/lattice.js; the Map (src/v2/glue/pages.js) draws it and keeps its state.
    One ladder (#450, docs/PATH.md "How it joins the lab"): not a picture of its own but an arrangement of Your stack's
@@ -132,6 +133,10 @@ export function latticeHtml(o) {
       (chs.length > SHOW ? '<details class="lat-more"><summary>' + esc(t('page.lat.more', { n: chs.length - SHOW })) + '</summary><ul class="lat-ch">' + chs.slice(SHOW).join('') + '</ul></details>' : '');
     if (lvs.length) h += '<p class="lat-lv"><span>' + esc(t('page.lat.levels')) + '</span> ' + lvs.join(' ') + '</p>';
     h += gos.join('');
+    /* passed by because the physics does the layer's work directly (#888): said first, then the facts that show it, then
+       the cell's question, which stays open */
+    const direct = c.how === 'direct', q = 'page.lat.q.' + key;
+    if (direct) h += '<p class="lat-past"><span class="lat-tag">' + esc(t('page.lat.past')) + '</span> ' + esc(t('page.lat.pastDirect')) + '</p>';
     if (c.real.length) h += '<div class="lat-real"><span class="lat-tag">' + esc(t('page.lat.real')) + '</span>' + c.real.map(factHtml).join('') + '</div>';
     const props = m === 'yours' ? (o.proposals || []).filter(p => layerOfGene(p.gene) === l) : [];
     if (props.length) h += '<div class="lat-prop"><span class="lat-tag">' + esc(t('page.lat.proposed')) + '</span><ul>' + props.map(p => '<li><b>' + esc(p.name) + '</b> <span class="small">' + esc(t('ar.gene.' + p.gene)) + ' · ' + esc(t('page.lat.by', { who: p.by })) + '</span> ' + (p.fact ? mark({ f: 'figures', fact: p.fact }) : statusMark('guess')) + '</li>').join('') + '</ul></div>';
@@ -141,11 +146,12 @@ export function latticeHtml(o) {
       Y.map(y => '<a class="lat-yr" href="' + esc(y.href) + '"><i aria-hidden="true"></i>' + esc(t(y.k === 'switch' ? 'page.lat.yourSwitch' : 'page.lat.yourRecipe')) + ' →</a>').join('') +
       T.map(x => '<a class="lat-tried" href="' + esc(x.href) + '" title="' + esc(t('page.lat.triedT')) + '">' + esc(t('page.lat.tried', { n: x.n })) + '</a>').join('') + '</div>';
     if (c.open) h += '<p class="lat-open"><span class="lat-tag">' + esc(t('page.lat.open')) + '</span> ' + esc(t(has('page.lat.q.' + key) ? 'page.lat.q.' + key : 'page.lat.q.' + m)) + '</p>';
-    if (c.past) h += '<p class="lat-past"><span class="lat-tag">' + esc(t('page.lat.past')) + '</span> ' + esc(t('page.lat.pastD')) + '</p>';
+    if (c.past && !direct) h += '<p class="lat-past"><span class="lat-tag">' + esc(t('page.lat.past')) + '</span> ' + esc(t('page.lat.pastD')) + '</p>';
+    if (direct && has(q)) h += '<p class="lat-open">' + esc(t(q)) + '</p>';
     /* on a phone, where one matter shows at a time, a lit cell leads on to the path's step in another matter */
     if (n) { const K = [...step.keys()], go = (k2, dir) => { const m2 = k2 && k2.split('.')[0]; return m2 && m2 !== m ? '<button type="button" class="lat-to ' + dir + '" data-latm="' + m2 + '" aria-label="' + esc(t('page.lat.stepTo', { n: step.get(k2), where: name(m2) + ' · ' + lname(k2.split('.')[1]) })) + '">' + (dir === 'prev' ? '← ' : '') + esc(name(m2)) + (dir === 'next' ? ' →' : '') + '</button>' : ''; };
       const nav = go(K[n - 2], 'prev') + go(K[n], 'next'); if (nav) h += '<p class="lat-nav">' + nav + '</p>'; }
-    const cls = ['lat-c', c.has.length ? 'k-has' : c.real.length ? 'k-real' : c.past ? 'k-past' : 'k-open', m !== m0 ? 'mo' : '', n ? 'lit' : '', Y.length ? 'mine' : ''].filter(Boolean).join(' ');
+    const cls = ['lat-c', c.has.length ? 'k-has' : c.past ? 'k-past' : c.real.length ? 'k-real' : 'k-open', m !== m0 ? 'mo' : '', n ? 'lit' : '', Y.length ? 'mine' : ''].filter(Boolean).join(' ');
     return '<div class="' + cls + '" data-cell="' + key + '" data-m="' + m + '" aria-label="' + esc(name(m) + ' · ' + lname(l)) + '">' + (n ? '<span class="lat-n" aria-label="' + esc(t('page.lat.step', { n })) + '">' + n + '</span>' : '') + h + '</div>';
   };
 

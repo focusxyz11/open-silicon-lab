@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { MATTERS, LAYERS, PLACED, PAGES, CELLS, PATHS, cellOf, cellKey, itemOf, pathCells } from '../src/data/lattice.js';
+import { MATTERS, LAYERS, PLACED, PAGES, CELLS, PATHS, PAST, cellOf, cellKey, itemOf, pathCells, passedBy } from '../src/data/lattice.js';
 import { CHALLENGES, INSIDE, PLACES } from '../src/v2/game.js';
 import { readWords } from '../scripts/words.mjs';
 
@@ -30,7 +30,9 @@ test('every cell is something: the lab\'s, real elsewhere with its source, open 
   for (const k of Object.keys(CELLS)) {
     assert.ok(KEYS.has(k), 'CELLS names ' + k + ', which is no cell');
     const c = CELLS[k];
-    assert.ok(Array.isArray(c) ? c.length : ['open', 'past'].includes(c), k + ': a list of facts, open or past');
+    const direct = c !== null && typeof c === 'object' && !Array.isArray(c);
+    if (direct) assert.ok(Object.keys(c).join() === 'past' && Array.isArray(c.past) && c.past.length, k + ': passed directly, by one fact or more');
+    else assert.ok(Array.isArray(c) ? c.length : ['open', 'past'].includes(c), k + ': a list of facts, open or past');
   }
   for (const m of MATTERS) for (const l of LAYERS) {
     const key = cellKey(m, l), c = cellOf(m, l);
@@ -44,6 +46,24 @@ test('every cell is something: the lab\'s, real elsewhere with its source, open 
   }
   /* not every matter climbs every layer, and that is part of the picture: neurons and DNA learn without gates */
   for (const m of ['neurons', 'molecules']) assert.ok(LAYERS.some(l => cellOf(m, l).past), m + ' passes a layer by');
+  /* why a layer is passed (#888): learning is the living matters' alone; anywhere else, the physics computes directly,
+     and only a fact whose kind was measured or refereed can say so, never a claim or a guess */
+  for (const m of MATTERS) for (const l of LAYERS) {
+    const c = cellOf(m, l);
+    assert.equal(c.past, PAST.includes(c.how), m + '.' + l + ': passed by, and why');
+    if (c.how === 'learns') assert.ok(['neurons', 'molecules'].includes(m), m + '.' + l + ': only living matter learns without gates');
+    if (c.how === 'direct') {
+      assert.ok(c.real.length, m + '.' + l + ': passed directly, so a fact shows it');
+      for (const id of c.real) assert.ok(['peer', 'reported'].includes(FACT[id].kind), id + ': measured or refereed, never a claim');
+    }
+    assert.deepEqual(passedBy(m).includes(l), c.past);
+    for (const h of PAST) assert.deepEqual(passedBy(m, h).includes(l), c.how === h);
+  }
+  /* light passes the switch and the gate (diffraction and interference do the sums); superconducting logic builds its
+     gates and stays open there, a fact or nothing */
+  assert.deepEqual(passedBy('light', 'direct'), ['switch', 'logic']);
+  assert.deepEqual(passedBy('superconductors'), []);
+  assert.deepEqual(passedBy('neurons', 'direct'), []);
   /* the last column is open, for a matter nobody has put in the lab yet */
   assert.equal(MATTERS[MATTERS.length - 1], 'yours');
   for (const l of LAYERS) assert.ok(cellOf('yours', l).open, 'yours.' + l + ' is open');

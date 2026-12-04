@@ -127,7 +127,8 @@ export const EFFECT = {
      carrier  matter: the lattice's column it is made of (src/data/lattice.js MATTERS); delay: its gates' delay against
               today's silicon gate (as today's, the prototype's guess; living neurons fire in milliseconds where a gate
               switches in picoseconds, about a million times slower); skips: the rungs it goes past without building them (neurons learn without gates:
-              the lattice marks those cells past), its contract handed up at the last of them
+              the lattice marks those cells past, learning; a rung passed because the physics computes directly is
+              on the lattice and the map, not here yet: see routeOf), its contract handed up at the last of them
      where    latency: seconds from the machine's cores to the memory they read (far: across the board; else beside it)
      told     stages: whether the chip's pipeline stages are yours to choose (a program, one instruction after another);
               otherwise it runs in one stage, laid out or wired once
@@ -386,29 +387,35 @@ export function allRecipes() {
    is read by the scores: they are not in tables(), so no season moves with them.
      route   the rungs it keeps (src/data/path.js RUNGS, bottom up): all seven for today's computer; fewer where its
              carrier's matter goes past a layer without building it, the lattice's cells marked past
-             (src/data/lattice.js passedBy; the rungs and layers are one ladder, LAYER). CARRY's skips say the same,
-             and tests/arch.test.mjs holds them to it. Only living neurons pass rungs today: no column marks a layer
-             past where the physics computes directly (light, p-bits, superconductors keep all seven), so that side
-             of the map is empty until a cell is marked past with a fact.
+             (src/data/lattice.js passedBy; the rungs and layers are one ladder, LAYER). A matter passes a layer for
+             one of two reasons (lattice.js PAST, #888): it learns without gates (living neurons: atom, machine, mind
+             kept), or its physics does the layer's work directly, marked only with a fact that shows it (light: the
+             switch and the gate passed, by diffraction and interference; superconducting logic builds its gates, and
+             p-bits have no column of their own, made in silicon, so both keep all seven). CARRY's skips are the
+             rungs passed by learning, which Your stack builds that way (src/engines/path.js), and tests/arch.test.mjs
+             holds them to it; a rung passed directly is on the map only, and the stack still builds it, until a new
+             season adopts it into CARRY (a change of the scores' tables, so of the print).
      set     when, and by whom, its structure is set (SETS, bottom up): 'people', once, by design; 'search', found by
              an AI or a search program (an entry made 'ai' or 'program': an agent's attempt or fork, #823); 'use', it
              changes while it runs: told by learning (its weights learned in its own cells, src/engines/mortal.js;
              settling into what it stores, src/engines/settle.js) or made of a matter that learns without gates (a
-             layer it passes by: the lattice's past is that matter learning). The last to set it counts: a recipe that
+             layer it passes by learning; a layer passed because the physics computes directly is set once, like a
+             gate: light's weights are set in its phase shifters or printed). The last to set it counts: a recipe that
              learns in use is 'use' whoever found it. A built recipe has no entry: 'people' unless it learns in use.
    Across the map, the rungs kept (seven at the left, fewer to the right); up, when the structure is set. Its top right,
    physics-native and self-evolving, is mostly empty: population.js mapOf counts it, nothing here fills it. */
 export const SETS = ['people', 'search', 'use'];
 /* who sets a structure by search: an AI alone or a program that searches (src/engines/ledger.js MADE) */
 export const SEARCH_MADE = ['ai', 'program'];
-/* the rungs a recipe's carrier goes past without building them, bottom up (none for today's computer) */
-export const passedOf = g => { const c = CARRY.carrier[normal(g).carrier]; const P = passedBy(c && c.matter); return RUNGS.filter(r => P.includes(LAYER[r])); };
+/* the rungs a recipe's carrier goes past without building them, bottom up (none for today's computer): all of them, or
+   only those passed for one reason (how: 'learns' or 'direct', src/data/lattice.js PAST) */
+export const passedOf = (g, how) => { const c = CARRY.carrier[normal(g).carrier]; const P = passedBy(c && c.matter, how); return RUNGS.filter(r => P.includes(LAYER[r])); };
 /* the rungs it keeps, bottom up */
 export const routeOf = g => { const P = passedOf(g); return RUNGS.filter(r => !P.includes(r)); };
 /* when its structure is set: from the recipe, and for an attempt from its ledger entry (its field made) */
 export function setOf(g, entry) {
   const r = normal(g);
-  if (r.told === 'learns' || passedOf(r).length) return 'use';
+  if (r.told === 'learns' || passedOf(r, 'learns').length) return 'use';
   return entry && typeof entry === 'object' && SEARCH_MADE.includes(entry.made) ? 'search' : 'people';
 }
 /* both coordinates at once, as the field and the port carry them */
