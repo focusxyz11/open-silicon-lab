@@ -228,8 +228,14 @@ export function machines(el, ctx) {
   }
 
   /* ---- the stage: the machine, its layer, and in Do the goal across the top ---- */
+  /* in Do, the engine's verdict on the goal (src/engines/machine.js goalVerdict, #796): the play, what holds it as a wall,
+     and its figures against today's machine. Worked out once a drawing */
   let PLAY = null;
-  const playNow = () => PLAY || (PLAY = M.play(id, view.plan, goals[view.goal]));
+  const verdictNow = () => PLAY || (PLAY = M.goalVerdict(id, view.plan, goals[view.goal]));
+  const playNow = () => verdictNow().play;
+  /* what holds it: the part its wall stands on, else the meter (energy, days, rules) */
+  const boundPart = () => { const b = view.mode === 'do' && verdictNow().binding; return b && b.part ? b.part : null; };
+  const boundMeter = () => { const b = view.mode === 'do' && verdictNow().binding; return !b ? null : b.by === 'energy' ? 'energy' : b.by === 'goal' && b.rule === 'days' ? 'days' : b.part ? null : 'rules'; };
   function badgeOf(p, m) {
     const f = view.plan[p.id], b = blockOf(p.block), L = view.layer;
     if (L === 'made') {
@@ -256,7 +262,7 @@ export function machines(el, ctx) {
     if ((need.exact || []).includes(p.id) || (doing && (goals[view.goal].exact || []).includes(p.id))) rules.push(['exact', !M.exact(f)]);
     const [bc, bt] = badgeOf(p, m);
     const style = 'left:' + ((c.x - L.bw / 2) / L.VW * 100).toFixed(2) + '%;top:' + ((c.y - L.bh / 2) / L.VH * 100).toFixed(2) + '%;width:' + (L.bw / L.VW * 100).toFixed(2) + '%';
-    return '<button type="button" class="mpart mbk ' + fam(f) + (bad ? ' bad' : '') + (view.sel === p.id ? ' on' : '') + (view.changed === p.id ? ' morph' : '') + '" data-mpart="' + p.id + '" data-mblock="' + b.id + '" style="' + style + '" aria-pressed="' + (view.sel === p.id) + '" aria-label="' + esc(partName(p.id) + ': ' + formName(f)) + '">' +
+    return '<button type="button" class="mpart mbk ' + fam(f) + (bad ? ' bad' : '') + (boundPart() === p.id ? ' mbound' : '') + (view.sel === p.id ? ' on' : '') + (view.changed === p.id ? ' morph' : '') + '" data-mpart="' + p.id + '" data-mblock="' + b.id + '" style="' + style + '" aria-pressed="' + (view.sel === p.id) + '" aria-label="' + esc(partName(p.id) + ': ' + formName(f)) + '">' +
       shapeSvg(f, b.id) + (tr ? '<span class="mbkt" title="' + esc(t('invent.status.' + tr)) + '">' + TRUTH[tr] + '</span>' : '') +
       (rules.length ? '<span class="mbkr">' + rules.map(([r, miss]) => '<span class="mrule r-' + r + (miss ? ' miss' : '') + '" title="' + esc(t('machines.ui.must.' + r)) + '">' + RULEMARK[r] + '</span>').join('') + '</span>' : '') +
       '<span class="mbkl"><b>' + esc(partName(p.id)) + '</b><span class="' + esc(bc) + '">' + esc(bt) + '</span></span></button>';
@@ -303,7 +309,7 @@ export function machines(el, ctx) {
   }
   function goalBarHtml() {
     const G = playNow(), g = goals[view.goal], s = G.m.score, rules = G.m.check.breaks.length + G.m.meets.misses.length + G.extra.filter(x => x.rule !== 'days').length;
-    const meter = (k, v, cls) => '<div class="mgm' + (cls ? ' ' + cls : '') + '"><span>' + esc(t('machines.do.m.' + k)) + '</span><b>' + esc(v) + '</b></div>';
+    const meter = (k, v, cls) => '<div class="mgm' + (cls ? ' ' + cls : '') + (boundMeter() === k ? ' mbound' : '') + '" data-mmeter="' + k + '"><span>' + esc(t('machines.do.m.' + k)) + '</span><b>' + esc(v) + '</b></div>';
     const daysNow = G.m.check.breaks.some(x => x.rule === 'fab') ? t('machines.ui.never') : days(s.daysHigh, s.daysHigh);
     return '<div class="mgoal" data-f2="goal">' + meter('energy', times(s.energy), G.won ? 'good' : G.ok ? '' : 'bad') + meter('best', times(G.best)) +
       meter('rules', rules ? t('machines.do.rulesN', { n: rules }) : t('machines.do.rulesOk'), rules ? 'bad' : 'good') +
@@ -351,10 +357,15 @@ export function machines(el, ctx) {
     if (view.mode === 'do') playNow().extra.forEach(x => list.push('<li class="bad">' + esc(t('machines.do.miss.' + x.rule, { part: x.part ? partName(x.part) : '' })) + '</li>'));
     if (m.check.ok) list.unshift('<li class="good">' + esc(t('machines.ui.grammarOk')) + '</li>');
     if (m.check.ok && m.meets.ok) list.push('<li class="good">' + esc(t('machines.ui.meetsOk')) + '</li>');
-    return '<section class="mscorebox"><div class="mscore"><div class="mread"><b>' + esc(span(s)) + '</b><span class="small">' + esc(t('machines.ui.energy')) + '</span></div>' +
-      '<div class="mread"><b>' + s.changes + ' / ' + s.parts + '</b><span class="small">' + esc(t('machines.ui.changes')) + '</span></div>' +
-      '<div class="mread"><b>' + s.exact + ' / ' + s.parts + '</b><span class="small">' + esc(t('machines.ui.exact')) + '</span></div>' +
-      '<div class="mread"><b>' + esc(days(s.daysLow, s.daysHigh)) + '</b><span class="small">' + esc(t('machines.ui.days')) + (s.tries ? ' · ' + esc(t('machines.ui.tries', { n: fmtNum(Math.round(s.tries)) })) : '') + '</span></div></div><ul class="mchecks">' + list.join('') + '</ul></section>';
+    /* in Do, each figure against today's machine (#796): worse by more than 5% red, better green, today's under it */
+    const V = view.mode === 'do' ? verdictNow() : null, fig = k => (V ? V.figures.find(f => f.id === k) : null);
+    const todayOf = (k, f) => (k === 'energy' ? times(f.today) : k === 'days' ? days(f.today, f.today) : f.today + ' / ' + s.parts);
+    const read = (k, v, label) => { const f = fig(k), cl = f && f.change === 'worse' ? 'bad' : f && f.change === 'better' ? 'good' : '';
+      return '<div class="mread"' + (f ? ' data-mfig="' + k + '" data-change="' + f.change + '"' : '') + '><b' + (cl ? ' class="' + cl + '"' : '') + '>' + esc(v) + '</b><span class="small">' + label + '</span>' +
+        (f ? '<span class="small mtoday">' + esc(t('machines.do.today', { v: todayOf(k, f) })) + '</span>' : '') + '</div>'; };
+    return '<section class="mscorebox">' + (V ? '<p class="small muted mvs">' + esc(t('machines.do.vs')) + '</p>' : '') + '<div class="mscore">' + read('energy', span(s), esc(t('machines.ui.energy'))) +
+      read('changes', s.changes + ' / ' + s.parts, esc(t('machines.ui.changes'))) + read('exact', s.exact + ' / ' + s.parts, esc(t('machines.ui.exact'))) +
+      read('days', days(s.daysLow, s.daysHigh), esc(t('machines.ui.days')) + (s.tries ? ' · ' + esc(t('machines.ui.tries', { n: fmtNum(Math.round(s.tries)) })) : '')) + '</div><ul class="mchecks">' + list.join('') + '</ul></section>';
   }
   /* the front: every machine the agent found that no other beats, as a point (less energy to the left, more parts that
      can still change higher up, filled when every part is exact); today's best compromises the line through them; the
@@ -548,13 +559,23 @@ export function machines(el, ctx) {
   }
 
   /* ---- Do: the need's challenge, played on the picture ---- */
+  /* what holds the machine from the goal, one wall at a time (#796): a rule broken, a rule of the need or the goal missed,
+     or more energy than the least */
+  function wallHtml(b) {
+    const part = b.part ? partName(b.part) : '';
+    const say = b.by === 'rule' ? t('machines.rule.' + b.rule, { part }) : b.by === 'miss' ? t('machines.miss.' + b.rule, { part }) : b.by === 'goal' ? t('machines.do.miss.' + b.rule, { part })
+      : t('machines.do.wall.energy', { now: times(b.now), best: times(b.best) });
+    return '<div class="mbind" data-mbind="' + b.by + '"><span class="mbindw" aria-hidden="true"></span><p><span class="kicker">' + esc(t('machines.do.wall.k')) + '</span><b>' + esc(say) + '</b></p></div>';
+  }
   function doHtml() {
-    const G = playNow(), g = goals[view.goal];
+    const V = verdictNow(), G = V.play, g = goals[view.goal];
     return '<section class="mdo"><p class="kicker">' + esc(t('machines.do.k')) + '</p>' +
       '<div class="mgoals" role="tablist" aria-label="' + esc(t('machines.do.goals')) + '">' + goals.map((x, i) => '<button type="button" role="tab" data-mgoal="' + i + '" aria-selected="' + (i === view.goal) + '">' + esc(t('machines.do.goal', { n: i + 1 })) + (WON[goalKey(i)] ? ' <span class="mwonmark">✓</span>' : '') + '</button>').join('') + '</div>' +
       '<h2>' + esc(t('machines.do.' + g.id + '.t')) + '</h2><p class="small">' + esc(t('machines.do.' + g.id + '.d')) + '</p>' +
-      (G.won ? '<p class="small mdone"><b>' + esc(t('machines.do.won')) + '</b> ' + esc(t('machines.do.why.' + goalKey(view.goal))) + '</p>' + (view.goal < goals.length - 1 ? '<button type="button" class="btn primary" data-mgoal="' + (view.goal + 1) + '">' + esc(t('machines.do.next')) + '</button>' : '')
-        : '<p class="small muted mhint">' + esc(t('machines.do.hint.' + goalKey(view.goal))) + '</p>') + '</section>';
+      (G.won ? '<p class="small mdone"><b>' + esc(t('machines.do.won')) + '</b> ' + esc(t('machines.do.why.' + goalKey(view.goal))) + '</p>' +
+        (V.figures.some(f => f.change === 'worse') ? '<p class="small mpaid">' + esc(t('machines.do.paid')) + '</p>' : '') +
+        (view.goal < goals.length - 1 ? '<button type="button" class="btn primary" data-mgoal="' + (view.goal + 1) + '">' + esc(t('machines.do.next')) + '</button>' : '')
+        : wallHtml(V.binding) + '<p class="small muted mhint">' + esc(t('machines.do.hint.' + goalKey(view.goal))) + '</p>') + '</section>';
   }
 
   let wasVertical = narrow();

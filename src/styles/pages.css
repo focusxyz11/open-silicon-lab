@@ -517,6 +517,20 @@ textarea.fcode { width: 100%; min-height: 110px; resize: vertical; box-sizing: b
 .mach .mdone { color: var(--good); }
 .mach .mdo .btn { justify-self: start; }
 .mach .mhint { padding-left: 10px; border-left: 3px solid var(--warm); }
+/* the verdict both ways (#796, #853): what holds the machine stands as a wall (in the panel, on its part or its meter),
+   and each figure against today's machine is red when worse, green when better; a win is never hidden by either */
+.mach .mbind { display: grid; grid-template-columns: 9px minmax(0, 1fr); gap: 10px; }
+.mach .mbindw, .mach .mbk.mbound::before { border-radius: 3px; background: repeating-linear-gradient(135deg, var(--bad) 0 4px, color-mix(in srgb, var(--bad) 30%, transparent) 4px 8px); }
+.mach .mbind p { margin: 0; display: grid; gap: 2px; }
+.mach .mdo .mbind .kicker { color: var(--bad); }
+.mach .mbind b { font-weight: 600; font-size: 14.5px; line-height: 1.35; }
+.mach .mbk.mbound::before { content: ''; position: absolute; top: -4px; bottom: -4px; left: -11px; width: 7px; }
+.mach .mgm.mbound { box-shadow: inset 5px 0 0 var(--bad); }
+.mach .mvs { margin: 0 0 8px; }
+.mach .mread .mtoday { font-size: 12px; }
+.mach .mread b.good { color: var(--good); }
+:root[data-theme=light] .mach .mread b.good { color: color-mix(in srgb, var(--good) 55%, var(--ink)); }
+.mach .mpaid { color: var(--muted); }
 @media (prefers-reduced-motion: reduce) { .mach .mbk.morph .mbks, .mach .mstage.mwin, .mach .mworld path, .mach .mbk.f-liquid .pf { animation: none; } .mach .mbk { transition: none; }
 }
 
