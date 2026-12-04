@@ -220,8 +220,11 @@ export function instrument(q, level) {
   const m = run(q, level);
   /* how true its measures are: one mark, tapped for what it means here (#325) */
   return '<div class="lpinst" data-lpinst="' + q + '" data-lplevel="' + esc(level) + '"><p class="fidrow">' + fidMark(LENSES[q]) + '</p>' + keyHtml(q) + controlHtml(q) + '<div class="lpms">' + measuresHtml(q, m) + '</div>' +
-    (q === 'dig' ? scopeHtml(m) : q === 'human' ? layoutsHtml(m) : q === 'eff' && m.served ? rivalHtml(m) : '') + '</div>';
+    (q === 'dig' ? scopeHtml(m) : q === 'human' ? layoutsHtml(m) : q === 'eff' && m.served ? rivalHtml(m) : q === 'physics' && m.cim ? cimNote(m.cim) : '') + '</div>';
 }
+/* the mark (#909) under Fight or use physics and the fork memory that computes: what the answers off with heat stand on,
+   a measured array's spread between cells and a guessed room error (src/engines/lens.js cimSigma) */
+const cimNote = S => '<p class="small muted lpdrawn" data-lpcim>' + esc(t('lp.physics.cim', { pp: fmtNum(+(S.perK * 1000).toPrecision(1)), room: fmtNum(+(S.room * 100).toPrecision(2)) })) + '</p>';
 
 /* Efficiency where it lives but has no plan to paint (the data centre, its rack and board, the chip): no control and no
    layer, only the energy of one answer both ways, its two models side by side (#669), today's, before any step */
@@ -446,7 +449,7 @@ function pairBody(a, b, level) {
   const split = range(k, 'split', STEPS.split, Math.round(S.split * 20), t('lp.fork.slo'), t('lp.fork.shi'), t('lp.fork.split'), t('lp.fork.at', { v: pct(S.split) }));
   if (k === 'copy.physics') { const Fk = memoryFork(F, S.celsius), row = (id, f) => '<span>' + esc(t('lp.fork.' + id)) + '</span><span class="n">' + esc(f(Fk.exact[id])) + '</span><span class="n">' + esc(f(Fk.computes[id])) + '</span>';
     return '<div class="lptwo"><span></span><span class="hd">' + esc(t('lp.fork.exact')) + '</span><span class="hd">' + esc(t('lp.fork.computes')) + '</span>' +
-      row('energy', v => t('lp.pj', { v: fmtNum(v) })) + row('off', v => t('lp.pct', { v: pct(v) })) + row('copied', v => t('lp.pct', { v: fmtNum(v) })) + '</div>' + split + hot; }
+      row('energy', v => t('lp.pj', { v: fmtNum(v) })) + row('off', v => t('lp.pct', { v: pct(v) })) + row('copied', v => t('lp.pct', { v: fmtNum(v) })) + '</div>' + split + hot + cimNote(Fk.cim); }
   const side = q => { const m = run(q, level); return '<div class="lpside"><p class="kicker">' + esc(t('frame.q.' + q)) + '</p>' + (PAIRS[k] ? '' : '<p class="fidrow">' + fidMark(LENSES[q]) + '</p>') + MODELS[q].measures.map(id => meter(t('lp.' + q + '.m.' + id), unit[id](m.measures[id], q))).join('') + '</div>'; };
   return '<div class="lpsides">' + side(P.a) + side(P.b) + '</div>' + split;
 }

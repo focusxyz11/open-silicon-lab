@@ -7,7 +7,7 @@ import './ledger.setup.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { FIDS, rankOf, STATUS_MAX, ENGINES, LABS, KINDS, labFid, LEVELS, LENSES, PAIRS, FRONTS, GUESSES, WORLD_GUESSES, TIERS_GUESSES, LISTEN_GUESSES } from '../src/data/fidelity.js';
+import { FIDS, rankOf, STATUS_MAX, ENGINES, LABS, KINDS, labFid, LEVELS, LENSES, PAIRS, FRONTS, GUESSES, WORLD_GUESSES, TIERS_GUESSES, LISTEN_GUESSES, CIM_GUESSES } from '../src/data/fidelity.js';
 import { CHALLENGES } from '../src/v2/game.js';
 import { WORLDS } from '../src/data/weave.js';
 import { MODELS } from '../src/engines/lens.js';
@@ -189,4 +189,16 @@ test('Listen\'s THETA is a guess of its own, in its range, taken as a what-if', 
   assert.equal(L.voices('hot').assumed, null, 'no what-if, nothing assumed');
   assert.deepEqual(L.voices('hot', 'block', { 'listen-theta': 99 }).assumed, { 'listen-theta': g.range[1] }, 'held to its range');
   assert.ok(L.voices('hot', 'block', { 'listen-theta': g.range[0] }).hum.celsius < L.voices('hot').hum.celsius, 'a cooler block, as a what-if');
+});
+
+/* the analog array's guess (#909): how far each cell starts off its weight at room temperature, in a table of its own,
+   by lens, its value in its range; physics() takes it as a what-if (tests/lens.test.mjs holds the rest) */
+test('the analog array\'s room error is a guess of its own, by lens, in its range', async () => {
+  const L = await import('../src/engines/lens.js'), { ASSUMES } = await import('../src/engines/path.js');
+  assert.deepEqual(Object.keys(CIM_GUESSES), ['cim-room']);
+  const g = CIM_GUESSES['cim-room'];
+  assert.equal(g.status, 'guess'); assert.equal(g.by, 'lens'); assert.ok(ENGINES[g.by]); assert.equal(typeof L[g.at], 'number', g.at + ' is an export of lens.js');
+  assert.ok(g.range[0] < L[g.at] && L[g.at] < g.range[1], 'the value lies in its range');
+  for (const T of [GUESSES, WORLD_GUESSES, TIERS_GUESSES, LISTEN_GUESSES]) assert.ok(!('cim-room' in T), 'in no other table');
+  assert.ok(!ASSUMES.includes('cim-room'), 'not a parameter of the carry');
 });

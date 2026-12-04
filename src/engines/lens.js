@@ -17,6 +17,7 @@ import { evaluate, fleet, rng as mrng, SHARES } from './mortal.js';
 import { CIM_ERR } from './bits.js';
 import { CIM_TOLERANCE } from './paradigms.js';
 import { ni } from './dope.js';
+import { CIM_GUESSES } from '../data/fidelity.js';
 import * as Bench from './bench.js';
 import { model as chipModel, START as CHIP, CLOCKS } from './chip.js';
 import { build, solutionOf } from './design.js';
@@ -103,17 +104,41 @@ export function digital(F, noise = 0) {
 
 /* ---- Fight or use physics: the same sums done two ways as the block runs hotter. Fight: digital sums with check bits
    on every word (72 bits kept for 64), the margins hold, no answer is off. Use: the memory array adds with currents
-   (compute in memory), far cheaper per sum, but hot silicon leaks: its own carriers grow with temperature (ni, from
-   the semiconductor engine, src/engines/dope.js), the cells' leakage with them, and the noise of a current as its
-   square root, starting from the lab's compute-in-memory error at room temperature. Control: how hot it runs (°C). */
+   (compute in memory), far cheaper per sum, but every cell is a little off its weight, and heat spreads them further
+   (cimSigma, below). Control: how hot it runs (°C). */
 export const HOT = [25, 45, 65, 85, 105];
 const ARRAY = 16, ADC = 8, CHECK = 72 / 64, ROOM = 298.15;
-export function physics(F, celsius = 25) {
-  const T = celsius + 273.15, sigma = CIM_ERR * Math.sqrt(ni(T) / ni(ROOM)), E = cimEnergy(ARRAY, ARRAY, ADC), sums = ARRAY * ARRAY;
+
+/* The analog array's error with heat (#909). It once grew as the drawn noise does (the lab's compute-in-memory error
+   grown with silicon's own carriers, dope.js ni: about twelve times by 105 °C), a drawing's exaggeration read as a
+   result. Now, as for the clean-1 chain (#878, docs/ONE-WORLD.md §4: an Intuition picture never feeds a result):
+   - heat: a resistive memory cell's conductance moves with temperature, R(T) = R0 (1 + Tα (T − T0)), and no two cells
+     move alike. In a measured HfOx RRAM array the cells of the low conductance range share Tα ≈ −0.004 per kelvin,
+     spread between cells by a coefficient of variation of 5.48% (Xu et al. 2021, facts.json leak2-rram-tc). The shift
+     they share is the same for every cell, so one scale for the whole array takes it out (Boybat-Kara et al., IEDM
+     2021, for phase-change arrays, leak2-array-scale; Xu et al. compensate it by a current): what heat leaves is the
+     spread, σ_Tα × ΔT, about a fifth of a percent of each weight for every ten degrees.
+   - at room temperature each cell starts a little off its weight (programming and relaxation): the lab's own 2%
+     (CIM_ROOM, bits.js CIM_ERR), a marked guess with a range (src/data/fidelity.js CIM_GUESSES cim-room), taken as a
+     what-if.
+   The two are independent, so their squares add. Hotter, a few more answers are off; it is the room's error, not the
+   heat, that puts most of them off, and the cells' shared shift would put every one off without the array's scale. */
+export const CIM_TC = 0.004, CIM_TC_CV = 0.0548, CIM_ROOM = CIM_ERR;
+export const CIM_FACTS = ['leak2-rram-tc', 'leak2-array-scale'];
+const heldCim = v => { const r = CIM_GUESSES['cim-room'].range; return Number.isFinite(v) ? Math.max(r[0], Math.min(r[1], v)) : null; };
+/* each cell's error, as a share of its weight, at a temperature: the room's and the heat's spread, with each part, the
+   spread a kelvin adds (perK), the shift the array's scale takes out (a share of every weight) and what was assumed */
+export function cimSigma(celsius = 25, assume = {}) {
+  const set = heldCim(assume && assume['cim-room']), room = set ?? CIM_ROOM, dT = celsius - (ROOM - 273.15), perK = CIM_TC * CIM_TC_CV;
+  const heat = perK * Math.abs(dT);
+  return { sigma: Math.sqrt(room * room + heat * heat), room, heat, perK, shift: CIM_TC * Math.abs(dT), assumed: set == null ? null : { 'cim-room': set } };
+}
+export function physics(F, celsius = 25, assume = {}) {
+  const S = cimSigma(celsius, assume), sigma = S.sigma, E = cimEnergy(ARRAY, ARRAY, ADC), sums = ARRAY * ARRAY;
   /* answers off: of 40 products through the array, the share off by more than the lab's tolerance */
   const r = rng(5), W = Array.from({ length: ARRAY }, () => Array.from({ length: 8 }, () => r() * 2 - 1));
   let off = 0; for (let k = 0; k < 40; k++) { const x = Array.from({ length: ARRAY }, () => r()); if (crossbar(W, x, { sigma, adcBits: ADC, seed: k + 1 }).err > CIM_TOLERANCE) off++; }
-  return { celsius, sigma, measures: { fight: round(E.digital / sums * CHECK, 2), use: round(E.analog / sums, 2), off: off / 40 } };
+  return { celsius, sigma, cim: S, facts: CIM_FACTS, assumed: S.assumed, measures: { fight: round(E.digital / sums * CHECK, 2), use: round(E.analog / sums, 2), off: off / 40 } };
 }
 
 /* ---- Only humans: who made each part. A program draws layouts of your design, every one right (the same cells, the
@@ -265,10 +290,12 @@ function defaultFacts() { return factsOf('block'); }
 /* A fork: Brain or copy and Fight or use physics at the block, "memory that computes". The same block built two
    ways: exact bits in an array, sums done by gates with check bits; or the numbers kept in the cells themselves,
    sums made by currents meeting on a wire. Both from the engines: energy per sum and answers off (physics), and how
-   well a copy on a new chip answers (Brain or copy, all of the memory in the cells). Control: how hot it runs. */
-export function memoryFork(F = defaultFacts(), celsius = 25) {
-  const P = physics(F, celsius), C0 = brainCopy(F, 0), C1 = brainCopy(F, 1);
-  return { celsius, exact: { energy: P.measures.fight, off: 0, copied: C0.measures.copied }, computes: { energy: P.measures.use, off: P.measures.off, copied: C1.measures.copied } };
+   well a copy on a new chip answers (Brain or copy, all of the memory in the cells). Control: how hot it runs. Its
+   answers off are physics()'s, so its error with heat is a measured array's spread on a guessed room error (cimSigma,
+   #909), never the drawn noise; cim says which part is which. */
+export function memoryFork(F = defaultFacts(), celsius = 25, assume = {}) {
+  const P = physics(F, celsius, assume), C0 = brainCopy(F, 0), C1 = brainCopy(F, 1);
+  return { celsius, cim: P.cim, facts: P.facts, assumed: P.assumed, exact: { energy: P.measures.fight, off: 0, copied: C0.measures.copied }, computes: { energy: P.measures.use, off: P.measures.off, copied: C1.measures.copied } };
 }
 
 /* A chain: Fight or use physics and Digital meets physical, "making a clean 1". Heat shakes the charge on a wire, the

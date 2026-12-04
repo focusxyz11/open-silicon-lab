@@ -240,6 +240,17 @@ export const LISTEN_GUESSES = {
   'listen-theta': GUESS('listen', 'THETA', [0.2, 1])
 };
 
+/* the analog array's own guess (#909, src/engines/lens.js cimSigma): how far each memory cell starts off its weight at
+   room temperature, the figure Fight or use physics and the fork memory that computes lean on that no fact backs here.
+   Its growth with heat is not a guess (a measured array's spread, facts.json leak2-rram-tc). Beside GUESSES, not in it:
+   not a parameter of the carry. physics(F, celsius, assume) and memoryFork take it as a what-if, held to its range */
+export const CIM_GUESSES = {
+  /* each cell's error as a share of its weight (lens.js CIM_ROOM, the lab's 2%, bits.js CIM_ERR): from a cell
+     verified many times (1%) to a tenth, about what one array measured after programming (NeuRRAM: relaxation's spread
+     about 2 µS of a 40 µS range after three rounds, 3.87 µS at its worst state, facts.json leak2-neurram-relax) */
+  'cim-room': GUESS('lens', 'CIM_ROOM', [0.01, 0.1])
+};
+
 /* a fork's trait effects computed by an engine, by gene.option (src/engines/arch.js EFFECT, effectFid): the stacked
    shape's energy and ruggedness are the tiers lab's model (src/engines/tiers.js stackShape, #482), read since season 2;
    every other option's are the architecture engine's own choices, a guess */

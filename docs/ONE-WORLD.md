@@ -263,7 +263,9 @@ someone who works in a fab. *Ensemble*: fabs around the world, capacity, a new f
   Listen (4 December 2026, the default after its deadline): the picture keeps its exaggeration, marked *drawn larger
   than life*, and only paints (`drawnNoise` in `src/engines/lens.js`); every step, number and click rate the engines
   give as a result is a real wire's, from sourced figures (`realNoise`: √(kT/C) on the block's shortest wire against
-  today's supply, `leak-*` in `facts.json`), or a marked guess (`LISTEN_GUESSES` in `src/data/fidelity.js`).
+  today's supply, `leak-*` in `facts.json`), or a marked guess (`LISTEN_GUESSES` in `src/data/fidelity.js`). The
+  analog array's error with heat (Fight or use physics, the fork memory that computes, #909) follows: a measured
+  RRAM array's spread between cells on a guessed room error (`cimSigma`, `leak2-*`, `CIM_GUESSES`), not the drawn noise.
 - **The future lives where results are emerging, claimed or unknown;** *Principle*, *Engineering* and *Ensemble* hold
   those honestly. *Exact* is a narrow, visible port to reality that checks what you invent, never a copy of today's
   industry (#879).
