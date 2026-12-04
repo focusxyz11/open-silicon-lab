@@ -5,6 +5,6 @@
 export default {
   name: 'settle', css: true,
   challenges: [
-    { id: 'settle', step: 'use', place: 'datacentre', at: 'atom', kind: 'settle', grows: 'way-settle', opens: 'strange.atom', growAt: 'lab', exp: 'strange-atom' }
+    { id: 'settle', step: 'use', place: 'datacentre', at: 'atom', kind: 'settle', grows: 'way-settle', opens: 'strange.atom', growAt: 'lab', exp: 'strange-atom', rung: 'atom', lens: 'physics' }
   ]
 };

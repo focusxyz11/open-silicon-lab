@@ -20,7 +20,7 @@ import { questionOf } from '../../engines/frame.js';
 import { EXPERIMENTS, levelsOf } from '../../engines/experiments.js';
 import { askOf } from '../read.js';
 import { RUNG_LENS } from '../../data/frame.js';
-import { RUNGS, rungName } from './model.js';
+import { RUNGS, rungName, todayOf } from './model.js';
 import { unOn } from '../../engines/way.js';
 import { stackOf } from '../../engines/path.js';
 import { designNow, SKEY } from '../studio/now.js';
@@ -84,7 +84,8 @@ export function wear(V, host, view, o = {}) {
       const S0 = seenOf(view, sh, k), figs = S0.figs, dead = S0.dead, f = S0.fid;
       const line = dead ? t('sk.card.dead') : S0.why ? S0.why : t(k === 'mind' ? 'sk.card.mind' : 'sk.card.rung', { way: S0.way || rungName(k), up: k === 'mind' ? '' : rungName(RUNGS[RUNGS.indexOf(k) + 1]).toLowerCase(), figs: figs.slice(0, 2).map(x => (x[1] ? x[1] + ' ' : '') + x[0]).join(', ') });
       h += '<p class="line">' + esc(line) + '</p>' + R;
-      if (figs.length) h += '<dl class="sk-figs">' + figs.map(x => '<dt>' + esc(x[0]) + '</dt><dd' + (x[2] ? ' class="bad"' : '') + '>' + esc(x[1]) + '</dd>').join('') + '</dl>';
+      /* a rung below Computed shows its ratio to today's computer, today's own value once beside it, rough (#896) */
+      if (figs.length) h += '<dl class="sk-figs">' + figs.map(x => '<dt>' + esc(x[0]) + '</dt><dd' + (x[2] ? ' class="bad"' : '') + '>' + esc(x[1]) + (x.today ? ' <small class="sk-today">' + esc(todayOf(x)) + '</small>' : '') + '</dd>').join('') + '</dl>';
       /* where its numbers come from (#751, src/v2/stack/source.js): the parts they are read off, by id, and the model
          that carries them, its card carrying the rung's mark; the lab's sketch of another recipe is made of no design */
       if (!dead) {
@@ -143,10 +144,11 @@ export function wear(V, host, view, o = {}) {
     if (crumbs) crumbs.innerHTML = F.path.slice(first ? 2 : 1).map((p, i) => (i ? '<span aria-hidden="true">›</span>' : '') + (p.href ? '<a href="' + esc(p.href) + '">' + esc(p.label) + '</a>' : '<b>' + esc(p.label) + '</b>')).join('');
     if (first && crumbs) crumbs.insertAdjacentHTML('afterbegin', '<a href="#/">' + esc(t('frame2.backFirst')) + '</a><span aria-hidden="true">›</span>');
   }
-  /* the ladder alone: the genes and the dock (fifty years of polish, the agents) wait one step away */
+  /* the ladder alone: the genes and the dock (fifty years of polish, the agents, on Every attempt) wait one step away */
   const parts = () => [host.querySelector('.sk-genes'), host.querySelector('.sk-dock')].filter(Boolean);
   const showWhole = on => { parts().forEach(p => { p.style.display = on ? '' : 'none'; }); again(); };
-  el.addEventListener('click', e => { if (!e.target.closest('[data-skwhole]')) return; ladder = false; showWhole(true); look(); });
+  /* fifty years of polish stands on Every attempt (#896): the ladder's way to it opens the whole and goes there */
+  el.addEventListener('click', e => { if (!e.target.closest('[data-skwhole]')) return; ladder = false; showWhole(true); look(); location.hash = '#/stack/field'; });
   window.addEventListener('hashchange', () => { if (/^#\/stack(\/|$)/.test(unOn(location.hash))) return; if (first || ladder) { first = false; ladder = false; showWhole(true); file(); } });
   /* Do at a rung is its controls, whichever way it is asked for: the tab, the caption's Do, a goal of the stack's */
   el.addEventListener('click', e => {

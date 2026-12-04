@@ -4,6 +4,6 @@
 export default {
   name: 'latch', css: true,
   challenges: [
-    { id: 'latch', step: 'use', place: 'datacentre', at: 'gate', kind: 'latch', grows: 'way-latch', opens: 'think.gate', growAt: 'lab', exp: 'strange-gate' }
+    { id: 'latch', step: 'use', place: 'datacentre', at: 'gate', kind: 'latch', grows: 'way-latch', opens: 'think.gate', growAt: 'lab', exp: 'strange-gate', rung: 'gate', lens: 'emerge' }
   ]
 };

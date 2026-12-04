@@ -4,6 +4,6 @@
 export default {
   name: 'sensor', css: true,
   challenges: [
-    { id: 'sensor', step: 'use', place: 'phones', at: 'phone', kind: 'sensor', grows: 'phone-sensor', opens: 'scale.phoneboard', exp: 'life-watts' }
+    { id: 'sensor', step: 'use', place: 'phones', at: 'phone', kind: 'sensor', grows: 'phone-sensor', opens: 'scale.phoneboard', exp: 'life-watts', rung: 'machine', lens: 'body' }
   ]
 };

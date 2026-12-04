@@ -52,7 +52,7 @@ document is `content/time.md`, in the form of the eleven worlds but not one of t
 The seventeenth is the owner's wording, decided on 3 December 2026 (#863): *Machines that build machines* asks "Can a
 machine build a machine more complex than itself?", after von Neumann's question in his work on self-reproducing
 automata (lectures at Illinois 1949, the book edited by Burks 1966). Its document is `content/self.md`. Its card
-(`#/q/self`) waits for #865: until then the address behaves as for an id it does not know. Its questions from the field
+(`#/q/self`) came with #865 (below, in "Each lens repaints the picture"). Its questions from the field
 and meetings came with #864 (below, in "Where two lenses meet").
 
 ## How a question lives at a level
@@ -227,6 +227,24 @@ The plates are painted on the card's span of the world's time, widened down to a
 or use physics*, the pair climbs by time on the stack: a step lights once it is slower than a tick of the fastest
 clock when clocks stopped climbing (`PACES`), so on today's stack the chain lights from the block, where a sum takes
 longer than a tick; held with *Perfect fails*, it still climbs by the copies going wrong.
+
+**Machines that build machines** (#865) has its card (`#/q/self`): a row of 24 NAND gates builds a copy of itself from
+its description, and the copy the next, for sixty generations (`src/engines/generations.js`, tested). How rich a machine
+is, is computed: how many of twelve jobs some gate of it does, from "not a" (one gate) to the parity of three (eight),
+the nine logic tasks of the Avida experiments and three of three inputs, each job's fewest gates found by the engine's
+own search. The first machine is a person's design that does seven. Two hands: how often a part is copied wrong, and
+how many copies the test chooses from (one: no test). Copied with no mistake, every generation is the first; with
+mistakes and no test, the row grows poorer; a test among a few copies builds machines richer than the person's design;
+with too many mistakes even the test cannot hold it. True: von Neumann's threshold of complication and Thompson's
+circuit evolved in silicon. On your stack it repaints every plate by what set its structure
+(`src/engines/stacklens.js` `REPAINT`, last, so the pairs it meets keep their measure): the atom settles by itself,
+people draw the switch and the gate's cell, programs place the block's cells, and the chip, the machine and the mind are
+set by learning when your stack learns, else written by people (or fixed, the chip wired for one job); living matter
+grows every rung, and a rung an agent's fork set, kept, is the agent's. Held with *Trust without inspection* (a fork on
+how the stack is told) it paints both sides by it. It lives at no rung yet (every rung's levels hold six, and nothing
+filed under it has its home at the mind, which has room), so the repaint waits to be opened on the stack, and its
+`RISES` row (at the mind, when the stack learns, `{ gene: 'told', is: 'learns' }`) waits for a filing there: the owner's
+to decide.
 
 ## Holding two lenses
 

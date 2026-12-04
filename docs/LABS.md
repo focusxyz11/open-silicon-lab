@@ -53,12 +53,17 @@ A second picture (a curve beside the main drawing, the tones under a signal) sta
 
 ## Wiring a challenge
 
-1. **The declaration, `src/data/labs/<name>.js`:** `export default { name: '<name>', css: true, challenges: [...] }` (`css: true` only when the lab has a stylesheet). Each challenge is `{ id, step, place, at: '<level>', kind, grows: '<grow-id>', opens: '<stop key>', exp: '<experiment id>' }`:
+1. **The declaration, `src/data/labs/<name>.js`:** `export default { name: '<name>', css: true, challenges: [...] }` (`css: true` only when the lab has a stylesheet). Each challenge is `{ id, step, place, at: '<level>', kind, grows: '<grow-id>', opens: '<stop key>', exp: '<experiment id>' }`, then what it names (`turn`, `rung`, `lens`, below):
    - `step` is the stage of the loop its place stands at (the one the bar lights while it is played, `stageOfChallenge` in `src/engines/way.js`): a challenge at the phones' or the cars' island is `use`; one at the Lab, which stands at Open, counts for `design`. `tests/way.test.mjs` checks it.
    - `kind` is the lab's own (the player sends every challenge of that kind to `src/v2/labs/<name>.js`); two labs never share a kind, and the player's own kinds (`design`, `bet`, `chip`, `life`, `spot`) are not a lab's. (The six bets are the loop's own challenges, declared in `src/v2/loop.js` and opening a question of the field, but drawn by a lab file of their own, `src/v2/labs/bets.js`, which the player loads with the labs.)
    - `opens` is a stop at that level or the one beside it (`src/data/weave.js`), the question the challenge opens once won.
    - `exp` is the one experiment it puts a target on (`src/data/experiments/`), the one whose stops or levels match; the experiment's files are not touched.
    - `growAt` (when its growth stands at another place than the challenge's), `after` (where it stands in the loop's order, when not at the end) and `flag` (shown only with `?<flag>=1`) are there when needed. Each grow id must be unique.
+   - **Where it lives on the thread (the kernel test, #851):** every challenge names where it changes or shows your machine on the main thread (`docs/ONE-WORLD.md` §5), by one or more of these, each one the engines already compute, never a new link:
+     - `turn`: the turn of the main thread it plays (`TURNS` in `src/data/turns.js`; a challenge a turn lists in `by.challenges` names that turn, and only a played turn, not `shrink` or `walls`, can be named);
+     - `rung`: the rung of your stack its level stands on, as the Map places it (`rungOf(at)` in `src/engines/focus.js`; a challenge with no level names none);
+     - `lens`: its home question (filed first in step 3) when that question rises on your stack: it has a row in `RISES` (`src/data/frame.js`). Every challenge is filed under some question, so a lens that never rises names nothing of your machine.
+     A challenge that names none is a perspective: reached from the kernel, never a world of its own. It is listed once in `src/data/perspectives.js` with one line (`lab.persp.<id>`, `place.json`) for the owner to decide (keep quiet, fold in, or retire, on a named branch first). That list may only shrink, so a new lab names its place or is not added. `tests/kernel.test.mjs` checks all of it.
    - Then add the lab to `src/data/labs/index.js`: an import and its name at the end of `LABS`.
 2. **Words:** every visible word goes in `src/i18n/en/labs.json` under the lab's own prefix (a new prefix is added to the `labs` area in `AREAS`, `src/core/i18n.js`), read with `t('key')`.
    - A challenge needs `game.ch.<id>.t`, `.goal` and `.why` (in `core.json`: the bar and Your log name challenges before any view opens), plus `grow.<grow-id>` (in `place.json`).

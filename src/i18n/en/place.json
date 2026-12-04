@@ -347,6 +347,7 @@
  },
  "lab.reports": "Reported in the lab",
  "lab.reportsD": "The lab broken by the people using it: each calls for a fix until someone makes one.",
+ "lab.persp.halt": "The program nobody can judge: a limit every computer shares, whatever it is made of, played on the community's core. It shows no rung of your machine and no question your machine raises, so it stands beside the thread.",
  "follow.k": "Following",
  "follow.agent.k": "An agent, drawn by what is open",
  "follow.person.k": "Someone, drawn by what is open",

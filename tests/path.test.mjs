@@ -21,6 +21,7 @@ import * as LI from '../src/engines/litho.js';
 import * as FL from '../src/engines/fabline.js';
 import * as CH from '../src/engines/chip.js';
 import { AREA_FIXED } from '../src/engines/bet.js';
+import { PRINT_SHARE } from '../src/engines/stations.js';
 
 const FACTS = new Set(JSON.parse(readFileSync(new URL('../src/data/facts.json', import.meta.url), 'utf8')).facts.map(f => f.id));
 const depthsOf = id => WORLDS.find(w => w.id === id).depths;
@@ -103,7 +104,7 @@ test('below the lowest clean voltage, wrong answers rise at the gate, the block,
 });
 
 test('each rung is made of the rungs below: a rung\'s fine setting changes nothing beneath it', () => {
-  const other = { mat: 'ge', shape: 'gaa', mech: 'nc', V: 0.55, care: 0, lib: 'rich', metal: 'rugap', power: 'back', adder: 'look', vote: 1, regs: 8, tier: 'oxide', route: 'mono', cell: 'stt', stages: 5, ui: 2, bits: 2, format: 'mxfp4', pitch: 20, sink: 'silicon', print: 'multi', resist: 'dry' };
+  const other = { mat: 'ge', shape: 'gaa', mech: 'nc', V: 0.55, care: 0, lib: 'rich', metal: 'rugap', power: 'back', adder: 'look', vote: 1, regs: 8, tier: 'oxide', route: 'mono', cell: 'stt', stages: 5, ui: 2, bits: 2, format: 'mxfp4', pitch: 20, sink: 'silicon', print: 'multi', resist: 'dry', dose: 20 };
   /* the package's two (#500) bite where tiers are bonded and heat is shed: on the stacked shape, computing near its
      memory, the bonds once the heat is shed (on today's one die they change nothing, a test below) */
   const STACKED = { pitch: { sink: 'silicon' }, sink: {} }, gOf = k => (STACKED[k] ? Object.assign({}, A.TODAY, { shape: 'stack', where: 'near' }) : A.TODAY);
@@ -298,7 +299,9 @@ test('the line\'s care is a setting of the fab\'s engines, today\'s care their o
   }
 });
 
-test('the line\'s spread comes from the print, its specks from the air, its dies from the chip engine', () => {
+/* the specks (#885): the air's, with the print's share laid down again at the care's dose (today's resist), so they go as
+   the air's and as the dose against its sweet spot; at today's care, today's specks exactly */
+test('the line\'s spread comes from the print, its specks from the air and the print\'s dose, its dies from the chip engine', () => {
   const L0 = P.lineOf(D.EXAMPLE.care);
   assert.equal(L0.spread, 1); assert.equal(L0.pace, 1);
   assert.equal(L0.defects, CH.defectsOf(CH.START.gen), 'today\'s line has the chip engine\'s defects for today\'s process');
@@ -306,7 +309,8 @@ test('the line\'s spread comes from the print, its specks from the air, its dies
     const L = P.lineOf(c), print = LI.euv({ dose: D.CARE.dose[c] });
     close(L.spread, print.noisePct / LI.euv({ dose: LI.EUV_DEFAULTS.dose }).noisePct, c + ': the spread is the print\'s photon noise');
     close(L.pace, print.wph / LI.euv({ dose: LI.EUV_DEFAULTS.dose }).wph, c + ': the pace is the scanner\'s wafers an hour');
-    close(L.defects, CH.defectsOf(CH.START.gen) * FL.isoLimit(D.CARE.clean[c]) / FL.isoLimit(5), c + ': the specks go as the air\'s');
+    const D0 = CH.defectsOf(CH.START.gen), air = D0 * FL.isoLimit(D.CARE.clean[c]) / FL.isoLimit(5), dose = LI.doseDefects(D.CARE.dose[c]) / LI.doseDefects(LI.EUV_DEFAULTS.dose);
+    close(L.defects, air * (1 - PRINT_SHARE) + D0 * PRINT_SHARE * dose, c + ': the specks go as the air\'s, the print\'s share as its dose');
     const R = atCare(c), K = H(R, 'chip'), die = CH.dieOf(P.areaOf(K.gates, H(R, 'gate').switches), L.defects, L.pace);
     assert.deepEqual(R.fab, L, c + ': the carry carries its line');
     close(K.area, die.area, c + ': the die is its gates and its pads');

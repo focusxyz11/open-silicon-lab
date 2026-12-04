@@ -2,7 +2,7 @@
 export default {
   name: 'films', css: true,
   challenges: [
-    { id: 'etch', step: 'make', place: 'fab', at: 'etch', kind: 'etch', grows: 'fab-etch', opens: 'make.etch', exp: 'make-etch' },
-    { id: 'bottom', step: 'make', place: 'fab', at: 'deposit', kind: 'deposit', grows: 'fab-ald', opens: 'idea.deposit', exp: 'make-quick' }
+    { id: 'etch', step: 'make', place: 'fab', at: 'etch', kind: 'etch', grows: 'fab-etch', opens: 'make.etch', exp: 'make-etch', rung: 'switch', lens: 'perfect' },
+    { id: 'bottom', step: 'make', place: 'fab', at: 'deposit', kind: 'deposit', grows: 'fab-ald', opens: 'idea.deposit', exp: 'make-quick', rung: 'switch', lens: 'perfect' }
   ]
 };

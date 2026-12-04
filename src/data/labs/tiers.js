@@ -4,6 +4,6 @@
 export default {
   name: 'tiers', css: true,
   challenges: [
-    { id: 'tiers', step: 'use', place: 'datacentre', at: 'chip', kind: 'tiers', grows: 'lab-tiers', opens: 'scale.chip', growAt: 'lab', exp: 'scale-double' }
+    { id: 'tiers', step: 'use', place: 'datacentre', at: 'chip', kind: 'tiers', grows: 'lab-tiers', opens: 'scale.chip', growAt: 'lab', exp: 'scale-double', turn: 'fork', rung: 'chip', lens: 'geo' }
   ]
 };

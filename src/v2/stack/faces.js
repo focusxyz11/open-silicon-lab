@@ -12,7 +12,7 @@
    through the pen of pics.js, the left 170 kept clear for the rung's name. */
 import { t, fmtNum } from '../../core/i18n.js';
 import { FACES } from '../../data/path.js';
-import { A, P, fmtT, fmtN, oneIn, times, pct, rungName } from './model.js';
+import { A, P, fmtT, fmtN, oneIn, times, pct, rungName, measure as N, bound, roughMark, usd, X0 as TODAY } from './model.js';
 import { PIC } from './pics.js';
 import { DESIGNED } from '../material.js';
 
@@ -42,20 +42,34 @@ export function fidOf(R, rung, face) {
   return face === 'make' && m[rung] ? m[rung] : { f: 'idea', by: 'path' };
 }
 const mm2 = cm2 => (cm2 * 100).toFixed(cm2 < 0.1 ? 2 : 1) + ' mm²';
+/* the yield as made, the chip engine's (Computed): in tenths of a per cent when nearly every die is whole, so a dose
+   that kills a die in a thousand more is seen (#885) */
+const yieldOf = y => (y >= 0.9 && y < 0.9995 ? (y * 100).toFixed(1) + '%' : pct(y));
 /* the block's memory tier as the engine judged it (src/engines/tiers.js tierOf, kept by the carry on the block: more.tier),
    or null when the memory stands beside the chip; made or refused (ok), why, its making's heat and the back end's limit */
 export const tierOf = R => { const b = R && R.rungs && R.rungs.block, T = b && b.more && b.more.tier; return T && T.mat ? T : null; };
-/* what a face hands up or asks, in place of the plate's figures as used: [label, value, bad] */
+/* what a face hands up or asks, in place of the plate's figures as used: [label, value, bad]. On a face whose mark and
+   whose rung's mark are both below Computed, a measure is its ratio to today's computer's on the same face and step,
+   with today's own value rough (#896, model.js bound); the switch (Computed) keeps its figures on every face, as do the
+   faces the fab's engines compute (the switch's spread, the gate's specks, the chip's yield as made) */
+const FACE0 = new Map();
 export function figsOf(R, rung, face, k) {
+  const rows = figsExact(R, rung, face, k);
+  if (!rows.length || !roughMark(fidOf(R, rung, face)) || !roughMark(R.rungs[rung] && R.rungs[rung].fid)) return rows;
+  const key = rung + face + k;
+  if (!FACE0.has(key)) FACE0.set(key, figsExact(TODAY, rung, face, k));
+  return bound(rows, FACE0.get(key));
+}
+function figsExact(R, rung, face, k) {
   const f = faceAt(R, rung, face); if (f.none || f.fork || R.broken && R.rungs[rung].broken) return [];
   const r = R.rungs, F = R.fine, L = (id, v) => t('sk.ff.' + id, v);
   if (face === 'design') {
     if (rung === 'switch') { const s = r.switch.hands; return [[L('vt'), s.vt.toFixed(2) + ' V'], [L('drawn'), s.swing.toFixed(0) + ' mV'], [L('spreadD'), r.switch.more.designed.sigma.toFixed(0) + ' mV']]; }
-    if (rung === 'gate') { const G = r.gate.hands, per = r.chip.more.core ? r.chip.more.core.period : 0; return [[L('switches'), String(G.switches)], [t('sk.f.delay'), fmtT(G.delay)], per ? [L('perTick'), fmtNum(Math.round(per / G.delay))] : null].filter(Boolean); }
+    if (rung === 'gate') { const G = r.gate.hands, per = r.chip.more.core ? r.chip.more.core.period : 0; return [[L('switches'), String(G.switches)], N('gate.delay', t('sk.f.delay'), G.delay, fmtT), per ? N('gate.perTick', L('perTick'), per / G.delay, v => fmtNum(Math.round(v))) : null].filter(Boolean); }
     if (rung === 'block' && r.block.hands) { const B = r.block.hands, m = r.block.more, per = r.chip.more.core ? r.chip.more.core.period : B.aluDelay, sl = per - B.aluDelay;
-      if (k === 2) return [[L('gates'), fmtN(B.gates)], [L('memShare'), pct(m.memory.gates / B.gates)], [t('sk.f.read', { p: Math.round(100 * B.wireShare) }), fmtT(B.readDelay), B.wireShare > 0.2]];
-      return [[L('gates'), fmtN(B.gates)], [L('add'), fmtT(B.aluDelay)], [sl >= 0 ? L('spare') : L('late'), fmtT(Math.abs(sl)), sl < 0]]; }
-    if (rung === 'chip' && r.chip.hands) { const K = r.chip.hands; return [[L('gates'), fmtN(K.gates)], [L('area'), mm2(K.area)], [L('arranged'), t('ar.opt.shape.' + R.recipe.shape)]]; }
+      if (k === 2) return [[L('gates'), fmtN(B.gates)], [L('memShare'), pct(m.memory.gates / B.gates)], N('block.readDelay', t('sk.f.read', { p: Math.round(100 * B.wireShare) }), B.readDelay, fmtT, B.wireShare > 0.2)];
+      return [[L('gates'), fmtN(B.gates)], N('block.aluDelay', L('add'), B.aluDelay, fmtT), N(sl >= 0 ? 'block.spare' : 'block.late', sl >= 0 ? L('spare') : L('late'), Math.abs(sl), fmtT, sl < 0)]; }
+    if (rung === 'chip' && r.chip.hands) { const K = r.chip.hands; return [[L('gates'), fmtN(K.gates)], N('chip.area', L('area'), K.area, mm2), [L('arranged'), t('ar.opt.shape.' + R.recipe.shape)]]; }
   } else if (face === 'make') {
     if (rung === 'atom' && !A.isFork('carrier', R.recipe.carrier)) return [[L('care'), t('sk.care.' + R.fab.care)], [t('sk.f.gap'), r.atom.hands.gap.toFixed(2) + ' eV']];
     if (rung === 'switch' && R.broken === 'switch') return [[t('sk.f.turnsOff'), t('sk.f.never'), true]];
@@ -64,14 +78,14 @@ export function figsOf(R, rung, face, k) {
     if (rung === 'block' && r.block.hands) { const B = r.block.hands, T = tierOf(R);
       /* a memory tier on the logic (#692, #694): its matter and how it is made, and its making's heat against the back
          end's budget when built in place (refused above it); bonded on, it is made on its own wafer */
-      if (T) return [[L('tier'), t('sw.mat.' + T.mat), !T.ok], T.route === 'mono' ? [L('heat', { limit: fmtNum(T.limit) }), T.make == null ? '—' : fmtNum(T.make) + ' °C', !T.ok] : [L('bonded'), t('sk.route.bond'), !T.ok], [t('sk.f.read', { p: Math.round(100 * B.wireShare) }), fmtT(B.readDelay), B.wireShare > 0.2]];
-      return [[t('sk.f.read', { p: Math.round(100 * B.wireShare) }), fmtT(B.readDelay), B.wireShare > 0.2], [L('gates'), fmtN(B.gates)]]; }
+      if (T) return [[L('tier'), t('sw.mat.' + T.mat), !T.ok], T.route === 'mono' ? [L('heat', { limit: fmtNum(T.limit) }), T.make == null ? '—' : fmtNum(T.make) + ' °C', !T.ok] : [L('bonded'), t('sk.route.bond'), !T.ok], N('block.readDelay', t('sk.f.read', { p: Math.round(100 * B.wireShare) }), B.readDelay, fmtT, B.wireShare > 0.2)];
+      return [N('block.readDelay', t('sk.f.read', { p: Math.round(100 * B.wireShare) }), B.readDelay, fmtT, B.wireShare > 0.2), [L('gates'), fmtN(B.gates)]]; }
     if (rung === 'chip' && r.chip.hands) { const K = r.chip.hands, die = r.chip.more.die;
       /* what a billion of its transistors cost (#770): the carry's, kept with the die (more.die.perBillion, #749), the
          Test station's figure; the rung's mark below says how sure */
-      const pb = die && isFinite(die.perBillion) ? [L('perBillion'), fmtNum(die.perBillion, { style: 'currency', currency: 'USD', maximumFractionDigits: die.perBillion < 10 ? 2 : 0 })] : null;
-      return (k === 1 ? [[L('cost'), times(K.cost), K.cost > 1.5], [L('yield'), pct(K.yield), K.yield < 0.6], pb, [L('area'), mm2(K.area)]]
-        : [[L('yield'), pct(K.yield), K.yield < 0.6], [L('good'), die ? fmtN(die.dies * die.yield) : '—'], pb, [L('area'), mm2(K.area)]]).filter(Boolean); }
+      const pb = die && isFinite(die.perBillion) ? [L('perBillion'), usd(die.perBillion)] : null;
+      return (k === 1 ? [[L('cost'), times(K.cost), K.cost > 1.5], [L('yield'), yieldOf(K.yield), K.yield < 0.6], pb, [L('area'), mm2(K.area)]]
+        : [[L('yield'), yieldOf(K.yield), K.yield < 0.6], [L('good'), die ? fmtN(die.dies * die.yield) : '—'], pb, [L('area'), mm2(K.area)]]).filter(Boolean); }
   }
   return [];
 }

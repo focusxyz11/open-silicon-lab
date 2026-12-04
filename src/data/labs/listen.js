@@ -4,6 +4,6 @@
 export default {
   name: 'listen', css: true,
   challenges: [
-    { id: 'ear', step: 'use', place: 'datacentre', at: 'block', kind: 'listen', grows: 'dc-ear', opens: 'life.block', exp: 'life-event' }
+    { id: 'ear', step: 'use', place: 'datacentre', at: 'block', kind: 'listen', grows: 'dc-ear', opens: 'life.block', exp: 'life-event', rung: 'block', lens: 'dig' }
   ]
 };

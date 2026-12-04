@@ -211,6 +211,9 @@
 
 /* the dock: time. Where this year's attempts go, and a year at a time */
 .sk-dock { width: 100%; min-height: 76px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 14px; align-items: center; padding: 9px 10px 9px 18px; background: var(--panel); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid var(--line); border-radius: 12px; }
+/* fifty years of polish (an Ensemble panel: many attempts over time) stands on Every attempt alone; Your stack keeps
+   the instrument, the verdict and what moved most (#896) */
+.stackv:not([data-level=field]) .sk-dock { display: none; }
 .sk-clock { display: grid; gap: 3px; width: 206px; }
 .sk-clock b { font: 700 19px/1.05 var(--serif); white-space: nowrap; }
 .sk-clock span { font: 400 11px/1.3 var(--mono); font-stretch: 80%; color: var(--muted); text-wrap: balance; }
@@ -332,6 +335,7 @@
 .skframe .sk-figs dt { color: var(--muted); }
 .skframe .sk-figs dd { margin: 0; font: 500 15px var(--mono); font-stretch: 85%; }
 .skframe .sk-figs dd.bad { color: var(--bad); }
+.skframe .sk-figs dd .sk-today { font: 400 12.5px var(--sans); font-stretch: normal; color: var(--muted); margin-left: 6px; white-space: nowrap; }
 /* where its numbers come from (#751, src/v2/stack/source.js): Made from, the model and, at the mind, its two rivals;
    text panels, each under a hairline, the ids in the mono face, the rung's mark in the model's head */
 .skframe .sk-src { margin: 0 0 14px; padding: 12px 0 0; border-top: 1px solid var(--line); display: grid; gap: 6px; }

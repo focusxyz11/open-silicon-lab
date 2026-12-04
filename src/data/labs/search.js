@@ -2,6 +2,6 @@
 export default {
   name: 'search', css: true,
   challenges: [
-    { id: 'search', step: 'design', place: 'studio', at: 'gates', kind: 'search', grows: 'lab-search', opens: 'idea.check', growAt: 'lab', exp: 'limit-evolve' }
+    { id: 'search', step: 'design', place: 'studio', at: 'gates', kind: 'search', grows: 'lab-search', opens: 'idea.check', growAt: 'lab', exp: 'limit-evolve', rung: 'gate', lens: 'sutton' }
   ]
 };

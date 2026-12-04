@@ -4,6 +4,6 @@
 export default {
   name: 'trigger', css: true,
   challenges: [
-    { id: 'trigger', step: 'design', place: 'lab', kind: 'trigger', grows: 'lab-trigger', opens: 'idea.check', exp: 'idea-ai' }
+    { id: 'trigger', step: 'design', place: 'lab', kind: 'trigger', grows: 'lab-trigger', opens: 'idea.check', exp: 'idea-ai', lens: 'trust' }
   ]
 };

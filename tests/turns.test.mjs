@@ -47,7 +47,7 @@ test('the seven turns, in the thread\'s order, each in its act, played by ids th
 });
 
 test('every condition is one of the forms the data names, on settings and genes the lab has', () => {
-  const FINE_VALUES = Object.assign({ mat: MATERIALS.map(m => m.id), shape: SHAPES.map(s => s.id), mech: MECHS.map(m => m.id), tier: ['none', ...MATERIALS.map(m => m.id)] }, CHOICES);
+  const FINE_VALUES = Object.assign({ mat: MATERIALS.map(m => m.id), shape: SHAPES.map(s => s.id), mech: MECHS.map(m => m.id), tier: ['none', ...MATERIALS.map(m => m.id)] }, CHOICES, { dose: [null, ...CHOICES.dose] });
   const walk = (c, id) => {
     if (c == null) return;
     if (c.all || c.any) { (c.all || c.any).forEach(x => walk(x, id)); return; }
@@ -71,6 +71,8 @@ test('shrink before the wall, walls on the lab\'s example, moving once a fine se
   assert.equal(turnOf(at({ V: 0.4 })), 'moving');
   assert.equal(turnOf(at({ bits: 4 })), 'moving');
   assert.equal(turnOf(at({ care: 2 })), 'moving');
+  assert.equal(turnOf(at({ dose: 20 })), 'moving', 'a dose set apart from the care (#885)');
+  assert.equal(turnOf(at({ dose: null })), 'walls', 'the care\'s own dose is the example\'s');
   /* the carry's own settings: a voltage past the range is held to it, a choice the lab has not got is the example's */
   assert.equal(turnOf(at({ V: 2 })), 'moving');
   assert.equal(turnOf(at({ regs: 7 })), 'walls');

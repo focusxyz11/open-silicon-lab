@@ -4,6 +4,6 @@
 export default {
   name: 'junction', css: true,
   challenges: [
-    { id: 'diode', step: 'make', place: 'fab', at: 'implant', kind: 'junction', grows: 'fab-diode', opens: 'make.implant', exp: 'make-impure' }
+    { id: 'diode', step: 'make', place: 'fab', at: 'implant', kind: 'junction', grows: 'fab-diode', opens: 'make.implant', exp: 'make-impure', rung: 'atom', lens: 'physics' }
   ]
 };

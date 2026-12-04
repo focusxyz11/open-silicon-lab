@@ -3614,6 +3614,30 @@
    "verified": "2026-12-03"
   },
   {
+   "id": "past-light-diffractive",
+   "topic": "photonic",
+   "detail": "A diffractive deep neural network from Aydogan Ozcan's group at UCLA: five thin 3D-printed layers, about 0.2 million points in all, that bend terahertz light (0.4 THz) as it passes through them. The light lands on ten detector regions, one for each digit, and the brightest names the digit. The layers are passive: they use no power and hold no switch and no gate; the only work is light spreading and interfering. Right on 91.75% of 10,000 test digits in simulation; the printed network's results matched the simulation on 88% of 50 printed digits. A refereed paper by Lin, Rivenson, Yardimci, Veli, Luo, Jarrahi and Ozcan (Science, July 2018; arXiv:1804.08711).",
+   "kind": "peer",
+   "label": "Light that recognises digits with no switch and no gate",
+   "source": "Lin et al. (Science)",
+   "status": "new",
+   "url": "https://arxiv.org/abs/1804.08711",
+   "value": "Five passive printed layers sort handwritten digits by diffraction alone, 2018",
+   "verified": "2026-12-04"
+  },
+  {
+   "id": "past-light-interference",
+   "topic": "photonic",
+   "detail": "In the mesh of interferometers of Shen et al., a table of weights is set once in phase shifters, and then the multiplication itself is light interfering on its way through the chip: the paper calls it forward propagation on a passive system, and says matrix multiplication done this way needs, in principle, no power. Holding the phase settings costs a little power, and in this first experiment the nonlinear step between layers was done in electronics, after detectors. A refereed paper by Shen, Harris, Skirlo and colleagues (Nature Photonics 11, 441, 2017; arXiv:1610.02365).",
+   "kind": "peer",
+   "label": "Multiplying by interference, with no gates",
+   "source": "Shen et al. (Nature Photonics)",
+   "status": "new",
+   "url": "https://arxiv.org/abs/1610.02365",
+   "value": "A table of weights applied by light interfering; its nonlinear step still electronic, 2017",
+   "verified": "2026-12-04"
+  },
+  {
    "id": "hopfield-capacity",
    "topic": "neuro",
    "detail": "A fully connected Hopfield network storing random patterns by the Hebbian rule stops recalling them when it holds more than about 0.138 patterns per spin, for large networks with little noise. Hopfield (1982) had estimated about 0.15 from simulations. A refereed paper (Physical Review Letters 55, 1530).",
@@ -3647,6 +3671,42 @@
    "status": "new",
    "url": "https://cse-robotics.engr.tamu.edu/dshell/cs625/Thompson96Evolved.pdf",
    "value": "An FPGA circuit evolved to tell 1 kHz from 10 kHz with 32 cells, some of them not wired to the output (1996)",
+   "verified": "2026-12-04"
+  },
+  {
+   "id": "leak-ktc",
+   "topic": "floor",
+   "detail": "Heat jiggles the charge on any capacitance: the root-mean-square voltage across it is √(kT/C), whatever resistance charged it (Johnson and Nyquist, 1928; kT/C noise). At 300 K that is about 2 mV on 1 fF, 640 µV on 10 fF and 64 µV on 1 pF. Read by the clean-1 chain (src/engines/lens.js realNoise) for the noise on a real wire.",
+   "kind": "reported",
+   "label": "Heat's noise on a wire's charge (kT/C)",
+   "source": "Wikipedia (Johnson–Nyquist noise)",
+   "status": "new",
+   "url": "https://en.wikipedia.org/wiki/Johnson%E2%80%93Nyquist_noise",
+   "value": "√(kT/C): about 2 mV on 1 fF at 300 K",
+   "verified": "2026-12-04"
+  },
+  {
+   "id": "leak-wire-cap",
+   "topic": "transistor",
+   "detail": "VLSI course notes on interconnect (after Weste and Harris, CMOS VLSI Design): typical wires have about 0.2 fF per µm of length, against about 2 fF per µm of width for a transistor's gate. Read by the clean-1 chain (src/engines/lens.js WIRE_CAP) for the charge on the block's shortest wire.",
+   "kind": "reported",
+   "label": "Capacitance of an on-chip wire",
+   "source": "University of Texas at Austin, VLSI-1 lecture 13 (Interconnects in CMOS Technology)",
+   "status": "new",
+   "url": "https://users.ece.utexas.edu/~mcdermot/vlsi1/main/lectures/lecture_13.pdf",
+   "value": "About 0.2 fF per µm of wire (a gate about 2 fF per µm of width)",
+   "verified": "2026-12-04"
+  },
+  {
+   "id": "leak-vdd",
+   "topic": "transistor",
+   "detail": "IEEE International Roadmap for Devices and Systems, 2022 edition, Executive Summary, Table ES3 (Overall Roadmap Technology Characteristics): logic supply voltage Vdd 0.75 V (2021), 0.70 V (2022), 0.65 V (2025 and 2028), 0.60 V (2031 to 2037). Read by the clean-1 chain (src/engines/lens.js VDD, the 2025 figure) as today's swing on a wire.",
+   "kind": "projection",
+   "label": "Today's supply voltage for logic",
+   "source": "IEEE IRDS 2022 (Executive Summary, Table ES3)",
+   "status": "new",
+   "url": "https://irds.ieee.org/images/files/pdf/2022/2022IRDS_ES.pdf",
+   "value": "0.70 V in 2022, 0.65 V in 2025 and 2028, 0.60 V from 2031",
    "verified": "2026-12-04"
   }
  ],

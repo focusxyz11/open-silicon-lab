@@ -491,7 +491,8 @@ and it is drawn in the one world, not on a separate page.
 - **A part:** words `part.<depth>.<id>` and `what.<depth>.<id>` at the depth that is its home; a view that draws it
   adds it to `VIEW_PARTS`.
 - **A question:** a stop at its depth (`src/data/weave.js`); every view of that level shows it.
-- **A challenge:** `CHALLENGES` with its place and level (`docs/WORLD.md`).
+- **A challenge:** `CHALLENGES` with its place and level (`docs/WORLD.md`), and what it names on the main thread: a
+  `turn`, a `rung` or a `lens`, or it is listed as a perspective (the kernel test, #851, `docs/LABS.md`).
 - **A story:** data in `src/v2/stories.js`, its home in `STORIES`; it drives an existing scene.
 - **A place or an island:** give it a stage of the loop (`PLACE_STAGE` in `src/engines/way.js`); along, the Map and the
   cards need nothing else.

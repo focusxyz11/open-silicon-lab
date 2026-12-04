@@ -229,6 +229,16 @@ export const LINE_GUESSES = {
   'print-share': GUESS('litho', 'PRINT_SHARE', [0.05, 0.5])
 };
 
+/* Listen's own guess (#878, src/engines/listen.js): the figure its block's temperature leans on that no fact backs. Beside
+   GUESSES, not in it: every row of GUESSES is a parameter of the carry (tests/path.test.mjs, #618), and this is not.
+   voices(state, level, assume) takes it as a what-if, held to its range. What its sound draws larger than life (the
+   hiss and the clicks) is a drawing, not a guess: no result reads it (src/engines/lens.js cleanOne) */
+export const LISTEN_GUESSES = {
+  /* degrees the block warms for every watt it burns (listen.js THETA, 0.63), so the busy block runs warm and the block
+     with every part busy runs hot: from a third of it (a big cooler) to about one and a half times it */
+  'listen-theta': GUESS('listen', 'THETA', [0.2, 1])
+};
+
 /* a fork's trait effects computed by an engine, by gene.option (src/engines/arch.js EFFECT, effectFid): the stacked
    shape's energy and ruggedness are the tiers lab's model (src/engines/tiers.js stackShape, #482), read since season 2;
    every other option's are the architecture engine's own choices, a guess */

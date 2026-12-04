@@ -12,6 +12,8 @@ import { EXPERIMENTS } from '../src/data/experiments/index.js';
 import { STOPS } from '../src/data/weave.js';
 import { FILED } from '../src/data/frame.js';
 import * as M from '../src/engines/machine.js';
+import { WORSE } from '../src/engines/verdict.js';
+import { TURNS } from '../src/data/turns.js';
 import { readWords } from '../scripts/words.mjs';
 
 const EN = readWords();
@@ -77,4 +79,43 @@ test('each need grows a model at the Lab, on a spot no other growth there takes'
       assert.ok(d >= 3, c.grows + ' stands within ' + d.toFixed(1) + ' of ' + o);
     }
   }
+});
+
+test('a need\'s challenge is played at turn niche: no best computer, only the best for a need (#853)', () => {
+  const niche = TURNS.find(T => T.id === 'niche');
+  assert.equal(niche.kind, 'challenge');
+  for (const c of NEED_CHALLENGES) {
+    assert.equal(c.turn, 'niche', c.id + ' names its turn');
+    assert.equal(CHALLENGES.find(x => x.id === c.id).turn, 'niche', c.id + ': the loop reads its turn');
+    assert.ok(!TURNS.some(T => (T.by.challenges || []).includes(c.id) && T.id !== 'niche'), c.id + ' is played at no other turn');
+  }
+});
+
+test('the verdict both ways: what holds the machine as one wall, and what it paid against today\'s (#796)', () => {
+  assert.equal(M.WORSE, WORSE, 'the machines\' trade-off rule is the stack\'s');
+  for (const n of NEEDS) for (const g of GOALS[n.id]) {
+    /* today's machine, as a need starts: held by a wall, every figure level with itself */
+    const s = M.goalVerdict(n.id, M.startPlan(n.id), g);
+    assert.equal(s.won, false); assert.ok(s.binding, n.id + '.' + g.id + ': something holds today\'s machine');
+    assert.ok(s.figures.every(f => f.change === 'same'), n.id + '.' + g.id + ': today\'s machine against itself');
+    assert.deepEqual(s.figures.map(f => f.id), M.FIGURES.map(f => f[0]));
+    /* the least machine wins: no wall, and play\'s own verdict, whatever it paid */
+    const b = M.bestFor(n.id, g), v = M.goalVerdict(n.id, b.plan, g);
+    assert.equal(v.won, true); assert.equal(v.binding, null); assert.equal(v.won, M.play(n.id, b.plan, g).won);
+    for (const f of v.figures) {
+      const dir = M.FIGURES.find(x => x[0] === f.id)[1], r = f.now / f.today;
+      if (f.change === 'worse') assert.ok(dir > 0 ? f.now < f.today * (1 - WORSE) : f.now > f.today * (1 + WORSE), f.id + ' is worse by more than 5%');
+      if (f.change === 'same' && isFinite(r) && f.today) assert.ok(Math.abs(r - 1) <= WORSE + 1e-9, f.id + ' is level within 5%');
+    }
+  }
+  /* a win that paid: the hearing aid within a week spends more energy than today's machine, and is still won */
+  const g = GOALS.hearing.find(x => x.id === 'week'), w = M.goalVerdict('hearing', M.bestFor('hearing', g).plan, g);
+  assert.equal(w.won, true); assert.equal(w.figures.find(f => f.id === 'energy').change, 'worse'); assert.equal(w.figures.find(f => f.id === 'days').change, 'better');
+  /* one wall at a time, in order: a rule of the need before the energy; then the energy above the least */
+  const h = M.goalVerdict('hearing', M.startPlan('hearing'), GOALS.hearing[0]);
+  assert.deepEqual(h.binding, { by: 'miss', rule: 'change', part: 'filter' });
+  const wf = M.goalVerdict('wildfire', M.startPlan('wildfire'), GOALS.wildfire[0]);
+  assert.equal(wf.binding.by, 'energy'); assert.ok(wf.binding.now > wf.binding.best);
+  const wk = M.goalVerdict('wildfire', M.startPlan('wildfire'), GOALS.wildfire[1]);
+  assert.deepEqual(wk.binding, { by: 'goal', rule: 'days', part: null }, 'a try in a giant fab takes months');
 });

@@ -3,8 +3,8 @@
 export default {
   name: 'bench',
   challenges: [
-    { id: 'piece', step: 'design', place: 'studio', at: 'need', kind: 'piece', grows: 'studio-piece', opens: 'open.need', exp: 'divide-need' },
-    { id: 'floor', step: 'design', place: 'studio', at: 'layout', kind: 'floor', grows: 'studio-floor', opens: 'divide.layout', exp: 'divide-place' },
-    { id: 'maskof', step: 'design', place: 'studio', at: 'masks', kind: 'maskof', grows: 'studio-masks', opens: 'make.masks', exp: 'idea-masks' }
+    { id: 'piece', step: 'design', place: 'studio', at: 'need', kind: 'piece', grows: 'studio-piece', opens: 'open.need', exp: 'divide-need', rung: 'chip' },
+    { id: 'floor', step: 'design', place: 'studio', at: 'layout', kind: 'floor', grows: 'studio-floor', opens: 'divide.layout', exp: 'divide-place', rung: 'block', lens: 'geo' },
+    { id: 'maskof', step: 'design', place: 'studio', at: 'masks', kind: 'maskof', grows: 'studio-masks', opens: 'make.masks', exp: 'idea-masks', rung: 'gate', lens: 'line' }
   ]
 };

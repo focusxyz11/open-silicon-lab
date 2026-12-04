@@ -15,7 +15,7 @@ import { t } from '../../core/i18n.js';
 import { esc } from '../../core/esc.js';
 import { verdictOf, MOVED_LIMIT } from '../../engines/verdict.js';
 import { RUNGS, oneIn, pct, P } from './model.js';
-import { howFar, WORD } from './diffs.js';
+import { howFar, WORD, lineSet as lineMoved } from './diffs.js';
 
 const SVG = 'http://www.w3.org/2000/svg', clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -37,9 +37,9 @@ export function mountVerdict(root) {
     const v = before && after && before !== after ? verdictOf(before, after, aim) : null;
     if (!v) { clear(); return; }
     V = v; AFTER = after; box.classList.add('on');
-    /* the print route or the resist let go (#824): the line moved what the rungs' contract does not hold (the copies'
-       spread, the cost of a billion transistors, path.js madeMoves); it moved, and a dearer transistor is a cost */
-    const lineSet = before.fine && after.fine && (before.fine.print !== after.fine.print || before.fine.resist !== after.fine.resist), made = lineSet ? P.madeMoves(before, after) : [];
+    /* the print route, the resist or the dose let go (#824, #885): the line moved what the rungs' contract does not hold
+       (the copies' spread, the cost of a billion transistors, path.js madeMoves); it moved, and a dearer transistor is a cost */
+    const made = lineMoved(before, after) ? P.madeMoves(before, after) : [];
     const word = V.verdict === 'none' && made.length ? 'moved' : V.verdict, madeWorse = made.filter(m => !m.better && m.ratio > 1.05).map(m => ({ rung: m.rung, field: m.field, chance: false, from: m.from, to: m.to }));
     const worse = V.worse.concat(madeWorse); V.shown = word;
     line.className = 'sk-vd-line v-' + word;

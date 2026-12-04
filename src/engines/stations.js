@@ -8,7 +8,7 @@
    - crystal: the puller's autopilot (crystal.js, pullRun): the ingot and how many wafers it gives;
    - deposit: a film laid in a trench (fabline.js, depoRun) and the cleanroom's air at the care (isoLimit): the
      specks a cm², against today's line's (chip.js, defectsOf);
-   - print: the EUV scanner at the care's dose (litho.js, euv): its photon noise against today's (the copies' spread)
+   - print: the EUV scanner at the plan's dose or the care's (litho.js, euv; #885): its photon noise against today's (the copies' spread)
      and its wafers an hour against today's (the line's pace); and it prints the design's masks and cells, each copy's
      width strayed by its own seed (the guide's wavy edges, an idea drawn);
    - etch: the plasma etch (etch.js, etchRun) cuts what Print left; a copy whose width strays too far switches late;
@@ -23,8 +23,8 @@
    A design whose path misses its clock (the record's late, #508) is made anyway, and Test fails every die for speed.
 
    The print route, the bond and the cost of a transistor (#699, docs/CHIP.md):
-   - print takes the plan's route (route: litho.js ROUTES; none: one standard exposure, today's line) and resist
-     (resist: litho.js RESISTS; none: today's): the route sets the masks and steps of the finest layers, the days they
+   - print takes the plan's route (route: litho.js ROUTES; none: one standard exposure, today's line), resist
+     (resist: litho.js RESISTS; none: today's) and dose (dose, mJ/cm²; none: the care's, #885): the route sets the masks and steps of the finest layers, the days they
      add, the scanner's pace and the copies' spread; the resist the photons a feature catches (the spread) and where
      the dose's sweet spot lies (doseDefects). With neither, print is exactly today's;
    - bond (BOND), between the wires and Test, runs only for a design that passes through it (the plan's through: the
@@ -102,25 +102,29 @@ function deposit(chip, care) {
    with the plan's resist against today's (litho.js doseDefects, an idea drawn around facts.json litho-dose-sweet). So at
    today's dose and resist the specks are today's exactly, a resist that wants a lower dose leaves more at today's dose
    and fewer at a gentle one, and Test (chip.js dieOf) reads the result: the resist and the dose move the die's yield.
-   Only a resist chosen does it: with today's resist the care keeps its specks as the air's (its dose moves the spread
-   and the pace), as before #862 */
+   At every care and every resist (#885): the print's dose is the plan's (the fine setting dose, set apart from the care)
+   or the care's, and its specks are laid down at that dose, so a hurried line's thin dose and a careful line's heavy one
+   cost specks of their own, and a dry resist dialled to its sweet spot gains its yield. Written as the air's specks
+   plus the share's change, so today's dose and resist leave today's specks exactly (not merely to rounding) */
 export const PRINT_SHARE = 0.2;
 const DOSE0 = doseDefects(CARE.dose[EXAMPLE.care], RESIST0);
 export function printSpecks(specks, dose, resist, share = PRINT_SHARE) {
   if (!(specks >= 0)) return specks;
-  return specks * (1 - share) + defectsOf(CHIP_START.gen) * share * doseDefects(dose, resist || RESIST0) / DOSE0;
+  return specks + share * (defectsOf(CHIP_START.gen) * doseDefects(dose, resist || RESIST0) / DOSE0 - specks);
 }
+/* the print's dose: the plan's own (#885: the fine setting dose, a dose the scanner can be set to) or the care's */
+export const doseOf = (plan, care) => (plan && Number.isFinite(plan.dose) && plan.dose > 0 ? plan.dose : CARE.dose[careOf(care)]);
 function print(chip, care) {
-  const P = chip.plan, c = careOf(care), e = euv({ dose: CARE.dose[c] });
+  const P = chip.plan, e = euv({ dose: doseOf(P, care) });
   /* the route and the resist (#699): none, today's print exactly */
   const chosen = (P.route && P.route !== ROUTE0) || (P.resist && P.resist !== RESIST0), Rt = chosen ? routeOf(P.route, P.area) : null;
   const spread = e.noisePct / Math.sqrt(chosen ? gainOf(P.resist) : 1) / TODAY.print.noisePct * (Rt ? Rt.spread : 1), pace = e.wph / TODAY.print.wph * (Rt ? Rt.pace : 1);
   const stopped = P.broken || null;
   const cells = stopped ? [] : P.cells.map(x => { const jit = (hashOf(x.id) - 0.5) * spread; return { id: x.id, type: x.type, width: 1 + jit * WIDTH, jit }; });
   const masks = stopped || !P.masks ? null : { drawn: P.masks.drawn, total: P.masks.total };
-  /* the dose's own specks (#862): a resist chosen, Print takes back its share of the line's specks and lays down the
-     dose's; today's resist, the specks Deposit counted */
-  const specks = P.resist && P.resist !== RESIST0 ? printSpecks(chip.specks, e.dose, P.resist) : chip.specks;
+  /* the dose's own specks (#862, #885): Print takes back its share of the line's specks and lays down the dose's, with
+     the plan's resist (none, today's) at every care */
+  const specks = printSpecks(chip.specks, e.dose, P.resist);
   const base = { chip: step(chip, 'print', { print: { dose: e.dose, noisePct: e.noisePct, wph: e.wph }, spread, pace, masks, cells, stopped, specks }),
     report: report('print', { adds: ['print', 'spread', 'pace', 'masks', 'cells', 'specks'], wrong: stopped ? [{ what: stopped }] : [], cost: { wph: e.wph },
       figures: { spread, pace, noisePct: e.noisePct, specks }, fid: { dose: IDEA('path'), noisePct: C('litho'), wph: C('litho'), spread: C('litho'), pace: C('litho'), width: IDEA('litho'), specks: { f: 'idea', by: 'litho', fact: 'litho-dose-sweet' } } }) };

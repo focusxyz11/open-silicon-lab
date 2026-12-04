@@ -2,6 +2,6 @@
 export default {
   name: 'overlay', css: true,
   challenges: [
-    { id: 'vias', step: 'make', place: 'fab', at: 'print', kind: 'overlay', grows: 'fab-overlay', opens: 'fail.print', exp: 'fail-align' }
+    { id: 'vias', step: 'make', place: 'fab', at: 'print', kind: 'overlay', grows: 'fab-overlay', opens: 'fail.print', exp: 'fail-align', rung: 'gate', lens: 'perfect' }
   ]
 };

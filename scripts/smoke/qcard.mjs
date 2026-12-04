@@ -258,4 +258,36 @@ export default async function run() {
     if (!traced) problems.push(tag + ': a mark read on the living map does not name the part its entry is evidence about, by its id');
     await page.close();
   }
+  /* Machines that build machines (#865): its card opens whole on a desktop at night and a phone by day, drawn again in
+     the other palette, no sideways scrolling and no two words on its picture running into each other; copied with a
+     mistake in fifty parts and no test, the sixtieth generation is poorer than the person's design; with a test among
+     eight copies, richer */
+  for (const [w, h, scheme] of [[1280, 900, 'dark'], [390, 844, 'light']]) {
+    const tag = 'qcard self ' + w, sp = await browser3d.newPage({ viewport: { width: w, height: h }, colorScheme: scheme, reducedMotion: 'reduce' });
+    sp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    sp.on('console', m => { if (m.type() === 'error' && !/fonts\.g|net::ERR|WebGL|GPU/.test(m.text())) problems.push(tag + ': console: ' + m.text()); });
+    await sp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-lang'); } catch (e) { /* no storage */ } });
+    S.at = '#/q/self';
+    await sp.goto(base + 'index.html#/q/self');
+    const whole = await sp.waitForFunction(() => { if (location.hash !== '#/q/self') location.hash = '#/q/self';
+      const c = window.__qcard, el = document.getElementById('qcard');
+      return !!c && c.state().q === 'self' && c.state().drawn && c.state().frames > 0 && !el.hidden && el.querySelectorAll('h1').length === 1 && el.querySelectorAll('[data-qcreads] .qc-read').length === 3 &&
+        el.querySelectorAll('.qc-why .qc-cols > div').length === 3 && !!el.querySelector('.qc-open i') && !!el.querySelector('[data-qcsrc]').textContent.trim() && el.querySelectorAll('.qc-lbl').length > 6; }, null, { timeout: 30000, polling: 500 }).then(() => true, () => false);
+    if (!whole) { problems.push(tag + ': #/q/self does not open its card whole'); await sp.close(); continue; }
+    const bad = await sp.evaluate(() => { const el = document.getElementById('qcard'), out = [];
+      if (document.documentElement.scrollWidth > innerWidth + 1 || el.scrollWidth > el.clientWidth + 1) out.push('scrolls sideways');
+      if (/\bqc\.|undefined|NaN/.test(el.textContent)) out.push('a word or a number is missing');
+      const L = [...el.querySelectorAll('.qc-lbl')].map(e => ({ t: e.textContent, r: e.getBoundingClientRect() }));
+      for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const a = L[i].r, b = L[j].r; if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) out.push('"' + L[i].t + '" runs into "' + L[j].t + '"'); }
+      return out; });
+    bad.forEach(b => problems.push(tag + ': #/q/self ' + b));
+    const other = scheme === 'dark' ? 'light' : 'dark';
+    await sp.waitForFunction(other => { const c = window.__qcard.state(); if (document.documentElement.dataset.theme !== other) { window.__selfF = c.frames; document.documentElement.dataset.theme = other; } return c.frames > window.__selfF; }, other, { timeout: 10000 })
+      .catch(() => problems.push(tag + ': #/q/self is not drawn again in the ' + other));
+    /* the first read: the sixtieth generation's jobs, bad when poorer than the person's design, good when richer */
+    const poorer = await sp.waitForFunction(() => { window.__qcard.set(3 / 9, 0); const b = document.querySelector('#qcard [data-qcreads] .qc-read b'); return !!b && b.classList.contains('bad'); }, null, { timeout: 10000 }).then(() => true, () => false);
+    const richer = await sp.waitForFunction(() => { window.__qcard.set(3 / 9, 3 / 4); const b = document.querySelector('#qcard [data-qcreads] .qc-read b'); return !!b && b.classList.contains('good'); }, null, { timeout: 10000 }).then(() => true, () => false);
+    if (!poorer || !richer) problems.push(tag + ': on Machines that build machines, copies with no test do not grow poorer, or a test among eight does not make them richer');
+    await sp.close();
+  }
 }

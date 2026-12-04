@@ -2,6 +2,6 @@
 export default {
   name: 'crystal', css: true,
   challenges: [
-    { id: 'crystal', step: 'make', place: 'quarry', at: 'crystal', kind: 'pull', grows: 'quarry-ingot', opens: 'make.crystal', exp: 'make-crystal' }
+    { id: 'crystal', step: 'make', place: 'quarry', at: 'crystal', kind: 'pull', grows: 'quarry-ingot', opens: 'make.crystal', exp: 'make-crystal', rung: 'atom', lens: 'perfect' }
   ]
 };

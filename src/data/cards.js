@@ -34,7 +34,10 @@ export const CARDS = {
   body: { pic: 4, tall: true, facts: ['body-photoreceptors', 'body-optic-nerve'], engine: 'engines/body.js' },
   emerge: { pic: 4, two: true, tall: true, facts: ['emerge-kesten-1980'], engine: 'engines/emerge.js' },
   /* the sixteenth (#627): every pace on one axis of time; True, the five-minute rule and its revisit ten years on */
-  time: { pic: 4, tall: true, facts: ['five-minute-1986', 'five-minute-1997'], engine: 'engines/time.js' }
+  time: { pic: 4, tall: true, facts: ['five-minute-1986', 'five-minute-1997'], engine: 'engines/time.js' },
+  /* the seventeenth (#865): a machine that builds a copy of itself, and the copy's copy, each richer or poorer by the
+     jobs it does; True, von Neumann's threshold and Thompson's circuit evolved in silicon */
+  self: { pic: 4, two: true, tall: true, facts: ['von-neumann-1966', 'thompson-1996'], engine: 'engines/generations.js' }
 };
 /* the three parts of Why it matters, the same for every question: what the lab asks of a core question */
 export const WHY = ['chip', 'ai', 'beyond'];
@@ -66,7 +69,8 @@ export const MAP = {
   copy: ['kept', 'running', 'copying', 'sloppy'],
   human: ['designs', 'together', 'who', 'depends'],
   body: ['where', 'materials', 'world', 'copying'],
-  time: ['pace', 'memory', 'learning', 'ageing']
+  time: ['pace', 'memory', 'learning', 'ageing'],
+  self: ['mistakes', 'test', 'threshold', 'unexplained']
 };
 /* a branch's words already written elsewhere in the lab, where they are (nothing is written twice): a question from the
    field or a meeting's own question that is also a branch's; mapKey gives the name of a branch's words, its name (part

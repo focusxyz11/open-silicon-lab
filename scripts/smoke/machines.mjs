@@ -1,6 +1,6 @@
 import { S } from './shared.mjs';
 
-export const about = 'machines from shared blocks, a place: the machine drawn as a block diagram that changes with a form, the agent\'s offers on the front and a pick used, where it is made, liquid hardware keeping up with a radio, the lab\'s curve and an attempt kept, new matter\'s claims and the guesses switch, a block made of your switch, two challenges won in Do, a need\'s every goal won counting as a challenge done on the Map, a kind of new matter leading into its lab, desktop and phone';
+export const about = 'machines from shared blocks, a place: the machine drawn as a block diagram that changes with a form, the agent\'s offers on the front and a pick used, where it is made, liquid hardware keeping up with a radio, the lab\'s curve and an attempt kept, new matter\'s claims and the guesses switch, a block made of your switch, two challenges won in Do, a need\'s every goal won counting as a challenge done on the Map, a kind of new matter leading into its lab, the verdict both ways in Do (a wall, then what a win paid in red), desktop and phone';
 
 export default async function run() {
   const { browser, browser3d, base, problems } = S;
@@ -135,4 +135,26 @@ export default async function run() {
       return !!n && /\b1\b/.test(n.textContent) && !!dot; }, null, { timeout: 30000, polling: 500 })
       .catch(() => problems.push(tag + ': the Map does not count the need\'s challenge as done'));
     await fp.close(); }
+  /* the verdict both ways (#796, #853, src/engines/machine.js goalVerdict): in Do, what holds the machine stands as a
+     wall (in the panel and on the part it holds), every figure is set against today's machine; won, the wall is gone,
+     the win shows, and what it paid stays red (the hearing aid within a week spends more energy than today's) */
+  for (const [w, h] of [[1280, 800], [390, 844]]) {
+    const tag = 'machines verdict ' + w, fp = await browser.newPage({ viewport: { width: w, height: h } });
+    fp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await fp.addInitScript(() => { localStorage.setItem('osl-quality', 'flat'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); });
+    await fp.goto(base + 'index.html#/machines/hearing/do');
+    await fp.waitForFunction(() => { const d = document.querySelector('[data-mmode="do"]'); if (d && d.getAttribute('aria-selected') !== 'true') d.click();
+      const figs = [...document.querySelectorAll('.mach .mscorebox [data-mfig]')];
+      return !!document.querySelector('.mach .mdo .mbind[data-mbind="miss"] .mbindw') && !!document.querySelector('.mach .mbk[data-mpart="filter"].mbound') && !document.querySelector('.mach .mstage.mwin') &&
+        figs.length === 4 && figs.every(f => f.dataset.change === 'same' && f.querySelector('.mtoday')); }, null, { timeout: 30000, polling: 300 })
+      .catch(() => problems.push(tag + ': today\'s machine does not stand held by its wall, its figures set against itself'));
+    await fp.waitForFunction(() => { const g = document.querySelector('[data-mgoal="1"]'); if (g && g.getAttribute('aria-selected') !== 'true') g.click();
+      const f = document.querySelector('[data-mform="filter:liquid:fpga"]'); if (f && f.getAttribute('aria-pressed') !== 'true') f.click();
+      return !!document.querySelector('.mach .mstage.mwin .mwon') && !!document.querySelector('.mach .mdo .mdone') && !document.querySelector('.mach .mbind, .mach .mbound') &&
+        !!document.querySelector('.mach [data-mfig="energy"][data-change="worse"] b.bad') && !!document.querySelector('.mach [data-mfig="days"][data-change="better"] b.good') && !!document.querySelector('.mach .mdo .mpaid'); }, null, { timeout: 30000, polling: 300 })
+      .catch(() => problems.push(tag + ': won, the wall does not go, or what it paid against today\'s machine is not red beside the win'));
+    const side = await fp.evaluate(() => { const p = document.querySelector('.page'); return p ? p.scrollWidth - p.clientWidth : 0; });
+    if (side > 1) problems.push(tag + ': the page scrolls sideways by ' + side + ' px');
+    await fp.close();
+  }
 }
