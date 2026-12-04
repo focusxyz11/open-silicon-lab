@@ -377,7 +377,8 @@ export function growArchitecture(a = {}) {
    credit. Read from the entries alone, so an agent can choose where to sweep; its attempts come back as entries */
 export function architectureField() {
   const W = settled(), atts = Pop.population((W.arch || []).map(id => W.byId[id])), cen = Pop.census(atts), tried = new Set(atts.map(a => a.key));
-  const who = a => (a.built ? { built: a.id, name: t('ar.known.' + a.id), status: t('ar.st.' + a.by) } : { id: a.id, by: a.who, made: a.made, group: a.agent ? 'agents' : 'people' });
+  /* where it stands on the map of every architecture (#866): the rungs it keeps and when its structure is set */
+  const who = a => Object.assign(a.built ? { built: a.id, name: t('ar.known.' + a.id), status: t('ar.st.' + a.by) } : { id: a.id, by: a.who, made: a.made, group: a.agent ? 'agents' : 'people' }, { route: a.route, set: a.set });
   const open = Arch.NEEDS.map(n => [0, 0, 0, 0, 0]);
   Arch.allRecipes().forEach(g => { if (tried.has(Arch.keyOf(g))) return; Arch.NEEDS.forEach((n, ni) => { if (Arch.potentialOf(g, n) > 0) open[ni][Arch.novelty(g)]++; }); });
   return {
@@ -385,6 +386,9 @@ export function architectureField() {
     niches: Arch.NEEDS.flatMap((n, ni) => [1, 2, 3, 4].map(d => { const c = cen.champ[ni][d]; return { need: n, genesFromToday: d, champion: c ? Object.assign({ recipe: c.key, now: sig(c.now) }, who(c.a)) : null, untried: open[ni][d] }; })),
     attempts: atts.filter(a => a.by === 'ledger').map(a => Object.assign(who(a), { recipe: a.key, genesFromToday: Arch.novelty(a.g), years: a.years, wins: Arch.winsOf(a.st), firstToTry: a.first, firstToWin: a.firstIn })),
     tried: cen.tried, aheadOfToday: cen.wins,
+    /* the built recipes, each a point with its coordinates, and the map they and the attempts make (#866): across the
+       rungs kept, up when the structure is set (people, search, use); its top right is mostly empty, and said so */
+    built: atts.filter(a => a.built).map(who), map: Pop.mapOf(atts),
     /* the seasons and the fair cap (#480): the engine's season, the attempts each author may have scored a day, how many
        were kept over it, and the closed seasons' champions, kept as history */
     purposes: purposesOf(W).all.map(e => ({ purpose: e.purpose, name: e.name, by: e.by, made: e.made, w: e.w, must: e.must || {}, closest: sig(e.closest || 0), wonBy: e.wonBy ? { id: e.wonBy, by: W.byId[e.wonBy].by } : null, openNeedNow: purposesOf(W).open === e.id })),

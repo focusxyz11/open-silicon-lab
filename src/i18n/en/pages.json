@@ -1167,6 +1167,15 @@
  "page.map.backIn": "↓ Back in",
  "page.map.more": "{n} more here: challenges to play and questions not met yet",
  "page.map.moreK": "more here",
+ "page.map.thK": "your machine",
+ "page.map.thMe": "Your machine is at turn {n} of {of} on the main thread: {name}. Its way in opens on a working default.",
+ "page.map.th.shrink": "Shrinking pays",
+ "page.map.th.walls": "At the walls",
+ "page.map.th.moving": "Moving costs",
+ "page.map.th.fork": "A fork",
+ "page.map.th.worse": "Worse at first",
+ "page.map.th.niche": "A niche",
+ "page.map.th.front": "The front",
  "page.map.sure": "How sure",
  "page.map.sureK": "The most the lab does in each cell:"
 }

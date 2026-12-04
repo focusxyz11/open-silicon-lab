@@ -1,5 +1,5 @@
 /* A card for each core question (#517, src/v2/qcard.js at #/q/<id>): every question has its card and its words, every
-   number in a True line has its fact, a card shows one question only (never a row of the sixteen), and the two
+   number in a True line has its fact, a card shows one question only (never a row of the seventeen), and the two
    small engines its pictures need: an elementary cellular automaton and fixed or fluid. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -16,11 +16,14 @@ const EN = readWords();
 useTexts(EN);
 const FACTS = Object.fromEntries(JSON.parse(readFileSync(new URL('../src/data/facts.json', import.meta.url), 'utf8')).facts.map(f => [f.id, f]));
 const ALL = QUESTIONS.map(q => q.id);
-/* every core question has its card (the two added on 28 November got theirs with #566, the question on time with #627) */
-const IDS = ALL;
+/* every core question has its card (the two added on 28 November got theirs with #566, the question on time with #627);
+   Machines that build machines waits for its card (#865), and until then #/q/self behaves as for an id it does not know */
+const WAITING = ['self'];
+const IDS = ALL.filter(id => !WAITING.includes(id));
 
 test('every core question has a card, and every card is a core question', () => {
   assert.deepEqual(Object.keys(CARDS).sort(), IDS.slice().sort());
+  for (const id of WAITING) assert.ok(ALL.includes(id) && !CARDS[id], id + ': a card waiting is a core question with no card yet');
   for (const id of IDS) {
     const C = CARDS[id];
     assert.ok([1, 2, 3, 4].includes(C.pic), id + ': its picture is in one of src/v2/qcpics1.js to 4');
@@ -57,7 +60,7 @@ test('every number in a True line is in one of its facts (years aside), and ever
   assert.ok(/Gray/.test(FACTS['five-minute-1986'].source) && /Gray/.test(FACTS['five-minute-1997'].source), 'the five-minute rule: Gray, 1986 and 1997');
 });
 
-test('a card renders one question only: never a row, list or menu of the sixteen', async () => {
+test('a card renders one question only: never a row, list or menu of the seventeen', async () => {
   const { cardHtml, footOf, risesOf, meetsOf } = await import('../src/v2/qcard.js');
   for (const id of IDS) {
     const h = cardHtml(id);
@@ -67,7 +70,7 @@ test('a card renders one question only: never a row, list or menu of the sixteen
     assert.deepEqual(others, [], id + ': another question written on its card');
     const marks = (h.match(/data-meet="/g) || []).length;
     assert.equal(marks, meetsOf(id).length, id + ': only the questions it meets, as marks');
-    assert.ok(marks < ALL.length - 1, id + ': it meets fewer than all the others, so its marks are never the sixteen');
+    assert.ok(marks < ALL.length - 1, id + ': it meets fewer than all the others, so its marks are never the seventeen');
     /* where it lives is read from the frame's data: a lit cell for each level with its mark, each rung where it rises */
     const lit = footOf(id).reduce((s, p) => s + p.levels.filter(l => l.on).length, 0);
     assert.equal(lit, footOf(id).reduce((s, p) => s + p.levels.filter(l => MARKS[l.d] && MARKS[l.d][id]).length, 0));

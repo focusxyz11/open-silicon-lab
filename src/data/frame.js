@@ -1,5 +1,6 @@
-/* The sixteen core questions: the frame behind everything the lab shows (docs/QUESTIONS.md; thirteen until 28 November
-   2026, when the owner added Body and world and Emergence; sixteen since 29 November 2026, with the question on time, #624).
+/* The seventeen core questions: the frame behind everything the lab shows (docs/QUESTIONS.md; thirteen until 28 November
+   2026, when the owner added Body and world and Emergence; sixteen since 29 November 2026, with the question on time, #624;
+   seventeen since 3 December 2026, with Machines that build machines, #863).
 
    On the picture they are never shown together (since 30 November 2026 they may be listed elsewhere, as in the
    community's discussions, but never answered directly: docs/QUESTIONS.md). Each one is a lens: at any level of any view, the questions
@@ -42,7 +43,10 @@ export const QUESTIONS = [
   { id: 'emerge', word: 'home.q.emerge', icon: 'M7.5 8.5a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0M4 14.5a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0M11 14.5a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0M12 12.3l0 0' },
   /* decided 29 November 2026, built 30 November (docs/DECISIONS.md, #624, #625): an hourglass, what is left running
      into what is spent */
-  { id: 'time', word: 'home.q.time', icon: 'M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9' }
+  { id: 'time', word: 'home.q.time', icon: 'M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9' },
+  /* decided 3 December 2026 (docs/DECISIONS.md, #863): a small square inside a larger one, still being drawn, and the
+     arm drawing it from the larger one's corner */
+  { id: 'self', word: 'home.q.self', icon: 'M3 3h18v18H3zM18 18h-5v-5h5M7 7l6 6' }
 ];
 
 export const FILED = {
@@ -92,10 +96,10 @@ export const FILED = {
   'fail.layout': ['perfect'], 'fail.print': ['perfect'], 'fail.etch': ['perfect', 'moore'],
   'fail.implant': ['perfect', 'time'], 'fail.test': ['trust', 'perfect', 'vn'], 'fail.pkg': ['geo', 'perfect', 'eff'],
   'fail.ship': ['perfect', 'moore'],
-  'idea.chip': ['line', 'eff', 'geo'], 'idea.block': ['sutton', 'human'], 'idea.gate': ['trust', 'line'],
+  'idea.chip': ['line', 'eff', 'geo'], 'idea.block': ['sutton', 'human', 'self'], 'idea.gate': ['trust', 'line'],
   'idea.soc': ['line', 'human'], 'idea.die': ['human', 'line'], 'idea.need': ['human', 'line'],
   'idea.check': ['sutton', 'human', 'trust'], 'idea.masks': ['line'], 'idea.deposit': ['line', 'moore', 'physics'],
-  'make.chip': ['moore', 'nat'], 'make.switch': ['moore', 'physics'], 'make.atom': ['moore', 'physics'],
+  'make.chip': ['moore', 'nat'], 'make.switch': ['moore', 'physics', 'self'], 'make.atom': ['moore', 'physics'],
   'make.mcu': ['moore', 'human'], 'make.scanner': ['moore', 'nat'], 'make.wafer': ['moore', 'perfect'],
   'make.die': ['moore', 'geo', 'perfect'], 'make.gates': ['moore', 'geo', 'line'], 'make.masks': ['moore', 'dig'],
   'make.crystal': ['moore'], 'make.slice': ['moore'], 'make.clean': ['moore', 'human'], 'make.etch': ['moore'],
@@ -122,6 +126,11 @@ export const FILED = {
      made while what it serves keeps changing; fail.implant, a crystal repaired by a flash of heat lasting milliseconds
      where a furnace takes seconds; make.wires, a chip made one layer at a time, each a lap of the loop; divide.wires,
      who orders a wafer's hundreds of visits, which sets how long it waits (the fab's cycle time, fab-cycle-time) */
+  /* Machines that build machines (#863) joins two stops that ask what a machine makes: idea.block, cells nobody placed
+     by hand, so who is the designer when software arranged them; make.switch, a shape made by adding and carving away,
+     and whether it could grow by itself instead. Both levels hold six, so it joins and lives at neither (MAX_AT).
+     scale.gates (a phone's chip of billions of gates: how can anyone design something that large?) asks it too, but
+     filed there it would weigh 3 at the gates and push Digital meets physical out: left for the owner */
   },
   experiments: {
   'think-switch': ['physics', 'dig'], 'think-rewire': ['emerge', 'line', 'dig'], 'think-nand': ['dig', 'geo'], 'think-text': ['dig', 'trust'],
@@ -131,7 +140,7 @@ export const FILED = {
   'strange-pure': ['physics', 'perfect'], 'strange-switch': ['physics', 'geo', 'copy'], 'strange-atom': ['physics', 'nat'],
   'strange-neurons': ['copy', 'nat'], 'strange-for': ['physics'], 'strange-score': ['nat', 'sutton'], 'limit-floor': ['physics', 'nat', 'eff'],
   'limit-cold': ['physics', 'nat'], 'limit-hard': ['nat', 'sutton'], 'limit-fell': ['moore', 'nat'], 'limit-never': ['nat'],
-  'limit-all': ['trust', 'nat', 'sutton'], 'limit-frozen': ['line', 'nat'], 'limit-evolve': ['sutton', 'nat'],
+  'limit-all': ['trust', 'nat', 'sutton'], 'limit-frozen': ['line', 'nat'], 'limit-evolve': ['self', 'sutton', 'nat'],
   'fail-bigger': ['perfect', 'moore', 'geo'], 'fail-ontime': ['perfect', 'dig', 'line'], 'fail-atoms': ['physics', 'perfect', 'moore'],
   'fail-margin': ['perfect', 'vn'], 'fail-align': ['perfect'], 'fail-forgive': ['perfect'], 'fail-phone': ['perfect', 'moore'],
   'fail-car': ['perfect'], 'fail-heat': ['geo', 'perfect', 'eff'], 'fail-spot': ['trust', 'perfect', 'vn'], 'fail-counter': ['trust', 'dig'],
@@ -159,6 +168,9 @@ export const FILED = {
   'scale-older': ['moore', 'perfect'], 'scale-afford': ['moore'], 'scale-fab': ['moore'], 'scale-wafer': ['moore', 'perfect'],
   'scale-double': ['moore'], 'scale-curve': ['moore'], 'scale-up': ['moore', 'geo'], 'scale-big': ['trust', 'sutton'], 'scale-forecast': ['moore'],
   'scale-planet': ['eff', 'moore', 'geo']
+  /* Machines that build machines (#863): limit-evolve is its own, re-homed from Compute beats cleverness, which it
+     joins: a blind search found a circuit that works and nobody can explain, a machine's design past what its makers
+     can follow (at the gates, where it gives its home a little weight; Compute beats cleverness keeps the gates' lead) */
   /* the question on time (#625): make-months is its own, wafers through the factory in under sixty days while it runs
      nearly full (the months a chip takes against the pace of what it is for); make-quick joins it, a chip that is
      quick to make because it needs fewer laps */
@@ -175,8 +187,14 @@ export const FILED = {
   'euv-1000': ['moore', 'eff'], 'too-hot': ['physics', 'perfect', 'dig'], 'ai-chip': ['moore', 'line'], piece: ['human', 'line'], floor: ['geo', 'line'], maskof: ['line', 'moore'], 'power-curve': ['eff', 'physics'],
   'counter': ['perfect', 'vn', 'dig'], 'flaky': ['vn', 'perfect', 'trust'], 'chain': ['vn', 'emerge', 'perfect'], 'dieread': ['geo', 'trust', 'line'], 'silent': ['trust', 'vn', 'perfect'], 'rvrun': ['line', 'dig', 'human'], 'mortal': ['copy', 'physics', 'eff'], 'quantize': ['eff', 'sutton', 'physics'], 'token-energy': ['eff', 'geo'], 'prefill': ['geo', 'eff', 'time'],
   'chef': ['geo', 'physics', 'eff'],
-  'noise': ['physics', 'nat', 'emerge'], 'noise-big': ['physics', 'nat', 'emerge'], 'thousand': ['human', 'sutton'],
-  'search': ['sutton', 'human'], 'halt': ['nat', 'trust'],
+  'noise': ['physics', 'nat', 'emerge'], 'noise-big': ['physics', 'nat', 'emerge'],
+  /* Machines that build machines (#863) joins two played at the bench: search, a blind search that beats a person's
+     circuit, a design no one drew; thousand, a thousand designs that pass every check, more than a team could look at,
+     made by programs and now AI, and the one a person chooses (at the need, a level with room, where it lives). Evolve a
+     circuit asks it too, but already joins two (filed by three at most); so do Learn on one chip (mortal), where
+     learning sets each chip's cells, and the agent's eight proposals (agent): left as they are */
+  'thousand': ['human', 'sutton', 'self'],
+  'search': ['sutton', 'human', 'self'], 'halt': ['nat', 'trust'],
   /* One way through, at implant (#683): two doped sides make the first one-way door: the physics of doping,
      and Perfect fails where the field breaks the silicon down (Digital meets physical waits for a mark at implant) */
   'diode': ['physics', 'perfect'],
@@ -214,8 +232,10 @@ export const FILED = {
   /* the pipeline and its stalls, at the studio's job (#676): ticks lost to waiting, and a clock kept slow enough to stay
      cool */
   'pipeline': ['line', 'moore'],
-  /* spins that remember (#803): physical law that computes, and a memory no spin holds alone */
-  'settle': ['physics', 'emerge'],
+  /* spins that remember (#803): physical law that computes, and a memory no spin holds alone; Machines that build
+     machines (#863) joins, the structure that holds the memory set by the spins settling, not drawn by anyone (at the
+     atom, which holds six: it lives there only if the owner lets it in) */
+  'settle': ['physics', 'emerge', 'self'],
   }
 };
 
@@ -223,7 +243,7 @@ export const FILED = {
    level's scene names, src/app/scenes.js, from the lens's strongest stop there; Emergence by the parts that do together
    what none does alone, Body and world by the senses and the parts that act on the world, the question on time by where
    a wafer waits or a step is timed: the sealed pod it waits in, the chamber's slow coat, the flash heater, the loop of
-   layers).
+   layers; Machines that build machines by what a machine made: the black box a passing design fills).
    Its mark stands beside that part's name (src/v2/frame.js); two lenses may share a part where a level names fewer
    parts than lenses. A test checks every lens that lives at a level has its mark there, on a part that exists. The
    mind has no picture of its own: its marks are the stack's (stackMarks, src/engines/frame.js) */
@@ -245,7 +265,8 @@ export const MARKS = {
   scanner: { human: 'source', moore: 'mirrors', trust: 'mask', physics: 'stage', nat: 'vacuum' },
   wafer: { perfect: 'defects', moore: 'dies', geo: 'defects' },
   die: { perfect: 'pads', moore: 'cores', geo: 'probes', human: 'scribe', line: 'cores' },
-  need: { line: 'ins', human: 'use', moore: 'outs', sutton: 'use', emerge: 'plan' },
+  /* Machines that build machines (#863) by the black box a thousand passing designs could fill */
+  need: { line: 'ins', human: 'use', moore: 'outs', sutton: 'use', emerge: 'plan', self: 'box' },
   logic: { dig: 'code', line: 'table', human: 'code', trust: 'code', time: 'table', physics: 'table' },
   check: { trust: 'waves', dig: 'verdict', vn: 'waves', line: 'verdict', sutton: 'verdict', human: 'verdict' },
   gates: { sutton: 'cells', line: 'outs', perfect: 'pins', vn: 'cells', trust: 'pins', dig: 'outs' },

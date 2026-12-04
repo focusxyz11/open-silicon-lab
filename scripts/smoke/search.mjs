@@ -113,6 +113,21 @@ export default async function run() {
     await bp.waitForFunction(() => { const a = document.querySelector('#page .cwmap [data-backin]'); if (a && location.hash.startsWith('#/log')) a.click(); return location.hash === '#/dive/gate' && !document.getElementById('diveui').hidden; }, null, { timeout: 60000, polling: 1500 })
       .catch(() => problems.push(tag + ': Back in on the Map does not return to the gate'));
     await bp.close(); }
+  /* your machine on the main thread (#854): a fresh visitor, before Hold's wall, is marked at the first turn on the
+     first page's row; once a fine setting of the stack kept moves, the mark stands at moving, in the chip's cell in use
+     (its way in, the energy at the chip), tied to the end of the trail. Each move done again inside its poll */
+  { const tag = 'map turn', tp = await browser.newPage({ viewport: { width: 1280, height: 800 } }); tp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await tp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'flat'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } });
+    await tp.goto(base + 'index.html#/log');
+    await tp.waitForFunction(() => { const m = document.querySelector('#page:not([hidden]) .cwmap .wm-fl .wm-turn');
+      return !!m && m.dataset.turn === 'shrink' && m.getAttribute('href') === '#/hold/years' && m.querySelectorAll('.wm-tth i').length === 7 && m.querySelectorAll('.wm-tth i.on').length === 1 && document.querySelectorAll('#page .cwmap .wm-turn').length === 1; }, null, { timeout: 60000, polling: 1000 })
+      .catch(() => problems.push(tag + ': a fresh visitor\'s Map does not mark the first turn on the first page\'s row'));
+    await tp.waitForFunction(() => { if (!localStorage.getItem('osl-stack')) import('./src/v2/stack/keep.js').then(K => { K.keepFine(localStorage, 'V', 0.5); location.hash = '#/log/from/dive/chip'; });
+      const m = document.querySelector('#page:not([hidden]) .cwmap .wm-turn');
+      return location.hash === '#/log/from/dive/chip' && !!m && m.dataset.turn === 'moving' && !!m.closest('.wm-cell[data-cell="chip.use"]') && m.getAttribute('href') === '#/dive/chip' && !!document.querySelector('#page .cwmap .wm-trail .wm-tl') &&
+        document.querySelectorAll('#page .cwmap .wm-turn').length === 1 && document.querySelector('#page .cwmap').scrollWidth <= innerWidth; }, null, { timeout: 60000, polling: 1000 })
+      .catch(() => problems.push(tag + ': with a fine setting moved, the Map does not mark moving in the chip\'s cell in use, tied to the trail'));
+    await tp.close(); }
   /* the lattice as one map of many (#614): a switch kept at the switch's lab stands in its cell (another material than
      silicon: the open column's), leading back to the lab; your own path is offered beside the six and, lit from the
      address, lights the cells your stack crosses (today's recipe: silicon's seven), numbered and wired, and no more */

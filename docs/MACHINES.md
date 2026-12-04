@@ -189,6 +189,35 @@ engine's (`forkOf`), so the port's history and the stack's are one (`tests/archf
 agents propose, you decide. Every attempt the ledger holds today is from a closed season, so the list is empty until
 someone keeps one this season.
 
+**Every architecture on one map (#866).** The framework's paths are families of routes on one map, not new sections:
+**from logic to RISC-V to a next-generation intelligent computer** (all seven rungs, structure set by people: today's
+computer and the chips beside it), **from matter to intelligent things** and **from molecules to living logic** (the
+matter learns without gates and passes rungs by), **from physics directly to compute** (a carrier whose physics does the
+sum, passing the rungs it does not need), and the next big question (core question #863), **from AI-native to
+physics-native and self-evolving**: the move up and to the right. Every recipe and every attempt stands on it by two
+coordinates, derived in `src/engines/arch.js`, never typed per recipe, and never read by the scores (they are not in
+`tables()`, so no season moves with them):
+
+- **`route`, the rungs it keeps** (`routeOf`; `passedOf` the ones it goes past): all seven for today's computer, fewer
+  where the carrier's matter goes past a layer without building it, the lattice's cells marked *past*
+  (`passedBy` in `src/data/lattice.js`; rungs and layers are one ladder, `LAYER` in `src/data/path.js`). The carry
+  contract's `skips` say the same, and the tests hold them to it. Today only living neurons pass rungs (atom, machine,
+  mind). Where the physics computes directly (light, p-bits, superconducting logic) no column marks a layer past yet, so
+  every such recipe still keeps seven: that side of the map is empty until a cell is marked past with a fact.
+- **`set`, when and by whom its structure is set** (`setOf`, `SETS`): `people`, once, by design; `search`, found by an
+  AI or a search program (a ledger entry made `ai` or `program`, an agent's attempt or fork, #823); `use`, it changes
+  while it runs (told by learning, its weights learned in its own cells as in `mortal.js` or settled as in `settle.js`,
+  or made of a matter that learns without gates). The last to set it counts: a recipe that learns in use is `use`
+  whoever found it. A built recipe has no entry, so it is `people` unless it learns in use (today the compute-in-memory
+  learner and the living-neuron computer).
+
+The field (`src/engines/population.js`) gives every point both, and `mapOf` lays them out: across, the rungs kept (seven
+at the left, fewer to the right); up, when the structure is set (people, search, use), each cell with how many of the
+560 recipes stand there and how many built recipes and attempts. The open port's `architecture_field` returns both for
+every attempt and built recipe, and the map. **Its top right, physics-native and self-evolving, is mostly empty:** 80
+recipes (living cells, which learn in use), one built point (the living-neuron computer), no attempt yet. It is counted,
+never filled. No view draws the map yet.
+
 **Next in Invent:** the machine (a new machine and its code invented together, against the hardware lottery). Anyone can raise a claim with a source or lower it with a break; machine attempts are kept in the ledger now
 (see Moore's law for ideas), claims are next.
 
