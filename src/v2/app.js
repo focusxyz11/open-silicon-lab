@@ -454,7 +454,8 @@ export function start() {
     /* a question at a level already in view: no need to make the view again, only the dock changes */
     if (k === 'ask' && parts[1] && parts[2]) { const at = Game.viewOfDepth(parts[2]); if (at === shownAt && !from) { V.askStop(parts[1], parts[2]); return Promise.resolve(); } return show(partsOf(at), from).then(() => live() && V.askStop(parts[1], parts[2])); }
     if (k === 'on') { V.onWant = { on: parts[1], at: location.hash }; return show(parts.slice(2), from).then(() => live() && V.onLand && V.onLand()); }
-    shownAt = '#/' + parts.join('/'); /* a reading page: the island's welcome card is put away before the island shows (as What if?, #365), and given back when you leave for any other view (#774) */ const reads = frame2Reading(); if (reads && !$('hero').classList.contains('away')) { $('hero').classList.add('away'); heroLent = true; } else if (!reads && heroLent) { $('hero').classList.remove('away'); heroLent = false; }
+    shownAt = '#/' + parts.join('/'); /* a reading page: the island's welcome card is put away before the island shows (as What if?, #365), and given back when you leave for any other view (#774); so too the island's own pages, a place, the Lab's build and the ecosystem (#861) */ const reads = frame2Reading(), lend = reads || (k === 'place' && Game.PLACES.includes(parts[1])) || k === 'build' || k === 'ecosystem';
+    if (lend && !$('hero').classList.contains('away')) { $('hero').classList.add('away'); heroLent = true; } else if (!lend && heroLent) { $('hero').classList.remove('away'); heroLent = false; }
     if (k === 'home') return showHome();
     if (k === 'stations') return showStations();
     if (k === 'blueprint') return showBlueprint();
