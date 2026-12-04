@@ -193,6 +193,18 @@ explanation of how chips are made and a calculation of yield at once fails every
 call it bad design, and a newcomer still cannot see the principle. The answer took four rounds of prototype
 (`docs/prototypes/876/`, `docs/reviews/thread-audit-2026-12.md`, *Levels*). What it came to:
 
+**What a level is for** (the owner, 3 December 2026, night: "it depends on the situation, but in most cases" the
+second). Mostly, **a level is a judge an idea climbs**, in order: *Principle* (does physics allow it?), *Intuition*
+(can you see how it works?), *Engineering* (does it beat today on the trade-offs?), *Exact* (does a real tool
+agree?), *Ensemble* (does it survive a chip's worth of copies and years of use?). AI computes at each step; the person
+judges and understands why it passed or stopped. Today's thing (the silicon transistor, today's chip) is not the
+subject but **the bar** at every step, already cleared. A new idea with no real tool yet stops at *Engineering*, and
+the empty step is where the frontier is: an open job, never a hole to fill. **By situation, a level is a view of a
+known thing:** when the visitor wants to understand rather than make (show me how it works, why it must be so), and
+when a step stops an idea (failed at *Principle*: here is why the hill cannot be steeper). The views below serve both;
+the order is challenge first, explanation when you need it. The transistor prototype (`docs/prototypes/876/grid/`)
+built the second reading; its next round makes your switch climb, with the transistor as the bar.
+
 **Every level is complete.** Each level holds the same five **parts** of the thing it shows:
 
 | Part | What it is |

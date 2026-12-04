@@ -666,3 +666,16 @@ From a chat with the owner on what made Nand to Tetris work and what still holds
 - The audit itself (12 of 30 cells fit, 9 mixed, 9 empty; four views mix goals) is in
   `docs/reviews/thread-audit-2026-12.md`. Filed from it: the factory at five levels (#895), Your stack's readouts (#896); #876,
   #877 and #892 updated.
+
+## Dec 3, 2026 (late night): a level is mostly a judge an idea climbs
+
+- **Mostly, a level is a judge an idea climbs** (Principle: does physics allow it; Intuition: can you see how;
+  Engineering: does it beat today; Exact: does a real tool agree; Ensemble: does it survive many over years), with
+  today's thing as the bar at each step. **By situation, a level is a view of a known thing** (understanding rather
+  than making, or a step that stopped your idea). The owner: "It depends on the situation. But in most of cases, B."
+  Reason: building the transistor at five levels (#876) showed the views alone make a fine textbook page about
+  today's chip; the parts that worked (the challenges, one question asked at every level) judge an idea. It keeps the
+  lab challenge-based by construction, gives the future an honest shape (no real tool yet: the idea stops at
+  Engineering, an open job), and keeps few and deep (a thing gets the steps it needs). Levels × parts stays; this says
+  what the levels are for. #876's next round: your switch climbs, the transistor as the bar.
+
