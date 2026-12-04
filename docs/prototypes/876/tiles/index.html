@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Five registers, five looks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Besley:wght@500;600&family=Martian+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE   the lab's own, calm and exact
+   IDEA    style tiles: one register per tile, the same gate in each register's own genre
+   PICTURE five tiles side by side, each a different kind of picture of one NAND gate
+   COLOUR  the lab's palette; each genre takes its own ground (a lit scene, ink on paper, a plot grid, a tool's canvas, a field)
+   TYPE    Besley for titles and Explain's caption, Atkinson Hyperlegible Next for text, Martian Mono for figures and tool output */
+:root { color-scheme: light dark;
+  --bg: light-dark(#dfe8f2, #0b1120); --panel: light-dark(#fff, #111a2b); --line: light-dark(rgba(40,60,90,.16), rgba(160,180,210,.18));
+  --ink: light-dark(#16202e, #eef2f8); --muted: light-dark(#5b6a80, #9aa8bd); --accent: light-dark(#2f7de1, #5aa9ff); --bad: #ff6b62; --good: light-dark(#1f9d5c, #45d08a); --warm: #ffb347;
+  --sans: "Atkinson Hyperlegible Next", system-ui, sans-serif; --serif: "Besley", Georgia, serif; --mono: "Martian Mono", ui-monospace, monospace; }
+:root[data-theme=light] { color-scheme: light } :root[data-theme=dark] { color-scheme: dark }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--sans); overflow-x: clip; }
+.band { padding: clamp(28px, 4vw, 56px) max(4vw, 16px); max-width: 1320px; margin: 0 auto; }
+h1 { margin: 0 0 8px; font: 600 clamp(30px, 4vw, 44px)/1.05 var(--serif); text-wrap: balance; }
+.lede { margin: 0; max-width: 70ch; color: var(--muted); font-size: 17px; }
+.lede b { color: var(--ink); font-weight: 600; }
+</style>
+</head>
+<body>
+<header class="band">
+  <h1>Five registers, five looks</h1>
+  <p class="lede">The same NAND gate in each register’s own genre. Judge two things: <b>does each read as a different kind of picture at a glance</b>, without its label, and <b>is it still the same gate</b>? Every figure is the lab’s engines’ or a real tool’s.</p>
+</header>
+
+<style>
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(228px, 1fr)); gap: 14px; padding-top: 0; }
+@media (min-width: 1100px) { .tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; } }
+.tile { display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+.art { aspect-ratio: 260 / 230; position: relative; }
+.art svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.meta { padding: 12px 14px 14px; display: grid; gap: 8px; }
+.meta h2 { margin: 0; font: 600 19px/1.15 var(--serif); }
+.meta h2 small { display: block; font: 400 13px var(--sans); color: var(--muted); margin-top: 2px; }
+.spec { margin: 0; display: grid; grid-template-columns: 64px minmax(0,1fr); gap: 3px 8px; font-size: 12.5px; line-height: 1.4; }
+.spec dt { color: var(--muted); } .spec dd { margin: 0; }
+.dd { font-size: 12.5px; line-height: 1.45; border-top: 1px solid var(--line); padding-top: 8px; }
+.dd b { font-weight: 600; } .dd .no { color: var(--bad); }
+.cap { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; font: 500 13.5px var(--serif); color: #f2e6d0; }
+.name { font-size: 11px; }
+@keyframes flow { to { stroke-dashoffset: -28; } }
+.flowline { stroke-dasharray: 3 11; animation: flow 1.1s linear infinite; }
+@keyframes glow { 50% { opacity: .55; } }
+.pulse { animation: glow 1.8s ease-in-out infinite; }
+</style>
+<main class="band tiles" id="tiles" aria-label="Five style tiles"></main>
+
+<style>
+.same { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; padding-top: 0; }
+.box { border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; background: var(--panel); }
+.box h3 { margin: 0 0 6px; font: 600 18px var(--serif); }
+.box p, .box li { font-size: 14.5px; margin: 0; } .box ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; }
+.src { font-size: 12.5px; color: var(--muted); margin: 18px 0 0; }
+</style>
+<section class="band same" aria-label="What stays and what collides">
+  <div class="box"><h3>The same in all five</h3>
+    <ul><li>The name and the badge, top left: the gate’s four switches in one arrangement, two up, two in a row down.</li>
+    <li>Blue is yours (your point, your copies), red is a break (the wall, a failing copy).</li>
+    <li>One honest exception: <b>Build</b> shows what the tool sees, one cell. The four switches live inside its cell library, so the tool never draws them.</li></ul></div>
+  <div class="box"><h3>Where it collides with today’s design system</h3>
+    <ul><li><b>Explain</b> is lit and flowing, but light and flow already mean a chip <em>in use</em> (material is the life stage).</li>
+    <li><b>Structure</b> is drawn in line, which today means a chip <em>as designed</em>.</li>
+    <li>The truth marks (grain) say how sure each element is; here the register itself says it.</li></ul>
+    <p class="src">If these looks are right, the channels need re-assigning before the build.</p></div>
+</section>
+
+<script>window.DATA = {"note":"From src/engines/vote.js (error 0.02, the challenge's parts) and src/engines/path.js carry (the gate rung against today's 0.70 V).","vmin":0.339,"trade":[[0.3,0.1837,45.09,0.0029043080082],[0.32,0.209,29.632,0.000004953607277520795],[0.34,0.2359,20.177,5.986008036274785e-10],[0.36,0.2645,14.243,4.9016928205537e-15],[0.38,0.2947,10.414,2.6535633730325466e-21],[0.4,0.3265,7.868,9.372197119327435e-29],[0.42,0.36,6.125,2.142503138243141e-37],[0.44,0.3951,4.897,3.1537535404069813e-47],[0.46,0.4318,4.008,2.9787054973711684e-58],[0.48,0.4702,3.347,1.8006453310276382e-70],[0.5,0.5102,2.845,6.953826232025698e-84],[0.52,0.5518,2.456,1.7131828788268826e-98],[0.54,0.5951,2.147,2.6896390697094602e-114],[0.56,0.64,1.899,2.688560403892529e-131],[0.58,0.6865,1.696,1.7099346286235557e-149],[0.6,0.7347,1.528,6.915553140870734e-169],[0.62,0.7845,1.387,1.7776999920061518e-189],[0.64,0.8359,1.268,2.9033802792959432e-211],[0.66,0.889,1.165,3.0117540581411704e-234],[0.68,0.9437,1.077,1.9837305864179574e-258],[0.7,1,1,8.294461920973379e-284],[0.72,1.058,0.932,2.2011264759561e-310],[0.74,1.1176,0.873,0],[0.76,1.1788,0.82,0],[0.78,1.2416,0.772,0],[0.8,1.3061,0.729,0],[0.82,1.3722,0.691,0],[0.84,1.44,0.656,0],[0.86,1.5094,0.624,0],[0.88,1.5804,0.595,0],[0.9,1.6531,0.569,0],[0.92,1.7273,0.544,0],[0.94,1.8033,0.522,0],[0.96,1.8808,0.501,0],[0.98,1.96,0.482,0],[1,2.0408,0.464,0]],"one":[[0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,1,1],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1],[0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,0,0,0,0,0,0],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,1,1,1,1,1,1,1,1,1,1],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,1,1,1,1,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0]],"nine":[[0,0,0,0.111,0.111,0.222,0.222,0.111,0,0,0,0,0,0,0.111,0,0,0.111,0.111,0,0,0,0,0.111,0.222,0.111,0.111,0.111,0.111,0,0,0,0,0.111,0,0,0,0.111,0,0,0.111,0,0,0,0,0,0,0,0,0.111],[0.222,0,0,0,0.111,0.111,0,0,0,0,0,0,0,0,0,0.111,0,0.111,0.111,0,0,0,0,0.111,0,0,0,0.111,0,0,0,0.111,0.222,0,0,0,0.111,0,0,0,0.111,0,0,0,0,0.111,0,0.111,0.111,0.111],[0.111,0.111,0,0,0,0,0,0,0,0,0.111,0.111,0,0,0,0,0,0,0,0,0,0,0,0.111,0,0,0.111,0,0,0,0.111,0.111,0,0,0,0.111,0.111,0,0,0,0,0,0,0,0.111,0,0,0.111,0,0.111],[0.111,0,0,0,0,0,0,0,0,0.111,0.111,0,0,0,0.111,0.111,0.111,0.111,0.111,0.333,0,0,0,0,0.111,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.111,0.111,0.111,0.222,0.222,0.111,0.111,0.111,0.222],[0,0,0,0,0,0.111,0.111,0.111,0.111,0,0,0,0,0,0,0,0,0,0,0.111,0.111,0,0,0.111,0,0,0,0.111,0.111,0.111,0.111,0,0,0,0.111,0.222,0.111,0.111,0,0,0.111,0.111,0.111,0.222,0.222,0.222,0.222,0,0.111,0],[0,0,0,0,0,0,0.222,0.111,0.111,0.222,0.111,0,0,0,0,0,0,0,0,0.111,0.111,0,0,0,0,0,0.111,0,0,0,0,0.111,0.111,0,0,0,0,0,0,0,0,0,0,0,0,0,0.111,0,0.111,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.111,0.111,0,0,0,0.111,0.111,0.222,0.333,0.222,0.111,0,0.111,0.111,0.111,0,0,0.111,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0.111,0.111,0.111,0,0,0,0.111,0.111,0,0,0.111,0,0,0,0,0,0,0,0.111,0,0.111,0.111,0,0,0,0,0,0.111,0,0,0,0,0,0,0.111,0,0,0,0.111,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0.222,0.111,0,0,0,0,0,0.111,0.111,0.111,0,0,0,0,0,0,0.111,0,0.111,0.111,0,0,0,0,0.111,0.111,0.111,0.222,0.333,0.222,0.111,0.111,0,0,0,0,0,0,0,0,0,0.111,0,0.111],[0,0,0,0,0,0,0,0,0.111,0,0,0,0.111,0,0,0,0,0.111,0.111,0.222,0.111,0.111,0,0,0,0,0,0,0,0,0.111,0.111,0,0,0,0,0,0,0.111,0.111,0.111,0,0,0,0,0,0,0,0,0],[0.111,0.111,0,0,0.222,0.222,0.333,0.444,0.556,0.556,0.778,0.778,1,1,1,1,1,1,1,1,1,1,1,0.889,0.889,1,1,0.889,0.889,1,0.889,0.889,0.889,1,1,1,1,0.889,0.778,1,1,1,1,1,1,1,0.778,0.778,0.778,0.667],[0,0,0,0.111,0,0,0.111,0,0,0.111,0.111,0.111,0.111,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.111,0.111,0.111,0.222,0.222,0.333,0.222,0.222,0.111,0,0.111,0,0,0,0,0,0,0.111,0,0,0.111,0],[0,0,0,0.111,0,0,0,0,0.111,0,0.111,0.111,0,0,0.111,0.111,0,0.111,0.111,0.111,0,0,0,0,0.111,0,0.111,0,0,0,0,0.111,0.222,0.111,0.111,0,0.111,0,0,0,0,0,0.111,0,0,0,0,0.111,0,0],[0.222,0.111,0.111,0,0.222,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.111,0.222,0.111,0,0.111,0.111,0,0,0,0,0,0,0.111,0.111,0,0,0,0,0,0,0,0.111,0,0.111,0,0.111,0,0],[0,0.111,0,0,0,0,0,0,0,0,0,0.111,0.222,0.111,0.111,0,0.111,0,0,0,0,0,0,0,0,0,0,0.111,0,0,0.111,0,0,0,0.111,0,0,0.222,0.111,0.111,0.111,0.111,0.111,0.111,0,0,0,0,0,0.222],[0.111,0.333,0.444,0.444,0.333,0.333,0.333,0.111,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.111,0.111,0.111,0.222,0.111,0,0,0,0,0,0,0,0,0,0.111,0.111,0.333,0.333,0.222,0.111,0.111,0.222,0.222,0.111,0.111,0],[0.111,0,0,0,0,0,0,0,0,0,0.111,0,0,0,0,0,0.111,0,0.111,0,0,0,0,0,0,0,0,0,0,0,0.111,0,0,0,0.111,0.222,0.111,0.111,0.111,0.222,0.333,0.333,0.222,0.111,0.111,0.111,0.111,0.111,0,0],[0.333,0.444,0.556,0.556,0.444,0.556,0.667,0.667,0.667,0.667,0.778,0.778,0.778,1,1,0.889,0.889,0.889,1,0.778,0.889,1,1,1,1,1,1,1,0.889,1,0.889,0.889,0.889,0.889,1,1,1,0.889,1,1,1,0.889,1,1,1,0.889,1,1,1,0.889],[0,0,0,0,0.111,0.111,0,0,0.111,0,0,0.111,0,0,0,0.111,0,0,0.111,0,0.111,0.111,0.111,0,0,0,0,0.111,0,0,0,0,0,0.222,0.111,0.111,0,0,0,0,0,0,0,0.111,0.111,0.222,0,0,0,0],[0,0,0,0,0.111,0,0.111,0,0,0,0.111,0,0.111,0.111,0,0.111,0.111,0.222,0,0,0,0.111,0,0,0,0,0.111,0,0,0,0,0,0,0,0,0,0.222,0.222,0.222,0.111,0.111,0,0,0,0,0.111,0.111,0,0,0.222],[0,0,0.111,0.111,0,0,0,0,0,0,0,0,0,0,0.111,0.111,0,0,0.111,0,0.111,0,0,0,0.111,0,0,0,0.111,0,0,0,0.111,0.111,0,0,0,0.111,0,0,0,0.111,0,0,0.111,0.111,0,0,0.111,0],[0,0,0,0,0,0,0.333,0.333,0.333,0.556,0.556,0.667,0.667,0.889,1,0.889,0.889,0.889,1,0.889,1,1,0.889,0.889,0.778,0.667,0.778,0.667,0.778,1,1,1,1,0.889,1,1,1,1,0.889,1,1,1,1,1,1,1,0.889,0.889,0.889,0.889],[0,0,0.111,0.111,0,0,0.222,0.222,0.222,0,0,0,0.111,0,0,0,0.111,0,0,0,0,0,0.111,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.111,0.111,0.111,0,0,0,0,0,0.111,0.111,0,0.111,0],[0,0.111,0,0,0.111,0,0,0,0,0,0,0,0,0,0.111,0.111,0.111,0.222,0.444,0.333,0.111,0,0.111,0,0.111,0.111,0,0,0,0,0,0,0,0,0,0,0,0.111,0.111,0,0,0,0,0,0,0,0,0,0,0]],"right":{"one":66,"nine":97},"uses":27.1};</script>
+<script>
+{
+const D = window.DATA;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+/* the badge: the gate's four switches in one arrangement, the same in every tile (identity) */
+const badge = (x, y, ink, fill = 'none') => `<g transform="translate(${x} ${y})"><rect x="0" y="0" width="26" height="22" rx="3" fill="none" stroke="${ink}" stroke-width="1"/>
+  <rect x="3" y="3" width="8" height="5" rx="1" fill="${fill}" stroke="${ink}" stroke-width=".8"/><rect x="15" y="3" width="8" height="5" rx="1" fill="${fill}" stroke="${ink}" stroke-width=".8"/>
+  <rect x="9" y="10" width="8" height="4" rx="1" fill="${fill}" stroke="${ink}" stroke-width=".8"/><rect x="9" y="16" width="8" height="4" rx="1" fill="${fill}" stroke="${ink}" stroke-width=".8"/></g>`;
+const head = (ink, font = 'var(--sans)') => `${badge(12, 10, ink)}<text x="44" y="25" style="font:600 12px ${font};fill:${ink}">NAND gate</text>`;
+const VB = 'viewBox="0 0 260 230"';
+
+/* 1. Explain: a documentary frame. Depth, real light, rich material, what flows; no numbers */
+function explain() {
+  const sw = [[80, 76, 'A', true], [150, 76, 'B', false], [115, 128, 'A', false], [115, 168, 'B', true]];
+  return `<svg ${VB} role="img" aria-label="Explain: the gate as a lit cutaway, current flowing through the open switch">
+  <defs><radialGradient id="ex-l" cx="22%" cy="12%" r="95%"><stop offset="0" stop-color="#2a4670"/><stop offset=".55" stop-color="#101d33"/><stop offset="1" stop-color="#060b15"/></radialGradient>
+  <linearGradient id="ex-s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b4a74"/><stop offset="1" stop-color="#0f1c31"/></linearGradient>
+  <filter id="ex-g" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.4"/></filter></defs>
+  <rect width="260" height="230" fill="url(#ex-l)"/>
+  <ellipse cx="132" cy="214" rx="96" ry="9" fill="#000" opacity=".45"/>
+  <rect x="58" y="52" width="148" height="152" rx="16" fill="url(#ex-s)" stroke="rgba(255,255,255,.14)"/>
+  <path d="M74 53 H190" stroke="rgba(255,255,255,.28)" stroke-width="1.4"/>
+  <line x1="70" y1="66" x2="194" y2="66" stroke="#c9d6e8" stroke-width="2.4" opacity=".75"/><line x1="70" y1="194" x2="194" y2="194" stroke="#c9d6e8" stroke-width="2.4" opacity=".75"/>
+  ${sw.map(([x, y, l, on]) => `<rect x="${x - 15}" y="${y - 10}" width="30" height="${y > 120 ? 18 : 20}" rx="5" fill="${on ? '#3d6fae' : '#0a1426'}" stroke="${on ? '#9fd0ff' : 'rgba(255,255,255,.18)'}"/>
+    ${on ? `<rect x="${x - 15}" y="${y - 10}" width="30" height="${y > 120 ? 18 : 20}" rx="5" fill="#7cc4ff" opacity=".35" filter="url(#ex-g)" class="pulse"/>` : ''}
+    <text x="${x}" y="${y + 4}" text-anchor="middle" style="font:600 10.5px var(--sans);fill:${on ? '#eaf4ff' : '#7f93b3'}">${l}</text>`).join('')}
+  <path d="M80 66 V96 H184" fill="none" stroke="#ffb347" stroke-width="5" opacity=".35" filter="url(#ex-g)"/>
+  <path d="M80 66 V96 H184" fill="none" stroke="#ffd08a" stroke-width="2.2" class="flowline"/>
+  <path d="M150 86 V96 M115 96 V118 M115 137 V158 M115 177 V194" stroke="rgba(201,214,232,.35)" stroke-width="1.4"/>
+  <circle cx="196" cy="96" r="6" fill="#ffb347" filter="url(#ex-g)"/><circle cx="196" cy="96" r="3.6" fill="#ffe2b3"/>
+  ${badge(12, 10, '#cfe0f5')}<text x="44" y="25" style="font:600 12px var(--serif);fill:#cfe0f5">NAND gate</text>
+  <text x="130" y="224" text-anchor="middle" style="font:500 12.5px var(--serif);fill:#e9dcc4">current finds the open path</text></svg>`;
+}
+/* 2. Structure: a block diagram. Flat, orthographic, one ink and one accent, names only */
+function structure() {
+  const ink = 'var(--ink)', m = 'var(--muted)', a = 'var(--accent)';
+  return `<svg ${VB} role="img" aria-label="Structure: the gate as a block diagram of four switches and the contract it hands up">
+  <rect width="260" height="230" fill="var(--panel)"/>
+  ${head(ink)}
+  <line x1="84" y1="58" x2="84" y2="38" stroke="${a}" stroke-width="1.4"/><path d="M79 44 L84 37 L89 44" fill="none" stroke="${a}" stroke-width="1.4"/>
+  <text x="92" y="49" style="font:400 9.5px var(--sans);fill:${a}">hands up: delay · energy · failure</text>
+  <rect x="58" y="58" width="148" height="146" fill="none" stroke="${ink}" stroke-width="1.2"/>
+  <line x1="66" y1="70" x2="198" y2="70" stroke="${ink}"/><line x1="66" y1="194" x2="198" y2="194" stroke="${ink}"/>
+  <g fill="none" stroke="${ink}" stroke-width="1"><path d="M80 70 V80 M150 70 V80 M80 100 V108 H150 V100 M115 108 V120 M115 138 V158 M115 176 V194 M150 108 H200"/></g>
+  ${[[65, 80, 'A'], [135, 80, 'B'], [100, 120, 'A'], [100, 158, 'B']].map(([x, y, l]) => `<rect x="${x}" y="${y}" width="30" height="${y > 110 ? 18 : 20}" fill="var(--panel)" stroke="${ink}" stroke-width="1.1"/><text x="${x + 15}" y="${y + (y > 110 ? 13 : 14)}" text-anchor="middle" style="font:600 10px var(--sans);fill:${ink}">${l}</text>`).join('')}
+  <text x="203" y="104" style="font:400 9.5px var(--sans);fill:${m}">out</text>
+  <text x="12" y="94" style="font:400 9.5px var(--sans);fill:${m}">pull-up</text><text x="12" y="152" style="font:400 9.5px var(--sans);fill:${m}">pull-down</text>
+  <line x1="84" y1="224" x2="84" y2="206" stroke="${a}" stroke-width="1.4"/><path d="M79 212 L84 205 L89 212" fill="none" stroke="${a}" stroke-width="1.4"/>
+  <text x="92" y="222" style="font:400 9.5px var(--sans);fill:${a}">from the switch rung</text></svg>`;
+}
+/* 3. Trade-off: an instrument. Axes, the curve of energy against delay as the voltage moves, your point, the wall */
+function trade() {
+  const X0 = 40, X1 = 246, Y0 = 200, Y1 = 46, lx = v => X0 + (Math.log10(v) - Math.log10(0.15)) / (Math.log10(2.3) - Math.log10(0.15)) * (X1 - X0), ly = v => Y0 - (Math.log10(v) - Math.log10(0.35)) / (Math.log10(60) - Math.log10(0.35)) * (Y0 - Y1);
+  const ok = D.trade.filter(t => t[3] <= 1e-12), bad = D.trade.filter(t => t[3] > 1e-12).concat([ok[0]]);
+  const path = pts => 'M' + pts.map(t => lx(t[1]).toFixed(1) + ' ' + ly(t[2]).toFixed(1)).join(' L');
+  const you = D.trade.find(t => Math.abs(t[0] - 0.40) < 0.001), grid = [0.2, 0.5, 1, 2].map(v => `<line x1="${lx(v)}" y1="${Y1}" x2="${lx(v)}" y2="${Y0}" stroke="var(--line)"/>`).join('') + [0.5, 1, 5, 10, 50].map(v => `<line x1="${X0}" y1="${ly(v)}" x2="${X1}" y2="${ly(v)}" stroke="var(--line)"/>`).join('');
+  const r = x => x < 1 ? '×1/' + Math.round(1 / x) : '×' + Math.round(x);
+  return `<svg ${VB} role="img" aria-label="Trade-off: energy against delay as your voltage moves, your point at 0.40 volts, the failing region red">
+  <rect width="260" height="230" fill="var(--panel)"/>${grid}
+  <line x1="${X0}" y1="${Y0}" x2="${X1}" y2="${Y0}" stroke="var(--ink)" opacity=".6"/><line x1="${X0}" y1="${Y0}" x2="${X0}" y2="${Y1}" stroke="var(--ink)" opacity=".6"/>
+  <path d="${path(bad)}" fill="none" stroke="var(--bad)" stroke-width="3"/>
+  <path d="${path(ok)}" fill="none" stroke="var(--ink)" stroke-width="1.6"/>
+  <circle cx="${lx(1)}" cy="${ly(1)}" r="5" fill="none" stroke="var(--muted)" stroke-width="1.4"/><text x="${lx(1) - 8}" y="${ly(1) + 14}" text-anchor="end" style="font:400 9.5px var(--sans);fill:var(--muted)">today, 0.70 V</text>
+  <circle cx="${lx(you[1])}" cy="${ly(you[2])}" r="6" fill="var(--accent)"/>
+  <text x="${lx(you[1]) + 9}" y="${ly(you[2]) - 6}" style="font:600 10px var(--mono);fill:var(--accent)">you, 0.40 V</text>
+  <text x="${lx(you[1]) + 9}" y="${ly(you[2]) - 19}" style="font:400 9.5px var(--mono);fill:var(--ink)">energy ${r(you[1])} · delay ${r(you[2])}</text>
+  <text x="${lx(0.25) + 8}" y="${Y1 + 14}" style="font:400 9.5px var(--sans);fill:var(--bad)">below ${D.vmin.toFixed(2)} V: copies fail</text>
+  <text x="${X1}" y="${Y0 + 16}" text-anchor="end" style="font:400 9.5px var(--sans);fill:var(--muted)">energy a switch →</text>
+  <text x="${X0 + 4}" y="${Y1 - 4}" style="font:400 9.5px var(--sans);fill:var(--muted)">↑ delay</text>
+  ${head('var(--ink)')}</svg>`;
+}
+/* 4. Build: the tool's own canvas. Exactly what Yosys returned, its version; nothing drawn that no tool gave */
+function build() {
+  const fg = '#cfd6de', dim = '#8a96a3', ok = '#57d38c';
+  const lines = [['Generated by Yosys 0.70+188', dim], ['=== nand2 ===', fg], ['3 ports · 3 wires', fg], ['1 cells', fg], ['  1  $_NAND_', fg], ['equiv: PROVED (SAT)', ok], ['  truth table, all 4 inputs', dim]];
+  return `<svg ${VB} role="img" aria-label="Build: what Yosys returned: one NAND cell, three ports, the truth table proved">
+  <defs><pattern id="bd-dot" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".7" fill="#2a3038"/></pattern></defs>
+  <rect width="260" height="230" fill="#15181c"/><rect width="260" height="230" fill="url(#bd-dot)"/>
+  ${badge(12, 10, fg)}<text x="44" y="25" style="font:600 11px var(--mono);fill:${fg}">NAND gate</text>
+  <g stroke="${fg}" stroke-width="1.2" fill="none"><rect x="96" y="44" width="68" height="44"/><path d="M76 56 H96 M76 76 H96 M164 66 H186"/></g>
+  <text x="130" y="70" text-anchor="middle" style="font:600 10.5px var(--mono);fill:${fg}">$_NAND_</text>
+  <text x="70" y="59" text-anchor="end" style="font:400 9.5px var(--mono);fill:${dim}">a</text><text x="70" y="79" text-anchor="end" style="font:400 9.5px var(--mono);fill:${dim}">b</text><text x="190" y="69" style="font:400 9.5px var(--mono);fill:${dim}">y</text>
+  ${lines.map(([t, c], i) => `<text x="16" y="${116 + i * 15}" style="font:400 10px var(--mono);fill:${c}">${esc(t)}</text>`).join('')}</svg>`;
+}
+/* 5. System: a field. Many translucent histories, how often; time runs left to right */
+function system() {
+  const X0 = 58, X1 = 248, n = 50, x = i => X0 + i / (n - 1) * (X1 - X0);
+  const band = (curves, y0, y1, col) => curves.map(c => `<polyline points="${c.map((w, i) => x(i).toFixed(1) + ',' + (y1 - w * (y1 - y0)).toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="1.1" opacity=".28"/>`).join('');
+  const copies = Array.from({ length: 9 }, (_, i) => `<rect x="${16 + (i % 3) * 10}" y="${134 + Math.floor(i / 3) * 10}" width="7" height="7" rx="1.5" fill="none" stroke="var(--accent)" stroke-width="1"/>`).join('');
+  return `<svg ${VB} role="img" aria-label="System: a hundred histories of a chain of fifty gates, with one copy and with nine copies voting">
+  <rect width="260" height="230" fill="var(--panel)"/>
+  ${head('var(--ink)')}
+  ${badge(16, 58, 'var(--bad)')}
+  <g opacity=".9">${copies}</g>
+  ${band(D.one, 50, 104, 'var(--bad)')}
+  ${band(D.nine, 128, 182, 'var(--accent)')}
+  <line x1="${X0}" y1="104" x2="${X1}" y2="104" stroke="var(--line)"/><line x1="${X0}" y1="182" x2="${X1}" y2="182" stroke="var(--line)"/>
+  <text x="${X1}" y="46" text-anchor="end" style="font:600 10px var(--mono);fill:var(--bad)">one copy: ${D.right.one} in 100 right</text>
+  <text x="${X1}" y="124" text-anchor="end" style="font:600 10px var(--mono);fill:var(--accent)">9 voting: ${D.right.nine} in 100 · ×${Math.round(D.uses)} uses</text>
+  <text x="${X0}" y="200" style="font:400 9.5px var(--sans);fill:var(--muted)">gate 1</text><text x="${X1}" y="200" text-anchor="end" style="font:400 9.5px var(--sans);fill:var(--muted)">gate 50 →</text>
+  <text x="130" y="220" text-anchor="middle" style="font:400 9.5px var(--sans);fill:var(--muted)">each line one history; up is wrong</text></svg>`;
+}
+
+const TILES = [
+  { n: 'Explain', g: 'how it works', art: explain, spec: [['Looks like', 'a documentary frame, a cutaway'], ['Form', 'depth, one subject large'], ['Light', 'real light, rich material'], ['Motion', 'continuous: only what flows'], ['Numbers', 'none'], ['You', 'watch']], d: 'exaggerate scale, show what flows', x: 'print a number' },
+  { n: 'Structure', g: 'what connects', art: structure, spec: [['Looks like', 'a block diagram, a metro map'], ['Form', 'flat, orthographic, boxes in boxes'], ['Light', 'none: one ink, one accent'], ['Motion', 'none; a traced link lights'], ['Numbers', 'names only'], ['You', 'trace, open']], d: 'draw only links an engine computes', x: 'shade, light or animate' },
+  { n: 'Trade-off', g: 'what binds', art: trade, spec: [['Looks like', 'an instrument, a design-space plot'], ['Form', 'axes, a curve, your point, a wall'], ['Light', 'none: ink on a grid'], ['Motion', 'your point, when you set it'], ['Numbers', 'ratios against today'], ['You', 'set, compare']], d: 'show the wall and today beside your point', x: 'give digits the model can’t back' },
+  { n: 'Build', g: 'make it real', art: build, spec: [['Looks like', 'a tool’s report, a layout'], ['Form', 'dense, exact, plain'], ['Light', 'none: the tool’s neutral canvas'], ['Motion', 'none, but a run’s progress'], ['Numbers', 'exact, with the tool’s version'], ['You', 'run, verify']], d: 'print exactly what the tool said', x: 'draw what no tool returned' },
+  { n: 'System', g: 'many parts, over time', art: system, spec: [['Looks like', 'an ensemble forecast, a simulation'], ['Form', 'many translucent histories'], ['Light', 'density and transparency'], ['Motion', 'time runs; you scrub it'], ['Numbers', 'how often: “97 in 100”'], ['You', 'run, reseed, change a rule']], d: 'show many histories at once', x: 'show one as what will happen' }
+];
+document.getElementById('tiles').innerHTML = TILES.map(t => `<article class="tile"><div class="art">${t.art()}</div><div class="meta"><h2>${t.n}<small>${t.g}</small></h2>
+  <dl class="spec">${t.spec.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+  <p class="dd"><b>Do</b> ${esc(t.d)}. <b class="no">Don’t</b> ${esc(t.x)}.</p></div></article>`).join('');
+}
+</script>
+</body>
+</html>
