@@ -1,8 +1,8 @@
 # The core questions as lenses
 
-The lab is framed by sixteen core questions (thirteen until 28 November 2026, when the owner added *Body and world* and
-*Emergence*, and fifteen until 29 November, when the owner added the question on *Time*, `docs/DECISIONS.md`; this file
-was `FRAME13.md` until 30 November 2026, #622). They are the way everything else is filed and the way it is seen. Each one
+The lab is framed by seventeen core questions (thirteen until 28 November 2026, when the owner added *Body and world* and
+*Emergence*, fifteen until 29 November, when the owner added the question on *Time*, and sixteen until 3 December, when
+the owner added *Machines that build machines*, `docs/DECISIONS.md`; this file was `FRAME13.md` until 30 November 2026, #622). They are the way everything else is filed and the way it is seen. Each one
 is a **lens**. On the picture a core question is met where it lives, one at a time: at any level of any view, each
 question that lives there has a mark beside the part it is about, and the one tapped is shown alone. Opening one changes
 the picture to show what that question is about there.
@@ -15,7 +15,7 @@ matters, where it lives in the lab, something to try, the field's open threads, 
 is welcome as an observation, an attempt (what was tried, what happened, what would change your mind) or a question
 behind the question, never as a verdict.
 
-## The sixteen
+## The seventeen
 
 | id | short name (`frame.q.<id>`) | the question (its word key) |
 |---|---|---|
@@ -35,6 +35,7 @@ behind the question, never as a verdict.
 | body | Body and world | `home.q.body` |
 | emerge | Emergence | `home.q.emerge` |
 | time | Time | `home.q.time` |
+| self | Machines that build machines | `home.q.self` |
 
 This table is for people building the lab. The site never shows it.
 
@@ -47,6 +48,12 @@ intelligence). Their cards (`#/q/<id>`) came with #566.
 The sixteenth is the owner's wording too, decided on 29 November 2026 (#624): *Time* asks "How do the timescales of
 computation, memory, learning, and environmental change shape what a system can do, adapt to, and become?" Its
 document is `content/time.md`, in the form of the eleven worlds but not one of them.
+
+The seventeenth is the owner's wording, decided on 3 December 2026 (#863): *Machines that build machines* asks "Can a
+machine build a machine more complex than itself?", after von Neumann's question in his work on self-reproducing
+automata (lectures at Illinois 1949, the book edited by Burks 1966). Its document is `content/self.md`. Its card
+(`#/q/self`) waits for #865 and its questions from the field and meetings for #864: until then the address behaves as
+for an id it does not know.
 
 ## How a question lives at a level
 
@@ -87,6 +94,19 @@ block, the board, the switch, the system on a chip, the car keep theirs; a test 
 room: the clean room, the deposition chamber, the implanter and the wires (its marks by the sealed pod a wafer waits in,
 the chamber's slow coat, the flash heater and the loop of layers), and the mind on your stack. Letting it lead at
 the chip, where clocks and latency live, would push *Perfect fails* out; that is the owner's to decide.
+
+**Machines that build machines** (#863) was filed the same way, by what each item asks about a machine that makes
+another. It is home to the experiment of the circuit a blind search found and nobody can explain (`limit-evolve`,
+re-homed from *Compute beats cleverness*, which it joins). It joins the search that beats a person's circuit (`search`),
+the thousand designs that pass every check (`thousand`), the spins whose memory is set by their own settling
+(`settle`), and the stops of cells nobody placed by hand (`idea.block`) and a switch's shape that might grow by itself
+(`make.switch`). Almost every level it touches already holds six lenses, and it pushes none out (a test checks it): it
+lives at the need, its mark by the black box a passing design fills (with words of its own there, `frame.at.self.need`).
+Three filings wait for the owner. *How can anyone design something that large?* (`scale.gates`) asks it too, but filed
+there it would weigh three at the gates and push *Digital meets physical* out; *Evolve a circuit* (`evolve`), *Learn on
+one chip* (`mortal`) and *Verify the agent* (`agent`) ask it too, but each already joins two. The agents' forks and the
+field's population (#823), and the world model (#731), are no filed item yet (not a challenge, experiment, stop or
+question from the field), so nothing of theirs is filed under it.
 
 `src/engines/frame.js` weighs it (`createLenses`): a question lives at a level through the field questions whose home
 is there (its home ones weigh 3, a join 1), the stops there (home 2, join 1), the challenges played there, and the
@@ -291,6 +311,8 @@ The map of stations (`#/stations`, `src/data/stationmap.js`) draws the questions
 time. *Emergence* starts at the gate and climbs to the rack; *Body and world* waits (`THREAD_WAITS`), because it fits
 best where a chip senses the world, in a phone or a car, and the map has no station for either yet. *Time* starts at
 the deposition station (the clean room is there too) and runs through the implanter and the wires up to the logic.
+*Machines that build machines* starts at the gates, where a blind search finds circuits nobody drew, and runs through
+the block whose cells software arranged and the switch whose shape might grow by itself, up to the need.
 
 ## Next
 

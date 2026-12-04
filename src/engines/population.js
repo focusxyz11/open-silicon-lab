@@ -14,6 +14,8 @@
                example), the day it was kept, and its credit: the first attempt at a recipe nobody has built (firstTry)
                and the first to win a need with a new recipe (firstIn), both read from the entries alone.
      yours     your own attempt, in this browser, until you send it.
+   Every point carries its place on the map of every architecture (#866, arch.js routeOf, setOf): route, the rungs it
+   keeps, and set, when its structure is set (people, search: an agent's attempt, or use); mapOf lays the field out on it.
    Nothing else: the lab runs no agent. An agent's sweep arrives as entries through the open port (docs/MCP.md) or from
    an agent of your own (scripts/agent.mjs --arch), and stands on the field like anyone's.
 
@@ -33,7 +35,7 @@ const DAY = /^(\d{4}-\d{2}-\d{2})-/;
    landmark's; landmarks every one, each with its own status and fact, opened together from the point; by the recipe's
    status as this season's scores count it, or the furthest along of its landmarks while they all wait for the next
    season (waits: its start is then a recipe nobody has built, as the scores read it until that season opens) */
-export const builtAttempts = () => A.FIELD_LANDMARKS.map(p => ({ key: p.key, g: p.g, st: A.start(p.g), id: p.landmarks[0].id, built: true,
+export const builtAttempts = () => A.FIELD_LANDMARKS.map(p => ({ key: p.key, g: p.g, st: A.start(p.g), id: p.landmarks[0].id, built: true, route: A.routeOf(p.g), set: A.setOf(p.g, null),
   by: p.built ? p.built.status : p.landmarks.some(x => x.status === 'product') ? 'product' : 'lab', waits: !p.built,
   landmarks: p.landmarks.map(x => ({ id: x.id, status: x.status, fact: x.fact, from: x.from || 1 })) }));
 
@@ -45,12 +47,30 @@ export function ledgerAttempts(entries) {
        entry over its author's day's cap is kept, not scored */
     if (!e || typeof e !== 'object' || typeof e.id !== 'string' || !A.histOk(e.arch) || e.over || e.past || (e.ok == null && A.seasonOf(e) !== A.VERSION)) continue;
     const R = A.replay(e.arch);
-    out.push({ key: A.keyOf(R.st.g), g: R.st.g, st: R.st, by: 'ledger', id: e.id, who: typeof e.by === 'string' ? e.by : '', made: e.made, agent: ARCH_AGENTS.includes(e.made),
+    out.push({ key: A.keyOf(R.st.g), g: R.st.g, st: R.st, by: 'ledger', id: e.id, route: A.routeOf(R.st.g), set: A.setOf(R.st.g, e), who: typeof e.by === 'string' ? e.by : '', made: e.made, agent: ARCH_AGENTS.includes(e.made),
       day: (DAY.exec(e.id) || [])[1] || null, first: !!e.firstTry, firstIn: Array.isArray(e.firstIn) ? e.firstIn : [], firstFor: Array.isArray(e.firstFor) ? e.firstFor : [], draft: !!e.draft, years: R.st.year });
   }
   return out;
 }
 export const population = entries => builtAttempts().concat(ledgerAttempts(entries));
+
+/* every architecture on one map (#866, arch.js routeOf, setOf): across, the rungs kept (all seven at the left, fewer to
+   the right); up, when the structure is set (arch.js SETS, people at the bottom). One cell for each count of rungs kept
+   any recipe reaches and each way it is set: how many of the recipes stand there (a recipe set by search is any recipe
+   not set in use, since search is who found it, not what it is), and how many points of atts do (built and attempted,
+   apart). topRight: the cells with fewer rungs than today's and set in use, physics-native and self-evolving, summed;
+   it is mostly empty, and stays as the attempts leave it: nothing here fills it */
+export function mapOf(atts) {
+  const full = A.routeOf(A.TODAY).length, R = A.allRecipes(), kept = [...new Set(R.map(g => A.routeOf(g).length))].sort((a, b) => b - a), cells = [];
+  for (const k of kept) for (const set of A.SETS) {
+    const recipes = R.filter(g => A.routeOf(g).length === k && (set === 'search' ? A.setOf(g, { made: 'ai' }) === 'search' : A.setOf(g, null) === set)).length;
+    const here = (atts || []).filter(a => a.route.length === k && a.set === set);
+    cells.push({ kept: k, set, recipes, built: here.filter(a => a.built).length, attempts: here.filter(a => !a.built).length });
+  }
+  const top = cells.filter(c => c.kept < full && c.set === 'use');
+  return { full, kept, sets: A.SETS.slice(), cells,
+    topRight: { recipes: top.reduce((s, c) => s + c.recipes, 0), built: top.reduce((s, c) => s + c.built, 0), attempts: top.reduce((s, c) => s + c.attempts, 0) } };
+}
 
 /* the census. atts in the order kept (built, the ledger's, then yours: a tie stays with the earlier) */
 export function census(atts) {

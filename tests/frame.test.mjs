@@ -24,9 +24,9 @@ const EN = readWords();
 const L = createLenses({ experiments: EXPERIMENTS, stops: STOPS, challenges: CHALLENGES, doHome });
 const DEPTHS = [...new Set(Object.keys(STOPS).map(k => k.split('.')[1]))];
 
-test('sixteen questions, each with its words and an icon', () => {
-  assert.equal(QUESTIONS.length, 16);
-  assert.equal(new Set(IDS).size, 16);
+test('seventeen questions, each with its words and an icon', () => {
+  assert.equal(QUESTIONS.length, 17);
+  assert.equal(new Set(IDS).size, 17);
   for (const q of QUESTIONS) {
     assert.ok(q.word in EN, q.word);
     assert.ok(('frame.q.' + q.id) in EN, 'frame.q.' + q.id);
@@ -133,6 +133,22 @@ test('the question on time lives at three levels or more, each with its mark, an
   const SIX = { chip: ['geo', 'line', 'eff', 'sutton', 'trust', 'perfect'], block: ['geo', 'copy', 'physics', 'dig', 'emerge', 'perfect'],
     board: ['geo', 'line', 'eff', 'emerge', 'perfect', 'copy'], switch: ['physics', 'moore', 'nat', 'copy', 'dig', 'sutton'],
     soc: ['line', 'perfect', 'dig', 'moore', 'vn', 'sutton'], car: ['line', 'body', 'human', 'perfect', 'sutton', 'physics'] };
+  for (const [d, six] of Object.entries(SIX)) assert.deepEqual(L.lensesAt(d).slice().sort(), six.slice().sort(), d + ' keeps its six');
+});
+
+/* Machines that build machines (#863): filed by what each item asks about a machine that makes another, home to the
+   circuit a blind search found, and it pushed no lens out of a level: the full levels it joins keep their six (MAX_AT),
+   so it lives where there was room, the need, with its mark there */
+test('Machines that build machines lives where there was room, with its mark, and takes no level\'s place', () => {
+  const levels = [...new Set(DEPTHS.concat(FIELD.filter(f => f.home.level).map(f => f.home.level)))];
+  const at = levels.filter(d => L.lensesAt(d).includes('self'));
+  assert.ok(at.includes('need'), 'self lives at ' + at.join(', '));
+  for (const d of at.filter(PICTURED)) assert.ok(MARKS[d].self, 'self has no mark at ' + d);
+  assert.equal(FILED.experiments['limit-evolve'][0], 'self');
+  for (const k of ['search', 'thousand', 'settle']) assert.ok(FILED.challenges[k].includes('self'), k);
+  for (const k of ['idea.block', 'make.switch']) assert.ok(FILED.stops[k].includes('self'), k);
+  const SIX = { gates: ['sutton', 'vn', 'perfect', 'line', 'trust', 'dig'], block: ['geo', 'copy', 'physics', 'dig', 'emerge', 'perfect'],
+    atom: ['physics', 'moore', 'emerge', 'nat', 'perfect', 'dig'], switch: ['physics', 'moore', 'nat', 'copy', 'dig', 'sutton'] };
   for (const [d, six] of Object.entries(SIX)) assert.deepEqual(L.lensesAt(d).slice().sort(), six.slice().sort(), d + ' keeps its six');
 });
 

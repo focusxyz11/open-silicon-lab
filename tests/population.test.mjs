@@ -107,3 +107,26 @@ test('what changed since your last visit: the attempts kept since, and the champ
   const C2 = F.census(P.concat([{ key: A.keyOf(lc.a.g), g: lc.a.g, st: A.year(lc.a.st, ['tools']), by: 'you', mine: true }]));
   assert.ok(!Object.values(F.snapOf(P, C2, day).champ).includes('you'));
 });
+
+// Every architecture on one map (#866): every point on the field carries the rungs it keeps and when its structure is set
+test('every point on the field has route and set, and the map counts them; its top right is mostly empty', async () => {
+  const W = again(), P = F.population(kept(W)), { RUNGS } = await import('../src/data/path.js');
+  assert.ok(P.some(a => a.by === 'ledger'), 'attempts to read');
+  for (const a of P) {
+    assert.deepEqual(a.route, A.routeOf(a.g)); assert.ok(A.SETS.includes(a.set));
+    if (a.built) assert.equal(a.set, A.setOf(a.g, null), 'a built recipe has no entry');
+    else assert.equal(a.set, A.setOf(a.g, W.byId[a.id]), 'from the ledger entry');
+  }
+  /* an agent's attempt is set by search, unless its recipe learns in use */
+  for (const a of P.filter(x => x.by === 'ledger')) if (a.agent) assert.equal(a.set, A.setOf(a.g) === 'use' ? 'use' : 'search');
+  const M = F.mapOf(P);
+  assert.equal(M.full, RUNGS.length); assert.deepEqual(M.sets, A.SETS);
+  assert.equal(M.cells.length, M.kept.length * A.SETS.length);
+  assert.equal(M.cells.reduce((s, c) => s + c.built + c.attempts, 0), P.length, 'every point in one cell');
+  assert.equal(M.cells.filter(c => c.set !== 'search').reduce((s, c) => s + c.recipes, 0), A.RECIPES, 'every recipe once, besides search');
+  /* the top right, physics-native and self-evolving: some recipes, almost nothing standing there, nothing filled in */
+  assert.ok(M.topRight.recipes > 0);
+  assert.ok(M.topRight.built + M.topRight.attempts < P.length / 4, 'mostly empty');
+  assert.equal(M.topRight.built, P.filter(a => a.built && a.route.length < RUNGS.length && a.set === 'use').length);
+  assert.deepEqual(F.mapOf([]).topRight, Object.assign({}, M.topRight, { built: 0, attempts: 0 }));
+});

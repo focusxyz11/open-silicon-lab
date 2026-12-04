@@ -324,3 +324,51 @@ test('p-bits and superconducting logic join the carriers: guesses until measured
   /* the goals still play: a recipe of each new carrier reaches the first goal */
   for (const o of ['pbit', 'superconducting']) assert.ok(fresh().some(g => g.carrier === o && play(g, 'archniche')), o + ' can win a need');
 });
+
+// Every architecture on one map (#866): the rungs a recipe keeps (route) and when its structure is set (set), derived
+// from the recipe, the lattice and the ledger entry, never typed per recipe, and never read by the scores.
+test('every recipe has a route, the rungs it keeps, from its carrier\'s matter and the lattice', async () => {
+  const { RUNGS, LAYER } = await import('../src/data/path.js');
+  const { passedBy } = await import('../src/data/lattice.js');
+  assert.deepEqual(A.routeOf(A.TODAY), RUNGS, 'today\'s computer keeps all seven rungs');
+  for (const g of A.allRecipes()) {
+    const r = A.routeOf(g), p = A.passedOf(g), C = A.CARRY.carrier[g.carrier];
+    assert.ok(r.length >= 1 && r.length <= RUNGS.length);
+    assert.deepEqual(RUNGS.filter(x => r.includes(x) || p.includes(x)), RUNGS, 'kept and passed make the ladder, in order');
+    assert.ok(r.every(x => !p.includes(x)));
+    /* the lattice's cells marked past and the carry contract's skips say the same thing */
+    assert.deepEqual(p, C.skips || [], g.carrier + ': the lattice and CARRY agree');
+    assert.deepEqual(p.map(x => LAYER[x]), passedBy(C.matter));
+    /* the route follows the carrier alone: the other genes choose rungs, they never pass one */
+    assert.deepEqual(r, A.routeOf({ carrier: g.carrier }));
+  }
+  assert.deepEqual(A.routeOf({ carrier: 'living' }), ['atom', 'machine', 'mind'], 'living neurons learn without gates');
+  /* where the physics computes directly, no column marks a layer past yet: that side of the map is empty, not filled */
+  for (const c of ['light', 'pbit', 'superconducting']) assert.equal(A.routeOf({ carrier: c }).length, RUNGS.length);
+});
+
+test('every recipe and attempt has a set: people by design, search by an agent, use while it runs', () => {
+  assert.deepEqual(A.SETS, ['people', 'search', 'use']);
+  assert.equal(A.setOf(A.TODAY), 'people');
+  assert.equal(A.setOf(A.TODAY, { made: 'person' }), 'people');
+  assert.equal(A.setOf(A.TODAY, { made: 'both' }), 'people', 'a person chose');
+  assert.equal(A.setOf(A.TODAY, { made: 'ai' }), 'search');
+  assert.equal(A.setOf(A.TODAY, { made: 'program' }), 'search');
+  /* learning in use is the last to set it, whoever found the recipe */
+  assert.equal(A.setOf({ told: 'learns' }, { made: 'ai' }), 'use');
+  assert.equal(A.setOf({ carrier: 'living', told: 'program' }, null), 'use');
+  for (const g of A.allRecipes()) {
+    const s = A.setOf(g);
+    assert.ok(A.SETS.includes(s) && s !== 'search', 'without an entry nobody searched');
+    assert.equal(s === 'use', g.told === 'learns' || A.passedOf(g).length > 0);
+    assert.deepEqual(A.placeOf(g, { made: 'ai' }), { route: A.routeOf(g), set: s === 'use' ? 'use' : 'search' });
+  }
+  /* the landmarks: the compute-in-memory learner and the living-neuron computer change while they run */
+  assert.deepEqual(A.LANDMARKS.filter(k => A.setOf(k.g) === 'use').map(k => k.id), ['cim', 'living']);
+});
+
+test('the map\'s coordinates move no season: they are not among the tables the scores read', () => {
+  const T = A.tables();
+  for (const k of ['SETS', 'SEARCH_MADE', 'RUNGS']) assert.ok(!Object.hasOwn(T, k));
+  assert.equal(A.tablesPrint(), A.SEASONS[A.SEASONS.length - 1].print);
+});

@@ -272,6 +272,11 @@ sensor, a Mars rover, a radio), sits at the top of the stack, starts on *Any pro
   making) plus people; worse at first, improved by attempts as Wright's law describes; agents propose forks, you decide.
 - **Population:** zoom out to its niche, then to every attempt: needs across, distance from today up, each niche's
   champion, attempts from the ledger as points, the untried regions open, your stack one point among them.
+- **One map (#866):** every recipe and attempt by two coordinates, `route` (the rungs it keeps: the rungs a fork jumps,
+  passed by, are the lattice's cells marked *past*) and `set` (when its structure is set: by people, by search, or in
+  use). Across, rungs kept; up, when it is set. The paths are routes on it, and its top right, physics-native and
+  self-evolving, is mostly empty (`docs/MACHINES.md`, "Every architecture on one map"; `routeOf`, `setOf` in
+  `src/engines/arch.js`, `mapOf` in `src/engines/population.js`).
 
 **What keeps it diverse:** the best per niche, never one leaderboard (quality-diversity, as in MAP-Elites); an open
 genome (genes and options are data, so a new carrier, way of telling or shape can be proposed with its trait effects

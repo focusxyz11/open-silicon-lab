@@ -11,7 +11,8 @@ import { parse } from '../scripts/post-discussions.mjs';
 
 const EN = readWords();
 useTexts(EN);
-const IDS = QUESTIONS.map(q => q.id);
+/* Machines that build machines waits for its card (#865), which its thread is written from (make.mjs) */
+const IDS = QUESTIONS.map(q => q.id).filter(id => id !== 'self');
 const DIR = new URL('../docs/discuss/', import.meta.url);
 const HEADS = ['Why it matters', 'The question map', 'Meet it in the lab', 'Its branches', 'Start here', 'Open threads from the field', 'How to take part'];
 

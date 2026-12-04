@@ -56,7 +56,8 @@
 
 import { NEEDS as MACHINE_NEEDS } from '../data/blocks.js';
 import { ACTIVITY, CARRIERS, cautious, carrierEnergy } from '../data/inventions.js';
-import { MATTERS } from '../data/lattice.js';
+import { MATTERS, passedBy } from '../data/lattice.js';
+import { RUNGS, LAYER } from '../data/path.js';
 import { EFFECTS as EFFECT_FIDS } from '../data/fidelity.js';
 
 export const GENES = ['where', 'carrier', 'told', 'shape'];
@@ -376,6 +377,42 @@ export function allRecipes() {
   for (const told of OPTIONS.told) for (const shape of OPTIONS.shape) for (const carrier of OPTIONS.carrier) for (const where of OPTIONS.where) out.push({ where, carrier, told, shape });
   return out;
 }
+
+/* ---- every architecture on one map (#866): two coordinates beside the scores ----
+   The framework's paths (from logic to RISC-V to a next-generation computer, from matter to intelligent things, from
+   physics directly to compute, from molecules to living logic, and from AI-native to physics-native and self-evolving)
+   are families of routes on one map, with every recipe and every attempt placed on it by two coordinates. Both are
+   derived here from what the recipe, the lattice and the ledger entry already say, never typed per recipe, and neither
+   is read by the scores: they are not in tables(), so no season moves with them.
+     route   the rungs it keeps (src/data/path.js RUNGS, bottom up): all seven for today's computer; fewer where its
+             carrier's matter goes past a layer without building it, the lattice's cells marked past
+             (src/data/lattice.js passedBy; the rungs and layers are one ladder, LAYER). CARRY's skips say the same,
+             and tests/arch.test.mjs holds them to it. Only living neurons pass rungs today: no column marks a layer
+             past where the physics computes directly (light, p-bits, superconductors keep all seven), so that side
+             of the map is empty until a cell is marked past with a fact.
+     set     when, and by whom, its structure is set (SETS, bottom up): 'people', once, by design; 'search', found by
+             an AI or a search program (an entry made 'ai' or 'program': an agent's attempt or fork, #823); 'use', it
+             changes while it runs: told by learning (its weights learned in its own cells, src/engines/mortal.js;
+             settling into what it stores, src/engines/settle.js) or made of a matter that learns without gates (a
+             layer it passes by: the lattice's past is that matter learning). The last to set it counts: a recipe that
+             learns in use is 'use' whoever found it. A built recipe has no entry: 'people' unless it learns in use.
+   Across the map, the rungs kept (seven at the left, fewer to the right); up, when the structure is set. Its top right,
+   physics-native and self-evolving, is mostly empty: population.js mapOf counts it, nothing here fills it. */
+export const SETS = ['people', 'search', 'use'];
+/* who sets a structure by search: an AI alone or a program that searches (src/engines/ledger.js MADE) */
+export const SEARCH_MADE = ['ai', 'program'];
+/* the rungs a recipe's carrier goes past without building them, bottom up (none for today's computer) */
+export const passedOf = g => { const c = CARRY.carrier[normal(g).carrier]; const P = passedBy(c && c.matter); return RUNGS.filter(r => P.includes(LAYER[r])); };
+/* the rungs it keeps, bottom up */
+export const routeOf = g => { const P = passedOf(g); return RUNGS.filter(r => !P.includes(r)); };
+/* when its structure is set: from the recipe, and for an attempt from its ledger entry (its field made) */
+export function setOf(g, entry) {
+  const r = normal(g);
+  if (r.told === 'learns' || passedOf(r).length) return 'use';
+  return entry && typeof entry === 'object' && SEARCH_MADE.includes(entry.made) ? 'search' : 'people';
+}
+/* both coordinates at once, as the field and the port carry them */
+export const placeOf = (g, entry) => ({ route: routeOf(g), set: setOf(g, entry) });
 
 /* ---- stepping stones: a challenge won in the lab where a direction is improved raises its start once ----
    Each direction's challenges, the first the one its card leads into; two are not challenges: your switch kept at the
