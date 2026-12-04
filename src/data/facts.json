@@ -3624,9 +3624,39 @@
    "url": "https://doi.org/10.1103/PhysRevLett.55.1530",
    "value": "About 0.14 patterns per spin",
    "verified": "2026-12-02"
+  },
+  {
+   "id": "von-neumann-1966",
+   "topic": "ideas",
+   "detail": "John von Neumann, Theory of Self-Reproducing Automata, edited and completed by Arthur W. Burks, University of Illinois Press, 1966, after von Neumann's death; it includes his 1949 lectures at the University of Illinois. His aim was a machine that builds machines whose complexity could grow by itself, and he asked what threshold of complication a machine must pass for that. The scanned book is at the Internet Archive.",
+   "kind": "reported",
+   "label": "Machines that build machines (von Neumann)",
+   "source": "von Neumann, ed. Burks (University of Illinois Press, 1966)",
+   "status": "new",
+   "url": "https://archive.org/details/theoryofselfrepr00vonn_0",
+   "value": "A threshold of complication a machine must pass before the machines it builds can grow more complex (lectures 1949, book 1966)",
+   "verified": "2026-12-04"
+  },
+  {
+   "id": "thompson-1996",
+   "topic": "ideas",
+   "detail": "Adrian Thompson (COGS, University of Sussex), An evolved circuit, intrinsic in silicon, entwined with physics, Proceedings of the 1st International Conference on Evolvable Systems (ICES 96), Springer Lecture Notes in Computer Science. A circuit evolved directly on a Xilinx XC6216 FPGA, in a 10 x 10 corner of its cells with no clock, told square waves of about 1 kHz from 10 kHz using 32 cells. Some cells had no wired path to the output yet could not be fixed to a constant without the circuit getting worse: it used the chip's own physics. It worked perfectly over the roughly 10 degrees C it was evolved at; moved to another corner of the same chip, the best circuit lost about 7 percent until 100 more generations recovered it, and whether it carries to another chip was left open.",
+   "kind": "reported",
+   "label": "An evolved circuit entwined with physics",
+   "source": "Thompson (ICES 96, Springer LNCS)",
+   "status": "new",
+   "url": "https://cse-robotics.engr.tamu.edu/dshell/cs625/Thompson96Evolved.pdf",
+   "value": "An FPGA circuit evolved to tell 1 kHz from 10 kHz with 32 cells, some of them not wired to the output (1996)",
+   "verified": "2026-12-04"
   }
  ],
  "changes": [
+  {
+   "date": "2026-12-04",
+   "title": "Machines that build machines",
+   "summary": "Two facts for the seventeenth core question: von Neumann's Theory of Self-Reproducing Automata (1966) and Thompson's circuit evolved in silicon (1996).",
+   "url": ""
+  },
   {
    "date": "2026-11-30",
    "title": "The question on time",

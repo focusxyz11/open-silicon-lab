@@ -62,6 +62,10 @@ the memory's room.
 
 Until 30 November 2026 (#621) this history stood in `docs/STATUS.md`, which now says only where the lab stands and what is open. It is kept here as it was written, night by night, newest first; an item it calls open may have been done since, so check `docs/STATUS.md` (*Open*) before building on it. The owner's decisions in it are in `docs/DECISIONS.md`.
 
+### The evening of 3 December 2026
+
+Seven task issues closed on three trains, #873, #881 and #884, after the night of 3 December: the thread's seven turns (#850, `src/data/turns.js`, `src/engines/turns.js`) and the Map's mark on your turn (#854), the resist's dose changing the die's yield (#862, #872), the seventeenth question `self` (#863), route and set on every architecture (#866) and the five newest model cards in zh, fr and es (#860, #869); #871 put the welcome card away as the island's glue loads, the rest of #861 stays open. Filed for next: #864, #865, #885, #888. Left: #853 (`turn: 'niche'`), #861.
+
 ### The night of 1–2 December 2026
 
 Eleven task issues closed in two waves on two trains, both merged, after the owner's own session closed #730, #684 and #691 and the evening's train #762 closed #728 and #748: #769 (wave 1, six groups: the first page's four walls lead to real challenges and the bar counts fronts moved, with the leak wall's *Ruled out* side, #755, #734; Made from and the model on Your stack's cards, #751; the wanted poster's engine and your chip's record passing the bond, #732, #749; the p-n junction as a lab, #683; the world's model, #731; the six coolers drawn, #750) and #785 (wave 2: the home.js renames, #679; the complete review of 2 December, #754, which filed #774 to #783 for the next evening; the chip's cost per billion transistors in Your stack, #770, filed from what #749 left). The drawings of #731 and #732 wait on `claude/proto-731` and `claude/proto-732` for the owner's look. No train failed; the night did not extend. Left: #771 and #783 (to decide), #757 and #782 (day sessions).

@@ -619,3 +619,50 @@ From a chat with the owner on what made Nand to Tetris work and what still holds
   lives at the need for now; filing `scale.gates` under it would push *Digital meets physical* out at the gates, and
   `evolve`, `mortal` and `agent` already join two: left for the owner. Its card waits for #865, its questions from the
   field and meetings for #864.
+
+## Dec 3, 2026 (night): five levels, each complete (replaces the registers)
+
+- **The five registers are replaced by five complete levels** (the owner, after three prototype rounds, #876):
+  *Concept* (why it must be so), *Mechanism* (how it works), *Model* (what binds), *Real* (will it work as a chip),
+  *System* (how the whole evolves). This replaces the evening's entry *registers, one view, one purpose*. Reason (the
+  owner): every level must have the picture, the simulation and calculation and the parameters to set, and its own
+  comparison of structures; a level is consistency of goal, design and style, not a task described in words. The
+  registers had mixed levels (Explain, Build, System), a view (Structure) and an activity (Trade-off). *Concept*,
+  *Mechanism*, *Real* and *System* are the owner's four; *Model* is Claude's addition, approved.
+- **Inside every level, three views** (behaviour, structure, physical, after the Y-chart), and **comparison of
+  structures at every level**. Each level keeps a style from the style tiles (`docs/prototypes/876/tiles/`). The
+  seventh move is renamed *Level*.
+- **Open:** whether *System* is a level or a switch every level has; re-assigning the channels the styles collide with
+  (material, grain). #851's register field held, then filed as its own task once settled; #876, #877, #878, #879
+  relabelled to the levels.
+
+## Dec 3, 2026 (late): levels × parts, the grid (replaces the five complete levels)
+
+- **Every level holds the same five parts** of what it shows: looks, concept, mechanism, model (simulation and
+  calculation), and what you set (the owner: each level has a model, its real looks, the concept and so on; the whole
+  system is complete at every level). Replaces the night's entry *five levels, each complete*. Reason: the names
+  Concept, Mechanism, Model and Real were parts every level must hold, so they could not name levels.
+- **Levels are named by goal** and differ only in what they give up for it: *Principle* (no chip shape), *Intuition*
+  (rough sizes and numbers, marked), *Engineering* (right in direction and ratio), *Exact* (real tools, exact),
+  *Ensemble* (many over time). The names are the first set offered (the owner said ok without choosing among three
+  sets) and are easy to change. Each level has its own judge.
+- **Why it matters** (the owner): the fab and the island try to do many things together and fail them all; a real
+  fab's people would call the fab bad design, and it does not explain the concept either. A view must set one goal;
+  the interface may combine views and levels, and visitors switch levels by choice or by situation.
+- **Moving through the grid:** by choice (the level strip), holding a part while changing level, or by situation (a
+  challenge opens *Engineering*'s model, "why?" opens *Principle*'s concept). *Ensemble* stays a level for now (open:
+  or a switch every level has). Old names map: Concept → Principle, Mechanism → Intuition, Model → Engineering,
+  Real → Exact, System → Ensemble. #892 held until the owner confirms; #876–#879 relabelled.
+
+## Dec 3, 2026 (night): the views checked against the grid
+
+- **The island and Hold are outside the grid** (the owner said ok to Claude's default). The island is the lab's map
+  and Hold is the story that opens the thread: ways in, not a thing seen at a level, so neither names a level. Each
+  opens things at a level. Reason: the audit found both serve one goal of their own; forcing a level on them would
+  make them worse at it.
+- **The transistor's row comes first, then the factory's.** Reason: the transistor already has four views at four
+  levels (Hold's card 01, the dive's switch, *Invent a transistor*, the stack's switch rung), so its row is mostly
+  joining; the factory is the owner's example of mixing and the largest rebuild.
+- The audit itself (12 of 30 cells fit, 9 mixed, 9 empty; four views mix goals) is in
+  `docs/reviews/thread-audit-2026-12.md`. Filed from it: the factory at five levels (#895), Your stack's readouts (#896); #876,
+  #877 and #892 updated.

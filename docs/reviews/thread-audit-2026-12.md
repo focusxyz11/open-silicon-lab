@@ -79,3 +79,66 @@ the levels were rethought in three rounds and version 3 approved: five registers
 | The field, the world model, parts acting together | System | at risk | its own language, a fan of histories (#849) |
 | The ledger | Record | clean | replayed, never edited |
 | The Map, the lattice | Structure | clean | keep it free of numbers |
+
+## Levels: what three prototype rounds taught (3 December 2026, evening)
+
+The registers above lasted one afternoon. Three rounds of prototype (`docs/prototypes/876/`) showed why:
+
+| Round | What it drew | What failed |
+| --- | --- | --- |
+| 1 | the switch as five unrelated pictures | the object was lost: five different systems |
+| 2 | the gate once, with new words in each register | the registers were not distinct: a level is not a task described in words |
+| 3 | style tiles: the gate in each register's genre | distinct and the same gate, but each register still held only one kind of content: no comparison of structures, no simulation where only a picture was allowed |
+
+The owner's conclusion: every level must have the picture, the simulation and calculation and the parameters to set,
+and its own comparison of structures; levels differ in goal and style. The registers had mixed three kinds of thing
+(levels, a view, an activity). The five complete levels that replaced them are in `docs/ONE-WORLD.md` §4. The views
+checked against the registers in the table above keep their findings under the new names: the dive and the line are
+*Mechanism* views carrying *Model* readouts (#877); Your stack mixes *Concept* (the ladder) and *Model* (the verdict);
+the Reality Port is the *Real* level, hidden (#879); parts acting together is *System* (#849).
+
+## The grid (3 December 2026, late)
+
+Round four (`docs/prototypes/876/round4/`) asked one comparison at five levels; the owner pointed out two last errors.
+First, the subject of a level is one whole thing (a transistor, the fab), not a comparison: every level shows how it
+looks, its concept, how it works and how it is calculated. Second, the level names (Concept, Mechanism, Model, Real,
+System) were the names of parts every level must hold. So the structure is a grid: five levels by goal (Principle,
+Intuition, Engineering, Exact, Ensemble) and five parts in each (looks, concept, mechanism, model, what you set), in
+`docs/ONE-WORLD.md` §4. The fab and the island are the owner's example of why: one view trying to serve every goal
+serves none.
+
+## The views checked against the grid (3 December 2026, night)
+
+Every main view, at 1280 px from main after #894, read against levels × parts. The page with the screenshots:
+[The views, checked against the grid](https://claude.ai/artifact/QFsD3BNVvNk4R4ymwhxogL) (the owner's artifact). Six
+things, five levels; each cell names the view that fills it today. **Fits** is one goal at its level; **mixed** is a
+view that mixes goals or covers part of the cell.
+
+| Thing | Principle | Intuition | Engineering | Exact | Ensemble |
+| --- | --- | --- | --- | --- | --- |
+| Switch | mixed: Hold, card 01 (a cross-section, where Principle draws an energy hill) | fits: the dive, switch | fits: Invent a transistor | none (SkyWater 130 nm in ngspice, #876, #879) | mixed: the stack as made, twelve fins inside an Engineering view |
+| Gate | mixed: a plate of Hold (inputs, output, the table inside) | mixed: the dive, gate (marked *Computed* for one overlay) | fits: the bench, Gates; the stack's gate rung | fits: Yosys checks your design (`src/engines/reality.js`) | fits: Gates that vote, A thousand that pass |
+| Block | none | fits: the dive, block; Inside a chip | fits: the bench, Layout; the stack's block rung | mixed: a cell count from Yosys; the layout follows the lab's own rules | none |
+| Chip | none | fits: the dive, chip; the flights | fits: the stack's chip rung; the core lab | none | mixed: the dive, wafer (yield computed, the wafer drawn) |
+| Machine | fits: the Geometry question card | fits: the data-centre flight | mixed: Your stack (below); Machines fits | none | fits: Every attempt |
+| The factory | none (a wafer round one loop; yield to the power of the steps) | mixed: the line (lit 3D that also wants to be a real bay) | mixed: a station (dose and spread computed, drawn as a sketch) | none (a real bay, judged by someone who works in a fab) | none (fabs over years) |
+
+12 cells fit, 9 are mixed, 9 are empty. What it shows:
+
+- **One thing, four places.** The transistor is Hold's card 01, the dive's switch, *Invent a transistor* and the
+  stack's switch rung, and none links to the others: most of the Level move is joining, not building (#876).
+- **The middle is full, the edges thin.** *Intuition* and *Engineering* hold 8 of the 12 that fit. *Exact* has one
+  (Yosys on small designs; 4 of the 81 labs are checked against a measurement, `src/data/fidelity.js`). *Principle*
+  has nothing below the machine but Hold's story.
+- **Four views mix goals.** The line (a real factory, an explanation and a yield calculation at once: the owner's
+  example). Your stack (the rungs marked *Idea drawn*, `FID` in `src/data/path.js`, show 97.2 nJ, 731 MHz, US$1.46,
+  15 ps: a precision leak; and *Grow a year*, an *Ensemble* panel, on its *Engineering* screen). The dive (its gate,
+  chip and wafer marked *Computed* because one overlay is the chip engine's, `LEVELS` in `src/data/fidelity.js`,
+  while the stack marks the same gate *Idea drawn*: maturity blur). The island (the lab's map, and also a picture of
+  the industry).
+- **Already one goal:** *Invent a transistor* and most labs (*Engineering*), the question cards (*Principle*), the
+  flights and Inside a chip (*Intuition*), *Every attempt* (*Ensemble*), the bench (*Engineering*, with *Exact*'s
+  narrow port).
+
+The owner, on reading it: the island and Hold are outside the grid (the map and the story, ways in); the transistor's
+row comes first, then the factory's.
