@@ -200,22 +200,35 @@ coordinates, derived in `src/engines/arch.js`, never typed per recipe, and never
 
 - **`route`, the rungs it keeps** (`routeOf`; `passedOf` the ones it goes past): all seven for today's computer, fewer
   where the carrier's matter goes past a layer without building it, the lattice's cells marked *past*
-  (`passedBy` in `src/data/lattice.js`; rungs and layers are one ladder, `LAYER` in `src/data/path.js`). The carry
-  contract's `skips` say the same, and the tests hold them to it. Today only living neurons pass rungs (atom, machine,
-  mind). Where the physics computes directly (light, p-bits, superconducting logic) no column marks a layer past yet, so
-  every such recipe still keeps seven: that side of the map is empty until a cell is marked past with a fact.
+  (`passedBy` in `src/data/lattice.js`; rungs and layers are one ladder, `LAYER` in `src/data/path.js`). A matter
+  passes a layer for one of two reasons (`PAST`, #888), and a cell says which: it **learns without gates** (`'past'`:
+  living neurons keep atom, machine, mind; DNA passes the switch), or its **physics does the layer's work directly**
+  (`{ past: [facts] }`, marked only with a fact whose source shows it, measured or refereed, never a claim or a guess).
+  Light is the first: it passes the switch and the gate (atom, block, chip, machine, mind kept): the switch by passive
+  printed layers that recognise digits by diffraction alone, with nothing that switches (`past-light-diffractive`, Lin
+  et al., Science 2018), the gate by a mesh of interferometers on a chip that multiplies by interfering
+  (`past-light-interference`, Shen et al., Nature Photonics 2017; its nonlinear step was still electronic). Superconducting logic builds its gates (Josephson junctions in single-flux-quantum
+  logic), so no fact marks its logic or sums past and they stay open. **P-bits are left:** they are made in silicon and
+  have no column, so a cell past for them would be past for every silicon design; they wait for a column of their own (a
+  new matter moves the Map's layout and `MATTERS`), a follow-up. The carry contract's `skips` are the rungs passed by
+  learning, the ones Your stack builds that way (`src/engines/path.js`), and the tests hold them to the lattice; a rung
+  passed directly is on the lattice and the map only, and the stack still builds light's switch and gate until a new
+  season adopts the shorter route into `CARRY` (a change of the scores' tables, so of the print).
 - **`set`, when and by whom its structure is set** (`setOf`, `SETS`): `people`, once, by design; `search`, found by an
   AI or a search program (a ledger entry made `ai` or `program`, an agent's attempt or fork, #823); `use`, it changes
   while it runs (told by learning, its weights learned in its own cells as in `mortal.js` or settled as in `settle.js`,
-  or made of a matter that learns without gates). The last to set it counts: a recipe that learns in use is `use`
+  or made of a matter that learns without gates; a matter that computes directly is set once, like a gate, so light
+  is `people` or `search` unless it learns). The last to set it counts: a recipe that learns in use is `use`
   whoever found it. A built recipe has no entry, so it is `people` unless it learns in use (today the compute-in-memory
   learner and the living-neuron computer).
 
 The field (`src/engines/population.js`) gives every point both, and `mapOf` lays them out: across, the rungs kept (seven
 at the left, fewer to the right); up, when the structure is set (people, search, use), each cell with how many of the
 560 recipes stand there and how many built recipes and attempts. The open port's `architecture_field` returns both for
-every attempt and built recipe, and the map. **Its top right, physics-native and self-evolving, is mostly empty:** 80
-recipes (living cells, which learn in use), one built point (the living-neuron computer), no attempt yet. It is counted,
+every attempt and built recipe, and the map. Since #888 it has three columns: seven rungs, five (light, 80 recipes and
+the photonic landmark, set by people) and three (living cells). **Its top right, physics-native and self-evolving, is
+mostly empty:** 96 recipes (living cells, which learn in use, and light told by learning), one built point (the
+living-neuron computer), no attempt yet. It is counted,
 never filled. No view draws the map yet.
 
 **Next in Invent:** the machine (a new machine and its code invented together, against the hardware lottery). Anyone can raise a claim with a source or lower it with a break; machine attempts are kept in the ledger now

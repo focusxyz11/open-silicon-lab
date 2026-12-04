@@ -13,9 +13,13 @@
    PAGES: the reading pages a cell can lead to: their address and the word that names them.
    CELLS: what a cell is beyond what the lab has, one line per cell: a list of facts (src/data/facts.json) when the thing
      is real elsewhere (shown with its source, beside what the lab has, if anything), 'open' when nobody has built it
-     yet (its question: page.lat.q.<matter>.<layer>, or page.lat.q.<matter> for the whole column), or 'past' when this
-     matter goes from the layer below to the one above without it (neurons and DNA learn without gates). A cell with
-     nothing placed and no line here is open.
+     yet (its question: page.lat.q.<matter>.<layer>, or page.lat.q.<matter> for the whole column), or past when this
+     matter goes from the layer below to the one above without it, for one of two reasons (PAST, #888):
+       'past'                it learns without gates (neurons and DNA): the matter changes itself instead of being built
+       { past: [facts] }     its physics does the layer's work directly (light weighs and adds by interfering, with no
+                             switch and no gate): only by facts (src/data/facts.json) whose source shows it doing so,
+                             never a guess; shown with them, and with the cell's question when it has one
+     A cell with nothing placed and no line here is open.
    PATHS: the six ways through it from the owner's discussion, lit one at a time: strands of cells in order (a path
      may climb in more than one matter at once), and marks, the things of the lab it passes, lit in their cells. */
 
@@ -88,8 +92,11 @@ export const CELLS = {
   'everyday.machine': ['moniac-1949'],
   'everyday.intelligence': 'open',
   'light.physics': ['light-per-tick'],
-  'light.switch': 'open',
-  'light.logic': 'open',
+  /* light computes past the switch and the gate (#888): passive printed layers that recognise digits by diffraction
+     alone, with nothing that switches; and a mesh of interferometers on a chip that multiplies by interfering, with no
+     gate (its nonlinear step still electronic there) */
+  'light.switch': { past: ['past-light-diffractive'] },
+  'light.logic': { past: ['past-light-interference'] },
   'light.processor': ['qant-photonic'],
   'light.machine': ['cpo-production'],
   'light.intelligence': 'open',
@@ -129,15 +136,20 @@ export const PATHS = [
 /* a cell's key, and what the lab has there, in the order written */
 export const cellKey = (m, l) => m + '.' + l;
 export const placedAt = (m, l) => PLACED.filter(p => p[1] === m && p[2] === l).map(p => p[0]);
-/* what a cell is: what the lab has (has), the facts it is real by elsewhere (real), and whether it is open or passed by */
+/* why a matter passes a layer by (#888): it learns without gates, or its physics does the layer's work directly */
+export const PAST = ['learns', 'direct'];
+const howPast = c => (c === 'past' ? 'learns' : c && typeof c === 'object' && Array.isArray(c.past) ? 'direct' : null);
+/* what a cell is: what the lab has (has), the facts it is real by elsewhere (real: for a cell passed by directly, the
+   facts that show it), whether it is open or passed by, and why it is passed by (how: PAST's, or null) */
 export function cellOf(m, l) {
-  const has = placedAt(m, l), c = CELLS[cellKey(m, l)];
-  return { has, real: Array.isArray(c) ? c : [], open: c === 'open' || (!has.length && c == null), past: c === 'past' };
+  const has = placedAt(m, l), c = CELLS[cellKey(m, l)], how = howPast(c);
+  return { has, real: Array.isArray(c) ? c : how === 'direct' ? c.past : [], open: c === 'open' || (!has.length && c == null), past: !!how, how };
 }
-/* the layers a matter passes by, from the bottom up: its cells marked past (#866). The architecture engine reads it for
-   the rungs a recipe keeps (src/engines/arch.js routeOf); a matter with no cell marked past passes none, and so does one
-   not on the lattice */
-export const passedBy = m => LAYERS.filter(l => CELLS[cellKey(m, l)] === 'past');
+/* the layers a matter passes by, from the bottom up: its cells marked past (#866), all of them, or only those passed
+   for one reason (how: 'learns' or 'direct'). The architecture engine reads it for the rungs a recipe keeps
+   (src/engines/arch.js routeOf) and for when its structure is set (setOf: learning is use, computing directly is not);
+   a matter with no cell marked past passes none, and so does one not on the lattice */
+export const passedBy = (m, how) => LAYERS.filter(l => { const h = howPast(CELLS[cellKey(m, l)]); return h && (!how || h === how); });
 export const pathOf = id => PATHS.find(p => p.id === id) || null;
 /* the cells a path lights, each once, in the order met */
 export const pathCells = id => { const p = pathOf(id); return p ? [...new Set(p.strands.flat())] : []; };

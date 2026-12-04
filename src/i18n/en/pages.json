@@ -216,6 +216,7 @@
  "page.lat.open": "Open",
  "page.lat.past": "Skipped",
  "page.lat.pastD": "this kind of matter goes from the layer below straight to the one above, skipping this one.",
+ "page.lat.pastDirect": "nothing is built here: this matter’s own physics does this layer’s work on its way from the layer below to the one above.",
  "page.lat.source": "{name} ↗",
  "page.lat.go.side": "Side by side: a 1 passed along a chain, in every kind of matter",
  "page.lat.paths": "Light a path",
