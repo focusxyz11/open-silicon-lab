@@ -175,9 +175,9 @@ test('where two lenses meet: every pair named, with its shape and its question; 
 });
 
 /* the meetings of the two added on 28 November (#565): six pairs, each lived in together somewhere, where both can be held */
-test('Body and world and Emergence meet three questions each, at a level where both live', () => {
+test('Body and world meets three questions and Emergence four, at a level where both live', () => {
   const levels = [...new Set(DEPTHS.concat(FIELD.filter(f => f.home.level).map(f => f.home.level)))];
-  for (const [q, others] of [['body', ['copy', 'physics', 'dig']], ['emerge', ['vn', 'sutton', 'geo']]]) {
+  for (const [q, others] of [['body', ['copy', 'physics', 'dig']], ['emerge', ['vn', 'sutton', 'geo', 'self']]]) {
     assert.deepEqual(MEETS.filter(m => m.a === q || m.b === q).map(m => (m.a === q ? m.b : m.a)).sort(), others.slice().sort(), q);
     for (const o of others) {
       const P = pairOf(q, o); assert.ok(P && P.shape !== 'front', q + ' and ' + o + ': a fork or a chain, no front without its engine');
@@ -189,7 +189,7 @@ test('Body and world and Emergence meet three questions each, at a level where b
 /* the question on time's questions from the field and meetings (#626, built with the night's default: the two
    best-sourced). Bennett's leads at the logic, a level with room; Gray's is asked at the data centre, a place. It meets
    three questions, each at a pictured level where both live with their marks */
-test('the question on time: its questions from the field lead at their homes, and it meets three questions where both live', () => {
+test('the question on time: its questions from the field lead at their homes, and it meets four questions where both live', () => {
   const want = { gray: ['bet', { place: 'datacentre' }], bennett: ['leak', { level: 'logic' }] };
   for (const [id, [shape, home]] of Object.entries(want)) {
     const f = FIELD.find(x => x.id === id);
@@ -198,11 +198,32 @@ test('the question on time: its questions from the field lead at their homes, an
     assert.ok(!f.seam, id + ': no seam, so no two leaks share one');
   }
   assert.ok(L.lensesAt('logic').includes('time') && L.lensAt('time', 'logic').field[0] === 'bennett', 'Bennett leads the time lens at the logic');
-  const others = ['moore', 'physics', 'perfect'];
+  const others = ['moore', 'physics', 'perfect', 'self'];
   assert.deepEqual(MEETS.filter(m => m.a === 'time' || m.b === 'time').map(m => (m.a === 'time' ? m.b : m.a)).sort(), others.slice().sort());
   for (const o of others) {
     const P = pairOf('time', o); assert.ok(P && P.shape !== 'front', 'time and ' + o + ': a fork or a chain, no front without its engine');
     assert.ok(Object.keys(MARKS).some(d => MARKS[d].time && MARKS[d][o] && L.lensesAt(d).includes('time') && L.lensesAt(d).includes(o)), 'time and ' + o + ' are held together nowhere');
+  }
+});
+
+/* Machines that build machines' questions from the field and meetings (#864, built with the issue's defaults). Von
+   Neumann's leads at the clean room and Thompson's at the test, two levels with room, so no level loses a lens. It
+   meets five questions, each at a pictured level where both live with their marks */
+test('Machines that build machines: its questions from the field lead at their homes, and it meets five questions where both live', () => {
+  const want = { neumann: ['bet', { level: 'clean' }, 'time'], thompson: ['bet', { level: 'test' }, 'trust'] };
+  for (const [id, [shape, home, join]] of Object.entries(want)) {
+    const f = FIELD.find(x => x.id === id);
+    assert.ok(f, id + ' is not in FIELD'); assert.equal(f.shape, shape, id + ' is a ' + shape); assert.deepEqual(f.home, home, id + ': its home');
+    assert.deepEqual(FILED.field[id], ['self', join], id + ' is filed under self, joining ' + join);
+    assert.ok(!f.seam, id + ': no seam');
+    assert.ok(L.lensesAt(home.level).includes('self') && L.lensAt('self', home.level).field[0] === id, id + ' leads the self lens at ' + home.level);
+    assert.ok(MARKS[home.level].self, 'self has a mark at ' + home.level);
+  }
+  const others = ['line', 'emerge', 'time', 'human', 'trust'];
+  assert.deepEqual(MEETS.filter(m => m.a === 'self' || m.b === 'self').map(m => (m.a === 'self' ? m.b : m.a)).sort(), others.slice().sort());
+  for (const o of others) {
+    const P = pairOf('self', o); assert.ok(P && P.shape !== 'front', 'self and ' + o + ': a fork or a chain, no front without its engine');
+    assert.ok(Object.keys(MARKS).some(d => MARKS[d].self && MARKS[d][o] && L.lensesAt(d).includes('self') && L.lensesAt(d).includes(o)), 'self and ' + o + ' are held together nowhere');
   }
 });
 

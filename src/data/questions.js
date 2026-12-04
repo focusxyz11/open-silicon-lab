@@ -76,7 +76,16 @@ export const FIELD = [
      keeps its inputs could be computed for as little energy as wanted, given time (IBM J. Res. Dev. 17(6), 1973). A
      leak with no seam, like Moravec's: it rises at no one line of the grid */
   { id: 'gray', shape: 'bet', prims: ['info', 'time', 'value'], home: { place: 'datacentre' }, src: 'https://doi.org/10.1145/38713.38755' },
-  { id: 'bennett', shape: 'leak', prims: ['energy', 'time'], home: { level: 'logic' }, src: 'https://doi.org/10.1147/rd.176.0525' }
+  { id: 'bennett', shape: 'leak', prims: ['energy', 'time'], home: { level: 'logic' }, src: 'https://doi.org/10.1147/rd.176.0525' },
+  /* Machines that build machines (#864, built with the issue's defaults). Von Neumann's question, from his 1949
+     lectures (Theory of Self-Reproducing Automata, ed. Burks, 1966; facts.json von-neumann-1966): can machines that
+     build machines go from simpler to more complicated, over generations? A bet on matter, a description and time,
+     asked in the clean room, where machines build the chips that design the next machines. Thompson's circuit evolved
+     in silicon (ICES 96; facts.json thompson-1996): it told two tones apart by the chip's own physics, using cells not
+     wired into it, a bet on a description, matter and chance, asked at the test, where a part is trusted by what it
+     measures, not by reading its design. Neither rises at one line of the grid, so no seam */
+  { id: 'neumann', shape: 'bet', prims: ['matter', 'info', 'time'], home: { level: 'clean' }, src: 'https://archive.org/details/theoryofselfrepr00vonn_0' },
+  { id: 'thompson', shape: 'bet', prims: ['matter', 'info', 'chance'], home: { level: 'test' }, src: 'https://cse-robotics.engr.tamu.edu/dshell/cs625/Thompson96Evolved.pdf' }
 ];
 
 const BY = Object.fromEntries(FIELD.map(q => [q.id, q]));

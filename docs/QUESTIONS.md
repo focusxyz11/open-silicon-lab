@@ -52,8 +52,8 @@ document is `content/time.md`, in the form of the eleven worlds but not one of t
 The seventeenth is the owner's wording, decided on 3 December 2026 (#863): *Machines that build machines* asks "Can a
 machine build a machine more complex than itself?", after von Neumann's question in his work on self-reproducing
 automata (lectures at Illinois 1949, the book edited by Burks 1966). Its document is `content/self.md`. Its card
-(`#/q/self`) waits for #865 and its questions from the field and meetings for #864: until then the address behaves as
-for an id it does not know.
+(`#/q/self`) waits for #865: until then the address behaves as for an id it does not know. Its questions from the field
+and meetings came with #864 (below, in "Where two lenses meet").
 
 ## How a question lives at a level
 
@@ -274,7 +274,16 @@ less" (a fork, at the logic and the implanter); and *Perfect fails*, "what time 
 at the implanter and the chamber). Its questions from the field are the two best-sourced proposed for it, built with
 the night's default (the owner can change it): Gray and Putzolu's five-minute rule (a bet, at the data centre) and
 Bennett's logical reversibility (a leak with no seam, leading the lens at the logic, which brings *Fight or use
-physics* there too). A test checks every pair
+physics* there too).
+*Machines that build machines* meets five (#864), all forks or chains with no engine of their own yet: *Fixed or fluid*,
+"fixed only when it stops growing" (a fork), *Emergence*, "a whole no part was drawn to be" (a chain), and *Only
+humans*, "what is left when the machine walks the thread" (a fork), all three held at the need; *Time*, "each generation
+builds the next" (a chain, at the clean room); and *Trust without inspection*, "trusted by what it measures" (a fork, at
+the test). Its questions from the field are the issue's defaults (the owner can change them): von Neumann's, whether
+machines that build machines can go from simpler to more complicated (a bet on matter, a description and time, leading
+the lens at the clean room, `neumann`), and Adrian Thompson's circuit evolved on an FPGA in 1996, which told two tones
+apart by the chip's own physics with cells not wired into it (a bet on matter, a description and chance, leading the
+lens at the test, `thompson`). Both levels had room, so no lens leaves a level. A test checks every pair
 has a shape and its question, and that every front names an engine function that gives both its measures. Attempts at a
 front kept in the ledger, each a point on its chart, are a task of their own.
 
