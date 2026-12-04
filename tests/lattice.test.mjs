@@ -64,6 +64,14 @@ test('every cell is something: the lab\'s, real elsewhere with its source, open 
   assert.deepEqual(passedBy('light', 'direct'), ['switch', 'logic']);
   assert.deepEqual(passedBy('superconductors'), []);
   assert.deepEqual(passedBy('neurons', 'direct'), []);
+  /* p-bits (#910): a column of their own beside silicon, the matter they are made in; real as a device and in small
+     networks, but every network so far sums its bits' votes in a microcontroller, so they pass no layer yet: each
+     cell real by a refereed fact or open with its question */
+  assert.equal(MATTERS.indexOf('pbits'), MATTERS.indexOf('silicon') + 1, 'p-bits stand beside silicon');
+  assert.deepEqual(passedBy('pbits'), []);
+  for (const l of LAYERS) { const c = cellOf('pbits', l); assert.ok(c.open || (c.real.length && c.real.every(id => id.startsWith('pbits-') && FACT[id].kind === 'peer')), 'pbits.' + l + ': open, or real by a refereed fact of its own'); }
+  assert.ok(LAYERS.filter(l => cellOf('pbits', l).real.length).length >= 3, 'p-bits are real at several layers');
+  assert.ok(cellOf('pbits', 'logic').open && EN['page.lat.q.pbits.logic'], 'the gates between the bits: the open question');
   /* the last column is open, for a matter nobody has put in the lab yet */
   assert.equal(MATTERS[MATTERS.length - 1], 'yours');
   for (const l of LAYERS) assert.ok(cellOf('yours', l).open, 'yours.' + l + ' is open');
@@ -152,7 +160,10 @@ test('what is yours: nothing kept, nothing marked; a switch stands in its matter
   /* a stack of silicon on a switch of another material: the atom and the switch in the open column, the rest silicon */
   assert.deepEqual(stackPath(TODAY, Object.assign({}, EXAMPLE, { mat: 'gan' })).strands[0].slice(0, 3), ['yours.physics', 'yours.switch', 'silicon.logic']);
   /* every cell of every path is a cell of the lattice */
-  for (const g of [{}, { carrier: 'living' }, { carrier: 'light' }, { carrier: 'reversible' }]) stackPath(Object.assign({}, TODAY, g)).strands.flat().forEach(k => assert.ok(KEYS.has(k), k));
+  /* p-bits stand in their own column (#910), made in silicon, so they leave today's computer at the switch */
+  assert.deepEqual(r({ carrier: 'pbit' }), { cell: 'pbits.switch', rung: 'switch' });
+  assert.deepEqual(stackPath(Object.assign({}, TODAY, { carrier: 'pbit' })).strands[0], RUNGS.map(x => 'pbits.' + LAYER[x]));
+  for (const g of [{}, { carrier: 'living' }, { carrier: 'light' }, { carrier: 'reversible' }, { carrier: 'pbit' }]) stackPath(Object.assign({}, TODAY, g)).strands.flat().forEach(k => assert.ok(KEYS.has(k), k));
 });
 
 test('the ledger\'s attempts: each counted once, in one cell, read by what it carries, drafts left out', async () => {
@@ -216,6 +227,7 @@ test('the lattice with nothing yours is drawn as it was; with something, it stan
   assert.match(lit, /data-path="yours" data-strand="neurons.physics neurons.machine neurons.intelligence"/);
   assert.deepEqual([...lit.matchAll(/class="lat-c[^"]* lit[^"]*" data-cell="([\w.]+)"/g)].map(m => m[1]).sort(), ['neurons.intelligence', 'neurons.machine', 'neurons.physics']);
   assert.match(lit, /data-latpath="yours" aria-pressed="true"/);
-  /* 7 layers by 8 matters: superconductors joined as a column in season 3 (#700), so 56 cells where there were 49 */
-  assert.equal((lit.match(/class="lat-c[ "]/g) || []).length, 56);
+  /* 7 layers by 9 matters: superconductors joined as a column in season 3 (#700), p-bits on 4 December 2026 (#910) */
+  assert.equal((lit.match(/class="lat-c[ "]/g) || []).length, LAYERS.length * MATTERS.length);
+  assert.equal(MATTERS.length, 9);
 });

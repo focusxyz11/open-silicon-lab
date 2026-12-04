@@ -24,8 +24,10 @@
      may climb in more than one matter at once), and marks, the things of the lab it passes, lit in their cells. */
 
 /* superconductors (#700): the column of superconducting logic, a carrier of the architecture engine since season 3
-   (src/engines/arch.js CARRY.carrier). P-bits, the other carrier that joined then, are made in silicon */
-export const MATTERS = ['silicon', 'everyday', 'light', 'molecules', 'cells', 'neurons', 'superconductors', 'yours'];
+   (src/engines/arch.js CARRY.carrier). pbits (#910): probabilistic bits, the other carrier that joined then: made in
+   silicon (a tiny magnet that flips by heat, on a transistor), so they stand beside it, but in a column of their own,
+   so a cell can be passed for them without being passed for every silicon design (arch.js COLUMN) */
+export const MATTERS = ['silicon', 'pbits', 'everyday', 'light', 'molecules', 'cells', 'neurons', 'superconductors', 'yours'];
 export const LAYERS = ['physics', 'switch', 'logic', 'sums', 'processor', 'machine', 'intelligence'];
 
 export const PAGES = {
@@ -120,6 +122,17 @@ export const CELLS = {
   'neurons.processor': 'past',
   'neurons.machine': ['hala-point'],
   'neurons.intelligence': ['cortical-cl1', 'brain-power'],
+  /* p-bits (#910): real as a device and in small networks, every one so far summing its neighbours' votes in a
+     microcontroller, so no cell is passed: a p-bit's thermal flip replaces the random-number gates a CMOS p-bit needs,
+     but the gates between the bits are still there. A cell turns past only when a fact shows p-bits doing a layer's work
+     with no gates between them (a pair coupled by analog circuits is the first step, docs/MACHINES.md) */
+  'pbits.physics': ['pbits-core-2024'],
+  'pbits.switch': ['pbits-factor-2019'],
+  'pbits.logic': 'open',
+  'pbits.sums': ['pbits-factor-2019'],
+  'pbits.processor': 'open',
+  'pbits.machine': ['pbits-tsp-2024'],
+  'pbits.intelligence': 'open',
   'superconductors.switch': ['carrier-sfq-switch'],
   'superconductors.machine': ['carrier-imec-sfq']
 };

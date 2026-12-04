@@ -261,6 +261,12 @@
  "page.lat.q.cells.intelligence": "Could a colony of cells learn from what happens to it?",
  "page.lat.q.yours": "What else could compute here? Every column began as someone’s strange idea.",
  "page.lat.q.superconductors": "Current flows through a cold metal with no loss at all. What would a computer gain if its wires never warmed, and what would it pay to stay that cold?",
+ "page.lat.m.pbits.t": "P-bits",
+ "page.lat.m.pbits.d": "tiny magnets that flip by heat, on silicon",
+ "page.lat.q.pbits": "A p-bit is never sure: heat flips it from 0 to 1 and back. What could a computer of coin flips do better than one of certain bits?",
+ "page.lat.q.pbits.logic": "Every network of p-bits so far adds up its bits’ votes in ordinary gates beside them. Could the bits be wired straight to each other, with no gates between, and skip this layer?",
+ "page.lat.q.pbits.processor": "A network of p-bits is laid out for one problem at a time. Could it run any program, or is sampling all it should do?",
+ "page.lat.q.pbits.intelligence": "Learning is mostly guessing well when you are unsure. Could bits that guess by heat learn, not only sample?",
  "page.build.askK": {
   "one": "A question from {by} · {n} piece of work so far",
   "other": "A question from {by} · {n} pieces of work so far"

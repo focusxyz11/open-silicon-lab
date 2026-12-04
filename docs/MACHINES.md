@@ -208,9 +208,19 @@ coordinates, derived in `src/engines/arch.js`, never typed per recipe, and never
   printed layers that recognise digits by diffraction alone, with nothing that switches (`past-light-diffractive`, Lin
   et al., Science 2018), the gate by a mesh of interferometers on a chip that multiplies by interfering
   (`past-light-interference`, Shen et al., Nature Photonics 2017; its nonlinear step was still electronic). Superconducting logic builds its gates (Josephson junctions in single-flux-quantum
-  logic), so no fact marks its logic or sums past and they stay open. **P-bits are left:** they are made in silicon and
-  have no column, so a cell past for them would be past for every silicon design; they wait for a column of their own (a
-  new matter moves the Map's layout and `MATTERS`), a follow-up. The carry contract's `skips` are the rungs passed by
+  logic), so no fact marks its logic or sums past and they stay open. **P-bits have a column of their own** (#910,
+  *P-bits*, beside silicon): they are made in silicon (`CARRY`'s matter, unchanged) but their cells are read in their
+  own column (`COLUMN`, `columnOf` in `arch.js`), so a cell past for them is not past for every silicon design. Each
+  cell is real by a refereed fact or open: the physics, a magnet that flips by room-temperature heat on a transistor
+  whose gate tunes it (`pbits-core-2024`, Daniel et al., Nature Communications 2024); the switch and the sums, eight
+  p-bits from MRAM junctions that factored integers up to 945 (`pbits-factor-2019`, Borders et al., Nature 2019); the
+  machine, 80 junctions that found a near-best 70-city route (`pbits-tsp-2024`, Si et al., Nature Communications 2024).
+  **None is past yet:** a p-bit's thermal flip replaces the random-number gates a CMOS p-bit needs, but every network so
+  far sums its bits' votes in a microcontroller or other CMOS beside them, so the gates between the bits are still
+  there, and logic stays open with that question. The first step toward passing it is a pair of p-bits coupled by
+  analog circuits with no microprocessor between them (Gibeault et al., Physical Review Applied 2024,
+  arXiv:2312.13171); a network doing a layer's work that way, refereed, would mark the cell. So p-bits keep all seven
+  rungs, set by `people` (or `search`, or `use` if told by learning) like any recipe. The carry contract's `skips` are the rungs passed by
   learning, the ones Your stack builds that way (`src/engines/path.js`), and the tests hold them to the lattice; a rung
   passed directly is on the lattice and the map only, and the stack still builds light's switch and gate until a new
   season adopts the shorter route into `CARRY` (a change of the scores' tables, so of the print).
@@ -370,7 +380,8 @@ claim is only shown beside it: changing a claim changes no score and no season's
 | Living cells | nothing yet (guess ×8) | — | the same |
 
 The two new carriers: **p-bits** (bits that flip at random by thermal noise, steered toward likely answers; made in silicon,
-Extropic's Z1 in plain CMOS; good at sampling, never exact, so no need that must be exact takes them) and
+Extropic's Z1 in plain CMOS; good at sampling, never exact, so no need that must be exact takes them; since #910 the
+lattice's column *P-bits*, beside silicon) and
 **superconducting logic** (Josephson junctions in niobium at a few kelvin: exact and fast, but it bears faults and harsh
 places badly; the lattice's new column, *Cold metals* (superconductors), with imec's measured switch and its claim). The stack shows
 both numbers on the carrier's own row (the gene's choice on the atom, switch and gate, and where it computes on the block):
