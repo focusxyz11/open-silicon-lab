@@ -7,6 +7,7 @@ import { carry, stackOf, HEAT_LIMIT } from '../../../../src/engines/path.js';
 import { TODAY } from '../../../../src/engines/arch.js';
 import { EXAMPLE, V_RANGE } from '../../../../src/data/path.js';
 import FACTS from '../../../../src/data/facts.json';
+import { fan } from '../../../../src/engines/vote.js';
 
 export { V_RANGE, HEAT_LIMIT };
 export const V0 = EXAMPLE.V;                       // the lab's example, 0.70 V: the ratios are against it
@@ -19,8 +20,8 @@ export const REGS = [
   { id: 'explain', name: 'Explain', asks: 'How does it work?', shows: 'no numbers' },
   { id: 'structure', name: 'Structure', asks: 'What is it made of, what does it hand up?', shows: 'names only' },
   { id: 'tradeoff', name: 'Trade-off', asks: 'What if I change it, and what binds?', shows: 'ratios against today' },
-  { id: 'build', name: 'Build', asks: 'What do real devices and real tools say?', shows: 'exact, each with its source' },
-  { id: 'system', name: 'System', asks: 'What happens across a billion copies?', shows: 'how often' }
+  { id: 'build', name: 'Build', asks: 'What does a real tool say?', shows: 'exact, from the tool' },
+  { id: 'system', name: 'System', asks: 'What happens when many copies work together?', shows: 'how often' }
 ];
 export const TURNS = [
   { id: 'shrink', name: 'Shrink', kind: 'story', judge: 'Watch what keeps getting cheaper.' },
@@ -70,8 +71,8 @@ const SUP = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶',
 const sup = n => String(n).split('').map(c => SUP[c] || c).join('');
 
 const H = (R, k) => R.rungs[k].hands;
-/* the switch alone, in Trade-off: the gate's energy and speed, and copies that fail */
-export function switchTrade(V) {
+/* the gate, in Trade-off: its energy and speed, and copies that fail */
+export function gateTrade(V) {
   const R = carryAt(V), g = H(R, 'gate'), g0 = H(BASE, 'gate'), s = H(R, 'switch');
   return {
     V, vmin: s.vmin,
@@ -123,3 +124,17 @@ export const PINS = [
   { id: 'ncfet', mv: null, kind: 'band', short: 'steeper than 60 mV, in a lab (2018): no single figure, so no pin' }
 ];
 export const MODEL_SWING = () => H(BASE, 'switch').swing;   // shown only as what Build refuses: a model's figure
+
+/* ---- Build, for the gate: a real Yosys run (docs/prototypes/876/reality-nand.mjs, with the Reality Port's own helpers
+   in src/engines/reality.js): its synthesis, its count of cells, and a SAT proof against the truth table alone ---- */
+export const REALITY = { tool: 'Yosys', version: '0.70+188', cells: 1, type: '$_NAND_', proved: true, ran: '3 December 2026' };
+export const TRUTH = [[0, 0, 1], [0, 1, 1], [1, 0, 1], [1, 1, 0]];
+
+/* ---- System, for the gate: copies that vote (src/engines/vote.js, #802, von Neumann 1956). The part error is the
+   gate's chance to fail at your voltage, from the carry; a chain of fifty gates, a fan of a hundred seeded histories ---- */
+export function gateSystem(V, copies) {
+  const p = H(carryAt(V), 'gate').fail, error = Math.min(0.2, p);
+  if (!(p > 1e-6)) return { p, quiet: true };
+  const f = fan({ error, copies });
+  return { p, quiet: false, right: f.right, bareRight: f.bareRight, k: f.k, uses: f.cost / f.bareCost };
+}

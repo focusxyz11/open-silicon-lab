@@ -1,7 +1,7 @@
-/* Registers and the thread: the day session's prototype for #876 (the register move, on the switch and on Your stack)
+/* Registers and the thread: the day session's prototype for #876 (the register move, on the gate and on Your stack)
    and #852 (the thread line on the bar; predict, then reveal). Every figure is the lab's engines' (model.js). */
-import { REGS, TURNS, GHOST_REACH, RUNG_IDS, RUNG_NAME, HANDS, V0, V_RANGE, PINS, factOf, MODEL_SWING,
-  switchTrade, stackTrade, energyKept, moveShareAt, systemAt } from './model.js';
+import { REGS, TURNS, GHOST_REACH, RUNG_IDS, RUNG_NAME, HANDS, V0, V_RANGE,
+  gateTrade, gateSystem, REALITY, TRUTH, oneIn, stackTrade, energyKept, moveShareAt } from './model.js';
 
 {
 const $ = s => document.querySelector(s);
@@ -10,107 +10,91 @@ const store = { get(k, d) { try { const v = localStorage.getItem('osl-876-' + k)
   set(k, v) { try { localStorage.setItem('osl-876-' + k, JSON.stringify(v)); } catch {} } };
 const LOW = 0.40;                                   // the change to predict: 0.70 V down to 0.40 V (the ghost run's first link)
 const S = {
-  scene: 'switch', reg: 0, move: 'strip', stackOpt: 'two', predict: 'rungs', thread: 'ticks', mock: 'auto',
+  scene: 'gate', reg: 0, copies: 5, move: 'strip', stackOpt: 'two', predict: 'rungs', thread: 'ticks', mock: 'auto',
   V: V0, sV: V0, phase: 'guess', touched: false, pin: null,
   guess: { gate: 1, block: 1, chip: 1, machine: 1, mind: 1 }, hx: 100, px: 0
 };
 const record = store.get('record', []);
 
 /* ---- which registers each object is drawn in, in this prototype ---- */
-const avail = () => S.scene === 'switch' ? [0, 1, 2, 3, 4] : S.stackOpt === 'two' ? [1, 2] : [1];
+const avail = () => S.scene === 'gate' ? [0, 1, 2, 3, 4] : S.stackOpt === 'two' ? [1, 2] : [1];
 const turnNow = () => S.mock !== 'auto' ? +S.mock : S.touched ? 2 : 1;
 
-/* ================= the switch, in five registers (one viewBox, one footprint: the object stays) ================= */
+/* ================= the gate: ONE drawing, read in five registers =================
+   The drawing is the same in every register, line for line; a register only adds what it may say on it (names,
+   ratios, a tool's verdict, copies) and what moves. So the registers compare: the object never changes. */
 const VB = 'viewBox="0 0 720 440" preserveAspectRatio="xMidYMid meet"';
-const FOOT = '<rect x="200" y="150" width="320" height="170" rx="16" fill="none" stroke="var(--line)" stroke-dasharray="3 5"/>';
-const xV = V => 230 + (V - V_RANGE[0]) / (V_RANGE[1] - V_RANGE[0]) * 260;
-
+const RX0 = 240, RX1 = 480, xR = V => RX0 + (V - V_RANGE[0]) / (V_RANGE[1] - V_RANGE[0]) * (RX1 - RX0);
+const SW = [['P1', 250, 126, 'A'], ['P2', 390, 126, 'B'], ['N1', 320, 222, 'A'], ['N2', 320, 282, 'B']];
+function gateBase({ outLabel = true, bad = false } = {}) {
+  const w = 'stroke="var(--muted)" stroke-width="1.6"';
+  return `<rect x="210" y="64" width="300" height="300" rx="18" fill="var(--panel-solid)" stroke="var(--line)" stroke-width="1.2"/>
+  <text class="lbl" x="226" y="358" style="font-size:12px">NAND gate</text>
+  <line x1="${RX0}" y1="100" x2="${RX1}" y2="100" stroke="var(--muted)" stroke-width="2.6"/><text class="lbl" x="228" y="104" text-anchor="end" style="font-size:12px">supply</text>
+  <line x1="${RX0}" y1="340" x2="${RX1}" y2="340" stroke="var(--muted)" stroke-width="2.6"/><text class="lbl" x="228" y="344" text-anchor="end" style="font-size:12px">ground</text>
+  <line x1="290" y1="100" x2="290" y2="126" ${w}/><line x1="430" y1="100" x2="430" y2="126" ${w}/><line x1="290" y1="166" x2="290" y2="206" ${w}/><line x1="430" y1="166" x2="430" y2="206" ${w}/>
+  <line x1="290" y1="206" x2="430" y2="206" ${w}/><line x1="360" y1="206" x2="360" y2="222" ${w}/><line x1="360" y1="260" x2="360" y2="282" ${w}/><line x1="360" y1="320" x2="360" y2="340" ${w}/>
+  <line x1="430" y1="206" x2="610" y2="206" ${w}/>
+  ${SW.map(([id, x, y, inp]) => `<rect class="swr" data-s="${id}" x="${x}" y="${y}" width="80" height="${id[0] === 'P' ? 40 : 38}" rx="9" fill="var(--bg)" stroke="${bad ? 'var(--bad)' : 'var(--line)'}" stroke-width="${bad ? 2 : 1.2}"/>
+    <text class="lbl-b" x="${x + 40}" y="${y + (id[0] === 'P' ? 25 : 24)}" text-anchor="middle">${inp}</text>`).join('')}
+  ${outLabel ? '<text class="lbl" x="606" y="194" text-anchor="end" style="font-size:12px">out</text>' : ''}`;
+}
+const svg = (label, body) => `<svg ${VB} role="img" aria-label="${label}">${body}</svg>`;
 function explainSVG() {
-  return `<svg ${VB} role="img" aria-label="A switch in cross-section: source, gate, channel, drain">${FOOT}
-  <rect x="150" y="250" width="420" height="118" rx="14" fill="var(--sub)"/>
-  <rect x="170" y="250" width="122" height="48" rx="10" fill="var(--well)"/><rect x="428" y="250" width="122" height="48" rx="10" fill="var(--well)"/>
-  <rect id="chan" x="292" y="250" width="136" height="10" fill="var(--accent)" opacity=".15"/>
-  <rect x="282" y="238" width="156" height="12" rx="2" fill="var(--metal)" opacity=".35"/>
-  <rect id="gateR" x="292" y="180" width="136" height="58" rx="8" fill="var(--metal)"/>
-  <rect x="206" y="198" width="48" height="52" rx="6" fill="var(--metal)" opacity=".8"/><rect x="466" y="198" width="48" height="52" rx="6" fill="var(--metal)" opacity=".8"/>
-  <g id="push" opacity="0"><line x1="360" y1="96" x2="360" y2="150" stroke="var(--accent)" stroke-width="2.5"/><path d="M350 140L360 152L370 140" fill="none" stroke="var(--accent)" stroke-width="2.5"/><text class="lbl" x="372" y="112">a voltage on the gate</text></g>
-  <g id="els">${Array.from({ length: 10 }, () => '<circle r="5" fill="var(--accent)"/>').join('')}</g>
-  <text class="lbl" x="230" y="188" text-anchor="middle">source</text><text class="lbl" x="490" y="188" text-anchor="middle">drain</text>
-  <text class="lbl-b" x="360" y="168" text-anchor="middle">gate</text>
-  <line x1="360" y1="266" x2="360" y2="392" stroke="var(--muted)" stroke-dasharray="2 3" opacity=".6"/>
-  <text class="lbl" x="372" y="392">channel</text>
-  <text class="lbl" x="560" y="424" text-anchor="end" opacity=".75">drawn larger than life</text></svg>`;
+  return svg('A NAND gate of four switches: watch which switches open for each pair of inputs', `${gateBase()}
+  <g id="els">${Array.from({ length: 8 }, () => '<circle r="5" fill="var(--accent)"/>').join('')}</g>
+  <circle id="inA" cx="150" cy="146" r="11" fill="none" stroke="var(--muted)" stroke-width="1.5"/><text class="lbl-b" x="150" y="126" text-anchor="middle">A</text>
+  <circle id="inB" cx="150" cy="301" r="11" fill="none" stroke="var(--muted)" stroke-width="1.5"/><text class="lbl-b" x="150" y="281" text-anchor="middle">B</text>
+  <circle id="outC" cx="636" cy="206" r="11" fill="none" stroke="var(--muted)" stroke-width="1.5"/>
+  <text class="lbl" x="150" y="404" text-anchor="middle" style="font-size:12px">lit: 1 · dark: 0</text>`);
 }
 function structureSVG() {
-  const arrow = (y1, y2) => `<line x1="360" y1="${y1}" x2="360" y2="${y2}" stroke="var(--accent)" stroke-width="1.5"/><path d="M354 ${y2 + 8}L360 ${y2}L366 ${y2 + 8}" fill="none" stroke="var(--accent)" stroke-width="1.5"/>`;
-  return `<svg ${VB} role="img" aria-label="The switch as a rung: made of the atom, handing its contract up to the gate">
-  <rect x="150" y="58" width="420" height="56" rx="12" fill="var(--panel-solid)" stroke="var(--line)"/>
-  <text class="lbl-b" x="172" y="91">Gate</text><text class="lbl" x="548" y="91" text-anchor="end">made of switches</text>
-  ${arrow(148, 118)}
-  <rect x="200" y="150" width="320" height="170" rx="16" fill="color-mix(in srgb, var(--accent) 10%, var(--panel-solid))" stroke="var(--accent)"/>
-  <text x="360" y="186" text-anchor="middle" style="font:600 22px var(--serif);fill:var(--ink)">Switch</text>
-  <text class="lbl" x="360" y="218" text-anchor="middle">hands up to the gate</text>
-  <text class="lbl-b" x="360" y="246" text-anchor="middle" style="font-size:14px">lowest clean voltage · threshold</text>
-  <text class="lbl-b" x="360" y="268" text-anchor="middle" style="font-size:14px">swing · spread of the copies</text>
-  <text class="lbl-b" x="360" y="290" text-anchor="middle" style="font-size:14px">on-current · both carriers</text>
-  ${arrow(354, 324)}
-  <rect x="150" y="356" width="420" height="56" rx="12" fill="var(--panel-solid)" stroke="var(--line)"/>
-  <text class="lbl-b" x="172" y="389">Atom</text><text class="lbl" x="548" y="389" text-anchor="end">hands up: gap · electrons and holes · traps</text></svg>`;
+  const up = (y1, y2) => `<line x1="360" y1="${y1}" x2="360" y2="${y2}" stroke="var(--accent)" stroke-width="1.6"/><path d="M353 ${y2 + 8}L360 ${y2}L367 ${y2 + 8}" fill="none" stroke="var(--accent)" stroke-width="1.6"/>`;
+  return svg('The same gate as structure: four switches from the rung below, a contract handed up', `${gateBase()}
+  <rect x="240" y="116" width="250" height="214" rx="12" fill="none" stroke="var(--accent)" stroke-dasharray="5 5"/>
+  ${up(62, 26)}<text class="lbl-b" x="376" y="40" style="font-size:14px">hands up: delay · energy · chance a copy fails</text>
+  ${up(414, 372)}<text class="lbl-b" x="376" y="408" style="font-size:14px">from the switch: threshold · swing · spread</text>
+  <text class="lbl" x="528" y="140">2 switches pull</text><text class="lbl" x="528" y="158">the output up</text>
+  <text class="lbl" x="528" y="286">2 switches in a row</text><text class="lbl" x="528" y="304">pull it down</text>
+  <text class="lbl" x="40" y="230">made of 4 switches</text><text class="lbl" x="40" y="248">of the rung below</text>`);
 }
 function tradeSVG() {
-  const t = switchTrade(S.V), card = (x, v, tone, lab) => `<text x="${x}" y="92" text-anchor="middle" class="num ${tone}" style="font-size:28px">${esc(v)}</text><text class="lbl" x="${x}" y="118" text-anchor="middle">${lab}</text>`;
-  const xw = xV(t.vmin), xk = xV(S.V), x0 = xV(V0);
-  return `<svg ${VB} role="img" aria-label="The switch in trade-off: a voltage dial, the lowest clean voltage as a wall, ratios against today">
-  ${card(170, t.energy.txt, t.energy.tone, 'energy a switch')}${card(360, t.speed.txt, t.speed.tone, 'speed')}${card(550, t.failTxt, t.failBad ? 'bad' : 'same', 'copies failing')}
-  <rect x="200" y="150" width="320" height="170" rx="16" fill="color-mix(in srgb, var(--accent) 10%, var(--panel-solid))" stroke="var(--accent)"/>
-  <text class="lbl-b" x="218" y="178">Switch</text><text class="lbl" x="502" y="178" text-anchor="end">your voltage</text>
-  <rect x="230" y="226" width="${xw - 230}" height="12" rx="6" fill="var(--bad)" opacity=".18"/>
-  <rect x="230" y="229" width="260" height="6" rx="3" fill="var(--line)"/>
-  <rect x="${xw - 1.5}" y="210" width="3" height="44" fill="var(--bad)"/>
-  <text class="lbl" x="${xw}" y="204" text-anchor="middle" style="fill:var(--bad);font-size:12px">lowest clean voltage</text>
-  <line x1="${x0}" y1="242" x2="${x0}" y2="252" stroke="var(--muted)"/><text class="lbl" x="${x0}" y="300" text-anchor="middle" style="font-size:11.5px">today’s example</text>
-  <line x1="${x0}" y1="254" x2="${x0}" y2="286" stroke="var(--muted)" stroke-dasharray="2 3" opacity=".6"/>
-  <g id="knobG" tabindex="0" role="slider" aria-label="Your voltage" aria-valuemin="${V_RANGE[0]}" aria-valuemax="${V_RANGE[1]}" aria-valuenow="${S.V.toFixed(2)}" style="cursor:ew-resize;outline:none">
-    <rect x="220" y="206" width="280" height="56" fill="transparent"/>
-    <circle cx="${xk}" cy="232" r="12" fill="var(--accent)" stroke="var(--bg)" stroke-width="3"/>
-    <text x="${xk}" y="270" text-anchor="middle" class="num same" style="font-size:13px">${S.V.toFixed(2)} V</text></g>
-  <text class="lbl" x="360" y="356" text-anchor="middle">what binds now: <tspan style="fill:var(--ink);font-weight:600">${esc(t.binds)}</tspan></text>
-  <text class="lbl" x="360" y="380" text-anchor="middle" style="font-size:12px">ratios against the lab’s example at 0.70 V</text></svg>`;
+  const t = gateTrade(S.V), fig = (y, v, tone, lab) => `<text x="110" y="${y}" text-anchor="middle" class="num ${tone}" style="font-size:24px">${esc(v)}</text><text class="lbl" x="110" y="${y + 22}" text-anchor="middle">${lab}</text>`;
+  const xw = xR(t.vmin), xk = xR(S.V), x0 = xR(V0);
+  return svg('The same gate in trade-off: your voltage on its supply, ratios against today', `${gateBase({ bad: t.failBad })}
+  <rect x="${RX0}" y="95" width="${Math.max(0, xw - RX0)}" height="10" rx="5" fill="var(--bad)" opacity=".22"/>
+  <rect x="${xw - 1.5}" y="84" width="3" height="32" fill="var(--bad)"/><text class="lbl" x="${xw}" y="78" text-anchor="middle" style="fill:var(--bad);font-size:11.5px">lowest clean voltage</text>
+  <line x1="${x0}" y1="108" x2="${x0}" y2="118" stroke="var(--muted)"/>
+  <g id="knobG" tabindex="0" role="slider" aria-label="Your voltage, on the gate's supply" aria-valuemin="${V_RANGE[0]}" aria-valuemax="${V_RANGE[1]}" aria-valuenow="${S.V.toFixed(2)}" style="cursor:ew-resize;outline:none">
+    <rect x="${RX0 - 12}" y="76" width="${RX1 - RX0 + 24}" height="48" fill="transparent"/>
+    <circle cx="${xk}" cy="100" r="12" fill="var(--accent)" stroke="var(--bg)" stroke-width="3"/>
+    </g>
+  <text x="${RX1 + 14}" y="105" class="num same" style="font-size:14px">${S.V.toFixed(2)} V</text>
+  ${fig(150, t.speed.txt, t.speed.tone, 'speed')}${fig(225, t.energy.txt, t.energy.tone, 'energy')}${fig(300, t.failTxt, t.failBad ? 'bad' : 'same', 'copies failing')}
+  <text class="lbl" x="580" y="300" text-anchor="middle">what binds:</text><text class="lbl-b" x="580" y="322" text-anchor="middle">${esc(t.binds)}</text>
+  <text class="lbl" x="360" y="406" text-anchor="middle" style="font-size:12.5px">ratios against today’s 0.70 V (the tick on the supply), from the lab’s carry()</text>`);
 }
-const xS = mv => 170 + (mv - 20) / 80 * 380;
 function buildSVG() {
-  const p60 = PINS[0], pT = PINS[1], ms = MODEL_SWING();
-  const ticks = [20, 40, 60, 80, 100].map(v => `<line x1="${xS(v)}" y1="250" x2="${xS(v)}" y2="256" stroke="var(--muted)"/><text class="lbl" x="${xS(v)}" y="274" text-anchor="middle" style="font-size:12px">${v} mV</text>`).join('');
-  return `<svg ${VB} role="img" aria-label="Build: measured figures on a scale of millivolts per tenfold, each with its source">${FOOT}
-  <line x1="170" y1="250" x2="550" y2="250" stroke="var(--ink)" opacity=".6"/>${ticks}
-  <g class="pin" tabindex="0" data-pin="${p60.id}"><line x1="${xS(60)}" y1="196" x2="${xS(60)}" y2="250" stroke="var(--ink)" stroke-width="2"/><circle cx="${xS(60)}" cy="196" r="6" fill="var(--ink)" stroke="var(--ink)"/>
-    <text class="lbl-b" x="${xS(60) + 12}" y="192" style="font-size:13.5px">60 mV · the limit over a barrier</text></g>
-  <g class="pin" tabindex="0" data-pin="${pT.id}"><line x1="${xS(31.1)}" y1="136" x2="${xS(31.1)}" y2="250" stroke="var(--ink)" stroke-width="2"/><circle cx="${xS(31.1)}" cy="136" r="6" fill="var(--ink)" stroke="var(--ink)"/>
-    <text class="lbl-b" x="${xS(31.1) - 8}" y="118" style="font-size:13.5px">31.1 mV · a tunnelling switch, in a lab (2015)</text></g>
-  <circle cx="${xS(ms)}" cy="232" r="6" fill="none" stroke="var(--muted)" stroke-dasharray="2 2"/>
-  <text class="lbl" x="${xS(ms) + 12}" y="236" style="font-size:12px">${Math.round(ms)} mV: a model’s figure, refused here</text>
-  <line x1="170" y1="292" x2="${xS(60)}" y2="292" stroke="var(--muted)" stroke-dasharray="4 4"/>
-  <text class="lbl" x="170" y="312" style="font-size:12px">steeper than 60 mV, in a lab (2018): no single figure, so no pin</text>
-  <text class="lbl" x="360" y="346" text-anchor="middle" style="font-size:12.5px">millivolts of gate voltage for each tenfold more current: lower is steeper</text>
-  <rect x="170" y="370" width="380" height="40" rx="12" fill="none" stroke="var(--line)"/>
-  <text class="lbl" x="360" y="395" text-anchor="middle" style="font-size:13px">your cell, through a real tool: not sent yet (#879)</text></svg>`;
-}
-/* System: a thousand copies, each its own threshold (the engine's spread); how often, from the carry */
-let DOTS = null;
-function dots() {
-  if (DOTS) return DOTS;
-  let a = 7; const rnd = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-  DOTS = Array.from({ length: 900 }, () => { const z = Math.sqrt(-2 * Math.log(rnd() + 1e-12)) * Math.cos(2 * Math.PI * rnd()); return [360 + z * 46, 170 + rnd() * 130]; });
-  return DOTS;
+  const R = REALITY;
+  return svg('The same gate in build: a real tool synthesized it and proved its truth table', `${gateBase()}
+  <rect x="524" y="34" width="190" height="142" rx="12" fill="color-mix(in srgb, var(--good) 8%, var(--panel-solid))" stroke="var(--good)"/>
+  <text class="lbl-b" x="540" y="60" style="fill:var(--good)">Checked by ${R.tool}</text>
+  <text class="lbl" x="540" y="82" style="font-size:12.5px">version ${R.version}</text>
+  <text class="lbl-b" x="540" y="108" style="font-size:14px">${R.cells} cell: <tspan class="num" style="font-size:13px">${R.type}</tspan></text>
+  <text class="lbl-b" x="540" y="134" style="font-size:14px">truth table proved</text>
+  <text class="lbl" x="540" y="154" style="font-size:12.5px">on every input (SAT)</text>
+  <g><text class="lbl" x="44" y="150" style="font-size:12.5px">A  B  →  out</text>
+  ${TRUTH.map(([a, b, y], i) => `<text class="num same" x="44" y="${178 + i * 26}" style="font-size:14px">${a}  ${b}  →  ${y}</text>`).join('')}</g>
+  <text class="lbl" x="360" y="406" text-anchor="middle" style="font-size:12.5px">speed and energy are a model’s figures: not here, they live in Trade-off</text>`);
 }
 function systemSVG() {
-  const s = systemAt(S.V), card = (x, v, tone, lab) => `<text x="${x}" y="88" text-anchor="middle" class="num ${tone}" style="font-size:22px">${esc(v)}</text><text class="lbl" x="${x}" y="114" text-anchor="middle">${lab}</text>`;
-  return `<svg ${VB} role="img" aria-label="A thousand copies of the switch, each a little different, and how often things go wrong">
-  ${card(170, s.gateFail, s.gateFail === 'never' ? 'same' : 'bad', 'copies of a gate that fail')}${card(360, s.chipWrong, s.chipWrong === 'never' ? 'same' : 'bad', 'instructions that go wrong')}${card(550, Math.round(100 * s.right) + '%', s.right < 0.9 ? 'bad' : 'same', 'answers right')}
-  ${FOOT}<g fill="var(--accent)" opacity=".55">${dots().map(([x, y]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2"/>`).join('')}</g>
-  <line x1="200" y1="326" x2="520" y2="326" stroke="var(--muted)" opacity=".5"/>
-  <text class="lbl" x="214" y="346" style="font-size:12px">lower threshold</text><text class="lbl" x="506" y="346" text-anchor="end" style="font-size:12px">higher threshold</text>
-  <text class="lbl" x="360" y="384" text-anchor="middle">each dot one copy of the switch: no two alike · at your voltage, ${S.V.toFixed(2)} V</text></svg>`;
+  const g = gateSystem(S.V, S.copies), fig = (y, v, tone, lab) => `<text x="110" y="${y}" text-anchor="middle" class="num ${tone}" style="font-size:22px">${esc(v)}</text><text class="lbl" x="110" y="${y + 22}" text-anchor="middle" style="font-size:12.5px">${lab}</text>`;
+  const copies = Math.min(S.copies, 9), behind = Array.from({ length: Math.min(copies - 1, 4) }, (_, i) => 4 - i).map(k => `<rect class="cpy" x="${210 + k * 10}" y="${64 + k * 10}" width="300" height="300" rx="18" fill="var(--panel-solid)" stroke="var(--line)" opacity="${0.35 + 0.12 * (4 - k)}"/>`).join('');
+  return svg('The same gate, copied: copies vote, and a fan of histories says how often the chain is right', `${behind}${gateBase({ outLabel: false })}
+  <rect x="612" y="184" width="74" height="44" rx="10" fill="var(--panel-solid)" stroke="var(--accent)"/><text class="lbl-b" x="649" y="211" text-anchor="middle">vote</text>
+  ${g.quiet ? `<text class="lbl" x="110" y="200" text-anchor="middle">at ${S.V.toFixed(2)} V a copy</text><text class="lbl" x="110" y="220" text-anchor="middle">almost never fails</text><text class="lbl" x="110" y="248" text-anchor="middle" style="font-size:12px">lower it to see copies earn their keep</text>`
+    : `${fig(150, g.right + ' in ' + g.k, g.right >= 90 ? 'good' : 'bad', copies > 1 ? copies + ' copies, voting' : 'one copy')}${copies > 1 ? fig(225, g.bareRight + ' in ' + g.k, g.bareRight >= 90 ? 'same' : 'bad', 'one copy') : ''}${fig(300, '×' + (Math.round(g.uses * 10) / 10), g.uses > 1.05 ? 'bad' : 'same', 'gate uses')}`}
+  <text class="lbl" x="360" y="406" text-anchor="middle" style="font-size:12.5px">a chain of 50 gates, 100 seeded histories (vote.js) · a copy fails ${esc(oneIn(g.p))} at ${S.V.toFixed(2)} V (carry)</text>`);
 }
 
 /* ================= your stack: the ladder (Structure) and the verdict (Trade-off) ================= */
@@ -150,14 +134,15 @@ function apartHTML() {
 
 /* ================= captions: one register's words, never two ================= */
 function caption() {
-  if (S.scene === 'switch') {
+  if (S.scene === 'gate') {
     const r = REGS[S.reg].id;
-    if (r === 'explain') return 'The gate pushes on the channel. Push, and electrons cross from source to drain; let go, and they stop. <small>Explain: no numbers, scale drawn larger than life.</small>';
-    if (r === 'structure') return 'The switch is made of the atom’s matter and hands a contract up to the gate. <small>Structure: names only, every link one the engines compute.</small>';
-    if (r === 'tradeoff') { const t = switchTrade(S.V); return `Drag your voltage. Energy falls with the square of it, speed falls faster, and below ${t.vmin.toFixed(2)} V copies start to fail. <small>Trade-off: ratios and the binding limit, never more digits than the model can back.</small>`; }
-    if (r === 'build') { const f = S.pin && factOf(S.pin); return f ? `${esc(f.value)}. <small class="src">${esc(f.label)} · <a href="${esc(f.url)}">${esc(f.source)}</a> · checked ${esc(f.verified)}</small>`
-      : 'Only what real devices measured, or a real tool returned. Tap a pin for its source. <small>Build: exact, each with its source. The model’s own figure is refused here; it belongs to Trade-off.</small>'; }
-    const s = systemAt(S.V); return `A billion copies, each a little different. At ${S.V.toFixed(2)} V, a chip of ${s.gates.toLocaleString('en')} gates is right ${Math.round(100 * s.right)}% of the time. <small>System: how often, never one story. Change your voltage in Trade-off and come back.</small>`;
+    if (r === 'explain') return 'Watch the four switches. An input at 0 opens a switch at the top and the output is 1; only when both inputs are 1 do the two at the bottom pull it down. <small>Explain: the mechanism, no numbers.</small>';
+    if (r === 'structure') return 'The same gate: four switches from the rung below, two pulling up and two in a row pulling down, and the contract it hands up to the block. <small>Structure: names only, every link one the engines compute.</small>';
+    if (r === 'tradeoff') { const t = gateTrade(S.V); return `Drag your voltage along the gate’s supply. Energy falls with its square, speed falls faster, and below ${t.vmin.toFixed(2)} V copies of the gate start to fail. <small>Trade-off: ratios and the binding limit, never more digits than the model can back.</small>`; }
+    if (r === 'build') return `A real tool read this gate: Yosys ${REALITY.version} made it one cell and proved it gives the truth table on every input. <small>Build: exact, only what the tool returned (run on ${REALITY.ran} by docs/prototypes/876/reality-nand.mjs). The model’s figures are refused here.</small>`;
+    const g = gateSystem(S.V, S.copies);
+    return g.quiet ? `Copies only matter when a copy can fail. At ${S.V.toFixed(2)} V it almost never does. <small>System: how often, never one story. Try a lower voltage.</small>`
+      : `At ${S.V.toFixed(2)} V one copy of the gate fails ${oneIn(g.p)}. Through a chain of 50 gates, ${S.copies > 1 ? `bundles of ${S.copies} copies voting are right in ${g.right} of ${g.k} histories, against ${g.bareRight} for one copy, for ×${Math.round(g.uses * 10) / 10} the gate uses.` : `one copy is right in ${g.right} of ${g.k} histories.`} Is it worth it? <small>System: a fan of histories says how often. Your call: the energy the low voltage saved, against the copies it now needs.</small>`;
   }
   if (S.stackOpt === 'two' && S.reg === 1) return 'Your stack, rung by rung: each made of the one below, each handing its contract up. <small>Structure: names only. Move to Trade-off to change it and judge.</small>';
   if (S.phase === 'guess') return S.predict === 'rungs'
@@ -170,7 +155,7 @@ function caption() {
 
 /* ================= render ================= */
 function layerHTML(i) {
-  if (S.scene === 'switch') return [explainSVG, structureSVG, tradeSVG, buildSVG, systemSVG][i]();
+  if (S.scene === 'gate') return [explainSVG, structureSVG, tradeSVG, buildSVG, systemSVG][i]();
   if (S.stackOpt === 'apart') return ladderHTML(1);
   return ladderHTML(i);
 }
@@ -186,10 +171,18 @@ function renderRegs() {
   R.classList.toggle('dim', S.move === 'horizon');
   R.querySelectorAll('button').forEach(b => b.onclick = () => setReg(+b.dataset.i));
 }
+function renderCtl() {
+  const C = $('#ctl'), on = S.scene === 'gate' && REGS[S.reg].id === 'system';
+  C.hidden = !on; if (!on) return;
+  C.innerHTML = `<span>copies of each gate</span>${[1, 3, 5, 9].map(n => `<button aria-pressed="${S.copies === n}" data-n="${n}">${n}</button>`).join('')}
+    <span class="ctl-gap"></span><span>your voltage</span>${[0.30, 0.32, 0.70].map(v => `<button aria-pressed="${Math.abs(S.V - v) < 0.001}" data-v="${v}">${v.toFixed(2)} V</button>`).join('')}`;
+  C.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { S.copies = +b.dataset.n; refresh(); });
+  C.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { S.V = +b.dataset.v; S.touched = true; refresh(); });
+}
 function renderHead() {
-  $('#title').textContent = S.scene === 'switch' ? 'The switch' : 'Your stack';
+  $('#title').textContent = S.scene === 'gate' ? 'The gate' : 'Your stack';
   $('#asks').textContent = S.scene === 'stack' && S.stackOpt === 'apart' ? 'What is it made of, and what does a change do?' : REGS[S.reg].asks;
-  $('#caption').innerHTML = caption();
+  $('#caption').innerHTML = caption(); renderCtl();
   const ap = $('#apart'); ap.hidden = !(S.scene === 'stack' && S.stackOpt === 'apart');
   if (!ap.hidden) { ap.innerHTML = apartHTML(); wireStack(ap); }
 }
@@ -257,11 +250,10 @@ function wireLayer() {
   const knob = document.querySelector('.layer.on #knobG');
   if (knob) {
     const svg = knob.ownerSVGElement, set = cx => { const pt = svg.createSVGPoint(); pt.x = cx; pt.y = 0; const p = pt.matrixTransform(svg.getScreenCTM().inverse());
-      S.V = Math.round(Math.max(V_RANGE[0], Math.min(V_RANGE[1], V_RANGE[0] + (p.x - 230) / 260 * (V_RANGE[1] - V_RANGE[0]))) * 100) / 100; S.touched = true; refresh(); document.querySelector('.layer.on #knobG')?.focus(); };
+      S.V = Math.round(Math.max(V_RANGE[0], Math.min(V_RANGE[1], V_RANGE[0] + (p.x - RX0) / (RX1 - RX0) * (V_RANGE[1] - V_RANGE[0]))) * 100) / 100; S.touched = true; refresh(); document.querySelector('.layer.on #knobG')?.focus(); };
     knob.onpointerdown = e => { knob.setPointerCapture(e.pointerId); set(e.clientX); knob.onpointermove = ev => set(ev.clientX); knob.onpointerup = () => { knob.onpointermove = null; }; };
     knob.onkeydown = e => { const d = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 0.01 : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -0.01 : 0; if (d) { e.preventDefault(); S.V = Math.round(Math.max(V_RANGE[0], Math.min(V_RANGE[1], S.V + d)) * 100) / 100; S.touched = true; refresh(); document.querySelector('.layer.on #knobG')?.focus(); } };
   }
-  document.querySelectorAll('.layer.on .pin').forEach(p => { const go = () => { S.pin = p.dataset.pin; renderHead(); }; p.onclick = go; p.onkeydown = e => { if (e.key === 'Enter') go(); }; });
   const on = document.querySelector('.layer.on'); if (on) wireStack(on);
 }
 function wireStack(root) {
@@ -289,16 +281,24 @@ let t0 = performance.now();
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function tick(now) {
   const L = document.querySelector('.layer.on #els');
-  if (L && S.scene === 'switch' && S.reg === 0) {
-    const t = ((now - t0) / 1000) % 4, on = reduce ? true : t < 2.4, cs = L.children;
-    document.querySelector('.layer.on #gateR').setAttribute('fill', on ? 'var(--accent)' : 'var(--metal)');
-    document.querySelector('.layer.on #chan').setAttribute('opacity', on ? '.85' : '.12');
-    document.querySelector('.layer.on #push').setAttribute('opacity', on ? '1' : '0');
+  if (L && S.scene === 'gate' && S.reg === 0) {
+    const st = reduce ? 1 : Math.floor((now - t0) / 1800) % 4, A = st >> 1 & 1, B = st & 1, out = !(A && B);
+    const open = { P1: !A, P2: !B, N1: !!A, N2: !!B }, lay = document.querySelector('.layer.on');
+    lay.querySelectorAll('.swr').forEach(r => { const o = open[r.dataset.s]; r.setAttribute('fill', o ? 'color-mix(in srgb, var(--accent) 35%, var(--bg))' : 'var(--bg)'); r.setAttribute('stroke', o ? 'var(--accent)' : 'var(--line)'); });
+    lay.querySelector('#inA').setAttribute('fill', A ? 'var(--accent)' : 'none'); lay.querySelector('#inB').setAttribute('fill', B ? 'var(--accent)' : 'none');
+    lay.querySelector('#outC').setAttribute('fill', out ? 'var(--accent)' : 'none');
+    const ph = ((now - t0) % 1800) / 1800, cs = L.children, lx = !A ? 290 : 430;
     for (let i = 0; i < cs.length; i++) {
-      const ph = (i / cs.length + (now / 2600)) % 1;
-      if (on) { cs[i].setAttribute('cx', (240 + ph * 240).toFixed(1)); cs[i].setAttribute('cy', (255 + Math.sin(i * 1.7) * 2).toFixed(1)); }
-      else { cs[i].setAttribute('cx', (185 + ((i * 37) % 95) + Math.sin(now / 400 + i) * 3).toFixed(1)); cs[i].setAttribute('cy', (266 + ((i * 13) % 26) + Math.cos(now / 500 + i) * 2).toFixed(1)); }
+      const p = (ph + i / cs.length) % 1; let x, y;
+      if (out) { if (p < 0.4) { x = lx; y = 100 + p / 0.4 * 106; } else { x = lx + (p - 0.4) / 0.6 * (610 - lx); y = 206; } }
+      else { if (p < 0.35) { x = 610 - p / 0.35 * 250; y = 206; } else { x = 360; y = 206 + (p - 0.35) / 0.65 * 134; } }
+      cs[i].setAttribute('cx', x.toFixed(1)); cs[i].setAttribute('cy', y.toFixed(1));
     }
+  }
+  const sysOn = document.querySelector('.layer.on .cpy');
+  if (sysOn && S.scene === 'gate' && REGS[S.reg].id === 'system') {
+    /* a copy flickers red now and then only where copies really fail */
+    document.querySelectorAll('.layer.on .cpy').forEach((r, j) => r.setAttribute('stroke', S.V < 0.315 && Math.sin(now / 650 + j * 2.3) > 0.94 ? 'var(--bad)' : 'var(--line)'));
   }
   requestAnimationFrame(tick);
 }
@@ -309,7 +309,7 @@ let tt;
 function toast(html) { const T = $('#toast'); T.innerHTML = html; T.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => T.classList.remove('show'), 3800); }
 document.querySelectorAll('.opt').forEach(o => o.querySelectorAll('button').forEach(b => b.onclick = () => {
   const k = o.dataset.k; S[k] = b.dataset.v;
-  if (k === 'scene') { S.reg = S.scene === 'switch' ? 0 : 1; }
+  if (k === 'scene') { S.reg = S.scene === 'gate' ? 0 : 1; }
   if (k === 'stackOpt' && S.stackOpt === 'apart') S.reg = 1;
   if (k === 'predict' && S.phase === 'guess') S.guess = { gate: 1, block: 1, chip: 1, machine: 1, mind: 1 };
   S.hx = 100; S.px = 0; render();
