@@ -58,7 +58,7 @@ grows, stays the same, or shrinks back.
 **What it shows that words cannot:** where the line between a copy, a simpler thing and a more complicated one falls,
 and which part of the loop (the description, the builder, the test) moves it.
 
-**Status:** not built yet; its card (`#/q/self`) and its picture wait for #865.
+**Status:** built as a card, `#/q/self`, with its picture and its engine (`src/engines/generations.js`, a computed model of its own). Its rising on Your stack waits for #911.
 
 ## The engine
 
@@ -70,8 +70,8 @@ person's, and how much computing it needs; how a population of designs changes o
 **What it decides:** whether a design found by a machine passes its test, and what it costs against a person's.
 
 **Today:** `src/engines/evolve.js` and `src/engines/search.js` (a circuit found by search, at the gates),
-`src/engines/settle.js` (spins that settle into a memory). Missing: a machine that builds a machine, and a measure of
-how complicated each generation is.
+`src/engines/settle.js` (spins that settle into a memory), and `src/engines/generations.js` (a machine that builds a machine, and a measure
+of how complicated each generation is).
 
 ## Questions inside
 

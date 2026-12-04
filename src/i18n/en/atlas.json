@@ -1961,5 +1961,6 @@
  "model.in.n": "The number of inputs",
  "model.out.mesh.fidelity": "how close the table carried out is to the one asked for",
  "fid.by.vote": "the voting engine: a chain of noisy gates copied into bundles restored by noisy voters, 100 seeded histories",
- "fid.by.settle": "the settle engine: Hopfield spins storing patterns by the Hebbian rule and settling with noise, checked against the known capacity of about 0.14 patterns per spin"
+ "fid.by.settle": "the settle engine: Hopfield spins storing patterns by the Hebbian rule and settling with noise, checked against the known capacity of about 0.14 patterns per spin",
+ "fid.by.generations": "the generations engine: a row of NAND gates that builds a copy of itself, getting each part wrong at a set chance, with a test that keeps the best of its children; many seeded runs, a model of its own, not a measured machine"
 }
