@@ -279,4 +279,19 @@ export default async function run() {
     if (!fab) problems.push(tag + ': Print does not show the card of the engine its figures are computed by (or scrolls sideways)');
     await page.close();
   }
+  /* the dose being printed (#907): with a dose set on Your stack, Print names it, marked as set there, and the care's
+     buttons no longer carry a dose that is not the one printed; with none set, each care shows its own */
+  { S.at = 'studio print dose'; const tag = 'studio print dose', dp = await browser3d.newPage({ viewport: { width: 1280, height: 800 } });
+    dp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await dp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'flat'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } });
+    await dp.goto(base + 'index.html#/fab/print');
+    await dp.waitForFunction(() => { if (!location.hash.startsWith('#/fab/print')) location.hash = '#/fab/print';
+      const b = [...document.querySelectorAll('#studioui .sdctl [data-careset]')];
+      return b.length === 3 && b.every(x => /mJ\/cm²/.test(x.textContent)) && !document.querySelector('#studioui [data-doseset]'); }, null, { timeout: 60000, polling: 500 })
+      .catch(() => problems.push(tag + ': with no dose set, Print does not label each care with its own dose'));
+    await dp.waitForFunction(() => { if (!(JSON.parse(localStorage.getItem('osl-stack') || 'null') || { F: {} }).F.dose && !window.__doseKeep) { window.__doseKeep = 1; import('./src/v2/stack/keep.js').then(K => { K.keepFine(localStorage, 'dose', 80); location.reload(); }); }
+      const n = document.querySelector('#studioui [data-doseset]'), b = [...document.querySelectorAll('#studioui .sdctl [data-careset]')];
+      return location.hash.startsWith('#/fab/print') && !!n && n.dataset.doseset === '80' && /80 mJ\/cm²/.test(n.textContent) && b.length === 3 && b.every(x => !/mJ\/cm²/.test(x.textContent)); }, null, { timeout: 60000, polling: 1500 })
+      .catch(() => problems.push(tag + ': with a dose set on Your stack, Print does not name the dose being printed'));
+    await dp.close(); }
 }

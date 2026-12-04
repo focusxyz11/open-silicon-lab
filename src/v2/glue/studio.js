@@ -16,7 +16,8 @@ import * as PL from '../../engines/placer.js';
 import { proposeArrangement } from '../../engines/floorplan.js';
 import { keepGene, keepFine, keepSwitch, switchOfFine } from '../stack/keep.js';
 import { tailFor, versionOf, versionKey } from '../../engines/focus.js';
-import { stackOf, recipeOf, fineOf, aimOf } from '../../engines/path.js';
+import { stackOf, recipeOf, fineOf, aimOf, printOf } from '../../engines/path.js';
+import { doseOf } from '../../engines/stations.js';
 import { recordOf, madeAt } from '../../engines/chiprecord.js';
 import { lineHtml, cardHtml, stationEngine } from '../modelcard.js';
 import * as SW from '../../engines/switch.js';
@@ -268,10 +269,10 @@ export function create() {
   function careStrip() {
     if (fab === 'pkg') { packStrip(); return; }
     if (!fab || !CARE_AT.includes(fab)) { controls(''); return; }
-    const c = rec.care;
+    const c = rec.care, pr = printOf(rec.designed.fine), set = fab === 'print' && pr.dose != null; /* a dose set on Your stack (#907) is the one printed, not the care's */
     controls('<div class="sdarr"><div class="sdgene"><p class="kicker">' + esc(t(fab === 'print' ? 'sd.care.dose' : 'sd.care.clean')) + '</p><div class="sdopts">' +
-      CHOICES.care.map(k => '<button type="button" class="chipb' + (c === k ? ' on' : '') + '" data-careset="' + k + '" aria-pressed="' + (c === k) + '">' + esc(t('sd.care.' + k, fab === 'print' ? { v: CARE.dose[k] + ' mJ/cm²' } : { v: 'ISO ' + CARE.clean[k] })) + '</button>').join('') +
-      '</div><p class="sdnote">' + esc(t('sd.care.both')) + '</p></div></div>');
+      CHOICES.care.map(k => '<button type="button" class="chipb' + (c === k ? ' on' : '') + '" data-careset="' + k + '" aria-pressed="' + (c === k) + '">' + esc(set ? t('sd.care.name.' + k) : t('sd.care.' + k, fab === 'print' ? { v: CARE.dose[k] + ' mJ/cm²' } : { v: 'ISO ' + CARE.clean[k] })) + '</button>').join('') +
+      '</div>' + (set ? '<p class="sdnote sddose" data-doseset="' + doseOf(pr, c) + '">' + esc(t('sd.care.set', { v: doseOf(pr, c) + ' mJ/cm²' })) + '</p>' : '') + '<p class="sdnote">' + esc(t('sd.care.both')) + '</p></div></div>');
   }
   function careTo(k) {
     keepFine(localStorage, 'care', k); rec = recordNow(); if (view) view.update(rec, { made: fab });

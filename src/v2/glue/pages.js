@@ -194,7 +194,10 @@ export function create() {
   /* a turn's way in, from what plays it (src/data/turns.js by): its first challenge, else Hold's part (the fifty years,
      or the walls at the first wall's block), else its first wall's challenge, else the view of its first engine */
   const FRONT_IN = Object.fromEntries(FRONTS.map(f => [f[0], f[1]])), ENGINE_IN = { spec: '#/machines', arch: '#/stack/field', population: '#/stack/field', ledger: '#/stack/field' };
+  /* a turn played by needs (#853: Machines' four, each a challenge at turn niche) opens the first need not yet won, else the first (#906) */
+  const needIn = T => { const L = Game.CHALLENGES.filter(x => x.machine && x.turn === T.id); return L.length ? V.doHref(L.find(x => !Game.isDone(V.S, x.id)) || L[0]) : null; };
   const turnIn = T => { const b = T.by || {}, c = b.challenges && Game.challengeOf(b.challenges[0]); if (c) return V.doHref(c);
+    const nd = (b.engines || [])[0] === 'spec' && needIn(T); if (nd) return nd;
     if (b.hold) return b.hold[0] === 'years' ? '#/hold/years' : '#/hold/' + (b.fronts || ['chip'])[0];
     if (b.fronts) return FRONT_IN[b.fronts[0]]; return ENGINE_IN[(b.engines || [])[0]] || '#/stack/field'; };
   /* past Hold's wall: a stack kept, a wall of the first page tried or moved, or your stack visited */

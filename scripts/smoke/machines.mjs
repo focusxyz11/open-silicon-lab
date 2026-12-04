@@ -157,4 +157,18 @@ export default async function run() {
     if (side > 1) problems.push(tag + ': the page scrolls sideways by ' + side + ' px');
     await fp.close();
   }
+  /* the Map's way into turn niche (#906): a grown architecture that wins a need puts your machine at niche, and its
+     mark leads to the first need not yet won (Machines' Do page), not to the list of needs */
+  { const tag = 'machines map niche', mp = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+    mp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await mp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'flat'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } });
+    await mp.goto(base + 'index.html#/log');
+    await mp.waitForFunction(() => { if (!localStorage.getItem('osl-stack')) import('./src/v2/stack/keep.js').then(K => { K.keepGene(localStorage, 'where', 'in'); K.keepGene(localStorage, 'told', 'fixed'); K.keepGene(localStorage, 'shape', 'grid'); location.hash = '#/log/from/stack'; });
+      const m = document.querySelector('#page:not([hidden]) .cwmap .wm-turn');
+      return !!m && m.dataset.turn === 'niche' && m.getAttribute('href') === '#/machines/hearing/do'; }, null, { timeout: 60000, polling: 1000 })
+      .catch(async () => problems.push(tag + ': the Map\'s mark at niche does not lead to a need\'s Do page (' + await mp.evaluate(() => { const m = document.querySelector('.cwmap .wm-turn'); return m ? m.dataset.turn + ' ' + m.getAttribute('href') : 'no mark'; }).catch(() => '?') + ')'));
+    await mp.waitForFunction(() => { const m = document.querySelector('#page:not([hidden]) .cwmap .wm-turn'); if (m && location.hash.startsWith('#/log')) m.click();
+      return location.hash === '#/machines/hearing/do' && !!document.querySelector('.mach [data-mneed="hearing"][aria-selected="true"]'); }, null, { timeout: 60000, polling: 1000 })
+      .catch(() => problems.push(tag + ': the mark does not open the need it names'));
+    await mp.close(); }
 }
