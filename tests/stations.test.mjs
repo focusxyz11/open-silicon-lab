@@ -10,7 +10,7 @@ import * as L from '../src/engines/litho.js';
 import { STEPS } from '../src/data/chiprecord.js';
 import { heatAfter } from '../src/engines/fabline.js';
 import { dieOf, defectsOf, START } from '../src/engines/chip.js';
-import { CARE, EXAMPLE } from '../src/data/path.js';
+import { CARE, EXAMPLE, CHOICES } from '../src/data/path.js';
 import { ENGINES, GUESSES, LINE_GUESSES, TIERS_GUESSES, WORLD_GUESSES, POSTER_GUESSES } from '../src/data/fidelity.js';
 
 const facts = JSON.parse(readFileSync(new URL('../src/data/facts.json', import.meta.url), 'utf8')).facts;
@@ -90,6 +90,32 @@ test('the resist\'s dose moves the die\'s yield in Test (#862)', () => {
   assert.ok(g.range[0] < g.range[1] && S.PRINT_SHARE >= g.range[0] && S.PRINT_SHARE <= g.range[1], 'its value lies in its range');
   for (const T of [GUESSES, TIERS_GUESSES, WORLD_GUESSES, POSTER_GUESSES]) assert.ok(!('print-share' in T), 'in no other table');
   for (const v of g.range) assert.ok(S.printSpecks(D0, CARE.dose[EXAMPLE.care], 'dry', v) > D0, 'dry at today\'s dose costs specks across the range');
+});
+
+/* the dose dial (#885): a dose set apart from the care, so a resist can be printed at its own sweet spot. Its yield rises
+   as the dose comes down to the sweet spot and falls past it, both ways, at every care; with none, the care's dose */
+test('a dose set apart from the care: the yield moves both ways around the resist\'s sweet spot', () => {
+  const Y = r => at(r, 'test').chip.test.yield, sp = r => at(r, 'print').chip.specks;
+  assert.equal(S.doseOf({}, 1), CARE.dose[1], 'none: the care\'s dose'); assert.equal(S.doseOf({ dose: 20 }, 1), 20, 'set: the plan\'s');
+  assert.equal(S.doseOf({ dose: null }, 0), CARE.dose[0]);
+  for (const care of [0, 1, 2]) {
+    const bare = r => r.map(m => Object.assign({}, m.chip, { plan: null }));
+    assert.deepEqual(bare(run({ dose: CARE.dose[care] }, care)), bare(run({}, care)), care + ': the care\'s own dose set by hand is the care\'s line');
+    for (const resist of ['dry', 'car']) {
+      const sweet = L.sweetOf(resist), ys = CHOICES.dose.map(d => Y(run({ resist, dose: d }, care)));
+      CHOICES.dose.forEach((d, i) => { if (i === 0) return;
+        const prev = CHOICES.dose[i - 1];
+        if (d <= sweet) assert.ok(ys[i] > ys[i - 1], care + ' ' + resist + ': toward the sweet spot (' + prev + ' to ' + d + ') the yield rises');
+        else if (prev >= sweet) assert.ok(ys[i] < ys[i - 1], care + ' ' + resist + ': past it (' + prev + ' to ' + d + ') it falls'); });
+    }
+    /* a dry resist at its sweet spot beats it at the care's dose, on specks and yield */
+    const dry = run({ resist: 'dry' }, care), best = run({ resist: 'dry', dose: L.sweetOf('dry') }, care);
+    assert.ok(sp(best) < sp(dry) && Y(best) > Y(dry), care + ': dialled to its sweet spot, a dry resist gains its yield');
+    /* and the dose is the scanner's: the spread and the pace follow it as at the care's dose */
+    assert.equal(at(best, 'print').chip.print.dose, L.sweetOf('dry'));
+    assert.ok(at(best, 'print').chip.pace > at(dry, 'print').chip.pace || CARE.dose[care] < L.sweetOf('dry'), 'fewer photons, more wafers an hour');
+  }
+  for (const d of CHOICES.dose) assert.ok(d >= L.EUV_RANGE.dose[0] && d <= L.EUV_RANGE.dose[1], 'a dose the scanner can be set to: ' + d);
 });
 
 test('the bond: a named station between the wires and Test, for a design that passes through it', () => {

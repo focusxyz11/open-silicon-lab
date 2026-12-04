@@ -19,7 +19,8 @@
      the threshold stays where the design put it, so a wider spread raises the lowest clean voltage (three spreads
      above it, as the switch engine sets it) and more copies of a gate fail at your voltage. Specks on the wafer go as
      the specks in the air (fabline.js isoLimit, against the typical cleanroom), from the chip engine's defects for
-     today's process (chip.js defectsOf). A die is its gates' switches at a 5 nm line's density (DENSITY) plus the
+     today's process (chip.js defectsOf), and a share of them as the print's dose against its resist's sweet spot
+     (stations.js printSpecks, #862); the dose is the care's or the one you set (the fine setting dose, #885). A die is its gates' switches at a 5 nm line's density (DENSITY) plus the
      pads and edges every chip has (bet.js AREA_FIXED); the chip engine counts the dies a wafer holds, the share no
      speck lands on (yield) and what a good one costs (chip.js dieOf), against the lab's example (cost). The scanner
      sets the line's pace: a higher dose, fewer wafers an hour (litho.js euv), and the fab's fixed costs shared over
@@ -234,19 +235,20 @@ function baseAcc(b) {
 /* the print route and its resist your stack asks of the line (#824): the plan's route and resist, read from the fine
    settings print and resist (src/data/path.js CHOICES; the fine route is the memory tier's, not the print's). Today's
    (litho.js ROUTE0, RESIST0) is left out, so a plan that asks nothing new is today's to the byte; the record's line
-   (src/engines/chiprecord.js) and the carry's (lineOf) read the same */
-export const PRINT_FINE = { route: 'print', resist: 'resist' };
-const PRINT0 = { route: ROUTE0, resist: RESIST0 };
+   (src/engines/chiprecord.js) and the carry's (lineOf) read the same. The dose (#885): the fine setting dose, a dose in
+   mJ/cm² set apart from the care; none (null) is the care's own, left out of the plan like today's route and resist */
+export const PRINT_FINE = { route: 'print', resist: 'resist', dose: 'dose' };
+const PRINT0 = { route: ROUTE0, resist: RESIST0, dose: null };
 export function printOf(fine) {
   const F = fine || {}, out = {};
   for (const [k, f] of Object.entries(PRINT_FINE)) if (CHOICES[f] && F[f] != null && CHOICES[f].includes(F[f]) && F[f] !== PRINT0[k]) out[k] = F[f];
   return out;
 }
-/* the line your stack runs on with no record: its care, and the print route and resist it asks for (#824), up to the
+/* the line your stack runs on with no record: its care, and the print route, resist and dose it asks for (#824, #885), up to the
    wires; the same stations the record's line runs, so its print's spread and pace are the route's and the resist's */
 const LINES = new Map();
 export function lineOf(care, fine) {
-  const c = CHOICES.care.includes(care) ? care : EXAMPLE.care, pr = printOf(fine), k = c + '|' + (pr.route || '') + '|' + (pr.resist || '');
+  const c = CHOICES.care.includes(care) ? care : EXAMPLE.care, pr = printOf(fine), k = c + '|' + (pr.route || '') + '|' + (pr.resist || '') + '|' + (pr.dose || '');
   if (!LINES.has(k)) LINES.set(k, fabOf(runLine(bareChip(pr), c, 'wires'), c).fab);
   return LINES.get(k);
 }

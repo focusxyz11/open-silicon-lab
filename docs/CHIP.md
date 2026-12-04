@@ -226,13 +226,33 @@ scaled by the dose's defects with that resist against today's (`printSpecks` in 
 hands them up as the line's `defects`). On a 0.5 cm² die: today's resist at today's care, 0.10 specks a cm² and 95% of
 dies whole; dry resist or self-assembly at the same 50 mJ/cm², 0.14 and 93% (the dose is past their sweet spot, 20
 mJ/cm² at their cautious end); at the most careful care (80 mJ/cm², cleaner air) today's resist reaches 99.5%, a dry resist only 92%.
-At its own sweet spot a dry resist would leave fewer specks than today's line, but no care offers that low a dose yet:
-the care couples the dose to the air, so a gentle dose comes only with dirty air.
+At its own sweet spot a dry resist would leave fewer specks than today's line, but no care offered that low a dose: the
+care coupled the dose to the air, so a gentle dose came only with dirty air. Since #885 the dose is a dial of its own
+(below).
 
 The share is a guess (`LINE_GUESSES` `print-share` in `src/data/fidelity.js`, range 0.05–0.5), and the curve it scales
 is an idea drawn around one model's figure (facts.json `litho-dose-sweet`, an estimate); Print's `specks` carry that
-mark. With today's resist the specks are the air's at every care, as before (the care's dose moves the spread and the
-pace only), so the stack's lines and records without a resist are unchanged (`tests/stations.test.mjs`).
+mark. Until #885, with today's resist the specks were the air's at every care (the care's dose moved the spread and the
+pace only); now the print's share follows the dose at every care (below), and today's care is unchanged.
+
+## A dose of its own (4 December 2026, #885)
+
+The care no longer ties the dose to the air. Your stack holds a fine setting `dose` (`CHOICES.dose`: 20, 30, 50, 60 or 80
+mJ/cm², each one the scanner can be set to; none, `EXAMPLE.dose` null, is *the care's*), set at the gate as made under
+the resist (`docs/PATH.md`, "The dose"). Set, it goes into the record's plan as `dose` (`printOf`) and Print prints at it
+(`doseOf(plan, care)` in `src/engines/stations.js`): its photon noise sets the copies' spread, its wafers an hour the
+line's pace, and its defects with the plan's resist the print's share of the specks. The care then sets the air alone.
+None leaves the plan, the record and the chip's id as before (`PRINT_TODAY` in `src/engines/chiprecord.js`), and the carry
+with no record runs the same line (`lineOf` keys its lines by the dose too).
+
+The print's specks are now laid down at every care and every resist, not only for a resist chosen: Print keeps the air's
+part and lays its share down again at the dose it prints (`printSpecks`, written as the air's specks plus the share's
+change, so today's dose and resist give today's specks exactly). With today's resist, a hurried care's thin 30 mJ/cm²
+and a careful care's heavy 80 now cost specks of their own (on a 0.5 cm² die: 0.95 a cm² and 62% whole at the hurried
+care, was 1.0 and 61%; 0.025 and 98.8% at the careful one, was 0.010 and 99.5%), and today's care is today's exactly. A
+dry resist dialled to its sweet spot at today's care leaves 0.090 specks a cm² and 95.6% of dies whole, against 0.14 and
+93% at the care's 50 and 0.23 and 89% at 80: the yield moves both ways around the sweet spot
+(`tests/stations.test.mjs`, `tests/chiprecord.test.mjs`).
 
 ## The studio's arrangement is in the address (1 December 2026, #681)
 The studio writes `version` (`<recipe>@<switch>`, as the stack does: `docs/PATH.md`, #616, #611) in its address once your arrangement is not today's computer or today's switch: `#/studio/chip?version=far/charge/program/stack`. Arrange, Take it on an agent's proposal and a level change all keep it. A link with a `version` that differs from yours is **drawn, not kept**: the record is made the same way from that recipe and switch (`recNow` in `src/v2/glue/studio.js`, your design and your line's care unchanged), the card says "From a link", and *Keep it as mine* writes it into your stack (`keepGene`, `keepSwitch`); *Back to mine* drops it. Arranging while a link is shown keeps it first, since you are working from it. Only the studio's levels carry it; the stations of the line (`#/fab/...`) do not yet.

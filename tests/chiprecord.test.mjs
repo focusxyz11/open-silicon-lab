@@ -103,9 +103,10 @@ test('changing the care changes the spread, the yield and the cost, and the carr
   assert.ok(T(R0).yield < T(R1).yield && T(R1).yield < T(R2).yield, 'cleaner air, more whole dies');
   assert.notEqual(T(R0).cost, T(R1).cost); assert.notEqual(T(R2).cost, T(R1).cost);
   for (const r of [R0, R1, R2]) {
-    const K = r.used.rungs.chip.hands, t = T(r), d = dieOf(t.area, at(r, 'deposit').specks, at(r, 'print').pace);
+    const K = r.used.rungs.chip.hands, t = T(r), d = dieOf(t.area, at(r, 'print').specks, at(r, 'print').pace);
     assert.equal(r.used.fab.spread, sp(r), 'the carry reads the made spread');
-    assert.equal(r.used.fab.defects, at(r, 'deposit').specks, 'and the made specks');
+    /* the made specks are those Print leaves (#885): the air's, and the print's share at the care's dose */
+    assert.equal(r.used.fab.defects, at(r, 'print').specks, 'and the made specks');
     assert.equal(K.yield, t.yield, 'and the yield Test found');
     close(K.area, r.designed.die.area, 'the die tested is the die designed');
     close(t.yield, d.yield, 'Test\'s yield is the chip engine\'s'); close(t.cost, d.cost, 'and its cost');
@@ -279,4 +280,23 @@ test('a print route or a resist chosen goes into the plan; the carry prices it a
   assert.ok(at(dry, 'print').spread < at(base, 'print').spread, 'dry resist catches more light: the copies spread less');
   assert.ok(at(dry, 'print').route.sweet < 60 && at(dry, 'print').route.resist === 'dry', 'and its sweet spot moves lower');
   assert.ok(P.carry(P.stackOf(undefined, { resist: 'dry' })).rungs.switch.hands.sigma < P.carry(ST).rungs.switch.hands.sigma, 'the carry\'s switch spreads less too');
+});
+
+/* the dose as a dial (#885): a dose set goes into the plan and Print prints at it; none is the care's, the record of
+   before and the chip of before; the carry with no record runs the same line */
+test('a dose set apart from the care goes into the plan; none is the care\'s, the record and chip of before', () => {
+  const none = R.recordOf(P.stackOf(undefined, { dose: null }), ok('full'), 1);
+  assert.deepEqual(none.made, R.recordOf(ST, ok('full'), 1).made, 'the care\'s dose: made as before');
+  assert.ok(!('dose' in none.made[0].chip.plan), 'the plan names no dose');
+  assert.equal(R.partsOf(P.stackOf(undefined, { dose: null }), ok('full')).chip.id, R.partsOf(ST, ok('full')).chip.id, 'and the chip keeps its id');
+  assert.deepEqual(R.printOf({ dose: 20 }), { dose: 20 }); assert.deepEqual(R.printOf({ dose: null }), {}); assert.deepEqual(R.printOf({ dose: 7 }), {}, 'a dose the lab has not got asks nothing');
+  for (const care of CHOICES.care) {
+    const st = P.stackOf(undefined, { resist: 'dry', dose: 20 }), r = R.recordOf(st, ok('full'), care);
+    assert.equal(r.made[0].chip.plan.dose, 20, 'the plan names the dose'); assert.equal(at(r, 'print').print.dose, 20, 'Print prints at it');
+    assert.equal(r.used.fab.dose, 20, 'the carry reads it');
+    assert.deepEqual(P.carry(R.withCare(st, care)), r.used, 'carry and the record agree at care ' + care);
+    const atCare = R.recordOf(P.stackOf(undefined, { resist: 'dry' }), ok('full'), care);
+    assert.ok(at(r, 'test').test.yield > at(atCare, 'test').test.yield, care + ': a dry resist at its sweet spot yields more than at the care\'s dose');
+  }
+  assert.notEqual(R.partsOf(P.stackOf(undefined, { dose: 20 }), ok('full')).chip.id, R.partsOf(ST, ok('full')).chip.id, 'a dose set is the chip\'s own setting');
 });

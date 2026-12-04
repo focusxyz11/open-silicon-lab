@@ -120,7 +120,11 @@ export default async function run() {
       if (v.carry().R.recipe.carrier !== 'light') { if (pop) pop.click(); else { const b = document.querySelector('#stackv .sk-sr [data-pop="carrier"]'); if (b) b.click(); } return false; }
       const R = v.carry().R; return ['atom', 'switch', 'gate'].every(r => R.rungs[r].fork) && R.rungs.gate.fid.status === 'guess' && /glass that guides light/.test(document.querySelector('#stackv .sk-sr [data-rung="0"]').getAttribute('aria-label')); }, null, { timeout: 20000, polling: 500 })
       .catch(() => problems.push(tag + ': changing what carries a value to light does not rebuild the atom, the switch and the gate as a guess'));
-    /* time: a year, then five */
+    /* time: a year, then five, on Every attempt, where fifty years of polish stands (#896): never on Your stack */
+    if (await sp.evaluate(() => { const d = document.querySelector('#stackv .sk-dock'); return !!d && getComputedStyle(d).display !== 'none'; })) problems.push(tag + ': fifty years of polish stands on Your stack, not on Every attempt alone');
+    await sp.waitForFunction(() => { const v = window.__stack; if (!v.busy() && v.view.level !== 'field') { const b = document.querySelector('#stackv .sk-rail [data-go="field"]'); if (b) b.click(); }
+      const d = document.querySelector('#stackv .sk-dock'); return v.view.level === 'field' && !v.busy() && !!d && getComputedStyle(d).display !== 'none'; }, null, { timeout: 30000, polling: 500 })
+      .catch(() => problems.push(tag + ': Every attempt does not show fifty years of polish'));
     await sp.waitForFunction(() => { const v = window.__stack, y = v.S.A.year; if (y === 0) { const b = document.querySelector('#stackv .sk-dock .sk-grow1'); if (b && !b.disabled) b.click(); } return v.S.A.year >= 1; }, null, { timeout: 20000, polling: 500 })
       .catch(() => problems.push(tag + ': Grow a year does not grow the new recipe'));
     await sp.waitForFunction(() => { const v = window.__stack; if (v.S.A.year < 6) { if (innerWidth < 760 && !document.getElementById('stackv').classList.contains('more')) { const m = document.querySelector('#stackv .sk-more'); if (m) m.click(); } const b = document.querySelector('#stackv .sk-dock .sk-grow5'); if (b && !b.disabled && v.S.A.year === 1) b.click(); } return v.S.A.year >= 6; }, null, { timeout: 20000, polling: 500 })
@@ -132,7 +136,8 @@ export default async function run() {
     await sp.waitForFunction(b => { const p = document.querySelector('#stackv .sk-cards:not([hidden]) [data-fork="0"]'); if (p) p.click(); return JSON.stringify(window.__stack.carry().R.recipe) !== b; }, before, { timeout: 20000, polling: 500 })
       .catch(() => problems.push(tag + ': an agent\'s fork taken does not change the recipe'));
     /* the field: out to its niche and every attempt, from the ledger, the address, then back */
-    await sp.waitForFunction(() => { const v = window.__stack; if (!v.busy() && v.view.level !== 'field') { const b = document.querySelector('#stackv .sk-rail [data-go="field"]'); if (b) b.click(); } return v.view.level === 'field' && !v.busy() && location.hash === '#/stack/field' && document.querySelector('#stackv .sk-rail [data-go="field"]').classList.contains('on'); }, null, { timeout: 20000, polling: 500 })
+    /* (growth stands on Every attempt since #896, and growing may bring the camera in to your niche: out again) */
+    await sp.waitForFunction(() => { const v = window.__stack, b = document.querySelector('#stackv .sk-rail [data-go="field"]'); if (!v.busy() && b && (v.view.level !== 'field' || !b.classList.contains('on'))) b.click(); return v.view.level === 'field' && !v.busy() && location.hash === '#/stack/field' && b.classList.contains('on'); }, null, { timeout: 20000, polling: 500 })
       .catch(() => problems.push(tag + ': zooming out does not reach every attempt (#/stack/field)'));
     /* every point is a built recipe or an attempt the ledger keeps in the current season (the lab runs no agent), each
        credited; each niche's champion is a chip someone has built or one of the season's own attempts, never a closed
@@ -614,14 +619,15 @@ async function printRoute() {
       return pb !== pb0 && item && item.ev.length && vd && vd.shown === 'moved' ? { pb, item: item.text, ev: item.ev, costs: vd.costs.map(c => c.field) } : null; }, rows.pb, { timeout: 30000, polling: 600 }).then(x => x.jsonValue(), () => null);
     if (!moved) problems.push(tag + ': High-NA let go does not move the cost of a billion transistors, name it with its evidence and say the verdict: ' + await rp.evaluate(() => JSON.stringify({ fine: window.__stack.carry().R.fine.print, d: window.__stack.diffs(), v: window.__stack.verdict() })));
     else if (!moved.costs.includes('perBillion')) problems.push(tag + ': the dearer transistor is not drawn as the verdict\'s cost: ' + JSON.stringify(moved));
-    /* as used, the chip shows the same figure (redone until the card reads it) */
+    /* as used, the chip shows the same figure, as its ratio to today's computer (the rung is an idea drawn, #896): dearer,
+       with today's own value beside it, rough (redone until the card reads it) */
     const used = await rp.waitForFunction(() => { const v = window.__stack; if (!v || v.busy()) return null;
       if (v.view.level !== 'rung' || v.face() !== 'use' || window.__stack.view.i !== 4) { location.hash = '#/stack/chip'; return null; }
       const look = document.querySelector('#stackv .skframe .modes3 [data-mode="look"]'); if (look && look.getAttribute('aria-selected') !== 'true') { look.click(); return null; }
       const pb = v.carry().R.rungs.chip.more.die.perBillion, dd = [...document.querySelectorAll('#stackv .skframe .dock .sk-figs dt')].find(x => /billion/i.test(x.textContent));
-      const dollars = dd && dd.nextElementSibling ? dd.nextElementSibling.textContent : '';
-      return dd && Math.abs(parseFloat(dollars.replace(/[^0-9.]/g, '')) - pb) <= Math.max(0.006, pb * 0.005) ? { pb, dollars, print: v.carry().R.fine.print } : null; }, null, { timeout: 40000, polling: 700 }).then(x => x.jsonValue(), () => null);
-    if (!used) problems.push(tag + ': the chip as used does not show the cost of a billion transistors');
+      const dollars = dd && dd.nextElementSibling ? dd.nextElementSibling.textContent : '', x = /^×([\d.]+)/.exec(dollars);
+      return dd && pb > 0 && x && +x[1] > 1 && /today about .*\$/.test(dollars) ? { pb, dollars, print: v.carry().R.fine.print } : null; }, null, { timeout: 40000, polling: 700 }).then(x => x.jsonValue(), () => null);
+    if (!used) problems.push(tag + ': the chip as used does not show the cost of a billion transistors as its ratio to today\'s, with today\'s rough');
     else if (used.print !== 'high') problems.push(tag + ': the route did not stay chosen on the way to the chip as used: ' + JSON.stringify(used));
     if (await rp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) problems.push(tag + ': the stack scrolls sideways');
     await rp.close();

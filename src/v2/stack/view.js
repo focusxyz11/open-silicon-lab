@@ -35,7 +35,8 @@ import * as MT from '../material.js';
 import { heart } from '../sound.js';
 import { FINE_OF, CHOICES, V_RANGE, ARRANGE, FORMATS, CARE } from '../../data/path.js';
 import { routeOf, gainOf, sweetOf, RESIST0 } from '../../engines/litho.js';
-import { A, SW, P, G, RUNGS, EXAMPLE, GENE_AT, GENE_OF, RUNG_DIR, clamp, carry, see, stoneOf, marksOf, stackMarks, rungName, RECIPES, RIDX, BLOCK, NEEDS, POT, CAN, CELLCAN, fxOf, bestNeed, recipeName, population, census, times, pct, X0, beatOf, cracksOf, fmtE } from './model.js';
+import { dieAt } from '../../engines/stations.js';
+import { A, SW, P, G, RUNGS, EXAMPLE, GENE_AT, GENE_OF, RUNG_DIR, clamp, carry, see, todayOf, two, stoneOf, marksOf, stackMarks, rungName, RECIPES, RIDX, BLOCK, NEEDS, POT, CAN, CELLCAN, fxOf, bestNeed, recipeName, population, census, times, pct, X0, beatOf, cracksOf, fmtE } from './model.js';
 import { holder, credit, plotCard, sinceVisit, sinceLine, seasonLine, portCard, champWords, pointEv, evWords, landmarksHtml, factOf } from './field.js';
 import { facts } from '../../core/facts.js';
 import { proposedHtml, openWords } from './genome.js';
@@ -898,7 +899,19 @@ export function createStack(host, opts = {}) {
     const rc = t('sk.print.catch.' + F.print, { hp: rt.hp, masks: rt.masks, steps: fmtNum(rt.steps), days: fmtNum(Math.round(rt.days)), pace: pc(rt.pace), spread: pc(rt.spread) }) + (rt.stitched ? ' ' + t('sk.print.stitched') : '');
     const rs = t('sk.resist.catch.' + F.resist, { gain: fmtNum(g), spread: pc(1 / Math.sqrt(g)), sweet: fmtNum(Math.round(sweetOf(F.resist))), was: fmtNum(Math.round(sweetOf(RESIST0))), dose: fmtNum(CARE.dose[care] || CARE.dose[1]) });
     return row(c('print'), seg('print', CHOICES.print.map(v => [v, t('sk.print.' + v), t('sk.print.' + v + '.d')]), F.print)) + '<p class="small muted sk-catch">' + esc(rc) + '</p>' +
-      row(c('resist'), seg('resist', CHOICES.resist.map(v => [v, t('sk.resist.' + v), t('sk.resist.' + v + '.d')]), F.resist)) + '<p class="small muted sk-catch">' + esc(rs) + '</p>';
+      row(c('resist'), seg('resist', CHOICES.resist.map(v => [v, t('sk.resist.' + v), t('sk.resist.' + v + '.d')]), F.resist)) + '<p class="small muted sk-catch">' + esc(rs) + '</p>' + doseRows();
+  }
+  /* the print's dose (#885), set apart from the care so a resist can be printed at its own sweet spot (src/data/path.js
+     CHOICES.dose; the care's own first). Its catch says where the dose stands against the resist's sweet spot (litho.js
+     sweetOf), and against today's line, as ratios: the dies its specks kill on your die (the chip engine's, through the
+     Test station's dieAt), the copies' spread and the line's pace (the Print station's); none typed */
+  function doseRows() {
+    const F = S.F, c = k => t('sk.ctl.' + k), Rn = R(), L = Rn.fab, sweet = sweetOf(F.resist), d = L.dose, K = Rn.rungs.chip && Rn.rungs.chip.hands;
+    const opts = [['', t('sk.dose.care', { v: fmtNum(CARE.dose[L.care]) }), t('sk.dose.care.d')]].concat(CHOICES.dose.map(v => [v, fmtNum(v)]));
+    const y0 = K && K.area > 0 ? dieAt(K.area, X0.fab.defects, X0.fab.pace).yield : 1, lost = K && y0 < 1 ? (1 - K.yield) / (1 - y0) : null;
+    const where = Math.abs(d - sweet) <= 0.05 * sweet ? 'at' : d < sweet ? 'under' : 'over';
+    const say = t('sk.dose.catch.' + where, { dose: fmtNum(d), sweet: fmtNum(Math.round(sweet)) }) + (lost != null ? ' ' + t('sk.dose.vs', { lost: two(lost), spread: two(L.spread), pace: two(L.pace) }) : '');
+    return row(c('dose'), seg('dose', opts, F.dose == null ? '' : F.dose)) + '<p class="small muted sk-catch sk-dosesay">' + esc(say) + '</p>';
   }
   /* the ripple (#694, plan #691): an innovation applied is a dial let go on the rung it enters. The block's memory may be
      built as a tier of its own matter on the logic (#692: tier, route, judged by src/engines/tiers.js tierOf): any matter
@@ -941,7 +954,7 @@ export function createStack(host, opts = {}) {
   function mirror(sh) {
     const el = $('.sk-sr'), Y0 = (sh || { Y }).Y, V0 = Y0.V, cur = plotCur || { n: aimN(), ri: mineRi() }, use = face === 'use' || view.level === 'field';
     const wayAt = r => (use || V0.dead < RUNGS.indexOf(r) ? V0.way[r] || '' : t('sk.face.' + face) + ', ' + FX.wayOf(Y0.R, r, face, stepAt(r))), figAt = r => (use ? V0.fig[r] || [] : FX.figsOf(Y0.R, r, face, stepAt(r)));
-    const rungs = RUNGS.map((r, i) => ({ i, r })).reverse().map(({ i, r }) => '<button type="button" data-rung="' + i + '"' + (view.level === 'rung' && view.i === i ? ' aria-current="true"' : '') + ' aria-label="' + esc(rungName(r) + ': ' + wayAt(r) + '. ' + figAt(r).map(f => f[0] + ' ' + f[1]).join(', ') + '. ' + t('sk.ctl.stones', { n: wonOn(r), of: stonesOf(r).length })) + '">' + esc(t('sk.tag.open', { rung: rungName(r) })) + '</button>').join('');
+    const rungs = RUNGS.map((r, i) => ({ i, r })).reverse().map(({ i, r }) => '<button type="button" data-rung="' + i + '"' + (view.level === 'rung' && view.i === i ? ' aria-current="true"' : '') + ' aria-label="' + esc(rungName(r) + ': ' + wayAt(r) + '. ' + figAt(r).map(f => f[0] + ' ' + f[1] + (f.today ? ' (' + todayOf(f) + ')' : '')).join(', ') + '. ' + t('sk.ctl.stones', { n: wonOn(r), of: stonesOf(r).length })) + '">' + esc(t('sk.tag.open', { rung: rungName(r) })) + '</button>').join('');
     const genes = [...A.GENES, 'aim'].map(k => '<button type="button" data-pop="' + k + '" aria-haspopup="true">' + esc(geneWord(k) + ': ' + (k === 'aim' ? need(S.aim) : optName(k, S.g[k]))) + '</button>').join('');
     const html = rungs + genes + '<button type="button" class="sk-plot" data-plot="1" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Enter" aria-label="' + esc(t('sk.aria.plot', { need: need(NEEDS[cur.n]), recipe: recipeName(RECIPES[cur.ri].g), away: awayWords(RECIPES[cur.ri].d), what: plotLine(cur) })) + '">' + esc(t('sk.aria.plots')) + '</button>';
     if (el.dataset.html !== html) { const act = document.activeElement, sel = act && el.contains(act) ? (act.dataset.rung != null ? '[data-rung="' + act.dataset.rung + '"]' : act.dataset.pop ? '[data-pop="' + act.dataset.pop + '"]' : act.dataset.plot ? '[data-plot]' : null) : null;
@@ -1167,7 +1180,7 @@ export function createStack(host, opts = {}) {
     else if (d.rung) { if (view.level === 'field') { goStack(aimN(), mineRi(), 600); } goRung(+d.rung); }
     else if (d.pop) openPop(d.pop, b);
     else if (d.opt) { const k = $('.sk-pop').dataset.for; pop(); if (k === 'aim') setAim(d.opt); else setGene(k, d.opt); }
-    else if (d.k) { const k = d.k, v = d.v, b4 = R(); if (k === 'fstep') setStep(+v); else if (k.startsWith('g:')) setGene(k.slice(2), v); else if (k === 'aim') setAim(v); else setFine(k, ['vote', 'regs', 'stages', 'ui', 'bits', 'care'].includes(k) ? +v : v); if (k !== 'fstep' && R() !== b4) settle(b4); }
+    else if (d.k) { const k = d.k, v = d.v, b4 = R(); if (k === 'fstep') setStep(+v); else if (k.startsWith('g:')) setGene(k.slice(2), v); else if (k === 'aim') setAim(v); else setFine(k, k === 'dose' ? (v === '' ? null : +v) : ['vote', 'regs', 'stages', 'ui', 'bits', 'care'].includes(k) ? +v : v); if (k !== 'fstep' && R() !== b4) settle(b4); }
     else if (d.out) goOut();
     else if (d.dir) { const x = d.dir, i = S.focus.indexOf(x); if (i >= 0) S.focus.splice(i, 1); else { S.focus.push(x); if (S.focus.length > A.FOCUS_MAX) S.focus.shift(); } save(); ui(); }
     else if (d.mark) { const m = marks[+d.mark]; if (m && card().mark) card().mark(m); }

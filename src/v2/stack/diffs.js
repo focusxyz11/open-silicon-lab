@@ -58,11 +58,12 @@ export function evidenceOf(Ra, Rb) {
     fact('bspdn-powervia-test', t('sk.ev.bspdn.test')); fact('bspdn-a16-gains', t('sk.ev.bspdn.claim')); fact('bspdn-heat', t('sk.ev.bspdn.heat'));
     out.push({ kind: 'guess', what: t('sk.ev.bspdn.cost') });
   } else if (lineSet(Ra, Rb)) {
-    /* the print route or the resist (#824, src/engines/litho.js): the route's facts, then the resist's, its gain a claim,
-       and where the fewest defects come; each fact once */
+    /* the print route, the resist or the dose (#824, #885, src/engines/litho.js): the route's facts, then the resist's,
+       its gain a claim, and where the fewest defects come; each fact once */
     const ids = [];
     if (Rb.fine.print !== Ra.fine.print) ids.push(...routeOf(Rb.fine.print, 0).facts);
     if (Rb.fine.resist !== Ra.fine.resist) ids.push(...resistOf(Rb.fine.resist).facts, SWEET.fact);
+    if (Rb.fine.dose !== Ra.fine.dose) ids.push(SWEET.fact);
     [...new Set(ids)].forEach(id => fact(id, t('sk.ev.print.' + id)));
   } else if (Ra.fine && Rb.fine && Ra.fine.mat !== Rb.fine.mat) {
     const M = SW.materialOf(Rb.fine.mat);
@@ -70,8 +71,8 @@ export function evidenceOf(Ra, Rb) {
   }
   return out;
 }
-/* the print route or the resist let go (#824) */
-const lineSet = (Ra, Rb) => !!(Ra && Rb && Ra.fine && Rb.fine && (Ra.fine.print !== Rb.fine.print || Ra.fine.resist !== Rb.fine.resist));
+/* the print route, the resist or the dose let go (#824, #885) */
+export const lineSet = (Ra, Rb) => !!(Ra && Rb && Ra.fine && Rb.fine && (Ra.fine.print !== Rb.fine.print || Ra.fine.resist !== Rb.fine.resist || Ra.fine.dose !== Rb.fine.dose));
 /* a tier the engine refused, newly (the carry left it out and says why): the item named first, on its rung */
 function refusedOf(Ra, Rb) {
   const r = Rb && Rb.refused; if (!r) return null;

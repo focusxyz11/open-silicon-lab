@@ -11,8 +11,8 @@
      that carries what the design asks, src/engines/stations.js) and as used (the carry reading the made part,
      path.js carryWith). A care, if given, is set on the stack first, so the line and the carry run with the same.
    - madeAt(record, step): your chip after a step of the line, with that step's report.
-   - The plan asks the line what your stack chose beyond the design (#749): a print route and resist once they are fine
-     settings (printOf; none yet), and through, the innovations whose station is the bond (throughOf: backside power,
+   - The plan asks the line what your stack chose beyond the design (#749): a print route, resist and dose (printOf, #824,
+     #885), and through, the innovations whose station is the bond (throughOf: backside power,
      power 'back'), so its record passes through the bond between the wires and Test (stationsOf, stepsOf). A record
      that asks neither is the record of before.
    - keepOf(record) and fromKept(kept): the record kept as its inputs and made again from them.
@@ -74,9 +74,9 @@ function cellNear(B, p) {
    its own settings (the recipe, the aim, the fine settings but the switch's, your placement and clock), made from those
    parts. R, if given, is the stack's carry already run */
 const SWITCH_KEYS = ['mat', 'shape', 'mech', 'own'];
-/* the print route and the resist as today's (#824) ask nothing new, so they leave the chip's id as it was before they
-   were choices; chosen, they are the chip's own settings like any other */
-const PRINT_TODAY = { print: ROUTE0, resist: RESIST0 };
+/* the print route and the resist as today's (#824), and the dose as the care's (#885), ask nothing new, so they leave
+   the chip's id as it was before they were choices; chosen, they are the chip's own settings like any other */
+const PRINT_TODAY = { print: ROUTE0, resist: RESIST0, dose: null };
 export function partsOf(stack, design, R) {
   const st = stack || stackOf(), C = R || carry(st), F = fineOf(st), d = designIn(design);
   const spec = C.rungs.switch && C.rungs.switch.more && C.rungs.switch.more.spec;
@@ -133,8 +133,9 @@ export function designedOf(stack, design) {
 export const assumedOf = x => !x || typeof x !== 'object' ? null : x.assumed || x.assume || (x.used && x.used.assumed) || null;
 
 /* ---- what your stack asks of the line beyond the design (#749) ----
-   The print route and its resist (stations.js print: litho.js ROUTES, RESISTS), from the fine settings of your stack
-   named print and resist (#824, src/data/path.js CHOICES; the stack's route is its memory tier's, not the print's):
+   The print route, its resist and its dose (stations.js print: litho.js ROUTES, RESISTS), from the fine settings of
+   your stack named print, resist and dose (#824, #885, src/data/path.js CHOICES; the stack's route is its memory
+   tier's, not the print's; a dose of none is the care's):
    printOf in src/engines/path.js, which the carry's line reads too. Today's route and resist leave the plan as before,
    so Print is exactly today's.
    through: the innovations your stack chose whose station is the bond (src/data/inventions.js station 'bond', each taken
