@@ -619,3 +619,19 @@ From a chat with the owner on what made Nand to Tetris work and what still holds
   lives at the need for now; filing `scale.gates` under it would push *Digital meets physical* out at the gates, and
   `evolve`, `mortal` and `agent` already join two: left for the owner. Its card waits for #865, its questions from the
   field and meetings for #864.
+
+## Dec 3, 2026 (night): five levels, each complete (replaces the registers)
+
+- **The five registers are replaced by five complete levels** (the owner, after three prototype rounds, #876):
+  *Concept* (why it must be so), *Mechanism* (how it works), *Model* (what binds), *Real* (will it work as a chip),
+  *System* (how the whole evolves). This replaces the evening's entry *registers, one view, one purpose*. Reason (the
+  owner): every level must have the picture, the simulation and calculation and the parameters to set, and its own
+  comparison of structures; a level is consistency of goal, design and style, not a task described in words. The
+  registers had mixed levels (Explain, Build, System), a view (Structure) and an activity (Trade-off). *Concept*,
+  *Mechanism*, *Real* and *System* are the owner's four; *Model* is Claude's addition, approved.
+- **Inside every level, three views** (behaviour, structure, physical, after the Y-chart), and **comparison of
+  structures at every level**. Each level keeps a style from the style tiles (`docs/prototypes/876/tiles/`). The
+  seventh move is renamed *Level*.
+- **Open:** whether *System* is a level or a switch every level has; re-assigning the channels the styles collide with
+  (material, grain). #851's register field held, then filed as its own task once settled; #876, #877, #878, #879
+  relabelled to the levels.

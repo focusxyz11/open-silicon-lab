@@ -79,3 +79,20 @@ the levels were rethought in three rounds and version 3 approved: five registers
 | The field, the world model, parts acting together | System | at risk | its own language, a fan of histories (#849) |
 | The ledger | Record | clean | replayed, never edited |
 | The Map, the lattice | Structure | clean | keep it free of numbers |
+
+## Levels: what three prototype rounds taught (3 December 2026, evening)
+
+The registers above lasted one afternoon. Three rounds of prototype (`docs/prototypes/876/`) showed why:
+
+| Round | What it drew | What failed |
+| --- | --- | --- |
+| 1 | the switch as five unrelated pictures | the object was lost: five different systems |
+| 2 | the gate once, with new words in each register | the registers were not distinct: a level is not a task described in words |
+| 3 | style tiles: the gate in each register's genre | distinct and the same gate, but each register still held only one kind of content: no comparison of structures, no simulation where only a picture was allowed |
+
+The owner's conclusion: every level must have the picture, the simulation and calculation and the parameters to set,
+and its own comparison of structures; levels differ in goal and style. The registers had mixed three kinds of thing
+(levels, a view, an activity). The five complete levels that replaced them are in `docs/ONE-WORLD.md` §4. The views
+checked against the registers in the table above keep their findings under the new names: the dive and the line are
+*Mechanism* views carrying *Model* readouts (#877); Your stack mixes *Concept* (the ladder) and *Model* (the verdict);
+the Reality Port is the *Real* level, hidden (#879); parts acting together is *System* (#849).
