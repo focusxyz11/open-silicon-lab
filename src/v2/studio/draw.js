@@ -77,11 +77,23 @@ export function drawDie(ctx, P, cam, o) {
     name(P.regs, 'sd.regs', null, 'aside', 'regs'); name(P.ctl, 'sd.ctl', null, 'aside', 'ctl');
     if (P.empty && P.block.w * s >= SHOW.cells) labels.push({ x: X(P.block.x + P.block.w * 0.08), y: Y(P.block.y + P.block.h * 0.45), text: words('sd.empty'), kind: 'aside', part: 'empty' });
     if (P.block.w * s >= SHOW.cells && !P.empty) cellsOf(ctx, P, X, Y, s, C, labels, words, on, bad);
+    if (P.block.w * s >= SHOW.cells && !P.empty && on(P.block)) exactOf(P, X, Y, labels, words, W);
   }
   ctx.restore();
   return labels;
 }
 
+/* your design at Exact (#879), under your block: what a real tool from outside the lab said of it, as the ledger keeps it
+   (P.exact, read in view.js), with the checked mark when it agreed; a disagreement in red; waiting, said aside. Nothing
+   when it was never sent, or no tool checks its job yet */
+function exactOf(P, X, Y, labels, words, W) {
+  /* it wraps at the view's edge rather than being moved off its block (a phone) */
+  const E = P.exact, e = E && E.entry, x = X(P.block.x), at = { x, y: Y(P.block.y + P.block.h) + 8, part: 'exact', max: Math.max(160, W - 8 - x) };
+  if (!E) return;
+  if (E.state === 'checked') labels.push(Object.assign(at, { text: words('sd.fig.exact', { tool: words('fid.tool.' + e.tool), version: e.version, outside: e.outside, lab: e.lab }), kind: 'figure', fid: { f: 'checked', by: 'design', reality: { id: e.id, tool: e.tool, version: e.version, lab: e.lab, outside: e.outside } } }));
+  else if (E.state === 'differs') labels.push(Object.assign(at, { text: words('sd.fig.exactNot', { tool: words('fid.tool.' + e.tool), version: e.version }), kind: 'figure', fid: P.fid && P.fid.cells, bad: true }));
+  else if (E.state === 'waiting') labels.push(Object.assign(at, { text: words('sd.fig.exactWait'), kind: 'aside' }));
+}
 /* your block's cells in their slots, the wires between them (dotted) and, close enough, each cell as layout: two strips
    of silicon, two gates across them, a rail above and below */
 function cellsOf(ctx, P, X, Y, s, C, labels, words, on, bad) {

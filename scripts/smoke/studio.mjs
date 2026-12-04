@@ -279,4 +279,26 @@ export default async function run() {
     if (!fab) problems.push(tag + ': Print does not show the card of the engine its figures are computed by (or scrolls sideways)');
     await page.close();
   }
+  /* your design at Exact (#879): the verdict a real tool gave, read from the ledger the site loaded (never computed in
+     the page), named under your block with the checked mark (the lab's example, the ALU slice, checked by Yosys); and the
+     studio's Exact module reads the same ledger for a design sent through it (Claude Fable 5.2's voter) */
+  for (const [w, h, scheme] of [[1280, 820, 'dark'], [390, 844, 'light']]) {
+    const tag = 'studio: Exact ' + w; S.at = tag;
+    const page = await browser3d.newPage({ viewport: { width: w, height: h }, colorScheme: scheme, reducedMotion: 'reduce' });
+    page.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await page.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-stack'); } catch (e) { /* no storage */ } });
+    await page.goto(base + 'index.html#/studio/block');
+    const named = await page.waitForFunction(() => { if (!location.hash.startsWith('#/studio/block')) location.hash = '#/studio/block';
+      const c = document.getElementById('studioCanvas'), l = document.querySelector('#studioLabels [data-part="exact"]'), m = l && l.querySelector('.fid[data-fid="checked"]');
+      if (!c || c.hidden || c.dataset.level !== 'block' || c.dataset.flying || !l || !m) return false;
+      const r = l.getBoundingClientRect();
+      return /Yosys/.test(l.textContent) && m.dataset.fidreal === '2026-12-01-reality-alu' && r.left >= 0 && r.right <= innerWidth + 1 && document.documentElement.scrollWidth <= innerWidth + 1; }, null, { timeout: 60000, polling: 500 }).then(() => true, () => false);
+    if (!named) problems.push(tag + ': your block does not name its verdict at Exact (Yosys, checked, the ALU slice\'s entry) inside the view');
+    const read = await page.evaluate(async () => { const m = await import('./src/v2/studio/exact.js');
+      const X = m.exactNow({ drafts: [] }, { p: 'vote', code: 'y = ~(~(a & b) & ~(c & (a | b)));' }), Y = m.exactNow({ drafts: [] }, { p: 'vote', code: 'y = (a & (b | c)) | (b & c);' });
+      const box = document.createElement('div'); box.innerHTML = m.exactHtml({ drafts: [] }, { p: 'vote', code: 'y = (a & (b | c)) | (b & c);' });
+      return X.state === 'checked' && X.entry && X.entry.tool === 'yosys' && Y.state === 'open' && !!box.querySelector('[data-exact="open"] [data-exsend]'); }).catch(() => false);
+    if (!read) problems.push(tag + ': the studio\'s Exact does not read the voter\'s verdict from the loaded ledger, or offers no way to send a new design');
+    await page.close();
+  }
 }
