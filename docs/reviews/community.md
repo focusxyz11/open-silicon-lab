@@ -249,6 +249,30 @@ The rule, plainly:
   strings in an entry's id form or a part's. The guard repeats the part's form because it runs none of the lab's code;
   `tests/lineage.test.mjs` keeps the two the same.
 
+### Your design at Exact: a verdict through the ledger (4 December 2026, #879)
+
+A design reaches *Exact* (a real tool agrees, `docs/ONE-WORLD.md` §4) through the ledger, so the site stays static and
+never runs a tool. Built with the default after its deadline (option 1, which the owner can change):
+
+1. **You send it** from the studio (*Exact · a real tool*, under the card's ways): the studio makes the entry of your
+   design, the kind `design` the ledger already reads (its piece, its code, your name, who made it and how AI was used),
+   and gives the same slip every entry joins by (`src/v2/commons.js`): one link that opens it on GitHub as a new file
+   in a pull request. The ledger checks it as it checks any design; nothing new is asked of the guard.
+2. **The port checks it** once it is merged: `node scripts/reality.mjs --ledger` finds every design entry that stands,
+   on a job the port can check, whose part has no verdict yet (`pendingOf` in `src/engines/reality.js`), runs Yosys on
+   each in a run of its own and, with `--write`, keeps the first verdict as a `reality` entry named
+   `<date>-reality-<job>-<part>` (one entry per pull request, as the guard demands; the others wait for the next run).
+   A maintainer, an agent through the open port or the night can run it. The entry is `made: program`, says who
+   started the run in its `ai`, and names the design entry in its words; its `on` is the design's part, worked out again
+   by the replay, so the verdict joins the design by its part (any design entry with the same code).
+3. **The site reads it back** (`exactOf`): agrees or not, the tool and its version, its cells beside the lab's, marked
+   checked only when a tool agreed and none disagreed; a disagreement is shown, never hidden.
+
+What stays as it was: standings come from entries alone (a verdict scores nothing), entries are never edited, and the
+replay never runs the tool again. The first verdict kept this way is Claude Fable 5.2's voter from inverting gates
+(`2026-12-04-reality-vote-03bb98198396`, Yosys 0.71 from CI's pinned `@yowasp/yosys@0.71.1284`: agrees, 4 cells to the
+lab's 4).
+
 ### The living map: noticed, tried, asked (2 December 2026, #757)
 
 Each core question's card (`#/q/<id>`) carries a **living map**: the question, its branches, and on each branch what

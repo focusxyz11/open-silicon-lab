@@ -1,6 +1,6 @@
 import { S } from './shared.mjs';
 
-export const about = 'the frame (#271): the size at every level and the ring on the way in, desktop and phone; the caption at a dive level with its question in full, desktop and phone; on a phone the sheet at three heights, the seam note in it, the names at the gate apart and Your log clear of the loop; Half the power won in Do mode, its instrument on the stage beside the panel that holds its controls; a chip\'s settings played on the line, Jevons\' bet in the island\'s sheet; a question\'s page in Read mode, its column, its picture and the bar; one set of listeners on the dive\'s host, however often its views are visited; one card, one home per mode: a place tapped on the island and reached along shows the same caption in the same spot, and Read more moves it to the side panel (#433); the fifteen: Body and world and Emergence each held with the three questions they meet, and #/q/body opening its card (#566)';
+export const about = 'the frame (#271): the size at every level and the ring on the way in, desktop and phone; the caption at a dive level with its question in full, desktop and phone; on a phone the sheet at three heights, the seam note in it, the names at the gate apart and Your log clear of the loop; Half the power won in Do mode, its instrument on the stage beside the panel that holds its controls; a chip\'s settings played on the line, Jevons\' bet in the island\'s sheet; a question\'s page in Read mode, its column, its picture and the bar; one set of listeners on the dive\'s host, however often its views are visited; one card, one home per mode: a place tapped on the island and reached along shows the same caption in the same spot, and Read more moves it to the side panel (#433); the fifteen: Body and world and Emergence each held with the three questions they meet, and #/q/body opening its card (#566); memory that computes at its hottest, some answers off but far from all (#909)';
 
 export default async function run() {
   const { browser, browser3d, base, problems } = S;
@@ -460,4 +460,21 @@ export default async function run() {
       return svg.innerHTML.includes('clip-path="url(#lpLoupe)"') && svg.innerHTML.includes('var(--good)'); }, null, { timeout: 120000, polling: 1000 }).then(() => true, () => false);
     if (!got) problems.push(tag + ': #/on/geo+eff/dive/chip does not draw the block\'s front at the chip (the card saying its model is one block\'s, the block magnified on the picture, its slices as the memory moves in)');
     await cp.close(); }
+
+  /* memory that computes, at its hottest (#909): the answers off with heat are a measured array's spread on a guessed
+     room error, never the drawn noise, so at 105 °C some answers are off but far from all (the drawing's growth put
+     every one off), and the card marks what the number stands on */
+  { const tag = 'frame fork heat', hp = await browser3d.newPage({ viewport: { width: 1280, height: 800 }, colorScheme: 'dark' }); hp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await hp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } });
+    const at = '#/on/copy+physics/dive/block';
+    await hp.goto(base + 'index.html' + at);
+    const off = await hp.waitForFunction(h => { if (location.hash !== h) location.hash = h;
+      const box = [...document.querySelectorAll('[data-lppair="copy.physics"]')].find(e => e.offsetParent); if (!box) return false;
+      const r = box.querySelector('[data-lppc="copy.physics:celsius"]'); if (!r) return false;
+      if (r.value !== r.max) { r.value = r.max; r.dispatchEvent(new Event('input', { bubbles: true })); return false; }
+      const cells = [...box.querySelectorAll('.lptwo span')], i = cells.findIndex(s => /off/i.test(s.textContent));
+      return i >= 0 && cells[i + 2] && box.querySelector('[data-lpcim]') ? parseFloat(cells[i + 2].textContent) : false; }, at, { timeout: 120000, polling: 1000 }).then(r => r.jsonValue(), () => null);
+    if (off === null) problems.push(tag + ': memory that computes, heated to its hottest, shows no answers off or no mark of what they stand on');
+    else if (!(off > 0 && off < 50)) problems.push(tag + ': at 105 °C memory that computes puts ' + off + '% of its answers off (a measured array\'s spread puts some off, far from all)');
+    await hp.close(); }
 }

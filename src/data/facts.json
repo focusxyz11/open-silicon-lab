@@ -3566,6 +3566,42 @@
    "verified": "2026-11-30"
   },
   {
+   "id": "pbits-core-2024",
+   "topic": "pbits",
+   "detail": "A p-bit (probabilistic bit) core on one chip from Purdue: a low-barrier magnetic tunnel junction, whose free magnet flips between two states by room-temperature heat alone, on a two-dimensional MoS₂ transistor whose gate voltage tunes how often the bit reads 1 (an inverter thresholds and amplifies it). Its randomness is the magnet's thermal flipping, not a pseudo-random generator built of gates. One p-bit, measured on the chip; no network of them. A refereed paper by Daniel, Sun, Zhang, Tan, Dilley, Chen and Appenzeller (Nature Communications, May 2024; doi:10.1038/s41467-024-48152-0).",
+   "kind": "peer",
+   "label": "A magnet that flips by heat, tuned by a gate",
+   "source": "Daniel et al. (Nature Communications)",
+   "status": "new",
+   "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11096331/",
+   "value": "An on-chip p-bit whose randomness is a magnet flipping by room-temperature heat, tuned by a transistor's gate, 2024",
+   "verified": "2026-12-04"
+  },
+  {
+   "id": "pbits-factor-2019",
+   "topic": "pbits",
+   "detail": "Tohoku and Purdue turned market-ready MRAM junctions into stochastic ones and paired each with a transistor, making three-terminal p-bits that work at room temperature. Eight of them, electrically connected into an asynchronous network, factored integers up to 945, by an algorithm adapted from adiabatic quantum computing with three- and four-body interactions. The couplings between the bits were computed by conventional electronics, not by the magnets (later work: such networks rely on CMOS for their couplings, arXiv:2506.14676). A refereed paper by Borders, Pervaiz, Fukami, Camsari, Ohno and Datta (Nature 573, 390–393, 2019; doi:10.1038/s41586-019-1557-9).",
+   "kind": "peer",
+   "label": "Eight magnetic p-bits factor a number",
+   "source": "Borders et al. (Nature)",
+   "status": "new",
+   "url": "https://www.nature.com/articles/s41586-019-1557-9",
+   "value": "Eight p-bits made from MRAM junctions factored integers up to 945, 2019; their couplings in conventional electronics",
+   "verified": "2026-12-04"
+  },
+  {
+   "id": "pbits-tsp-2024",
+   "topic": "pbits",
+   "detail": "An Ising annealing machine from the National University of Singapore built of 80 superparamagnetic tunnel junctions (eight elements of ten), connected all to all. It found the best route of a 9-city travelling-salesman problem and a near-best route of a 70-city one (a 4,761-node Ising problem, split into parts), at 0.64 mW at lowest. The junctions give the randomness; a microcontroller (an Arduino) reads every junction, computes each one's weighted sum of the others and sets its input through converters, so the gates between the bits are still there. A refereed paper by Si, Yang, Cen and others with Fong and Yang (Nature Communications, April 2024; doi:10.1038/s41467-024-47818-z).",
+   "kind": "peer",
+   "label": "80 magnets plan a route, a microcontroller between them",
+   "source": "Si et al. (Nature Communications)",
+   "status": "new",
+   "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11043373/",
+   "value": "80 stochastic junctions found a near-best 70-city route, 2024; a microcontroller sums their votes",
+   "verified": "2026-12-04"
+  },
+  {
    "id": "carrier-imec-sfq",
    "topic": "beyond",
    "detail": "imec measured superconducting (Josephson) switching at about 2×10⁻²⁰ J per event, but its figure of about 100 times the efficiency is an initial calculation that leaves out three racks of cryocoolers. The claimed side of superconducting logic as a carrier, its cooling left out.",
@@ -3707,6 +3743,42 @@
    "status": "new",
    "url": "https://irds.ieee.org/images/files/pdf/2022/2022IRDS_ES.pdf",
    "value": "0.70 V in 2022, 0.65 V in 2025 and 2028, 0.60 V from 2031",
+   "verified": "2026-12-04"
+  },
+  {
+   "id": "leak2-rram-tc",
+   "topic": "cim",
+   "detail": "A refereed paper on a measured 1 kbit HfOx RRAM array and a compact model fitted to it (Xu, Sun, Zhu, Wang and Qin, 2021; arXiv 2105.05534, whose page lists the journal DOI 10.1088/1361-6463/ac296d). A cell's resistance moves with temperature as R(T) = R0 [1 + Tα (T − T0)], and cells of the same resistance move differently: in the low conductance range (12.5 to 25 µS) they can be treated as one Tα of −0.004 per kelvin, spread between cells by a coefficient of variation of 5.48% (16.3% in the middle range, 32.62% in the high one). Read by Fight or use physics and the fork memory that computes (src/engines/lens.js CIM_TC, CIM_TC_CV) for how heat spreads an analog array's cells.",
+   "kind": "peer",
+   "label": "How heat spreads an analog memory array's cells",
+   "source": "Xu et al., Statistical temperature coefficient distribution in analog RRAM array (2021)",
+   "status": "new",
+   "url": "https://arxiv.org/abs/2105.05534",
+   "value": "Tα ≈ −0.004 per K, spread between cells 5.48% (low conductance range)",
+   "verified": "2026-12-04"
+  },
+  {
+   "id": "leak2-array-scale",
+   "topic": "cim",
+   "detail": "A refereed conference paper (IEEE International Electron Devices Meeting, 2021) on about 10,000 doped Ge2Sb2Te5 phase-change cells and networks of more than 1.1 million of them: the shift of conductance with temperature and drift can be corrected by a simple scaling of the whole array, preventing a significant loss of accuracy. Read by Fight or use physics (src/engines/lens.js cimSigma): the shift every cell shares is taken out by one scale, leaving the spread between cells.",
+   "kind": "peer",
+   "label": "One scale for the whole array corrects the shift with heat",
+   "source": "Boybat-Kara et al., Temperature sensitivity of analog in-memory computing using phase-change memory (IEDM 2021)",
+   "status": "new",
+   "url": "https://www.research.ibm.com/publications/temperature-sensitivity-of-analog-in-memory-computing-using-phase-change-memory",
+   "value": "A simple array-level scaling corrects the conductance shift from temperature and drift",
+   "verified": "2026-12-04"
+  },
+  {
+   "id": "leak2-neurram-relax",
+   "topic": "cim",
+   "detail": "NeuRRAM, a compute-in-memory chip of 48 RRAM cores (Wan et al.; arXiv 2108.07879, published in Nature, 2022): after write-verify programming, a cell's conductance relaxes; the measured spread of the relaxation is about 2.8 µS, close to a tenth of the 40 µS range, and about 2 µS after three rounds of reprogramming; the largest, 3.87 µS, at about 12 µS. Bounds the guess of how far a cell starts off its weight at room temperature (src/data/fidelity.js CIM_GUESSES cim-room).",
+   "kind": "peer",
+   "label": "How far an analog memory cell lands from its weight",
+   "source": "Wan et al., NeuRRAM (arXiv 2108.07879; Nature 2022)",
+   "status": "new",
+   "url": "https://arxiv.org/abs/2108.07879",
+   "value": "Relaxation spread about 2 µS of a 40 µS range after three rounds (3.87 µS at worst)",
    "verified": "2026-12-04"
   }
  ],

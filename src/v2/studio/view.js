@@ -8,6 +8,7 @@
    changes. Returns { show(record, level, jump), go(level), at(), hide(), resize() }. */
 import { planOf, levelAt, LEVELS } from './plan.js';
 import { drawDie, paletteOf } from './draw.js';
+import { exactOfRecord } from './exact.js';
 
 const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -131,10 +132,14 @@ export function createStudio(canvas, labelsEl, o) {
   /* day and night change the palette */
   const mo = new MutationObserver(() => { C = null; draw(); }); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
+  /* the plan of the record, with what a session adds and, as designed, your design's verdict at Exact read from the
+     ledger (#879: a real tool's, recorded; never computed here) */
+  const planNow = (record, extra) => Object.assign(planOf(record, extra && extra.made), { exact: extra && extra.made ? null : exactOfRecord(record) }, extra || {});
+
   return {
-    show(record, level, jump, extra) { shown = true; P = Object.assign(planOf(record, extra && extra.made), extra || {}); C = null; resize(); return go(level, jump || !lastLv); },
+    show(record, level, jump, extra) { shown = true; P = planNow(record, extra); C = null; resize(); return go(level, jump || !lastLv); },
     /* the record changed (a gene, a design): drawn again where the camera is */
-    update(record, extra) { P = Object.assign(planOf(record, extra && extra.made), extra || {}); draw(); },
+    update(record, extra) { P = planNow(record, extra); draw(); },
     /* what a session adds to the drawing: the coverage map, the wire once settled */
     extra(x) { if (P) { Object.assign(P, x); draw(); } },
     go,

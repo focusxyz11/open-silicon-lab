@@ -12,11 +12,13 @@ import * as Way from '../../engines/way.js';
 import * as A from '../../engines/arch.js';
 import { build } from '../../engines/design.js';
 import * as Now from '../studio/now.js';
+import { exactHtml, exactClick } from '../studio/exact.js';
 import * as PL from '../../engines/placer.js';
 import { proposeArrangement } from '../../engines/floorplan.js';
 import { keepGene, keepFine, keepSwitch, switchOfFine } from '../stack/keep.js';
 import { tailFor, versionOf, versionKey } from '../../engines/focus.js';
-import { stackOf, recipeOf, fineOf, aimOf } from '../../engines/path.js';
+import { stackOf, recipeOf, fineOf, aimOf, printOf } from '../../engines/path.js';
+import { doseOf } from '../../engines/stations.js';
 import { recordOf, madeAt } from '../../engines/chiprecord.js';
 import { lineHtml, cardHtml, stationEngine } from '../modelcard.js';
 import * as SW from '../../engines/switch.js';
@@ -205,7 +207,8 @@ export function create() {
       use ? '<a class="chipb" href="' + esc(use) + '">' + esc(t('sd.toUse', { level: nm(lv) })) + '</a>' : '',
       '<a class="chipb" href="#/stack/design/' + esc(lv) + '">' + esc(t('sd.toStack')) + '</a>',
       D.broken === 'empty' || D.broken === 'design' ? '<a class="chipb" href="#/bench/logic">' + esc(t('sd.toBench')) + '</a>' : '')) +
-      mcBox('studio', lineHtml(D.part, { mine: !linked, phone: innerWidth <= 720 }) + cardHtml('design', D.fid && D.fid.cells, { phone: innerWidth <= 720, lead: 'model.ui.studioLead' }));
+      mcBox('studio', lineHtml(D.part, { mine: !linked, phone: innerWidth <= 720 }) + cardHtml('design', D.fid && D.fid.cells, { phone: innerWidth <= 720, lead: 'model.ui.studioLead' })) +
+      exactHtml(V.S, designNow());
     V.sui.dataset.part = D.part || '';
   }
   function showStudio(level, from) {
@@ -221,7 +224,7 @@ export function create() {
       V.swFrame = V.frameOf(V.sui, { up: { href: '#/place/studio', label: t('place.back') }, path: [{ href: '#/island', label: t('place.back') }, { href: '#/place/studio', label: t('map.studio.t') }, { label: t('sd.k') }],
         rail: { label: t('sd.rail'), items: STUDIO_LEVELS.map(k => ({ id: k, label: t('depth.' + k + '.name'), size: sizeOf(k) })) },
         onRail: k => go(k), onLook: drawCard, scroll: true, caption: true, marksAt: studioMarks });
-      V.sui.onclick = e => { mcTap(e); const g = e.target.closest('[data-sdgo]'); if (g) { e.preventDefault(); go(g.dataset.sdgo); }
+      V.sui.onclick = e => { if (exactClick(e, V.S, designNow(), redraw => { V.save(); if (redraw) drawCard(); })) return; mcTap(e); const g = e.target.closest('[data-sdgo]'); if (g) { e.preventDefault(); go(g.dataset.sdgo); }
         const a = e.target.closest('[data-gene]'); if (a) { e.preventDefault(); arrangeTo(a.dataset.gene, a.dataset.opt); }
         const lk = e.target.closest('[data-linkkeep]'); if (lk) { e.preventDefault(); if (lk.dataset.linkkeep === '1') keepLinked(); else linked = null; remakeArrangement(); }
         const p = e.target.closest('[data-place]'); if (p) { e.preventDefault(); placeBy(p.dataset.place); }
@@ -268,10 +271,10 @@ export function create() {
   function careStrip() {
     if (fab === 'pkg') { packStrip(); return; }
     if (!fab || !CARE_AT.includes(fab)) { controls(''); return; }
-    const c = rec.care;
+    const c = rec.care, pr = printOf(rec.designed.fine), set = fab === 'print' && pr.dose != null; /* a dose set on Your stack (#907) is the one printed, not the care's */
     controls('<div class="sdarr"><div class="sdgene"><p class="kicker">' + esc(t(fab === 'print' ? 'sd.care.dose' : 'sd.care.clean')) + '</p><div class="sdopts">' +
-      CHOICES.care.map(k => '<button type="button" class="chipb' + (c === k ? ' on' : '') + '" data-careset="' + k + '" aria-pressed="' + (c === k) + '">' + esc(t('sd.care.' + k, fab === 'print' ? { v: CARE.dose[k] + ' mJ/cm²' } : { v: 'ISO ' + CARE.clean[k] })) + '</button>').join('') +
-      '</div><p class="sdnote">' + esc(t('sd.care.both')) + '</p></div></div>');
+      CHOICES.care.map(k => '<button type="button" class="chipb' + (c === k ? ' on' : '') + '" data-careset="' + k + '" aria-pressed="' + (c === k) + '">' + esc(set ? t('sd.care.name.' + k) : t('sd.care.' + k, fab === 'print' ? { v: CARE.dose[k] + ' mJ/cm²' } : { v: 'ISO ' + CARE.clean[k] })) + '</button>').join('') +
+      '</div>' + (set ? '<p class="sdnote sddose" data-doseset="' + doseOf(pr, c) + '">' + esc(t('sd.care.set', { v: doseOf(pr, c) + ' mJ/cm²' })) + '</p>' : '') + '<p class="sdnote">' + esc(t('sd.care.both')) + '</p></div></div>');
   }
   function careTo(k) {
     keepFine(localStorage, 'care', k); rec = recordNow(); if (view) view.update(rec, { made: fab });

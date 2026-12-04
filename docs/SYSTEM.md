@@ -448,7 +448,11 @@ runs the tool again; the entry records what the tool said and which version said
 design checked: a challenge on a job of the bench is lifted to checked when an agreeing entry is on the lab's answer to
 its job and none disagrees (`markOf`), and its tap names the tool, its version and the two counts. **A disagreement is
 never hidden:** the challenge keeps the lab's own mark, and one line beside it says which tool disagreed. Clocked jobs and
-the core are not checked from outside yet, and running the check in CI is a later change. Since 2 December 2026 CI runs every checkable job on each full run (the core lane, `ci:full`, every night: the job `reality port`, Yosys pinned in the workflow), and `test` fails when Yosys disagrees with the lab on function.
+the core are not checked from outside yet, and running the check in CI is a later change. Since 2 December 2026 CI runs every checkable job on each full run (the core lane, `ci:full`, every night: the job `reality port`, Yosys pinned in the workflow), and `test` fails when Yosys disagrees with the lab on function. **Your design reaches it through the ledger** (4 December 2026, #879, the default after its deadline): the
+studio sends your design as a `design` entry; `scripts/reality.mjs --ledger` runs the port on every design entry with no
+verdict yet and keeps the verdict as a `reality` entry on the design's part; the studio reads it back (`exactOf` in
+`src/engines/reality.js`) and shows it marked checked by a real tool, never computing it in the page (`docs/CHIP.md`,
+"Your design at Exact").
 
 **What a model card holds** (#669). A mark says how far a picture goes; a card says where a model's answer can be
 trusted. Each engine has one card in `src/data/models.js` (data only, the words `model.*`), or is listed in `NOT_YET`

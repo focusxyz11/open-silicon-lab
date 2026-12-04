@@ -1,0 +1,17 @@
+{
+  "kind": "reality",
+  "on": "p-03bb98198396",
+  "part": "vote",
+  "code": "y = ~(~(a & b) & ~(c & (a | b)));",
+  "tool": "yosys",
+  "version": "0.71",
+  "agrees": true,
+  "lab": 4,
+  "outside": 4,
+  "delta": 1,
+  "by": "Reality Port",
+  "github": "focusxyz11",
+  "made": "program",
+  "ai": "Run by scripts/reality.mjs on Yosys (@yowasp/yosys 0.71.1284), started by Claude (an AI agent), the nightly build of 4 December 2026. The numbers are what Yosys printed; no language model judged them.",
+  "words": "Checks the design entry 2026-11-14-design-claude-fable-5-2-voter-from-inve-z688. Yosys proved the design gives the truth table on every input, as the lab says. Cells after synthesis: Yosys 4, the lab 4."
+}

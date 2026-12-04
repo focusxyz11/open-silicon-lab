@@ -52,7 +52,8 @@ export const ENGINES = {
   floorplan: 'src/engines/floorplan.js', placer: 'src/engines/placer.js',
   latch: 'src/engines/latch.js', sensor: 'src/engines/sensor.js', body: 'src/engines/body.js', emerge: 'src/engines/emerge.js',
   time: 'src/engines/time.js',
-  mesh: 'src/engines/mesh.js', settle: 'src/engines/settle.js'
+  mesh: 'src/engines/mesh.js', settle: 'src/engines/settle.js',
+  generations: 'src/engines/generations.js'
 };
 
 const C = by => ({ f: 'computed', by });
@@ -237,6 +238,17 @@ export const LISTEN_GUESSES = {
   /* degrees the block warms for every watt it burns (listen.js THETA, 0.63), so the busy block runs warm and the block
      with every part busy runs hot: from a third of it (a big cooler) to about one and a half times it */
   'listen-theta': GUESS('listen', 'THETA', [0.2, 1])
+};
+
+/* the analog array's own guess (#909, src/engines/lens.js cimSigma): how far each memory cell starts off its weight at
+   room temperature, the figure Fight or use physics and the fork memory that computes lean on that no fact backs here.
+   Its growth with heat is not a guess (a measured array's spread, facts.json leak2-rram-tc). Beside GUESSES, not in it:
+   not a parameter of the carry. physics(F, celsius, assume) and memoryFork take it as a what-if, held to its range */
+export const CIM_GUESSES = {
+  /* each cell's error as a share of its weight (lens.js CIM_ROOM, the lab's 2%, bits.js CIM_ERR): from a cell
+     verified many times (1%) to a tenth, about what one array measured after programming (NeuRRAM: relaxation's spread
+     about 2 µS of a 40 µS range after three rounds, 3.87 µS at its worst state, facts.json leak2-neurram-relax) */
+  'cim-room': GUESS('lens', 'CIM_ROOM', [0.01, 0.1])
 };
 
 /* a fork's trait effects computed by an engine, by gene.option (src/engines/arch.js EFFECT, effectFid): the stacked
