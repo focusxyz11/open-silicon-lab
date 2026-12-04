@@ -244,7 +244,7 @@ The canonical list (the owner, 3 December 2026). `CLAUDE.md` carries the same ke
 - **True, and honest about how true.** Every number has a source; every picture has a mark; guesses are labelled as guesses; no rule or connection is invented.
 - **Diverse.** No single winner: the best is the best for a need. Agents explore; people choose.
 - **Few and deep.** Never a textbook, a wiki or a project for everything (the lesson of the restart, 9 November 2026).
-- **Five levels, each complete.** Concept, Mechanism, Model, Real and System, each with its own picture, simulation, parameters and comparison of structures, differing in goal, fidelity and style; one view, one level, moved between by the *Level* move on the same object (`docs/ONE-WORLD.md` §4).
+- **Levels × parts.** Every level (Principle, Intuition, Engineering, Exact, Ensemble) holds the same parts of what it shows: its looks, concept, mechanism, model and what you set; levels differ in goal and in what they give up for it. One view, one goal, one judge (`docs/ONE-WORLD.md` §4).
 
 **Quality bars.**
 

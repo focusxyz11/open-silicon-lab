@@ -90,7 +90,7 @@ Seven moves, the same in every view, each bound to things on the picture rather 
 | **Set** | a dial on the thing itself; your setting stays, and enters your record | drag the dial | arrow keys on the dial |
 | **Hold** | carries: picks up your chip or a question so it comes with you into the next move | press and hold | Space |
 | **Ask** | picks up a question by its mark; the world drains to grey and what it asks about rises | tap the mark | Enter on the mark |
-| **Level** | the same thing at another level: concept, mechanism, model, real, system (§4); keeps the thing, its rung, the structures you compare and the question you hold | to be prototyped (#876) | to be prototyped |
+| **Level** | the same thing at another level: principle, intuition, engineering, exact, ensemble (§4); keeps the thing, its rung, the part you are looking at (its looks, concept, mechanism or model) and the question you hold | to be prototyped (#876) | to be prototyped |
 
 *Set* replaces the proposal's *Turn*, which is already the atlas's word for along the faces (`TWINS`). *Ask* replaces
 *Mark*, which already means both the truth pill and a lens's mark.
@@ -185,55 +185,81 @@ settings, the address, the saved state, *Keep this attempt* and the record are b
 the heat limit alone (`docs/PHONE.md`). The port's `what_if` gives `linked` beside the pace (`carryOut` in
 `src/engines/api.js`), so a `bond-rate` what-if shows in its answer (`tests/whatif.test.mjs`).
 
-**Levels: five, each complete** (the owner, 3 December 2026, evening; replaces the five registers written the same
-afternoon). The owner's observation: a picture made for understanding gives up precision, a precise simulation cannot
-also be the clearest explanation, and the lab was mixing these goals. A first answer split the lab into five
-*registers* (Explain, Structure, Trade-off, Build, System), one kind of representation each. Three prototype rounds
-showed why it failed (`docs/reviews/thread-audit-2026-12.md`, *Levels*): it mixed three kinds of thing. Explain, Build
-and System were levels; Structure was a view every level needs; Trade-off was an activity, comparing, that every level
-needs. And a level is not a task described in words: it is consistency of goal, design and style. So:
+**Levels × parts: the grid** (the owner, 3 December 2026, late; replaces the five complete levels written the same
+night, which replaced the afternoon's registers). The owner's observation started it: a picture made for
+understanding gives up precision, a precise simulation cannot also be the clearest explanation, and the lab tried to do
+many things in one view. The fab and the island are the example: a fab view that tries to be a real factory, an
+explanation of how chips are made and a calculation of yield at once fails every goal; people who work in a fab would
+call it bad design, and a newcomer still cannot see the principle. The answer took four rounds of prototype
+(`docs/prototypes/876/`, `docs/reviews/thread-audit-2026-12.md`, *Levels*). What it came to:
 
-- **Every level is complete:** its own picture, its own simulation and calculation, its own parameters to set, and its
-  own way to compare structures side by side under the same settings. Levels differ only in goal, fidelity and style.
-- **Inside every level, three views** stay at hand: what it does (behaviour), what it is made of and how it connects
-  (structure), where it is and how big (physical). Chip design has kept these apart since Gajski and Kuhn's Y-chart
-  (1983): three domains at every level of abstraction.
-- **Comparing structures happens at every level,** never in a level of its own.
+**Every level is complete.** Each level holds the same five **parts** of the thing it shows:
 
-| Level | Goal | Style (its genre) | Picture | Simulation and calculation | You set |
-| --- | --- | --- | --- | --- | --- |
-| **Concept** | why it must be so | a diagram: one ink, one accent, no light | the idea's shape: what moves, a limit as a line | first-principles laws, closed form | two or three quantities |
-| **Mechanism** | how it works | a lit documentary frame: depth, real light, what flows | the thing working, scale exaggerated | a toy simulation, right in kind, not in size | what you can grab: a distance, how many bits |
-| **Model** | what binds, what to trade | an instrument: axes, curves, your point, walls | plots on the thing | the lab's engines, anchored to sourced figures | every rung's settings |
-| **Real** | will it work as a chip | a tool's own canvas: dense, exact, plain | the tool's netlist, layout, report | real tools (Yosys, simulators) and measured data | a real design, the tool's options |
-| **System** | how the whole evolves | an ensemble: many translucent histories | many parts or actors over time | agent-based, seeded, a fan of histories | rules, scale, organisation, feedback |
+| Part | What it is |
+| --- | --- |
+| **Looks** | how the thing appears at this level |
+| **Concept** | the idea it rests on, said at this level |
+| **Mechanism** | how it works inside, told at this level |
+| **Model** | its simulation and calculation, at this level's fidelity |
+| **You set** | the parameters you change, and see the model answer |
 
-*Concept*, *Mechanism*, *Real* and *System* are the owner's four (the conceptual visual of concept and structure; the
-visual for understanding; the precise simulation to build a real chip; the agent-based model of the whole system).
-*Model* is Claude's addition: the lab's engines live there, between intuition and sign-off, and most challenges are
-judged there. Example of one comparison at every level, memory beside the chip against memory on the logic: the law
-that moving a bit costs thousands of times an add (Concept); the same bits crossing a long wire and a short one
-(Mechanism); your stack both ways, energy an answer, heat and yield as ratios (Model); two real designs through the same
-tool (Real); whether near memory survives long enough to win a niche (System, #731).
+**Levels differ only in goal, and so in what they give up for it.** Their names come from the goal, never from a part
+(the first names, Concept, Mechanism, Model, Real, System, collided with the parts every level holds):
+
+| Level | Goal | Gives up | Style (its genre) | Judged by |
+| --- | --- | --- | --- | --- |
+| **Principle** | the principle | any shape of a chip | a diagram: one ink, one accent, no light | a newcomer can say why |
+| **Intuition** | to see how it works | true sizes, exact numbers (its numbers are rough and marked so) | a lit documentary frame: depth, light, what flows | a newcomer can explain how |
+| **Engineering** | to design and trade | exactness: right in direction and ratio, anchored to sources | an instrument: axes, curves, your point, walls | an engineer agrees with the directions and ratios |
+| **Exact** | to build it for real | simplicity | a tool's own canvas: dense, exact, plain | someone who works on the real thing says: yes, that is how it is |
+| **Ensemble** | to see many over time | any one part's detail | an ensemble: many translucent histories | its patterns match history |
+
+The names are the first set offered and are easy to change (the owner may rename them).
+
+**The transistor, at every level.** *Principle*: looks like an energy hill, no chip; the concept is a barrier the gate
+lowers; the mechanism, electrons with heat hopping over; the model, the closed form of tenfold current for every ~60 mV;
+you set the gate voltage and temperature. *Intuition*: a cutaway larger than life; a gate that opens a channel like a
+valve; the field pulls electrons in and they drift across; a toy simulation with rough counts; you set the voltage and
+the channel's length. *Engineering*: the device in proportion beside its curves; switching costs energy and speed
+follows current; swing, threshold and saturation as compact physics; the lab's switch engine; you set material, shape,
+way of switching and voltage. *Exact*: its real layout to a process's rules; what the foundry guarantees; full device
+physics in the process's own model; a real tool (an open process kit such as SkyWater 130 nm in ngspice) and measured
+pins; you set width, length, process corner and temperature. *Ensemble*: a chip's worth of copies, each a little
+different; no two alike and the worst decides; spread and wear over years; many seeded copies, how often and when a chip
+fails; you set the spread, temperature, years and copies.
+
+**The fab, at every level.** *Principle*: no factory, a wafer going round the same loop of steps many times; yield is
+each step's yield to the power of the steps. *Intuition*: inside one machine, larger than life, light through a mask
+into resist, then etch. *Engineering*: the line as stations and queues, the bottleneck a wall; the lab's station and
+line engines. *Exact*: a real bay as built, its tool types and sizes, the overhead track, a real process flow, judged by
+someone who works in a fab. *Ensemble*: fabs around the world, capacity, a new fab ramping up over years.
+
+**Moving through the grid.**
+- **By choice:** on any object, the level strip changes the level, and the parts are always at hand.
+- **Hold a part, change the level:** keep looking at the mechanism and slide from *Intuition*'s drifting electrons to
+  *Engineering*'s compact physics to *Exact*'s process model; or hold a level and walk its parts.
+- **By situation:** what the visitor is doing opens one cell: a challenge opens *Engineering*'s model; "why?" on a mark
+  opens *Principle*'s concept; "show me" opens *Intuition*; "check it for real" opens *Exact*; "what happens to all of
+  them?" opens *Ensemble*.
+- Two levels may share the screen; each view inside it keeps its one goal and its one judge.
 
 **The rules.**
-- One view, one level. The *Level* move (§3) goes between levels on the same object, keeping the structures you compare;
-  the object's identity is its name, its arrangement of parts and its place, never an identical drawing (the style
-  tiles of 3 December, `docs/prototypes/876/tiles/`).
-- A level's numbers keep its fidelity: none or an order of magnitude in *Mechanism*; closed forms in *Concept*; ratios
-  and ranges in *Model*; exact, with the tool and its version, in *Real*; how often in *System*.
-- A *Mechanism* picture or an analogy never feeds a result (#878).
-- The future lives where results are emerging, claimed or unknown; *Concept*, *Model* and *System* hold those honestly.
-  *Real* is a narrow, visible port to reality that checks what you invent, never a copy of today's industry (#879).
+- **One view, one goal.** A view states its level, and so its judge; a view that pleases the wrong judge has failed.
+- **A level's numbers keep its fidelity:** closed forms in *Principle*; rough and marked in *Intuition*; ratios and
+  ranges in *Engineering*; exact, with the tool and its version, in *Exact*; how often in *Ensemble*.
+- **An *Intuition* picture or an analogy never feeds another level's result** (#878).
+- **The future lives where results are emerging, claimed or unknown;** *Principle*, *Engineering* and *Ensemble* hold
+  those honestly. *Exact* is a narrow, visible port to reality that checks what you invent, never a copy of today's
+  industry (#879).
 
-**Still open:** the styles collide with the channels above (material is the life stage, grain is how sure): if the
-styles hold, those channels are re-assigned before anything is built. And whether *System* is a level or a switch every
-level has (agent-based models run at any fidelity, and parts act together at every rung, `docs/TOGETHER.md`).
+**Still open:** whether *Ensemble* is a level or a switch every level has (spread and wear can be shown at *Intuition*
+as well as at *Exact*); re-assigning the channels the styles collide with (material is the life stage, grain is how
+sure); the names.
 
 **Five ways mixing happens**, each a bug wherever it is found: a **precision leak** (a model shows digits it cannot
-back; #877); an **exaggeration leak** (a *Mechanism* picture or an analogy feeds a result; #878); **purpose stacking**
-(one view tries to be two levels at once); **time collapse** (one simulated history drawn as what will happen); **maturity
-blur** (a claim drawn like a measurement; #706).
+back; #877); an **exaggeration leak** (an *Intuition* picture or an analogy feeds a result; #878); **purpose stacking**
+(one view tries to serve two goals, as the fab does); **time collapse** (one simulated history drawn as what will
+happen); **maturity blur** (a claim drawn like a measurement; #706).
 
 **The model horizon.** Where an engine stops, the picture visibly changes level at a line. Today it lies between the
 switch (computed by the switch engine) and the gate (the path model, an idea drawn). Diving below the switch, or forking

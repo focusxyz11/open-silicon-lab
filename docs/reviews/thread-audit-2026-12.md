@@ -96,3 +96,13 @@ and its own comparison of structures; levels differ in goal and style. The regis
 checked against the registers in the table above keep their findings under the new names: the dive and the line are
 *Mechanism* views carrying *Model* readouts (#877); Your stack mixes *Concept* (the ladder) and *Model* (the verdict);
 the Reality Port is the *Real* level, hidden (#879); parts acting together is *System* (#849).
+
+## The grid (3 December 2026, late)
+
+Round four (`docs/prototypes/876/round4/`) asked one comparison at five levels; the owner pointed out two last errors.
+First, the subject of a level is one whole thing (a transistor, the fab), not a comparison: every level shows how it
+looks, its concept, how it works and how it is calculated. Second, the level names (Concept, Mechanism, Model, Real,
+System) were the names of parts every level must hold. So the structure is a grid: five levels by goal (Principle,
+Intuition, Engineering, Exact, Ensemble) and five parts in each (looks, concept, mechanism, model, what you set), in
+`docs/ONE-WORLD.md` §4. The fab and the island are the owner's example of why: one view trying to serve every goal
+serves none.

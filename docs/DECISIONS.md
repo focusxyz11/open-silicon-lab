@@ -635,3 +635,21 @@ From a chat with the owner on what made Nand to Tetris work and what still holds
 - **Open:** whether *System* is a level or a switch every level has; re-assigning the channels the styles collide with
   (material, grain). #851's register field held, then filed as its own task once settled; #876, #877, #878, #879
   relabelled to the levels.
+
+## Dec 3, 2026 (late): levels × parts, the grid (replaces the five complete levels)
+
+- **Every level holds the same five parts** of what it shows: looks, concept, mechanism, model (simulation and
+  calculation), and what you set (the owner: each level has a model, its real looks, the concept and so on; the whole
+  system is complete at every level). Replaces the night's entry *five levels, each complete*. Reason: the names
+  Concept, Mechanism, Model and Real were parts every level must hold, so they could not name levels.
+- **Levels are named by goal** and differ only in what they give up for it: *Principle* (no chip shape), *Intuition*
+  (rough sizes and numbers, marked), *Engineering* (right in direction and ratio), *Exact* (real tools, exact),
+  *Ensemble* (many over time). The names are the first set offered (the owner said ok without choosing among three
+  sets) and are easy to change. Each level has its own judge.
+- **Why it matters** (the owner): the fab and the island try to do many things together and fail them all; a real
+  fab's people would call the fab bad design, and it does not explain the concept either. A view must set one goal;
+  the interface may combine views and levels, and visitors switch levels by choice or by situation.
+- **Moving through the grid:** by choice (the level strip), holding a part while changing level, or by situation (a
+  challenge opens *Engineering*'s model, "why?" opens *Principle*'s concept). *Ensemble* stays a level for now (open:
+  or a switch every level has). Old names map: Concept → Principle, Mechanism → Intuition, Model → Engineering,
+  Real → Exact, System → Ensemble. #892 held until the owner confirms; #876–#879 relabelled.
