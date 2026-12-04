@@ -177,14 +177,16 @@ export default async function run() {
       const tick = () => { window.heroLook(); if (performance.now() - t0 < 30000) requestAnimationFrame(tick); }; requestAnimationFrame(tick);
       document.addEventListener('DOMContentLoaded', () => { const h = document.getElementById('hero'); if (h) new MutationObserver(window.heroLook).observe(h, { attributes: true }); });
       try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } };
-    for (const at of ['#/read', '#/log', '#/you', '#/challenges', '#/questions', '#/machines', '#/w/fail']) {
+    /* the island's own pages (a place, the Lab's build, the ecosystem, #861) open in the island's card (#sheet), not the page */
+    for (const at of ['#/read', '#/log', '#/you', '#/challenges', '#/questions', '#/machines', '#/w/fail', '#/place/lab', '#/build', '#/ecosystem']) {
+      const inSheet = /^#\/(place|build|ecosystem)\b/.test(at);
       const cp = await browser3d.newPage({ viewport: { width: 1280, height: 820 } });
       cp.on('pageerror', e => problems.push(tag + ' ' + at + ': ' + e.message));
       await cp.addInitScript(watch);
       await cp.goto(base + 'index.html' + at);
-      const up = await cp.waitForFunction(() => { window.heroLook(); const p = document.getElementById('page'), h = p && !p.hidden && p.querySelector('h1, h2');
-        return !!h && !!h.textContent.trim() && performance.now() > 3000; }, null, { timeout: 90000, polling: 200 }).then(() => true, () => false);
-      if (!up) problems.push(tag + ': ' + at + ' opened from its address does not show its page with a heading');
+      const up = await cp.waitForFunction(sheet => { window.heroLook(); const p = document.getElementById(sheet ? 'sheet' : 'page'), h = p && !p.hidden && (sheet ? p : p.querySelector('h1, h2'));
+        return !!h && !!h.textContent.trim() && performance.now() > 3000; }, inSheet, { timeout: 90000, polling: 200 }).then(() => true, () => false);
+      if (!up) problems.push(tag + ': ' + at + ' opened from its address does not show ' + (inSheet ? 'its card' : 'its page with a heading'));
       const seen = await cp.evaluate(() => window.heroSeen.slice(0, 3)).catch(() => []);
       if (seen.length) problems.push(tag + ': ' + at + ' opened from its address shows the island\'s welcome card (seen at ' + seen.join(', ') + ' ms after load)');
       await cp.close();
