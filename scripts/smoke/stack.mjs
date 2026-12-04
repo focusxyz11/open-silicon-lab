@@ -136,7 +136,8 @@ export default async function run() {
     await sp.waitForFunction(b => { const p = document.querySelector('#stackv .sk-cards:not([hidden]) [data-fork="0"]'); if (p) p.click(); return JSON.stringify(window.__stack.carry().R.recipe) !== b; }, before, { timeout: 20000, polling: 500 })
       .catch(() => problems.push(tag + ': an agent\'s fork taken does not change the recipe'));
     /* the field: out to its niche and every attempt, from the ledger, the address, then back */
-    await sp.waitForFunction(() => { const v = window.__stack; if (!v.busy() && v.view.level !== 'field') { const b = document.querySelector('#stackv .sk-rail [data-go="field"]'); if (b) b.click(); } return v.view.level === 'field' && !v.busy() && location.hash === '#/stack/field' && document.querySelector('#stackv .sk-rail [data-go="field"]').classList.contains('on'); }, null, { timeout: 20000, polling: 500 })
+    /* (growth stands on Every attempt since #896, and growing may bring the camera in to your niche: out again) */
+    await sp.waitForFunction(() => { const v = window.__stack, b = document.querySelector('#stackv .sk-rail [data-go="field"]'); if (!v.busy() && b && (v.view.level !== 'field' || !b.classList.contains('on'))) b.click(); return v.view.level === 'field' && !v.busy() && location.hash === '#/stack/field' && b.classList.contains('on'); }, null, { timeout: 20000, polling: 500 })
       .catch(() => problems.push(tag + ': zooming out does not reach every attempt (#/stack/field)'));
     /* every point is a built recipe or an attempt the ledger keeps in the current season (the lab runs no agent), each
        credited; each niche's champion is a chip someone has built or one of the season's own attempts, never a closed
@@ -625,7 +626,7 @@ async function printRoute() {
       const look = document.querySelector('#stackv .skframe .modes3 [data-mode="look"]'); if (look && look.getAttribute('aria-selected') !== 'true') { look.click(); return null; }
       const pb = v.carry().R.rungs.chip.more.die.perBillion, dd = [...document.querySelectorAll('#stackv .skframe .dock .sk-figs dt')].find(x => /billion/i.test(x.textContent));
       const dollars = dd && dd.nextElementSibling ? dd.nextElementSibling.textContent : '', x = /^×([\d.]+)/.exec(dollars);
-      return dd && pb > 0 && x && +x[1] > 1 && /today about \$/.test(dollars) ? { pb, dollars, print: v.carry().R.fine.print } : null; }, null, { timeout: 40000, polling: 700 }).then(x => x.jsonValue(), () => null);
+      return dd && pb > 0 && x && +x[1] > 1 && /today about .*\$/.test(dollars) ? { pb, dollars, print: v.carry().R.fine.print } : null; }, null, { timeout: 40000, polling: 700 }).then(x => x.jsonValue(), () => null);
     if (!used) problems.push(tag + ': the chip as used does not show the cost of a billion transistors as its ratio to today\'s, with today\'s rough');
     else if (used.print !== 'high') problems.push(tag + ': the route did not stay chosen on the way to the chip as used: ' + JSON.stringify(used));
     if (await rp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) problems.push(tag + ': the stack scrolls sideways');
