@@ -270,6 +270,7 @@ sensor, a Mars rover, a radio), sits at the top of the stack, starts on *Any pro
 - **Recipe:** its genes, beside the rungs they choose.
 - **Growth:** fifty years of polish against today's computer, in five directions (devices, moving data, tools, errors,
   making) plus people; worse at first, improved by attempts as Wright's law describes; agents propose forks, you decide.
+  Its panel stands on *Every attempt*, not under the instrument (#896).
 - **Population:** zoom out to its niche, then to every attempt: needs across, distance from today up, each niche's
   champion, attempts from the ledger as points, the untried regions open, your stack one point among them.
 - **One map (#866):** every recipe and attempt by two coordinates, `route` (the rungs it keeps: the rungs a fork jumps,
@@ -419,6 +420,36 @@ with a record and without. Letting one go is a dial let go: what moved most name
 rungs' contract `MOVED` often does not move at a working voltage), with the route's and the resist's facts as evidence
 (the resist's gain a claim); the verdict says it moved and draws a dearer transistor as a cost. The cost of a billion
 transistors shows on the chip as used too (`see` in `src/v2/stack/model.js`), not only as made.
+
+**The dose** (#885, 4 December 2026): a third dial at the gate as made, under the resist: *The dose*, in mJ/cm², set
+apart from the care so a resist can be printed at its own sweet spot (`sweetOf`: a dry resist's and self-assembly's near
+20, today's near 60). Its choices (`CHOICES.dose`: 20, 30, 50, 60, 80, each a dose the scanner can be set to,
+`EUV_RANGE`) follow *The care's*, the fine setting `dose` at none (`EXAMPLE.dose` null), which is the care's own dose, so
+today's line and every chip's id are as before. Held at the switch beside the care and the resist (`FINE_OF`), it goes
+into the plan as `dose` (`printOf`) and the Print station prints at it (`doseOf` in `src/engines/stations.js`); the care
+then sets the air alone. The print's specks are laid down at that dose at every care and every resist (`printSpecks`,
+#862's link, which before ran only for a resist chosen): a hurried line's thin dose and a careful line's heavy one cost
+specks of their own, and a dry resist dialled down to 20 gains the yield its overdose at 50 lost, with a narrower spread
+than today's and more wafers an hour. The catch under the dial says where the dose stands against the resist's sweet
+spot and, against today's line, the dies its specks kill on your die, the copies' spread and the wafers an hour, as
+ratios (the chip engine's `dieOf` through the Test station's `dieAt`). Letting it go is a line let go: what moved most
+and the verdict read `madeMoves` as for the route and the resist (`lineSet` in `src/v2/stack/diffs.js`), with where the
+fewest defects come (`litho-dose-sweet`) as evidence. The chip as made shows its yield in tenths of a per cent while
+nearly every die is whole, so a die in a thousand is seen.
+
+**What a readout shows** (#896, 4 December 2026; built with the default the night took after the decision's deadline,
+which can be changed). Your stack is the lab's *Engineering* view of the machine: right in direction and ratio
+(`docs/ONE-WORLD.md` §4). So a readout on a rung whose mark is below *Computed* (an idea drawn, or a guess: the gate,
+the block, the chip, the machine and the mind, and any rung a fork replaces) shows its ratio to today's computer (the
+lab's example, `X0`), rounded to two figures (×0.81), and today's own value once, rounded to one significant figure and
+marked rough (*today about 700 MHz*), beside the ratio in the rung's card and in the keyboard mirror, never on the plates.
+The switch (*Computed*) and the atom (*Real numbers*) keep their figures, and so do the faces the fab's engines compute
+(the switch's spread, the gate's specks, the chip's yield and cost as made). Chances (1 in 10⁹) and words stay as they
+are. Only what the view shows changes: the carry, the record, the ledger and the port (`carryOut`) keep the engine's
+exact values (`bound`, `roughMark`, `two` and `roughOf` in `src/v2/stack/model.js`; the faces' rows through `figsOf` in
+`faces.js`). **Fifty years of polish** (the dock: the clock, the five directions and people, *Grow a year*, *Five
+years*, the agents) stands on *Every attempt* alone, its niche included, since it is an *Ensemble* panel (many attempts
+over time); *Your stack* keeps the instrument, the verdict and what moved most.
 
 **The verdict** (#796, 2 December 2026; the owner's pick from the prototype #668, which stays on the named branch
 `claude/proto-668`). A dial's position never counts as a success; only the engine's verdict does

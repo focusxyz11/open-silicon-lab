@@ -41,6 +41,41 @@ export function fmtP(W) { return W >= 1000 ? (W / 1000).toFixed(1) + ' kW' : W >
 export function oneIn(p) { if (!(p > 0) || p < 1e-18) return t('sk.num.never'); if (p >= 0.4) return t('sk.num.half'); if (p > 0.01) return t('sk.num.oneIn', { n: Math.round(1 / p) }); return t('sk.num.oneIn', { n: '10' + sup(Math.round(-Math.log10(p))) }); }
 export const pct = m => (m >= 0.995 ? '100%' : m >= 0.1 ? Math.round(m * 100) + '%' : m >= 0.01 ? (m * 100).toFixed(1) + '%' : (m * 100).toFixed(2) + '%');
 const mob = v => fmtNum(Math.round(v)) + ' cm²/Vs';
+/* dollars (a billion transistors' cost), a share in whole per cent and in tenths */
+export const usd = v => fmtNum(v, { style: 'currency', currency: 'USD', maximumFractionDigits: v < 10 ? 2 : 0 });
+const share0 = v => Math.round(100 * v) + '%', share1 = v => (v * 100).toFixed(1) + '%';
+
+/* ---------- no digits a mark cannot back (#896, docs/PATH.md "What a readout shows") ----------
+   Your stack is the lab's Engineering view: right in direction and ratio. A readout on a rung whose mark is below
+   Computed (an idea drawn, or a guess) shows its ratio to today's computer (the lab's example, X0), two figures (×0.81),
+   and today's own value once, one significant figure, rough (about 700 MHz); the switch (Computed) and the atom (Real
+   numbers) keep their figures. Only what the view shows changes: the carry, the record, the ledger and the port keep
+   the engine's exact values. A readout is a row [label, value, bad]; a measure the model computes also carries its id,
+   its exact value (raw) and how it is written (fmt), so it can be bounded */
+export const roughMark = f => !f || f.status === 'guess' || f.f === 'idea';
+export const measure = (id, label, v, fmt, bad) => Object.assign([label, fmt(v), !!bad], { id, raw: v, fmt });
+const N = measure;
+/* a ratio in two significant figures (×0.81, ×1.0, ×12, ×280); beyond a hundredth or ten thousand, a power of ten */
+export function two(x) {
+  if (!isFinite(x)) return '—';
+  if (x === 0) return '0';
+  if (x < 0.01 || x >= 1e4) return '10' + sup(Math.round(Math.log10(x)));
+  return fmtNum(x, { minimumSignificantDigits: 2, maximumSignificantDigits: 2 });
+}
+/* a value in one significant figure, written as its readout writes it, its zeros after the point dropped */
+export const roughOf = (v, fmt) => String(fmt(v > 0 ? Number(v.toPrecision(1)) : v)).replace(/(\d)\.0+(?!\d)/g, '$1');
+/* rows bounded against today's (rows0): a measure becomes its ratio to today's, with today's rough value (today); one
+   today's computer has not (or has at nothing) is shown rough itself. Words, chances and ratios already are left */
+export function bound(rows, rows0) {
+  return (rows || []).map(row => {
+    if (!row || row.raw == null || !isFinite(row.raw)) return row;
+    const r0 = (rows0 || []).find(x => x && x.id === row.id), v0 = r0 ? r0.raw : null;
+    if (!(v0 > 0) || !(row.raw >= 0)) return Object.assign([row[0], t('sk.about', { v: roughOf(row.raw, row.fmt) }), row[2]], { id: row.id, rough: true });
+    return Object.assign([row[0], '×' + two(row.raw / v0), row[2]], { id: row.id, ratio: row.raw / v0, today: roughOf(v0, row.fmt), rough: true });
+  });
+}
+/* today's own words for a bounded row: about 700 MHz */
+export const todayOf = row => (row && row.today ? t('sk.today', { v: row.today }) : '');
 
 /* ---------- the carry, through the lab's engine ---------- */
 /* assume: guesses held as a what-if (#825, src/v2/stack/guess.js), never kept */
@@ -72,8 +107,16 @@ export function cracksOf(R, most = 3) {
 const optName = (k, o) => t('ar.opt.' + k + '.' + o);
 /* what a fork's trait does, as figures: less energy, exact answers, jobs it takes, bears faults, adapts */
 const traitFigs = e => ['energy', 'exact', 'flex', 'rugged', 'adapt'].filter(k => e[k] != null).map(k => [t('ar.tr.' + k), times(e[k]), e[k] < 0.5 && k !== 'energy']);
-/* what each rung shows: { fig: { rung: [[label, value, bad]] }, way: { rung: words }, fid: { rung: { f, by, status? } }, dead } */
-export function see(R) {
+/* what each rung shows: { fig: { rung: [[label, value, bad]] }, way: { rung: words }, fid: { rung: { f, by, status? } }, dead };
+   exact: the engine's digits on every rung (today's computer, read by bound), else each rung below Computed bounded (#896) */
+let SEE0 = null;
+const see0 = () => SEE0 || (SEE0 = see(X0, true));
+export function see(R, exact) {
+  const V = seeExact(R);
+  if (!exact) for (const k of RUNGS) if (V.fig[k] && roughMark(V.fid[k])) V.fig[k] = bound(V.fig[k], see0().fig[k]);
+  return V;
+}
+function seeExact(R) {
   const g = R.recipe, F = R.fine, fig = {}, way = {}, fid = {}, charge = !A.isFork('carrier', g.carrier), r = R.rungs;
   for (const k of RUNGS) fid[k] = r[k].fid;
   const passed = k => r[k].passed && !r[k].hands;
@@ -87,7 +130,7 @@ export function see(R) {
     else {
       const G = r.gate.hands, speed = (P.T0 * 1e-12 * P.LIB[F.lib].delay) / G.delay;
       fig.switch = [[t('sk.f.vmin'), s.vmin.toFixed(2) + ' V', F.V < s.vmin], [t('sk.f.swing'), s.swing.toFixed(0) + ' mV'], meltsOf(R) ? [t('sk.f.melts'), t('sk.f.meltsAt', { c: r.atom.hands && SW.materialOf(F.mat) ? SW.materialOf(F.mat).melt : '' }), true] : [t('sk.f.speed'), times(speed), speed < 1 / 3]];
-      fig.gate = [[t('sk.f.delay'), fmtT(G.delay)], [t('sk.f.energy'), fmtE(G.energy)], [t('sk.f.wrong'), oneIn(G.fail), G.fail > 1e-12]];
+      fig.gate = [N('gate.delay', t('sk.f.delay'), G.delay, fmtT), N('gate.energy', t('sk.f.energy'), G.energy, fmtE), [t('sk.f.wrong'), oneIn(G.fail), G.fail > 1e-12]];
       way.gate = t('sk.lib.' + F.lib);
     }
   } else {
@@ -96,24 +139,24 @@ export function see(R) {
     fig.switch = passed('switch') ? [[t('sk.f.passed'), '']] : [[t('sk.f.built'), kn ? t('ar.st.' + kn.status) : '—'], [t('sk.f.engine'), t('sk.f.notYet')], [t('sk.f.onceLess'), times(eC)]];
     way.switch = passed('switch') ? t('sk.tag.passed') : t(fk + '.switch');
     if (passed('gate')) { fig.gate = [[t('sk.f.passed'), '']]; way.gate = t('sk.tag.passed'); }
-    else { const G = r.gate.hands, ex = A.EFFECT.carrier[g.carrier].exact || 1; fig.gate = [[t('sk.f.delay'), fmtT(G.delay)], [t('sk.f.energy'), fmtE(G.energy)], [t('ar.tr.exact'), times(ex), ex < 0.5]]; way.gate = t(fk + '.gate'); }
+    else { const G = r.gate.hands, ex = A.EFFECT.carrier[g.carrier].exact || 1; fig.gate = [N('gate.delay', t('sk.f.delay'), G.delay, fmtT), N('gate.energy', t('sk.f.energy'), G.energy, fmtE), [t('ar.tr.exact'), times(ex), ex < 0.5]]; way.gate = t(fk + '.gate'); }
   }
   if (R.broken) { for (const k of RUNGS.slice(2)) { fig[k] = [[t('sk.tag.cannot'), '', true]]; way[k] = ''; } return { fig, way, fid, dead: RUNGS.indexOf(R.broken) }; }
   const B = r.block, K = r.chip, Mh = r.machine.hands, Mi = r.mind.hands;
   if (passed('block')) { fig.block = [[t('sk.f.passed'), '']]; way.block = t('sk.tag.passed'); }
   else { const h = B.hands, m = B.more;
-    fig.block = [[t('sk.f.alu'), fmtT(h.aluDelay)], [t('sk.f.wrongOps'), oneIn(h.aluWrong), h.aluWrong > 1e-9], [t('sk.f.read', { p: Math.round(100 * h.wireShare) }), fmtT(h.readDelay), h.wireShare > 0.2]];
+    fig.block = [N('block.aluDelay', t('sk.f.alu'), h.aluDelay, fmtT), [t('sk.f.wrongOps'), oneIn(h.aluWrong), h.aluWrong > 1e-9], N('block.readDelay', t('sk.f.read', { p: Math.round(100 * h.wireShare) }), h.readDelay, fmtT, h.wireShare > 0.2)];
     way.block = t('sk.adder.' + m.sums.adder) + (m.sums.vote ? ' · ' + t('sk.vote.1') : '') + ' · ' + t('sk.f.regsN', { n: m.memory.regs }); }
   const kh = K.hands, prog = !!A.CARRY.told[g.told].stages;
-  fig.chip = [[t('sk.f.clock'), fmtF(kh.clock)], [t('sk.f.perInstr'), fmtE(kh.energy)], [t('sk.f.wrongInstr'), oneIn(kh.wrong), kh.wrong > 1e-9]];
+  fig.chip = [N('chip.clock', t('sk.f.clock'), kh.clock, fmtF), N('chip.energy', t('sk.f.perInstr'), kh.energy, fmtE), [t('sk.f.wrongInstr'), oneIn(kh.wrong), kh.wrong > 1e-9]];
   /* what a billion of its transistors cost, as used too (#824): the Test station's figure the carry keeps with the die
      (more.die.perBillion), so a print route chosen at the gate is seen where the chip is used */
   const die = K.more && K.more.die;
-  if (die && Number.isFinite(die.perBillion)) fig.chip.push([t('sk.ff.perBillion'), fmtNum(die.perBillion, { style: 'currency', currency: 'USD', maximumFractionDigits: die.perBillion < 10 ? 2 : 0 })]);
+  if (die && Number.isFinite(die.perBillion)) fig.chip.push(N('chip.perBillion', t('sk.ff.perBillion'), die.perBillion, usd));
   way.chip = K.passed ? t('sk.tag.passed') : prog ? t('sk.stages.' + (K.more.core ? K.more.core.stages : 1)) : optName('told', g.told);
-  fig.machine = [[t('sk.f.ips'), fmtN(Mh.ips)], [t('sk.f.power'), fmtP(Mh.power)], [t('sk.f.moving'), Math.round(100 * Mh.moveShare) + '%', Mh.moveShare > 0.6]];
+  fig.machine = [N('machine.ips', t('sk.f.ips'), Mh.ips, fmtN), N('machine.power', t('sk.f.power'), Mh.power, fmtP), N('machine.moveShare', t('sk.f.moving'), Mh.moveShare, share0, Mh.moveShare > 0.6)];
   way.machine = t('sk.unit.' + g.shape, { n: fmtNum(r.machine.more.units) });
-  fig.mind = [[t('sk.f.right'), (Mi.right * 100).toFixed(1) + '%', Mi.right < 0.9], [t('sk.f.perAnswer'), fmtE(Mi.energy)], [t('sk.f.aps'), fmtN(Mi.aps)]];
+  fig.mind = [N('mind.right', t('sk.f.right'), Mi.right, share1, Mi.right < 0.9), N('mind.energy', t('sk.f.perAnswer'), Mi.energy, fmtE), N('mind.aps', t('sk.f.aps'), Mi.aps, fmtN)];
   way.mind = F.format && F.format !== 'int' ? t('sk.fmt.' + F.format) : t('sk.f.bitsN', { n: F.bits });
   return { fig, way, fid, dead: 9 };
 }
