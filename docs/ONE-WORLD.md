@@ -251,6 +251,16 @@ someone who works in a fab. *Ensemble*: fabs around the world, capacity, a new f
 - **The future lives where results are emerging, claimed or unknown;** *Principle*, *Engineering* and *Ensemble* hold
   those honestly. *Exact* is a narrow, visible port to reality that checks what you invent, never a copy of today's
   industry (#879).
+- **Outside the grid: the ways in** (the owner, 3 December 2026). The island is the lab's map and Hold is the story
+  that opens the thread; neither is a thing seen at a level, so neither names one. Each opens things at a level: a
+  place opens its thing, a wall opens its challenge.
+- **One mark per thing.** A view's mark of how true (`SYSTEM.md` §4b) describes its picture, not its strongest
+  overlay: the same gate cannot be *Computed* in the dive and *Idea drawn* in Your stack.
+
+**Where the grid stands** (`docs/reviews/thread-audit-2026-12.md`, *The views checked against the grid*): of 30
+cells, six things by five levels, 12 have a view with one goal, 9 a view that mixes goals or covers part of the cell,
+9 none. *Intuition* and *Engineering* are full; *Exact* and *Principle* are thin. The transistor's row comes first
+(#876), then the factory's (#895).
 
 **Still open:** whether *Ensemble* is a level or a switch every level has (spread and wear can be shown at *Intuition*
 as well as at *Exact*); re-assigning the channels the styles collide with (material is the life stage, grain is how

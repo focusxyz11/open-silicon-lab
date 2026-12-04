@@ -653,3 +653,16 @@ From a chat with the owner on what made Nand to Tetris work and what still holds
   challenge opens *Engineering*'s model, "why?" opens *Principle*'s concept). *Ensemble* stays a level for now (open:
   or a switch every level has). Old names map: Concept → Principle, Mechanism → Intuition, Model → Engineering,
   Real → Exact, System → Ensemble. #892 held until the owner confirms; #876–#879 relabelled.
+
+## Dec 3, 2026 (night): the views checked against the grid
+
+- **The island and Hold are outside the grid** (the owner said ok to Claude's default). The island is the lab's map
+  and Hold is the story that opens the thread: ways in, not a thing seen at a level, so neither names a level. Each
+  opens things at a level. Reason: the audit found both serve one goal of their own; forcing a level on them would
+  make them worse at it.
+- **The transistor's row comes first, then the factory's.** Reason: the transistor already has four views at four
+  levels (Hold's card 01, the dive's switch, *Invent a transistor*, the stack's switch rung), so its row is mostly
+  joining; the factory is the owner's example of mixing and the largest rebuild.
+- The audit itself (12 of 30 cells fit, 9 mixed, 9 empty; four views mix goals) is in
+  `docs/reviews/thread-audit-2026-12.md`. Filed from it: the factory at five levels (#895), Your stack's readouts (#896); #876,
+  #877 and #892 updated.
