@@ -134,3 +134,28 @@ test('a front keeps the attempts nobody beats at both needs', () => {
   assert.deepEqual(f.map(p => [p.x, p.y]), [[2, 0.5], [1, 1], [0.5, 3]], 'the best compromises, best at the first need first');
   assert.ok(!f.includes(pts[3]) && !f.includes(pts[4]), 'a point beaten at both is behind the line');
 });
+
+/* ---- Machines that build machines (#865): what set each rung's structure ---- */
+test('Machines that build machines: the matter settles, people draw, programs place, learning or an agent sets the rest', () => {
+  const p = L.paint(carryAt(), 'self');
+  assert.deepEqual(RUNGS.map(r => p[r].say), ['settles', 'drawn', 'copied', 'placed', 'written', 'written', 'written'], 'today: the matter settles, people draw and write the rest');
+  assert.deepEqual(RUNGS.map(r => p[r].v), [1, 0, 0, 0.5, 0, 0, 0]);
+  const learns = L.paint(carryAt({}, Object.assign({}, A.TODAY, { told: 'learns' })), 'self');
+  assert.ok(['chip', 'machine', 'mind'].every(r => learns[r].say === 'learns' && learns[r].v === 1), 'a stack that learns is set by its learning at the top');
+  assert.equal(L.paint(carryAt({}, Object.assign({}, A.TODAY, { told: 'fixed' })), 'self').chip.say, 'fixed');
+  const live = L.paint(carryAt({}, Object.assign({}, A.TODAY, { carrier: 'living' })), 'self');
+  assert.ok(RUNGS.every(r => live[r].say === 'grows' || live[r].say === 'none'), 'living matter grows every rung it builds');
+  assert.equal(L.paint(carryAt(), 'self', r => (r === 'chip' ? 'agent' : 'lab')).chip.say, 'agent', 'an agent\'s fork, kept');
+  const wreck = L.paint(carryAt({ mat: 'graphene' }), 'self');
+  for (const r of RUNGS) assert.ok(words['sk.lens.self.' + wreck[r].say], 'wreck ' + r);
+});
+
+test('self comes last, so the pairs it meets keep their measure; only with Trust without inspection does it paint', () => {
+  assert.equal(L.REPAINT.at(-1), 'self');
+  for (const [o, m] of [['line', 'line'], ['human', 'human'], ['emerge', 'emerge'], ['time', 'time'], ['trust', 'self']]) assert.equal(L.measureOf('self', o), m, 'self.' + o);
+  const f = L.forkOf(carryAt(), carryAt({}, Object.assign({}, A.TODAY, { told: 'learns' })), 'self', 'trust');
+  assert.equal(L.geneOfPair('self', 'trust'), 'told');
+  assert.ok(f.left.mind.v === 0 && f.right.mind.v === 1, 'written by people on your side, set by learning on the fork');
+  const c = L.chainOf(carryAt(), 'self', 'trust');
+  assert.equal(c.from, 'atom', 'lit where a machine or the matter sets it: today, only the atom');
+});

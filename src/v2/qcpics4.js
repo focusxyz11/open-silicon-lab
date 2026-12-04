@@ -1,12 +1,13 @@
 /* The core question cards' pictures (src/v2/qcard.js) for the questions added since 28 November 2026: Emergence and
-   Body and world (#566), and Time (#627). The same shape as src/v2/qcpics1.js: { u0, v0?, hstep?, vstep?, setup?(S),
+   Body and world (#566), Time (#627) and Machines that build machines (#865). The same shape as src/v2/qcpics1.js: { u0, v0?, hstep?, vstep?, setup?(S),
    frame(g, S) -> { reads, cap? } }. Nothing moves by itself; every measure comes from an engine (src/engines/emerge.js,
-   body.js, time.js); words: qc.emerge.*, qc.body.* and qc.time.* (src/i18n/en/cards.json), never drawn into the
-   picture. */
+   body.js, time.js, generations.js); words: qc.emerge.*, qc.body.*, qc.time.* and qc.self.* (src/i18n/en/cards.json),
+   never drawn into the picture. */
 import { t } from '../core/i18n.js';
 import { field, chance, FIELDS } from '../engines/emerge.js';
 import { sense, frames, SCENE, WHERE } from '../engines/body.js';
 import { fits, spanAt, uOf, DAY, YEAR } from '../engines/time.js';
+import { law, errAt, chooseAt, ERRS, CHOOSE, JOBS, NANDS, GENS, RUNS } from '../engines/generations.js';
 import { clamp, lerp, disc, big, pct, whole, dec, howLong } from './qckit.js';
 
 const w = (id, k, v) => t('qc.' + id + '.' + k, v);
@@ -179,5 +180,61 @@ PICS.time = {
       { v: make >= 1 ? big(make) : w('time', 'v.none'), k: w('time', 'r.wafers'), tone: make >= 1 ? 'good' : 'bad' },
       { v: w('time', 'v.of', { n: Fd.follow, m: Fd.of }), k: w('time', 'r.follow') }],
       cap: wide ? null : w('time', 'capNarrow') };
+  }
+};
+
+/* ---- Machines that build machines: a row of NAND gates builds a copy of itself from its description, and the copy
+   the next (law() of src/engines/generations.js). Above, the machines of a few generations, each drawn at the size of
+   the jobs it does, standing over their generation; below, how many jobs every generation does, this run bold and the
+   others faint, the person's design a dashed line. How often a part is copied wrong (↔), how many copies the test
+   chooses from (↕; one: no test) ---- */
+PICS.self = {
+  u0: ERRS.indexOf(0.02) / (ERRS.length - 1), v0: 0, hstep: ERRS.length - 1, vstep: CHOOSE.length - 1,
+  frame(g) {
+    const { c, P, box: B } = g, L = law(errAt(g.u), chooseAt(g.v)), wide = B.w >= 520, nJ = JOBS.length, first = L.one[0];
+    const every = wide ? 10 : 20, shown = L.one.map((x, k) => ({ x, k })).filter(o => o.k % every === 0);
+    /* the machines' room: the biggest machine is as wide as a column of the row */
+    const side1 = Math.min((B.w - 16) / shown.length - 14, wide ? 96 : 76), rowH = side1 + 34;
+    const x0 = B.x + side1 / 2 + 6, x1 = B.x + B.w - side1 / 2 - 6, X = k => x0 + (k / GENS) * (x1 - x0);
+    const cy0 = B.y + rowH + 26, cy1 = B.y + B.h - (wide ? 26 : 40), Y = n => cy1 - (n / nJ) * (cy1 - cy0);
+    /* a machine's area grows with the jobs it does: all twelve fill a column of the row */
+    const sideOf = n => side1 * Math.sqrt(Math.max(n, 0.4) / nJ);
+    /* the row: each machine a rounded square, a dot in it for each job it does (ink: the person's design did it too;
+       blue: found since), its edge blue when richer than the first, amber when poorer */
+    const mid = B.y + 8 + side1 / 2;
+    shown.forEach(({ x, k }, i) => {
+      const s = sideOf(x.rich), cx = X(k), r = Math.min(10, s * 0.18);
+      c.beginPath(); c.roundRect(cx - s / 2, mid - s / 2, s, s, r); c.fillStyle = P.bg; c.fill();
+      c.strokeStyle = x.rich > first.rich ? P.blue : x.rich < first.rich ? P.warm : P.ink; c.lineWidth = 1.6; c.stroke();
+      const did = x.jobs.map((at, j) => (at >= 0 ? j : -1)).filter(j => j >= 0), cols = Math.max(1, Math.ceil(Math.sqrt(did.length))), rows = Math.ceil(did.length / cols), q = s / (cols + 1), rd = clamp(q * 0.28, 1.6, 4.4);
+      did.forEach((j, n) => { disc(c, cx + ((n % cols) - (cols - 1) / 2) * q, mid + (Math.floor(n / cols) - (rows - 1) / 2) * q, rd); c.fillStyle = first.jobs[j] >= 0 ? P.ink : P.blue; c.fill(); });
+      /* builds: an arrow to the next one shown */
+      if (i < shown.length - 1) {
+        const nx = X(shown[i + 1].k), a = cx + s / 2 + 4, b = nx - sideOf(shown[i + 1].x.rich) / 2 - 4;
+        if (b - a > 8) { c.strokeStyle = P.muted; c.lineWidth = 1.2; c.beginPath(); c.moveTo(a, mid); c.lineTo(b, mid); c.lineTo(b - 5, mid - 4); c.moveTo(b, mid); c.lineTo(b - 5, mid + 4); c.stroke(); }
+      }
+      g.lab(cx, mid + side1 / 2 + 6, w('self', 'l.jobs', { n: x.rich }), x.rich < first.rich ? 'warm' : 'ink', 'c');
+      /* a thread down to its generation on the line below */
+      c.strokeStyle = P.line; c.globalAlpha = 0.7; c.setLineDash([2, 4]); c.lineWidth = 1; c.beginPath(); c.moveTo(cx, mid + side1 / 2 + 24); c.lineTo(cx, Y(x.rich) - 6); c.stroke(); c.setLineDash([]); c.globalAlpha = 1;
+    });
+    /* the line: jobs, generation by generation */
+    c.strokeStyle = P.line; c.lineWidth = 1; c.beginPath(); c.moveTo(x0, cy0); c.lineTo(x0, cy1); c.lineTo(x1, cy1); c.stroke();
+    c.setLineDash([5, 4]); c.strokeStyle = P.ink; c.globalAlpha = 0.55; c.beginPath(); c.moveTo(x0, Y(first.rich)); c.lineTo(x1, Y(first.rich)); c.stroke(); c.setLineDash([]); c.globalAlpha = 1;
+    const run = (ns, col, lw, a) => { c.strokeStyle = col; c.lineWidth = lw; c.globalAlpha = a; c.beginPath(); ns.forEach((n, k) => { const px = X(k), py = Y(n); if (k) { c.lineTo(px, Y(ns[k - 1])); c.lineTo(px, py); } else c.moveTo(px, py); }); c.stroke(); c.globalAlpha = 1; };
+    L.runs.slice(1).forEach(ns => run(ns, P.muted, 1, 0.35));
+    run(L.runs[0], P.blue, 2.4, 1);
+    shown.forEach(({ x, k }) => { disc(c, X(k), Y(x.rich), 4.5); c.fillStyle = P.blue; c.fill(); c.strokeStyle = P.solid; c.lineWidth = 1.5; c.stroke(); });
+    if (wide) g.lab(x0 - 6, Y(nJ) - 8, w('self', 'l.all', { n: nJ }), 'lo', 'r'); else g.lab(x0 + 6, Y(nJ) - 8, w('self', 'l.all', { n: nJ }), 'lo');
+    g.lab(x0 - 6, Y(0) - 8, w('self', 'l.none'), 'lo', 'r');
+    g.lab(x1, Y(first.rich) - 20, w('self', 'l.first', { n: first.rich }), 'lo', 'r');
+    shown.forEach(({ k }) => g.lab(X(k), cy1 + 6, String(k), 'lo', 'c'));
+    g.lab(x1, cy1 + (wide ? 6 : 22), w('self', 'l.gens'), '', 'r');
+    /* the hardest job the last generation does */
+    const last = L.one[GENS], top = JOBS.reduce((h, j, i) => (last.jobs[i] >= 0 ? j : h), null), d = last.rich - first.rich;
+    return { reads: [
+      { v: w('self', 'v.of', { n: last.rich, m: nJ }), k: w('self', 'r.last', { g: GENS, f: first.rich }), tone: d > 0 ? 'good' : d < 0 ? 'bad' : '' },
+      { v: w('self', 'v.of', { n: L.richer, m: RUNS }), k: w('self', 'r.richer', { p: L.poorer }) },
+      { v: top ? w('self', 'job.' + top.id) : w('self', 'v.nothing'), k: top ? w('self', 'r.hardest', { n: NANDS[top.id] }) : w('self', 'r.nothing') }],
+      cap: wide ? null : w('self', 'capNarrow') };
   }
 };
