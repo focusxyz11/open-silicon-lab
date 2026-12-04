@@ -256,3 +256,31 @@ dry resist dialled to its sweet spot at today's care leaves 0.090 specks a cm² 
 
 ## The studio's arrangement is in the address (1 December 2026, #681)
 The studio writes `version` (`<recipe>@<switch>`, as the stack does: `docs/PATH.md`, #616, #611) in its address once your arrangement is not today's computer or today's switch: `#/studio/chip?version=far/charge/program/stack`. Arrange, Take it on an agent's proposal and a level change all keep it. A link with a `version` that differs from yours is **drawn, not kept**: the record is made the same way from that recipe and switch (`recNow` in `src/v2/glue/studio.js`, your design and your line's care unchanged), the card says "From a link", and *Keep it as mine* writes it into your stack (`keepGene`, `keepSwitch`); *Back to mine* drops it. Arranging while a link is shown keeps it first, since you are working from it. Only the studio's levels carry it; the stations of the line (`#/fab/...`) do not yet.
+
+## Your design at Exact (4 December 2026, #879)
+
+*Exact* is the level where a real tool agrees (`docs/ONE-WORLD.md` §4): a narrow, visible port to reality that checks what
+you invent. The lab is a static site, so it never runs the tool in the page; your design gets there through the ledger
+(option 1 of #879, built as the default after its deadline, 4 December 2026; it can be changed):
+
+- **Send it.** Under the studio card's ways, *Exact · a real tool* says in one line where your design stands. Opened, a
+  design not yet in the ledger has a plain line (a real tool will check it, and its verdict will be recorded and shown
+  here), the signature every entry has (your name, your GitHub account, who made it) and *Make its entry*: the entry of
+  your design, the kind `design` (`piece`: the job's piece of the shared computer, `pieceOf`; `code`; `by`, `made` and
+  `ai`), checked against the ledger and kept as yours (`keep` in `src/v2/commons.js`). Its slip gives the one link that
+  opens it on GitHub as a pull request, as every entry joins (`src/v2/studio/exact.js`).
+- **The port checks it** after it is merged: `node scripts/reality.mjs --ledger [--only <entry>] [--write]` runs Yosys on
+  every design entry with no verdict yet (`pendingOf`) and writes the first verdict as a `reality` entry
+  (`<date>-reality-<job>-<part>.json`, one per pull request). Today a maintainer, an agent or the night runs it; CI can
+  run it on a ledger pull request when the owner adds the step (suggested in the pull request of #879, not applied).
+- **The studio shows the verdict**, read from the replayed ledger (`exactOf` in `src/engines/reality.js`), never computed
+  in the page. On the picture, under your block (`src/v2/studio/draw.js`, read in `view.js`): *Exact: Yosys 0.70+188
+  agrees · 15 cells to the lab's 22* with the checked mark (its tap names the tool, its version, the two counts and the
+  entry), a disagreement in red, or *in the ledger, waiting for a real tool*; nothing for a design never sent or a job no
+  tool checks. In the panel: the same verdict with the tool's cells and the lab's as two bars and their ratio, or the
+  design waiting for its verdict, or yours and not merged yet. The lab's own answer shows its verdict when one is recorded
+  (the ALU slice's since 1 December 2026) and has nothing to send. A clocked design or the core says that no tool checks it
+  from outside yet; a design that is not right says the bench comes first.
+
+**The card draws it** (`src/v2/glue/studio.js`: `exactHtml` after the card's ways in `drawCard`, `exactClick` first in
+`V.sui.onclick`), wired by the night of 4 December 2026 once the studio's glue was free.

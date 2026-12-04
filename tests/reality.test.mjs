@@ -152,3 +152,77 @@ test('the half adder is checked by Yosys in the ledger, and a disagreement is ne
   const M2 = markOf(W2, 'half', { f: 'computed', by: 'design' });
   assert.equal(M2.rec.f, 'computed'); assert.equal(M2.differ.id, no.id);
 });
+
+/* ---- your design at Exact (#879): sent through the ledger, checked by the port, the verdict read back ---- */
+import { pieceOf, exactOf, pendingOf, designsOn } from '../src/engines/reality.js';
+import { guard, ENTRY } from '../scripts/ledger-guard.mjs';
+import { readFileSync } from 'node:fs';
+
+test('a job\'s design is sent as its piece of the shared computer', () => {
+  assert.deepEqual(Object.fromEntries(CHECKABLE.map(p => [p, pieceOf(p)])), { half: 'half', vote: 'safety', full: 'full', add2: 'adder2', seg: 'display', alu: 'slice', select: 'select', parity: 'check' });
+  assert.equal(pieceOf('count'), 'timer');
+  assert.equal(pieceOf('core'), null);
+  assert.equal(pieceOf('nope'), null);
+});
+
+test('where a design stands at Exact is read from the ledger, never computed by a tool', () => {
+  const W = settled();
+  /* the lab's ALU slice: checked by Yosys, in the ledger since 1 December 2026 */
+  const alu = exactOf(W, 'alu', solutionOf('alu'));
+  assert.equal(alu.state, 'checked'); assert.equal(alu.lab, true); assert.equal(alu.entry.id, '2026-12-01-reality-alu');
+  assert.equal(alu.part, designOf('alu').part.id);
+  /* an AI's voter, sent to the ledger as a design and checked by the port from it (scripts/reality.mjs --ledger) */
+  const fable = 'y = ~(~(a & b) & ~(c & (a | b)));', V = exactOf(W, 'vote', fable);
+  assert.equal(V.state, 'checked'); assert.equal(V.lab, false);
+  assert.equal(V.design.id, '2026-11-14-design-claude-fable-5-2-voter-from-inve-z688');
+  assert.equal(V.entry.on, V.part); assert.equal(V.entry.tool, 'yosys'); assert.equal(V.entry.agrees, true);
+  /* in the ledger with no verdict yet: waiting */
+  const P = exactOf(W, 'parity', 'odd = a ^ b ^ c ^ d;');
+  if (!realityOf(W, P.part).agree.length) { assert.equal(P.state, 'waiting'); assert.equal(P.design.id, '2026-11-12-design-parity-checker'); assert.equal(P.entry, null); }
+  /* a right design nobody sent: open, the way to send it */
+  const mine = exactOf(W, 'vote', 'y = (a & (b | c)) | (b & c);');
+  assert.equal(mine.state, 'open'); assert.equal(mine.design, null); assert.equal(mine.entry, null); assert.equal(mine.piece, 'safety');
+  /* a clock, the core, a design that does not read or is wrong */
+  assert.equal(exactOf(W, 'count', solutionOf('count')).state, 'cannot');
+  assert.equal(exactOf(W, 'core', '').state, 'cannot');
+  assert.equal(exactOf(W, 'vote', 'y = a &&& b;').state, 'unread');
+  assert.equal(exactOf(W, 'vote', 'y = a & b;').state, 'unread');
+  assert.equal(exactOf(W, 'vote', '').state, 'unread');
+  /* a disagreement on your design is shown, never hidden: it wins over an agreement */
+  const no = { id: '2026-12-04-reality-vote-differs', kind: 'reality', on: mine.part, part: 'vote', code: 'y = (a & (b | c)) | (b & c);', tool: 'yosys', version: '0.69', agrees: false, lab: 4, outside: 4, delta: 1, by: 'Someone', made: 'person' };
+  const W2 = settle(ledger().concat(no));
+  const D = exactOf(W2, 'vote', no.code); assert.equal(D.state, 'differs'); assert.equal(D.entry.id, no.id);
+});
+
+test('the port finds the design entries with no verdict, once a part, and each would make a valid entry', () => {
+  const W = settled(), todo = pendingOf(W);
+  const seen = new Set();
+  for (const d of todo) {
+    assert.ok(checkable(d.p), d.id);
+    assert.equal(W.byId[d.id].kind, 'design');
+    assert.equal(d.on, partIdOf(d.p, d.code), d.id);
+    assert.equal(realityOf(W, d.on).agree.length + realityOf(W, d.on).differ.length, 0, d.id + ' has no verdict');
+    assert.ok(!seen.has(d.on), 'once a part'); seen.add(d.on);
+    assert.ok(designsOn(W, d.p, d.on).some(e => e.id === d.id));
+    /* the entry scripts/reality.mjs --ledger writes for it, with a made-up result: the ledger takes it, and so does CI's guard */
+    const id = '2026-12-04-reality-' + d.p + '-' + d.on.slice(2);
+    assert.match(id, ENTRY);
+    const e = { id, kind: 'reality', on: d.on, part: d.p, code: d.code, tool: 'yosys', version: '0.69+9', agrees: true, lab: 3, outside: 3, delta: 1, by: 'Reality Port', github: 'focusxyz11', made: 'program', ai: 'Run by scripts/reality.mjs; a test.', words: 'Checks the design entry ' + d.id + '.' };
+    assert.ok(checkEntry(e, W).ok, id + ': ' + checkEntry(e, W).reason);
+    const g = guard({ changes: [{ status: 'A', path: 'community/ledger/' + id + '.json', from: null }], author: 'focusxyz11', opened: '2026-12-04T08:00:00Z', entry: e });
+    assert.ok(g.ok, id + ': ' + g.why);
+  }
+  /* a design checked already is not asked again; the lab's own answers (no design entry) are CI's, not the ledger's */
+  assert.ok(!todo.some(d => d.id === '2026-11-14-design-claude-fable-5-2-voter-from-inve-z688'));
+  assert.ok(!todo.some(d => !W.byId[d.id] || W.byId[d.id].kind !== 'design'));
+  /* a clocked design is never asked */
+  assert.ok(!todo.some(d => ['count', 'regbit'].includes(d.p)));
+});
+
+test('the studio shows Exact from the ledger: its words, and no tool in the page', () => {
+  const src = readFileSync(new URL('../src/v2/studio/exact.js', import.meta.url), 'utf8');
+  assert.match(src, /exactOf/);
+  assert.doesNotMatch(src, /yowasp|runYosys|from '[^']*scripts\//i, 'the page never runs the tool');
+  for (const s of ['checked', 'differs', 'waiting', 'drafted', 'open', 'lab', 'cannot', 'unread']) assert.ok(EN['sd.x.state.' + s], s);
+  for (const s of ['agrees', 'differs', 'waiting', 'drafted', 'open', 'lab', 'cannot', 'unread', 'cells', 'cellsAria', 'cellsNote', 'labWho', 'recorded', 'send', 'k']) assert.ok(EN['sd.x.' + s], s);
+});
