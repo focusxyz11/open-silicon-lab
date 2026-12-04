@@ -259,7 +259,11 @@ someone who works in a fab. *Ensemble*: fabs around the world, capacity, a new f
 - **One view, one goal.** A view states its level, and so its judge; a view that pleases the wrong judge has failed.
 - **A level's numbers keep its fidelity:** closed forms in *Principle*; rough and marked in *Intuition*; ratios and
   ranges in *Engineering*; exact, with the tool and its version, in *Exact*; how often in *Ensemble*.
-- **An *Intuition* picture or an analogy never feeds another level's result** (#878).
+- **An *Intuition* picture or an analogy never feeds another level's result** (#878). Built for the clean-1 chain and
+  Listen (4 December 2026, the default after its deadline): the picture keeps its exaggeration, marked *drawn larger
+  than life*, and only paints (`drawnNoise` in `src/engines/lens.js`); every step, number and click rate the engines
+  give as a result is a real wire's, from sourced figures (`realNoise`: √(kT/C) on the block's shortest wire against
+  today's supply, `leak-*` in `facts.json`), or a marked guess (`LISTEN_GUESSES` in `src/data/fidelity.js`).
 - **The future lives where results are emerging, claimed or unknown;** *Principle*, *Engineering* and *Ensemble* hold
   those honestly. *Exact* is a narrow, visible port to reality that checks what you invent, never a copy of today's
   industry (#879).

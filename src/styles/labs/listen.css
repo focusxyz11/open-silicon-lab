@@ -16,6 +16,8 @@
 @media (prefers-reduced-motion: reduce) { .earfig.hid .lsnwave.big i { animation: none; }
 }
 
+/* drawn larger than life (#878): the mark under the picture, a dotted rule like a guess's, for what is exaggerated */
+.eardrawn { margin: 2px 0 8px; padding-left: 10px; border-left: 2px dotted var(--muted); color: var(--muted); }
 .earplay { margin: 4px 0 2px; }
 .earans { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
 .earans .chipb { justify-content: flex-start; text-align: left; min-height: 44px; font-size: 15px; white-space: normal; }

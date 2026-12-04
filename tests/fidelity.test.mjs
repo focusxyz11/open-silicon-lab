@@ -7,7 +7,7 @@ import './ledger.setup.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { FIDS, rankOf, STATUS_MAX, ENGINES, LABS, KINDS, labFid, LEVELS, LENSES, PAIRS, FRONTS, GUESSES, WORLD_GUESSES, TIERS_GUESSES } from '../src/data/fidelity.js';
+import { FIDS, rankOf, STATUS_MAX, ENGINES, LABS, KINDS, labFid, LEVELS, LENSES, PAIRS, FRONTS, GUESSES, WORLD_GUESSES, TIERS_GUESSES, LISTEN_GUESSES } from '../src/data/fidelity.js';
 import { CHALLENGES } from '../src/v2/game.js';
 import { WORLDS } from '../src/data/weave.js';
 import { MODELS } from '../src/engines/lens.js';
@@ -175,4 +175,18 @@ test('the tiers\' guesses WRITES, HBM_W and R_TWO are marked, each by tiers, wit
     assert.ok(g.range[0] < g.range[1] && T[g.at] >= g.range[0] && T[g.at] <= g.range[1], id + ': the value lies in its range');
     assert.ok(!(id in GUESSES) && !(id in WORLD_GUESSES) && !ASSUMES.includes(id), id + ': in no other table');
   }
+});
+
+/* Listen's guess (#878): the block's degrees a watt is marked in a table of its own, by listen, its value in its range,
+   and voices() takes it as a what-if held to that range */
+test('Listen\'s THETA is a guess of its own, in its range, taken as a what-if', async () => {
+  const L = await import('../src/engines/listen.js'), { ASSUMES } = await import('../src/engines/path.js');
+  assert.deepEqual(Object.keys(LISTEN_GUESSES), ['listen-theta']);
+  const g = LISTEN_GUESSES['listen-theta'];
+  assert.equal(g.status, 'guess'); assert.equal(g.by, 'listen'); assert.ok(ENGINES[g.by]); assert.equal(g.at, 'THETA');
+  assert.ok(g.range[0] < L.THETA && L.THETA < g.range[1], 'the value lies in its range');
+  assert.ok(!(g.at in GUESSES) && !('listen-theta' in GUESSES) && !('listen-theta' in WORLD_GUESSES) && !('listen-theta' in TIERS_GUESSES) && !ASSUMES.includes('listen-theta'), 'in no other table');
+  assert.equal(L.voices('hot').assumed, null, 'no what-if, nothing assumed');
+  assert.deepEqual(L.voices('hot', 'block', { 'listen-theta': 99 }).assumed, { 'listen-theta': g.range[1] }, 'held to its range');
+  assert.ok(L.voices('hot', 'block', { 'listen-theta': g.range[0] }).hum.celsius < L.voices('hot').hum.celsius, 'a cooler block, as a what-if');
 });

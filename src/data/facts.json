@@ -3648,6 +3648,42 @@
    "url": "https://cse-robotics.engr.tamu.edu/dshell/cs625/Thompson96Evolved.pdf",
    "value": "An FPGA circuit evolved to tell 1 kHz from 10 kHz with 32 cells, some of them not wired to the output (1996)",
    "verified": "2026-12-04"
+  },
+  {
+   "id": "leak-ktc",
+   "topic": "floor",
+   "detail": "Heat jiggles the charge on any capacitance: the root-mean-square voltage across it is √(kT/C), whatever resistance charged it (Johnson and Nyquist, 1928; kT/C noise). At 300 K that is about 2 mV on 1 fF, 640 µV on 10 fF and 64 µV on 1 pF. Read by the clean-1 chain (src/engines/lens.js realNoise) for the noise on a real wire.",
+   "kind": "reported",
+   "label": "Heat's noise on a wire's charge (kT/C)",
+   "source": "Wikipedia (Johnson–Nyquist noise)",
+   "status": "new",
+   "url": "https://en.wikipedia.org/wiki/Johnson%E2%80%93Nyquist_noise",
+   "value": "√(kT/C): about 2 mV on 1 fF at 300 K",
+   "verified": "2026-12-04"
+  },
+  {
+   "id": "leak-wire-cap",
+   "topic": "transistor",
+   "detail": "VLSI course notes on interconnect (after Weste and Harris, CMOS VLSI Design): typical wires have about 0.2 fF per µm of length, against about 2 fF per µm of width for a transistor's gate. Read by the clean-1 chain (src/engines/lens.js WIRE_CAP) for the charge on the block's shortest wire.",
+   "kind": "reported",
+   "label": "Capacitance of an on-chip wire",
+   "source": "University of Texas at Austin, VLSI-1 lecture 13 (Interconnects in CMOS Technology)",
+   "status": "new",
+   "url": "https://users.ece.utexas.edu/~mcdermot/vlsi1/main/lectures/lecture_13.pdf",
+   "value": "About 0.2 fF per µm of wire (a gate about 2 fF per µm of width)",
+   "verified": "2026-12-04"
+  },
+  {
+   "id": "leak-vdd",
+   "topic": "transistor",
+   "detail": "IEEE International Roadmap for Devices and Systems, 2022 edition, Executive Summary, Table ES3 (Overall Roadmap Technology Characteristics): logic supply voltage Vdd 0.75 V (2021), 0.70 V (2022), 0.65 V (2025 and 2028), 0.60 V (2031 to 2037). Read by the clean-1 chain (src/engines/lens.js VDD, the 2025 figure) as today's swing on a wire.",
+   "kind": "projection",
+   "label": "Today's supply voltage for logic",
+   "source": "IEEE IRDS 2022 (Executive Summary, Table ES3)",
+   "status": "new",
+   "url": "https://irds.ieee.org/images/files/pdf/2022/2022IRDS_ES.pdf",
+   "value": "0.70 V in 2022, 0.65 V in 2025 and 2028, 0.60 V from 2031",
+   "verified": "2026-12-04"
   }
  ],
  "changes": [

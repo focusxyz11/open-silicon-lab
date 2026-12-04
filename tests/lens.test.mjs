@@ -71,3 +71,36 @@ test('the paint is pinned by a projective map that takes the plan\'s corners to 
   const apply = (x, y) => { const X = m[0] * x + m[4] * y + m[12], Y = m[1] * x + m[5] * y + m[13], W = m[3] * x + m[7] * y + m[15]; return [X / W, Y / W]; };
   [[0, 0], [1000, 0], [1000, 1000], [0, 1000]].forEach((p, i) => { const [x, y] = apply(...p); assert.ok(Math.abs(x - C[i][0]) < 1e-6 && Math.abs(y - C[i][1]) < 1e-6, 'corner ' + i); });
 });
+
+/* #878: the clean-1 chain's results are a real wire's, from sourced figures; the picture keeps its exaggeration, which
+   no result reads */
+test('the chain computes a real wire, √(kT/C) against today\'s supply, and only draws the larger noise', async () => {
+  const L = await import('../src/engines/lens.js'), { ni } = await import('../src/engines/dope.js'), { CIM_ERR } = await import('../src/engines/bits.js');
+  const { readFileSync } = await import('node:fs'), FACT = Object.fromEntries(JSON.parse(readFileSync(new URL('../src/data/facts.json', import.meta.url), 'utf8')).facts.map(f => [f.id, f]));
+  /* every figure it reads has a source, and the source says the figure */
+  for (const id of L.REAL_FACTS) assert.ok(FACT[id] && FACT[id].url && FACT[id].source && FACT[id].verified, id + ': a sourced fact');
+  assert.match(FACT['leak-wire-cap'].value, /0\.2 fF/); assert.equal(L.WIRE_CAP, 0.2e-15);
+  assert.match(FACT['leak-vdd'].value, /0\.65 V in 2025/); assert.equal(L.VDD, 0.65);
+  assert.match(FACT['leak-ktc'].value, /2 mV on 1 fF/);
+  /* the formula agrees with the source's own figure: about 2 mV on 1 fF at 300 K */
+  assert.ok(Math.abs(Math.sqrt(L.K_BOLTZMANN * 300 / 1e-15) - 2e-3) < 0.05e-3);
+  const F = factsOf('block'), um = L.shakiest(F);
+  assert.ok(um > 1 && um < 1000, 'the block\'s shortest wire, in µm');
+  for (const c of [25, 65, 105]) for (const sw of L.SWING) {
+    const C = L.cleanOne(F, c, sw), sigma = Math.sqrt(L.K_BOLTZMANN * (c + 273.15) / (L.WIRE_CAP * um)) / L.VDD / sw;
+    assert.ok(Math.abs(C.noise - sigma) < 1e-15, c + ' °C, ×' + sw + ': the noise is √(kT/C) against the swing');
+    assert.equal(C.measures.misread, L.misread(C.noise)); assert.equal(C.measures.energy, sw * sw);
+    /* the picture's noise: the earlier model, unchanged, and many times a real wire's */
+    assert.ok(Math.abs(C.drawn - CIM_ERR * Math.sqrt(ni(c + 273.15) / ni(298.15)) / sw) < 1e-15, 'the drawing is kept as it was');
+    assert.ok(C.drawn > 10 * C.noise && Math.abs(C.larger - C.drawn / C.noise) < 1e-9);
+    /* the steps are a real wire's: heat lights the first, and nothing past it at any heat a chip survives */
+    assert.deepEqual(C.steps.map(x => x.lit), [c > 25, false, false, false], c + ' °C, ×' + sw + ': the steps');
+  }
+  /* the margin is the lesson: about a thousandth of the swing */
+  const R = L.realNoise(F, 25); assert.ok(R.share > 3e-4 && R.share < 3e-3, 'about a thousandth of the swing');
+  /* the paint takes the drawing; the card's numbers and the pins take the real wire (src/v2/lenspaint.js) */
+  const src = readFileSync(new URL('../src/v2/lenspaint.js', import.meta.url), 'utf8');
+  assert.match(src, /PAINT\.dig\(F, digital\(F, C\.drawn\)\)/, 'the chain\'s picture draws the drawn noise');
+  assert.ok(!/C\.drawn\)?\s*[<>]/.test(src) && !/sci\(C\.drawn/.test(src), 'no result reads the drawing');
+  for (const k of ['lp.chain.drawnPin', 'lp.chain.drawnPinL', 'lp.chain.drawn']) assert.ok(EN[k], k + ': the mark has its words');
+});

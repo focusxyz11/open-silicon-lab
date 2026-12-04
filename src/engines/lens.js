@@ -271,16 +271,46 @@ export function memoryFork(F = defaultFacts(), celsius = 25) {
   return { celsius, exact: { energy: P.measures.fight, off: 0, copied: C0.measures.copied }, computes: { energy: P.measures.use, off: P.measures.off, copied: C1.measures.copied } };
 }
 
-/* A chain: Fight or use physics and Digital meets physical, "making a clean 1". Heat makes the silicon leak (its own
-   carriers, dope.js), the leak shakes the wire (the noise of a current, as its square root), the shaking carries a
-   bit over the line where 1 begins (the noise's tail), and a word with two bits wrong gets past its check bits (72
-   kept for 64 correct one). A bigger swing on the wire buys margin, at the square of its voltage in energy. Controls:
-   how hot it runs, and the swing against today's. Each step lights once it is past its threshold. */
+/* A chain: Fight or use physics and Digital meets physical, "making a clean 1". Heat shakes the charge on a wire, the
+   shaking carries a bit over the line where 1 begins (the noise's tail), and a word with two bits wrong gets past its
+   check bits (72 kept for 64 correct one). A bigger swing on the wire buys margin, at the square of its voltage in
+   energy. Controls: how hot it runs, and the swing against today's. Each step lights once it is past its threshold.
+
+   Drawing and computing are kept apart (#878, docs/ONE-WORLD.md §4: an Intuition picture never feeds a result):
+   - the result is a real wire's (realNoise): the jiggle heat gives the charge on a wire, √(kT/C) (Johnson and Nyquist,
+     facts.json leak-ktc), on the block's wire that shakes most (the shortest: least charge to jiggle; its length from
+     the block's plan, at 0.2 fF a µm, leak-wire-cap; the gate at its end only adds charge, so this is the most it can
+     shake), against today's supply (0.65 V, the roadmap's for 2025, leak-vdd). It is about a thousandth of the swing,
+     so at any heat a chip survives no step past the first lights: the margin is the lesson.
+   - the picture keeps its exaggeration (drawnNoise): the earlier model's noise, the lab's compute-in-memory error at
+     room temperature grown with silicon's own carriers (dope.js ni), tens to hundreds of times a real wire's. It is
+     drawn, marked so (lp.chain.drawn), and never read by a result: only the paint (src/v2/lenspaint.js) and Listen's
+     sound (src/engines/listen.js) take it. */
 export const SWING = [1, 1.25, 1.5, 1.75, 2];
 const CHAIN_LIT = { heat: 25, shake: 0.05, misread: 1e-15, kept: 1e-12 };
+/* Boltzmann's constant, J/K (exact, by the SI's definition) */
+export const K_BOLTZMANN = 1.380649e-23;
+/* a real wire: its capacitance, F a µm of length (facts.json leak-wire-cap), and today's supply, V (leak-vdd) */
+export const WIRE_CAP = 0.2e-15, VDD = 0.65;
+export const REAL_FACTS = ['leak-ktc', 'leak-wire-cap', 'leak-vdd'];
+/* the wire of a level's plan that shakes most: the shortest, in µm (null where the plan has no wire) */
+export function shakiest(F = defaultFacts()) {
+  const lens = parts(F, 'wire').flatMap(p => p.paths || []).map(pathLen).filter(l => l > 0);
+  return lens.length && F.um ? Math.min(...lens) * F.um : null;
+}
+/* the noise on a real wire at a temperature, as a share of today's swing (√(kT/C) / VDD), with its volts, its
+   capacitance and its length; a plan with no wire is read as the block's */
+export function realNoise(F = defaultFacts(), celsius = 25) {
+  const um = shakiest(F) ?? shakiest(defaultFacts()), C = WIRE_CAP * um, volts = Math.sqrt(K_BOLTZMANN * (celsius + 273.15) / C);
+  return { um, farads: C, volts, share: volts / VDD };
+}
+/* the picture's noise, drawn larger than life (never a result), as a share of today's swing */
+export const drawnNoise = (celsius = 25) => CIM_ERR * Math.sqrt(ni(celsius + 273.15) / ni(298.15));
 export function cleanOne(F = defaultFacts(), celsius = 25, swing = 1) {
-  const T = celsius + 273.15, W = wire(CIM_ERR * Math.sqrt(ni(T) / ni(298.15)), swing), noise = W.noise, wrong = W.wrong, q = 1 - wrong;
+  const R = realNoise(F, celsius), W = wire(R.share, swing), noise = W.noise, wrong = W.wrong, q = 1 - wrong;
   const kept = Math.max(0, 1 - Math.pow(q, 72) - 72 * wrong * Math.pow(q, 71));
   const steps = [['heat', celsius > CHAIN_LIT.heat], ['shake', noise > CHAIN_LIT.shake], ['misread', wrong > CHAIN_LIT.misread], ['kept', kept > CHAIN_LIT.kept]].map(([id, lit]) => ({ id, lit }));
-  return { celsius, swing, noise, steps, measures: { noise, misread: wrong, kept, energy: W.energy } };
+  /* drawn: the picture's noise against this swing, and how many times a real wire's it is drawn */
+  const drawn = drawnNoise(celsius) / swing;
+  return { celsius, swing, noise, drawn, larger: drawn / noise, real: R, facts: REAL_FACTS, steps, measures: { noise, misread: wrong, kept, energy: W.energy } };
 }
