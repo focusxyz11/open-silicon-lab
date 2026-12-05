@@ -37,7 +37,7 @@ export const CARDS = {
   time: { pic: 4, tall: true, facts: ['five-minute-1986', 'five-minute-1997'], engine: 'engines/time.js' },
   /* the seventeenth (#865): a machine that builds a copy of itself, and the copy's copy, each richer or poorer by the
      jobs it does; True, von Neumann's threshold and Thompson's circuit evolved in silicon */
-  self: { pic: 4, two: true, tall: true, facts: ['von-neumann-1966', 'thompson-1996'], engine: 'engines/generations.js' }
+  self: { pic: 4, two: true, tall: true, facts: ['von-neumann-1966', 'thompson-1996', 'dgm-2025'], engine: 'engines/generations.js' }
 };
 /* the three parts of Why it matters, the same for every question: what the lab asks of a core question */
 export const WHY = ['chip', 'ai', 'beyond'];

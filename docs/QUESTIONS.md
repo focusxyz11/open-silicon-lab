@@ -301,7 +301,13 @@ the test). Its questions from the field are the issue's defaults (the owner can 
 machines that build machines can go from simpler to more complicated (a bet on matter, a description and time, leading
 the lens at the clean room, `neumann`), and Adrian Thompson's circuit evolved on an FPGA in 1996, which told two tones
 apart by the chip's own physics with cells not wired into it (a bet on matter, a description and chance, leading the
-lens at the test, `thompson`). Both levels had room, so no lens leaves a level. A test checks every pair
+lens at the test, `thompson`). Both levels had room, so no lens leaves a level. A third came with #911 (the owner's decision of 4
+December 2026: a new question with its home at the mind, rather than filing *Machines that build machines* under
+Brooks's robot): the Darwin Gödel Machine (Zhang, Hu, Lu, Lange and Clune, 2025, ICLR 2026; facts `dgm-2025`), a coding
+agent that rewrites its own code and keeps the versions that score better (a bet on a description, chance and agents,
+leading the lens at the mind, `dgm`, joining *Trust without inspection*: one version scored perfectly by deleting what
+its score was read from). The mind held three lenses, so it now holds five and none leaves; with it, *Machines that
+build machines* rises on Your stack's top rung when your stack is told by learning (`RISES`, `selfLearns`, #865). A test checks every pair
 has a shape and its question, and that every front names an engine function that gives both its measures. Attempts at a
 front kept in the ledger, each a point on its chart, are a task of their own.
 

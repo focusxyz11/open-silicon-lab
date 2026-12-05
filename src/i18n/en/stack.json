@@ -632,5 +632,6 @@
  "sk.pair.short.self.agent": "an agent",
  "sk.pair.short.self.none": "—",
  "sk.pair.measure.self": "what set its structure",
- "sk.here.timeSlow": "Your stack takes longer than a second for each answer. The world does not wait for it: a voice, a hand reaching out, a car on a road each move at their own pace, and an answer that comes after the moment has passed answers nothing. Which of the world's paces can your stack still follow?"
+ "sk.here.timeSlow": "Your stack takes longer than a second for each answer. The world does not wait for it: a voice, a hand reaching out, a car on a road each move at their own pace, and an answer that comes after the moment has passed answers nothing. Which of the world's paces can your stack still follow?",
+ "sk.here.selfLearns": "Your stack learns: nobody drew what it does, it was set by what it was shown and kept when it scored better. Coding agents now rewrite their own code the same way and keep the versions that pass more tests. If a machine improves itself by its score, what makes sure the score still measures what you wanted?"
 }

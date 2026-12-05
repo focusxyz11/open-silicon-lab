@@ -210,15 +210,18 @@ test('the question on time: its questions from the field lead at their homes, an
    Neumann's leads at the clean room and Thompson's at the test, two levels with room, so no level loses a lens. It
    meets five questions, each at a pictured level where both live with their marks */
 test('Machines that build machines: its questions from the field lead at their homes, and it meets five questions where both live', () => {
-  const want = { neumann: ['bet', { level: 'clean' }, 'time'], thompson: ['bet', { level: 'test' }, 'trust'] };
+  /* the Darwin Gödel Machine's at the mind (#911): a level with no picture, met on the stack's top rung, so no mark */
+  const want = { neumann: ['bet', { level: 'clean' }, 'time'], thompson: ['bet', { level: 'test' }, 'trust'], dgm: ['bet', { level: 'mind' }, 'trust'] };
   for (const [id, [shape, home, join]] of Object.entries(want)) {
     const f = FIELD.find(x => x.id === id);
     assert.ok(f, id + ' is not in FIELD'); assert.equal(f.shape, shape, id + ' is a ' + shape); assert.deepEqual(f.home, home, id + ': its home');
     assert.deepEqual(FILED.field[id], ['self', join], id + ' is filed under self, joining ' + join);
     assert.ok(!f.seam, id + ': no seam');
     assert.ok(L.lensesAt(home.level).includes('self') && L.lensAt('self', home.level).field[0] === id, id + ' leads the self lens at ' + home.level);
-    assert.ok(MARKS[home.level].self, 'self has a mark at ' + home.level);
+    if (PICTURED(home.level)) assert.ok(MARKS[home.level].self, 'self has a mark at ' + home.level);
   }
+  /* the mind keeps Brooks's three and gains self and trust, within MAX_AT */
+  assert.deepEqual(L.lensesAt('mind').slice().sort(), ['body', 'emerge', 'self', 'time', 'trust']);
   const others = ['line', 'emerge', 'time', 'human', 'trust'];
   assert.deepEqual(MEETS.filter(m => m.a === 'self' || m.b === 'self').map(m => (m.a === 'self' ? m.b : m.a)).sort(), others.slice().sort());
   for (const o of others) {

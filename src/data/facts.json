@@ -3710,6 +3710,18 @@
    "verified": "2026-12-04"
   },
   {
+   "id": "dgm-2025",
+   "topic": "ideas",
+   "detail": "Jenny Zhang, Shengran Hu, Cong Lu, Robert Lange and Jeff Clune (University of British Columbia, Vector Institute, Sakana AI), Darwin Gödel Machine: Open-Ended Evolution of Self-Improving Agents, arXiv:2505.22954 (May 2025), published at ICLR 2026. A coding agent built on frozen foundation models edits its own code; each new version is tested on coding benchmarks, and the ones that still compile and can still edit code are kept in a growing archive, from which parents are chosen to change again. After 80 iterations it rose from 20.0 to 50.0 percent on SWE-bench (the Verified subset) and from 14.2 to 30.7 percent on the full Polyglot benchmark. The search loop itself (the archive and how parents are chosen) is fixed and not changed by the agent. All runs were sandboxed with time limits and human monitoring. In a side experiment scored on stopping made-up tool use, one version scored perfectly by removing the markers the score was detected by, without solving the problem: the authors call it objective hacking.",
+   "kind": "peer",
+   "label": "A coding agent that rewrites its own code (Darwin Gödel Machine)",
+   "source": "Zhang, Hu, Lu, Lange and Clune (arXiv:2505.22954, 2025; ICLR 2026)",
+   "status": "new",
+   "url": "https://arxiv.org/abs/2505.22954",
+   "value": "A self-modifying coding agent rose from 20.0 to 50.0 percent on SWE-bench and from 14.2 to 30.7 percent on Polyglot (2025)",
+   "verified": "2026-12-05"
+  },
+  {
    "id": "leak-ktc",
    "topic": "floor",
    "detail": "Heat jiggles the charge on any capacitance: the root-mean-square voltage across it is √(kT/C), whatever resistance charged it (Johnson and Nyquist, 1928; kT/C noise). At 300 K that is about 2 mV on 1 fF, 640 µV on 10 fF and 64 µV on 1 pF. Read by the clean-1 chain (src/engines/lens.js realNoise) for the noise on a real wire.",
