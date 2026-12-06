@@ -3,12 +3,13 @@ import { S, pageOf } from './shared.mjs';
 
 export const about = 'the same walk at 390 px, dark; your chip carried by touch; the bench and the labs readable';
 
-/* the parts side by side (#971), on two pages at a time: the walk (scripts/smoke/walk.mjs), then the studio; beside
+/* the parts side by side (#971), on two pages at a time: the walk (scripts/smoke/walk.mjs), then the studio and every
+   view by night; beside
    it the labs read on the plain browser (while the walk opens the island: two 3D pages opening the island together on
    the one software renderer of the 3D browser, the walk once missed its own early steps on CI), then your chip carried
-   by touch, and every view by day and by night. The walk runs at quality low (#971): still 3D, but no shadows and
-   nothing live moving, which the words, boxes and moves it checks do not depend on (the desktop's walk stays at keep,
-   and joins.mjs tests the joins at keep). Each part checks what it checked when all ran one after
+   by touch and every view by day. The walk, the carry and every view run at quality low (#971): still 3D, but no
+   shadows and nothing live moving, which the words, boxes and moves they check do not depend on (the desktop's walk
+   stays at keep, and joins.mjs tests the joins at keep). Each part checks what it checked when all ran one after
    another, on a page of its own, and keeps its own place (here.at): the run's own listeners on its pages (a text asked
    for and not found) read it as they are heard, and S.at names the places of the parts running, for the watchdog. A
    part that stops lets the others finish, then stops the section as before. Each says how long it took. */
@@ -22,8 +23,8 @@ export default async () => {
     try { await f(here); } finally { running.delete(here); show(); took(name, t0); } };
   const lane = async (...parts) => { const stop = []; for (const [name, f] of parts) await part(name, f).catch(e => stop.push(e)); if (stop.length) throw stop[0]; };
   const done = await Promise.allSettled([
-    lane(['the walk', here => { here.quality = 'low'; return explore(tag, VIEW, 'dark', here); }], ['the studio', studioSteps]),
-    lane(['readable', readable], ['carrying your chip by touch', carryByTouch], ['every view by day', here => phoneViews(here, 'light')], ['every view by night', here => phoneViews(here, 'dark')])]);
+    lane(['the walk', here => { here.quality = 'low'; return explore(tag, VIEW, 'dark', here); }], ['the studio', studioSteps], ['every view by night', here => phoneViews(here, 'dark')]),
+    lane(['readable', readable], ['carrying your chip by touch', carryByTouch], ['every view by day', here => phoneViews(here, 'light')])]);
   const stop = done.find(d => d.status === 'rejected'); if (stop) throw stop.reason;
 };
 
@@ -124,7 +125,7 @@ async function studioSteps(here) {
 async function carryByTouch(here) {
   const { browser3d, base, problems } = S, tag = 'explore phone: carrying your chip by touch';
   here.at = tag; const page = await pageOf(browser3d, { viewport: { width: 390, height: 844 }, colorScheme: 'dark', reducedMotion: 'reduce', hasTouch: true, isMobile: true }, here);
-  await page.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); } catch (e) { /* no storage */ } });
+  await page.addInitScript(() => { try { localStorage.setItem('osl-quality', 'low'); } catch (e) { /* no storage */ } });
   page.on('pageerror', e => problems.push(tag + ': ' + e.message));
   await page.goto(base + 'index.html#/island');
   const cdp = await page.context().newCDPSession(page);
@@ -175,7 +176,7 @@ async function phoneViews(here, scheme) {
   {
     here.at = tag + ' ' + scheme;
     const page = await pageOf(browser3d, { viewport: { width: 390, height: 844 }, colorScheme: scheme, reducedMotion: 'reduce', hasTouch: true, isMobile: true }, here);
-    await page.addInitScript(th => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-theme', th); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } }, scheme);
+    await page.addInitScript(th => { try { localStorage.setItem('osl-quality', 'low'); localStorage.setItem('osl-theme', th); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } }, scheme);
     page.on('pageerror', e => problems.push(tag + ' (' + scheme + '): ' + e.message));
     /* one page for the walk: each view is opened by its address, as a visitor follows a link */
     await page.goto(base + 'index.html#/');
