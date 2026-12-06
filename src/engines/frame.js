@@ -10,6 +10,7 @@
    data (src/data/questions.js). */
 import { QUESTIONS, FILED, MEETS, RUNG_LENS, RISES } from '../data/frame.js';
 import { FIELD } from '../data/questions.js';
+import { whereOf } from './way.js';
 
 export const IDS = QUESTIONS.map(q => q.id);
 export const questionOf = id => QUESTIONS.find(q => q.id === id) || null;
@@ -19,8 +20,11 @@ export const pairOf = (a, b) => { const [x, y] = [a, b].sort(); return MEETS.fin
 /* the most a level offers, so a lens bar stays a handful */
 export const MAX_AT = 6;
 
-/* the level a challenge is played at, from the view its home is (#/dive/chip, #/line/print, #/bench/check, #/dive/wafer/made) */
-const depthOfHref = h => { const p = (h || '').split('/'); return ['dive', 'line', 'bench'].includes(p[1]) ? p[2] || null : null; };
+/* the level a challenge is played at, from the view its home is (#/dive/chip, #/line/print, #/bench/check, #/dive/wafer/made,
+   the data centre's flight #/place/datacentre/<n>): the level that address shows, read from the one home that knows it
+   (whereOf in src/engines/way.js, the flight's stops among it), so the rack's and the building's challenges count there */
+const PLAYED_IN = ['dive', 'line', 'bench', 'flight'];
+export const depthOfHref = h => { if (!h) return null; const w = whereOf(h); return PLAYED_IN.includes(w.view) ? w.level || null : null; };
 
 export function createLenses({ experiments, stops, challenges, doHome }) {
   const filedX = FILED.experiments, filedC = FILED.challenges, filedS = FILED.stops, filedF = FILED.field;
