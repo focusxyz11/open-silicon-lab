@@ -110,14 +110,16 @@ export default async function run() {
     page.on('pageerror', e => problems.push(tg + ': ' + e.message));
     await page.addInitScript(() => { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); });
     await page.goto(base + 'index.html#/place/datacentre/2');
-    await page.waitForFunction(() => { if (location.hash !== '#/place/datacentre/2') location.hash = '#/place/datacentre/2'; const u = document.getElementById('placeui'); if (!u || u.hidden) return false;
+    /* the whole move is redone until it lands (the flight's arrival may put the card back to Look): Ask, the lens, the
+       challenge it names; window.sawLens keeps whether the lens ever named it, for the message */
+    const ok = await page.waitForFunction(() => { const u = document.getElementById('placeui'); if (!u || u.hidden) return false;
+      if (location.hash === '#/do/token-energy') return !!u.querySelector('.dock .player[data-ch="token-energy"]') && !!u.querySelector('[data-rail="rack"][aria-current]');
+      /* a lens picked is in the address (#/on/eff/…, #616) */
+      if (!/^#(\/on\/[^/]+)?\/place\/datacentre\/2$/.test(location.hash)) { location.hash = '#/place/datacentre/2'; return false; }
       const ask = u.querySelector('.modes3 [data-mode="ask"]'); if (ask && ask.getAttribute('aria-selected') !== 'true') { ask.click(); return false; }
       const m = u.querySelector('.mark3[data-lens="eff"]'); if (m && m.getAttribute('aria-pressed') !== 'true') { m.click(); return false; }
-      return !!u.querySelector('.dock .qlcard a.dochip[href="#/do/token-energy"]'); }, null, { timeout: 150000, polling: 1000 })
-      .catch(() => problems.push(tg + ': Efficiency\'s lens at the rack does not name Energy per token to play here'));
-    await page.waitForFunction(() => { const u = document.getElementById('placeui'), a = u && u.querySelector('.dock .qlcard a.dochip[href="#/do/token-energy"]'); if (a && location.hash !== '#/do/token-energy') a.click();
-      return location.hash === '#/do/token-energy' && !!u && !u.hidden && !!u.querySelector('.dock .player[data-ch="token-energy"]') && !!u.querySelector('[data-rail="rack"][aria-current]'); }, null, { timeout: 90000, polling: 1000 })
-      .catch(() => problems.push(tg + ': the lens\'s Energy per token is not played in the flight at the rack'));
+      const a = u.querySelector('.dock .qlcard a.dochip[href="#/do/token-energy"]'); if (a) { window.sawLens = true; a.click(); } return false; }, null, { timeout: 180000, polling: 1000 }).then(() => true, () => false);
+    if (!ok) problems.push(tg + ': ' + (await page.evaluate(() => !!window.sawLens) ? 'the lens\'s Energy per token is not played in the flight at the rack' : 'Efficiency\'s lens at the rack does not name Energy per token to play here'));
     await page.close(); }
   /* one studio (#267, #506): Go inside the studio on the island opens your chip as designed, the die, and a bench's way
      up comes back to the die at the level its step shows. A page of its own */
