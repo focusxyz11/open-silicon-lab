@@ -78,10 +78,13 @@ test('one way down through a chip: the dive is Use, the stack is the same levels
 
 test('a challenge is played where its level is shown, or met at its place', () => {
   for (const c of CHALLENGES) { const h = doHome(c), W = whereOf('#/do/' + c.id);
-    if (h) { assert.match(h, /^#\/(bench|dive|line)\//); assert.equal(W.level, c.at, c.id + ' is not played at its level'); }
+    if (h) { assert.match(h, /^#\/(bench|dive|line)\/|^#\/place\/datacentre\/\d+$/); assert.equal(W.level, c.at, c.id + ' is not played at its level'); }
     else assert.equal(W.place, c.place, c.id); }
-  // the cap is three, raised from two by the owner on 3 December 2026: fed, token-energy and the cluster (at the building)
-  assert.ok(CHALLENGES.filter(c => c.at && !doHome(c)).length <= 3, 'most challenges with a level are played at it (at most three have a level with no view of its own: fed, token-energy, cluster; the owner decided it on 3 December 2026)');
+  /* the cap is one: fed (the board's story holds its own dock). The owner raised it to three on 3 December 2026 to let
+     the cluster in at the building; it fell when the flight became the rack's and the building's view (#930) */
+  assert.ok(CHALLENGES.filter(c => c.at && !doHome(c)).length <= 1, 'most challenges with a level are played at it (at most one has a level with no view of its own: fed)');
+  assert.equal(whereOf('#/do/token-energy').level, 'rack'); assert.equal(whereOf('#/do/token-energy').view, 'flight');
+  assert.equal(whereOf('#/do/cluster').level, 'building'); assert.equal(whereOf('#/do/cluster').view, 'flight');
 });
 
 test('the port shows agents the same world: from the island, every name look gives can be looked at again, and every level is reached', async () => {
