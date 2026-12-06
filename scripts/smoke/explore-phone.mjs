@@ -6,7 +6,9 @@ export const about = 'the same walk at 390 px, dark; your chip carried by touch;
 /* the parts side by side (#971), on two pages at a time: the walk (scripts/smoke/walk.mjs), then the studio; beside
    it the labs read on the plain browser (while the walk opens the island: two 3D pages opening the island together on
    the one software renderer of the 3D browser, the walk once missed its own early steps on CI), then your chip carried
-   by touch, and every view by day and by night. Each part checks what it checked when all ran one after
+   by touch, and every view by day and by night. The walk runs at quality low (#971): still 3D, but no shadows and
+   nothing live moving, which the words, boxes and moves it checks do not depend on (the desktop's walk stays at keep,
+   and joins.mjs tests the joins at keep). Each part checks what it checked when all ran one after
    another, on a page of its own, and keeps its own place (here.at): the run's own listeners on its pages (a text asked
    for and not found) read it as they are heard, and S.at names the places of the parts running, for the watchdog. A
    part that stops lets the others finish, then stops the section as before. Each says how long it took. */
@@ -20,7 +22,7 @@ export default async () => {
     try { await f(here); } finally { running.delete(here); show(); took(name, t0); } };
   const lane = async (...parts) => { const stop = []; for (const [name, f] of parts) await part(name, f).catch(e => stop.push(e)); if (stop.length) throw stop[0]; };
   const done = await Promise.allSettled([
-    lane(['the walk', here => explore(tag, VIEW, 'dark', here)], ['the studio', studioSteps]),
+    lane(['the walk', here => { here.quality = 'low'; return explore(tag, VIEW, 'dark', here); }], ['the studio', studioSteps]),
     lane(['readable', readable], ['carrying your chip by touch', carryByTouch], ['every view by day', here => phoneViews(here, 'light')], ['every view by night', here => phoneViews(here, 'dark')])]);
   const stop = done.find(d => d.status === 'rejected'); if (stop) throw stop.reason;
 };
