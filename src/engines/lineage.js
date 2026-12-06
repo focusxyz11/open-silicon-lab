@@ -91,7 +91,8 @@ export function partOf(thing) {
   return make(kind, x == null ? null : JSON.parse(canon(x)), also, by, made);
 }
 /* the parts of a studio design: the design (the slice for the ALU, the core for the core), and for the core its slice
-   and its program */
+   and its program. The home of a design's part id: reality.js partIdOf (the id the ledger's outside checks and verdicts
+   name, read by the commons and the port) asks this, so every view names the same design by the same id (#969) */
 export function designParts(design, who = {}) {
   if (!design || typeof design !== 'object') return { design: null, slice: null, program: null };
   const d = normalDesign(design), P = partOf({ kind: 'design', of: design, by: who.by, made: who.made });
