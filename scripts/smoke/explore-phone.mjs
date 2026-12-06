@@ -3,15 +3,43 @@ import { S } from './shared.mjs';
 
 export const about = 'the same walk at 390 px, dark; your chip carried by touch; the bench and the labs readable';
 
-export default async () => { await explore('explore phone', { width: 390, height: 844 }, 'dark'); await carryByTouch(); await readable(); await studioSteps(); await phoneViews(); };
+/* the parts side by side (#971), on three pages at most (a CI machine has 2 to 4 processors): the walk on its own; beside
+   it the labs read on the plain browser; and the other parts one after another on the 3D one, so no more than two pages
+   draw in 3D at once (the 3D browser's software renderer serves all its pages). Each part checks what it checked when
+   all ran one after another. The walk moves S.at as it goes (its console notes read it); the others never do while it
+   walks: each keeps its own place (here.at), which the run's own listeners on its pages (a text asked for and not found)
+   read as they are heard, and once the walk is done S.at names the places of the parts still running, for the watchdog.
+   A part that stops lets the others finish, then stops the section as before. Each says how long it took. */
+export default async () => {
+  const running = new Set(); let walking = true;
+  const show = () => { if (!walking && running.size) S.at = [...running].map(h => h.at).join(' · '); };
+  const took = (name, t0) => console.log('  explore phone, ' + name + ': ' + Math.round((Date.now() - t0) / 1000) + ' s');
+  const part = async (name, f) => { let at = 'explore phone: ' + name; const here = { get at() { return at; }, set at(v) { at = v; show(); } }, t0 = Date.now();
+    running.add(here); show();
+    try { await f(here); } finally { running.delete(here); show(); took(name, t0); } };
+  const lane = async (...parts) => { for (const [name, f] of parts) await part(name, f); };
+  const walk = async () => { const t0 = Date.now();
+    try { await explore('explore phone', { width: 390, height: 844 }, 'dark'); } finally { walking = false; show(); took('the walk', t0); } };
+  const done = await Promise.allSettled([walk(), lane(['readable', readable]),
+    lane(['carrying your chip by touch', carryByTouch], ['every view by day', here => phoneViews(here, 'light')], ['every view by night', here => phoneViews(here, 'dark')], ['the studio', studioSteps])]);
+  const stop = done.find(d => d.status === 'rejected'); if (stop) throw stop.reason;
+};
+
+/* a page for a part beside the walk: the run's own listeners on it (scripts/smoke.mjs: a text asked for and not found)
+   read S.at as they are heard, so while each is heard S.at says this part's place, and then the walk's again */
+async function pageOf(b, opts, here) {
+  const page = await b.newPage(opts);
+  for (const l of page.listeners('console')) { page.off('console', l); page.on('console', m => { const was = S.at; S.at = here.at; try { l(m); } finally { S.at = was; } }); }
+  return page;
+}
 
 /* the bench and the labs readable on a phone (#374, #606): in each instrument every word stays inside the boxes that hold it
    (a box that scrolls may hide what is under it, never what is beside it), no word lies over another (figures in a
    drawing keep a little room between them), and the bench stands clear above the card. One move per page, done again
    at every poll: a lab's guess or run, so its figures show */
-async function readable() {
+async function readable(here) {
   const { browser, base, problems } = S, tag = 'explore phone: readable';
-  S.at = tag; const page = await browser.newPage({ viewport: { width: 390, height: 844 }, colorScheme: 'light', reducedMotion: 'reduce', hasTouch: true, isMobile: true });
+  here.at = tag; const page = await pageOf(browser, { viewport: { width: 390, height: 844 }, colorScheme: 'light', reducedMotion: 'reduce', hasTouch: true, isMobile: true }, here);
   await page.addInitScript(() => { try { localStorage.setItem('osl-quality', 'flat'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } });
   page.on('pageerror', e => problems.push(tag + ': ' + e.message));
   const look = ([h, roots, ready, move, final]) => {
@@ -74,7 +102,7 @@ async function readable() {
     ['#/do/corearch', INST, INST], ['#/do/spikes', INST, INST], ['#/do/bridge', INST, INST],
     ['#/do/dnawta', INST, INST], ['#/do/tiers', INST, INST], ['#/do/trigger', INST, INST], ['#/do/latch', INST, INST],
     ['#/do/sensor', INST, INST]]) {
-    S.at = tag + ' ' + c[0];
+    here.at = tag + ' ' + c[0];
     await page.goto(base + 'index.html' + c[0]);
     const ok = await page.waitForFunction(look, c, { timeout: 60000, polling: 1000 }).then(() => true, () => false);
     if (!ok) { const out = await page.evaluate(look, [c[0], c[1], c[2], c[3] || null, true]).catch(e => [e.message]); problems.push(tag + ': ' + c[0] + ' at 390 px: ' + (Array.isArray(out) && out.length ? out.slice(0, 4).join('; ') : 'not readable')); }
@@ -83,9 +111,9 @@ async function readable() {
 }
 
 /* the studio on a phone (#374, #506): the die as designed opens with its card saying where you are, never empty */
-async function studioSteps() {
+async function studioSteps(here) {
   const { browser3d, base, problems } = S, tag = 'explore phone: the studio';
-  S.at = tag; const page = await browser3d.newPage({ viewport: { width: 390, height: 844 }, colorScheme: 'light', reducedMotion: 'reduce', hasTouch: true, isMobile: true });
+  here.at = tag; const page = await pageOf(browser3d, { viewport: { width: 390, height: 844 }, colorScheme: 'light', reducedMotion: 'reduce', hasTouch: true, isMobile: true }, here);
   await page.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } });
   page.on('pageerror', e => problems.push(tag + ': ' + e.message));
   await page.goto(base + 'index.html#/studio');
@@ -99,9 +127,9 @@ async function studioSteps() {
 
 /* your chip carried by touch (#371): the pin it stands at is a handle a finger can hold, so the browser does not take
    the touch away; a touch the browser cancels picks nothing; a touch let go over the factory carries the chip there */
-async function carryByTouch() {
+async function carryByTouch(here) {
   const { browser3d, base, problems } = S, tag = 'explore phone: carrying your chip by touch';
-  S.at = tag; const page = await browser3d.newPage({ viewport: { width: 390, height: 844 }, colorScheme: 'dark', reducedMotion: 'reduce', hasTouch: true, isMobile: true });
+  here.at = tag; const page = await pageOf(browser3d, { viewport: { width: 390, height: 844 }, colorScheme: 'dark', reducedMotion: 'reduce', hasTouch: true, isMobile: true }, here);
   await page.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); } catch (e) { /* no storage */ } });
   page.on('pageerror', e => problems.push(tag + ': ' + e.message));
   await page.goto(base + 'index.html#/island');
@@ -130,7 +158,7 @@ async function carryByTouch() {
 /* every view on a phone (#586, docs/PHONE.md): at 390 × 844 by touch, in day and in night, the page never scrolls
    sideways, its main control stands on screen and nothing covers it, and Break it is in the bar. One row per view of
    docs/PHONE.md: its address and its main control */
-async function phoneViews() {
+async function phoneViews(here, scheme) {
   const { browser3d, base, problems } = S, tag = 'explore phone: every view';
   const VIEWS = [['#/', '.b-hold'], ['#/hold/chip', '.d-yrs'], ['#/hold/years', '.b-hold'], ['#/island', '#hero [data-start]'], ['#/place/fab', '#sheet [data-door="do"]'],
     ['#/dive/block', '[data-divego]'], ['#/line', '.wigo'], ['#/studio', '[data-sdgo]'], ['#/stack', '.peekbar'], ['#/log', '[data-jump]'],
@@ -149,9 +177,10 @@ async function phoneViews() {
     const brk = document.getElementById('breakbtn'); if (!brk || !seen(brk)) return 'Break it is not in the bar';
     return null; })(); return final ? why : !why;
   };
-  for (const scheme of ['light', 'dark']) {
-    S.at = tag + ' ' + scheme;
-    const page = await browser3d.newPage({ viewport: { width: 390, height: 844 }, colorScheme: scheme, reducedMotion: 'reduce', hasTouch: true, isMobile: true });
+  /* one scheme a call: the day and the night walk side by side */
+  {
+    here.at = tag + ' ' + scheme;
+    const page = await pageOf(browser3d, { viewport: { width: 390, height: 844 }, colorScheme: scheme, reducedMotion: 'reduce', hasTouch: true, isMobile: true }, here);
     await page.addInitScript(th => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-theme', th); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } }, scheme);
     page.on('pageerror', e => problems.push(tag + ' (' + scheme + '): ' + e.message));
     /* one page for the walk: each view is opened by its address, as a visitor follows a link */
