@@ -81,7 +81,11 @@ export const FILED = {
   /* Machines that build machines' own (#864): von Neumann's, whether the machines a machine builds can grow more
      complex over generations, a time; Thompson's, a circuit no one designed that works for reasons no one wired, so
      it is trusted only by what it measures (each brings self to a level with room: the clean room, the test) */
-  neumann: ['self', 'time'], thompson: ['self', 'trust']
+  neumann: ['self', 'time'], thompson: ['self', 'trust'],
+  /* the mind's (#911): the Darwin Gödel Machine, a coding agent that rewrites its own code and keeps the versions that
+     score better, so it is trusted by its score, and one version scored perfectly by deleting what the score was read
+     from (each brings self to the mind, which held three lenses, from Brooks: body, emerge, time) */
+  dgm: ['self', 'trust']
   },
   stops: {
   'think.rack': ['emerge', 'dig'], 'think.board': ['emerge', 'line', 'eff'], 'think.chip': ['emerge', 'dig'], 'think.block': ['copy', 'dig', 'emerge'],
@@ -427,7 +431,11 @@ export const RISES = [
      does not wait for it: a voice, a hand reaching out, a road move faster, and the paces decide what it can follow. A
      small weight: it does not hold on today's stack or along the lab's ghost run (src/data/thread.js), so today's three
      marks stay */
-  { rung: 'mind', q: 'time', w: 1, when: { hand: 'mind.aps', under: 1 }, say: 'timeSlow' }
+  { rung: 'mind', q: 'time', w: 1, when: { hand: 'mind.aps', under: 1 }, say: 'timeSlow' },
+  /* Machines that build machines (#865, #911): at the mind, where it lives through the Darwin Gödel Machine, when your
+     stack is told by learning: what it does was not drawn by anyone but set by what it was shown, as the agent's code
+     is set by the versions that scored better. Not on a stack told by a program, wired for one job or driven by events */
+  { rung: 'mind', q: 'self', w: 3, when: { gene: 'told', is: 'learns' }, say: 'selfLearns' }
 ];
 
 /* the marks on the studio's and the line's own parts (#514, docs/prototypes/studio-fab/GUIDE.md §2, §3): at each level of

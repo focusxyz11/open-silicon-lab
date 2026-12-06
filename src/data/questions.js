@@ -85,7 +85,13 @@ export const FIELD = [
      wired into it, a bet on a description, matter and chance, asked at the test, where a part is trusted by what it
      measures, not by reading its design. Neither rises at one line of the grid, so no seam */
   { id: 'neumann', shape: 'bet', prims: ['matter', 'info', 'time'], home: { level: 'clean' }, src: 'https://archive.org/details/theoryofselfrepr00vonn_0' },
-  { id: 'thompson', shape: 'bet', prims: ['matter', 'info', 'chance'], home: { level: 'test' }, src: 'https://cse-robotics.engr.tamu.edu/dshell/cs625/Thompson96Evolved.pdf' }
+  { id: 'thompson', shape: 'bet', prims: ['matter', 'info', 'chance'], home: { level: 'test' }, src: 'https://cse-robotics.engr.tamu.edu/dshell/cs625/Thompson96Evolved.pdf' },
+  /* Machines that build machines at the mind (#911, decided by the owner on 4 December 2026: a new question with its
+     home at the mind, not a stretch of Brooks's). The Darwin Gödel Machine (Zhang, Hu, Lu, Lange and Clune, 2025;
+     ICLR 2026; facts.json dgm-2025): a coding agent that rewrites its own code and keeps the versions that score better
+     on coding tests, a bet on a description, chance and agents, asked at the mind, where what your stack does may be
+     set by learning rather than drawn. No seam */
+  { id: 'dgm', shape: 'bet', prims: ['info', 'chance', 'agents'], home: { level: 'mind' }, src: 'https://arxiv.org/abs/2505.22954' }
 ];
 
 const BY = Object.fromEntries(FIELD.map(q => [q.id, q]));
