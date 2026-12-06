@@ -7,10 +7,11 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import './ledger.setup.mjs';
 import { collect, FOLDER } from '../scripts/ledger.mjs';
-import { ledger, settle, settled, checkEntry, tryEntry, draft, fileOf, proposeUrl, frontier, runCase, standing, questionsAt, reportsAt, labCurve, machineAttemptsAt, archAttempts, ARCH_AGENTS, KINDS, MADE, DIR, DEPTHS } from '../src/engines/ledger.js';
+import { ledger, settle, settled, checkEntry, tryEntry, draft, fileOf, proposeUrl, frontier, runCase, standing, questionsAt, reportsAt, labCurve, machineAttemptsAt, machinePlanOk, archAttempts, ARCH_AGENTS, KINDS, MADE, DIR, DEPTHS } from '../src/engines/ledger.js';
 import { RUNGS } from '../src/data/path.js';
 import * as Arch from '../src/engines/arch.js';
 import { machine } from '../src/engines/machine.js';
+import { needOf as machineNeed } from '../src/data/blocks.js';
 import { plan } from '../src/engines/build.js';
 import * as Game from '../src/v2/game.js';
 import { fieldOf } from '../src/data/questions.js';
@@ -277,7 +278,10 @@ test('an attempt at a machine is a try with a plan the machine engine checks; th
   const L = ledger(), rover = machine('rover').plan;
   /* the rover's navigation must change: all circuits does not meet the need */
   assert.equal(checkEntry(at(rover, 'all circuits'), settle(L)).reason, 'machineFails');
-  assert.equal(checkEntry(at({ nav: 'software', fly: 'circuit' }, 'bad part'), settle(L)).reason, 'plan');
+  /* a plan not in a machine's form is refused in a word of its own, which speaks of the need's parts (#943) */
+  for (const plan of [{ nav: 'software', fly: 'circuit' }, { nav: 5 }, { nav: 'x'.repeat(41) }, ['software'], null]) {
+    assert.equal(checkEntry(at(plan, 'bad part'), settle(L)).reason, 'machinePlan', JSON.stringify(plan)); assert.equal(machinePlanOk(machineNeed('rover'), plan), false); }
+  assert.match(EN['ledger.no.machinePlan'], /part/); assert.doesNotMatch(EN['ledger.no.machinePlan'], /lever|puzzle/);
   assert.equal(checkEntry(at({ nav: 'software' }, 'no need', { machine: 'toaster' }), settle(L)).reason, 'machine');
   assert.equal(checkEntry(at({ nav: 'software' }, 'and a puzzle', { puzzle: 'energy' }), settle(L)).reason, 'fields');
   const a = at({ nav: 'software', fab: 'flexible' }, '1 soft flex'), b = at({ nav: 'matter:cim', vote: 'circuit', clock: 'circuit' }, '2 cim giant'), c = at({ nav: 'software', fab: 'giant' }, '3 soft giant');

@@ -156,8 +156,9 @@ const planKey = p => JSON.stringify(Object.keys(PLAN).map(k => [k, p[k] === unde
 const planOk = p => p && typeof p === 'object' && !Array.isArray(p) && Object.keys(p).length <= Object.keys(PLAN).length &&
   Object.entries(p).every(([k, v]) => Object.hasOwn(PLAN, k) && (v === null || ['number', 'string', 'boolean'].includes(typeof v)));
 /* a machine's plan as an entry holds it: a form for some of the need's parts, and perhaps a fab and a switch (sw), each a short word (the
-   engine checks the forms and the fab); the key of a machine is its whole plan, with the start filled in */
-const machinePlanOk = (n, p) => p && typeof p === 'object' && !Array.isArray(p) && Object.keys(p).length <= n.parts.length + 2 &&
+   engine checks the forms and the fab); refused in its own word (ledger.no.machinePlan), and read by the open port
+   (src/engines/api.js), so nothing else reaches the engine. The key of a machine is its whole plan, with the start filled in */
+export const machinePlanOk = (n, p) => !!p && typeof p === 'object' && !Array.isArray(p) && Object.keys(p).length <= n.parts.length + 2 &&
   Object.entries(p).every(([k, v]) => (k === 'fab' || k === 'sw' || n.parts.some(q => q.id === k)) && typeof v === 'string' && v.length <= 40);
 /* a plan for the chef's kitchen as an entry holds it: some of the six levers, each a number or a yes or no (the engine
    checks the values); its key is the plan with the start left out, so the same plan written two ways is the same */
@@ -355,7 +356,7 @@ export function checkEntry(e, W) {
     const n = typeof e.machine === 'string' ? machineNeed(e.machine) : null; if (!n) return no('machine');
     if (e.of != null || e.cases != null || e.puzzle != null) return no('fields');
     if (!plain(e.words || '', 0, 300)) return no('words');
-    if (!machinePlanOk(n, e.plan)) return no('plan');
+    if (!machinePlanOk(n, e.plan)) return no('machinePlan');
     const R = runMachine(n.id, e.plan); if (!R.ok) return no('machineFails');
     if ((W.machines[n.id] || []).some(id => machineKey(n.id, W.byId[id].plan) === machineKey(n.id, e.plan))) return no('same');
     const S = R.score;
