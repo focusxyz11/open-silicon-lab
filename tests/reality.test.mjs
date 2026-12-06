@@ -226,3 +226,32 @@ test('the studio shows Exact from the ledger: its words, and no tool in the page
   for (const s of ['checked', 'differs', 'waiting', 'drafted', 'open', 'lab', 'cannot', 'unread']) assert.ok(EN['sd.x.state.' + s], s);
   for (const s of ['agrees', 'differs', 'waiting', 'drafted', 'open', 'lab', 'cannot', 'unread', 'cells', 'cellsAria', 'cellsNote', 'labWho', 'recorded', 'send', 'k']) assert.ok(EN['sd.x.' + s], s);
 });
+
+/* #969: a design's part has one home, lineage.js designParts; partIdOf (the commons, the port, the ledger's outside checks)
+   asks it, and the studio's record (chiprecord.js partsOf) names your design by it. The same design gets the same id by
+   every route: the designs the site makes (each job's starter and the lab's own answer) and every design in the ledger */
+import { designParts } from '../src/engines/lineage.js';
+import { partsOf } from '../src/engines/chiprecord.js';
+import { starterOf } from '../src/engines/design.js';
+import { NEEDS } from '../src/data/build.js';
+
+test('a design\'s part id has one home: the commons, the port and the studio give the same design the same id', () => {
+  const W = settled(), seen = [];
+  const same = (p, code, what) => {
+    const id = partIdOf(p, code), home = designParts({ p, code }).design;
+    assert.ok(home && /^p-[0-9a-f]{12}$/.test(home.id), what);
+    if (!checkable(p)) { assert.equal(id, null, what + ': no outside tool checks ' + p); return; }
+    if (build({ p, code }).errs.length) { assert.equal(id, null, what + ': does not read'); return; }
+    assert.equal(id, home.id, what); seen.push(id);
+  };
+  for (const p of PROJECTS) { same(p, starterOf(p), p + ' starter'); same(p, solutionOf(p), p + ' answer'); }
+  /* the studio's record: your design's part is the one the commons and the port name */
+  for (const p of CHECKABLE) assert.equal(partsOf(null, { p, code: solutionOf(p) }).design.id, partIdOf(p, solutionOf(p)), p + ' in the record');
+  /* the ledger: every design on a piece of logic, and every verdict's part, found from the one home */
+  const designs = W.entries.filter(e => e.ok && e.kind === 'design'), verdicts = W.entries.filter(e => e.ok && e.kind === 'reality');
+  for (const e of designs) { const N = NEEDS.find(x => x.id === e.piece && x.engine === 'logic'); if (N) same(N.project, e.code, e.id); }
+  for (const e of verdicts) { same(e.part, e.code, e.id); assert.equal(designParts({ p: e.part, code: e.code }).design.id, e.on, e.id + ' is found'); }
+  assert.ok(verdicts.length >= 1 && seen.length >= CHECKABLE.length, 'the routes were compared on real designs');
+  /* who made it never moves the id */
+  assert.equal(designParts({ p: 'vote', code: solutionOf('vote') }, { by: 'Someone', made: 'ai' }).design.id, partIdOf('vote', solutionOf('vote')));
+});

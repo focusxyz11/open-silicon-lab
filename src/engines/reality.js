@@ -23,7 +23,7 @@
    (pendingOf; scripts/reality.mjs --ledger) and the verdict is kept as a reality entry on the design's part; the site
    reads it back (exactOf) and never runs a tool, so the static site stays static. */
 import { projectOf, build, solutionOf, PROJECTS } from './design.js';
-import { partOf } from './lineage.js';
+import { designParts } from './lineage.js';
 import { NEEDS } from '../data/build.js';
 
 /* the jobs an outside tool can check tonight: the bench's jobs with a truth table and no clock (a clocked one needs a
@@ -81,10 +81,13 @@ export function compare({ tool, version, part, labRight, outsideRight, lab, outs
 export function designOf(p, code) {
   if (!checkable(p)) return null;
   const c = typeof code === 'string' && code.trim() ? code : solutionOf(p), B = build({ p, code: c });
-  return { p, code: B.code, B, part: partOf({ kind: 'design', of: { p, code: B.code } }) };
+  return { p, code: B.code, B, part: designParts({ p, code: B.code }).design };
 }
-/* the part a reality entry names, worked out again from its job and description (null when they do not read) */
-export const partIdOf = (p, code) => { if (!checkable(p) || typeof code !== 'string') return null; const B = build({ p, code }); return B.errs.length ? null : partOf({ kind: 'design', of: { p, code: B.code } }).id; };
+/* the part a reality entry names, worked out again from its job and description (null when they do not read). A design's
+   part has one home, lineage.js designParts (the studio's record names your design by it): this only asks first that the
+   job be one a tool outside the lab checks and that the description read, so the commons, the port and the studio give
+   the same design the same id (#969, tests/reality.test.mjs) */
+export const partIdOf = (p, code) => { if (!checkable(p) || typeof code !== 'string') return null; const B = build({ p, code }); return B.errs.length ? null : designParts({ p, code: B.code }).design.id; };
 
 /* ---- what the ledger says of a part ---- */
 /* W: a settled ledger (src/engines/ledger.js settle). The reality entries on a part: those that agree and those that do
@@ -129,7 +132,7 @@ export function exactOf(W, p, code) {
   if (!checkable(p)) return { state: 'cannot', p, piece, part: null, lab: false, design: null, entry: null };
   const B = typeof code === 'string' && code.trim() ? build({ p, code }) : null;
   if (!B || B.errs.length || !B.ok) return { state: 'unread', p, piece, part: null, lab: false, design: null, entry: null };
-  const part = partOf({ kind: 'design', of: { p, code: B.code } }).id, lab = part === designOf(p).part.id;
+  const part = designParts({ p, code: B.code }).design.id, lab = part === designOf(p).part.id;
   const R = realityOf(W, part), by = checkedBy(W, part), design = designsOn(W, p, part)[0] || null;
   const state = R.differ.length ? 'differs' : by ? 'checked' : design ? 'waiting' : 'open';
   return { state, p, piece, part, lab, design, entry: R.differ.length ? R.differ[R.differ.length - 1] : by };
