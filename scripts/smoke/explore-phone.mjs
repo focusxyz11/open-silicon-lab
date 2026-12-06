@@ -1,38 +1,29 @@
 import { explore } from './walk.mjs';
-import { S } from './shared.mjs';
+import { S, pageOf } from './shared.mjs';
 
 export const about = 'the same walk at 390 px, dark; your chip carried by touch; the bench and the labs readable';
 
-/* the parts side by side (#971): the walk on its own page, and beside it the other parts one after another on a page
-   each, so two pages draw at once. First the labs read on the plain browser, while the walk opens the island (two 3D
-   pages opening the island together on the one software renderer of the 3D browser, the walk missed its own early
-   steps on CI); then the carry by touch, every view by day and by night, and the studio. Each part checks what it
-   checked when all ran one after another. The walk moves S.at as it goes (its console notes read it); the others never
-   do while it walks: each keeps its own place (here.at), which the run's own listeners on its pages (a text asked for
-   and not found) read as they are heard, and once the walk is done S.at names the place of the part still running, for
-   the watchdog. A part that stops lets the others finish, then stops the section as before. Each says how long it took. */
+/* the parts side by side (#971), on two pages at a time: the walk (scripts/smoke/walk.mjs), then the studio; beside
+   it the labs read on the plain browser (while the walk opens the island: two 3D pages opening the island together on
+   the one software renderer of the 3D browser, the walk once missed its own early steps on CI), then your chip carried
+   by touch, and every view by day and by night. Each part checks what it checked when all ran one after
+   another, on a page of its own, and keeps its own place (here.at): the run's own listeners on its pages (a text asked
+   for and not found) read it as they are heard, and S.at names the places of the parts running, for the watchdog. A
+   part that stops lets the others finish, then stops the section as before. Each says how long it took. */
+const tag = 'explore phone', VIEW = { width: 390, height: 844 };
 export default async () => {
-  const running = new Set(); let walking = true;
-  const show = () => { if (!walking && running.size) S.at = [...running].map(h => h.at).join(' · '); };
+  const running = new Set();
+  const show = () => { if (running.size) S.at = [...running].map(h => h.at).join(' · '); };
   const took = (name, t0) => console.log('  explore phone, ' + name + ': ' + Math.round((Date.now() - t0) / 1000) + ' s');
   const part = async (name, f) => { let at = 'explore phone: ' + name; const here = { get at() { return at; }, set at(v) { at = v; show(); } }, t0 = Date.now();
     running.add(here); show();
     try { await f(here); } finally { running.delete(here); show(); took(name, t0); } };
-  const lane = async (...parts) => { for (const [name, f] of parts) await part(name, f); };
-  const walk = async () => { const t0 = Date.now();
-    try { await explore('explore phone', { width: 390, height: 844 }, 'dark'); } finally { walking = false; show(); took('the walk', t0); } };
-  const done = await Promise.allSettled([walk(), lane(['readable', readable], ['carrying your chip by touch', carryByTouch],
-    ['every view by day', here => phoneViews(here, 'light')], ['every view by night', here => phoneViews(here, 'dark')], ['the studio', studioSteps])]);
+  const lane = async (...parts) => { const stop = []; for (const [name, f] of parts) await part(name, f).catch(e => stop.push(e)); if (stop.length) throw stop[0]; };
+  const done = await Promise.allSettled([
+    lane(['the walk', here => explore(tag, VIEW, 'dark', here)], ['the studio', studioSteps]),
+    lane(['readable', readable], ['carrying your chip by touch', carryByTouch], ['every view by day', here => phoneViews(here, 'light')], ['every view by night', here => phoneViews(here, 'dark')])]);
   const stop = done.find(d => d.status === 'rejected'); if (stop) throw stop.reason;
 };
-
-/* a page for a part beside the walk: the run's own listeners on it (scripts/smoke.mjs: a text asked for and not found)
-   read S.at as they are heard, so while each is heard S.at says this part's place, and then the walk's again */
-async function pageOf(b, opts, here) {
-  const page = await b.newPage(opts);
-  for (const l of page.listeners('console')) { page.off('console', l); page.on('console', m => { const was = S.at; S.at = here.at; try { l(m); } finally { S.at = was; } }); }
-  return page;
-}
 
 /* the bench and the labs readable on a phone (#374, #606): in each instrument every word stays inside the boxes that hold it
    (a box that scrolls may hide what is under it, never what is beside it), no word lies over another (figures in a
@@ -105,7 +96,7 @@ async function readable(here) {
     ['#/do/sensor', INST, INST]]) {
     here.at = tag + ' ' + c[0];
     await page.goto(base + 'index.html' + c[0]);
-    const ok = await page.waitForFunction(look, c, { timeout: 60000, polling: 1000 }).then(() => true, () => false);
+    const ok = await page.waitForFunction(look, c, { timeout: 60000, polling: 250 }).then(() => true, () => false);
     if (!ok) { const out = await page.evaluate(look, [c[0], c[1], c[2], c[3] || null, true]).catch(e => [e.message]); problems.push(tag + ': ' + c[0] + ' at 390 px: ' + (Array.isArray(out) && out.length ? out.slice(0, 4).join('; ') : 'not readable')); }
   }
   await page.close();
