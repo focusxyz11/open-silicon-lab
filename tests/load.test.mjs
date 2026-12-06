@@ -3,7 +3,7 @@
    imports from the entry point; the browser smoke test measures the same on the page. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, resolve, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -52,4 +52,17 @@ test('the shell stays small, and each view\'s glue loads when its view opens', (
   const app = readFileSync(resolve(ROOT, 'src/v2/app.js'), 'utf8'), names = [...app.match(/const GLUE = \{([^}]+)\}/)[1].matchAll(/'([a-z]+)':/g)].map(m => m[1]);
   assert.ok(names.length >= 8);
   for (const k of names) assert.match(readFileSync(resolve(ROOT, 'src/v2/glue/' + k + '.js'), 'utf8'), /export function create\(\)/, k);
+});
+
+test('a part\'s model card loads when first asked for, never with the first page\'s idle preload (#961)', () => {
+  /* the idle preload (src/v2/app.js preloadHome): what is beyond the first page (src/v2/beyond.js, the commons among
+     it) and the labs, each with every module it imports statically. The card (src/v2/modelcard.js) and what it alone
+     brings stay out of it: the commons, the Lab's record and a question card open it by dynamic import */
+  const labs = readdirSync(resolve(ROOT, 'src/v2/labs')).filter(f => f.endsWith('.js')).map(f => 'src/v2/labs/' + f);
+  const pre = new Set(['src/v2/beyond.js', ...labs].flatMap(f => [...reach(f).keys()].map(rel)));
+  assert.ok(pre.has('src/v2/commons.js'), 'the commons comes with what is beyond the first page');
+  const card = [...reach('src/v2/modelcard.js').keys()].map(rel).filter(f => !pre.has(f));
+  for (const f of ['src/v2/modelcard.js', 'src/engines/sensitivity.js']) assert.ok(card.includes(f), f + ' is in the idle preload (from ' + rel(reach('src/v2/beyond.js').get(resolve(ROOT, f)) || '') + ')');
+  /* the commons asks for it, its words and its sheet together, when a slip's part is first opened */
+  assert.match(readFileSync(resolve(ROOT, 'src/v2/commons.js'), 'utf8'), /import\('\.\/modelcard\.js'\), needWords\('atlas'\), needStyles\('modelcard'\)/);
 });
