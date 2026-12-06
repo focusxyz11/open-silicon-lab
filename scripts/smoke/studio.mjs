@@ -316,4 +316,32 @@ export default async function run() {
       return location.hash.startsWith('#/fab/print') && !!n && n.dataset.doseset === '80' && /80 mJ\/cm²/.test(n.textContent) && b.length === 3 && b.every(x => !/mJ\/cm²/.test(x.textContent)); }, null, { timeout: 60000, polling: 1500 })
       .catch(() => problems.push(tag + ': with a dose set on Your stack, Print does not name the dose being printed'));
     await dp.close(); }
+  /* the bond (#929): with backside power on Your stack, the wires lead along to the bond, the ninth station, its anneal
+     against what the wires bear marked, and the bond to Test; without it, the wires lead to Test and the bond is not
+     offered (its address falls back to Print) */
+  { S.at = 'studio bond'; const tag = 'studio bond', bp = await browser3d.newPage({ viewport: { width: 1280, height: 820 } });
+    bp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await bp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } });
+    await bp.goto(base + 'index.html#/fab/wires');
+    await bp.waitForFunction(() => { if (!location.hash.startsWith('#/fab/wires')) location.hash = '#/fab/wires';
+      const u = document.getElementById('studioui'), n = document.querySelector('#studioui [data-key="next"]');
+      return !!u && !u.hidden && u.dataset.fab === 'wires' && !!n && /^#\/fab\/test\//.test(n.getAttribute('href')); }, null, { timeout: 60000, polling: 500 })
+      .catch(() => problems.push(tag + ': without backside power the wires do not lead along to Test'));
+    await bp.waitForFunction(() => { if (!(JSON.parse(localStorage.getItem('osl-stack') || 'null') || { F: {} }).F.power && !window.__bondKeep) { window.__bondKeep = 1; import('./src/v2/stack/keep.js').then(K => { K.keepFine(localStorage, 'power', 'back'); location.hash = '#/fab/wires'; location.reload(); }); }
+      const u = document.getElementById('studioui'), n = document.querySelector('#studioui [data-key="next"]');
+      if (u && !u.hidden && u.dataset.fab === 'wires' && n && /^#\/fab\/bond\//.test(n.getAttribute('href'))) n.click();
+      const f = document.querySelector('#studioLabels [data-part="figure"]');
+      return location.hash.startsWith('#/fab/bond') && !!u && u.dataset.fab === 'bond' && !!f && /\d+ °C\D+\d+ °C/.test(f.textContent) && !!f.querySelector('.fid') && !!document.querySelector('#studioLabels [data-part="machine"]'); }, null, { timeout: 90000, polling: 1500 })
+      .catch(() => problems.push(tag + ': with backside power the wires do not lead along to the bond, or the bond does not draw its marked anneal'));
+    await bp.waitForFunction(() => { const u = document.getElementById('studioui'), n = document.querySelector('#studioui [data-key="next"]');
+      if (u && u.dataset.fab === 'bond' && n && /^#\/fab\/test\//.test(n.getAttribute('href'))) n.click();
+      return location.hash.startsWith('#/fab/test') && u.dataset.fab === 'test' && !!document.querySelector('#studioui [data-key="back"][href^="#/fab/bond/"]'); }, null, { timeout: 60000, polling: 1500 })
+      .catch(() => problems.push(tag + ': the bond does not lead along to Test, or Test does not lead back to it'));
+    if (await bp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) problems.push(tag + ': the bond scrolls sideways');
+    /* without backside power again, the bond is not a station of your chip: its address falls back to Print */
+    await bp.evaluate(async () => { const K = await import('./src/v2/stack/keep.js'); K.keepFine(localStorage, 'power', 'front'); });
+    await bp.goto(base + 'index.html#/fab/bond'); await bp.reload();
+    await bp.waitForFunction(() => { const u = document.getElementById('studioui'); return !!u && !u.hidden && u.dataset.fab === 'print' && location.hash.startsWith('#/fab/print'); }, null, { timeout: 60000, polling: 500 })
+      .catch(() => problems.push(tag + ': without backside power #/fab/bond does not fall back to Print'));
+    await bp.close(); }
 }

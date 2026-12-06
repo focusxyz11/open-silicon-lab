@@ -451,5 +451,6 @@ export const STUDIO_MARKS = {
   print: [['moore', 'figure']],
   etch: [['perfect', 'figure']],
   test: [['eff', 'figure']],
-  pkg: [['geo', 'cooling']]
+  pkg: [['geo', 'cooling']],
+  bond: [['geo', 'figure']]
 };
