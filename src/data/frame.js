@@ -443,8 +443,7 @@ export const RISES = [
    part of the picture it sits by (the part a label names, src/v2/studio/draw.js and station.js): Geometry by the hot
    spot, Only humans by the agent, Compute beats cleverness by the placer's wire, Perfect fails on the longest path and
    at Etch, Trust without inspection by the coverage map, the next Moore's law at Print, Efficiency fuels use at Test,
-   Geometry by the package's cooling (#500), and at the bond by its heat against what the wires bear (#929: packing
-   closer, from both sides, only as hot as what is made allows) */
+   Geometry by the package's cooling (#500) */
 export const STUDIO_MARKS = {
   chip: [['geo', 'hottest'], ['human', 'agent']],
   block: [['sutton', 'wire'], ['perfect', 'path'], ['trust', 'cover']],
