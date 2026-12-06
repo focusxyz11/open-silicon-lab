@@ -11,7 +11,7 @@ import { STEPS } from '../src/data/chiprecord.js';
 import { heatAfter } from '../src/engines/fabline.js';
 import { dieOf, defectsOf, START } from '../src/engines/chip.js';
 import { CARE, EXAMPLE, CHOICES } from '../src/data/path.js';
-import { ENGINES, GUESSES, LINE_GUESSES, TIERS_GUESSES, WORLD_GUESSES, POSTER_GUESSES } from '../src/data/fidelity.js';
+import { ENGINES, GUESSES, LINE_GUESSES, TIERS_GUESSES, WORLD_GUESSES, POSTER_GUESSES, VOTE_GUESSES } from '../src/data/fidelity.js';
 
 const facts = JSON.parse(readFileSync(new URL('../src/data/facts.json', import.meta.url), 'utf8')).facts;
 const factOf = id => facts.find(f => f.id === id);
@@ -88,7 +88,7 @@ test('the resist\'s dose moves the die\'s yield in Test (#862)', () => {
   const g = LINE_GUESSES['print-share'];
   assert.equal(g.status, 'guess'); assert.equal(g.at, 'PRINT_SHARE'); assert.ok(ENGINES[g.by], 'an engine of ENGINES');
   assert.ok(g.range[0] < g.range[1] && S.PRINT_SHARE >= g.range[0] && S.PRINT_SHARE <= g.range[1], 'its value lies in its range');
-  for (const T of [GUESSES, TIERS_GUESSES, WORLD_GUESSES, POSTER_GUESSES]) assert.ok(!('print-share' in T), 'in no other table');
+  for (const T of [GUESSES, TIERS_GUESSES, WORLD_GUESSES, POSTER_GUESSES, VOTE_GUESSES]) assert.ok(!('print-share' in T), 'in no other table');
   for (const v of g.range) assert.ok(S.printSpecks(D0, CARE.dose[EXAMPLE.care], 'dry', v) > D0, 'dry at today\'s dose costs specks across the range');
 });
 

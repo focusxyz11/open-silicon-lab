@@ -7,7 +7,7 @@ import './ledger.setup.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { FIDS, rankOf, STATUS_MAX, ENGINES, LABS, KINDS, labFid, LEVELS, LENSES, PAIRS, FRONTS, GUESSES, WORLD_GUESSES, TIERS_GUESSES, LISTEN_GUESSES, CIM_GUESSES } from '../src/data/fidelity.js';
+import { FIDS, rankOf, STATUS_MAX, ENGINES, LABS, KINDS, labFid, LEVELS, LENSES, PAIRS, FRONTS, GUESSES, WORLD_GUESSES, TIERS_GUESSES, LISTEN_GUESSES, CIM_GUESSES, VOTE_GUESSES } from '../src/data/fidelity.js';
 import { CHALLENGES } from '../src/v2/game.js';
 import { WORLDS } from '../src/data/weave.js';
 import { MODELS } from '../src/engines/lens.js';
@@ -166,9 +166,9 @@ test('every rung of your stack says how true it is, so its grain has a mark to c
 });
 
 /* the tiers model's guesses (#817) are marked in a table of their own, each held to a range the engine's value lies in */
-test('the tiers\' guesses WRITES, HBM_W and R_TWO are marked, each by tiers, with its value inside its range', async () => {
+test('the tiers\' guesses WRITES, HBM_W, MEM_CORE and R_TWO are marked, each by tiers, with its value inside its range', async () => {
   const T = await import('../src/engines/tiers.js'), { ASSUMES } = await import('../src/engines/path.js');
-  assert.deepEqual(Object.values(TIERS_GUESSES).map(g => g.at).sort(), ['HBM_W', 'R_TWO', 'WRITES']);
+  assert.deepEqual(Object.values(TIERS_GUESSES).map(g => g.at).sort(), ['HBM_W', 'MEM_CORE', 'R_TWO', 'WRITES']);
   for (const [id, g] of Object.entries(TIERS_GUESSES)) {
     assert.equal(g.status, 'guess', id); assert.equal(g.by, 'tiers', id); assert.ok(ENGINES[g.by], id + ': an engine of ENGINES');
     assert.equal(typeof T[g.at], 'number', id + ': ' + g.at + ' is an export of tiers.js');
@@ -214,8 +214,21 @@ test('the fabs\' guesses are marked, by machine, each named by its line and its 
     assert.equal(typeof M[g.at], 'number', id + ': ' + g.at + ' is an export of machine.js');
     assert.ok(g.range[0] < g.range[1] && M[g.at] >= g.range[0] && M[g.at] <= g.range[1], id + ': the value lies in its range');
     assert.ok(lines.some(c => c.guess === id && c.status === 'guess'), id + ': a line leans on it, marked a guess');
-    for (const T of [GUESSES, WORLD_GUESSES, TIERS_GUESSES, LISTEN_GUESSES, CIM_GUESSES]) assert.ok(!(id in T), id + ': in no other table');
+    for (const T of [GUESSES, WORLD_GUESSES, TIERS_GUESSES, LISTEN_GUESSES, CIM_GUESSES, VOTE_GUESSES]) assert.ok(!(id in T), id + ': in no other table');
     assert.ok(!ASSUMES.includes(id), id + ': not a parameter of the carry');
   }
   lines.filter(c => c.guess).forEach(c => assert.ok(FG[c.guess], c.id + ' names a guess FAB_GUESSES holds'));
+});
+
+/* the voter's cost (#932): the guess behind voterCost is marked in a table of its own, by vote, its value in its range,
+   and voterCost still reads (k + 1) / 2 */
+test('the voter\'s cost per input is a guess of its own, by vote, in its range', async () => {
+  const V = await import('../src/engines/vote.js'), F = await import('../src/data/fidelity.js'), { ASSUMES } = await import('../src/engines/path.js');
+  assert.deepEqual(Object.keys(VOTE_GUESSES), ['vote-voter']);
+  const g = VOTE_GUESSES['vote-voter'];
+  assert.equal(g.status, 'guess'); assert.equal(g.by, 'vote'); assert.ok(ENGINES[g.by]); assert.equal(typeof V[g.at], 'number', g.at + ' is an export of vote.js');
+  assert.ok(g.range[0] < g.range[1] && V[g.at] >= g.range[0] && V[g.at] <= g.range[1], 'the value lies in its range');
+  for (const T of [GUESSES, WORLD_GUESSES, TIERS_GUESSES, LISTEN_GUESSES, CIM_GUESSES, F.FAB_GUESSES]) assert.ok(!('vote-voter' in T), 'in no other table');
+  assert.ok(!ASSUMES.includes('vote-voter'));
+  for (const k of [1, 2, 3, 5, 7]) assert.equal(V.voterCost(k), (k + 1) / 2, 'voterCost ' + k + ' unchanged');
 });

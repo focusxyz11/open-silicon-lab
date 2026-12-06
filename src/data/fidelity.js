@@ -194,7 +194,11 @@ export const TIERS_GUESSES = {
   'tiers-hbm-w': GUESS('tiers', 'HBM_W', [0.003, 0.03]),
   /* the path to the second heat sink, under the package (tiers.js R_TWO, 150, three times the top plate's): from the top
      plate's own path (50) to about ten times it; only the eased case leans on it */
-  'tiers-r-two': GUESS('tiers', 'R_TWO', [50, 500])
+  'tiers-r-two': GUESS('tiers', 'R_TWO', [50, 500]),
+  /* the array alone, pJ a bit, when memory is stacked under the logic (tiers.js MEM_CORE, 2; the placement curve placeOf
+     starts from it): from an SRAM macro's read, well under 1 pJ a bit, to a DRAM array's few pJ a bit. The two anchors
+     beside it are facts (hbm-pjbit, hybrid-bond-pjbit); this one is not */
+  'tiers-mem-core': GUESS('tiers', 'MEM_CORE', [0.3, 5])
 };
 
 /* the guesses of the world's model (#731, src/engines/world.js: can a new kind of computer survive long enough to get
@@ -258,6 +262,14 @@ export const FAB_GUESSES = {
   /* the supply a chip made on a desk runs at (fabs.js DESK_VOLTS, 5 V): no source gives the garage chip's. From 3 V to
      15 V, about what the 10 µm logic of the early 1970s ran at */
   'fab-desk-volts': GUESS('machine', 'DESK_VOLTS', [3, 15])
+};
+
+/* the vote engine's own guess (src/engines/vote.js voterCost): what a majority voter costs, in gate uses, grows with the
+   inputs it reads. Beside GUESSES, not in it: not a parameter of the carry (tests/path.test.mjs, #618) */
+export const VOTE_GUESSES = {
+  /* gate uses a voter adds for each input it reads (vote.js VOTER_PER_INPUT, 0.5; voterCost k = (k + 1) / 2): a 3-input
+     majority is 4 two-input NAND gates, or one complex gate, so from a quarter to a whole gate use an input */
+  'vote-voter': GUESS('vote', 'VOTER_PER_INPUT', [0.25, 1])
 };
 
 /* a fork's trait effects computed by an engine, by gene.option (src/engines/arch.js EFFECT, effectFid): the stacked
