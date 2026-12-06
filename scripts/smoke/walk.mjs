@@ -1,18 +1,34 @@
 /* the walk the two explore sections take, one at a desktop's width, one at a phone's */
-import { S } from './shared.mjs';
+import { S, pageOf } from './shared.mjs';
 
 /* the chip world (index.html): your chip's life on the island. The first challenge is played and won, the island
-   grows and says so (the first fixed with one tap), the tracker in the bar moves on; a place opens its three doors in the dock, Look first with a way inside; the pages list every challenge and the plan. */
-export const explore = async (tag, viewport, scheme) => {
-  const { browser3d, base, problems } = S;
-  S.at = tag; const page = await browser3d.newPage({ viewport, colorScheme: scheme, reducedMotion: 'reduce' });
+   grows and says so (the first fixed with one tap), the tracker in the bar moves on; a place opens its three doors in the dock, Look first with a way inside; the pages list every challenge and the plan.
+   The walk is two stretches: on the island (the loop, the first challenge, the worlds and their tries), then deeper
+   (every level in 3D, the dives and the map, the commons, the questions, the frame, the bench, the board), on one page.
+   at says where the walk is: S itself, or a place of its own (at.at) that a section shows while other parts run beside
+   it. (Walked on a page of its own, the deeper stretch opened cold at the 3D switch, which then missed its 25 s on CI.) */
+export const explore = async (tag, viewport, scheme, at = S) => {
+  const page = await walkPage(tag, viewport, scheme, at);
+  await island(page, tag, at); await deeper(page, tag, viewport, scheme, at);
+};
+
+async function walkPage(tag, viewport, scheme, at) {
+  const { browser3d, problems } = S;
+  at.at = tag; const page = await pageOf(browser3d, { viewport, colorScheme: scheme, reducedMotion: 'reduce' }, at);
   /* the software renderer here is slow: pin the quality, so the 3D levels are tested as 3D (the fallback has its own page) */
   await page.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); } catch (e) { /* no storage */ } });
   page.on('pageerror', e => problems.push(tag + ': ' + e.message));
   /* a console error says where the walk was, and for an SVG of negative size, which one it was */
-  page.on('console', m => { if (m.type() !== 'error' || /fonts\.g|net::ERR|WebGL|GPU/.test(m.text())) return; const at = S.at && S.at !== tag ? ' (at ' + S.at.slice(tag.length).trim() + ', ' + page.url().split('#')[1] + ')' : ' (at #' + page.url().split('#')[1] + ')';
+  page.on('console', m => { if (m.type() !== 'error' || /fonts\.g|net::ERR|WebGL|GPU/.test(m.text())) return; const where = at.at && at.at !== tag ? ' (at ' + at.at.slice(tag.length).trim() + ', ' + page.url().split('#')[1] + ')' : ' (at #' + page.url().split('#')[1] + ')';
     const which = /negative value/.test(m.text()) ? page.evaluate(() => [...document.querySelectorAll('svg[viewBox], rect[height^="-"]')].filter(e => e.tagName === 'rect' || +(e.getAttribute('viewBox') || '').split(/[\s,]+/)[3] < 0).slice(0, 2).map(e => { const o = e.closest('svg'), q = o && o.parentElement; return (o && o.getAttribute('class') || 'svg') + ' in ' + (q ? q.tagName.toLowerCase() + '.' + String(q.className).split(' ').join('.') : '?'); }).join('; ')).catch(() => '') : Promise.resolve('');
-    which.then(w => problems.push(tag + ': console' + at + ': ' + m.text() + (w ? ' [' + w + ']' : ''))); });
+    which.then(w => problems.push(tag + ': console' + where + ': ' + m.text() + (w ? ' [' + w + ']' : ''))); });
+  return page;
+}
+
+/* on the island: the bar, the first card, the loop's first places, the first challenge won, the studio's doors; then
+   the pages: a question's, the worlds with their tries, the questions and challenges */
+async function island(page, tag, at) {
+  const { base, problems } = S;
   await page.goto(base + 'index.html#/island');
   /* the structure (docs/reviews/structure.md): no menu; the bar holds the ways in (the island, the Map, your stack), and
      no chip-life steps since #806: the loop is met on the island. Following the chip opens the place where the loop
@@ -134,9 +150,14 @@ export const explore = async (tag, viewport, scheme) => {
     if (before === '' && after === '') problems.push(tag + ': the try says nothing'); }
   await page.evaluate(() => { location.hash = '#/read'; });
   await page.waitForFunction(() => document.querySelectorAll('#page [data-readsec] .qcard').length > 100, null, { timeout: 10000 }).catch(() => problems.push(tag + ': the questions and challenges page is not there'));
+}
+
+/* deeper: every level, the dives and the map, the commons, the questions, the frame, the bench, the board */
+async function deeper(page, tag, viewport, scheme, at) {
+  const { browser3d, base, problems } = S;
   /* every level and the supply map are inside the chip world: a phone's dive, the made chip, the map at the port */
   /* the switch is drawn in 3D on the one stage, in the flat picture's place, with its five names */
-  S.at = tag + ' 3D switch'; await page.evaluate(() => { location.hash = '#/dive/switch'; });
+  at.at = tag + ' 3D switch'; await page.evaluate(() => { location.hash = '#/dive/switch'; });
   await page.waitForFunction(() => document.querySelectorAll('#l3-switch [data-part3]').length === 5 && !document.getElementById('l3-switch').hidden, null, { timeout: 25000 }).catch(() => problems.push(tag + ': the switch did not appear in 3D with its five names'));
   if (await page.evaluate(() => +getComputedStyle(document.getElementById('diveCanvas')).opacity > 0.5)) problems.push(tag + ': the flat switch did not give way to the 3D one');
   await page.click('#l3-switch [data-part3="gate"]').catch(() => problems.push(tag + ': the 3D switch\'s gate cannot be picked'));
@@ -152,7 +173,7 @@ export const explore = async (tag, viewport, scheme) => {
   await page.waitForFunction(() => document.querySelectorAll('#l3-gate [data-part3]').length === 5 && !document.getElementById('l3-gate').hidden, null, { timeout: 25000 }).catch(() => problems.push(tag + ': the gate did not appear as a relief with its five names'));
   /* the energy puzzle's lens on the dive: the whole answer level by level, and a lab at the block as a lever that
      changes the whole trace; closed again so the dive below is as it was */
-  S.at = tag + ' follow the joule';
+  at.at = tag + ' follow the joule';
   await page.click('#diveui .joulebtn').catch(() => problems.push(tag + ': the dive has no Follow the joule'));
   await page.waitForFunction(() => { const j = document.querySelector('#diveui .joule'); return j && !j.hidden && j.querySelectorAll('.jrow').length === 8 && /Gate/.test((j.querySelector('.jrow.here') || {}).textContent || ''); }, null, { timeout: 10000 }).catch(() => problems.push(tag + ': the lens does not show the eight levels with the gate open'));
   await page.evaluate(() => { location.hash = '#/dive/block'; });
@@ -168,7 +189,7 @@ export const explore = async (tag, viewport, scheme) => {
   await page.evaluate(() => { location.hash = '#/dive/atom'; });
   await page.waitForFunction(() => document.querySelectorAll('#l3-atom [data-part3]').length === 4 && !document.getElementById('l3-atom').hidden, null, { timeout: 25000 }).catch(() => problems.push(tag + ': the atom did not appear in 3D with its four names'));
   if (await page.evaluate(() => !document.getElementById('l3-switch').hidden)) problems.push(tag + ': the 3D switch stayed up at the atom');
-  S.at = tag + ' dives and map'; await page.evaluate(() => { location.hash = '#/dive/phone/phone'; });
+  at.at = tag + ' dives and map'; await page.evaluate(() => { location.hash = '#/dive/phone/phone'; });
   /* the way deeper stands on the picture (the frame's way in; the card's own copy waits under Read more) */
   await page.waitForSelector('#diveui .wayin:not([hidden]) .wigo', { timeout: 20000 }).catch(() => problems.push(tag + ': the phone dive did not open with a way deeper'));
   /* the phone itself in 3D, taken apart, with its four names */
@@ -205,7 +226,7 @@ export const explore = async (tag, viewport, scheme) => {
   /* the commons (docs/reviews/community.md): the ledger offers a design that passed its test; one paused tick breaks it;
      the case is kept as yours, with the one link that adds it to the ledger as a new file; the island shows the design
      broken and the case standing guard; and a question can be asked under a question, kept the same way */
-  S.at = tag + ' commons'; await page.evaluate(() => { location.hash = '#/do/break:2026-11-12-design-studio-agent-counter'; });
+  at.at = tag + ' commons'; await page.evaluate(() => { location.hash = '#/do/break:2026-11-12-design-studio-agent-counter'; });
   await page.waitForSelector('#sheet .ticks [data-tick="3"]', { timeout: 20000 }).catch(() => problems.push(tag + ': the break did not open with its ticks'));
   if (await page.$('#sheet .verdict.good')) problems.push(tag + ': the counter looks broken before any case was set');
   await page.click('#sheet [data-tick="3"]').catch(() => {});
@@ -239,31 +260,31 @@ export const explore = async (tag, viewport, scheme) => {
   if (!(await page.$('#sheet .mix .mbar'))) problems.push(tag + ': the build page does not show who makes what');
   if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) problems.push(tag + ': the build page scrolls sideways');
   /* questions stay in the chip world: the questions page and a followed question never send you to the earlier site */
-  S.at = tag + ' ' + '#/questions'; await page.evaluate(() => { location.hash = '#/questions'; });
+  at.at = tag + ' ' + '#/questions'; await page.evaluate(() => { location.hash = '#/questions'; });
   await page.waitForSelector('#page .qcard', { timeout: 10000 }).catch(() => problems.push(tag + ': the questions page shows no questions'));
   if (await page.$('#page .qcard[href*="classic"]')) problems.push(tag + ': a question still leads to the earlier site');
-  S.at = tag + ' ' + '#/ask/think/gate'; await page.evaluate(() => { location.hash = '#/ask/think/gate'; });
+  at.at = tag + ' ' + '#/ask/think/gate'; await page.evaluate(() => { location.hash = '#/ask/think/gate'; });
   await page.waitForSelector('#diveui .dock .trailq', { timeout: 20000 }).catch(() => problems.push(tag + ': following a question did not show its stop in the dive'));
   await page.click('#diveui .dock [data-key="next"]').catch(() => problems.push(tag + ': a stop has no next stop'));
   await page.waitForFunction(() => location.hash === '#/ask/think/switch', null, { timeout: 15000 }).catch(() => problems.push(tag + ': the next stop is not the switch'));
   await page.waitForSelector('#diveui .dock .root2', { timeout: 15000 }).catch(() => problems.push(tag + ': after two stops the question underneath did not show'));
-  S.at = tag + ' ' + '#/challenges'; await page.evaluate(() => { location.hash = '#/challenges'; });
+  at.at = tag + ' ' + '#/challenges'; await page.evaluate(() => { location.hash = '#/challenges'; });
   await page.waitForSelector('#page .stepsec', { timeout: 10000 }).catch(() => {});
   if ((await page.$$('#page #log-challenges ~ .stepsec:not([data-first])')).length !== 6) problems.push(tag + ': the log does not show the five steps\' challenges and the open jobs');
   /* a challenge is played where its level is shown: the card of the factory's line, with the machines behind it */
-  S.at = tag + ' do in place'; await page.evaluate(() => { location.hash = '#/do/quick'; });
+  at.at = tag + ' do in place'; await page.evaluate(() => { location.hash = '#/do/quick'; });
   await page.waitForSelector('#diveui .dock .player', { timeout: 20000 }).catch(() => problems.push(tag + ': a factory challenge is not played in the line\'s card'));
   if (!(await page.evaluate(() => { const c = document.querySelector('#diveui .steps2 [aria-current]'); return c && c.dataset.step === 'deposit'; }))) problems.push(tag + ': the challenge is not played at its own level');
   if ((await page.getAttribute('#diveui .modes3 [aria-selected="true"]', 'data-mode').catch(() => '')) !== 'do') problems.push(tag + ': a challenge in the card is not under Do');
   await page.click('#diveui .modes3 [data-mode="look"]').catch(() => {});
   if (await page.$('#diveui .dock .player')) problems.push(tag + ': Look does not lead back from a challenge to the story');
-  S.at = tag + ' ' + '#/build'; await page.evaluate(() => { location.hash = '#/build'; });
+  at.at = tag + ' ' + '#/build'; await page.evaluate(() => { location.hash = '#/build'; });
   await page.waitForSelector('#sheet .tree [data-piece]', { timeout: 10000 }).catch(() => problems.push(tag + ': the build page has no plan'));
   /* inside a chip there is one way down, the dive; the layers of the chip as made are the same levels, along the loop */
-  S.at = tag + ' ' + '#/dive/block'; await page.evaluate(() => { location.hash = '#/dive/block'; });
+  at.at = tag + ' ' + '#/dive/block'; await page.evaluate(() => { location.hash = '#/dive/block'; });
   await page.waitForFunction(() => { const c = document.querySelector('#diveui .rail2 [aria-current]'); return c && c.dataset.rail === 'block'; }, null, { timeout: 15000 }).catch(() => problems.push(tag + ': the dive did not open at the block'));
   /* along (no longer in the bar, #806): the block as made, the stack's row of wires, is the same level at Make */
-  S.at = tag + ' ' + '#/chip/1/build'; await page.evaluate(() => { location.hash = '#/chip/1/build'; });
+  at.at = tag + ' ' + '#/chip/1/build'; await page.evaluate(() => { location.hash = '#/chip/1/build'; });
   await page.waitForFunction(() => location.hash === '#/chip/1/build' && /Wires/.test((document.querySelector('#chipui .dock') || {}).textContent || ''), null, { timeout: 15000 }).catch(() => {});
   /* the frame: the rail, Look · Do · Ask from the atlas */
   if (!/Wires/.test(await page.textContent('#chipui .dock').catch(() => ''))) problems.push(tag + ': turning to made does not name the step that made this layer');
@@ -281,16 +302,24 @@ export const explore = async (tag, viewport, scheme) => {
       if (q1 && q1.textContent !== q && document.querySelectorAll('#chipui .dock .qlcard').length === 1) return true;
       const other = [...document.querySelectorAll('#chipui .mark3:not([aria-pressed="true"])')].find(x => !x.hidden); if (other) other.click(); return false; }, q0, { timeout: 15000, polling: 500 })
       .catch(() => problems.push(tag + ': tapping another mark does not show its question alone')); }
-  await page.click('#chipui .dock [data-mode="look"]').catch(() => {});
+  /* back to Look: the card's own button, once it shows; on a phone the card is folded to a peek, where it stays hidden
+     (so a click on it would only wait out its time) */
+  await page.waitForFunction(() => { const b = document.querySelector('#chipui .dock [data-mode="look"]'), w = document.querySelector('#chipui .dockwrap');
+    return !!(b && b.offsetParent) || !!(w && w.classList.contains('peek')); }, null, { timeout: 15000, polling: 250 }).catch(() => {});
+  { const b = await page.$('#chipui .dock [data-mode="look"]'); if (b && await b.isVisible()) await b.click().catch(() => {}); }
   /* the flat dive in the frame: the rail follows it down, and the Turn leads to the same level as made */
-  S.at = tag + ' ' + '#/dive/gate'; await page.evaluate(() => { location.hash = '#/dive/gate'; });
+  at.at = tag + ' ' + '#/dive/gate'; await page.evaluate(() => { location.hash = '#/dive/gate'; });
   await page.waitForFunction(() => { const c = document.querySelector('#diveui .rail2 [aria-current]'); return c && c.dataset.rail === 'gate'; }, null, { timeout: 15000 }).catch(() => problems.push(tag + ': the dive did not open at the gate'));
   await page.click('#diveui .wayin:not([hidden]) .wigo[data-divego]').catch(() => problems.push(tag + ': no way deeper in the dive'));
   await page.waitForFunction(() => { const c = document.querySelector('#diveui .rail2 [aria-current]'); return c && c.dataset.rail === 'switch'; }, null, { timeout: 15000 }).catch(() => problems.push(tag + ': going deeper in the dive did not reach the switch'));
   /* along from the dive with the keys: ← three times, Use → Ship → Test → Make, the switch carried past the stages
      where it is not drawn and picked up again at Make (src/engines/way.js alongStep, carryOf) */
-  await page.waitForFunction(() => { if (location.hash !== '#/chip/3/build' && !document.activeElement.closest('input, textarea, select')) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }));
-    return location.hash === '#/chip/3/build'; }, null, { timeout: 30000, polling: 2500 }).catch(() => problems.push(tag + ': no way along the loop from the dive (← to Make)'));
+  /* a key is pressed again once the last one has moved the address on (or, if it was lost, after 2.5 s): each press is
+     one stage back from where the address is, so a quicker one never goes past Make */
+  await page.waitForFunction(() => { const k = window.oslAlongKey || (window.oslAlongKey = { h: '', t: -1e9 });
+    if (location.hash !== '#/chip/3/build' && !document.activeElement.closest('input, textarea, select') && (location.hash !== k.h || performance.now() - k.t > 2500)) {
+      k.h = location.hash; k.t = performance.now(); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true })); }
+    return location.hash === '#/chip/3/build'; }, null, { timeout: 30000, polling: 250 }).catch(() => problems.push(tag + ': no way along the loop from the dive (← to Make)'));
   await page.waitForFunction(() => location.hash === '#/chip/3/build' && /Etch/.test((document.querySelector('#chipui .dock') || {}).textContent || ''), null, { timeout: 15000 }).catch(() => problems.push(tag + ': turning the switch to made did not open its layer as made'));
   /* and from the layer as made, its step on the factory's line (in the card's rest: Read more, or the sheet opened) */
   await page.waitForFunction(() => { const a = document.querySelector('#chipui .dock a[href="#/line/etch"]'); if (a && a.offsetParent) return true;
@@ -303,7 +332,7 @@ export const explore = async (tag, viewport, scheme) => {
   await page.click('#diveui .wayon:not([hidden]) .wogo[data-divego]').catch(() => problems.push(tag + ': no next step on the line'));
   await page.waitForFunction(() => { const c = document.querySelector('#diveui .steps2 [aria-current]'); return c && c.dataset.step === 'implant'; }, null, { timeout: 20000 }).catch(() => problems.push(tag + ': the next step on the line is not implanting'));
   /* the bench: a design written in the dock, checked, won */
-  S.at = tag + ' ' + '#/bench/logic/half'; await page.evaluate(() => { location.hash = '#/bench/logic/half'; });
+  at.at = tag + ' ' + '#/bench/logic/half'; await page.evaluate(() => { location.hash = '#/bench/logic/half'; });
   await page.waitForSelector('#diveui .dock .player [data-write], #diveui .dock #chCode', { timeout: 15000 }).catch(() => problems.push(tag + ': the bench did not open the design'));
   await page.click('#diveui .dock [data-write]', { timeout: 3000 }).catch(() => {});   /* the half adder opens for tapping; write it instead */
   await page.fill('#diveui .dock #chCode', 'sum = a ^ b;\ncarry = a & b;').catch(() => {});
@@ -312,15 +341,28 @@ export const explore = async (tag, viewport, scheme) => {
   /* what design really is, in each step's card (src/v2/studio-look.js): timing at the gates, the factory's rules on the tile,
      the masks against the process's own; each poll goes to the step again, in case the card was drawn anew */
   for (const [step, sel, n] of [['gates', '.sl-bar', 1], ['layout', '.sl-rules li', 7], ['masks', '.sl-masks .sl-m', 34]]) {
-    S.at = tag + ' ' + '#/bench/' + step;
+    at.at = tag + ' ' + '#/bench/' + step;
     await page.waitForFunction(([s, q, k]) => { if (location.hash !== '#/bench/' + s) location.hash = '#/bench/' + s;
       const c = document.querySelector('#diveui .dock .sl[data-studio="' + s + '"]'); return !!c && c.querySelectorAll(q).length >= k; }, [step, sel, n], { timeout: 20000, polling: 500 })
       .catch(() => problems.push(tag + ': the ' + step + ' card does not show what its engine says of your design'));
   }
+  /* the board: a story drives the scene; a prediction comes before the live number moves */
+  at.at = tag + ' ' + '#/board'; await page.evaluate(() => { location.hash = '#/board'; });
+  await page.waitForSelector('#boardui .dock .line', { timeout: 15000 }).catch(() => problems.push(tag + ': the board did not open'));
+  for (const i of [1, 2, 3]) await page.click('#boardui .dock [data-go="' + i + '"]').catch(() => problems.push(tag + ': no step ' + i + ' on the board'));
+  if (!(await page.$('#boardui .dock [data-guess]'))) problems.push(tag + ': the board asks for no prediction');
+  await page.click('#boardui .dock [data-guess="b"]').catch(() => {});
+  const before = await page.textContent('#boardui .dock [data-live]').catch(() => '');
+  await page.click('#boardui .dock [data-live]').catch(() => {});
+  if (before === await page.textContent('#boardui .dock [data-live]').catch(() => '')) problems.push(tag + ': the live number does not move');
+  if (await page.$eval('#boardui .goal2', el => el.hidden).catch(() => true)) problems.push(tag + ': the goal does not show while the number moves');
+  if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) problems.push(tag + ': the page scrolls sideways');
+  /* done with this page: the bench below opens one of its own, so no more than one of the walk's pages is open */
+  await page.close();
   /* the bench as a live design (#265, #268): a first visit names every piece of the computer readably and says the design is
      the lab's example; a design changed at describe is followed by the check, the gates and the layout */
-  { const btag = tag + ' bench', bp = await browser3d.newPage({ viewport, colorScheme: scheme, reducedMotion: 'reduce' }); bp.on('pageerror', e => problems.push(btag + ': ' + e.message));
-    S.at = btag; await bp.goto(base + 'index.html#/bench/need');
+  { const btag = tag + ' bench', bp = await pageOf(browser3d, { viewport, colorScheme: scheme, reducedMotion: 'reduce' }, at); bp.on('pageerror', e => problems.push(btag + ': ' + e.message));
+    at.at = btag; await bp.goto(base + 'index.html#/bench/need');
     await bp.waitForFunction(() => document.querySelectorAll('.bsurf .bk-tree .bk-node').length >= 17, null, { timeout: 60000 }).catch(() => problems.push(btag + ': the job does not show the community\'s computer'));
     const small = await bp.evaluate(() => [...document.querySelectorAll('.bsurf .bk-nm')].filter(n => parseFloat(getComputedStyle(n).fontSize) < 10 || !n.textContent.trim() || n.getBoundingClientRect().width < 8).length);
     if (small) problems.push(btag + ': ' + small + ' names in the job\'s tree are not readable');
@@ -338,16 +380,5 @@ export const explore = async (tag, viewport, scheme) => {
     await follows('#/bench/gates', '.bsurf .bk-gates .bk-g:nth-of-type(4)', 'the gates do not follow the design written at describe');
     await follows('#/bench/layout', '.bsurf .bk-layout [data-bk-cell="3"]', 'the layout does not follow the design written at describe');
     await bp.close(); }
-  /* the board: a story drives the scene; a prediction comes before the live number moves */
-  S.at = tag + ' ' + '#/board'; await page.evaluate(() => { location.hash = '#/board'; });
-  await page.waitForSelector('#boardui .dock .line', { timeout: 15000 }).catch(() => problems.push(tag + ': the board did not open'));
-  for (const i of [1, 2, 3]) await page.click('#boardui .dock [data-go="' + i + '"]').catch(() => problems.push(tag + ': no step ' + i + ' on the board'));
-  if (!(await page.$('#boardui .dock [data-guess]'))) problems.push(tag + ': the board asks for no prediction');
-  await page.click('#boardui .dock [data-guess="b"]').catch(() => {});
-  const before = await page.textContent('#boardui .dock [data-live]').catch(() => '');
-  await page.click('#boardui .dock [data-live]').catch(() => {});
-  if (before === await page.textContent('#boardui .dock [data-live]').catch(() => '')) problems.push(tag + ': the live number does not move');
-  if (await page.$eval('#boardui .goal2', el => el.hidden).catch(() => true)) problems.push(tag + ': the goal does not show while the number moves');
-  if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) problems.push(tag + ': the page scrolls sideways');
-  await page.close();
-};
+}
+
