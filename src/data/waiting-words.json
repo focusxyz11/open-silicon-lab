@@ -1,5 +1,5 @@
 {
- "why": "Words whose content the chip world does not show yet: from the earlier site (retired 2026-11, kept on the branch claude/before-retire-2026-11), and a lens's own form at a level where that lens no longer lives. They wait here for a view, so nothing is lost; tests/i18n.test.mjs does not count them as unused. Move a word out of this list when a view shows it; delete it if it will never be shown.",
+ "why": "Words whose content the chip world does not show yet: from the earlier site (retired 2026-11, kept on the branch claude/before-retire-2026-11), and a lens's own form at a level where that lens no longer lives. They wait here for a view, so nothing is lost; tests/i18n.test.mjs does not count them as unused. Move a word out of this list when a view shows it; delete it if it will never be shown. Words under \"words\" (since 6 December 2026, #981) keep every language's text, out of the live files: key, then language, then value; \"keys\" only names words still in src/i18n/en/. To show one again, put its texts back in src/i18n/<lang>/ and remove it here.",
  "groups": {
   "build": "the community plan's panel words",
   "core": "a tiny core running its program",
@@ -424,23 +424,6 @@
   "fab.inspect.text.compared",
   "fab.inspect.text.found",
   "fab.inspect.text.miss",
-  "hd.first.skip",
-  "hd.first.a.q",
-  "hd.first.a.hint",
-  "hd.first.a.rule",
-  "hd.first.a.phone",
-  "hd.first.a.chip",
-  "hd.first.a.block",
-  "hd.first.a.cell",
-  "hd.first.a.switch",
-  "hd.first.a.atoms",
-  "hd.first.a.phone.s",
-  "hd.first.a.chip.s",
-  "hd.first.a.block.s",
-  "hd.first.a.cell.s",
-  "hd.first.a.switch.s",
-  "hd.first.a.atoms.s",
-  "hd.first.a.of",
   "hd.ch.gate",
   "hd.ch.fit",
   "hd.ch.job",
@@ -453,15 +436,7 @@
   "hd.ch.eras",
   "hd.ch.arr",
   "hd.ch.keep",
-  "hd.chm.done",
-  "hd.toast.done",
-  "hd.rail.chals",
-  "hd.rail.all",
-  "hd.land.title",
-  "hd.land.line",
-  "hd.a.status",
   "hd.mo.try",
-  "hd.play",
   "hd.mo.gate.q",
   "hd.mo.gate.lead",
   "hd.mo.gate.no",
@@ -483,40 +458,8 @@
   "hd.mo.light.euv.v",
   "hd.mo.light.euv.d",
   "hd.hint.moment",
-  "hd.cq.k",
-  "hd.cq.skip",
-  "hd.cq.fit",
-  "hd.cq.fit.aria",
-  "hd.cq.every",
-  "hd.cq.every1",
-  "hd.cq.fit.over",
-  "hd.cq.fit.under",
-  "hd.cq.fit.yes.v",
-  "hd.cq.fit.yes",
-  "hd.cq.knee",
-  "hd.cq.knee.b",
-  "hd.cq.knee.no",
-  "hd.cq.knee.yes.v",
-  "hd.cq.knee.yes",
-  "hd.cq.guess",
-  "hd.cq.guess.seen",
-  "hd.cq.guess.b",
-  "hd.cq.guess.tap",
-  "hd.cq.guess.yours",
-  "hd.cq.guess.out",
-  "hd.cq.guess.v1",
-  "hd.cq.guess.v2",
-  "hd.cq.guess.v3",
-  "hd.cq.guess.v4",
-  "hd.cq.done.k",
-  "hd.chart.guess",
-  "hd.arch.ch.q",
-  "hd.arch.ch.done",
   "hd.arr.found",
-  "hd.w.switch.lab",
   "hd.w.memory.lab",
-  "hd.w.power.lab",
-  "hd.w.cost.lab",
   "hd.w.power.reveal",
   "hd.w.power.guess",
   "hd.w.power.out",
@@ -525,7 +468,419 @@
   "hd.w.power.near",
   "hd.s.pguess",
   "hd.power.drag",
-  "hd.w.power.guessq",
-  "hd.card.power.guess"
- ]
+  "hd.w.power.guessq"
+ ],
+ "words": {
+  "hd.play": {
+   "en": "Play it for real",
+   "zh": "动手玩完整版",
+   "fr": "Jouer pour de vrai",
+   "es": "Juega de verdad"
+  },
+  "hd.wall.switch.phys": {
+   "en": "Physics: <i>kT/q</i> × <em>ln</em> 10 (<i>k</i> Boltzmann's constant, <i>T</i> the temperature, <i>q</i> an electron's charge), about 60 <em>mV</em> for each tenfold at room temperature",
+   "zh": "物理：<i>kT/q</i> × <em>ln</em> 10（<i>k</i> 为玻尔兹曼常数，<i>T</i> 为温度，<i>q</i> 为电子电荷），室温下每十倍约 60 毫伏",
+   "fr": "Physique : <i>kT/q</i> × <em>ln</em> 10 (<i>k</i> la constante de Boltzmann, <i>T</i> la température, <i>q</i> la charge d’un électron), environ 60 <em>mV</em> par facteur dix à température ambiante",
+   "es": "Física: <i>kT/q</i> × <em>ln</em> 10 (<i>k</i> la constante de Boltzmann, <i>T</i> la temperatura, <i>q</i> la carga de un electrón), unos 60 <em>mV</em> por cada factor de diez a temperatura ambiente"
+  },
+  "hd.w.switch.lab": {
+   "en": "Too hot for silicon",
+   "zh": "热到硅受不了",
+   "fr": "Trop chaud pour le silicium",
+   "es": "Demasiado caliente para el silicio"
+  },
+  "hd.w.power.lab": {
+   "en": "Jevons’ bet: does a better chip save energy?",
+   "zh": "杰文斯的赌注：更好的芯片省电吗？",
+   "fr": "Le pari de Jevons : une meilleure puce économise-t-elle l’énergie ?",
+   "es": "La apuesta de Jevons: ¿un chip mejor ahorra energía?"
+  },
+  "hd.w.cost.oa": {
+   "en": "<b>1 try</b> The squares are the price of one design, generation by generation, drawn to scale.",
+   "zh": "<b>1 次尝试</b> 这些方块是一代代设计一颗芯片的价格，按比例绘制。",
+   "fr": "<b>1 essai</b> Les carrés représentent le prix d’une conception, génération par génération, à l’échelle.",
+   "es": "<b>1 intento</b> Los cuadrados son el precio de un diseño, generación a generación, dibujados a escala."
+  },
+  "hd.w.cost.ob": {
+   "en": "<b>About 100,000 tries</b> Each dot is one run of 1,000 finished chips on an open process (worked out from the two prices). The chips are far simpler, but that is a hundred thousand chances to learn something.",
+   "zh": "<b>约 10 万次尝试</b> 每个点是在开放工艺上的一次流片，得到 1,000 颗成品芯片（由两个价格算出）。这些芯片要简单得多，但那是十万次学到东西的机会。",
+   "fr": "<b>Environ 100 000 essais</b> Chaque point est une série de 1 000 puces finies sur un procédé ouvert (calculé à partir des deux prix). Les puces sont bien plus simples, mais cela fait cent mille occasions d’apprendre quelque chose.",
+   "es": "<b>Unos 100.000 intentos</b> Cada punto es una tirada de 1.000 chips terminados en un proceso abierto (calculado a partir de los dos precios). Los chips son mucho más sencillos, pero son cien mil ocasiones de aprender algo."
+  },
+  "hd.w.cost.lab": {
+   "en": "Moore’s bet: the cheapest part",
+   "zh": "摩尔的赌注：最便宜的零件",
+   "fr": "Le pari de Moore : la pièce la moins chère",
+   "es": "La apuesta de Moore: la pieza más barata"
+  },
+  "hd.arch.d": {
+   "en": "A computer is transistors arranged into gates, gates into blocks, blocks into a machine. The walls are problems of that arrangement, so people are trying other ones.",
+   "zh": "计算机就是由晶体管排成逻辑门，门排成模块，模块排成机器。那些墙正是这种排布带来的问题，所以人们在尝试别的排法。",
+   "fr": "Un ordinateur, ce sont des transistors agencés en portes, des portes en blocs, des blocs en machine. Les murs sont des problèmes de cet agencement, alors on en essaie d’autres.",
+   "es": "Un ordenador son transistores organizados en puertas lógicas, las puertas en bloques y los bloques en una máquina. Los muros son problemas de esa disposición, así que se están probando otras."
+  },
+  "hd.arch.ch.q": {
+   "en": "Find the arrangements where a number never travels at all.",
+   "zh": "找出那些数字根本不用跑的排布。",
+   "fr": "Trouvez les agencements où un nombre ne voyage jamais.",
+   "es": "Encuentra las disposiciones en las que un número no viaja nunca."
+  },
+  "hd.arch.ch.done": {
+   "en": "Both found.",
+   "zh": "两个都找到了。",
+   "fr": "Vous les avez trouvés tous les deux.",
+   "es": "Encontradas las dos."
+  },
+  "hd.mach.d": {
+   "en": "Fifty years of doubling gave everyone the same computer, better every two years. The lab is betting that next there will be no standard computer: each need gets a machine put together from blocks everyone shares.",
+   "zh": "五十年的翻倍给了每个人同一台计算机，每两年好上一截。实验室押注的是：接下来不再有标准计算机，每个需求都有一台用人人共享的模块拼出来的机器。",
+   "fr": "Cinquante ans de doublements ont donné à tout le monde le même ordinateur, meilleur tous les deux ans. Le pari du labo : demain, plus d’ordinateur standard, mais pour chaque besoin une machine assemblée à partir de blocs que tout le monde partage.",
+   "es": "Cincuenta años de duplicaciones dieron a todos el mismo ordenador, mejor cada dos años. La apuesta del laboratorio es que lo siguiente no será un ordenador estándar: cada necesidad tendrá una máquina montada con bloques que todos comparten."
+  },
+  "hd.isle.d": {
+   "en": "Everything on this chip stands on one ladder of seven rungs, each made of the one below: switches make gates, gates make blocks, blocks make a chip, chips make a machine, and a machine runs a mind, a small network that answers. The lab is that ladder, and it is yours to rebuild.",
+   "zh": "这颗芯片上的一切，都立在同一架七级梯子上，每一级都由它下面的一级构成：开关组成门，门组成模块，模块组成芯片，芯片组成机器，机器运行一个“心智”，也就是一个会作答的小网络。实验室就是这架梯子，由你来重新搭建。",
+   "fr": "Tout ce qui se trouve sur cette puce repose sur une même échelle de sept barreaux, chacun fait de celui du dessous : des interrupteurs font des portes, des portes font des blocs, des blocs font une puce, des puces font une machine, et une machine fait tourner un esprit, un petit réseau qui répond. Le labo est cette échelle, et c’est à vous de la reconstruire.",
+   "es": "Todo lo que hay en este chip se apoya en una sola escalera de siete peldaños, cada uno hecho del de abajo: los interruptores forman puertas, las puertas forman bloques, los bloques forman un chip, los chips forman una máquina, y una máquina hace funcionar una mente, una pequeña red que responde. El laboratorio es esa escalera, y es tuya: puedes reconstruirla."
+  },
+  "hd.chm.done": {
+   "en": "Done",
+   "zh": "已完成",
+   "fr": "Fait",
+   "es": "Hecho"
+  },
+  "hd.next.d": {
+   "en": "Fifty years of shrinking put about 146 million times more transistors on a chip. The room left now is in energy, not size. Moving one bit from memory on another chip costs about 40 picojoules on a 45 nm chip; the least physics allows for a bit is about 3 zeptojoules, some 14 billion times less.",
+   "zh": "五十年的微缩，让一颗芯片上的晶体管增加到约 1.46 亿倍。如今剩下的空间在能量上，而不在尺寸上。在 45 纳米芯片上，从另一颗芯片的内存里搬一个比特约需 40 皮焦；物理允许的最低值约为 3 仄焦，少了约 140 亿倍。",
+   "fr": "Cinquante ans de miniaturisation ont mis environ 146 millions de fois plus de transistors sur une puce. La place qui reste est dans l’énergie, plus dans la taille. Déplacer un bit depuis la mémoire d’une autre puce coûte environ 40 picojoules sur une puce de 45 nm ; le minimum que la physique permet pour un bit est d’environ 3 zeptojoules, quelque 14 milliards de fois moins.",
+   "es": "Cincuenta años de miniaturización pusieron unos 146 millones de veces más transistores en un chip. El margen que queda está en la energía, no en el tamaño. Mover un bit desde la memoria de otro chip cuesta unos 40 picojulios en un chip de 45 nm; lo mínimo que la física permite para un bit son unos 3 zeptojulios, unos 14.000 millones de veces menos."
+  },
+  "hd.rail.chals": {
+   "en": "Challenges <b>{n}</b> of {of}",
+   "zh": "挑战 <b>{n}</b> / {of}",
+   "fr": "Défis <b>{n}</b> sur {of}",
+   "es": "Retos <b>{n}</b> de {of}"
+  },
+  "hd.cq.k": {
+   "en": "A question on the curve",
+   "zh": "曲线上的一个问题",
+   "fr": "Une question sur la courbe",
+   "es": "Una pregunta sobre la curva"
+  },
+  "hd.cq.skip": {
+   "en": "another ›",
+   "zh": "换一个 ›",
+   "fr": "une autre ›",
+   "es": "otra ›"
+  },
+  "hd.cq.fit": {
+   "en": "In 1965 Gordon Moore guessed the count would double <b>every year</b>. The red line is that pace. Drag it until it runs through the chips.",
+   "zh": "1965 年，戈登·摩尔猜测，芯片上的晶体管数量会<b>每年</b>翻一倍。红线就是这个节奏。拖动它，让它穿过这些芯片。",
+   "fr": "En 1965, Gordon Moore prévoyait que le nombre doublerait <b>chaque année</b>. La ligne rouge suit ce rythme. Faites-la glisser jusqu’à ce qu’elle passe par les puces.",
+   "es": "En 1965, Gordon Moore aventuró que el número de transistores se duplicaría <b>cada año</b>. La línea roja va a ese ritmo. Arrástrala hasta que pase por los chips."
+  },
+  "hd.cq.fit.aria": {
+   "en": "How many years for each doubling",
+   "zh": "每翻一倍需要几年",
+   "fr": "Combien d’années pour chaque doublement",
+   "es": "Cuántos años para cada duplicación"
+  },
+  "hd.cq.every": {
+   "en": "twice every {n} years",
+   "zh": "每 {n} 年翻一倍",
+   "fr": "deux fois plus tous les {n} ans",
+   "es": "el doble cada {n} años"
+  },
+  "hd.cq.every1": {
+   "en": "twice every year",
+   "zh": "每年翻一倍",
+   "fr": "deux fois plus chaque année",
+   "es": "el doble cada año"
+  },
+  "hd.cq.fit.over": {
+   "en": "At this pace a chip of 2026 would hold {x} times too many.",
+   "zh": "按这个节奏，2026 年的芯片装的晶体管会是实际的 {x} 倍。",
+   "fr": "À ce rythme, une puce de 2026 en aurait {x} fois trop.",
+   "es": "A este ritmo, un chip de 2026 tendría {x} veces más de los que tiene."
+  },
+  "hd.cq.fit.under": {
+   "en": "At this pace a chip of 2026 would hold {x} times too few.",
+   "zh": "按这个节奏，2026 年的芯片装的晶体管会比实际少 {x} 倍。",
+   "fr": "À ce rythme, une puce de 2026 en aurait {x} fois trop peu.",
+   "es": "A este ritmo, un chip de 2026 tendría {x} veces menos de los que tiene."
+  },
+  "hd.cq.fit.yes.v": {
+   "en": "Every two years.",
+   "zh": "每两年。",
+   "fr": "Tous les deux ans.",
+   "es": "Cada dos años."
+  },
+  "hd.cq.fit.yes": {
+   "en": "The pace Moore settled on in 1975, and chips kept to it for forty years: a rule people planned by, not a law of nature.",
+   "zh": "这是摩尔在 1975 年改定的节奏，芯片按它走了四十年。它是人们用来做规划的规则，而不是自然定律。",
+   "fr": "C’est le rythme que Moore a retenu en 1975, et les puces s’y sont tenues pendant quarante ans : une règle sur laquelle on planifiait, pas une loi de la nature.",
+   "es": "Es el ritmo que Moore fijó en 1975, y los chips lo mantuvieron durante cuarenta años: una regla con la que se planificaba, no una ley de la naturaleza."
+  },
+  "hd.cq.knee": {
+   "en": "Faster transistors also gave a faster clock, the beat a chip works to. Add the clock: in which year did it stop climbing? Tap that year.",
+   "zh": "更快的晶体管也带来了更高的主频，也就是芯片工作的节拍。把主频加上来：它在哪一年不再上升？点那一年。",
+   "fr": "Des transistors plus rapides donnaient aussi une horloge plus rapide, le battement au rythme duquel une puce travaille. Ajoutez l’horloge : en quelle année a-t-elle cessé de monter ? Touchez cette année-là.",
+   "es": "Los transistores más rápidos daban también un reloj más rápido, el pulso al que trabaja un chip. Añade el reloj: ¿en qué año dejó de subir? Toca ese año."
+  },
+  "hd.cq.knee.b": {
+   "en": "Add the clock",
+   "zh": "加上主频",
+   "fr": "Ajouter l’horloge",
+   "es": "Añadir el reloj"
+  },
+  "hd.cq.knee.no": {
+   "en": "Not there. Look for where the red rings stop rising while the transistors go on.",
+   "zh": "不是这里。找一找红圈不再上升、而晶体管还在增加的地方。",
+   "fr": "Pas ici. Cherchez où les anneaux rouges cessent de monter alors que les transistors continuent.",
+   "es": "Ahí no. Busca dónde dejan de subir los anillos rojos mientras los transistores siguen creciendo."
+  },
+  "hd.cq.knee.yes.v": {
+   "en": "Around 2004.",
+   "zh": "大约 2004 年。",
+   "fr": "Vers 2004.",
+   "es": "Hacia 2004."
+  },
+  "hd.cq.knee.yes": {
+   "en": "At about 3.8 GHz the chip got too hot to cool. The extra transistors went into more cores instead, each running one or more threads: add the threads to see them rise.",
+   "zh": "主频到了约 3.8 GHz，芯片就热得散不掉了。多出来的晶体管转而变成更多核心，每个核心运行一个或多个线程：把线程加上来，看它们往上走。",
+   "fr": "Vers 3,8 GHz, la puce chauffait trop pour être refroidie. Les transistors supplémentaires sont devenus d’autres cœurs, chacun exécutant un ou plusieurs fils d’exécution : ajoutez les fils pour les voir monter.",
+   "es": "Hacia los 3,8 GHz, el chip se calentaba demasiado para poder refrigerarlo. Los transistores de más pasaron a ser más núcleos, cada uno con uno o más hilos: añade los hilos para ver cómo suben."
+  },
+  "hd.cq.guess": {
+   "en": "Last one: how many transistors will one processor hold in 2026? Guess before you get there.",
+   "zh": "最后一题：到 2026 年，一颗处理器能装下多少个晶体管？走到那里之前先猜一猜。",
+   "fr": "Dernière question : combien de transistors contiendra un processeur en 2026 ? Devinez avant d’y arriver.",
+   "es": "La última: ¿cuántos transistores tendrá un procesador en 2026? Haz tu apuesta antes de llegar."
+  },
+  "hd.cq.guess.seen": {
+   "en": "You have already seen 2026. Next time, guess before you get there.",
+   "zh": "你已经看过 2026 年了。下次走到那里之前先猜一猜。",
+   "fr": "Vous avez déjà vu 2026. La prochaine fois, devinez avant d’y arriver.",
+   "es": "Ya has visto 2026. La próxima vez, haz tu apuesta antes de llegar."
+  },
+  "hd.cq.guess.b": {
+   "en": "Make my guess",
+   "zh": "我来猜",
+   "fr": "Faire mon estimation",
+   "es": "Hacer mi apuesta"
+  },
+  "hd.cq.guess.tap": {
+   "en": "Now tap the chart at your number",
+   "zh": "现在在图上点出你猜的数字",
+   "fr": "Touchez maintenant le graphique à la hauteur de votre nombre",
+   "es": "Ahora toca en el gráfico la cifra que crees"
+  },
+  "hd.cq.guess.yours": {
+   "en": "Your guess: <b>{n}</b>. Now go on to 2026.",
+   "zh": "你的猜测：<b>{n}</b>。现在继续走到 2026 年。",
+   "fr": "Votre estimation : <b>{n}</b>. Continuez jusqu’en 2026.",
+   "es": "Tu apuesta: <b>{n}</b>. Ahora sigue hasta 2026."
+  },
+  "hd.cq.guess.out": {
+   "en": "You guessed {n}; one graphics processor of 2026 holds 336 billion, on two dies. {verdict}",
+   "zh": "你猜的是 {n}；2026 年的一颗图形处理器有 3360 亿个，分布在两颗裸片上。{verdict}",
+   "fr": "Vous aviez dit {n} ; un processeur graphique de 2026 en contient 336 milliards, sur deux puces. {verdict}",
+   "es": "Dijiste {n}; un procesador gráfico de 2026 tiene 336.000 millones, en dos chips. {verdict}"
+  },
+  "hd.cq.guess.v1": {
+   "en": "Within a factor of two: you think in doublings.",
+   "zh": "相差不到两倍：你已经在用翻倍思考了。",
+   "fr": "À un facteur deux près : vous raisonnez en doublements.",
+   "es": "Te quedaste a menos de un factor dos: piensas en duplicaciones."
+  },
+  "hd.cq.guess.v2": {
+   "en": "Off by {x} times: close, for something that doubles.",
+   "zh": "差了 {x} 倍：对于不断翻倍的东西来说，已经很接近了。",
+   "fr": "{x} fois d’écart : c’est proche, pour quelque chose qui double.",
+   "es": "Te desviaste {x} veces: es estar cerca, para algo que se duplica."
+  },
+  "hd.cq.guess.v3": {
+   "en": "{x} times too low. Almost everyone guesses low: doubling outruns what we can picture.",
+   "zh": "低了 {x} 倍。几乎人人都猜低：翻倍的速度超出了我们的想象。",
+   "fr": "{x} fois trop bas. Presque tout le monde sous-estime : le doublement dépasse ce qu’on peut se représenter.",
+   "es": "{x} veces por debajo. Casi todo el mundo se queda corto: las duplicaciones van más deprisa de lo que podemos imaginar."
+  },
+  "hd.cq.guess.v4": {
+   "en": "{x} times too high. Even the largest chip there is, a whole wafer made into one, holds about 4 trillion.",
+   "zh": "高了 {x} 倍。就连现有最大的芯片（用一整片晶圆做成的一颗）也只有约 4 万亿个。",
+   "fr": "{x} fois trop haut. Même la plus grande puce qui existe, une plaquette entière transformée en une seule puce, en contient environ 4 000 milliards.",
+   "es": "{x} veces por encima. Incluso el chip más grande que existe, una oblea entera convertida en un solo chip, tiene unos 4 billones."
+  },
+  "hd.cq.done.k": {
+   "en": "The curve, answered",
+   "zh": "曲线的答案",
+   "fr": "La courbe, résolue",
+   "es": "La curva, resuelta"
+  },
+  "hd.toast.done": {
+   "en": "Challenge {n} of {of}",
+   "zh": "挑战 {n} / {of}",
+   "fr": "Défi {n} sur {of}",
+   "es": "Reto {n} de {of}"
+  },
+  "hd.chart.guess": {
+   "en": "your guess",
+   "zh": "你的猜测",
+   "fr": "votre estimation",
+   "es": "tu apuesta"
+  },
+  "hd.eras.d": {
+   "en": "The fifty years were not one way of building a computer. Each time a wall came close, the extra transistors were spent differently.",
+   "zh": "这五十年并不是只有一种造计算机的办法。每当一堵墙逼近，多出来的晶体管就换了一种用法。",
+   "fr": "Ces cinquante ans n’ont pas connu qu’une seule façon de construire un ordinateur. Chaque fois qu’un mur approchait, les transistors supplémentaires ont été employés autrement.",
+   "es": "En estos cincuenta años no hubo una sola manera de construir un ordenador. Cada vez que se acercaba un muro, los transistores de más se gastaban de otra forma."
+  },
+  "hd.a.title": {
+   "en": "The rest of the page is <em>this chip</em>",
+   "zh": "这一页剩下的部分就是<em>这颗芯片</em>",
+   "fr": "Le reste de la page, c’est <em>cette puce</em>",
+   "es": "El resto de la página es <em>este chip</em>"
+  },
+  "hd.a.status": {
+   "en": "OSL-1 · rev 2026-11 · {cells} blocks · checks: {n} of {of} walls tried · signed off for making: {sign}",
+   "zh": "OSL-1 · 版本 2026-11 · {cells} 个模块 · 检查：已试 {n} / {of} 堵墙 · 签核投产：{sign}",
+   "fr": "OSL-1 · rév. 2026-11 · {cells} blocs · vérifications : {n} murs essayés sur {of} · validée pour la fabrication : {sign}",
+   "es": "OSL-1 · rev. 2026-11 · {cells} bloques · comprobaciones: {n} de {of} muros probados · aprobado para fabricar: {sign}"
+  },
+  "hd.d.lede": {
+   "en": "Fifty years of holding ended at a wall. The rest of the story is laid out as one chip, and the square you held is one of its blocks. Step forward or scroll, and the camera moves from block to block, or tap any block to go straight there. Four blocks fail a check. The pads on its edge, where a chip meets the outside world, lead out into the lab.",
+   "zh": "五十年的“按住”停在了一堵墙前。故事剩下的部分排成了一颗芯片，你按住的那个方块就是它的一个模块。一步步往前或滚动，镜头就从一个模块移到下一个；也可以点任意模块，直接飞过去。其中四个模块没通过检查。边上的焊盘，也就是芯片与外界相连的地方，通向外面的实验室。",
+   "fr": "Les cinquante ans sous votre doigt ont fini contre un mur. La suite de l’histoire est disposée comme une seule puce, et le carré que vous avez maintenu en est l’un des blocs. Avancez ou faites défiler, et la caméra passe de bloc en bloc ; ou touchez un bloc pour y aller directement. Quatre blocs échouent à une vérification. Les plots de son bord, là où une puce rejoint le monde extérieur, mènent dans le labo.",
+   "es": "Cincuenta años manteniendo pulsado terminaron en un muro. El resto de la historia está dispuesto como un solo chip, y el cuadrado que mantenías pulsado es uno de sus bloques. Avanza o desplázate, y la cámara irá de bloque en bloque; o toca cualquier bloque para ir directamente. Cuatro bloques no pasan una comprobación. Las conexiones de su borde, donde un chip se une al mundo exterior, llevan al laboratorio."
+  },
+  "hd.rail.all": {
+   "en": "All twelve done",
+   "zh": "十二个全部完成",
+   "fr": "Les douze défis sont relevés",
+   "es": "Los doce, completados"
+  },
+  "hd.land.title": {
+   "en": "One chip, <em>twelve challenges</em>",
+   "zh": "一颗芯片，<em>十二个挑战</em>",
+   "fr": "Une puce, <em>douze défis</em>",
+   "es": "Un chip, <em>doce retos</em>"
+  },
+  "hd.land.line": {
+   "en": "Fifty years of computing as one chip. Tap any block: each wears its challenges on its lower edge.",
+   "zh": "五十年的计算，画成一颗芯片。点任意一块：它的挑战标在它的下边缘。",
+   "fr": "Cinquante ans d’informatique en une seule puce. Touchez un bloc : ses défis sont marqués sur son bord inférieur.",
+   "es": "Cincuenta años de computación en un solo chip. Toca cualquier bloque: sus retos están marcados en su borde inferior."
+  },
+  "hd.carry.say": {
+   "en": "The square you held lies down on your chip’s plate, and your stack unfolds around it.",
+   "zh": "你按住的方块躺到你的芯片那一层上，你的栈在它周围展开。",
+   "fr": "Le carré que vous teniez se couche sur l’étage de votre puce, et votre pile se déplie autour de lui.",
+   "es": "El cuadrado que sostenías se tumba sobre el piso de tu chip, y tu pila se despliega a su alrededor."
+  },
+  "hd.first.skip": {
+   "en": "Skip",
+   "zh": "跳过",
+   "fr": "Passer",
+   "es": "Saltar"
+  },
+  "hd.first.a.q": {
+   "en": "How many atoms does it take to make a <em>switch?</em>",
+   "zh": "做一个<em>开关</em>需要多少个原子？",
+   "fr": "Combien d’atomes faut-il pour faire un <em>interrupteur ?</em>",
+   "es": "¿Cuántos átomos hacen falta para hacer un <em>interruptor?</em>"
+  },
+  "hd.first.a.hint": {
+   "en": "Drag down through the scale. Find the one in the middle.",
+   "zh": "向下拖动，穿过各个尺度。找到正中间的那一个。",
+   "fr": "Faites glisser vers le bas, à travers les échelles. Trouvez celui du milieu.",
+   "es": "Arrastra hacia abajo a través de la escala. Encuentra el del centro."
+  },
+  "hd.first.a.rule": {
+   "en": "Scale, from a phone to atoms",
+   "zh": "尺度：从手机到原子",
+   "fr": "L’échelle, d’un téléphone aux atomes",
+   "es": "La escala, de un teléfono a los átomos"
+  },
+  "hd.first.a.phone": {
+   "en": "Phone",
+   "zh": "手机",
+   "fr": "Téléphone",
+   "es": "Teléfono"
+  },
+  "hd.first.a.chip": {
+   "en": "Chip",
+   "zh": "芯片",
+   "fr": "Puce",
+   "es": "Chip"
+  },
+  "hd.first.a.block": {
+   "en": "Block",
+   "zh": "模块",
+   "fr": "Bloc",
+   "es": "Bloque"
+  },
+  "hd.first.a.cell": {
+   "en": "Cell",
+   "zh": "单元",
+   "fr": "Cellule",
+   "es": "Celda"
+  },
+  "hd.first.a.switch": {
+   "en": "Switch",
+   "zh": "开关",
+   "fr": "Transistor",
+   "es": "Transistor"
+  },
+  "hd.first.a.atoms": {
+   "en": "Atoms",
+   "zh": "原子",
+   "fr": "Atomes",
+   "es": "Átomos"
+  },
+  "hd.first.a.phone.s": {
+   "en": "A phone. Somewhere in the middle of it, a chip.",
+   "zh": "一部手机。在它中间的某处，有一颗芯片。",
+   "fr": "Un téléphone. Quelque part en son milieu, une puce.",
+   "es": "Un teléfono. En algún lugar de su interior, un chip."
+  },
+  "hd.first.a.chip.s": {
+   "en": "The chip: twelve blocks, each with its own job.",
+   "zh": "芯片：十二个模块，各有各的工作。",
+   "fr": "La puce : douze blocs, chacun avec sa tâche.",
+   "es": "El chip: doce bloques, cada uno con su tarea."
+  },
+  "hd.first.a.block.s": {
+   "en": "A block: the same small cell, over and over.",
+   "zh": "一个模块：同样的小单元，一遍又一遍。",
+   "fr": "Un bloc : la même petite cellule, encore et encore.",
+   "es": "Un bloque: la misma celda pequeña, una y otra vez."
+  },
+  "hd.first.a.cell.s": {
+   "en": "A cell: a few switches, wired together.",
+   "zh": "一个单元：几个开关，连在一起。",
+   "fr": "Une cellule : quelques interrupteurs reliés entre eux.",
+   "es": "Una celda: unos pocos interruptores, conectados."
+  },
+  "hd.first.a.switch.s": {
+   "en": "One switch, a transistor. This is the one.",
+   "zh": "一个开关，一个晶体管。就是它。",
+   "fr": "Un interrupteur, un transistor. C’est celui-là.",
+   "es": "Un interruptor, un transistor. Es este."
+  },
+  "hd.first.a.atoms.s": {
+   "en": "Atoms. Count how many make one switch.",
+   "zh": "原子。数一数，多少个原子组成一个开关。",
+   "fr": "Des atomes. Comptez combien font un interrupteur.",
+   "es": "Átomos. Cuenta cuántos forman un interruptor."
+  },
+  "hd.first.a.of": {
+   "en": "Pulled back, it is one of",
+   "zh": "退远一看，它只是这么多中的一个：",
+   "fr": "Vu de loin, c’est un parmi",
+   "es": "Visto de lejos, es uno de"
+  },
+  "hd.card.power.guess": {
+   "en": "this, your guess for 2030."
+  }
+ }
 }
