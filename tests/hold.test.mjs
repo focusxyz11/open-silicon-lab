@@ -104,16 +104,10 @@ test('the first page is said in each language it is translated into, or left to 
 
 /* A translation under a name the code never reads is never shown (#959: hd.land.title was kept while the page reads hd.land.t). The code's names are
    found from the quoted names in src/v2/hold*.js and src/data/hold.js: a whole name, or a built one ('wall.' + id, a prefix ending in a dot).
-   LEFT_UNREAD is what the translations already held when this began: words of older versions of the page, not renamed because their English is not
-   today's (hd.land.title says "twelve challenges", the page says "four walls"), and not deleted unread. Translate the current key instead, or
+   LEFT_UNREAD holds only words still translated whose reason is written beside it; the words of older versions of the page moved to
+   src/data/waiting-words.json ("words", all languages, #981), not deleted unread. Translate the current key instead, or
    add a name here only when the code builds it in a way this cannot see. */
-const LEFT_UNREAD = new Set(`hd.play hd.wall.switch.s hd.wall.switch.phys hd.w.switch.lab hd.wall.memory.s hd.wall.power.s hd.w.power.lab hd.wall.cost.s hd.w.cost.oa
-  hd.w.cost.ob hd.w.cost.lab hd.arch.d hd.arch.ch.q hd.arch.ch.done hd.mach.d hd.isle.d hd.chm.done hd.next.d hd.rail.chals hd.cq.k hd.cq.skip hd.cq.fit hd.cq.fit.aria
-  hd.cq.every hd.cq.every1 hd.cq.fit.over hd.cq.fit.under hd.cq.fit.yes.v hd.cq.fit.yes hd.cq.knee hd.cq.knee.b hd.cq.knee.no hd.cq.knee.yes.v hd.cq.knee.yes hd.cq.guess
-  hd.cq.guess.seen hd.cq.guess.b hd.cq.guess.tap hd.cq.guess.yours hd.cq.guess.out hd.cq.guess.v1 hd.cq.guess.v2 hd.cq.guess.v3 hd.cq.guess.v4 hd.cq.done.k hd.toast.done
-  hd.chart.guess hd.eras.d hd.a.title hd.a.status hd.d.lede hd.rail.all hd.land.title hd.land.line hd.carry.say hd.first.skip hd.first.a.q hd.first.a.hint hd.first.a.rule
-  hd.first.a.phone hd.first.a.chip hd.first.a.block hd.first.a.cell hd.first.a.switch hd.first.a.atoms hd.first.a.phone.s hd.first.a.chip.s hd.first.a.block.s
-  hd.first.a.cell.s hd.first.a.switch.s hd.first.a.atoms.s hd.first.a.of`.split(/\s+/));
+const LEFT_UNREAD = new Set(`hd.wall.switch.s hd.wall.memory.s hd.wall.power.s hd.wall.cost.s hd.w.cost.oa hd.w.cost.ob`.split(/\s+/)); /* the walls' one-line summaries: a test asks for them, the page shows the cards' hd.wall.<id>.t instead; the price plate's two lines, read as w('w.cost.o' + 'ab'[S.price]) in holdplates.js, a name this scan cannot see */
 
 test('a translated first-page word has a name the code reads (#959)', () => {
   const files = readdirSync(new URL('../src/v2/', import.meta.url)).filter(f => /^hold.*\.js$/.test(f)).map(f => 'src/v2/' + f).concat('src/data/hold.js', 'src/v2/glue/pages.js');
