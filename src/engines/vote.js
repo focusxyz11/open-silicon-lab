@@ -131,7 +131,8 @@ export function model(o = {}) {
 export const history = (o, seed = 1) => run(model(o), seed);
 
 /* the energy of one pass, in gate uses */
-export const voterCost = k => (k + 1) / 2;
+export const VOTER_PER_INPUT = 0.5;   // a guess (VOTE_GUESSES): gate uses a voter adds for each input it reads (k + 1 of them)
+export const voterCost = k => (k + 1) * VOTER_PER_INPUT;
 export function cost(o = {}) {
   const s = setting(o);
   return s.gates * s.copies * (1 + (restores(s) ? s.stages * voterCost(s.inputs) : 0)) + (s.copies > 1 ? voterCost(s.copies) : 0);
