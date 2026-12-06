@@ -96,7 +96,10 @@ Whatever you tap opens the same card at the bottom, on the island and inside eve
 - **Do**: challenges, each checked for real by one of the lab's engines. A circuit by the tiny-chip engine
   (`src/engines/design.js`), your chip's settings by `src/engines/chip.js`, a chip's years in a phone, a car or
   a data centre by `src/engines/life.js`, a broken copy by the design engine's factory faults. A challenge is
-  played in the card of the view that shows its level. Under Do also sit the open things of the ledger that
+  played in the card of the view that shows its level (`doHome` in `src/engines/way.js`): the bench, the dive, the
+  line, or the data centre's flight, where energy per token is played at the rack and the cluster at the building
+  (#930); only the board's challenge (`fed`) is met at its place on the island, since the board's story holds its own
+  dock. Under Do also sit the open things of the ledger that
   belong there: designs nobody has broken where designs are checked, pieces nobody has built where the job is
   chosen. AI can propose; the check decides.
 - **Ask**: the questions that stop here (stops of the threads), what people and agents asked, its debates, and

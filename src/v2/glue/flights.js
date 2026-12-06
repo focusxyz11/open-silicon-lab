@@ -6,10 +6,12 @@ import { t } from '../../core/i18n.js';
 import { DC_LEVELS as LEVELS, DC_ASKS as ASKS } from '../../data/views3d.js';
 import { VIEW_PARTS, sizeOf } from '../../data/atlas.js';
 import { SEEK, foundAt, seekAt } from '../../data/seek.js';
+import * as Game from '../game.js';
+import { play } from '../play.js';
 import { V, $, showStage, esc } from '../shell.js';
 
 export function create() {
-  Object.assign(V, { showPlace, showPhone, showCar });
+  Object.assign(V, { showPlace, showPhone, showCar, openFlightChallenge });
   const ensureDc = () => V.dcP || (V.dcP = import('../dc3d.js').then(m => { V.dc = m.createDataCentre($('placeCanvas'), $('placeLabels'), { level: lv => { if (!dcWait) placeUI(lv); }, depth: z => depthBar(z),
     portal: p => V.dcFrame && V.dcFrame.inwardAt(p), beyond: () => { if (!V.pui.hidden) location.hash = '#/dive/chip'; } }); return V.dc; }));
   const DC_DEPTH = { campus: 'building', hall: 'building', rack: 'rack', server: 'rack', board: 'board', chip: 'chip' };
@@ -24,7 +26,7 @@ export function create() {
     if (V.dcFrame.mode() === 'look') drawDc();
   }
   function drawDc() {
-    const id = LEVELS[V.dcLv], last = V.dcLv === LEVELS.length - 1;
+    V.dcCh = null; const id = LEVELS[V.dcLv], last = V.dcLv === LEVELS.length - 1;
     /* what you see here: every part named on the picture at this level, and what it does; pointing at one lights it */
     const here = V.dc ? V.dc.parts(V.dcLv) : [], PF = VIEW_PARTS.flight;
     const sk = seekAt('flight', id);
@@ -44,7 +46,7 @@ export function create() {
   const askedOf = (lv, n) => (lv != null && lv >= 0 && lv < n ? lv : null);
   const toAsked = (d, ask, open) => { if (ask == null) return; if (open) d.go(ask, true); else d.jump(ask); };
   function showPlace(id, lv) {
-    const open = !V.pui.hidden, ask = askedOf(lv, LEVELS.length); if (ask != null && ask !== V.dcLv) { V.dcLv = ask; dcPick = null; }
+    const open = !V.pui.hidden, ask = askedOf(lv, LEVELS.length); if (ask != null && ask !== V.dcLv) { V.dcLv = ask; dcPick = null; } V.dcCh = null;
     V.hideAll(); dcWait = true;
     $('placeCanvas').hidden = $('placeLabels').hidden = false; V.pui.hidden = false; showStage(true); document.body.classList.add('immersive');
     V.loading(true); V.lastPlace = id; const rn = V.routeN;
@@ -58,6 +60,17 @@ export function create() {
       $('placeLabels').onclick = e => { const h = e.target.closest('[data-hl]'); if (h) dcSeek(h.dataset.hl); };
       dcWait = false; V.loading(false); d.resume(); toAsked(d, ask, open); placeUI(ask != null ? ask : Math.round(d.z)); $('placeCanvas').focus({ preventScroll: true });
     });
+  }
+  /* a challenge at a level the flight draws (the rack, the building: doHome, src/engines/way.js) is played in the
+     flight's card, with the level behind it, as the bench plays its own (openBench, src/v2/glue/flat.js); its face is
+     Do, and stays while the flight moves. Back is the flight's Look; a win grows the island */
+  function openFlightChallenge(ch) {
+    if (!V.dcFrame) return; V.dcCh = ch; const fr = V.dcFrame; fr.doing();
+    V.withLabs(() => { if (V.dcCh !== ch || V.dcFrame !== fr || V.pui.hidden) return;
+      play(fr.dock, ch, { state: V.S, startChip: () => Object.assign({}, Game.START), save: V.save, kept: V.kept,
+        open: c => { location.hash = V.doHref(c); },
+        back: () => { V.dcCh = null; fr.look(); },
+        done: c => V.won(c) }); }, ch);
   }
   /* the rail fills with the flight and marks the level the card says */
   const depthBar = z => { if (V.dcFrame) V.dcFrame.rail(LEVELS[V.dcLv], z / (LEVELS.length - 1)); };
