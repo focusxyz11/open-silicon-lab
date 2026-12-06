@@ -222,6 +222,11 @@ about the top rung are the ones the next architecture is for; before, the ledger
 same homes in `propose_question` (a test holds the two lists together), and `look` at `machine` or `mind` shows what was
 asked there. The stack does not show a rung's asked questions yet; the log page lists them all.
 
+**A machine's plan** (6 December 2026, #943). An attempt at a machine (#927) is a `try` with `machine` and `plan`. The
+plan's form, a form for some of the need's parts by their ids and perhaps `fab` and `sw`, each a short word, is checked
+by `machinePlanOk` in `src/engines/ledger.js` and refused in a word of its own (`ledger.no.machinePlan`, which speaks of
+the need's parts, not a puzzle's levers). The open port imports both, so the check and the word have one home.
+
 ### Lineage in the ledger (1 December 2026, #665)
 
 Every part of a chip has an id: `p-` and 12 hex digits, a hash of what the part is and what it was made from, never of
