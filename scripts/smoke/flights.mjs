@@ -41,14 +41,16 @@ export default async function run() {
       .catch(() => problems.push(tg + ': the line never finished opening from the island'));
     const zin = await page.evaluate(() => window.ZOOMS.slice());
     if (zin[zin.length - 1] !== 'in+hand') problems.push(tg + ': going inside the factory was not one camera into the line (' + zin.join() + ')');
-    /* unsteady on a slow runner (CI, in+hand,out): the island starts from the line's camera only once the line draws in
-       3D (src/app/world.js pose3d; until its 3D has loaded the line is the flat stations, with no camera to hand back),
-       and the way up was taken before that. So the way up is taken once the line's 3D is there and has drawn a frame
-       (a poll later), and the zooms are read once the way out has made its own */
+    /* unsteady on a slow runner (CI, in+hand,out; #970): the island starts from the line's camera only once the line
+       has drawn in 3D (src/app/world.js pose3d: until its 3D has loaded and drawn a frame, the line is the flat stations,
+       with no camera to hand back), and the way up was taken before that. Waiting a second and a half after the 3D
+       loaded was not enough where software drawing puts seconds between frames, so the frames themselves are counted:
+       the way up is taken once the line's 3D is there and two frames have been drawn since (each counted after the
+       line's own drawing in that frame), and the zooms are read once the way out has made its own */
     const zn = zin.length;
     await page.waitForFunction(() => { const a = document.querySelector('#diveui .homebtn'), c = document.getElementById('diveCanvas');
-      if (c && c.classList.contains('over3d')) window.lineIn3d = window.lineIn3d || performance.now();
-      if (a && location.hash === '#/line/clean' && window.lineIn3d && performance.now() - window.lineIn3d > 1500) a.click(); return location.hash === '#/place/fab'; }, null, { timeout: 120000, polling: 2000 })
+      if (c && c.classList.contains('over3d') && window.lineFrames == null) { window.lineFrames = 0; const f = () => { if (++window.lineFrames < 2) requestAnimationFrame(f); }; requestAnimationFrame(f); }
+      if (a && location.hash === '#/line/clean' && window.lineFrames >= 2) a.click(); return location.hash === '#/place/fab'; }, null, { timeout: 120000, polling: 2000 })
       .catch(() => problems.push(tg + ': the line\'s way up does not come back to the factory'));
     await page.waitForFunction(zn => window.ZOOMS.length > zn && !document.documentElement.dataset.move && !document.getElementById('mapCanvas').hidden && !!document.querySelector('#sheet:not([hidden]) [data-deeper]'), zn, { timeout: 90000, polling: 500 })
       .catch(() => problems.push(tg + ': back from the line, the factory does not open on the island'));
