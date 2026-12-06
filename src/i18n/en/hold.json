@@ -158,6 +158,8 @@
  "hd.w.cost.q": "You have {design}. How do you spend it?",
  "hd.w.cost.a": "One design at 2 nm",
  "hd.w.cost.b": "Open runs at {run} each",
+ "hd.w.cost.oa": "<b>1 try</b> The squares are the price of one design, generation by generation, drawn to scale.",
+ "hd.w.cost.ob": "<b>About 100,000 tries</b> Each dot is one run of 1,000 finished chips on an open process (worked out from the two prices). The chips are far simpler, but that is a hundred thousand chances to learn something.",
  "hd.s.mem": "memory",
  "hd.s.logic": "logic",
  "hd.s.pnow": "now",

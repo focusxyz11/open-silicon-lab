@@ -151,6 +151,8 @@
  "hd.w.cost.q": "Tienes {design}. ¿Cómo los gastas?",
  "hd.w.cost.a": "Un diseño en 2 nm",
  "hd.w.cost.b": "Tiradas en proceso abierto, a {run} cada una",
+ "hd.w.cost.oa": "<b>1 intento</b> Los cuadrados son el precio de un diseño, generación a generación, dibujados a escala.",
+ "hd.w.cost.ob": "<b>Unos 100.000 intentos</b> Cada punto es una tirada de 1.000 chips terminados en un proceso abierto (calculado a partir de los dos precios). Los chips son mucho más sencillos, pero son cien mil ocasiones de aprender algo.",
  "hd.s.mem": "memoria",
  "hd.s.logic": "lógica",
  "hd.s.pnow": "ahora",

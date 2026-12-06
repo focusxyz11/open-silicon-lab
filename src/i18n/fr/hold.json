@@ -151,6 +151,8 @@
  "hd.w.cost.q": "Vous disposez de {design}. Comment les dépensez-vous ?",
  "hd.w.cost.a": "Une conception en 2 nm",
  "hd.w.cost.b": "Des séries ouvertes à {run} chacune",
+ "hd.w.cost.oa": "<b>1 essai</b> Les carrés représentent le prix d’une conception, génération par génération, à l’échelle.",
+ "hd.w.cost.ob": "<b>Environ 100 000 essais</b> Chaque point est une série de 1 000 puces finies sur un procédé ouvert (calculé à partir des deux prix). Les puces sont bien plus simples, mais cela fait cent mille occasions d’apprendre quelque chose.",
  "hd.s.mem": "mémoire",
  "hd.s.logic": "logique",
  "hd.s.pnow": "maintenant",

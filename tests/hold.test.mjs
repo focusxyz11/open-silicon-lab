@@ -107,7 +107,7 @@ test('the first page is said in each language it is translated into, or left to 
    LEFT_UNREAD holds only words still translated whose reason is written beside it; the words of older versions of the page moved to
    src/data/waiting-words.json ("words", all languages, #981), not deleted unread. Translate the current key instead, or
    add a name here only when the code builds it in a way this cannot see. */
-const LEFT_UNREAD = new Set(`hd.wall.switch.s hd.wall.memory.s hd.wall.power.s hd.wall.cost.s`.split(/\s+/)); /* the walls' one-line summaries: a test asks for them, the page shows the cards' hd.wall.<id>.t instead */
+const LEFT_UNREAD = new Set(`hd.wall.switch.s hd.wall.memory.s hd.wall.power.s hd.wall.cost.s hd.w.cost.oa hd.w.cost.ob`.split(/\s+/)); /* the walls' one-line summaries: a test asks for them, the page shows the cards' hd.wall.<id>.t instead; the price plate's two lines, read as w('w.cost.o' + 'ab'[S.price]) in holdplates.js, a name this scan cannot see */
 
 test('a translated first-page word has a name the code reads (#959)', () => {
   const files = readdirSync(new URL('../src/v2/', import.meta.url)).filter(f => /^hold.*\.js$/.test(f)).map(f => 'src/v2/' + f).concat('src/data/hold.js', 'src/v2/glue/pages.js');

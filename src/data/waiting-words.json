@@ -495,18 +495,6 @@
    "fr": "Le pari de Jevons : une meilleure puce économise-t-elle l’énergie ?",
    "es": "La apuesta de Jevons: ¿un chip mejor ahorra energía?"
   },
-  "hd.w.cost.oa": {
-   "en": "<b>1 try</b> The squares are the price of one design, generation by generation, drawn to scale.",
-   "zh": "<b>1 次尝试</b> 这些方块是一代代设计一颗芯片的价格，按比例绘制。",
-   "fr": "<b>1 essai</b> Les carrés représentent le prix d’une conception, génération par génération, à l’échelle.",
-   "es": "<b>1 intento</b> Los cuadrados son el precio de un diseño, generación a generación, dibujados a escala."
-  },
-  "hd.w.cost.ob": {
-   "en": "<b>About 100,000 tries</b> Each dot is one run of 1,000 finished chips on an open process (worked out from the two prices). The chips are far simpler, but that is a hundred thousand chances to learn something.",
-   "zh": "<b>约 10 万次尝试</b> 每个点是在开放工艺上的一次流片，得到 1,000 颗成品芯片（由两个价格算出）。这些芯片要简单得多，但那是十万次学到东西的机会。",
-   "fr": "<b>Environ 100 000 essais</b> Chaque point est une série de 1 000 puces finies sur un procédé ouvert (calculé à partir des deux prix). Les puces sont bien plus simples, mais cela fait cent mille occasions d’apprendre quelque chose.",
-   "es": "<b>Unos 100.000 intentos</b> Cada punto es una tirada de 1.000 chips terminados en un proceso abierto (calculado a partir de los dos precios). Los chips son mucho más sencillos, pero son cien mil ocasiones de aprender algo."
-  },
   "hd.w.cost.lab": {
    "en": "Moore’s bet: the cheapest part",
    "zh": "摩尔的赌注：最便宜的零件",
