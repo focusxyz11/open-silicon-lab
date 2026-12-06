@@ -3,13 +3,14 @@ import { S } from './shared.mjs';
 
 export const about = 'the same walk at 390 px, dark; your chip carried by touch; the bench and the labs readable';
 
-/* the parts side by side (#971), on three pages at most (a CI machine has 2 to 4 processors): the walk on its own; beside
-   it the labs read on the plain browser; and the other parts one after another on the 3D one, so no more than two pages
-   draw in 3D at once (the 3D browser's software renderer serves all its pages). Each part checks what it checked when
-   all ran one after another. The walk moves S.at as it goes (its console notes read it); the others never do while it
-   walks: each keeps its own place (here.at), which the run's own listeners on its pages (a text asked for and not found)
-   read as they are heard, and once the walk is done S.at names the places of the parts still running, for the watchdog.
-   A part that stops lets the others finish, then stops the section as before. Each says how long it took. */
+/* the parts side by side (#971): the walk on its own page, and beside it the other parts one after another on a page
+   each, so two pages draw at once. First the labs read on the plain browser, while the walk opens the island (two 3D
+   pages opening the island together on the one software renderer of the 3D browser, the walk missed its own early
+   steps on CI); then the carry by touch, every view by day and by night, and the studio. Each part checks what it
+   checked when all ran one after another. The walk moves S.at as it goes (its console notes read it); the others never
+   do while it walks: each keeps its own place (here.at), which the run's own listeners on its pages (a text asked for
+   and not found) read as they are heard, and once the walk is done S.at names the place of the part still running, for
+   the watchdog. A part that stops lets the others finish, then stops the section as before. Each says how long it took. */
 export default async () => {
   const running = new Set(); let walking = true;
   const show = () => { if (!walking && running.size) S.at = [...running].map(h => h.at).join(' · '); };
@@ -20,8 +21,8 @@ export default async () => {
   const lane = async (...parts) => { for (const [name, f] of parts) await part(name, f); };
   const walk = async () => { const t0 = Date.now();
     try { await explore('explore phone', { width: 390, height: 844 }, 'dark'); } finally { walking = false; show(); took('the walk', t0); } };
-  const done = await Promise.allSettled([walk(), lane(['readable', readable]),
-    lane(['carrying your chip by touch', carryByTouch], ['every view by day', here => phoneViews(here, 'light')], ['every view by night', here => phoneViews(here, 'dark')], ['the studio', studioSteps])]);
+  const done = await Promise.allSettled([walk(), lane(['readable', readable], ['carrying your chip by touch', carryByTouch],
+    ['every view by day', here => phoneViews(here, 'light')], ['every view by night', here => phoneViews(here, 'dark')], ['the studio', studioSteps])]);
   const stop = done.find(d => d.status === 'rejected'); if (stop) throw stop.reason;
 };
 
