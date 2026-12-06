@@ -43,6 +43,11 @@ export function create() {
     const dl = e.target.closest('[data-dial]'); if (dl) { turnDial(dl.dataset.dial, +dl.dataset.d); return; }
     if (e.target.closest('[data-cplay]')) { const ch = V.chOf(V.carryNote && V.carryNote.ch); V.carryNote = null; if (ch) location.hash = V.doHref(ch); return; }
     const m = e.target.closest('[data-more]'); if (m) { V.cur.more = m.dataset.more === '1'; drawPlace(); if (V.map && !V.cur.part) V.map.focus(V.cur.place, { side: !V.cur.more }); } });
+  /* one place a challenge is played (#949): a card for a challenge at a level a flight draws (the rack, the building:
+     doHome, src/engines/way.js) goes to its address, so it opens in the flight as #/do/<id> does; the shell's own listener
+     (src/v2/app.js) plays every other card in this panel. Caught before it, on the way down */
+  V.sheet.addEventListener('click', e => { const o = !e.target.closest('.player') && e.target.closest('[data-open]'), ch = o && V.chOf(o.dataset.open);
+    if (!ch || !/^#\/place\//.test(Way.doHome(ch) || '')) return; e.preventDefault(); e.stopPropagation(); location.hash = V.doHref(ch); }, true);
   /* one card, one home per mode (#433): a place's card in Look is the caption, bottom left on the picture, as in every
      view, whatever the way in (a tap on the island, along, the address); Do, Ask and Read more are the side panel. The
      sheet says which it is by its class, read from what it holds, so a challenge or a question drawn in it is never a
