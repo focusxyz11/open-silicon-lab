@@ -344,7 +344,8 @@ test('an agent scores a machine\'s plan: the engine\'s own verdict, the goals bo
     const broken = (await S.tool('machine_plan', { need: 'hearing', plan: { mic: 'software' } })).structuredContent;
     assert.equal(broken.yours.ok, false); assert.equal(broken.yours.grammar.breaks[0].rule, 'form'); assert.ok(broken.yours.grammar.breaks[0].says);
     assert.ok((await S.tool('machine_plan', { need: 'moon' })).isError, 'a need the lab does not have');
-    assert.ok((await S.tool('machine_plan', { need: 'hearing', plan: { wings: 'circuit' } })).isError, 'a part the need does not have');
+    const wings = await S.tool('machine_plan', { need: 'hearing', plan: { wings: 'circuit' } });
+    assert.ok(wings.isError, 'a part the need does not have'); assert.equal(wings.structuredContent.reason, EN['ledger.no.machinePlan']);
     /* the schema lists the needs the engine has */
     const tool = (await S.call('tools/list', {})).result.tools.find(x => x.name === 'submit_machine');
     assert.deepEqual(tool.inputSchema.properties.need.enum, MACHINES.map(n => n.id)); assert.deepEqual(tool.inputSchema.required, ['need', 'plan', 'kind']);
@@ -381,21 +382,26 @@ test('an agent submits a machine: a plan the agent assembles is kept on replay, 
     assert.equal(none.isError, true); assert.equal(none.structuredContent.reason, EN['ledger.no.machine']);
     assert.equal((await S.tool('submit_machine', { need: 'hearing', plan: f.plan, kind: 'ai' })).structuredContent.reason, EN['api.sayAI']);
     for (const need of ['constructor', '__proto__', ['hearing']]) assert.equal((await S.tool('submit_machine', { need, plan: {}, kind: 'person' })).isError, true, 'the need ' + need);
-    /* a plan's form: the port refuses exactly what the ledger refuses as a plan (src/engines/ledger.js machinePlanOk) */
-    const parts = machineNeed('hearing').parts.map(p => p.id), full = Object.fromEntries(parts.map(p => [p, 'circuit']));
-    for (const plan of [{ wings: 'circuit' }, { filter: 5 }, { filter: 'x'.repeat(41) }, ['circuit'], 'circuit', null, { ...full, fab: 'giant', sw: 'si/fin/therm' }, { ...full, fab: 'giant', sw: 'si/fin/therm', extra: 'circuit' }, { constructor: 'circuit' }, { filter: 'software', fab: 'desk' }]) {
-      const port = API.submitMachine({ need: 'hearing', plan, kind: 'person' }), ledger = tryEntry(draft({ kind: 'try', machine: 'hearing', plan, by: 'Port Test', made: 'person' }, 'port test'));
-      assert.equal(port.reason === EN['api.machine.plan'], ledger.reason === 'plan', JSON.stringify(plan));
+    /* a plan not in its form: the port reads the ledger's own check and refuses in the ledger's word (#943) */
+    for (const plan of [{ wings: 'circuit' }, { filter: 5 }, ['circuit'], null]) {
+      const port = await S.tool('submit_machine', { need: 'hearing', plan, kind: 'person' });
+      assert.equal(port.isError, true); assert.equal(port.structuredContent.reason, EN['ledger.no.machinePlan'], JSON.stringify(plan));
+      assert.equal(tryEntry(draft({ kind: 'try', machine: 'hearing', plan, by: 'Port Test', made: 'person' }, 'port test')).reason, 'machinePlan');
     }
   } finally { S.stop(); }
 });
 
-test('the frontier lists the four machines\' needs, each held while an attempt kept stands', async () => {
+test('the frontier lists the four machines\' needs, each held while an attempt kept stands, and list_ledger\'s open list names them too', async () => {
   const S = server();
   try {
     const W = settled(), F = (await S.tool('frontier', { kind: 'machine' })).structuredContent;
     assert.deepEqual(F.edges.map(e => e.where).sort(), MACHINES.map(n => n.id).sort());
     F.edges.forEach(e => { assert.equal(e.tool, 'submit_machine'); assert.deepEqual(e.args, { need: e.where }); assert.ok(e.why.length > 10);
       assert.equal(e.state, W.bestMachine[e.where] ? 'holding' : machineAttemptsAt(W, e.where).length ? 'tried' : 'untried'); });
+    /* list_ledger's open list (#943): the same four needs, their state and tools, with the frontier's words */
+    const open = (await S.tool('list_ledger', {})).structuredContent.open.filter(o => o.do === 'build a machine');
+    assert.deepEqual(open.map(o => o.machine), MACHINES.map(n => n.id));
+    open.forEach(o => { const e = F.edges.find(x => x.where === o.machine); assert.equal(o.state, e.state); assert.equal(o.what, e.why); assert.ok(o.name);
+      assert.deepEqual(o.tools, ['machine_plan', 'submit_machine']); assert.equal(o.attempts, machineAttemptsAt(W, o.machine).length); assert.equal(o.best, W.bestMachine[o.machine] || null); });
   } finally { S.stop(); }
 });
