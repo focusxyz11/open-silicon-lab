@@ -3,22 +3,13 @@ import { S, pageOf } from './shared.mjs';
 
 /* the chip world (index.html): your chip's life on the island. The first challenge is played and won, the island
    grows and says so (the first fixed with one tap), the tracker in the bar moves on; a place opens its three doors in the dock, Look first with a way inside; the pages list every challenge and the plan.
-   The walk is two stretches that share nothing but the browser (#971): on the island (the loop, the first challenge,
-   the worlds and their tries), then deeper (every level in 3D, the dives and the map, the commons, the questions,
-   the frame, the bench, the board), which opens each place by its address. explore() walks both on one page, one
-   after the other; a section may walk them on two pages side by side (walkIsland, walkDeeper). at says where a
-   stretch is: S itself, or a place of its own (at.at) that the section shows while others run beside it */
-export const explore = async (tag, viewport, scheme) => {
-  const page = await walkPage(tag, viewport, scheme, S);
-  await island(page, tag, S); await deeper(page, tag, viewport, scheme, S);
-};
-export const walkIsland = async (tag, viewport, scheme, at) => { const page = await walkPage(tag, viewport, scheme, at); await island(page, tag, at); await page.close(); };
-/* deeper on a page of its own: it opens at the 3D switch, once the app is up (its bar of ways in), as a link would */
-export const walkDeeper = async (tag, viewport, scheme, at) => {
-  const page = await walkPage(tag, viewport, scheme, at); at.at = tag + ' 3D switch';
-  await page.goto(S.base + 'index.html#/dive/switch');
-  await page.waitForFunction(() => document.querySelectorAll('.bar #ways a.wy').length === 3, null, { timeout: 60000 }).catch(() => {});
-  await deeper(page, tag, viewport, scheme, at);
+   The walk is two stretches: on the island (the loop, the first challenge, the worlds and their tries), then deeper
+   (every level in 3D, the dives and the map, the commons, the questions, the frame, the bench, the board), on one page.
+   at says where the walk is: S itself, or a place of its own (at.at) that a section shows while other parts run beside
+   it. (Walked on a page of its own, the deeper stretch opened cold at the 3D switch, which then missed its 25 s on CI.) */
+export const explore = async (tag, viewport, scheme, at = S) => {
+  const page = await walkPage(tag, viewport, scheme, at);
+  await island(page, tag, at); await deeper(page, tag, viewport, scheme, at);
 };
 
 async function walkPage(tag, viewport, scheme, at) {

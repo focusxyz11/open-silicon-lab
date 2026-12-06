@@ -1,16 +1,15 @@
-import { walkIsland, walkDeeper } from './walk.mjs';
+import { explore } from './walk.mjs';
 import { S, pageOf } from './shared.mjs';
 
 export const about = 'the same walk at 390 px, dark; your chip carried by touch; the bench and the labs readable';
 
-/* the parts side by side (#971), on two pages at a time: the walk's two stretches (scripts/smoke/walk.mjs) each lead
-   a lane, and the other parts follow them. One lane: the walk on the island, then your chip carried by touch, every
-   view by night, and the studio; the other: the labs read on the plain browser (while the island is opened beside it:
-   two 3D pages opening the island together on the one software renderer of the 3D browser, the walk once missed its
-   own early steps on CI), then the walk deeper, and every view by day. Each part checks what it checked when all ran
-   one after another, on a page of its own, and keeps its own place (here.at): the run's own listeners on its pages (a
-   text asked for and not found) read it as they are heard, and S.at names the places of the parts running, for the
-   watchdog. A part that stops lets the others finish, then stops the section as before. Each says how long it took. */
+/* the parts side by side (#971), on two pages at a time: the walk (scripts/smoke/walk.mjs), then the studio; beside
+   it the labs read on the plain browser (while the walk opens the island: two 3D pages opening the island together on
+   the one software renderer of the 3D browser, the walk once missed its own early steps on CI), then your chip carried
+   by touch, and every view by day and by night. Each part checks what it checked when all ran one after
+   another, on a page of its own, and keeps its own place (here.at): the run's own listeners on its pages (a text asked
+   for and not found) read it as they are heard, and S.at names the places of the parts running, for the watchdog. A
+   part that stops lets the others finish, then stops the section as before. Each says how long it took. */
 const tag = 'explore phone', VIEW = { width: 390, height: 844 };
 export default async () => {
   const running = new Set();
@@ -21,9 +20,8 @@ export default async () => {
     try { await f(here); } finally { running.delete(here); show(); took(name, t0); } };
   const lane = async (...parts) => { const stop = []; for (const [name, f] of parts) await part(name, f).catch(e => stop.push(e)); if (stop.length) throw stop[0]; };
   const done = await Promise.allSettled([
-    lane(['the walk on the island', here => walkIsland(tag, VIEW, 'dark', here)], ['carrying your chip by touch', carryByTouch],
-      ['every view by night', here => phoneViews(here, 'dark')], ['the studio', studioSteps]),
-    lane(['readable', readable], ['the walk deeper', here => walkDeeper(tag, VIEW, 'dark', here)], ['every view by day', here => phoneViews(here, 'light')])]);
+    lane(['the walk', here => explore(tag, VIEW, 'dark', here)], ['the studio', studioSteps]),
+    lane(['readable', readable], ['carrying your chip by touch', carryByTouch], ['every view by day', here => phoneViews(here, 'light')], ['every view by night', here => phoneViews(here, 'dark')])]);
   const stop = done.find(d => d.status === 'rejected'); if (stop) throw stop.reason;
 };
 
@@ -98,7 +96,7 @@ async function readable(here) {
     ['#/do/sensor', INST, INST]]) {
     here.at = tag + ' ' + c[0];
     await page.goto(base + 'index.html' + c[0]);
-    const ok = await page.waitForFunction(look, c, { timeout: 60000, polling: 1000 }).then(() => true, () => false);
+    const ok = await page.waitForFunction(look, c, { timeout: 60000, polling: 250 }).then(() => true, () => false);
     if (!ok) { const out = await page.evaluate(look, [c[0], c[1], c[2], c[3] || null, true]).catch(e => [e.message]); problems.push(tag + ': ' + c[0] + ' at 390 px: ' + (Array.isArray(out) && out.length ? out.slice(0, 4).join('; ') : 'not readable')); }
   }
   await page.close();
