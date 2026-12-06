@@ -428,8 +428,10 @@ on the exact blocks (fixed once made). Each one's energy is the architecture eng
 `tests/machine.test.mjs` keeps the two equal), and the makers' figures (Extropic's 10,000, a simulation; imec's 100,
 without its coolers) stand beside it, never counted, so the agent never offers either on what is shown. Both are made in
 the giant fab: p-bits in plain chips (Extropic's Z1, taped out), superconducting logic as a guess, since no source for
-its line is filed. **Left:** the field's landmark cards do not repeat the
-carrier's two numbers (`src/v2/stack/field.js`).
+its line is filed. Since #931 the field's landmark cards repeat the carrier's two numbers (`landEv` in
+`src/v2/stack/field.js`, drawn by `evSpans`, the one renderer Your stack's row shares): a light or memory-computing point
+shows both and which one the scores run on, a phone the measured one only, and a fork with only the model's guess (a
+charge point's where) shows none.
 
 ## Not yet
 

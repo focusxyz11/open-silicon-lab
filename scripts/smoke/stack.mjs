@@ -388,6 +388,7 @@ export default async function run() {
   await ripple();
   await backPower();
   await evidence();
+  await landmarkEvidence();
   await source();
   await perBillion();
   await roomBesideCard();
@@ -798,6 +799,36 @@ async function evidence() {
   if (!ev) problems.push(tag + ': light as the carrier does not show measured (solid, run on) against claimed (dashed)');
   if (await ep.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) problems.push(tag + ': the stack scrolls sideways');
   await ep.close();
+}
+
+/* the field's landmark cards carry the carrier's two numbers (#931, src/v2/stack/field.js landEv): the photonic point,
+   opened from the field, shows light's measured (solid, the one the scores run on) and claimed (dashed) with which one the
+   scores run on; a phone the measured one only; the tensor chip's point (charge, where it computes only the model's
+   guess) shows none. Desktop at night, phone by day */
+async function landmarkEvidence() {
+  const { browser3d, base, problems } = S;
+  for (const [w, h, scheme] of [[1280, 820, 'dark'], [390, 844, 'light']]) {
+    const tag = 'stack: the landmark card\'s two numbers ' + w, lp = await browser3d.newPage({ viewport: { width: w, height: h }, colorScheme: scheme, reducedMotion: 'reduce' });
+    lp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await lp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-stack'); localStorage.removeItem('osl-lang'); } catch (e) { /* no storage */ } });
+    /* a landmark's point opened from the field, redone until its card stands */
+    const open = id => lp.waitForFunction(id => { const v = window.__stack; if (!v || v.busy()) return null;
+      const pt = v.landmarks().find(q => q.ids.includes(id)); if (!pt) return null;
+      const c = document.querySelector('#stackv .sk-card'), x = v.plotOf(pt.key);
+      if (v.view.level !== 'stack' || v.view.r !== x.ri || !c || c.hidden || !c.querySelector('.sk-land')) { v.goStack(x.n, x.ri, 0); return null; }
+      const ev = c.querySelector('.sk-landev[data-gene="carrier"]'), m = ev && ev.querySelector('.sk-evs .sk-evm.runs'), cl = ev && ev.querySelector('.sk-evs .sk-evc');
+      return { any: c.querySelectorAll('.sk-landev').length, m: m ? m.textContent : '', mSolid: !!m && getComputedStyle(m).borderTopStyle === 'solid',
+        c: cl ? cl.textContent : '', cDashed: !!cl && getComputedStyle(cl).borderTopStyle === 'dashed', runs: !!(ev && ev.querySelector('.sk-evsay')) }; }, id, { timeout: 60000, polling: 700 }).then(r => r.jsonValue(), () => null);
+    await lp.goto(base + 'index.html#/stack/field');
+    const L = await open('photonic');
+    if (!L) problems.push(tag + ': the photonic point does not open its landmark card');
+    else if (!/×0\.13/.test(L.m) || !L.mSolid) problems.push(tag + ': the photonic card does not show light\'s measured ×0.13, solid and run on: ' + JSON.stringify(L));
+    else if (w > 720 ? !/×30/.test(L.c) || !L.cDashed || !L.runs : !!L.c || L.runs) problems.push(tag + ': the photonic card ' + (w > 720 ? 'does not show the claimed ×30 dashed and which one the scores run on' : 'is not shorter on a phone (the measured one only)') + ': ' + JSON.stringify(L));
+    const T = await open('tpu');
+    if (!T || T.any) problems.push(tag + ': the tensor chip\'s point (charge) ' + (T ? 'shows a carrier\'s numbers' : 'does not open its landmark card'));
+    if (await lp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) problems.push(tag + ': the stack scrolls sideways');
+    await lp.close();
+  }
 }
 
 /* where a rung's numbers come from (#751, src/v2/stack/source.js): on the chip's card (Look, Read more on a desktop),
