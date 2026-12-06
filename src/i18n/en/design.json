@@ -309,6 +309,8 @@
  "ledger.slip.copy": "Copy the file",
  "ledger.slip.copied": "Copied",
  "ledger.slip.drop": "Take it back",
+ "ledger.slip.part": "The part it names, and where it comes from",
+ "ledger.slip.partLead": "Your design makes this part. Its id is made from what it is, so the same design has the same id anywhere: the checks from outside the lab name it by this id in the ledger. Tap it to go where it is made.",
  "ledger.keep.note": "Every entry says who made it and how AI was used. Nobody checks that: it is your word.",
  "ledger.keep.design": "Keep it as a piece of the shared computer",
  "ledger.keep.break": "Keep the case",

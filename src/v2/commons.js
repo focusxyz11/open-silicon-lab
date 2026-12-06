@@ -3,10 +3,15 @@
 
    An entry of yours is first a draft, kept in your browser (S.drafts) and drawn on the island as yours. The slip
    says what the check found and gives the one link that opens it on GitHub as a new file in a pull request: no
-   account with the lab, no server. Until it is merged only you see it, and the slip says so. */
+   account with the lab, no server. Until it is merged only you see it, and the slip says so. An entry that names a
+   part offers that part's model card and lineage under its slip (#961, below). */
 import { esc } from '../core/esc.js';
-import { t } from '../core/i18n.js';
+import { t, needWords } from '../core/i18n.js';
+import { needStyles } from '../core/styles.js';
 import { draft, tryEntry, fileOf, proposeUrl, ledger } from '../engines/ledger.js';
+import { isPart } from '../engines/lineage.js';
+import { checkable, partIdOf } from '../engines/reality.js';
+import { NEEDS } from '../data/build.js';
 
 const MADE = ['person', 'ai', 'both'], USE = { person: 'you', ai: 'ai', both: 'both' };
 
@@ -32,13 +37,47 @@ export const refusal = r => t('ledger.no.' + r.reason, { n: r.wrong || 0, of: r.
 export const draftOf = (S, id) => (S.drafts || []).find(d => d.id === id) || null;
 const merged = id => ledger().some(x => x.id === id);
 
+/* ---- the part an entry names (#961) ----
+   A design of yours makes a part: its id is the one the ledger's checks from outside the lab name it by (reality.js
+   partIdOf, the part the Reality Port's verdicts are on), for the jobs a tool outside the lab can check. Any entry may
+   also name the part it is built on (from) or is evidence about (on). The slip offers that part's card, drawn by the one
+   renderer every view shares (src/v2/modelcard.js, #828): loaded by dynamic import when first opened, with its words
+   (atlas) and its sheet, never with the first page or its idle preload, which bring this file (tests/load.test.mjs).
+   Open or shut, it stays so as a view draws the slip again; the details' toggle is heard on the document, so every view
+   that shows a slip opens it the same way, whatever its own clicks do. */
+const jobOf = piece => { const n = NEEDS.find(x => x.id === piece && x.engine === 'logic'); return n ? n.project : null; };
+const designed = e => e.kind === 'design' && typeof e.code === 'string' && checkable(jobOf(e.piece));
+const namesPart = e => !!e && (designed(e) || isPart(e.from) || isPart(e.on));
+let MC = null, mcP = null, slipS = null, heard = false;
+const opened = new Set();
+const mcLoad = () => mcP || (mcP = Promise.all([import('./modelcard.js'), needWords('atlas'), needStyles('modelcard')]).then(([m]) => (MC = m), err => { mcP = null; throw err; }));
+function partBody(e) {
+  const phone = typeof matchMedia === 'function' && matchMedia('(max-width: 760px)').matches, id = designed(e) ? partIdOf(jobOf(e.piece), e.code) : null;
+  return (id ? (phone ? '' : '<p class="small muted">' + esc(t('ledger.slip.partLead')) + '</p>') + MC.lineHtml(id, { mine: true, phone: true }) + MC.cardHtml('design', { f: 'computed', by: 'design' }, { phone }) : '') + MC.traceHtml(e, { phone });
+}
+const fill = box => { const e = draftOf(slipS, box.dataset.slippart), b = box.querySelector('[data-slipbody]'); if (e && b && MC) b.innerHTML = partBody(e); };
+function heardToggle(ev) {
+  const box = ev.target; if (!box || typeof box.matches !== 'function' || !box.matches('details[data-slippart]')) return;
+  if (!box.open) { opened.delete(box.dataset.slippart); return; }
+  opened.add(box.dataset.slippart);
+  if (MC) { if (!box.querySelector('[data-slipbody]').childElementCount) fill(box); return; }
+  mcLoad().then(() => [...document.querySelectorAll('[data-slippart]')].filter(d => d.open).forEach(fill), () => { /* asked again when opened again */ });
+}
+function partBox(S, e) {
+  if (!namesPart(e)) return '';
+  slipS = S;
+  if (!heard && typeof document !== 'undefined') { heard = true; document.addEventListener('toggle', heardToggle, true); }
+  const open = opened.has(e.id);
+  return '<details class="mc-wrap" data-slippart="' + esc(e.id) + '"' + (open ? ' open' : '') + '><summary>' + esc(t('ledger.slip.part')) + '</summary><div class="mc-body" data-slipbody>' + (open && MC ? partBody(e) : '') + '</div></details>';
+}
+
 /* the slip of an entry of yours: what it is, where it stands, and the way into the ledger */
 export function slipHtml(S, id) {
   const e = draftOf(S, id); if (!e) return '';
   const f = fileOf(e), inLedger = merged(id), sent = S.sent && S.sent[id];
   return '<div class="slip' + (inLedger ? ' in' : '') + '" data-slip="' + esc(id) + '"><p class="kicker">' + esc(t(inLedger ? 'ledger.slip.in' : sent ? 'ledger.slip.sent' : 'ledger.slip.yours')) + '</p>' +
     '<p class="small">' + esc(t(inLedger ? 'ledger.slip.inD' : 'ledger.slip.d')) + '</p><p class="mono small path">' + esc(f.path) + '</p>' + (inLedger ? '' : '<p class="small muted">' + esc(t('ledger.slip.paste')) + '</p>') +
-    (inLedger ? '' : '<div class="acts"><a class="btn primary" target="_blank" rel="noopener" data-send="' + esc(id) + '" href="' + esc(proposeUrl(e)) + '">' + esc(t('ledger.slip.send')) + '</a><button type="button" class="btn" data-copy="' + esc(id) + '">' + esc(t('ledger.slip.copy')) + '</button><button type="button" class="link" data-drop="' + esc(id) + '">' + esc(t('ledger.slip.drop')) + '</button></div>') + '</div>';
+    (inLedger ? '' : '<div class="acts"><a class="btn primary" target="_blank" rel="noopener" data-send="' + esc(id) + '" href="' + esc(proposeUrl(e)) + '">' + esc(t('ledger.slip.send')) + '</a><button type="button" class="btn" data-copy="' + esc(id) + '">' + esc(t('ledger.slip.copy')) + '</button><button type="button" class="link" data-drop="' + esc(id) + '">' + esc(t('ledger.slip.drop')) + '</button></div>') + partBox(S, e) + '</div>';
 }
 /* the slip's buttons; returns true when it handled the click (and changed is called when your state changed) */
 export function slipClick(ev, S, changed) {

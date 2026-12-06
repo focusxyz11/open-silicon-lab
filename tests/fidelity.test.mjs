@@ -7,7 +7,7 @@ import './ledger.setup.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { FIDS, rankOf, STATUS_MAX, ENGINES, LABS, KINDS, labFid, LEVELS, LENSES, PAIRS, FRONTS, GUESSES, WORLD_GUESSES, TIERS_GUESSES, LISTEN_GUESSES, CIM_GUESSES, VOTE_GUESSES } from '../src/data/fidelity.js';
+import { FIDS, rankOf, STATUS_MAX, ENGINES, LABS, KINDS, labFid, LEVELS, LENSES, PAIRS, FRONTS, GUESSES, WORLD_GUESSES, TIERS_GUESSES, LISTEN_GUESSES, CIM_GUESSES, VOTE_GUESSES, ADC_GUESSES } from '../src/data/fidelity.js';
 import { CHALLENGES } from '../src/v2/game.js';
 import { WORLDS } from '../src/data/weave.js';
 import { MODELS } from '../src/engines/lens.js';
@@ -231,4 +231,19 @@ test('the voter\'s cost per input is a guess of its own, by vote, in its range',
   for (const T of [GUESSES, WORLD_GUESSES, TIERS_GUESSES, LISTEN_GUESSES, CIM_GUESSES, F.FAB_GUESSES]) assert.ok(!('vote-voter' in T), 'in no other table');
   assert.ok(!ASSUMES.includes('vote-voter'));
   for (const k of [1, 2, 3, 5, 7]) assert.equal(V.voterCost(k), (k + 1) / 2, 'voterCost ' + k + ' unchanged');
+});
+
+/* the converter's figure of merit (#960): one home, src/data/converter.js, read by analog.js and spec.js; marked a guess
+   in a table of its own, by analog, its value in its range (tests/spec.test.mjs checks the two engines agree) */
+test('the converter\'s figure of merit is a guess of its own, by analog, in its range, read by both engines', async () => {
+  const D = await import('../src/data/converter.js'), A = await import('../src/engines/analog.js'), S = await import('../src/engines/spec.js');
+  const F = await import('../src/data/fidelity.js'), { ASSUMES } = await import('../src/engines/path.js');
+  assert.deepEqual(Object.keys(ADC_GUESSES), ['adc-fom']);
+  const g = ADC_GUESSES['adc-fom'];
+  assert.equal(g.status, 'guess'); assert.equal(g.f, 'idea'); assert.equal(g.by, 'analog'); assert.ok(ENGINES[g.by]);
+  assert.equal(typeof D[g.at], 'number', g.at + ' is an export of src/data/converter.js');
+  assert.ok(g.range[0] < D[g.at] && D[g.at] < g.range[1], 'the value lies in its range');
+  assert.equal(A.CONST.fom, D[g.at], 'analog.js reads it'); assert.equal(S.FOM, D[g.at], 'spec.js reads it');
+  for (const T of [GUESSES, WORLD_GUESSES, TIERS_GUESSES, LISTEN_GUESSES, CIM_GUESSES, VOTE_GUESSES, F.FAB_GUESSES, F.POSTER_GUESSES]) assert.ok(!('adc-fom' in T), 'in no other table');
+  assert.ok(!ASSUMES.includes('adc-fom'), 'not a parameter of the carry');
 });

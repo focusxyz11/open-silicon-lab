@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as S from '../src/engines/spec.js';
 import { E16 } from '../src/engines/paradigms.js';
-import { CONST } from '../src/engines/analog.js';
+import { CONST, capture } from '../src/engines/analog.js';
+import { ADC_FOM } from '../src/data/converter.js';
 import { buildCore, TESTS } from '../src/engines/core.js';
 import { solutionOf } from '../src/engines/design.js';
 import { FIDS, ENGINES } from '../src/data/fidelity.js';
@@ -99,6 +100,7 @@ test('energy is operations times the lab\'s figures; the converter\'s cost is fo
   const r = all(), op = E16.rf + E16.add;
   assert.ok(Math.abs(S.E_OP - op) < 1e-12);
   assert.equal(S.FOM, CONST.fom, 'the converter\'s figure is analog.js\'s own');
+  assert.equal(S.FOM, ADC_FOM, 'from its one home, src/data/converter.js');
   for (const impl of S.IMPLS) {
     const M = r[impl].A.metrics;
     assert.ok(Math.abs(M.energy.v - M.ops.v * op) < 1e-6, impl);
@@ -108,6 +110,20 @@ test('energy is operations times the lab\'s figures; the converter\'s cost is fo
   assert.ok(Math.abs(r.snn.A.metrics.ioEnergy.v - 2 * spec.length * CONST.fom * 2 * 1e12) < 1e-6, 'a comparator decides one bit');
   assert.equal(r.core.A.metrics.ops.v, r.core.A.run.steps, 'the core\'s operations are its instructions');
   assert.equal(r.snn.A.metrics.ops.v, r.snn.A.run.events, 'the population\'s are its events');
+});
+
+/* the converter's figure of merit has one home (#960, src/data/converter.js ADC_FOM, a marked guess): the analog lab's
+   chain and the spec's harness read it, and a conversion costs the same in both, the results unchanged (20 fJ a step) */
+test('the converter\'s energy is one figure: analog\'s and spec\'s agree, sample by sample', () => {
+  assert.equal(ADC_FOM, 20e-15, 'unchanged: 20 fJ a conversion step');
+  assert.equal(CONST.fom, ADC_FOM); assert.equal(S.FOM, ADC_FOM);
+  assert.ok(Math.abs(S.E_SAMPLE(8) - 5.12) < 1e-9, '5.12 pJ an 8-bit sample, as before');
+  assert.ok(Math.abs(S.E_SAMPLE(1) - 0.04) < 1e-12, '40 fJ a comparator, as before');
+  for (const [kind, bits, rate] of [['heartbeat', 8, 200], ['temperature', 12, 1], ['voice', 16, 8000], ['vibration', 4, 3000], ['heartbeat', 1, 100]]) {
+    const adc = capture(kind, { gain: 100, bits, rate }).power.adc;   // watts: samples a second times joules a sample
+    const perSample = adc / rate * 1e12;                               // pJ a sample, spec's unit
+    assert.ok(Math.abs(perSample - S.E_SAMPLE(bits)) <= 1e-9 * S.E_SAMPLE(bits), kind + ' ' + bits + ' bits: ' + perSample + ' pJ against ' + S.E_SAMPLE(bits));
+  }
 });
 
 /* the first run's figures (1 December 2026), each within 5%; a zero or a count of settings exactly */

@@ -18,6 +18,7 @@ const { chromium } = require('playwright');
    covers. What they share (the browsers, the address, the problems, where the run is) is scripts/smoke/shared.mjs; the
    labs section plays each lab's own check from scripts/smoke/labs/<lab>.mjs. A new check goes in its section's file. */
 import { S } from './smoke/shared.mjs';
+import { localFonts } from './smoke/fonts.mjs';
 const NAMES = ['old', 'home', 'blueprint', 'stations', 'explore-desktop', 'explore-phone', 'joins', 'break', 'slow', 'motion', 'seams', 'labs', 'search',
   'ways', 'frame', 'flights', 'machines', 'stack', 'studio', 'qcard'];
 const RUN = Object.fromEntries(await Promise.all(NAMES.map(n => import('./smoke/' + n + '.mjs').then(m => [n, m]))));
@@ -35,10 +36,14 @@ const browser = await chromium.launch(), problems = S.problems;
 setTimeout(() => { console.error('Smoke test stuck at: ' + S.at + (problems.length ? '\nProblems so far:\n' + problems.join('\n') : '')); process.exit(1); }, 28 * 60 * 1000).unref();
 /* its own browser, with software WebGL, so the 3D levels can draw on a machine without a GPU */
 const browser3d = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+/* where Google Fonts cannot be reached (a cloud sandbox), every page draws with the same faces from local @fontsource
+   files, so a local run sees what CI sees (scripts/smoke/fonts.mjs); on CI nothing is routed */
+const fonts = await localFonts(browser);
+if (fonts) for (const b of [browser, browser3d]) { const ctx = b.newContext.bind(b); b.newContext = async (...a) => { const c = await ctx(...a); await fonts(c); return c; }; }
 /* a text asked for and not found (src/core/i18n.js warns "Missing text:", as when a view draws before its words' area
    has loaded) never reaches the screen silently: on any page of either browser it fails the run */
 for (const b of [browser, browser3d]) { const open = b.newPage.bind(b);
-  b.newPage = async (...a) => { const p = await open(...a); p.on('console', m => { if (/^Missing text:/.test(m.text())) problems.push(S.at + ': ' + m.text()); }); return p; }; }
+  b.newPage = async (...a) => { const p = await open(...a); if (fonts) await fonts(p.context()); p.on('console', m => { if (/^Missing text:/.test(m.text())) problems.push(S.at + ': ' + m.text()); }); return p; }; }
 Object.assign(S, { base, browser, browser3d });
 
 /* the sections asked for, in order; each says how long it took, so the groups in CI can be balanced */
