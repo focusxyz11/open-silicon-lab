@@ -19,7 +19,7 @@ const holds = (say, R) => whenOf(row(say).when, R, P.X0);
 const risen = (say, R) => stackLenses(L.lensesAt, R, P.X0)[row(say).rung].find(m => m.id === row(say).q);
 
 test('every row of the new questions is for a question that lives at its rung', () => {
-  for (const say of ['emergeLoop', 'emergeIn', 'emergeMind', 'bodyEvents']) {
+  for (const say of ['emergeLoop', 'emergeIn', 'emergeMind', 'bodyEvents', 'selfLearns']) {
     const r = row(say);
     assert.ok(RUNG_LENS[r.rung].some(lv => L.lensesAt(lv).includes(r.q)), r.q + ' lives at ' + r.rung);
   }
@@ -70,6 +70,19 @@ test('Body and world at the mind: a stack told by events, which the world drives
   assert.ok(!holds('bodyEvents', carry({}, { told: 'learns' })) && !holds('bodyEvents', carry({}, { told: 'fixed' })));
   /* at 0.3 V nothing of the world gets through: it answers no better than a guess */
   assert.ok(!holds('bodyEvents', carry({ V: 0.3 }, { told: 'events' })));
+});
+
+/* Machines that build machines (#865, #911): at the mind, where it lives through the Darwin Gödel Machine, when your
+   stack is told by learning, set by what it was shown rather than drawn */
+test('Machines that build machines at the mind: a stack told by learning', () => {
+  const r = row('selfLearns');
+  assert.equal(r.rung, 'mind'); assert.equal(r.q, 'self');
+  assert.ok(!holds('selfLearns', P.X0), 'today\'s stack is told by a program');
+  const learns = carry({}, { told: 'learns' });
+  assert.ok(holds('selfLearns', learns));
+  assert.equal(risen('selfLearns', learns).say, 'selfLearns');
+  assert.ok(stackMarks(stackLenses(L.lensesAt, learns, P.X0)).some(x => x.id === 'self' && x.rung === 'mind'), 'and it takes a mark on the stack\'s top rung');
+  for (const told of ['fixed', 'events']) assert.ok(!holds('selfLearns', carry({}, { told })), 'not on a stack told ' + told);
 });
 
 test('today\'s stack keeps its three marks', () => {

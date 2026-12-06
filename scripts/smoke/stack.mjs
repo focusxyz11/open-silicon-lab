@@ -392,6 +392,7 @@ export default async function run() {
   await perBillion();
   await roomBesideCard();
   await timeOnTheStack();
+  await selfOnTheStack();
 }
 
 /* hold means carry (#579): from the first page's last block, holding its picture carries the square into your stack with
@@ -908,5 +909,27 @@ async function timeOnTheStack() {
       .catch(() => problems.push(tag + ': closing the question on time does not leave the stack plain'));
     if (await tp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) problems.push(tag + ': the stack scrolls sideways');
     await tp.close();
+  }
+}
+
+/* Machines that build machines on the stack (#865, #911): it lives at the mind through the Darwin Gödel Machine, so the
+   mind's lenses offer it; on a stack told by learning it rises to a mark there, and held it paints the mind 'learns' */
+async function selfOnTheStack() {
+  const { browser3d, base, problems } = S;
+  for (const [w, h, scheme] of [[1280, 820, 'dark'], [390, 844, 'light']]) {
+    const tag = 'stack self lens ' + w, sp = await browser3d.newPage({ viewport: { width: w, height: h }, colorScheme: scheme, reducedMotion: 'reduce' });
+    sp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await sp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-stack'); localStorage.removeItem('osl-lang'); } catch (e) { /* no storage */ } });
+    await sp.goto(base + 'index.html#/stack');
+    await sp.waitForFunction(() => { const v = window.__stack; if (!v || v.busy() || v.view.level !== 'stack') return false;
+      if (!(v.questions().mind || []).includes('self')) return false;
+      v.setGene('told', 'learns');
+      return v.top().some(m => m.id === 'self' && m.rung === 'mind'); }, null, { timeout: 60000, polling: 500 })
+      .catch(() => problems.push(tag + ': Machines that build machines does not live at the mind, or does not rise to a mark there on a stack told by learning'));
+    await sp.waitForFunction(() => { const v = window.__stack; v.setLens({ rung: 'mind', id: 'self' }); const P = v.paintNow();
+      return !!P && v.lens() && v.lens().id === 'self' && P.mind && P.mind.say === 'learns'; }, null, { timeout: 30000, polling: 500 })
+      .catch(() => problems.push(tag + ': holding Machines that build machines at the mind does not paint it as set by learning'));
+    if (await sp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) problems.push(tag + ': the stack scrolls sideways');
+    await sp.close();
   }
 }
