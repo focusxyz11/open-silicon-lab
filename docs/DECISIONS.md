@@ -679,3 +679,11 @@ From a chat with the owner on what made Nand to Tetris work and what still holds
   Engineering, an open job), and keeps few and deep (a thing gets the steps it needs). Levels × parts stays; this says
   what the levels are for. #876's next round: your switch climbs, the transistor as the bar.
 
+## Dec 5, 2026 (evening): p-bits and superconducting logic stay on the guess
+
+- **P-bits and superconducting logic stay on the model's guess** (×2, `EFFECT` in `src/engines/arch.js`) until a
+  measurement at the system's level exists (a refereed energy per operation or per sample, cooling included for
+  superconducting logic); the season stays 3, and the frontier sweep (25 December) looks for one (#933, option 1,
+  answered by the owner in the evening session). Reason: a season is the field's history; opening one on a computed
+  figure for a carrier nobody has measured at the system level would rank attempts on the lab's model rather than on the
+  world (a switch's energy is not a machine's: #732).
