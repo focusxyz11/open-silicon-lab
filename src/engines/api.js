@@ -37,7 +37,7 @@ import { verilogOf } from './verilog.js';
 import * as MB from './bits.js';
 import { checkable, partIdOf, realityOf, checkedBy } from './reality.js';
 import { partsOf } from './chiprecord.js';
-import { partOf, partById, lineageOf, usersOf, isPart } from './lineage.js';
+import { designParts, partById, lineageOf, usersOf, isPart } from './lineage.js';
 import { machine, assemble, goalVerdict, formsOf, costOf, reshapeOf, daysOf, matterIn, liquidIn, changes as formChanges, exact as formExact, FABS as MACHINE_FABS } from './machine.js';
 import { NEEDS as MACHINES, GOALS as MACHINE_GOALS, needOf as machineNeedOf, blockOf } from '../data/blocks.js';
 
@@ -628,7 +628,7 @@ export function partLineage({ id, recipe, fine, aim, design } = {}) {
   const parts = Object.fromEntries(Object.entries(P).map(([k, p]) => [k, partOut(p)]));
   const ask = id == null ? P.chip.id : typeof id === 'string' ? id : '', entry = W.byId[ask] || null;
   /* a design entry is a part too: its job's text (design.js), made by its author */
-  const N = entry && entry.ok && entry.kind === 'design' ? needOf(entry.piece) : null, own = N && N.project ? partOf({ kind: 'design', of: { p: N.project, code: entry.code }, by: entry.by, made: entry.made }) : null;
+  const N = entry && entry.ok && entry.kind === 'design' ? needOf(entry.piece) : null, own = N && N.project ? designParts({ p: N.project, code: entry.code }, { by: entry.by, made: entry.made }).design : null;
   const key = own ? own.id : ask, found = partById(key);
   if (!found && !entry) return { ok: false, reason: t('api.lineage.none'), parts, how: t('api.lineage.how') };
   return { ok: true, parts, asked: ask, part: partOut(found), lineage: found ? lineageOf(key).map(partOut) : [], users: found ? usersOf(key).map(partOut) : [],
