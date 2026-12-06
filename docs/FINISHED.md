@@ -62,6 +62,10 @@ the memory's room.
 
 Until 30 November 2026 (#621) this history stood in `docs/STATUS.md`, which now says only where the lab stands and what is open. It is kept here as it was written, night by night, newest first; an item it calls open may have been done since, so check `docs/STATUS.md` (*Open*) before building on it. The owner's decisions in it are in `docs/DECISIONS.md`.
 
+### The night of 5–6 December 2026
+
+Six task issues closed on one train, #942 (wave 1, six groups built side by side, the whole suite green): p-bits and superconducting logic as kinds of new matter in Machines (#926); Machines on the open port, `machine_plan` and `submit_machine`, the needs as frontier edges (#927); the bond drawn at `#/fab/bond` (#929); the data centre's two challenges played in its flight, at the rack and the building (#930, the core group); the field's landmark cards with the carrier's two numbers (#931); the last unregistered guesses, `MEM_CORE` and the voter's cost (#932). #928 (a part's energy by where it is made) is built on the same train but left open: with sourced lines no part made on a fast line stays on a need's front, a question for the owner. #933 was answered by the owner (option 1) and closes with the night's STATUS update. The night then ran out of ready tasks at 3:10 AM New York time; the rest wait for the owner's day-session prototypes (#876 first). Helpers: five on Opus, one on Sonnet; no train failed.
+
 ### The evening of 3 December 2026
 
 Seven task issues closed on three trains, #873, #881 and #884, after the night of 3 December: the thread's seven turns (#850, `src/data/turns.js`, `src/engines/turns.js`) and the Map's mark on your turn (#854), the resist's dose changing the die's yield (#862, #872), the seventeenth question `self` (#863), route and set on every architecture (#866) and the five newest model cards in zh, fr and es (#860, #869); #871 put the welcome card away as the island's glue loads, the rest of #861 stays open. Filed for next: #864, #865, #885, #888. Left: #853 (`turn: 'niche'`), #861.
