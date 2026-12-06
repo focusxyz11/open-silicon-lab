@@ -104,6 +104,7 @@
  "depth.etch.name": "Graver",
  "depth.implant.name": "Implanter",
  "depth.wires.name": "Fils",
+ "depth.bond.name": "Collage",
  "depth.test.name": "Tester",
  "depth.need.name": "Le besoin",
  "depth.logic.name": "Décrire",
