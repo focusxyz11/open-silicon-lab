@@ -435,8 +435,7 @@ charge point's where) shows none.
 
 ## Not yet
 
-- The challenges are played at the place but are not yet in the game's list of challenges (`src/v2/game.js`), so a win
-  grows nothing on the island and is kept in this browser only.
+- A win at a need grows the island and is recorded with every other challenge (`DECLARED` in `src/v2/loop.js`, #674); the per-goal wins stay in this browser (`osl-machines-v1`), like all state.
 - The agent chooses forms only; choosing the blocks themselves, and the wires, comes next.
 - A fabric's rewiring time is not yet spent: a part that reshapes does no work while it rewires, and the score does not count that.
 - The energy and errors puzzles (`src/engines/budget.js`, `src/engines/errors.js`) do not score machines yet: each

@@ -19,7 +19,7 @@ If `main`'s latest CI run failed, fix the root cause in a PR of your own first, 
 
 ## Phase 1: the groups
 - An issue **waits for** the issue numbers on its `Waits for:` line (or under its `### Waits for` heading, as the Task form writes it). Read them from the issue's body.
-- An issue is **ready** when it is open, labelled `task`, not labelled `to-discuss` (and not labelled `to-decide` until its decision is applied or its default is taken, as the night's prompt says), has no open PR saying `Closes #<n>`, and every issue it waits for is closed, or is in the same group and comes earlier in it.
+- An issue is **ready** when it is open, labelled `task`, not labelled `to-discuss` (and not labelled `to-decide` until its decision is applied or its default is taken: the default is built when the night starts, once its 1:30 AM deadline has passed; `day-session` is never a gate, and a prototype is never one), has no open PR saying `Closes #<n>`, and every issue it waits for is closed, or is in the same group and comes earlier in it.
 - An issue that an open PR already builds without closing it (`Refs #<n>`) is not built again; say so in the report.
 - **What each issue touches, checked, not guessed.** Before grouping, list the files each ready issue will change: its `Touches:` line (or `### Touches`, as the Task form writes it), else the files and views its *Where it lives* names, else read the code it names. Write what each issue will change, not what it only reads. A view maps to its files through `OWNERS` in `scripts/smoke/owners.mjs`.
 - **The shared files** (where branches meet, Phase 3): the words (`src/i18n/en/<area>.json`, `AREAS` in `src/core/i18n.js`), `src/data/frame.js`, the labs' list `src/data/labs/index.js`, `src/styles/base.css`, `src/styles/frame.css`, `src/v2/app.js`, `src/v2/game.js`, `src/core/**`, `scripts/smoke.mjs`.
@@ -56,7 +56,7 @@ The night's green PRs go into `main` together, tested once with the whole suite,
 6. If `main` moves while a train is testing (the owner merged something), merge `origin/main` into the train and wait for `test` again.
 
 ## Phase 3b: more waves
-After each train merges, read the issues again: merging closed some, so others are ready now (an issue held back from an earlier wave as not independent is ready again too). Do Phase 1 on them, build the newly ready groups as Phase 2 and merge them on the next train as Phase 3: at most 5 groups a wave, independent as in Phase 1, `priority` groups first, then lowest issue numbers first, each wave on its own train. Up to 4 waves a night, counting wave 1; stop early when nothing is ready.
+After each train merges, read the issues again: merging closed some, so others are ready now (an issue held back from an earlier wave as not independent is ready again too). Do Phase 1 on them, build the newly ready groups as Phase 2 and merge them on the next train as Phase 3: at most 5 groups a wave, independent as in Phase 1, `priority` groups first, then lowest issue numbers first, each wave on its own train. Up to 4 waves a night, counting wave 1; stop early when nothing is ready; if the queue runs out before that, refill it from the open list (the evening's queue check keeps about 10 ready night tasks, at least 5 `priority`) and go on.
 
 ## Phase 4: close the night
 - One small PR updating `docs/STATUS.md`, merged when green.

@@ -276,7 +276,8 @@ async function deeper(page, tag, viewport, scheme, at) {
   await page.waitForSelector('#diveui .dock .player', { timeout: 20000 }).catch(() => problems.push(tag + ': a factory challenge is not played in the line\'s card'));
   if (!(await page.evaluate(() => { const c = document.querySelector('#diveui .steps2 [aria-current]'); return c && c.dataset.step === 'deposit'; }))) problems.push(tag + ': the challenge is not played at its own level');
   if ((await page.getAttribute('#diveui .modes3 [aria-selected="true"]', 'data-mode').catch(() => '')) !== 'do') problems.push(tag + ': a challenge in the card is not under Do');
-  await page.click('#diveui .modes3 [data-mode="look"]').catch(() => {});
+  /* poll, redoing the move: the click can land before the card is ready to hand back (#992) */
+  await page.waitForFunction(() => { if (!document.querySelector('#diveui .dock .player')) return true; const b = document.querySelector('#diveui .modes3 [data-mode="look"]'); if (b) b.click(); return !document.querySelector('#diveui .dock .player'); }, null, { timeout: 8000 }).catch(() => {});
   if (await page.$('#diveui .dock .player')) problems.push(tag + ': Look does not lead back from a challenge to the story');
   at.at = tag + ' ' + '#/build'; await page.evaluate(() => { location.hash = '#/build'; });
   await page.waitForSelector('#sheet .tree [data-piece]', { timeout: 10000 }).catch(() => problems.push(tag + ': the build page has no plan'));

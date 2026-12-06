@@ -278,7 +278,8 @@ someone who works in a fab. *Ensemble*: fabs around the world, capacity, a new f
 **Where the grid stands** (`docs/reviews/thread-audit-2026-12.md`, *The views checked against the grid*): of 30
 cells, six things by five levels, 12 have a view with one goal, 9 a view that mixes goals or covers part of the cell,
 9 none. *Intuition* and *Engineering* are full; *Exact* and *Principle* are thin. The transistor's row comes first
-(#876), then the factory's (#895).
+(#876), then the factory's (#895). The grid as data (#980): `src/data/levels.js` (each cell an address, or null where
+none), the *Level* move and `climb` in `src/engines/levels.js`.
 
 **Still open:** whether *Ensemble* is a level or a switch every level has (spread and wear can be shown at *Intuition*
 as well as at *Exact*); re-assigning the channels the styles collide with (material is the life stage, grain is how
