@@ -9,7 +9,7 @@ import { FIELD } from '../src/data/questions.js';
 import { partsOf } from '../src/app/scenes.js';
 import { NOT_A_SIZE } from '../src/data/atlas.js';
 const { QUESTIONS, FILED, MEETS, MARKS, RUNG_LENS, RISES } = FrameData;
-import { IDS, MAX_AT, createLenses, meetOf, pairOf, questionOf, stackLenses, stackMarks, whenOf } from '../src/engines/frame.js';
+import { IDS, MAX_AT, createLenses, depthOfHref, meetOf, pairOf, questionOf, stackLenses, stackMarks, whenOf } from '../src/engines/frame.js';
 import * as Path from '../src/engines/path.js';
 import { RUNGS, LEVELS, EXAMPLE } from '../src/data/path.js';
 import { TODAY } from '../src/engines/arch.js';
@@ -17,7 +17,7 @@ import * as LensEngine from '../src/engines/lens.js';
 import { EXPERIMENTS } from '../src/engines/experiments.js';
 import { STOPS, THREADS } from '../src/data/weave.js';
 import { CHALLENGES } from '../src/v2/game.js';
-import { doHome } from '../src/engines/way.js';
+import { doHome, whereOf } from '../src/engines/way.js';
 import { readWords } from '../scripts/words.mjs';
 
 const EN = readWords();
@@ -245,6 +245,22 @@ test('every level with questions offers a handful of lenses, each holding what i
       if (x.meets) { assert.notEqual(x.meets, q); if (x.meet) assert.ok(('frame.meet.' + x.meet) in EN); }
       if (x.next) { assert.notEqual(x.next, d); assert.ok(L.lensesAt(x.next).includes(q)); }
     }
+  }
+});
+
+/* the data centre's flight (#944): a challenge played at the rack or the building (its home #/place/datacentre/<n>,
+   #930) counts at the level that address shows, read from whereOf as the dive's, the line's and the bench's are; a lens
+   met there leads to it, and no level goes past MAX_AT for it */
+test('a challenge played in the data centre\'s flight counts at the level it is played at', () => {
+  for (let n = 0; n <= 5; n++) assert.equal(depthOfHref('#/place/datacentre/' + n), whereOf('#/place/datacentre/' + n).level, 'stop ' + n);
+  for (const [h, d] of [['#/dive/chip', 'chip'], ['#/dive/wafer/made', 'wafer'], ['#/line/print', 'print'], ['#/bench/check', 'check'], ['#/place/datacentre', null], ['#/place/datacentre/inside', null], [null, null]])
+    assert.equal(depthOfHref(h), d, String(h));
+  const flown = CHALLENGES.filter(c => /^#\/place\/datacentre\/\d+$/.test(doHome(c) || ''));
+  assert.deepEqual(flown.map(c => c.id + '@' + depthOfHref(doHome(c))).sort(), ['cluster@building', 'token-energy@rack']);
+  for (const c of flown) {
+    const d = depthOfHref(doHome(c)), here = L.lensesAt(d);
+    assert.ok(here.length <= MAX_AT, d + ' offers ' + here.length);
+    assert.ok(here.some(q => L.lensAt(q, d).challenges.includes(c.id)), c.id + ' is reached from no lens at ' + d);
   }
 });
 

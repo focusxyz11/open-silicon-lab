@@ -1,6 +1,6 @@
 import { S } from './shared.mjs';
 
-export const about = 'the data centre\'s way in and its flight into the chip; a link to a level landing on it, and a challenge\'s card shown at once; the rack\'s and the building\'s challenges played in the flight; going inside the studio opening the die as designed, and a bench\'s way up back to it; the phone\'s and the car\'s flights into their chips';
+export const about = 'the data centre\'s way in and its flight into the chip; a link to a level landing on it, and a challenge\'s card shown at once; the rack\'s and the building\'s challenges played in the flight, and a lens at the rack leading to the one played there; going inside the studio opening the die as designed, and a bench\'s way up back to it; the phone\'s and the car\'s flights into their chips';
 
 export default async function run() {
   const { browser, browser3d, base, problems } = S;
@@ -102,6 +102,22 @@ export default async function run() {
       const u = document.getElementById('placeui'); return !!u && !u.hidden && !u.querySelector('.dock .player') && !!u.querySelector('.dock .line'); }, null, { timeout: 30000, polling: 1000 })
       .catch(() => problems.push(tg + ': going back from the cluster\'s card does not show the flight\'s Look'));
     if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) problems.push(tg + ': the flight with a challenge scrolls sideways');
+    await page.close(); }
+  /* a lens met at the rack leads to the challenge played there (#944): with Ask open in the flight at the rack,
+     Efficiency's lens names Energy per token among what to play here, and tapping it plays it in the flight, at the rack.
+     A page of its own */
+  { const page = await browser3d.newPage({ viewport: { width: 1280, height: 800 }, colorScheme: 'dark' }), tg = 'a lens at the rack';
+    page.on('pageerror', e => problems.push(tg + ': ' + e.message));
+    await page.addInitScript(() => { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); });
+    await page.goto(base + 'index.html#/place/datacentre/2');
+    await page.waitForFunction(() => { if (location.hash !== '#/place/datacentre/2') location.hash = '#/place/datacentre/2'; const u = document.getElementById('placeui'); if (!u || u.hidden) return false;
+      const ask = u.querySelector('.modes3 [data-mode="ask"]'); if (ask && ask.getAttribute('aria-selected') !== 'true') { ask.click(); return false; }
+      const m = u.querySelector('.mark3[data-lens="eff"]'); if (m && m.getAttribute('aria-pressed') !== 'true') { m.click(); return false; }
+      return !!u.querySelector('.dock .qlcard a.dochip[href="#/do/token-energy"]'); }, null, { timeout: 150000, polling: 1000 })
+      .catch(() => problems.push(tg + ': Efficiency\'s lens at the rack does not name Energy per token to play here'));
+    await page.waitForFunction(() => { const u = document.getElementById('placeui'), a = u && u.querySelector('.dock .qlcard a.dochip[href="#/do/token-energy"]'); if (a && location.hash !== '#/do/token-energy') a.click();
+      return location.hash === '#/do/token-energy' && !!u && !u.hidden && !!u.querySelector('.dock .player[data-ch="token-energy"]') && !!u.querySelector('[data-rail="rack"][aria-current]'); }, null, { timeout: 90000, polling: 1000 })
+      .catch(() => problems.push(tg + ': the lens\'s Energy per token is not played in the flight at the rack'));
     await page.close(); }
   /* one studio (#267, #506): Go inside the studio on the island opens your chip as designed, the die, and a bench's way
      up comes back to the die at the level its step shows. A page of its own */
