@@ -28,7 +28,7 @@ test('one home: every innovation has one id, the kinds of new matter among them,
   const ids = INNOVATIONS.map(e => e.id);
   assert.equal(new Set(ids).size, ids.length, 'no id twice');
   assert.deepEqual(INNOVATIONS.slice(0, MATTERS.length), MATTERS, 'the kinds of new matter first, the same objects');
-  assert.deepEqual(MATTERS.map(m => m.id), ['cim', 'light', 'spikes', 'reversible', 'living', 'switch'], 'today\'s inventions still load');
+  assert.deepEqual(MATTERS.map(m => m.id), ['cim', 'light', 'spikes', 'reversible', 'living', 'pbit', 'superconducting', 'switch'], 'today\'s inventions still load, p-bits and superconducting logic among them (#926)');
   for (const e of INNOVATIONS) {
     assert.ok(RUNGS.includes(e.rung) || /^line:/.test(e.rung), e.id + ': its rung ' + e.rung);
     if (/^line:/.test(e.rung)) assert.ok(STATIONS.includes(e.rung.slice(5)), e.id + ': its station on the line ' + e.rung);
