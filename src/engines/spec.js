@@ -27,6 +27,7 @@ import { buildSlice, makeALU } from './alu.js';
 import { solutionOf } from './design.js';
 import { rng, gauss, lif, E16 } from './paradigms.js';
 import { SPECS } from '../data/specs/event.js';
+import { ADC_FOM } from '../data/converter.js';
 
 export { SPECS };
 
@@ -183,10 +184,9 @@ export function tune(impl, spec, variant = 'A', sig = signalOf(spec, variant)) {
 /* the energy of one counted operation, in pJ: a register (or local memory) access and an add (E16, 45 nm, 16-bit) */
 export const E_OP = E16.rf + E16.add;
 /* the converter: one conversion of `bits` bits costs FOM · 2^bits (joules); a comparator decides one bit. FOM is the
-   lab's figure of merit for a converter, CONST.fom of analog.js: that file belongs to the labs' views
-   (scripts/smoke/owners.mjs), which a core engine may not import, so the figure is repeated here and
-   tests/spec.test.mjs checks the two agree */
-export const FOM = 20e-15;
+   lab's figure of merit for a converter, from its one home src/data/converter.js (ADC_FOM, a marked guess), which the
+   analog lab's engine reads too (analog.js CONST.fom); tests/spec.test.mjs checks the two engines' energies agree */
+export const FOM = ADC_FOM;
 export const E_SAMPLE = bits => FOM * 2 ** bits * 1e12;
 const mark = (v, by, fact) => (fact ? { v, f: 'computed', by, fact } : { v, f: 'computed', by });
 const mean = a => (a.length ? a.reduce((s, v) => s + v, 0) / a.length : 0);
