@@ -65,15 +65,29 @@ Each night open task issues (label `task`) are built in groups, in parallel, eac
 
 Set by the owner on 2 December 2026: work is shared by kind of task, so each shift does what it does best.
 
-- **Day sessions:** the owner is present. Things that must be seen to be decided (a look, a feel, a prototype to compare), labelled `day-session`.
-- **Evening:** the tasks sized `size:small` and `size:medium`, built in parallel; also the evening's own work (decisions prepared, prototypes, the frontier sweep).
-- **Night:** `size:large`, the `priority` work across shared engines or several views, and whatever is unfinished.
+- **Day sessions:** the owner is present. Concept and standards (`to-discuss`), and the prototypes the owner starts.
+- **Evening:** the tasks sized `size:small` and `size:medium`, built in parallel; settling details with the recommended option; unblockers; also the evening's own work (decisions prepared, the frontier sweep).
+- **Night:** `size:large`, the `priority` work and the core group, and whatever is unfinished.
+
+**What waits for the owner.** Only concept and standards (`to-discuss`). A detail never waits: the evening settles it with the recommended option and says so on the issue. A prototype is never a gate: the real thing is built from the recommended option. The label `day-session` means *the owner may like to see it*: settle the detail, build it, show the screenshots under *Built with defaults or settled* in `docs/STATUS.md`, and take the label off.
 
 **Sizes.** *Small*: words, documents, one data file and its test, or a fix inside one view or lab, under about 100 lines. *Medium*: one view, one lab, or one engine with its view and tests. *Large*: shared files beyond additions, several views, or a new system.
 
-**Order.** A task labelled `unblocks` (other work waits on it) is built first. **Hot files** (files that two or more open tasks touch) are avoided in isolated work: such tasks wait for the night's `core` group. A **split** cuts a large task's isolated enabling half (an engine and its test) from its view: the half is built in the evening, the view is left to the night with `Waits for`.
+**Order.** A task labelled `unblocks` (other work waits on it) is built first. **Hot files** (files that two or more open tasks touch) are avoided in isolated work: such tasks wait for the night's `core` group. A **split** cuts a large task that has an isolated enabling part (an engine and its test) into the part built in the evening and the part left to the night, with `Waits for`.
 
-**Decisions.** A **`to-decide`** is a prepared choice: numbered options, the evidence, a recommendation, a line `Default if no answer by <weekday, date, time> New York time: option <n>`, and a deadline. A choice that is not about looks closes at the start of the next night (1:30 AM); one that has to be seen, at the start of the second night after it is first listed. The line is written once and never moved. A **`to-discuss`** is an idea still being thought through: nothing is built, and there is no default. When a deadline passes with no answer, the default is built and the issue gets the label `default-built` (*built with its default after no answer: the owner can still change it*); a later answer from the owner becomes a new task. Only editing `.github/workflows/` and changing a direction the owner already decided are left waiting.
+**Routing.** Every open issue has exactly one route:
+
+| Issue | Route |
+| --- | --- |
+| `to-discuss` | the owner, in a day session |
+| `to-decide` | its default, built when the next night starts |
+| `size:small`, `size:medium` | the evening |
+| `size:large`, `priority`, the core group | the night |
+| `Waits for` an open issue | the shift of the issue it waits for, after it |
+
+**Queue check and refill.** Before the night starts, the evening checks that about 10 ready night tasks are waiting that have not run yet, at least 5 of them `priority`; if fewer, it files more (splits first). When the night's queue runs out, the night refills it itself from the open list and goes on.
+
+**Decisions.** A **`to-decide`** is a prepared choice: numbered options, the evidence, a recommendation, a line `Default if no answer by <weekday, date, time> New York time: option <n>`, and a deadline. The deadline is 1:30 AM after the plan; the default is built when the next night starts, and the two-night rule is retired. The line is written once and never moved. A **`to-discuss`** is an idea still being thought through: nothing is built, and there is no default. When a deadline passes with no answer, the default is built and the issue gets the label `default-built` (*built with its default after no answer: the owner can still change it*); a later answer from the owner becomes a new task. Only editing `.github/workflows/` and changing a direction the owner already decided are left waiting.
 
 ## The frontier sweep
 
