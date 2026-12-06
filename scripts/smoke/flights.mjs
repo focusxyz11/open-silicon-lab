@@ -1,6 +1,6 @@
 import { S } from './shared.mjs';
 
-export const about = 'the data centre\'s way in and its flight into the chip; a link to a level landing on it, and a challenge\'s card shown at once; the rack\'s and the building\'s challenges played in the flight, and a lens at the rack leading to the one played there; going inside the studio opening the die as designed, and a bench\'s way up back to it; the phone\'s and the car\'s flights into their chips';
+export const about = 'the data centre\'s way in and its flight into the chip; a link to a level landing on it, and a challenge\'s card shown at once; the rack\'s and the building\'s challenges played in the flight, from their address and tapped in the island\'s panel, and a lens at the rack leading to the one played there; going inside the studio opening the die as designed, and a bench\'s way up back to it; the phone\'s and the car\'s flights into their chips';
 
 export default async function run() {
   const { browser, browser3d, base, problems } = S;
@@ -161,5 +161,26 @@ export default async function run() {
     await page.evaluate(() => { location.hash = '#/place/cars/3'; window.arrivals = []; new MutationObserver(() => { const a = document.documentElement.dataset.arrive; if (a) window.arrivals.push(a); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-arrive'] }); });
     await page.waitForFunction(() => { const c = document.getElementById('carCanvas'); if (c && location.hash === '#/place/cars/3') { c.focus(); c.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true })); } return location.hash === '#/dive/mcu/car'; }, null, { timeout: 90000, polling: 3000 }).catch(() => problems.push(tag + ': going on past the car\'s chip does not carry the flight into it'));
     await page.waitForFunction(() => window.arrivals.includes('mcu'), null, { timeout: 60000, polling: 500 }).catch(() => problems.push(tag + ': the dive\'s car chip does not come down from where the flight ended'));
+    await page.close(); }
+  /* one place a challenge is played (#949): tapped in the island's data centre panel (Do), the rack's and the building's
+     challenges open in the flight at their level, as #/do/<id> does; a challenge played elsewhere (quantize) still plays
+     in the panel. A page of its own */
+  { const page = await browser3d.newPage({ viewport: { width: 1280, height: 800 } }), tg = 'challenge from the island\'s panel';
+    page.on('pageerror', e => problems.push(tg + ': ' + e.message));
+    await page.addInitScript(() => { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); });
+    for (const [id, lv] of [['token-energy', 'rack'], ['cluster', 'campus']]) {
+      S.at = tg + ' ' + id;
+      await page.goto(base + 'index.html#/place/datacentre');
+      await page.waitForFunction(id => { if (location.hash === '#/place/datacentre') { const s = document.querySelector('#sheet:not([hidden])'), c = s && s.querySelector('[data-open="' + id + '"]'), d = s && s.querySelector('[data-door="do"]'); if (c) c.click(); else if (d) d.click(); }
+        const u = document.getElementById('placeui');
+        return location.hash === '#/do/' + id && !!u && !u.hidden && !!u.querySelector('.dock .player[data-ch="' + id + '"]') && !document.querySelector('#sheet:not([hidden]) .player[data-ch="' + id + '"]'); }, id, { timeout: 150000, polling: 2000 })
+        .catch(() => problems.push(tg + ': ' + id + ' tapped in the data centre\'s panel is not played in the flight'));
+      if (!(await page.evaluate(lv => !!document.querySelector('#placeui [data-rail="' + lv + '"][aria-current]'), lv))) problems.push(tg + ': ' + id + ' from the panel does not light its level (' + lv + ') on the flight\'s rail');
+    }
+    S.at = tg + ' quantize';
+    await page.goto(base + 'index.html#/place/datacentre');
+    await page.waitForFunction(() => { if (location.hash === '#/place/datacentre') { const s = document.querySelector('#sheet:not([hidden])'), c = s && s.querySelector('[data-open="quantize"]'), d = s && s.querySelector('[data-door="do"]'); if (c) c.click(); else if (d && !s.querySelector('.player')) d.click(); }
+      return location.hash === '#/place/datacentre' && !!document.querySelector('#sheet:not([hidden]) .player[data-ch="quantize"]'); }, null, { timeout: 150000, polling: 2000 })
+      .catch(() => problems.push(tg + ': quantize, tapped in the data centre\'s panel, no longer plays in the panel'));
     await page.close(); }
 }

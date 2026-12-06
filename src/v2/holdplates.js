@@ -3,7 +3,7 @@
    Moore's law, live, along the bottom of the fifty years (mkChart, mkCQ). Designed with Claude Fable 5.2 and brought
    into the lab with Claude Opus 5.5. The moments of the fifty years play by themselves: a story to watch (#755). */
 import { t } from '../core/i18n.js';
-import { w, sw, Q, h, clamp, lerp, ss, mix, rnd, nf, sig, xOf, S, tried, setOut, K, fg, rd, src, viewAt, Yr, ROOT, TICK, changed, onChange } from './holdkit.js';
+import { w, sw, Q, h, clamp, lerp, ss, mix, rnd, nf, sig, xOf, S, tried, setOut, K, fg, rd, src, tie, viewAt, Yr, ROOT, TICK, changed, onChange } from './holdkit.js';
 import { money } from './figures.js';
 import { FIG } from '../data/figures.js';
 import { MOMENTS } from '../data/hold.js';
@@ -34,7 +34,7 @@ export function seg(host, labels, get, set, pos, cls) { const s = h('div', 'seg 
 export const lbl = (host, html, l, tp, cls) => { const e = h('span', 'lb ' + (cls || ''), html); at(e, l, tp); host.appendChild(e); return e; };
 export const btn = (host, html, pos, fn, cls) => { const b = h('button', 'pbtn ' + (cls || ''), html); b.type = 'button'; b.onclick = fn; at(b, ...pos); host.appendChild(b); return b; };
 export const big = (host, l, tp) => { const e = h('div', 'big'); at(e, l, tp); host.appendChild(e); return e; };
-export const put = (e, html) => { if (e._h !== html) { e._h = html; e.innerHTML = html; } };
+export const put = (e, html) => { if (e._h !== html) { e._h = html; e.innerHTML = tie(html); } };
 export const path = (c, pts, col, lw, dash) => { c.strokeStyle = col; c.lineWidth = lw; c.setLineDash(dash || []); c.beginPath(); pts.forEach((q, i) => (i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]))); c.stroke(); c.setLineDash([]); };
 const hatch = (c, x, y, ww, hh, step, col, lw) => { c.save(); c.beginPath(); c.rect(x, y, ww, hh); c.clip(); c.strokeStyle = col; c.lineWidth = lw || 1.5; c.beginPath(); for (let q = -hh; q < ww; q += step) { c.moveTo(x + q, y + hh); c.lineTo(x + q + hh, y); } c.stroke(); c.restore(); };
 /* a point a given way along a line of points */
@@ -571,7 +571,7 @@ export function mkChart(o = {}) {
    before the wall (GEN(4), 2020) what comes after it, with its core question (never answered) */
 const CQS = ['pace', 'clock', 'next'], cqFloor = () => (S.d >= GEN(4) ? 2 : S.d >= dAt(KNEE[0]) ? 1 : 0);
 export const cqStage = () => CQS[cqFloor()];
-const cqBody = st => '<div class="mono"><span>■ ' + w('cq.see.k') + '</span></div><p>' + (st === 'pace' ? w('cq.see.pace') + ' ' + src('moore-1965') : st === 'clock' ? w('cq.see.clock') + ' ' + src('clock-stall', 'dual-core-2005') : w('cq.done') + '</p><p class="cqq">' + Q('moore')) + '</p>';
+const cqBody = st => tie('<div class="mono"><span>■ ' + w('cq.see.k') + '</span></div><p>' + (st === 'pace' ? w('cq.see.pace') + ' ' + src('moore-1965') : st === 'clock' ? w('cq.see.clock') + ' ' + src('clock-stall', 'dual-core-2005') : w('cq.done') + '</p><p class="cqq">' + Q('moore')) + '</p>');
 export function mkCQ() {
   const el = h('div', 'cq nohold'), draw = () => { const st = cqStage(); if (el._k !== st) { el._k = st; el.innerHTML = cqBody(st); } };
   /* the most room any of them needs at this width (the band is made that tall) */

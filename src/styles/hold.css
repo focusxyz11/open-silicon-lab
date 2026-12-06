@@ -39,6 +39,7 @@ body.firstpage .bar .barnow{display:none}
 .hold .bbtn:hover,.hbar .bbtn:hover{color:var(--ink);border-color:var(--ink)}
 .hold .bbtn.round,.hbar .bbtn.round{width:calc(var(--u)*30);padding:0;justify-content:center;border-radius:50%}
 .hold .src{position:relative;display:inline-block;font-family:var(--mono);font-size:.72em;line-height:1;color:var(--mid);vertical-align:.25em;margin-left:.2em;width:1.25em;height:1.25em;border:1px solid var(--hair);border-radius:50%;text-align:center;transition:color .15s,border-color .15s,background .15s}
+.hold .tie{white-space:nowrap}
 .hold .src:hover,.hold .src.on{color:var(--paper);background:var(--red);border-color:var(--red)}
 /* a source mark: small to see, 24 px to the touch; the heading and the voice are for a screen reader */
 .hold .src::after{content:'';position:absolute;inset:calc(50% - 12px)}.hold .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;opacity:0}

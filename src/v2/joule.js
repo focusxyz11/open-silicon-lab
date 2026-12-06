@@ -97,7 +97,7 @@ export function createJoule(host, o) {
     const before = pulled ? last : null; last = B;
     let h = '<div class="jhead"><p class="kicker">' + esc(t('joule.k')) + '</p><button type="button" class="jx" data-jx aria-label="' + esc(t('joule.close')) + '">×</button></div>' +
       '<p class="jq">' + esc(t('joule.q')) + '</p>' +
-      '<p class="jtot"><b>' + esc(t('joule.wh', { v: n2(B.total / 3600) })) + '</b> ' + esc(t('joule.answer')) + (before ? delta(B.total / before.total) : '') + '<span class="small muted"> · ' + esc(t('joule.times', { v: fmtNum(+B.times.toPrecision(2)) })) + '</span></p>' +
+      '<p class="jtot"><b>' + esc(joules(B.total)) + '</b><span class="small muted"> ' + esc(t('joule.wh.in', { v: t('joule.wh', { v: n2(B.total / 3600) }) })) + '</span> ' + esc(t('joule.answer')) + (before ? delta(B.total / before.total) : '') + '<span class="small muted"> · ' + esc(t('joule.times', { v: fmtNum(+B.times.toPrecision(2)) })) + '</span></p>' +
       '<p class="jbig" aria-hidden="true">' + bar(B.parts, B.total) + '</p><p class="jkey small">' + PARTS.map(k => '<span><i class="jp ' + k + '"></i>' + esc(t('joule.kind.' + k)) + ' ' + esc(share(B.parts[k] / B.total)) + '</span>').join('') + '</p>' +
       (pulled ? '<p class="small jsay">' + esc(t('joule.pulled', { lever: t('joule.lever.' + pulled + '.t'), v: Math.round(Math.abs(1 - B.total / before.total) * 100) })) + '</p>' : '') +
       '<ol class="jtrace">' + LEVELS.map(l => row(l, B, before)).join('') + '</ol>' +
