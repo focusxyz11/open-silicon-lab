@@ -1195,6 +1195,7 @@
  "joule.q": "One answer from an AI costs energy. Where does it all go, and how far down could we bring it?",
  "joule.job": "One answer from a 70-billion-parameter language model, 500 words long: a multiply-add for every weight for every word.",
  "joule.wh": "{v} Wh",
+ "joule.wh.in": "({v})",
  "joule.answer": "for one answer of a 70-billion-parameter model, 500 words",
  "joule.times": "{v} times the floor physics sets",
  "joule.kind.compute": "computing",

@@ -158,6 +158,7 @@ export const explore = async (tag, viewport, scheme) => {
   await page.evaluate(() => { location.hash = '#/dive/block'; });
   await page.waitForSelector('#diveui .jrow.here[data-jl="block"]', { timeout: 10000 }).catch(() => problems.push(tag + ': the lens does not follow the dive to the block'));
   { const before = await page.textContent('#diveui .jtot b').catch(() => '');
+    if (!/\d\s?(kJ|J|mJ|\S*J)$/.test(before.trim()) || !/Wh\)/.test(await page.textContent('#diveui .jtot').catch(() => ''))) problems.push(tag + ': the lens total does not name the answer\'s energy in joules with its watt-hours');
     const more = await page.$('#diveui .jmore'); if (more && await more.isVisible()) await more.click();
     await page.click('#diveui [data-jv="cim:1"]').catch(() => problems.push(tag + ': compute in memory is no lever at the block'));
     await page.waitForFunction(b => { const t = document.querySelector('#diveui .jtot b'); return t && t.textContent !== b; }, before, { timeout: 5000 }).catch(() => problems.push(tag + ': pulling a lever did not change the answer\'s energy')); }
