@@ -3,7 +3,7 @@
 // data, its four walls lead to real challenges, and every word its plan names exists in every language it is translated into.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { D71, D94, D2011, DWALL, GEN, COST, MOMENTS, WALLS, ARR, TRIP, NEEDS, STOCK, LIGHTS, PARTS, FACT_IDS, FDIV, yearOf, yearAt, dAt, NODES, nodeAt,
   trend, upTo, SERIES, KNEE, ERAS, CHALS, CHIPS, rule, FRONTS, RETIRED, momentAt } from '../src/data/hold.js';
 import { TRANSLATED } from '../src/core/i18n.js';
@@ -100,6 +100,34 @@ test('the first page is said in each language it is translated into, or left to 
       assert.deepEqual(copied, [], l + '/' + f + ' copies these from English: delete them (English shows until they are translated), or, where the language says it the same way by nature, add them to SAME_BY_NATURE');
     }
   }
+});
+
+/* A translation under a name the code never reads is never shown (#959: hd.land.title was kept while the page reads hd.land.t). The code's names are
+   found from the quoted names in src/v2/hold*.js and src/data/hold.js: a whole name, or a built one ('wall.' + id, a prefix ending in a dot).
+   LEFT_UNREAD is what the translations already held when this began: words of older versions of the page, not renamed because their English is not
+   today's (hd.land.title says "twelve challenges", the page says "four walls"), and not deleted unread. Translate the current key instead, or
+   add a name here only when the code builds it in a way this cannot see. */
+const LEFT_UNREAD = new Set(`hd.play hd.wall.switch.s hd.wall.switch.phys hd.w.switch.lab hd.wall.memory.s hd.wall.power.s hd.w.power.lab hd.wall.cost.s hd.w.cost.oa
+  hd.w.cost.ob hd.w.cost.lab hd.arch.d hd.arch.ch.q hd.arch.ch.done hd.mach.d hd.isle.d hd.chm.done hd.next.d hd.rail.chals hd.cq.k hd.cq.skip hd.cq.fit hd.cq.fit.aria
+  hd.cq.every hd.cq.every1 hd.cq.fit.over hd.cq.fit.under hd.cq.fit.yes.v hd.cq.fit.yes hd.cq.knee hd.cq.knee.b hd.cq.knee.no hd.cq.knee.yes.v hd.cq.knee.yes hd.cq.guess
+  hd.cq.guess.seen hd.cq.guess.b hd.cq.guess.tap hd.cq.guess.yours hd.cq.guess.out hd.cq.guess.v1 hd.cq.guess.v2 hd.cq.guess.v3 hd.cq.guess.v4 hd.cq.done.k hd.toast.done
+  hd.chart.guess hd.eras.d hd.a.title hd.a.status hd.d.lede hd.rail.all hd.land.title hd.land.line hd.carry.say hd.first.skip hd.first.a.q hd.first.a.hint hd.first.a.rule
+  hd.first.a.phone hd.first.a.chip hd.first.a.block hd.first.a.cell hd.first.a.switch hd.first.a.atoms hd.first.a.phone.s hd.first.a.chip.s hd.first.a.block.s
+  hd.first.a.cell.s hd.first.a.switch.s hd.first.a.atoms.s hd.first.a.of`.split(/\s+/));
+
+test('a translated first-page word has a name the code reads (#959)', () => {
+  const files = readdirSync(new URL('../src/v2/', import.meta.url)).filter(f => /^hold.*\.js$/.test(f)).map(f => 'src/v2/' + f).concat('src/data/hold.js', 'src/v2/glue/pages.js');
+  const code = files.map(f => readFileSync(new URL('../' + f, import.meta.url), 'utf8')).join('\n');
+  const names = [...code.matchAll(/(['"`])((?:(?!\1)[^\\\n$]|\\.)*)/g)].map(m => m[2]).filter(s => /^\.?[a-z][\w.]*$/i.test(s));
+  const exact = new Set(names), built = names.filter(s => s.endsWith('.')), tails = names.filter(s => s[0] === '.');
+  const read = k => { const n = k.slice(3); return exact.has(n) || built.some(p => n.startsWith(p)) || tails.some(p => n.endsWith(p)); };
+  assert.ok(read('hd.land.t') && read('hd.mo.job.see') && read('hd.wall.memory.t'), 'the scan of the code does not see the names it should');
+  for (const l of LANGS) {
+    const W = read2(l);
+    const stray = Object.keys(W).filter(k => k.startsWith('hd.') && !read(k) && !LEFT_UNREAD.has(k));
+    assert.deepEqual(stray, [], l + '/hold.json holds words the first page never reads: rename them to the name the code reads (w(\'…\'), hd.<name>), or delete them');
+  }
+  function read2(l) { return JSON.parse(readFileSync(new URL('../src/i18n/' + l + '/hold.json', import.meta.url), 'utf8')); }
 });
 
 test('Moore\'s law, live: years and counts agree, and the data behind the chart is real and in order', () => {
