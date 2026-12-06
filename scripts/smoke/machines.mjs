@@ -1,6 +1,6 @@
 import { S } from './shared.mjs';
 
-export const about = 'machines from shared blocks, a place: the machine drawn as a block diagram that changes with a form, the agent\'s offers on the front and a pick used, where it is made, liquid hardware keeping up with a radio, the lab\'s curve and an attempt kept, new matter\'s claims and the guesses switch, a block made of your switch, two challenges won in Do, a need\'s every goal won counting as a challenge done on the Map, a kind of new matter leading into its lab, the verdict both ways in Do (a wall, then what a win paid in red), desktop and phone';
+export const about = 'machines from shared blocks, a place: the machine drawn as a block diagram that changes with a form, the agent\'s offers on the front and a pick used, where it is made, liquid hardware keeping up with a radio, the lab\'s curve and an attempt kept, new matter\'s claims and the guesses switch, a block made of your switch, two challenges won in Do, a need\'s every goal won counting as a challenge done on the Map, a kind of new matter leading into its lab, the verdict both ways in Do (a wall, then what a win paid in red), p-bits and superconducting logic as new matter, what a step costs on each place\'s line, desktop and phone';
 
 export default async function run() {
   const { browser, browser3d, base, problems } = S;
@@ -111,6 +111,36 @@ export default async function run() {
     }
     await fp.waitForFunction(() => { const a = document.querySelector('.mach a.mlabway[href="#/do/light"]'); if (a) a.click(); return !!document.querySelector('.player[data-ch="light"]'); }, null, { timeout: 60000, polling: 1000 })
       .catch(() => problems.push(tag + ': the lab of light does not open from its matter'));
+    await fp.close(); }
+  /* p-bits and superconducting logic, two kinds of new matter (#926): the hearing aid's filter made of p-bits, drawn with
+     its own pattern, its claims read (notes shown in labs, the energy a guess); the wildfire's parity check made of
+     superconducting logic, an exact block, the machine still whole. Then where it is made (#928): every place says what a
+     step costs on its line, the giant fab exactly 1×, and the same circuits on a flexible line spend far more */
+  { const tag = 'machines new matter', fp = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+    fp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await fp.addInitScript(() => { localStorage.setItem('osl-quality', 'flat'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); });
+    await fp.goto(base + 'index.html#/machines/hearing/claims');
+    await fp.waitForFunction(() => { const L = document.querySelector('[data-mlayer="claims"]'); if (L && L.getAttribute('aria-pressed') !== 'true') L.click();
+      const b = document.querySelector('[data-mform="filter:matter:pbit"]'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); else if (!b) { const m = document.querySelector('[data-mform^="filter:matter"]'); if (m) m.click(); }
+      const rows = [...document.querySelectorAll('.mach .mclaims li')];
+      return !!document.querySelector('.mach .mbk[data-mpart="filter"].f-matter .mbks circle.p') && rows.length === 3 && rows.filter(r => r.querySelector('.mst.s-lab')).length === 2 && rows.filter(r => r.querySelector('.mst.s-guess')).length === 1 &&
+        !!document.querySelector('.mach .mclaims .mrange') && !document.querySelector('.mach .mchecks li.bad'); }, null, { timeout: 20000, polling: 300 })
+      .catch(() => problems.push(tag + ': a filter made of p-bits does not draw, read its claims or meet the need'));
+    await fp.evaluate(() => { location.hash = '#/machines/wildfire/claims'; });
+    await fp.waitForFunction(() => { const L = document.querySelector('[data-mlayer="claims"]'); if (L && L.getAttribute('aria-pressed') !== 'true') L.click();
+      const b = document.querySelector('[data-mform="check:matter:superconducting"]'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); else if (!b) { const m = document.querySelector('[data-mform^="check:matter"]'); if (m) m.click(); }
+      const rows = [...document.querySelectorAll('.mach .mclaims li')];
+      return !!b && b.getAttribute('aria-pressed') === 'true' && !!document.querySelector('.mach .mbk[data-mpart="check"].f-matter .mbks circle.p') && rows.length === 2 && rows.some(r => r.querySelector('.mst.s-guess')) && !document.querySelector('.mach .mchecks li.bad'); }, null, { timeout: 20000, polling: 300 })
+      .catch(() => problems.push(tag + ': a parity check made of superconducting logic does not draw, read its claims or keep the machine whole'));
+    await fp.waitForFunction(() => { const b = document.querySelector('[data-mform="check:circuit"]'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click();
+      const L = document.querySelector('[data-mlayer="made"]'); if (L && L.getAttribute('aria-pressed') !== 'true') L.click();
+      const f = document.querySelector('[data-mfab="flexible"]'); if (f && f.getAttribute('aria-pressed') !== 'true') f.click();
+      const x = id => parseFloat(((document.querySelector('.mach .mfab [data-mfabe="' + id + '"]') || {}).textContent || '').replace(/[^\d.]/g, ''));
+      const e = parseFloat(((document.querySelector('.mach .mread b') || {}).textContent || '').replace(/,/g, ''));
+      return x('giant') === 1 && x('flexible') > 100 && x('desk') > x('flexible') && !!document.querySelector('.mach .mclaims li[data-mline="flexible"]') && e > 50 && !document.querySelector('.mach .mchecks li.bad'); }, null, { timeout: 20000, polling: 300 })
+      .catch(() => problems.push(tag + ': the places to make parts do not say what a step costs, or a flexible line does not cost the machine energy'));
+    const side = await fp.evaluate(() => { const p = document.querySelector('.page'); return p ? p.scrollWidth - p.clientWidth : 0; });
+    if (side > 1) problems.push(tag + ': the page scrolls sideways by ' + side + ' px');
     await fp.close(); }
   /* a need's challenge is a win like any other (#674, src/data/blocks.js NEED_CHALLENGES): the hearing aid's two goals
      won on the machine (the engine says when) win its challenge; the island says what grew, and the Map counts it, its
