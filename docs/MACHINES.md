@@ -232,6 +232,7 @@ coordinates, derived in `src/engines/arch.js`, never typed per recipe, and never
   learning, the ones Your stack builds that way (`src/engines/path.js`), and the tests hold them to the lattice; a rung
   passed directly is on the lattice and the map only, and the stack still builds light's switch and gate until a new
   season adopts the shorter route into `CARRY` (a change of the scores' tables, so of the print).
+  **Decided by the owner, 4 December 2026 (#912): option 1.** Light's shorter route stays map-only until the next season starts; that season's `CARRY` gives light its `skips`, and the tests then assert again that `skips` equal every past cell. Nothing changes now: the season's fingerprint and scores stand.
 - **`set`, when and by whom its structure is set** (`setOf`, `SETS`): `people`, once, by design; `search`, found by an
   AI or a search program (a ledger entry made `ai` or `program`, an agent's attempt or fork, #823); `use`, it changes
   while it runs (told by learning, its weights learned in its own cells as in `mortal.js` or settled as in `settle.js`,
