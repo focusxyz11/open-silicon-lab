@@ -292,9 +292,28 @@ how many tries fit in a year. A machine's plan now names a place to make its par
 Parts anyone can buy (a sensor, a memory, a core: `stock` in `src/data/blocks.js`) are bought, not made; living matter
 is grown, and its days are not known, so they count as never. The engine adds a rule, **fab** (a place makes only
 what it makes), a range of days a try (if a guessed number fails, the days are not known) and tries a year. The agent
-now weighs four things at once: energy, change, exactness and days, so a flexible line stays on the frontier beside
-the cheapest machine from a giant fab. Energy is still counted as if made at 45 nm: coarse lines cost more energy per
-step, so the page says to try here and make the winner at a giant fab.
+now weighs four things at once: energy, change, exactness and days.
+
+**A part's energy depends on where it is made (#928).** A switching step costs about C V², and the charge a gate holds
+grows with the line's feature (with the field held constant, the gate's area goes as the feature squared and its
+insulator's thickness as the feature, so C as the feature). So a made part spends its line's factor against the giant
+fab's, (feature / 45 nm) × (supply / 0.9 V)², computed in `src/engines/machine.js` (`lineFactor`), never fitted; the
+giant fab is the yardstick (the 45 nm table at 0.9 V every energy here is counted on), exactly 1. Software, bought,
+grown and configured parts keep their energy.
+
+| Place | Its line | A step, against a giant fab | Rests on |
+| --- | --- | --- | --- |
+| A giant fab | 45 nm, 0.9 V | 1, the yardstick | Horowitz, ISSCC 2014 (the 45 nm table) |
+| A small fab | 1 µm gate, 1.7–3 V | about 250 (at 3 V, the dearer end) | Khumpuang and Hara, IEEE TSM 2015; Yokogawa's case study with JAXA |
+| A flexible line | 0.6 µm, 3 V | about 150, at least: its one kind of transistor also burns power standing still | Flex-RV (Nature, 2024) |
+| A fab on a desk | 10 µm, 3–15 V (a guess, 5 V) | about 2,500–62,000, about 6,900 at 5 V | a garage chip; its supply is `FAB_GUESSES` in `src/data/fidelity.js` |
+
+A guessed supply widens a machine's range (the cheap end if the guesses hold, the dear end if they fail). What it shows:
+on today's lines a fast line buys tries with energy, and a fabric bought and configured in a day (an FPGA, about 14 times
+a circuit) beats every part made on one, so the agent's front holds the giant fab's cheapest beside a try a day, and no
+fast line, guesses or not (`tests/machine.test.mjs`). Two challenges' second goals moved with it: the wildfire sensor and
+the radio within a week are now won with fabrics, where a flexible line won before. The ledger's attempts were all made
+in a giant fab, so no standing changed.
 
 ## Moore's law for ideas
 
@@ -403,8 +422,13 @@ Because the scores read these tables, the change opened **season 3** of the fiel
 `src/data/field.js` `PAST` first (`scripts/season.mjs`), never edited after. Measured, the hardest goal (three needs within
 40 years) is no longer reached on the engine's suggestions alone, as it was by light and computing in the memory on their
 guesses: it now takes the stepping stones won in the labs too (`tests/arch.test.mjs`).
-**Left:** the machines view's kinds of new matter do not include p-bits or superconducting logic yet (a new kind is a new
-form for every learner and needs its pictures in `src/v2/machines.js`); the field's landmark cards do not repeat the
+Since #926 both are kinds of new matter in Machines too (`MATTERS` in `src/data/inventions.js`, each with its pattern in
+`src/v2/machines.js`): p-bits on the learner (they sample, so they can change and are never exact), superconducting logic
+on the exact blocks (fixed once made). Each one's energy is the architecture engine's own guess (half a circuit's;
+`tests/machine.test.mjs` keeps the two equal), and the makers' figures (Extropic's 10,000, a simulation; imec's 100,
+without its coolers) stand beside it, never counted, so the agent never offers either on what is shown. Both are made in
+the giant fab: p-bits in plain chips (Extropic's Z1, taped out), superconducting logic as a guess, since no source for
+its line is filed. **Left:** the field's landmark cards do not repeat the
 carrier's two numbers (`src/v2/stack/field.js`).
 
 ## Not yet
@@ -413,7 +437,6 @@ carrier's two numbers (`src/v2/stack/field.js`).
   grows nothing on the island and is kept in this browser only.
 - The agent chooses forms only; choosing the blocks themselves, and the wires, comes next.
 - The open port lists machine attempts with the ledger, but has no tool to score or submit one yet.
-- Energy does not yet depend on where a part is made (coarser lines cost more per step).
 - A fabric's rewiring time is not yet spent: a part that reshapes does no work while it rewires, and the score does not count that.
 - The energy and errors puzzles (`src/engines/budget.js`, `src/engines/errors.js`) do not score machines yet: each
   need already names its place among the errors engine's environments.

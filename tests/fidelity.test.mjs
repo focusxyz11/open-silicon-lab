@@ -202,3 +202,20 @@ test('the analog array\'s room error is a guess of its own, by lens, in its rang
   for (const T of [GUESSES, WORLD_GUESSES, TIERS_GUESSES, LISTEN_GUESSES]) assert.ok(!('cim-room' in T), 'in no other table');
   assert.ok(!ASSUMES.includes('cim-room'), 'not a parameter of the carry');
 });
+
+/* the fabs' guesses (#928): a line's figure no source gives, in a table of its own, by machine, its value an export of the
+   engine and inside its range, and named by the fab claim that leans on it */
+test('the fabs\' guesses are marked, by machine, each named by its line and its value in its range', async () => {
+  const F = await import('../src/data/fidelity.js'), M = await import('../src/engines/machine.js'), { ASSUMES } = await import('../src/engines/path.js');
+  const FG = F.FAB_GUESSES, lines = FABS.flatMap(f => f.claims.filter(c => c.kind === 'line'));
+  assert.ok(Object.keys(FG).length >= 1);
+  for (const [id, g] of Object.entries(FG)) {
+    assert.equal(g.status, 'guess', id); assert.equal(g.f, 'idea', id); assert.equal(g.by, 'machine', id); assert.ok(ENGINES[g.by], id);
+    assert.equal(typeof M[g.at], 'number', id + ': ' + g.at + ' is an export of machine.js');
+    assert.ok(g.range[0] < g.range[1] && M[g.at] >= g.range[0] && M[g.at] <= g.range[1], id + ': the value lies in its range');
+    assert.ok(lines.some(c => c.guess === id && c.status === 'guess'), id + ': a line leans on it, marked a guess');
+    for (const T of [GUESSES, WORLD_GUESSES, TIERS_GUESSES, LISTEN_GUESSES, CIM_GUESSES]) assert.ok(!(id in T), id + ': in no other table');
+    assert.ok(!ASSUMES.includes(id), id + ': not a parameter of the carry');
+  }
+  lines.filter(c => c.guess).forEach(c => assert.ok(FG[c.guess], c.id + ' names a guess FAB_GUESSES holds'));
+});

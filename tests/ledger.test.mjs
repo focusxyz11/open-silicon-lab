@@ -287,8 +287,10 @@ test('an attempt at a machine is a try with a plan the machine engine checks; th
   assert.ok(W.byId[b.id].facts.energy < 1 && W.byId[b.id].facts.days > 100);
   /* the same plan again, in another fab, is a new attempt only if the fab changes something */
   assert.equal(tryEntry(at({ nav: 'software', fab: 'flexible' }, 'again'), [a]).reason, 'same');
-  /* standings from the scores alone: the giant fab's copy of the software plan is slower and no cheaper */
-  assert.equal(W.byId[c.id].state, 'beaten');
+  /* standings from the scores alone: the giant fab's copy of the software plan is slower, but its made voter and clock
+     cost a giant line's step rather than a flexible line's (#928), so it is cheaper: both stand on the front */
+  assert.ok(W.byId[c.id].facts.energy < W.byId[a.id].facts.energy && W.byId[c.id].facts.days > W.byId[a.id].facts.days);
+  assert.equal(W.byId[c.id].state, 'front');
   assert.equal(W.byId[a.id].state, 'front');
   assert.equal(W.bestMachine.rover, b.id);
   assert.deepEqual(machineAttemptsAt(W, 'rover').map(e => e.id), [a, b, c].map(e => e.id));

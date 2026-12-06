@@ -251,6 +251,15 @@ export const CIM_GUESSES = {
   'cim-room': GUESS('lens', 'CIM_ROOM', [0.01, 0.1])
 };
 
+/* the fabs' own guesses (#928, src/data/fabs.js, read by src/engines/machine.js lineFactor): a line's figure no fact
+   backs, each by the constant the machine engine exports and its range. Beside GUESSES, not in it: not a parameter of the
+   carry. A guessed line widens a made part's energy: the cheap end if the guesses hold, the dear end if they fail */
+export const FAB_GUESSES = {
+  /* the supply a chip made on a desk runs at (fabs.js DESK_VOLTS, 5 V): no source gives the garage chip's. From 3 V to
+     15 V, about what the 10 µm logic of the early 1970s ran at */
+  'fab-desk-volts': GUESS('machine', 'DESK_VOLTS', [3, 15])
+};
+
 /* a fork's trait effects computed by an engine, by gene.option (src/engines/arch.js EFFECT, effectFid): the stacked
    shape's energy and ruggedness are the tiers lab's model (src/engines/tiers.js stackShape, #482), read since season 2;
    every other option's are the architecture engine's own choices, a guess */

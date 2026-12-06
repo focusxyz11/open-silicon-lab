@@ -13,10 +13,11 @@
    - whether its made parts can be made where the plan says (the rule fab): a plan also names a fab (plan.fab, a place
      of src/data/fabs.js, 'giant' if none), and every part that is neither software, bought (a stock block) nor grown
      must be a form that place makes;
-   - what it costs and keeps (score): its energy against the same machine made all as circuits, as a range (if the
-     guesses hold, and if they fail), how many parts can still change, how many are exact, where a claim hit the
-     floor, and how many days one try takes, as a range (a try with nothing to make takes TRY_DAYS; a grown part's
-     days are not known, so never), with the tries that fit in a year.
+   - what it costs and keeps (score): its energy against the same machine made all as circuits in a giant fab, as a range
+     (if the guesses hold, and if they fail; a made part's energy times its line's factor, lineFactor, #928), how many
+     parts can still change, how many are exact, where a claim hit the floor, and how many days one try takes, as a
+     range (a try with nothing to make takes TRY_DAYS; a grown part's days are not known, so never), with the tries
+     that fit in a year.
    An agent (assemble) tries every plan in every fab, keeps those that pass, and offers the ones no other beats on all
    four at once. By default it counts only what is in products or shown in a lab (the energy if the guesses fail); told to
    count guesses, it ranks by the energy if they hold. It decides nothing: the person picks.
@@ -57,11 +58,11 @@ import { MATTERS, ACTIVITY, matterOf, mattersFor } from '../data/inventions.js';
 import { cimEnergy, E16 } from './paradigms.js';
 import { CIM_ARRAY, CIM_ADC } from './budget.js';
 import { landauer, bitsErased, T_ROOM } from './floor.js';
-import { FABS, TRY_DAYS, YEAR, fabOf } from '../data/fabs.js';
+import { FABS, TRY_DAYS, YEAR, DESK_VOLTS, fabOf } from '../data/fabs.js';
 import { LIQUIDS, RESHAPE, FALLBACK, liquidOf, liquidsFor } from '../data/liquid.js';
 import { forMachines, specOf } from './switch.js';
 import { RUNGS, HANDS } from '../data/path.js';
-import { GUESSES, ENGINES } from '../data/fidelity.js';
+import { GUESSES, ENGINES, FAB_GUESSES } from '../data/fidelity.js';
 import { KINDS, ENTRIES } from '../data/inventions.js';
 
 export { SOFTWARE_COST };                                           // facts.json asic-vs-cpu, said in src/data/blocks.js
@@ -71,7 +72,7 @@ const MATTER_COST = CIM.analog / CIM.digital;                 // compute in memo
 const OP_PJ = E16.add + E16.mul, BIT_PJ = landauer(T_ROOM) * 1e12;
 export const floorOf = m => (m.floor === 'op' ? bitsErased(16) : m.floor) * BIT_PJ / OP_PJ;
 export const RULES = ['form', 'kind', 'fed', 'core', 'fab'];
-export { FORMS, PORTS, MATTERS, FABS, LIQUIDS };
+export { FORMS, PORTS, MATTERS, FABS, LIQUIDS, DESK_VOLTS };
 export const MISSES = ['change', 'exact', 'keep'];
 export const START_FAB = 'giant';
 
@@ -133,6 +134,21 @@ export function daysOf(fabId) {
 export function setupOf(fabId) {
   const F = fabOf(fabId), c = F && F.claims.find(k => k.kind === 'cost');
   return c ? { value: [].concat(c.value), status: c.status } : null;
+}
+/* a part's energy where it is made (#928), against the giant fab's line: one switching step costs about C V² (the switch
+   engine's own measure), and the charge a gate holds grows with the line's feature: with the field held constant, the
+   gate's area goes as the feature squared and its insulator's thickness as the feature, so C grows as the feature
+   itself (the long-standing constant-field result; right in direction and ratio, not exact). A line of feature L at
+   supply V costs (L / L0) (V / V0)² as much a step as the giant fab's (L0, V0, the 45 nm table every energy here is
+   counted on), so the giant fab's factor is exactly 1. A sourced range of supply is read at its cautious end (the
+   dearer); a guessed supply (src/data/fidelity.js FAB_GUESSES) widens the range, low at its cheap end, high at its dear
+   end. Returns { value, low, high, status } (an unknown place, or one with no line: never, Infinity) */
+export function lineFactor(fabId) {
+  const F = fabOf(fabId), c = F && F.claims.find(k => k.kind === 'line'), G = fabOf('giant').claims.find(k => k.kind === 'line');
+  if (!c) return { value: Infinity, low: Infinity, high: Infinity, status: null };
+  const step = (nm, v) => (nm / G.value.nm) * Math.pow(v / G.value.volts, 2), v = c.value.volts;
+  const value = step(c.value.nm, Array.isArray(v) ? Math.max(...v) : v), g = c.guess && FAB_GUESSES[c.guess];
+  return g ? { value, low: step(c.value.nm, g.range[0]), high: step(c.value.nm, g.range[1]), status: c.status } : { value, low: value, high: value, status: c.status };
 }
 /* the parts of a machine a fab has to make: not software, not bought ready-made, not grown, not a fabric that is
    bought and configured */
@@ -201,10 +217,11 @@ export function meets(need, plan, guesses = false) {
 /* what it costs and keeps; energy is the one the agent ranks by: if the guesses fail, unless told to count them */
 export function score(need, plan, guesses = false) {
   let low = 0, high = 0, base = 0, kept = 0, sure = 0;
-  const walls = [];
+  const walls = [], mk = new Set(made(need, plan)), L = mk.size ? lineFactor(plan.fab || START_FAB) : null;
   need.parts.forEach(p => {
-    const f = norm(plan[p.id]), c = costOf(f, need, plan.sw);
-    low += p.work * c.low; high += p.work * c.high; base += p.work;
+    const f = norm(plan[p.id]), c = costOf(f, need, plan.sw), k = mk.has(p.id) ? L : { low: 1, high: 1 };
+    /* a made part spends what its line costs a step (lineFactor); software, bought, grown and configured parts keep theirs */
+    low += p.work * c.low * k.low; high += p.work * c.high * k.high; base += p.work;
     if (c.wall) walls.push(p.id);
     if (changes(f)) kept++;
     if (exact(f)) sure++;
