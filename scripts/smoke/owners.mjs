@@ -38,7 +38,9 @@ export const LAB_ALSO = {
   /* the labs `readable` opens on a phone (#606) */
   ...Object.fromEntries(['agent', 'analog', 'crystal', 'implant', 'overlay', 'films', 'cim', 'grover', 'aibuild', 'serve',
     'vote', 'mortal', 'dies', 'errors', 'pbits', 'thousand', 'search', 'listen', 'corearch', 'spikes', 'bridge', 'tiers', 'trigger',
-    'latch', 'sensor'].map(l => [l, ['explore-phone']]))
+    'latch', 'sensor'].map(l => [l, ['explore-phone']])),
+  /* energy per token and the cluster, played in the data centre's flight, one from a lens at the rack (#930, #944) */
+  serve: ['explore-phone', 'flights']
 };
 /* the labs' own engines, imported by these labs alone (the crystal and the etch are stations of your chip's record,
    src/engines/stations.js, #505, and the tiers model its Package station, #500: core; the vote's engine, redundancy.js,
