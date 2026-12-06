@@ -20,14 +20,41 @@ export const factOf = id => (factsNow() || {})[id];
    landmarks'), and in words */
 export const pointEv = a => (a && a.built && A.novelty(a.g) ? A.pointEvidence(a.landmarks, factOf) : null);
 export const evWords = ev => (ev ? t('sk.ev.' + ev) : t('sk.ev.none'));
+/* measured against claimed (#700, src/engines/arch.js energyEvidence), one renderer for Your stack's row
+   (src/v2/stack/view.js evRow) and the field's landmark cards (#931): an option's energy against today's computer as
+   two numbers drawn apart, what was measured solid, what is claimed dashed (as a landmark's outline, #495), the model's
+   guess dotted where nothing is measured; the one the scores run on marked (runs), each with its source beside it.
+   short (a phone): the side the scores run on only */
+export const xOf = v => '×' + (v >= 100 ? fmtNum(Math.round(v)) : v >= 10 ? v.toFixed(0) : v.toFixed(2).replace(/0$/, ''));
+export const xRange = s => (s.hi / s.lo > 1.05 ? xOf(s.lo) + '–' + xOf(s.hi).slice(1) : xOf(s.lo));
+export function evSpans(E, short) {
+  const src = id => { const f = factOf(id); return f ? '<small title="' + esc(f.label) + '">' + esc(f.source) + '</small>' : ''; };
+  const one = (cls, words, s) => '<span class="sk-ev' + cls + '">' + esc(words) + (s ? ' ' + src(s.fact) : '') + '</span>';
+  return (E.measured ? one('m runs', t('sk.ev.measured', { x: xRange(E.measured) }), E.measured) : one('g runs', t('sk.ev.guess', { x: xOf(E.value) }))) +
+    (E.claimed && !short ? one('c', t('sk.ev.claimed', { x: xRange(E.claimed) }) + (E.claimed.without ? ' · ' + t('sk.ev.without.' + E.claimed.without) : ''), E.claimed) : '');
+}
+/* how many times the claim stands above the measurement (0 where one is missing) */
+export const evApart = E => (E.measured && E.claimed ? E.claimed.lo / E.measured.lo : 0);
+/* a point's carrier and where it computes, each with its two numbers where its fork has a source (measured or claimed):
+   a fork with only the model's guess, and today's own option, show nothing */
+const EV_GENES = ['carrier', 'where'];
+function landEv(gene, option, short) {
+  const E = A.energyEvidence(gene, option); if (!E || !(E.measured || E.claimed)) return '';
+  const apart = evApart(E);
+  return '<span class="sk-land sk-landev" data-gene="' + esc(gene) + '"><span class="sk-evhd">' + esc(t('sk.land.ev', { opt: t('ar.opt.' + gene + '.' + option) })) + '</span>' +
+    '<span class="sk-evs">' + evSpans(E, short) + '</span>' +
+    (short ? '' : '<small class="sk-evsay">' + esc(t('sk.land.runs.' + E.runs) + (apart >= 2 ? ' ' + t('sk.ev.apart', { n: fmtNum(Math.round(apart)) }) : '')) + '</small>') + '</span>';
+}
 /* each landmark on a point, for the card that opens it: its name, how far along, its fact's figure, the evidence behind
-   it and its source, and the season it counts in the scores from if that is still to come */
+   it and its source, and the season it counts in the scores from if that is still to come; then the point's forked
+   carrier and where it computes with their two numbers, once (every landmark on a point makes the same choices) */
 export function landmarksHtml(L, short) {
   /* a phone gets less: each landmark's name, status and evidence, without its figure (and so without its source) */
   const one = k => { const f = k.fact && !short ? factOf(k.fact) : null, ev = A.landmarkEvidence(k, factOf), wait = (k.from || 1) > A.VERSION;
     return '<span class="sk-land"><b>' + esc(t('ar.known.' + k.id)) + '</b>, ' + esc(t('ar.st.' + k.status)) + (f ? ': ' + esc(f.value) : '') + ' (' + esc(evWords(ev)) + ')' +
       (f && f.url ? ' · <a href="' + esc(f.url) + '" target="_blank" rel="noopener">' + esc(f.source) + '</a>' : '') + (wait ? ' · ' + esc(t('sk.land.waits', { n: k.from })) : '') + '</span>'; };
-  return L.map(one).join('') + (L.length > 1 ? '<span class="sk-land">' + esc(t('sk.land.share', { n: L.length })) + '</span>' : '');
+  return L.map(one).join('') + (L.length ? EV_GENES.map(x => landEv(x, L[0].g[x], short)).join('') : '') +
+    (L.length > 1 ? '<span class="sk-land">' + esc(t('sk.land.share', { n: L.length })) + '</span>' : '');
 }
 /* who stands on a point, in a few words: the built recipe's landmarks, the entry's author (an agent said so), or you */
 export function holder(a) {

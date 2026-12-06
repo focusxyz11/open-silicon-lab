@@ -404,8 +404,10 @@ Because the scores read these tables, the change opened **season 3** of the fiel
 40 years) is no longer reached on the engine's suggestions alone, as it was by light and computing in the memory on their
 guesses: it now takes the stepping stones won in the labs too (`tests/arch.test.mjs`).
 **Left:** the machines view's kinds of new matter do not include p-bits or superconducting logic yet (a new kind is a new
-form for every learner and needs its pictures in `src/v2/machines.js`); the field's landmark cards do not repeat the
-carrier's two numbers (`src/v2/stack/field.js`).
+form for every learner and needs its pictures in `src/v2/machines.js`). Done since: the field's landmark cards repeat the
+carrier's two numbers (#931, `landEv` in `src/v2/stack/field.js`, drawn by `evSpans`, the one renderer Your stack's row
+shares): a light or memory-computing point shows both and which one the scores run on, a phone the measured one only,
+and a fork with only the model's guess (a charge point's where) shows none.
 
 ## Not yet
 
