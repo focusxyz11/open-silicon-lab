@@ -6,7 +6,7 @@
    v doublings (99: the wall), .go(id) to a block, .ch(id) to where a challenge is played, .state(). */
 import { hasWords, lang, needWords } from '../core/i18n.js';
 import { still, theme } from '../core/ui.js';
-import { w, $, $$, h, clamp, ss, PHONE, LAND, S, LIVE, setRoot, fitU, CHAPS, mkTop, ORDER, WALL_OF, WID, PW, lab, words, fillWays, loadFacts,
+import { w, $, $$, h, tie, clamp, ss, PHONE, LAND, S, LIVE, setRoot, fitU, CHAPS, mkTop, ORDER, WALL_OF, WID, PW, lab, words, fillWays, loadFacts,
   momAt, viewAt, countParts, countSay, statsHTML, momHTML, yearsWordsHTML, Yr, TICK, lerp, loop, bindHold, setHolding, onChange, Q, src, sheet, fitHead, fillShared, restore as kept, keep, rove } from './holdkit.js';
 import { mkPlate, put, out, LIT, mkChart, mkCQ, initOuts, PL, cqStage } from './holdplates.js';
 import { CHALS, D2011, DWALL, LOOP, MOMENTS, dAt, momentAt, yearShown } from '../data/hold.js';
@@ -88,7 +88,7 @@ export function createHold(host, ctx = {}) {
       c.innerHTML += momHTML(m.id) + '<p class="mq">' + Q(m.q) + '</p>' + lab(w('mo.' + m.id + '.lab'), m.lab);
       box.appendChild(c); sec.appendChild(box); m._box = box; });
     /* the wall: on the right, where the moments were, so the count stays readable beside it */
-    const wc = card('r', 0, 'wall'); wc.innerHTML = '<div class="w-k mono viol">' + yearShown(DWALL) + ' · ' + w('rail.wall') + '</div><h2 class="w-h anton">' + w('m.wall.h') + '</h2><p class="w-d">' + w('m.wall.p') + ' ' + src('node-n2', 'design-cost-2nm') + '</p>'; const wb = h('div', 'mom'); wb.appendChild(wc); sec.appendChild(wb); sec._wall = wb; }
+    const wc = card('r', 0, 'wall'); wc.innerHTML = tie('<div class="w-k mono viol">' + yearShown(DWALL) + ' · ' + w('rail.wall') + '</div><h2 class="w-h anton">' + w('m.wall.h') + '</h2><p class="w-d">' + w('m.wall.p') + ' ' + src('node-n2', 'design-cost-2nm') + '</p>'); const wb = h('div', 'mom'); wb.appendChild(wc); sec.appendChild(wb); sec._wall = wb; }
   const wc = secs.years._wall.firstChild;
   /* a card of the fifty years taller than its room scrolls (.sc), as its words grow */
   let CMAX = 1e9; const tall = c => c.classList.toggle('sc', (c.classList.contains('sc') ? c.scrollHeight : c.offsetHeight) > CMAX + 1), scRO = new ResizeObserver(es => es.forEach(e => tall(e.target)));
