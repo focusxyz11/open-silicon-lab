@@ -37,6 +37,8 @@ Check a change in proportion to it, not with the same list every time (the owner
 
 `--full` runs every section whatever the size, `--dry` says the plan and runs nothing, `--base <ref>` compares with another branch. The phone's own section (`explore-phone`) is left to CI unless `--phone` is given; every other section still opens its pages on a phone too, and CI runs the whole lane.
 
+Where Google Fonts cannot be reached (a cloud sandbox), the smoke test answers the pages' font requests from npm's `@fontsource` packages (devDependencies, so `npm install` once), so a local run draws with CI's faces and sees the same overflows (`scripts/smoke/fonts.mjs`, #962); `OSL_LOCAL_FONTS=1` uses them always, `OSL_LOCAL_FONTS=0` never. The site never loads them from npm, and on CI nothing changes.
+
 The word files merge key by key (`scripts/merge-words.mjs`, named in `.gitattributes`; `npm run check` installs the driver in the clone the first time). New words added on two branches, which used to conflict at the end of every word file, merge by themselves; only a key changed differently on both sides is left for a person. GitHub's own conflict editor does not use the driver: merge `main` into the branch locally (or let an agent do it) instead.
 
 ## CI's lanes
