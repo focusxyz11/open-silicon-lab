@@ -1,6 +1,6 @@
 import { S } from './shared.mjs';
 
-export const about = 'the data centre\'s way in and its flight into the chip; a link to a level landing on it, and a challenge\'s card shown at once; going inside the studio opening the die as designed, and a bench\'s way up back to it; the phone\'s and the car\'s flights into their chips';
+export const about = 'the data centre\'s way in and its flight into the chip; a link to a level landing on it, and a challenge\'s card shown at once; the rack\'s and the building\'s challenges played in the flight; going inside the studio opening the die as designed, and a bench\'s way up back to it; the phone\'s and the car\'s flights into their chips';
 
 export default async function run() {
   const { browser, browser3d, base, problems } = S;
@@ -83,6 +83,25 @@ export default async function run() {
     release();
     await page.waitForFunction(() => !!document.querySelector('#sheet:not([hidden]) .player[data-ch="halt"]'), null, { timeout: 120000, polling: 500 })
       .catch(() => problems.push(tg + ': once its lab has come, the challenge on the island is not played in its panel'));
+    await page.close(); }
+  /* a challenge at a level the flight draws is played in the flight (#930): energy per token at the rack, the cluster
+     at the building, each card in the flight's dock at once with its level lit on the rail, on a desktop and a phone;
+     going back from the card shows the flight's Look. A page of its own per screen */
+  for (const [w, h, scheme] of [[1280, 800, 'dark'], [390, 844, 'light']]) {
+    const page = await browser3d.newPage({ viewport: { width: w, height: h }, colorScheme: scheme, isMobile: w < 500, hasTouch: w < 500 }), tg = 'challenge in the flight at ' + w + ' px';
+    page.on('pageerror', e => problems.push(tg + ': ' + e.message));
+    await page.addInitScript(() => { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); });
+    for (const [id, lv] of [['token-energy', 'rack'], ['cluster', 'campus']]) {
+      S.at = tg + ' ' + id;
+      await page.goto(base + 'index.html#/do/' + id);
+      await page.waitForFunction(([id, lv]) => { if (location.hash !== '#/do/' + id) location.hash = '#/do/' + id; const u = document.getElementById('placeui');
+        return !!u && !u.hidden && !!u.querySelector('.dock .player[data-ch="' + id + '"]') && !!u.querySelector('[data-rail="' + lv + '"][aria-current]'); }, [id, lv], { timeout: 150000, polling: 1000 })
+        .catch(() => problems.push(tg + ': #/do/' + id + ' is not played in the data centre\'s flight at its level (' + lv + ')'));
+    }
+    await page.waitForFunction(() => { const b = document.querySelector('#placeui .dock .player[data-ch="cluster"] [data-back]'); if (b) b.click();
+      const u = document.getElementById('placeui'); return !!u && !u.hidden && !u.querySelector('.dock .player') && !!u.querySelector('.dock .line'); }, null, { timeout: 30000, polling: 1000 })
+      .catch(() => problems.push(tg + ': going back from the cluster\'s card does not show the flight\'s Look'));
+    if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) problems.push(tg + ': the flight with a challenge scrolls sideways');
     await page.close(); }
   /* one studio (#267, #506): Go inside the studio on the island opens your chip as designed, the die, and a bench's way
      up comes back to the die at the level its step shows. A page of its own */

@@ -38,7 +38,7 @@ import { innovationFor, innovationOf } from '../data/inventions.js';
 export const JOB_OPS = 1e15;                         // operations a second: a large model served at a steady pace
 export const E_OP = 0.25, E_WIRE1 = 0.25;            // pJ an operation: switching, and wires on one tier
 export const MEM_BITS = 0.04;                        // bits from memory an operation
-export const MEM_BESIDE = 7, MEM_CORE = 2, BOND_PJ = 0.02;   // pJ a bit: beside the chip (hbm-pjbit), the array alone, a bond (hybrid-bond-pjbit)
+export const MEM_BESIDE = 7, MEM_CORE = 2, BOND_PJ = 0.02;   // pJ a bit: beside the chip (hbm-pjbit), the array alone (a guess, TIERS_GUESSES), a bond (hybrid-bond-pjbit)
 export const LINK_BITS = 0.5, LINK_PJ = 0.29;        // bits an operation crossing between chiplets, pJ a bit (ucie-pjbit; the ladder's interposer, LINKS)
 export const PUMP = 0.05;                            // pumping coolant between tiers, as a share of the heat it carries
 export const T_COOL = 35, T_MAX = 110;               // °C: the coolant, and the hottest a tier may run (junction-limit)

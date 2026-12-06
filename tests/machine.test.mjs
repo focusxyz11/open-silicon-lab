@@ -147,11 +147,12 @@ test('the agent tries every plan and offers only machines that pass and that not
 });
 
 test('fabs: every place makes circuits, says how sure its days are, and rests on a source', () => {
-  const kinds = ['days', 'cost', 'note'];
+  const kinds = ['days', 'cost', 'line', 'note'];
   for (const F of FABS) {
     assert.ok(F.makes.includes('circuit'), F.id + ' makes circuits');
     F.makes.forEach(f => assert.ok(f === 'circuit' || MATTERS.some(m => 'matter:' + m.id === f && !m.grown), F.id + ' makes ' + f));
     assert.equal(F.claims.filter(c => c.kind === 'days').length, 1, F.id + ' has one claim about days');
+    assert.equal(F.claims.filter(c => c.kind === 'line').length, 1, F.id + ' has one claim about its line (#928)');
     F.claims.forEach(c => {
       assert.ok(STATUS.includes(c.status) && kinds.includes(c.kind), F.id + '.' + c.id);
       if (c.fact) assert.ok(factOf(c.fact) && factOf(c.fact).url, F.id + '.' + c.id + ' rests on ' + c.fact);
@@ -191,11 +192,64 @@ test('the rule fab: a place makes only what it makes; software, bought and grown
   assert.ok(M.RULES.includes('fab'));
 });
 
-test('the agent weighs days too: a fast fab stays on the frontier beside the cheapest machine', () => {
-  const picks = M.assemble('wildfire', 99).picks;
-  assert.ok(picks.some(p => p.score.fab === 'flexible'), 'a flexible line, fast and shown in products');
-  assert.ok(!picks.some(p => p.score.fab === 'desk' || p.score.fab === 'small'), 'days that are only guessed count as never unless guesses count');
-  assert.ok(M.assemble('wildfire', 99, true).picks.some(p => p.score.fab === 'desk'));
+test('the agent weighs days and the line\'s energy: a fast line buys tries with energy, and a fabric bought beats it', () => {
+  /* the same machine, all circuits, in each place: a faster line costs more energy (#928) */
+  const at = fab => M.machine('wildfire', { fab }).score, G = at('giant'), F = at('flexible');
+  assert.equal(G.energy, 1);
+  assert.ok(F.days < G.days / 10 && F.energy > 50 * G.energy, 'days for energy: a flexible line is weeks faster and far dearer a step');
+  /* on today's lines, a fabric configured in a day (an FPGA, about 14 times a circuit) beats every part made on a fast
+     line (about 150 times a step and more): no fast line stays on the front, guesses or not. A finding of the sourced
+     figures, not a rule of the engine */
+  for (const guesses of [false, true]) for (const n of NEEDS) {
+    const picks = M.assemble(n.id, 99, guesses).picks;
+    assert.ok(!picks.some(p => p.score.fab && p.score.fab !== 'giant'), n.id + (guesses ? ' (guesses)' : '') + ': a fast line on the front');
+    assert.ok(picks.some(p => p.score.fab === 'giant') && picks.some(p => p.score.days <= TRY_DAYS), n.id + ': the giant fab\'s cheapest beside a try a day');
+  }
+  /* and a plan that waits on a fast line is beaten by one with a fabric in its place */
+  const flex = M.machine('wildfire', { fab: 'flexible' }).score, fpga = M.machine('wildfire', { detect: 'liquid:fpga', check: 'liquid:fpga', clock: 'liquid:fpga' }).score;
+  assert.ok(M.beats(fpga, flex), 'a fabric bought and configured beats circuits made on a flexible line');
+});
+
+/* a part's energy depends on where it is made (#928): a step costs about C V², C grows with the feature, so a line's
+   factor against the giant fab's is (feature / 45 nm) (supply / 0.9 V)², from sourced lines; a guessed supply widens it */
+test('the line\'s factor: the giant fab exactly 1, coarser lines more, from their sources; nothing made, nothing changes', async () => {
+  const { FAB_GUESSES } = await import('../src/data/fidelity.js'), line = id => fabOf(id).claims.find(c => c.kind === 'line');
+  for (const F of FABS) {
+    const c = line(F.id);
+    assert.ok(c.value.nm > 0 && [].concat(c.value.volts).every(v => v > 0), F.id + ' line');
+    assert.ok(c.fact && factOf(c.fact) && factOf(c.fact).url, F.id + ': its feature rests on a source');
+    if (c.vfact) assert.ok(factOf(c.vfact) && factOf(c.vfact).url, F.id + ': its supply rests on a source');
+    if (c.guess) { assert.equal(c.status, 'guess'); const g = FAB_GUESSES[c.guess]; assert.ok(g && g.range[0] <= c.value.volts && c.value.volts <= g.range[1], F.id + ': its guess in FAB_GUESSES, its value in range'); }
+    const L = M.lineFactor(F.id);
+    assert.ok(L.low <= L.value && L.value <= L.high, F.id + ' range');
+    if (!c.guess) assert.equal(L.low, L.high, F.id + ': a sourced line is one number');
+  }
+  /* the sources: the 45 nm table at 0.9 V; Flex-RV, 0.6 µm at 3 V; Minimal Fab's finest gate, 1 µm, at up to 3 V; the
+     garage chip, 10 µm */
+  assert.match(factOf('horowitz-45nm').value, /45 nm at 0\.9 V/);
+  assert.match(factOf('flex-rv').value, /0\.6 µm/); assert.match(factOf('flex-rv').value, /3 V/);
+  assert.match(factOf('minimal-fab-gate').value, /1 µm/); assert.match(factOf('minimal-fab-volts').value, /3 V to 1\.7 V/);
+  assert.match(factOf('zeloof-garage').value, /10 µm/);
+  const f = id => M.lineFactor(id).value;
+  assert.equal(f('giant'), 1, 'the giant fab is the yardstick, exactly');
+  assert.ok(Math.abs(f('flexible') - (600 / 45) * Math.pow(3 / 0.9, 2)) < 1e-9, 'C V²: 13 times the feature, 11 times V²');
+  assert.ok(Math.abs(f('small') - (1000 / 45) * Math.pow(3 / 0.9, 2)) < 1e-9, 'a sourced range of supply read at its dearer end');
+  assert.ok(f('desk') > f('small') && f('small') > f('flexible') && f('flexible') > f('giant'), 'coarser lines cost more a step');
+  const D = M.lineFactor('desk');
+  assert.ok(D.low < D.value && D.value < D.high, 'a guessed supply widens the range');
+  assert.equal(M.lineFactor('nowhere').value, Infinity);
+  assert.equal(M.DESK_VOLTS, line('desk').value.volts, 'the guess lives once, in fabs.js, exported by the engine');
+  /* only made parts pay it: a plan with nothing to make scores the same in every fab */
+  const soft = { filter: 'software' };
+  for (const F of FABS) assert.deepEqual(M.machine('hearing', Object.assign({ fab: F.id }, soft)).score.energy, M.machine('hearing', soft).score.energy, F.id + ': nothing made, nothing changes');
+  for (const F of FABS) assert.equal(M.machine('hearing', { filter: 'liquid:fpga', fab: F.id }).score.energy, M.machine('hearing', { filter: 'liquid:fpga' }).score.energy, F.id + ': a fabric is bought');
+  /* a made part pays its line, bought parts do not: the wildfire's made parts in a flexible line */
+  const W = needOf('wildfire'), plan = Object.assign(M.startPlan('wildfire'), { fab: 'flexible' }), mk = M.made(W, plan);
+  const want = W.parts.reduce((s, p) => s + p.work * (mk.includes(p.id) ? f('flexible') : 1), 0) / W.parts.reduce((s, p) => s + p.work, 0);
+  assert.ok(Math.abs(M.machine('wildfire', { fab: 'flexible' }).score.energy - want) < 1e-9);
+  /* a guessed line: the cheap end if the guesses hold, the dear end if they fail */
+  const desk = M.machine('wildfire', { fab: 'desk' }).score, at = k => W.parts.reduce((s, p) => s + p.work * (mk.includes(p.id) ? k : 1), 0) / W.parts.reduce((s, p) => s + p.work, 0);
+  assert.ok(Math.abs(desk.low - at(D.low)) < 1e-9 && Math.abs(desk.high - at(D.high)) < 1e-9, 'the desk\'s range spans its guessed supply');
 });
 
 test('liquid fabrics: real blocks, every number says how sure it is, and a shown number rests on a source', () => {
@@ -274,4 +328,46 @@ test('a challenge per need: two goals, each with a least energy some machine rea
   assert.equal(M.play('hearing', { filter: 'liquid:fpga' }, wk).won, true);
   /* the rover's guide exact too: memory that computes misses it */
   assert.ok(M.play('rover', { nav: 'matter:cim', vote: 'matter:reversible', clock: 'matter:reversible' }, GOALS.rover[1]).extra.some(x => x.rule === 'exact' && x.part === 'nav'));
+});
+
+/* p-bits and superconducting logic as kinds of new matter (#926): the architecture engine's two carriers of season 3,
+   now blocks of a machine. Their energy is the model's guess, the same factor as the architecture engine's (so the two
+   homes never disagree), and their makers' claims stand beside it, never counted */
+test('p-bits sample and can change; superconducting logic is exact and fixed; their guesses are the architecture engine\'s', async () => {
+  const A = await import('../src/engines/arch.js'), kind = id => MATTERS.find(m => m.id === id);
+  const gain = id => kind(id).claims.find(c => c.kind === 'gain');
+  assert.ok(Math.abs(1 / gain('pbit').energy - A.EFFECT.carrier.pbit.energy) < 1e-12, 'the p-bit\'s guess is EFFECT\'s');
+  assert.ok(Math.abs(1 / gain('superconducting').energy - A.EFFECT.carrier.superconducting.energy) < 1e-12, 'superconducting logic\'s guess is EFFECT\'s');
+  for (const id of ['pbit', 'superconducting']) {
+    const g = gain(id);
+    assert.equal(g.status, 'guess', id + ': nothing about its energy is measured');
+    assert.ok(g.claimed && factOf(g.claimed.fact) && ['claim', 'estimate', 'projection'].includes(factOf(g.claimed.fact).kind), id + ': its makers\' figure is a claim beside it');
+    const c = M.costOf('matter:' + id, needOf('rover'));
+    assert.equal(c.high, 1, id + ': if the guesses fail, no better than a circuit');
+    assert.equal(c.low, g.energy, id + ': if they hold, the guess, never the claim');
+    assert.ok(c.low > g.claimed.value, id + ': the claim is not counted');
+    assert.equal(c.wall, false);
+  }
+  assert.equal(gain('superconducting').claimed.without, 'cooling', 'imec\'s figure leaves the coolers out');
+  /* the p-bit: on the learner, changes, never exact; refused where a learner must be exact */
+  assert.deepEqual(kind('pbit').on, ['learner']);
+  assert.equal(M.changes('matter:pbit'), true); assert.equal(M.exact('matter:pbit'), false);
+  assert.equal(M.machine('rover', { nav: 'matter:pbit' }).ok, true, 'the rover\'s guide must change, and p-bits can');
+  assert.ok(M.play('rover', { nav: 'matter:pbit' }, GOALS.rover[1]).extra.some(x => x.rule === 'exact' && x.part === 'nav'), 'the rover\'s guide exact too: p-bits miss it');
+  const exactFilter = Object.assign(clone(needOf('hearing')), { exact: ['filter'] });
+  assert.ok(M.meets(exactFilter, Object.assign(M.startPlan('hearing'), { filter: 'matter:pbit' })).misses.some(x => x.rule === 'exact' && x.part === 'filter'));
+  assert.ok(M.check(needOf('rover'), Object.assign(M.startPlan('rover'), { vote: 'matter:pbit' })).breaks.some(b => b.rule === 'form' && b.part === 'vote'), 'a voter is never made of p-bits');
+  /* superconducting logic: on the exact blocks, exact, fixed once made; refused where a part must change */
+  assert.deepEqual(kind('superconducting').on, kind('reversible').on);
+  assert.equal(M.changes('matter:superconducting'), false); assert.equal(M.exact('matter:superconducting'), true);
+  assert.equal(M.machine('rover', { nav: 'matter:cim', vote: 'matter:superconducting', clock: 'matter:superconducting' }).ok, true);
+  assert.ok(M.machine('radio', { find: 'liquid:cgra', mix: 'matter:superconducting' }).meets.misses.some(x => x.rule === 'change' && x.part === 'mix'), 'the radio\'s mixer must change');
+  /* both made in the giant fab, neither on a flexible line */
+  for (const [need, part, f] of [['wildfire', 'detect', 'matter:pbit'], ['wildfire', 'check', 'matter:superconducting']]) {
+    assert.equal(M.machine(need, { [part]: f }).check.ok, true, f + ' is made in the giant fab');
+    assert.ok(M.machine(need, { [part]: f, fab: 'flexible' }).check.breaks.some(b => b.rule === 'fab' && b.part === part), f + ' is not made on a flexible line');
+  }
+  /* the agent sees them, and nothing it offers by default rests on their guesses */
+  assert.ok(M.formsOf('learner').includes('matter:pbit') && M.formsOf('counter').includes('matter:superconducting'));
+  for (const n of NEEDS) M.assemble(n.id, 99).picks.forEach(p => assert.ok(!Object.values(p.plan).some(f => f === 'matter:pbit' || f === 'matter:superconducting'), n.id + ': a pick on a guess alone'));
 });

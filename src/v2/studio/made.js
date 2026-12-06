@@ -1,5 +1,5 @@
 /* Your die as made, drawn (#511): the studio's plan with the rules of each step of the line. No words. */
-import { DIE } from './plan.js';
+import { DIE, MADE_STEPS } from './plan.js';
 import { alpha } from './kit.js';
 import { material, PRINTED, setStroke, stroke, fill } from '../material.js';
 
@@ -9,8 +9,9 @@ import { material, PRINTED, setStroke, stroke, fill } from '../material.js';
    chip's cells: each copy's width and whether it strays) }. Before Print the die waits for it: a dotted outline;
    Deposit tints it; Print leaves it in the resist, accent filled 16%; from Etch it is solid, a copy that strays red;
    Implant fills the silicon blue; Wires thickens the rails and makes the wires solid; Test fills a failed die red.
-   Drawn small (a wafer's dies) only the outline and the units show, as in the studio. Returns no words ---- */
-export const MADE_STEPS = ['crystal', 'deposit', 'print', 'etch', 'implant', 'wires', 'test', 'pkg'];
+   Drawn small (a wafer's dies) only the outline and the units show, as in the studio. The bond (#929) draws your die as
+   after Wires (plan.js madeIndex). Returns no words ---- */
+export { MADE_STEPS };
 export function madeDie(ctx, P, cam, o) {
   const { C } = o, M = o.made, s = cam.s, X = x => cam.ox + x * s, Y = y => cam.oy + y * s, dieW = DIE * s, f = M.f;
   const bare = f < 2 || M.stopped, solid = !bare && f >= 3, rect = r => ctx.rect(X(r.x), Y(r.y), r.w * s, r.h * s);

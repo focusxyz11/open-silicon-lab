@@ -1849,6 +1849,55 @@
    "verified": "2026-11-18"
   },
   {
+   "id": "flex-rv",
+   "topic": "fab",
+   "detail": "Ozer, Kufel, Prakash, Raisiardali, Kindgren, Wong, Ng, Jausseran, Alkhalil, Kong, Hills, Price and Janapa Reddi, Bendable non-silicon RISC-V microprocessor (Nature 634, 341–346, 2024; doi:10.1038/s41586-024-07976-y): Flex-RV, a 32-bit RISC-V core implemented in Pragmatic's 0.6 µm FlexIC technology (IGZO thin-film transistors on a flexible substrate), runs at up to 60 kHz and draws 5.8 mW at 3 V, about 99% of it static, from its resistive pull-up logic (the oxide has only one kind of transistor). Read on 6 December 2026 on the publisher's page and the accepted manuscript (par.nsf.gov/servlets/purl/10572433).",
+   "kind": "peer",
+   "label": "A flexible RISC-V processor, its line and its supply",
+   "source": "Ozer et al. (Nature)",
+   "status": "new",
+   "url": "https://www.nature.com/articles/s41586-024-07976-y",
+   "value": "0.6 µm IGZO thin-film line; 5.8 mW at 3 V, up to 60 kHz",
+   "verified": "2026-12-06"
+  },
+  {
+   "id": "minimal-fab-gate",
+   "topic": "fab",
+   "detail": "Khumpuang and Hara (AIST), A MOSFET Fabrication Using a Maskless Lithography System in Clean-Localized Environment of Minimal Fab (IEEE Transactions on Semiconductor Manufacturing 28(3), 393–398, 2015; doi:10.1109/TSM.2015.2429572): MOSFETs made on half-inch wafers with Minimal Fab's maskless lithography; the minimum gate length realized is 1 µm, with a good transistor characteristic.",
+   "kind": "peer",
+   "label": "Minimal Fab's finest gate",
+   "source": "Khumpuang and Hara (IEEE TSM)",
+   "status": "new",
+   "unchecked": "Read from an index copy of the abstract on 6 December 2026; the publisher's page could not be opened from this run.",
+   "url": "https://doi.org/10.1109/TSM.2015.2429572",
+   "value": "A minimum gate length of 1 µm, 2015",
+   "verified": "2026-12-06"
+  },
+  {
+   "id": "minimal-fab-volts",
+   "topic": "fab",
+   "detail": "Yokogawa's Minimal Fab page, a case study with JAXA: an arithmetic circuit made on Minimal Fab in AIST's SOI-CMOS process was confirmed to operate normally at supply voltages from 3 V down to 1.7 V.",
+   "kind": "reported",
+   "label": "A circuit made on Minimal Fab, its supply",
+   "source": "Yokogawa",
+   "status": "new",
+   "url": "https://www.yokogawa.com/us/industries/semiconductor/minimal-fab/",
+   "value": "Normal operation from 3 V to 1.7 V",
+   "verified": "2026-12-06"
+  },
+  {
+   "id": "horowitz-45nm",
+   "topic": "fab",
+   "detail": "Horowitz, Computing's energy problem (and what we can do about it), ISSCC 2014, paper 1.1: the table of energy per operation the lab's 45 nm figures come from (facts.json energy-moving-data, src/engines/paradigms.js E16) is labelled 'Rough energy costs for various operations in 45nm 0.9V' (Figure 1.1.9).",
+   "kind": "peer",
+   "label": "The 45 nm table's line and supply",
+   "source": "Horowitz (ISSCC 2014)",
+   "status": "new",
+   "url": "https://www.gwern.net/doc/cs/hardware/2014-horowitz-2.pdf",
+   "value": "45 nm at 0.9 V",
+   "verified": "2026-12-06"
+  },
+  {
    "id": "fab2",
    "topic": "fab",
    "detail": "Founded in 2022 by Jim Keller and Sam Zeloof as Atomic Semi; renamed Fab2 and moved to Texas in July 2026.",

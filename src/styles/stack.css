@@ -142,6 +142,13 @@
 /* another recipe's sketch */
 .sk-card { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; width: 100%; min-height: 76px; background: var(--panel); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid var(--line); border-radius: 12px; padding: 10px 16px; }
 .sk-card span { font-size: 15px; }
+/* a landmark's forked carrier or where it computes with its two numbers (#931, field.js landEv): a line of its own under
+   the landmarks, the chips drawn as on Your stack's row (.sk-evs), and which one the scores run on under them */
+.sk-card .sk-landev { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; }
+.sk-card .sk-landev .sk-evhd { font-size: 14px; color: var(--muted); }
+.sk-card .sk-evs { justify-content: center; }
+.sk-card .sk-evs > span { font-size: 13px; flex-basis: auto; text-align: left; }
+.sk-card .sk-evsay { flex-basis: 100%; text-align: center; font-size: 13px; color: var(--muted); }
 .stackv.sketch .sk-dock { display: none; }
 
 /* one line of what just happened */
@@ -280,6 +287,8 @@
   .sk-hand > .sk-prop { max-width: none; flex: none; }
   .sk-card { min-height: 0; padding: 10px; }
   .sk-card span { flex-basis: 100%; text-align: center; font-size: 13.5px; }
+  .sk-card .sk-landev { gap: 6px; }
+  .sk-card .sk-landev .sk-evhd { font-size: 13px; }
   .stackv[data-level=rung]:not(.sketch) .sk-foot { display: none; }
   .sk-ctl { left: 8px; right: 8px; bottom: 8px; top: auto; justify-content: flex-start; background: var(--panel); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid var(--line); border-radius: 12px; padding: 12px; max-height: 46%; overflow: auto; gap: 10px; }
   .sk-ctl .sk-row { flex-basis: 100%; }

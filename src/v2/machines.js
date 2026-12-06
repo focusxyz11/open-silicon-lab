@@ -174,7 +174,15 @@ const PATTERN = {
   reversible: '<path d="M34 34a40 30 0 0 1 72 0M106 66a40 30 0 0 1-72 0" class="p"/><path d="M102 26l4 8-9 1M38 74l-4-8 9-1" class="p"/>',
   /* your switch: a channel under its gate, the way the dive draws one, at either side of the glyph */
   switch: '<path d="M24 70h22M94 70h22M24 30h22M94 30h22" class="p"/><path d="M30 64h10M100 64h10M30 36h10M100 36h10" class="p"/><g class="pf"><rect x="30" y="66" width="10" height="3" rx="1"/><rect x="100" y="66" width="10" height="3" rx="1"/><rect x="30" y="31" width="10" height="3" rx="1"/><rect x="100" y="31" width="10" height="3" rx="1"/></g>',
-  living: '<path d="M30 36c10 8 14-4 22 4M110 64c-10-8-14 4-22-4M34 70c8-6 4-14 14-12M106 30c-8 6-4 14-14 12" class="p"/><g class="pf"><circle cx="30" cy="36" r="3"/><circle cx="110" cy="64" r="3"/><circle cx="34" cy="70" r="2.6"/><circle cx="106" cy="30" r="2.6"/></g>'
+  living: '<path d="M30 36c10 8 14-4 22 4M110 64c-10-8-14 4-22-4M34 70c8-6 4-14 14-12M106 30c-8 6-4 14-14 12" class="p"/><g class="pf"><circle cx="30" cy="36" r="3"/><circle cx="110" cy="64" r="3"/><circle cx="34" cy="70" r="2.6"/><circle cx="106" cy="30" r="2.6"/></g>',
+  /* p-bits: coins between two states, each bit up or down by chance, the place it is not an empty ring (#926) */
+  pbit: '<path d="M28 38v24M40 38v24M100 38v24M112 38v24" class="p" stroke-dasharray="2 4"/>' +
+    [[28, 66], [40, 34], [100, 34], [112, 66]].map(([x, y]) => '<circle cx="' + x + '" cy="' + y + '" r="3.4" class="p"/>').join('') +
+    '<g class="pf">' + [[28, 34], [40, 66], [100, 66], [112, 34]].map(([x, y]) => '<circle cx="' + x + '" cy="' + y + '" r="3.6"/>').join('') + '</g>',
+  /* superconducting logic: a loop of metal that carries a current for ever, broken by a junction drawn as the symbol's
+     cross, at either side of the glyph (#926) */
+  superconducting: '<circle cx="31" cy="50" r="11" class="p"/><circle cx="109" cy="50" r="11" class="p"/><path d="M26.5 34.5l9 9M35.5 34.5l-9 9M104.5 56.5l9 9M113.5 56.5l-9 9" class="p"/>' +
+    '<g class="pf"><circle cx="20" cy="50" r="2.4"/><circle cx="120" cy="50" r="2.4"/></g>'
 };
 function shapeSvg(f, blockId) {
   const k = M.familyOf(f), g = GLYPH[blockId] || '';
@@ -410,7 +418,11 @@ export function machines(el, ctx) {
   }
 
   /* ---- the layers' words, each opened from the machine ---- */
-  /* fab on a desk: where the made parts are made, and how long a try takes there */
+  /* what a step costs on a place's line, against a giant fab's (#928, src/engines/machine.js lineFactor): one figure, or
+     about one where its supply is a guess */
+  const near2 = x => times(x >= 10 ? +x.toPrecision(2) : x);   /* two figures: right in direction and ratio, not exact */
+  const lineSay = id => { const L = M.lineFactor(id); return t(L.low !== L.high ? 'fab.ui.energyGuess' : 'fab.ui.energy', { x: near2(L.value) }); };
+  /* fab on a desk: where the made parts are made, how long a try takes there, and what a step costs */
   function fabHtml() {
     const cur = view.plan.fab || M.START_FAB, F = fabOf(cur), none = !M.made(need, view.plan).length;
     const grown = need.parts.some(p => (M.matterIn(view.plan[p.id]) || {}).grown);
@@ -419,21 +431,25 @@ export function machines(el, ctx) {
         const d = M.daysOf(f.id), dc = f.claims.find(c => c.kind === 'days'), su = M.setupOf(f.id);
         return '<button type="button" data-mfab="' + f.id + '" aria-pressed="' + (f.id === cur) + '">' + FABMARK[f.id] + '<b>' + esc(t('fab.name.' + f.id + '.t')) + '</b>' +
           '<span class="small">' + mdisc(dc.status) + ' ' + esc(isFinite(d.high) ? t('fab.ui.days', { low: fmtNum(d.low), high: fmtNum(d.high) }) : t('fab.ui.guessDays', { low: fmtNum(d.low) + '–' + fmtNum(dc.value[1]) })) + '</span>' +
+          '<span class="small mfabe" data-mfabe="' + f.id + '">' + esc(lineSay(f.id)) + '</span>' +
           (su ? '<span class="small muted">' + esc(t('fab.ui.setup', { x: su.value.map(frac).join('–') })) + '</span>' : '') + '</button>';
       }).join('') + '</div>';
     if (none) h += '<p class="small mfabnone">' + esc(t('fab.ui.none')) + '</p>';
     if (grown) h += '<p class="small mfabnone">' + esc(t('fab.ui.grown')) + '</p>';
+    const LF = M.lineFactor(cur), lineWords = { x: near2(LF.value), low: near2(LF.low), high: near2(LF.high) };
     h += '<div class="mclaims"><p><b>' + esc(t('fab.name.' + cur + '.t')) + '</b> <span class="small muted">' + esc(t('fab.name.' + cur + '.d')) + ' ' + esc(t('fab.ui.makes', { list: F.makes.map(formName).join(', ') })) + '</span></p><ul>' + F.claims.map(cl => {
-      const f = cl.fact && ctx.FACT && ctx.FACT[cl.fact], src = f && f.url ? ' <span class="small"><a href="' + esc(f.url) + '" target="_blank" rel="noopener">' + esc(t('invent.ui.source')) + '</a></span>' : '';
-      return '<li class="k-note">' + marks(cl.status, cl) + '<span>' + esc(t('fab.claim.' + cl.id)) + src + '</span></li>';
-    }).join('') + '</ul>' + (cur !== 'giant' ? '<p class="small muted">' + esc(t('fab.ui.note')) + '</p>' : '') + '</div></section>';
+      /* a line rests on its feature's source and, where another gives it, its supply's */
+      const src = [cl.fact, cl.vfact].map(id => id && ctx.FACT && ctx.FACT[id]).filter(f => f && f.url).map(f => ' <span class="small"><a href="' + esc(f.url) + '" target="_blank" rel="noopener">' + esc(t('invent.ui.source')) + '</a></span>').join('');
+      return '<li class="k-note"' + (cl.kind === 'line' ? ' data-mline="' + cur + '"' : '') + '>' + marks(cl.status, cl) + '<span>' + esc(t('fab.claim.' + cl.id, cl.kind === 'line' ? lineWords : undefined)) + src + '</span></li>';
+    }).join('') + '</ul><p class="small muted">' + esc(t('fab.ui.why')) + '</p>' + (cur !== 'giant' ? '<p class="small muted">' + esc(t('fab.ui.note')) + '</p>' : '') + '</div></section>';
     return h;
   }
   /* the places to make parts, small, beside a challenge */
   function fabsSmall() {
     const cur = view.plan.fab || M.START_FAB;
     return '<section class="mfabsm"><p class="kicker">' + esc(t('fab.ui.kicker')) + '</p><div class="mfabs" role="group" aria-label="' + esc(t('fab.ui.kicker')) + '">' + FABS.map(f => { const d = M.daysOf(f.id), dc = f.claims.find(c => c.kind === 'days');
-      return '<button type="button" data-mfab="' + f.id + '" aria-pressed="' + (f.id === cur) + '">' + FABMARK[f.id] + '<b>' + esc(t('fab.name.' + f.id + '.t')) + '</b><span class="small muted">' + esc(isFinite(d.high) ? t('fab.ui.days', { low: fmtNum(d.low), high: fmtNum(d.high) }) : t('fab.ui.guessDays', { low: fmtNum(d.low) + '–' + fmtNum(dc.value[1]) })) + '</span></button>'; }).join('') + '</div></section>';
+      return '<button type="button" data-mfab="' + f.id + '" aria-pressed="' + (f.id === cur) + '">' + FABMARK[f.id] + '<b>' + esc(t('fab.name.' + f.id + '.t')) + '</b><span class="small muted">' + esc(isFinite(d.high) ? t('fab.ui.days', { low: fmtNum(d.low), high: fmtNum(d.high) }) : t('fab.ui.guessDays', { low: fmtNum(d.low) + '–' + fmtNum(dc.value[1]) })) + '</span>' +
+        '<span class="small mfabe" data-mfabe="' + f.id + '">' + esc(lineSay(f.id)) + '</span></button>'; }).join('') + '</div></section>';
   }
   /* liquid hardware: how fast each part can reshape against what it costs, the line a changing job draws, and the
      claims behind every fabric in use */
@@ -489,7 +505,8 @@ export function machines(el, ctx) {
       const k = M.matterIn(view.plan[p.id]), c = M.costOf(view.plan[p.id], need, view.plan.sw);
       h += '<div class="mclaims"><p><b>' + esc(partName(p.id)) + ' · ' + esc(t('invent.matter.' + k.id + '.t')) + '</b> <span class="small muted">' + esc(t('invent.matter.' + k.id + '.d')) + '</span></p>' +
         '<p class="small mrange">' + esc(t('invent.ui.range', { low: times(c.low), high: times(c.high) })) + '</p>' + (k.id === 'switch' ? switchLine() : '') + '<ul>' + M.claimsOf(k, view.plan.sw).map(cl => {
-          const f = cl.fact && ctx.FACT && ctx.FACT[cl.fact], src = f && f.url ? '<a href="' + esc(f.url) + '" target="_blank" rel="noopener">' + esc(t('invent.ui.source')) + '</a>' : cl.engine ? '<a href="' + esc(REPO + cl.engine) + '" target="_blank" rel="noopener">' + esc(t('invent.ui.engine')) + '</a>' : '';
+          /* a guess with its makers' claim beside it (#926) links the claim's source */
+          const fid = cl.fact || (cl.claimed && cl.claimed.fact), f = fid && ctx.FACT && ctx.FACT[fid], src = f && f.url ? '<a href="' + esc(f.url) + '" target="_blank" rel="noopener">' + esc(t('invent.ui.source')) + '</a>' : cl.engine ? '<a href="' + esc(REPO + cl.engine) + '" target="_blank" rel="noopener">' + esc(t('invent.ui.engine')) + '</a>' : '';
           return '<li class="k-' + cl.kind + '">' + marks(cl.status, cl) + '<span>' + esc(t('invent.claim.' + cl.id, { pct: cl.value != null ? fmtNum(Math.round(cl.value * 100)) + '%' : '' })) + (src ? ' <span class="small">' + src + '</span>' : '') + '</span></li>';
         }).join('') + '</ul>' + (m.score.walls.includes(p.id) ? '<p class="small mwall">' + esc(t('invent.wall.floor')) + '</p>' : '') + (k.lab ? labWay(k) : '') + '</div>';
     });

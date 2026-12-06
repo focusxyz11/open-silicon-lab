@@ -10,7 +10,7 @@
    chip (the die), block (the first unit), gate (about five by four cells around the first cell) and switch (one cell,
    with room at its left for the cut through it the line draws). */
 import * as A from '../../engines/arch.js';
-
+import { STEPS, BONDED } from '../../data/chiprecord.js';
 import { floorplanOf, DIE } from '../../engines/floorplan.js';
 
 export { DIE };
@@ -21,7 +21,12 @@ const LEVELS0 = LEVELS;
 /* the wafer's dies: rows of 3, 5, 5, 5, 3 (the guide's 21), the centre one yours; their index is the Test station's */
 export const DIES = (() => { const rows = [3, 5, 5, 5, 3], out = []; rows.forEach((n, j) => { for (let i = 0; i < n; i++) out.push([i - (n - 1) / 2, j - 2]); }); return out; })();
 export const MADE_LEVELS = ['station', 'chip', 'block', 'gate', 'switch'];
-const MADE_STEPS = ['crystal', 'deposit', 'print', 'etch', 'implant', 'wires', 'test', 'pkg'];
+/* the line's eight stations, in order, read from the record's own list (src/data/chiprecord.js STEPS): the index of a
+   step is the state your die is drawn in after it (made.js madeDie). The bond (#929), a station only for a record that
+   passes through it, adds nothing to your die seen from above: it is drawn in the state after the step it follows (the
+   wires), so Test and Package keep their own */
+export const MADE_STEPS = STEPS;
+export const madeIndex = step => (step === BONDED.id ? STEPS.indexOf(BONDED.after) : STEPS.indexOf(step));
 /* made: a step of the line (#512): the plan of your die as made after it, inside its station: the wafer around your die
    (the centre die), the machine cut open at the wafer's left, and one more level above the chip, the station. At
    Package (#500) there is no wafer: one good die, and over it the package cut open, wider than tall */
@@ -92,7 +97,7 @@ export function planOf(record, made) {
   wires.forEach(w => { w.path = !!T && onPath.has(w.to) && (w.from == null ? T.path[0] === w.to : onPath.has(w.from) && T.path.indexOf(w.from) === T.path.indexOf(w.to) - 1); });
   const ruleCells = {}; ((D && D.rules) || []).forEach(r => { if (!r.ok) r.cells.forEach(id => { (ruleCells[id] = ruleCells[id] || []).push(r.id); }); });
   let station = null;
-  if (made && MADE_STEPS.includes(made) && record) {
+  if (made && madeIndex(made) >= 0 && record) {
     const m = record.made.find(x => x.step === made), pitch = DIE / 0.86, r = pitch * 2.75, cx = DIE / 2, cy = DIE / 2;
     /* at Package the package stands over your die, its figures between them: the view at the station is narrow */
     const one = made === 'pkg', machine = one ? { x: cx - 1600, y: -3100, w: 3200, h: 1900 } : { x: cx - r - 3600, y: cy - r * 0.95, w: 3000, h: r * 1.9 };
@@ -100,7 +105,7 @@ export function planOf(record, made) {
     const used = one && record.used && record.used.rungs && record.used.rungs.machine, run = used && used.more && used.more.pack ? { pace: used.more.pack.pace, by: used.more.pack.by, fid: used.fid } : null;
     /* on a phone, closer, with room kept above for the package's name (pixels) */
     if (one) narrow.station = { x: machine.x - 100, y: machine.y - 100, w: machine.w + 200, h: DIE + 100 - machine.y, padT: 30 };
-    station = { step: made, f: MADE_STEPS.indexOf(made), chip: m ? m.chip : null, report: m ? m.report : null, wafer: one ? { cx, cy, r: DIE * 0.7, pitch, none: true } : { cx, cy, r, pitch }, machine, run };
+    station = { step: made, f: madeIndex(made), chip: m ? m.chip : null, report: m ? m.report : null, wafer: one ? { cx, cy, r: DIE * 0.7, pitch, none: true } : { cx, cy, r, pitch }, machine, run };
     targets.station = one ? { x: machine.x - 200, y: machine.y - 300, w: machine.w + 400, h: DIE - machine.y + 400, padB: 30 } : { x: machine.x - 200, y: cy - r - 300, w: cx + r + 300 - (machine.x - 200), h: 2 * r + 600 };
   }
   return { station, levels: station ? MADE_LEVELS : LEVELS, sheets, road, shuttle, masks: (D && D.masks) || null, rules: (D && D.rules) || [], ruleCells, narrow, shape, where, n, layers: fp.layers, heat: (D && D.heat) || null, timing: T || null, late: !!(D && D.late), wire: (D && D.wire) || null, fid: (D && D.fid) || {}, units, mem, memKind: M.kind, block, regs, ctl, cells, wires, pins, trips, pads: padsAt, targets, empty: !cells.length, broken: (D && D.broken) || null };

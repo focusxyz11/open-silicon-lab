@@ -19,7 +19,8 @@ import { keepGene, keepFine, keepSwitch, switchOfFine } from '../stack/keep.js';
 import { tailFor, versionOf, versionKey } from '../../engines/focus.js';
 import { stackOf, recipeOf, fineOf, aimOf, printOf } from '../../engines/path.js';
 import { doseOf } from '../../engines/stations.js';
-import { recordOf, madeAt } from '../../engines/chiprecord.js';
+import { recordOf, madeAt, stationsOf } from '../../engines/chiprecord.js';
+import { stationsFor, BONDED } from '../../data/chiprecord.js';
 import { lineHtml, cardHtml, stationEngine } from '../modelcard.js';
 import * as SW from '../../engines/switch.js';
 import { CARE, CHOICES } from '../../data/path.js';
@@ -36,8 +37,14 @@ export const STUDIO_LEVELS = ['chip', 'block', 'gate', 'switch'];
 let mcOpen = false;
 const mcBox = (key, body) => (!body ? '' : '<details class="mc-wrap" data-mcbox="' + key + '"' + (mcOpen ? ' open' : '') + '><summary data-mcsum>' + esc(t('model.ui.open')) + '</summary><div class="mc-body">' + body + '</div></details>');
 const mcTap = e => { const s = e.target.closest('[data-mcsum]'); if (s) mcOpen = !s.parentNode.open; };
-/* inside a station of the line (#512): the station (its machine and your wafer), then your die as made, down to a switch */
-export const FAB_LEVELS = ['station', 'chip', 'block', 'gate', 'switch'], FAB_STEPS = ['crystal', 'deposit', 'print', 'etch', 'implant', 'wires', 'test', 'pkg'];
+/* inside a station of the line (#512): the station (its machine and your wafer), then your die as made, down to a switch.
+   The stations an address may name: every one a record may pass, the bond among them (#929; any innovation passing
+   through it gives the nine). Which of them your chip passes, and so the steps along, is its record's (stepsNow) */
+export const FAB_LEVELS = ['station', 'chip', 'block', 'gate', 'switch'], FAB_STEPS = stationsFor([BONDED.id]).map(s => s.id);
+/* the steps along the line of a record, in order: the eight, and the bond after the wires for a chip that passes it */
+export const fabStepsOf = record => stationsOf(record).map(s => s.id);
+/* the stop of the line a station stands at: the journey has no stop of its own for the bond, which follows the wires */
+const lineStop = step => (step === BONDED.id ? BONDED.after : step);
 /* Arrange (#507): the recipe's shape and where it computes, four options each, set here and kept in your stack */
 export const ARRANGE = ['shape', 'where'];
 /* the record of your chip now, shared with the line (src/v2/studio/now.js) */
@@ -248,10 +255,15 @@ export function create() {
     V.hideAll();
     $('studioCanvas').hidden = $('studioLabels').hidden = false; V.sui.hidden = false; showStage(true); document.body.classList.add('immersive');
     V.loading(true); V.lastPlace = 'fab';
-    const rn = V.routeN; fab = FAB_STEPS.includes(step) ? step : 'print'; lv = FAB_LEVELS.includes(level) ? level : 'station'; stripless = !CARE_AT.includes(fab) && fab !== 'pkg'; tallStrip = fab === 'pkg';
+    const rn = V.routeN, setStep = () => { stripless = !CARE_AT.includes(fab) && fab !== 'pkg'; tallStrip = fab === 'pkg'; };
+    fab = FAB_STEPS.includes(step) ? step : 'print'; lv = FAB_LEVELS.includes(level) ? level : 'station'; setStep();
     return Promise.all([V.withFrame(), ensure()]).then(([, d]) => { if (rn !== V.routeN) return;
       rec = recordNow(); proposal = null; cover = null; settled = null;
-      V.swFrame = V.frameOf(V.sui, { up: { href: '#/line/' + fab, label: t('sd.fab.back') }, path: [{ href: '#/island', label: t('place.back') }, { href: '#/place/fab', label: t('map.fab.t') }, { href: '#/line/' + fab, label: t('depth.' + fab + '.name') }, { label: t('sd.fab.inside') }],
+      /* a station your chip does not pass (the bond, without an innovation that goes through it) falls back as an unknown
+         step does, and the address says where you are */
+      if (!fabStepsOf(rec).includes(fab)) { fab = 'print'; setStep(); history.replaceState(null, '', '#/fab/' + fab + (lv !== 'station' ? '/' + lv : '')); }
+      const stop = '#/line/' + lineStop(fab);
+      V.swFrame = V.frameOf(V.sui, { up: { href: stop, label: t('sd.fab.back') }, path: [{ href: '#/island', label: t('place.back') }, { href: '#/place/fab', label: t('map.fab.t') }, { href: stop, label: t('depth.' + fab + '.name') }, { label: t('sd.fab.inside') }],
         rail: { label: t('sd.fab.rail'), items: FAB_LEVELS.map(k => ({ id: k, label: k === 'station' ? t('sd.fab.station') : t('depth.' + k + '.name'), size: k === 'station' ? 0.3 : sizeOf(k) })) },
         onRail: k => go(k), onLook: drawFabCard, scroll: true, caption: true, marksAt: d => (FAB_STEPS.includes(d) ? studioMarks(d) : []) });
       V.sui.onclick = e => { mcTap(e); const g = e.target.closest('[data-sdgo]'); if (g) { e.preventDefault(); go(g.dataset.sdgo); }
@@ -298,14 +310,14 @@ export function create() {
   function tellPack() { const m = rec && rec.used && rec.used.rungs.machine, pk = m && m.more.pack; V.sui.dataset.pitch = pk ? String(pk.pitch) : ''; V.sui.dataset.sink = pk ? pk.sink : ''; V.sui.dataset.pace = pk ? pk.pace.toFixed(3) : ''; }
   function drawFabCard() {
     if (!V.swFrame || !rec || !fab) return;
-    const i = FAB_LEVELS.indexOf(lv), k = FAB_STEPS.indexOf(fab), nm = l => (l === 'station' ? t('sd.fab.station') : t('depth.' + l + '.name')), st = s => t('depth.' + s + '.name');
-    const prev = FAB_STEPS[k - 1], next = FAB_STEPS[k + 1], D = rec.designed;
+    const steps = fabStepsOf(rec), i = FAB_LEVELS.indexOf(lv), k = steps.indexOf(fab), nm = l => (l === 'station' ? t('sd.fab.station') : t('depth.' + l + '.name')), st = s => t('depth.' + s + '.name');
+    const prev = steps[k - 1], next = steps[k + 1], D = rec.designed;
     const line = D.broken && k >= 2 ? t('sd.fab.stopped') : t('sd.fab.line.' + fab), M = madeAt(rec, fab), E = M ? stationEngine(M.report) : null;
     V.swFrame.dock.innerHTML = V.lineHtml(t('sd.fab.k') + ' · ' + st(fab) + (lv !== 'station' ? ' · ' + nm(lv) : ''), line, null, V.aroundRow(
       i > 0 ? '<button type="button" class="chipb" data-out data-sdgo="' + FAB_LEVELS[i - 1] + '">↑ ' + esc(nm(FAB_LEVELS[i - 1])) + '</button>' : '',
       i < FAB_LEVELS.length - 1 ? '<button type="button" class="chipb" data-in data-inname="' + esc(nm(FAB_LEVELS[i + 1])) + '" data-sdgo="' + FAB_LEVELS[i + 1] + '">↓ ' + esc(nm(FAB_LEVELS[i + 1])) + '</button>' : '',
       prev ? '<a class="chipb" data-key="back" href="#/fab/' + prev + '/' + lv + '">← ' + esc(st(prev)) + '</a>' : '',
-      next ? '<a class="chipb" data-key="next" data-along data-alongname="' + esc(st(next)) + '" href="#/fab/' + next + '/' + lv + '">→ ' + esc(st(next)) + '</a>' : '<a class="chipb" data-key="next" data-along href="#/line/' + fab + '">→ ' + esc(t('sd.fab.toLine')) + '</a>',
+      next ? '<a class="chipb" data-key="next" data-along data-alongname="' + esc(st(next)) + '" href="#/fab/' + next + '/' + lv + '">→ ' + esc(st(next)) + '</a>' : '<a class="chipb" data-key="next" data-along href="#/line/' + lineStop(fab) + '">→ ' + esc(t('sd.fab.toLine')) + '</a>',
       fab === 'pkg' ? '<a class="chipb" href="#/stack/use/machine">' + esc(t('sd.fab.toStack')) + '</a>' : '',
       lv !== 'station' ? '<a class="chipb" href="#/studio/' + esc(lv) + '">' + esc(t('sd.fab.toStudio', { level: nm(lv) })) + '</a>' : '')) +
       mcBox('fab', E ? cardHtml(E, { f: 'computed', by: E }, { phone: innerWidth <= 720, lead: 'model.ui.stationLead' }) : '');

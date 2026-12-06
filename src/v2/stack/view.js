@@ -37,7 +37,7 @@ import { FINE_OF, CHOICES, V_RANGE, ARRANGE, FORMATS, CARE } from '../../data/pa
 import { routeOf, gainOf, sweetOf, RESIST0 } from '../../engines/litho.js';
 import { dieAt } from '../../engines/stations.js';
 import { A, SW, P, G, RUNGS, EXAMPLE, GENE_AT, GENE_OF, RUNG_DIR, clamp, carry, see, todayOf, two, stoneOf, marksOf, stackMarks, rungName, RECIPES, RIDX, BLOCK, NEEDS, POT, CAN, CELLCAN, fxOf, bestNeed, recipeName, population, census, times, pct, X0, beatOf, cracksOf, fmtE } from './model.js';
-import { holder, credit, plotCard, sinceVisit, sinceLine, seasonLine, portCard, champWords, pointEv, evWords, landmarksHtml, factOf } from './field.js';
+import { holder, credit, plotCard, sinceVisit, sinceLine, seasonLine, portCard, champWords, pointEv, evWords, landmarksHtml, factOf, evSpans, evApart } from './field.js';
 import { facts } from '../../core/facts.js';
 import { proposedHtml, openWords } from './genome.js';
 import * as SL from '../../engines/stacklens.js';
@@ -820,19 +820,12 @@ export function createStack(host, opts = {}) {
   const row = (lbl, html) => '<div class="sk-row"><span class="sk-lbl">' + esc(lbl) + '</span>' + html + '</div>';
   const geneRow = k => row(t('ar.gene.' + k), seg('g:' + k, A.OPTIONS[k].map(o => [o, optName(k, o), optSub(k, o)]), S.g[k])) + evRow(k);
   /* measured against claimed (#700, src/engines/arch.js energyEvidence): the chosen option's energy against today's
-     computer as two numbers, drawn apart: what was measured solid, what is claimed dashed (as a landmark's outline, #495),
-     the model's guess dotted where nothing is measured; the one your stack runs on marked, with its source beside it.
-     Nothing for today's own option */
-  const xOf = v => '×' + (v >= 100 ? fmtNum(Math.round(v)) : v >= 10 ? v.toFixed(0) : v.toFixed(2).replace(/0$/, ''));
-  const xRange = s => (s.hi / s.lo > 1.05 ? xOf(s.lo) + '–' + xOf(s.hi).slice(1) : xOf(s.lo));
+     computer as two numbers drawn apart (field.js evSpans, the one renderer the field's landmark cards share), and which
+     one your stack runs on. Nothing for today's own option */
   function evRow(k) {
     const E = A.energyEvidence(k, S.g[k]); if (!E) return '';
-    const src = id => { const f = factOf(id); return f ? '<small title="' + esc(f.label) + '">' + esc(f.source) + '</small>' : ''; };
-    const one = (cls, words, s) => '<span class="sk-ev' + cls + '">' + esc(words) + (s ? ' ' + src(s.fact) : '') + '</span>';
-    const parts = (E.measured ? one('m runs', t('sk.ev.measured', { x: xRange(E.measured) }), E.measured) : one('g runs', t('sk.ev.guess', { x: xOf(E.value) }))) +
-      (E.claimed ? one('c', t('sk.ev.claimed', { x: xRange(E.claimed) }) + (E.claimed.without ? ' · ' + t('sk.ev.without.' + E.claimed.without) : ''), E.claimed) : '');
-    const apart = E.measured && E.claimed ? E.claimed.lo / E.measured.lo : 0;
-    return '<div class="sk-row sk-evrow"><span class="sk-lbl">' + esc(t('sk.ev.lbl')) + '</span><span class="sk-evs">' + parts + '</span></div>' +
+    const apart = evApart(E);
+    return '<div class="sk-row sk-evrow"><span class="sk-lbl">' + esc(t('sk.ev.lbl')) + '</span><span class="sk-evs">' + evSpans(E) + '</span></div>' +
       '<p class="quiet sk-evsay">' + esc(t('sk.ev.runs.' + E.runs) + (apart >= 2 ? ' ' + t('sk.ev.apart', { n: fmtNum(Math.round(apart)) }) : '')) + '</p>';
   }
   /* the mind's number format (#700, src/data/path.js FORMATS): plain integers at the bits you set, or a format that sets

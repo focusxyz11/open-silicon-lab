@@ -385,6 +385,7 @@
  "depth.implant.see": "Atoms of another element are shot into the silicon where it is open, then a flash of heat heals the crystal around them.",
  "depth.wires.name": "Wires",
  "depth.wires.see": "Copper fills the cut trenches and is polished flat. Then the wafer goes back round the loop for the next layer.",
+ "depth.bond.name": "Bond",
  "depth.test.name": "Test",
  "depth.test.see": "Needles touch every chip on the wafer. The map shows which are good, which depends on your chip's size.",
  "stop.idea.deposit.q": "Some films are laid down one layer of atoms at a time. If we can build that precisely, what else could we build?",

@@ -54,7 +54,8 @@ async function readable() {
       else if (dk && R.some(e => e.getBoundingClientRect().bottom > dk.getBoundingClientRect().top + 1)) out.push('the bench runs under the card'); }
     return final ? out : !out.length;
   };
-  const BK = '.bsurf:not([hidden]) .bk-r', INST = '.player [data-f2="instrument"]';
+  /* FLY: a lab played in the data centre's flight, at the rack or the building (#930) */
+  const BK = '.bsurf:not([hidden]) .bk-r', INST = '.player [data-f2="instrument"]', FLY = '#placeui ' + INST;
   for (const c of [['#/bench/logic/half', BK, '.bsurf .bk-logic .bk-ln'], ['#/bench/check/vote', BK, '.bsurf .bk-check .bk-say'], ['#/bench/check/full', BK, '.bsurf .bk-check .bk-say'],
     ['#/do/prove', BK, '.bsurf .bk-check .bk-say'], ['#/do/evolve', BK, '.bsurf .bk-gates .bk-g'], ['#/do/jobs', INST, '.fitline .fitk'],
     ['#/do/counter', INST, '.ckpc text.num:not(.want)', '[data-ckp-run]'], ['#/do/light', INST, '.lgtfig text.num ~ text.num ~ text.num ~ text.num', '[data-lgt-guess="bottom"]'],
@@ -66,7 +67,7 @@ async function readable() {
     ['#/do/floor', INST, INST], ['#/do/maskof', INST, INST], ['#/do/crystal', INST, INST],
     ['#/do/furnace', INST, INST], ['#/do/vias', INST, INST], ['#/do/etch', INST, INST], ['#/do/bottom', INST, INST],
     ['#/do/cim', INST, INST], ['#/do/grover', INST, INST], ['#/do/ai-chip', INST, INST], ['#/do/power-curve', INST, INST],
-    ['#/do/quantize', INST, INST], ['#/do/token-energy', INST, INST], ['#/do/prefill', INST, INST], ['#/do/cluster', INST, INST],
+    ['#/do/quantize', INST, INST], ['#/do/token-energy', FLY, FLY], ['#/do/prefill', INST, INST], ['#/do/cluster', FLY, FLY],
     ['#/do/chef', INST, INST], ['#/do/flaky', INST, INST], ['#/do/mortal', INST, INST], ['#/do/dieread', INST, INST],
     ['#/do/silent', INST, INST], ['#/do/rvrun', INST, INST], ['#/do/noise', INST, INST],
     ['#/do/thousand', INST, INST], ['#/do/search', INST, INST], ['#/do/halt', INST, INST], ['#/do/ear', INST, INST],

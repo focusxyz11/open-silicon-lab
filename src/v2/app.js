@@ -43,7 +43,7 @@ export function start() {
      answered by the reading pages' glue: the first such click loads it, then is made again */
   document.addEventListener('click', e => { const el = !glueP.pages && e.target.closest('[data-field],[data-fieldleave],[data-joule],[data-leave],[data-seamx]'); if (!el) return;
     e.preventDefault(); e.stopPropagation(); glue('pages').then(() => el.click()); }, true);
-  waits('flights', ['ensureDc']); waits('flights', ['showPlace', 'showPhone', 'showCar'], true);
+  waits('flights', ['ensureDc']); waits('flights', ['showPlace', 'showPhone', 'showCar', 'openFlightChallenge'], true);
   V.hidePh = V.hideCa = () => {};
   waits('island', ['openMover', 'openPlace', 'drawPlace', 'openQuestion']);
   waits('frame', ['frameOf', 'withFrame', 'aroundRow', 'lineHtml', 'seekHtml', 'seekTap', 'seekWhere', 'seekLit', 'frameInset', 'askedHtml']);
@@ -472,7 +472,7 @@ export function start() {
        the shared computer or a break is met at the Lab and the village, on the island */
     /* #/do/<challenge>/<job>: a challenge opened for a job, such as a machine's core on that machine's work (#321); its lab loads beside its view, not after it (#375) */
     if (k === 'do' && parts[1]) return beyond().then(() => { if (!live()) return; const c0 = chOf(decodeURIComponent(parts[1])), ch = c0 && parts[2] ? Object.assign({}, c0, { job: decodeURIComponent(parts[2]) }) : c0, home = doPlace(ch); if (ch && !B.labsLoaded(ch)) B.labsReady(ch).catch(() => { /* asked again when played */ });
-      if (home) return show(partsOf(home), from).then(() => { if (live()) { shownAt = '#/' + parts.join('/'); V.openBench(ch); } });
+      if (home) return show(partsOf(home), from).then(() => { if (live()) { shownAt = '#/' + parts.join('/'); if (/^#\/place\//.test(home)) V.openFlightChallenge(ch); else V.openBench(ch); } });
       return showMap(from).then(m => m && openChallenge(ch)); });
     if (k === 'chip') return V.showChip(parts[1] != null ? +parts[1] : null);
     const fl = flownOf(parts), at = +parts[2];
