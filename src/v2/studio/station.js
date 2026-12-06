@@ -28,7 +28,8 @@ export function madeView(ctx, P, cam, o) {
     const sy = my + mh * 0.82, wx0 = mx + mw * 0.25, wx1 = mx + mw * 0.75;
     ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(wx0, sy); ctx.lineTo(wx1, sy); ctx.stroke();
     ctx.lineWidth = 1.3; ctx.strokeRect(mx + mw * 0.2, sy + 4, mw * 0.6, mh * 0.06);
-    ctx.strokeStyle = C.accent; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo((wx0 + wx1) / 2 - mw * 0.02, sy); ctx.lineTo((wx0 + wx1) / 2 + mw * 0.02, sy); ctx.stroke();
+    /* at the bond the wafer on the stage is the carrier: your die is on your wafer, face down over it */
+    if (S.step !== 'bond') { ctx.strokeStyle = C.accent; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo((wx0 + wx1) / 2 - mw * 0.02, sy); ctx.lineTo((wx0 + wx1) / 2 + mw * 0.02, sy); ctx.stroke(); }
     ctx.lineWidth = 1.4; const still = o.time == null;
     if (S.step === 'crystal') { ctx.strokeStyle = ink; ctx.beginPath(); ctx.moveTo(mx + mw * 0.3, my + mh * 0.5); ctx.lineTo(mx + mw * 0.3, my + mh * 0.7); ctx.lineTo(mx + mw * 0.7, my + mh * 0.7); ctx.lineTo(mx + mw * 0.7, my + mh * 0.5); ctx.stroke();
       ctx.fillStyle = alpha(C.accent, 0.35); ctx.fillRect(mx + mw * 0.31, my + mh * 0.6, mw * 0.38, mh * 0.095); ctx.strokeStyle = C.accent; ctx.strokeRect(mx + mw * 0.46, my + mh * 0.15, mw * 0.08, mh * 0.46);
@@ -49,11 +50,15 @@ export function madeView(ctx, P, cam, o) {
       const a0 = t * 1.5; ctx.beginPath(); ctx.ellipse(mx + mw * 0.5, my + mh * 0.35, mw * 0.22, mh * 0.05, 0, 0, 6.2832); ctx.stroke(); ctx.strokeStyle = C.accent; ctx.beginPath(); ctx.moveTo(mx + mw * 0.5, my + mh * 0.35); ctx.lineTo(mx + mw * (0.5 + 0.22 * Math.cos(a0)), my + mh * (0.35 + 0.05 * Math.sin(a0))); ctx.stroke(); moving = !still; }
     else if (S.step === 'test') { const dy = (Math.sin(t * 1.8) + 1) * 0.06; ctx.strokeStyle = ink; ctx.strokeRect(mx + mw * 0.3, my + mh * (0.45 + dy), mw * 0.4, mh * 0.06);
       ctx.strokeStyle = C.accent; for (let k = 0; k < 8; k++) { const xx = mx + mw * (0.33 + k * 0.048); ctx.beginPath(); ctx.moveTo(xx, my + mh * (0.51 + dy)); ctx.lineTo(xx, my + mh * (0.56 + dy)); ctx.stroke(); } moving = !still; }
+    else if (S.step === 'bond') { if (bonder(ctx, S, { mx, my, mw, mh, sy, wx0, wx1 }, C, ink, labels, words, t, still)) moving = true; }
     const mk = 'sd.fab.machine.' + S.step; if (mw > 120) labels.push({ x: mx, y: my - 8, text: words(mk), kind: 'name', part: 'machine' });
   }
   /* the wafer from above: a disc, its 21 dies, yours at the centre */
   const pitch = Wf.pitch, d = DIE;
   /* at Package there is no wafer: one good die (GUIDE.md §3) */
+  /* at the bond your wafer lies face down on a carrier: the carrier's rim shows beside it */
+  if (!Wf.none && S.step === 'bond') { const o2 = Wf.r * 0.045; ctx.setLineDash([]); ctx.lineWidth = Math.max(1.2, Math.min(3, Wf.r * s / 80)); ctx.strokeStyle = alpha(C.ink, 0.45); ctx.fillStyle = alpha(C.ink, 0.07);
+    ctx.beginPath(); ctx.arc(X(Wf.cx + o2), Y(Wf.cy + o2), Wf.r * s, 0, 6.2832); ctx.fill(); ctx.stroke(); }
   if (!Wf.none) { ctx.setLineDash([]); ctx.lineWidth = Math.max(1.5, Math.min(4, Wf.r * s / 60)); ctx.strokeStyle = alpha(C.ink, 0.85); ctx.fillStyle = alpha(C.accent, f >= 1 ? 0.1 : 0.05);
     ctx.beginPath(); ctx.arc(X(Wf.cx), Y(Wf.cy), Wf.r * s, 0, 6.2832); ctx.fill(); ctx.stroke(); }
   if (!Wf.none) DIES21.forEach(([i, j], k) => {
@@ -74,16 +79,18 @@ export function madeView(ctx, P, cam, o) {
   const mc = new Map((chip.cells || []).map(c => [c.id, c]));
   if (f >= 3 && !chip.stopped) P.cells.forEach(c => { const m = mc.get(c.id); if (m && m.stray && c.w * s > 110) labels.push({ x: X(c.x), y: Y(c.y + c.h) + 8, text: words('sd.fab.strays'), kind: 'aside', part: 'stray:' + c.id, bad: true }); });
   const c0 = P.cells[0];
-  if (c0 && c0.h * s > 150 && !chip.stopped && S.step !== 'pkg') section(ctx, c0, mc.get(c0.id), f, X, Y, s, C, labels, words);
+  if (c0 && c0.h * s > 150 && !chip.stopped && S.step !== 'pkg') section(ctx, c0, mc.get(c0.id), f, X, Y, s, C, labels, words, S.step === 'bond');
   /* the step's figures, from the record, under the wafer (on a phone too, where the wafer stands about 110 px across:
      the figure is what the line's care changes, GUIDE.md §3) */
   const R = S.report;
   if (R && PM) packageFigures(S, PM, X, Y, s, labels, words, pk, PM !== Mc);
   else if (R && Wf.r * s > 90 && Wf.r * s < 4000) {
-    const key = { print: 'print', etch: 'etch', implant: 'specks', wires: 'specks', test: 'test' }[S.step];
-    if (key) { const F = R.figures, fig = key === 'print' ? { x: F.spread.toFixed(2) } : key === 'etch' ? { x: F.spread.toFixed(2), n: F.strays } : key === 'specks' ? { x: F.specks.toFixed(2) } : { g: F.good, y: Math.round(F.yield * 100) };
-      const fid = key === 'print' || key === 'etch' ? R.fid.spread : key === 'specks' ? R.fid.specks : R.fid.yield;
-      const fk = 'sd.fab.fig.' + key; labels.push({ x: X(Wf.cx - Wf.r * 0.7), y: Y(Wf.cy + Wf.r) + 12, text: words(fk, fig), kind: 'figure', part: 'figure', fid, bad: key === 'test' && F.good < 21 }); }
+    const key = { print: 'print', etch: 'etch', implant: 'specks', wires: 'specks', bond: 'bond', test: 'test' }[S.step];
+    /* the bond's one figure (#929): the anneal's heat against what the wires bear, both the report's */
+    if (key) { const F = R.figures, fig = key === 'print' ? { x: F.spread.toFixed(2) } : key === 'etch' ? { x: F.spread.toFixed(2), n: F.strays } : key === 'specks' ? { x: F.specks.toFixed(2) } : key === 'bond' ? { a: F.anneal, b: F.budget } : { g: F.good, y: Math.round(F.yield * 100) };
+      const fid = key === 'print' || key === 'etch' ? R.fid.spread : key === 'specks' ? R.fid.specks : key === 'bond' ? R.fid.anneal : R.fid.yield;
+      const bad = key === 'test' ? F.good < 21 : key === 'bond' ? R.wrong.some(w => w.what === 'heat') : false;
+      const fk = 'sd.fab.fig.' + key; labels.push({ x: X(Wf.cx - Wf.r * 0.7), y: Y(Wf.cy + Wf.r) + 12, text: words(fk, fig), kind: 'figure', part: 'figure', fid, bad }); }
   }
   ctx.restore();
   if (moving) labels.moving = true;
@@ -91,7 +98,7 @@ export function madeView(ctx, P, cam, o) {
 }
 /* a cut through one switch, at the cell's left: bare silicon, the film, the resist (its exposed part blue), the gate
    standing at its copy's width, the wells, the contacts and a metal line, each from the step that adds it */
-function section(ctx, c, m, f, X, Y, s, C, labels, words) {
+function section(ctx, c, m, f, X, Y, s, C, labels, words, bonded) {
   const w = c.w * s * 1.3, h = c.h * s, x = X(c.x) - w - c.w * s * 0.4, y0 = Y(c.y) + h * 0.62, u = h * 0.1, ink = alpha(C.ink, 0.85);
   ctx.setLineDash([2, 4]); ctx.strokeStyle = alpha(C.ink, 0.4); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X(c.x), Y(c.y) + h / 2); ctx.lineTo(x + w, y0 - u); ctx.stroke(); ctx.setLineDash([]);
   ctx.fillStyle = alpha(C.ink, 0.18); ctx.fillRect(x, y0, w, u * 2.4);
@@ -101,7 +108,54 @@ function section(ctx, c, m, f, X, Y, s, C, labels, words) {
   if (f >= 3) { ctx.fillStyle = m && m.stray ? C.bad : ink; ctx.fillRect(x + w * 0.42 - w * 0.03 * jit, y0 - u * 1.6, w * 0.16 * (1 + jit * 0.5), u * 1.6); }
   if (f >= 4) { ctx.fillStyle = alpha(C.accent, 0.55); ctx.fillRect(x + w * 0.12, y0, w * 0.26, u * 1.2); ctx.fillRect(x + w * 0.62, y0, w * 0.26, u * 1.2); }
   if (f >= 5) { ctx.fillStyle = ink; ctx.fillRect(x + w * 0.22, y0 - u * 2.6, w * 0.05, u * 2.6); ctx.fillRect(x + w * 0.73, y0 - u * 2.6, w * 0.05, u * 2.6); ctx.fillRect(x + w * 0.1, y0 - u * 3.1, w * 0.8, u * 0.5); }
-  labels.push({ x, y: y0 - u * 3.4 - 8, text: words('sd.fab.section'), kind: 'aside', part: 'section' });
+  /* bonded (#929): the carrier joined on the wiring side, the bond a thin layer between (your wafer lies face down on it) */
+  let top = y0 - u * 3.4;
+  if (bonded) { ctx.fillStyle = alpha(C.accent, 0.7); ctx.fillRect(x, y0 - u * 3.45, w, u * 0.3); ctx.fillStyle = alpha(C.ink, 0.3); ctx.fillRect(x, y0 - u * 5, w, u * 1.55); top = y0 - u * 5.2;
+    /* named under the cut, as wide as it, clear of your cells at its right */
+    labels.push({ x, y: y0 + u * 2.4 + 10, max: w, text: words('sd.fab.carrier'), kind: 'aside', part: 'carrier' }); }
+  labels.push({ x, y: top - 8, text: words('sd.fab.section'), kind: 'aside', part: 'section' });
+}
+
+/* ---- the bonder cut open (#929, the bond of src/engines/stations.js BOND): your wafer turned face down, its wiring (the
+   accent's thin layers) against a carrier lying on the heated stage, a head pressing the two together; a dashed arc at
+   the left says it was turned over. The one moving part is the press: as it comes down the heater under the stage glows
+   (the anneal). At the right a gauge: the anneal's heat filled against the heat the wires bear, a dashed line, both the
+   report's figures (never a number here); red where the anneal would pass it. Returns whether it moves ---- */
+function bonder(ctx, S, G, C, ink, labels, words, t, still) {
+  const { mx, my, mw, mh, sy, wx0, wx1 } = G, th = mh * 0.035, wy = sy - 2.5 - th, cx = (wx0 + wx1) / 2;
+  const press = still ? 1 : (1 - Math.cos(t * 1.3)) / 2, glow = press * press;
+  ctx.setLineDash([]);
+  /* your wafer, face down: the silicon above, its wiring underneath against the carrier, your die a mark on its face */
+  ctx.fillStyle = alpha(C.ink, 0.14); ctx.fillRect(wx0, wy, wx1 - wx0, th); ctx.strokeStyle = ink; ctx.lineWidth = 1.3; ctx.strokeRect(wx0, wy, wx1 - wx0, th);
+  ctx.strokeStyle = alpha(C.accent, 0.8); ctx.lineWidth = 1; for (let k = 1; k <= 2; k++) { const yy = wy + th * (1 - k * 0.28); ctx.beginPath(); ctx.moveTo(wx0 + 2, yy); ctx.lineTo(wx1 - 2, yy); ctx.stroke(); }
+  ctx.strokeStyle = C.accent; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(cx - mw * 0.02, wy + th - 1); ctx.lineTo(cx + mw * 0.02, wy + th - 1); ctx.stroke();
+  /* the head on its rod, coming down onto your wafer's back */
+  const hw = mw * 0.4, hh = mh * 0.07, hy = wy - hh - mh * 0.05 * (1 - press) - 1;
+  ctx.strokeStyle = ink; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(cx, my + mh * 0.08); ctx.lineTo(cx, hy); ctx.stroke();
+  ctx.fillStyle = alpha(C.ink, 0.2); ctx.fillRect(cx - hw / 2, hy, hw, hh); ctx.strokeRect(cx - hw / 2, hy, hw, hh);
+  ctx.strokeStyle = alpha(C.accent, 0.4 + 0.6 * press); ctx.lineWidth = 1.4; const a = Math.max(3, mh * 0.025);
+  for (const ax of [cx - hw * 0.3, cx + hw * 0.3]) { const ay = hy - mh * 0.04; ctx.beginPath(); ctx.moveTo(ax, ay - a * 2); ctx.lineTo(ax, ay); ctx.moveTo(ax - a, ay - a); ctx.lineTo(ax, ay); ctx.lineTo(ax + a, ay - a); ctx.stroke(); }
+  /* turned over: a dashed arc over the wafer's right end, its arrow coming down onto it */
+  const fr = mw * 0.085, fx = wx1 + fr * 0.75, fy = wy - mh * 0.1;
+  ctx.strokeStyle = alpha(C.accent, 0.8); ctx.lineWidth = 1.4; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.arc(fx, fy, fr, 0, Math.PI, true); ctx.stroke(); ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(fx - fr - a, fy - a); ctx.lineTo(fx - fr, fy); ctx.lineTo(fx - fr + a, fy - a); ctx.stroke();
+  /* the heater under the stage, glowing as the head presses */
+  const hz = sy + 4 + mh * 0.03, n = 14;
+  ctx.fillStyle = alpha(C.warm, 0.1 + 0.25 * glow); ctx.fillRect(mx + mw * 0.2, sy + 4, mw * 0.6, mh * 0.06);
+  ctx.strokeStyle = alpha(C.warm, 0.35 + 0.6 * glow); ctx.lineWidth = 1.4; ctx.beginPath();
+  for (let k = 0; k <= n; k++) { const xx = mx + mw * (0.23 + 0.54 * k / n), yy = hz + (k % 2 ? 1 : -1) * mh * 0.016; k ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); } ctx.stroke();
+  /* the gauge at the left wall: the anneal against what the wires bear, from the report; the limit's line runs out
+     through the wall to its name, where there is room for it left of the machine */
+  const F = S.report && S.report.figures;
+  if (F && F.budget > 0) {
+    const gw = Math.max(5, mw * 0.035), gx = mx + mw * 0.1 - gw / 2, gT = my + mh * 0.2, gB = sy, top = F.budget * 1.25, at = v => gB - (gB - gT) * Math.min(1, v / top);
+    const hot = S.report.wrong.some(w => w.what === 'heat');
+    ctx.fillStyle = hot ? alpha(C.bad, 0.75) : alpha(C.warm, 0.4 + 0.45 * glow); ctx.fillRect(gx, at(F.anneal), gw, gB - at(F.anneal));
+    ctx.strokeStyle = ink; ctx.lineWidth = 1.2; ctx.strokeRect(gx, gT, gw, gB - gT);
+    const by = at(F.budget), named = mx > 190; ctx.strokeStyle = C.bad; ctx.lineWidth = 1.6; ctx.setLineDash([5, 3]); ctx.beginPath(); ctx.moveTo(named ? mx - 10 : gx - gw, by); ctx.lineTo(gx + gw * 2, by); ctx.stroke(); ctx.setLineDash([]);
+    if (named) labels.push({ x: mx - 16, y: by - 9, end: mx - 16, text: words('sd.fab.limit'), kind: 'aside', part: 'limit' });
+  }
+  return !still;
 }
 
 /* ---- the package cut open (#500, GUIDE.md §3): your die on its board, on solder balls; the tiers your shape stacks on

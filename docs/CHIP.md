@@ -51,6 +51,7 @@ chip**, which every part reads and writes and none keeps a copy of.
 | Etch | `etchRun` (`src/engines/etch.js`) | a station function |
 | Implant | `implant` (`src/engines/dope.js`) | a station function |
 | Wires | `overlay`, `VIA` (`src/engines/fabline.js`) | a station function |
+| The bond | `BOND`, `heatAfter` (`src/engines/stations.js`, `fabline.js`, #699, #749) | a station function, only for a chip that passes through it; drawn at `#/fab/bond` (#929) |
 | Test, yield, cost | `dieOf`, `defectsOf` (`src/engines/chip.js`) | a station function |
 | Package | `links`, `most`, `shedOf` (`src/engines/tiers.js`, #500) | the eighth station: the bonds' pitch and the cooling, read by the carry |
 | The line's care | `CARE`, `lineOf` (`src/engines/path.js`, `chip.js`) | an input every station reads |
@@ -198,12 +199,38 @@ What #699 left is done, in the record and the carry (`tests/chiprecord.test.mjs`
   `stationsOf(record)` and `stepsOf(record)` read it. A chip with backside power has a bond step with its anneal report
   (300 °C against the 400 °C the wires allow); a record without one has none and is the record of before, step for
   step and byte for byte (the tests build both). `STATIONS` and `STEPS` stay the eight, so every view that walks them is
-  unchanged; the bond has no picture yet.
+  unchanged; the bond is drawn since #929 (below).
 - **What a transistor costs reaches the stack.** The carry's chip keeps the Test station's `perBillion` with its die
   (`rungs.chip.more.die.perBillion`, dollars per billion transistors): read from the record's made report, or with no
   record from the Test station run on the die your stack makes, so the carry and the record agree. It is kept with the
   die, not in the chip's hands, which are the contract the rungs above are made of (`HANDS`) and read no price. The
   stack's chip shows it as made (#770) and as used (#824).
+
+## The bond drawn (6 December 2026, #929)
+
+`#/fab/bond` is the ninth station inside the line, for a chip that passes through it (backside power, `power: 'back'` on
+Your stack):
+
+- **The steps along are the record's.** The studio's glue walks `fabStepsOf(record)` (`stationsOf(record)`,
+  `src/v2/glue/studio.js`): with backside power the wires lead along to the bond and the bond to Test; without it the
+  eight, as before, and `#/fab/bond` falls back to Print as an unknown step does, the address saying so. `FAB_STEPS`
+  holds every station an address may name (the nine); the two copies of the eight in the drawings became one, `MADE_STEPS`
+  in `src/v2/studio/plan.js`, which is the record's `STEPS`, and `madeIndex(step)` gives the state a die is drawn in
+  (the bond's is the wires': seen from above it adds nothing to your die, and Test and Package keep theirs).
+  `tests/chiprecord.test.mjs` holds both records' steps and drawings.
+- **The picture** (`bonder` in `src/v2/studio/station.js`): the bonder cut open, your wafer turned face down (a dashed
+  arc over its end), its wiring against a carrier on the heated stage, the head pressing the two together while the
+  heater glows (the one moving part; still with reduced motion). At the left wall a gauge fills to the anneal against a
+  dashed line at what the wires bear, named left of the machine where there is room. Your wafer from above lies on its
+  carrier, whose rim shows beside it; at the switch the cut carries the carrier bonded on the wiring. The station's one
+  marked figure, under the wafer, is the report's (`figures.anneal` against `figures.budget`, marked by
+  `fid.anneal`, red where the anneal would pass what the wires bear); no number is written in the drawing. Geometry is
+  its mark (`STUDIO_MARKS.bond`). The journey has no stop of its own for the bond: its way up and its path lead to the
+  wires' (`#/line/wires`).
+- **Checked** by the `studio` smoke section ("studio bond": the wires to the bond to Test with backside power, the
+  marked anneal, and the fallback without it).
+- **Left:** the flat line's way into a station (`src/v2/glue/flat.js`, `FAB`) still writes the eight out; the journey
+  (`src/app/journey.js`) has no bond stop, so the line itself never shows the bond.
 
 ## The print route and the resist are choices of your stack (3 December 2026, #824)
 

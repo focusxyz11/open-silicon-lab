@@ -81,6 +81,25 @@ export const MATTERS = [
     { id: 'liveBrain', status: 'guess', fid: 'idea', kind: 'gain', energy: 0.001, fact: 'brain-power' },
     { id: 'liveSupport', status: 'guess', fid: 'idea', kind: 'catch', energy: 100 },
     { id: 'liveGrown', status: 'lab', fid: 'figures', kind: 'note', fact: 'cortical-cl1' }] },
+  /* p-bits (#926): bits that flip at random by heat, tuned to read 1 more or less often, so a network of them samples
+     answers rather than computing one exactly. Made in plain CMOS (src/data/fabs.js: the giant fab). Nothing about their
+     energy is measured: the gain is the model's guess, the same factor the architecture engine uses (src/engines/arch.js
+     EFFECT.carrier.pbit, 2, an energy a factor the rung's is divided by, so here 1 / 2; tests/machine.test.mjs keeps the
+     two equal), and Extropic's 10,000 times per sample, a simulation (CARRIERS above), is a claim beside it that never
+     reaches the score (a claim beside a guess is not counted, src/engines/machine.js costOf). The networks shown in labs
+     still sum their bits' votes in ordinary electronics */
+  { id: 'pbit', rung: 'machine', shows: { rung: 'machine', face: 'use', cells: ['pbits.sums'], questions: ['physics', 'nat'] }, on: ['learner'], changes: true, exact: false, floor: 'op', claims: [
+    { id: 'pbitFactor', status: 'lab', fid: 'figures', kind: 'note', fact: 'pbits-factor-2019' },
+    { id: 'pbitRoute', status: 'lab', fid: 'figures', kind: 'note', fact: 'pbits-tsp-2024' },
+    { id: 'pbitGuess', status: 'guess', fid: 'idea', kind: 'gain', energy: 1 / 2, claimed: { value: 1 / 10000, fact: 'carrier-extropic' } }] },
+  /* superconducting logic (#926): exact and fast, its switch measured at about 2×10⁻²⁰ J (a note: a switch, not a block,
+     and at a few kelvin), so made into the exact blocks, like reversible logic; it cannot change once made. Its energy is
+     the model's guess with its coolers counted, the architecture engine's (arch.js EFFECT.carrier.superconducting, 2: here
+     1 / 2); imec's 100 times leaves the cryocoolers out (CARRIERS above, without: cooling), a claim beside it, never the
+     score. Which line makes it is a guess (src/data/fabs.js) */
+  { id: 'superconducting', rung: 'machine', shows: { rung: 'machine', face: 'use', cells: ['superconductors.switch'], questions: ['physics', 'eff'] }, on: ['adder', 'counter', 'voter', 'parity'], changes: false, exact: true, floor: 'op', claims: [
+    { id: 'scSwitch', status: 'lab', fid: 'figures', kind: 'note', fact: 'carrier-sfq-switch' },
+    { id: 'scCooled', status: 'guess', fid: 'idea', kind: 'gain', energy: 1 / 2, claimed: { value: 1 / 100, fact: 'carrier-imec-sfq', without: 'cooling' } }] },
   /* your switch (#329): a circuit made of the switch you invented at the switch level (src/v2/labs/switch.js). Its one
      claim is filled in from the machine's plan (energy 'switch', src/engines/machine.js claimsOf): its energy per switch
      against today's silicon fin and its status (in products, shown in a lab, or a guess for an invented material),

@@ -42,8 +42,9 @@ const DIVE_PLACE = { datacentre: 'datacentre', phone: 'phones', car: 'cars', mad
 const parts = h => String(h || '').replace(/^#\/?/, '').split('?')[0].split('/').filter(Boolean);
 const cell = (view, place, level, stage, more) => Object.assign({ view, place: place || null, level: level || null, stage: stage || (place ? stageOfPlace(place) : null) }, more);
 
-/* where a challenge is played: in the view that shows its level, with the picture behind it. A design is written
-   on the bench; a board's story holds its own dock, so its challenge is met at its place on the island. */
+/* where a challenge is played: in the view that shows its level, with the picture behind it (the dive, the line, the
+   data centre's flight). A design is written on the bench; a board's story holds its own dock, so its challenge is met
+   at its place on the island. */
 export function doHome(ch) {
   if (!ch || !ch.at) return null;
   if (ch.kind === 'design' || ch.kind === 'break') return ch.need || ch.kind === 'break' ? null : '#/bench/' + ch.at;
@@ -52,7 +53,8 @@ export function doHome(ch) {
   /* a challenge at a level of the design but not a design to write (the proof's bet at the check, the right chip for
      the job at the need) is played at the bench */
   if (/^#\/bench\//.test(h)) return h;
-  return /^#\/(dive|line)\//.test(h) ? h : null;
+  /* a level the data centre's flight draws (the rack, the building) is played in the flight, the card in its dock */
+  return /^#\/(dive|line)\/|^#\/place\/datacentre\/\d+$/.test(h) ? h : null;
 }
 
 /* the cell an address shows: its view, place, level and stage of the loop. Your stack's rungs turn their faces along

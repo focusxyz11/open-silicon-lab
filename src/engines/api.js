@@ -14,7 +14,7 @@ import { STAGES, STAGE_PLACE, stageOfPlace, nextPlace, whereOf, alongTo } from '
 import { viewOfDepth, CHALLENGES, PLACES } from '../v2/game.js';
 import { NEEDS, GOAL } from '../data/build.js';
 import { plan, progress, needOf, needForProject, childrenOf } from './build.js';
-import { MAP_KINDS, settled, frontier, draft, tryEntry, fileOf, proposeUrl, runCase, caseOk, attemptsAt, choicesAt, frontAttemptsAt, archAttempts, forksOn, forksAt, purposesOf, ARCH_AGENTS, switchAttemptsAt, switchFacts, builtOn, evidenceOn, DEPTHS } from './ledger.js';
+import { MAP_KINDS, settled, frontier, draft, tryEntry, fileOf, proposeUrl, runCase, caseOk, attemptsAt, choicesAt, frontAttemptsAt, archAttempts, forksOn, forksAt, purposesOf, ARCH_AGENTS, switchAttemptsAt, switchFacts, builtOn, evidenceOn, machineAttemptsAt, DEPTHS } from './ledger.js';
 import * as SW from './switch.js';
 import * as Arch from './arch.js';
 import * as Pop from './population.js';
@@ -38,6 +38,8 @@ import * as MB from './bits.js';
 import { checkable, partIdOf, realityOf, checkedBy } from './reality.js';
 import { partsOf } from './chiprecord.js';
 import { partOf, partById, lineageOf, usersOf, isPart } from './lineage.js';
+import { machine, assemble, goalVerdict, formsOf, costOf, reshapeOf, daysOf, matterIn, liquidIn, changes as formChanges, exact as formExact, FABS as MACHINE_FABS } from './machine.js';
+import { NEEDS as MACHINES, GOALS as MACHINE_GOALS, needOf as machineNeedOf, blockOf } from '../data/blocks.js';
 
 const KINDS = ['person', 'ai', 'both', 'program'];
 /* where a question can be asked: the ledger's own list (every level of the lab and every rung of the stack, #675); the
@@ -301,6 +303,79 @@ export function submitFront({ plan, words, author, kind, ai, about }) {
   return entryOut(draftE({ kind: 'try', front: FRONT, plan: P, by: author || t('api.anon'), made: kind, ai: ai || '', words: words || '', about: about || null }, txt(author) + ' front'), placed ? { placed } : {});
 }
 
+/* ---- Machines from shared blocks (#927, src/engines/machine.js, docs/MACHINES.md): the machine people play at the lab,
+   for an agent. A need's parts, wires and rules; every form each part can take (its own, the kinds of new matter, the
+   liquid fabrics), with what it keeps and costs for this need; the engine's verdict on a plan (the grammar, the need's
+   rules, the score: energy against the same machine made all as circuits, as a range, low if the guesses hold and high
+   if they fail, ranked by high unless guesses count); the need's goals both ways (goalVerdict: what holds the plan back,
+   each figure against today's machine, worse when more than WORSE); the agent's own front (assemble) and the attempts
+   the ledger keeps, the best first. Read-only: submitMachine drafts the try entry, and the ledger alone decides ---- */
+export const MACHINE_NEEDS = Object.freeze(MACHINES.map(n => n.id));
+/* never (a grown part's days, a fab that cannot make a part) is null, as JSON has it */
+const fin = x => (Number.isFinite(x) ? sig(x) : null);
+const said = (k, id) => (has(k) ? t(k) : id);
+const formName = f => { const m = matterIn(f), l = liquidIn(f); return m ? said('invent.matter.' + m.id + '.t', f) : l ? said('liquid.kind.' + l.id + '.t', f) : said('machines.form.' + f, f); };
+const roleOf = (n, p) => said('machines.role.' + n + '.' + p, p);
+/* a plan as the ledger holds it (src/engines/ledger.js machinePlanOk; tests/mcp.test.mjs holds the two together): a
+   form for some of the need's parts, and perhaps a fab and a switch (sw), each a short word; nothing else reaches the
+   engine */
+const machinePlanIn = (N, p) => !!p && typeof p === 'object' && !Array.isArray(p) && Object.keys(p).length <= N.parts.length + 2 &&
+  Object.entries(p).every(([k, v]) => (k === 'fab' || k === 'sw' || N.parts.some(q => q.id === k)) && typeof v === 'string' && v.length <= 40);
+const machineNo = (need, extra) => Object.assign({ ok: false, reason: t('api.machine.noNeed', { need: txt(need), needs: MACHINE_NEEDS.join(', ') }), needs: MACHINE_NEEDS.slice() }, extra || {});
+const scoreOut = (S, G) => ({ rankedBy: G ? 'low' : 'high', energy: { low: fin(S.low), high: fin(S.high) }, changes: S.changes, exact: S.exact, parts: S.parts, walls: S.walls.slice(),
+  days: { low: fin(S.daysLow), high: fin(S.daysHigh) }, triesAYear: fin(S.tries), fab: S.fab });
+const breakOut = (n, b) => Object.assign({ rule: b.rule, part: b.part }, b.port ? { port: b.port } : {}, { says: t('machines.rule.' + b.rule, { part: roleOf(n, b.part) }) });
+const missOut = (n, m) => ({ rule: m.rule, part: m.part, says: t('machines.miss.' + m.rule, { part: roleOf(n, m.part) }) });
+function verdictOut(n, M, G) {
+  return { ok: M.ok, plan: M.plan, grammar: { ok: M.check.ok, breaks: M.check.breaks.map(b => breakOut(n, b)) }, need: { ok: M.meets.ok, misses: M.meets.misses.map(m => missOut(n, m)) }, score: scoreOut(M.score, G) };
+}
+/* what holds a plan from a goal, the first wall only, in the words the lab shows it */
+function bindingOut(n, b) {
+  if (!b) return null;
+  const part = b.part ? roleOf(n, b.part) : '';
+  if (b.by === 'energy') return { by: 'energy', now: fin(b.now), least: fin(b.best), says: t('api.machine.wall', { now: fin(b.now), best: fin(b.best) }) };
+  return Object.assign({ by: b.by, rule: b.rule }, b.part ? { part: b.part } : {}, { says: t((b.by === 'rule' ? 'machines.rule.' : b.by === 'miss' ? 'machines.miss.' : 'machines.do.miss.') + b.rule, { part }) });
+}
+/* the agent's front for a need (assemble: every plan in every fab), worked out once per need, guesses and switch */
+const FRONTS_OF = {};
+const frontOf = (n, G, sw) => { const k = n + '|' + G + '|' + (sw || ''); return FRONTS_OF[k] || (FRONTS_OF[k] = assemble(n, 4, G, sw)); };
+const machineEntryOut = (W, n) => e => ({ id: e.id, by: e.by, made: e.made, ai: e.ai || '', words: e.words || '', plan: e.plan, state: e.state, best: (W.bestMachine || {})[n] === e.id,
+  energy: { low: fin(e.facts.low), high: fin(e.facts.energy) }, changes: e.facts.changes, exact: e.facts.exact, days: fin(e.facts.days), fab: e.facts.fab });
+/* the attempts kept at a need, the best first: those on the ledger's front before those beaten, the least energy first */
+const keptAt = (W, n) => machineAttemptsAt(W, n).map(machineEntryOut(W, n)).sort((a, b) => (b.best - a.best) || ((a.state === 'front' ? 0 : 1) - (b.state === 'front' ? 0 : 1)) || (a.energy.high - b.energy.high));
+export function machinePlan({ need, plan, guesses } = {}) {
+  const N = typeof need === 'string' ? machineNeedOf(need) : null; if (!N) return machineNo(need);
+  const n = N.id, G = guesses === true, W = settled();
+  const P = plan == null ? {} : plan;
+  const base = { need: n, name: t('machines.need.' + n + '.t'), what: t('machines.need.' + n + '.d'), why: t('machines.need.' + n + '.why'), env: N.env, activity: N.activity, reshapeEverySeconds: N.every || null,
+    parts: N.parts.map(p => ({ id: p.id, name: roleOf(n, p.id), block: p.block, blockName: said('machines.block.' + p.block + '.t', p.block), work: p.work, bought: !!(blockOf(p.block) || {}).stock,
+      mustChange: (N.change || []).includes(p.id), mustBeExact: (N.exact || []).includes(p.id),
+      forms: formsOf(p.block).map(f => { const c = costOf(f, N, machinePlanIn(N, P) ? P.sw : undefined), r = reshapeOf(f); return { form: f, name: formName(f), changes: formChanges(f), exact: formExact(f), energy: { low: fin(c.low), high: fin(c.high) }, reshapeSeconds: { low: fin(r.low), high: fin(r.high) } }; }) })),
+    wires: N.wires.map(([from, to]) => ({ from, to })),
+    fabs: MACHINE_FABS.map(F => { const d = daysOf(F.id); return { fab: F.id, name: said('fab.name.' + F.id + '.t', F.id), makes: F.makes.slice(), days: { low: fin(d.low), high: fin(d.high) } }; }),
+    attempts: keptAt(W, n), how: t('api.machine.how'), note: t('api.untrusted') };
+  if (!machinePlanIn(N, P)) return Object.assign({ ok: false, reason: t('api.machine.plan') }, base);
+  const M = machine(n, P, G), A = frontOf(n, G, P.sw);
+  return Object.assign({ ok: true }, base, { guesses: G, yours: verdictOut(n, M, G),
+    goals: (MACHINE_GOALS[n] || []).map(g => { const V = goalVerdict(n, P, g); return { goal: g.id, name: said('machines.do.' + g.id + '.t', g.id), what: said('machines.do.' + g.id + '.d', g.id), won: V.won,
+      least: fin(V.play.best), holdsItBack: bindingOut(n, V.binding), figures: V.figures.map(f => ({ figure: f.id, now: fin(f.now), today: fin(f.today), change: f.change })) }; }),
+    agent: { tried: A.tried, pass: A.valid, front: A.front, picks: A.picks.map(x => ({ plan: x.plan, score: scoreOut(x.score, G) })) } });
+}
+/* submit an attempt at a machine: a plan for a need, drafted as the try entry the ledger checks (a need it has, a plan
+   in its form, one that follows the grammar and meets the need, new among the attempts kept). A refusal is the
+   ledger's own reason; a plan that fails says where, in the lab's words. Comes back as the entry's file and the link */
+export function submitMachine({ need, plan, words, author, kind, ai, about } = {}) {
+  const bad = whoOk(kind, ai); if (bad) return { ok: false, reason: bad };
+  const N = typeof need === 'string' ? machineNeedOf(need) : null;
+  if (!N) return { ok: false, reason: refusal({ reason: 'machine' }), needs: MACHINE_NEEDS.slice(), how: t('api.machine.how') };
+  /* a plan not in its form never reaches the engine: the ledger refuses it the same way (its word speaks of a puzzle's
+     levers, so the port says what a machine's plan holds) */
+  if (!machinePlanIn(N, plan)) return { ok: false, reason: t('api.machine.plan'), how: t('api.machine.how') };
+  const M = machine(N.id, plan);
+  const out = entryOut(draftE({ kind: 'try', machine: N.id, plan, by: author || t('api.anon'), made: kind, ai: ai || '', words: words || '', about: about || null }, txt(author) + ' machine ' + N.id), { yours: verdictOut(N.id, M, false) });
+  return out.ok ? out : Object.assign(out, { how: t('api.machine.how') });
+}
+
 /* ---- Invent a transistor (#612, src/engines/switch.js): a switch tried as the lab tries it (its short word, or its
    material, shape and way of switching, an invented material's dials), the engine's answer against today's silicon
    fin and the 60 mV line, the lab's four goals, and every attempt the ledger keeps (switchAttemptsAt: points on the
@@ -405,7 +480,7 @@ export function architectureField() {
    or a design stands, to be beaten or broken; broken: what stood was broken, or something does not work) and the tool
    that works on it. Read from the entries alone, like everything here; a few per kind, with the counts, so an agent's
    context is not flooded ---- */
-export const EDGE_KINDS = Object.freeze(['plan', 'question', 'puzzle', 'switch', 'front', 'niche', 'need', 'fork', 'report']);
+export const EDGE_KINDS = Object.freeze(['plan', 'question', 'puzzle', 'switch', 'front', 'machine', 'niche', 'need', 'fork', 'report']);
 const EDGE_STATES = ['untried', 'broken', 'tried', 'holding'], PER_KIND = 5;
 export function frontierOf(a = {}, W = settled()) {
   const kind = a && typeof a === 'object' ? a.kind : undefined;
@@ -426,6 +501,10 @@ export function frontierOf(a = {}, W = settled()) {
   add('switch', 'switch.front', 'switch', sw.length ? 'holding' : 'untried', 'try_switch', {}, t('api.edge.switch'));
   const front = frontAttemptsAt(W, FRONT, frontScore(geoEffFront()));
   add('front', 'front.' + FRONT, 'block', front.length ? 'holding' : 'untried', 'submit_front', {}, t('api.edge.front'));
+  /* the machines' needs (#927): a machine from shared blocks for each, held while an attempt kept stands on the ledger's
+     front (src/engines/ledger.js bestMachine); score a plan with machine_plan first */
+  MACHINE_NEEDS.forEach(n => { const k = machineAttemptsAt(W, n).length;
+    add('machine', 'machine.' + n, n, !k ? 'untried' : (W.bestMachine || {})[n] ? 'holding' : 'tried', 'submit_machine', { need: n }, t('api.edge.machine', { name: t('machines.need.' + n + '.t'), why: t('machines.need.' + n + '.why') })); });
   const F = architectureField();
   F.niches.filter(n => n.champion || n.untried > 0).forEach(n => add('niche', 'niche.' + n.need + '.' + n.genesFromToday, n.need, n.champion ? 'holding' : 'untried', 'grow_architecture', {}, t('api.edge.niche', { need: t('ar.need.' + n.need), d: n.genesFromToday, n: n.untried })));
   F.purposes.filter(p => !p.wonBy).forEach(p => add('need', 'need.' + p.purpose, p.purpose, p.closest > 0 ? 'tried' : 'untried', 'submit_architecture', {}, t('api.edge.need', { name: p.name })));

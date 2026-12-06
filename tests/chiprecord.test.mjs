@@ -300,3 +300,28 @@ test('a dose set apart from the care goes into the plan; none is the care\'s, th
   }
   assert.notEqual(R.partsOf(P.stackOf(undefined, { dose: 20 }), ok('full')).chip.id, R.partsOf(ST, ok('full')).chip.id, 'a dose set is the chip\'s own setting');
 });
+
+/* ---- the bond drawn (#929): the steps the line's views walk are the record's own, the bond among them only for a chip
+   that passes it; a record without it keeps the eight, as before ---- */
+test('the stations inside the line walk the record\'s own steps: the bond after the wires only for a chip that passes it', async () => {
+  const PL = await import('../src/v2/studio/plan.js'), MD = await import('../src/v2/studio/made.js'), { readFileSync } = await import('node:fs');
+  const back = R.recordOf(P.stackOf(undefined, { power: 'back' }), ok('full')), today = R.recordOf(ST, ok('full'));
+  /* the drawings' one list of steps is the record's (no copy of the eight left), and a step's state is its index there */
+  assert.equal(PL.MADE_STEPS, D.STEPS); assert.equal(MD.MADE_STEPS, D.STEPS);
+  /* the studio's glue reads its steps along from the record, never a list of its own */
+  const glue = readFileSync(new URL('../src/v2/glue/studio.js', import.meta.url), 'utf8');
+  assert.match(glue, /fabStepsOf = record => stationsOf\(record\)\.map\(s => s\.id\)/, 'the steps along are the record\'s stations');
+  assert.ok(!/\['crystal', 'deposit', 'print'/.test(glue + readFileSync(new URL('../src/v2/studio/plan.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/v2/studio/made.js', import.meta.url), 'utf8')), 'no copy of the eight steps is written out');
+  assert.deepEqual(R.stationsOf(today).map(s => s.id), ['crystal', 'deposit', 'print', 'etch', 'implant', 'wires', 'test', 'pkg'], 'without the bond: the eight, as before');
+  assert.deepEqual(R.stationsOf(back).map(s => s.id), ['crystal', 'deposit', 'print', 'etch', 'implant', 'wires', 'bond', 'test', 'pkg'], 'with it: the bond between the wires and Test');
+  /* each step's drawing: the bond draws your die as after the wires; Test and Package keep their own states */
+  assert.deepEqual(R.stationsOf(back).map(s => PL.madeIndex(s.id)), [0, 1, 2, 3, 4, 5, 5, 6, 7]);
+  assert.deepEqual(R.stationsOf(today).map(s => PL.madeIndex(s.id)), [0, 1, 2, 3, 4, 5, 6, 7]);
+  /* inside the bond: the station with its report, the figure the picture marks; a record without it has none to show */
+  const B = PL.planOf(back, 'bond').station;
+  assert.equal(B.step, 'bond'); assert.equal(B.f, PL.madeIndex('wires'));
+  assert.deepEqual(B.report, R.madeAt(back, 'bond').report, 'the station draws the record\'s report');
+  assert.ok(B.report.fid.anneal && B.report.figures.anneal === S.BOND.anneal[1], 'its figure is the report\'s, marked');
+  assert.equal(PL.planOf(today, 'bond').station.report, null, 'no bond in the record: nothing made there');
+  for (const s of ['test', 'pkg']) assert.deepEqual(PL.planOf(back, s).station.f, PL.planOf(today, s).station.f, s + ' is drawn in its own state with or without the bond');
+});
