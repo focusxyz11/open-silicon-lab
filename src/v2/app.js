@@ -280,9 +280,11 @@ export function start() {
   /* the labs load with the first challenge played (src/v2/play.js); a challenge asked for meanwhile replaces it */
   let playTok = 0;
   const withLabs = (f, ch) => { const k = ++playTok; if (B && B.labsLoaded(ch)) return f(); loading(true); return beyond().then(b => b.labsReady(ch)).then(() => { loading(false); if (k === playTok) f(); }); };
-  /* a challenge, played in the sheet: its card says it at once, while the camera flies behind it and its lab loads (#375) */
+  /* a challenge, played in the sheet: its card says it at once, while the camera flies behind it and its lab loads (#375).
+     A machine's, and one at a level a flight draws (the rack, the building: doPlace, as #/do/<id> asks it), go to their
+     address instead, so every way in plays them where they are drawn (#956); the route never sends those back here */
   function openChallenge(ch) {
-    if (!ch) return; if (ch.machine) { location.hash = doHref(ch); return; }
+    if (!ch) return; if (ch.machine || /^#\/place\//.test(doPlace(ch) || '')) { location.hash = doHref(ch); return; }
     const placeId = ch.kind === 'break' ? 'village' : ch.need ? 'lab' : ch.place;
     if (!V.cur || V.cur.place !== placeId) { V.cur = { place: placeId, tab: 'do' }; V.map && V.map.focus(placeId); }
     $('hero').classList.add('away'); sheet.hidden = false; sheet.scrollTop = 0; const wait = !B.labsLoaded(ch) && B.waitHtml(ch); if (wait) sheet.innerHTML = wait;
