@@ -436,7 +436,6 @@ carrier's two numbers (`src/v2/stack/field.js`).
 - The challenges are played at the place but are not yet in the game's list of challenges (`src/v2/game.js`), so a win
   grows nothing on the island and is kept in this browser only.
 - The agent chooses forms only; choosing the blocks themselves, and the wires, comes next.
-- The open port lists machine attempts with the ledger, but has no tool to score or submit one yet.
 - A fabric's rewiring time is not yet spent: a part that reshapes does no work while it rewires, and the score does not count that.
 - The energy and errors puzzles (`src/engines/budget.js`, `src/engines/errors.js`) do not score machines yet: each
   need already names its place among the errors engine's environments.

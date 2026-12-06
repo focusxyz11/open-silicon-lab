@@ -7,7 +7,13 @@ import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import './ledger.setup.mjs';
 import { readFileSync } from 'node:fs';
-import { settled, archAttempts, DEPTHS } from '../src/engines/ledger.js';
+import { settled, settle, archAttempts, machineAttemptsAt, useLedger, tryEntry, draft, DEPTHS } from '../src/engines/ledger.js';
+import { collect } from '../scripts/ledger.mjs';
+import { readWords } from '../scripts/words.mjs';
+import { useTexts } from '../src/core/i18n.js';
+import { machine, assemble, goalVerdict, formsOf } from '../src/engines/machine.js';
+import { NEEDS as MACHINES, GOALS as MACHINE_GOALS, needOf as machineNeed } from '../src/data/blocks.js';
+import * as API from '../src/engines/api.js';
 import { seasonOf, VERSION } from '../src/engines/arch.js';
 import { RUNGS } from '../src/data/path.js';
 import { DEPTHS as LEVELS } from '../src/data/weave.js';
@@ -20,6 +26,9 @@ import { markOf } from '../src/engines/reality.js';
 import { LABS, labFid } from '../src/data/fidelity.js';
 import { designedOf } from '../src/engines/chiprecord.js';
 import { CLOCK_MHZ, GHZ } from '../src/engines/api.js';
+
+const EN = readWords();
+useTexts(EN, 'en');
 
 function server() {
   const p = spawn(process.execPath, [new URL('../scripts/mcp.mjs', import.meta.url).pathname], { stdio: ['pipe', 'pipe', 'inherit'] });
@@ -36,7 +45,7 @@ test('an agent connects, lists the tools, reads the plan and takes a job', async
     assert.equal(init.result.serverInfo.name, 'open-silicon-lab');
     assert.ok(init.result.capabilities.tools && init.result.instructions);
     const tools = (await S.call('tools/list', {})).result.tools.map(t => t.name);
-    assert.deepEqual(tools, ['frontier', 'look', 'list_plan', 'get_job', 'check_design', 'at_factory', 'life_of', 'propose_design', 'list_ledger', 'propose_break', 'propose_try', 'propose_report', 'energy_budget', 'submit_attempt', 'block_front', 'submit_front', 'try_switch', 'propose_question', 'choose_design', 'grow_architecture', 'architecture_forks', 'propose_fork', 'propose_arrangement', 'propose_placement', 'architecture_field', 'submit_architecture', 'propose_gene', 'propose_purpose', 'what_if', 'part_lineage', 'check_timing', 'check_rules', 'get_verilog', 'moving_bits']);
+    assert.deepEqual(tools, ['frontier', 'look', 'list_plan', 'get_job', 'check_design', 'at_factory', 'life_of', 'propose_design', 'list_ledger', 'propose_break', 'propose_try', 'propose_report', 'energy_budget', 'submit_attempt', 'block_front', 'submit_front', 'machine_plan', 'submit_machine', 'try_switch', 'propose_question', 'choose_design', 'grow_architecture', 'architecture_forks', 'propose_fork', 'propose_arrangement', 'propose_placement', 'architecture_field', 'submit_architecture', 'propose_gene', 'propose_purpose', 'what_if', 'part_lineage', 'check_timing', 'check_rules', 'get_verilog', 'moving_bits']);
     const plan = (await S.tool('list_plan', {})).structuredContent;
     assert.ok(plan.pieces.some(p => p.id === 'core' && p.engine === 'riscv'));
     const job = (await S.tool('get_job', { job: 'vote' })).structuredContent;
@@ -304,5 +313,89 @@ test('an agent times a design, checks its rules and masks, reads its Verilog and
     const M0 = (await S.tool('moving_bits', {})).structuredContent;
     assert.equal(M0.level, 'wire'); assert.deepEqual(M0.trip, J(MB.trip('board', GHZ)));
     for (const a of [{ level: 'constructor' }, { plan: { wider: 3 } }, { plan: 'all' }, { trip: 'constructor' }, { ghz: 0 }]) assert.ok((await S.tool('moving_bits', a)).isError, JSON.stringify(a));
+  } finally { S.stop(); }
+});
+
+/* machines from shared blocks through the port (#927): an agent reads a need, scores a plan and gets the machine engine's
+   own verdict, the goals both ways and the agent's front, then submits a plan the ledger replays as kept. Every plan
+   here comes from the engine's own agent (assemble), never a figure pinned, so a change to the scores moves nothing */
+const sig4 = x => (Number.isFinite(x) ? +x.toPrecision(4) : null);
+test('an agent scores a machine\'s plan: the engine\'s own verdict, the goals both ways, its front and the attempts kept', async () => {
+  const S = server();
+  try {
+    const W = settled(), A = assemble('hearing'), plan = A.picks[0].plan, M = machine('hearing', plan), N = machineNeed('hearing');
+    const P = (await S.tool('machine_plan', { need: 'hearing', plan })).structuredContent;
+    assert.equal(P.ok, true); assert.equal(P.need, 'hearing'); assert.ok(P.name && P.why && P.how && P.note);
+    assert.deepEqual(P.parts.map(p => p.id), N.parts.map(p => p.id));
+    P.parts.forEach((p, i) => { assert.deepEqual(p.forms.map(f => f.form), formsOf(N.parts[i].block)); assert.equal(p.mustChange, N.change.includes(p.id)); assert.ok(p.forms.every(f => f.name)); });
+    assert.deepEqual(P.wires.map(w => [w.from, w.to]), N.wires);
+    assert.deepEqual(P.yours.plan, M.plan); assert.equal(P.yours.ok, M.ok);
+    assert.equal(P.yours.score.rankedBy, 'high'); assert.equal(P.yours.score.energy.high, sig4(M.score.high)); assert.equal(P.yours.score.energy.low, sig4(M.score.low));
+    assert.equal(P.yours.score.changes, M.score.changes); assert.equal(P.yours.score.exact, M.score.exact); assert.equal(P.yours.score.days.high, sig4(M.score.daysHigh));
+    assert.deepEqual(P.goals.map(g => g.goal), MACHINE_GOALS.hearing.map(g => g.id));
+    P.goals.forEach((g, i) => { const V = goalVerdict('hearing', plan, MACHINE_GOALS.hearing[i]); assert.equal(g.won, V.won); assert.equal(!!g.holdsItBack, !!V.binding);
+      assert.deepEqual(g.figures.map(f => [f.figure, f.change]), V.figures.map(f => [f.id, f.change])); assert.ok(!g.holdsItBack || g.holdsItBack.says.length > 5); });
+    assert.deepEqual(P.agent.picks.map(x => x.plan), JSON.parse(JSON.stringify(A.picks.map(x => x.plan))), 'the agent\'s own front'); assert.equal(P.agent.pass, A.valid);
+    const kept = machineAttemptsAt(W, 'hearing');
+    assert.deepEqual(P.attempts.map(a => a.id).sort(), kept.map(e => e.id).sort(), 'every attempt the ledger keeps');
+    assert.equal(P.attempts[0].id, W.bestMachine.hearing, 'the best first'); assert.ok(P.attempts[0].best);
+    /* counting the guesses ranks by the energy if they hold; a plan the engine says breaks the grammar says where */
+    assert.equal((await S.tool('machine_plan', { need: 'hearing', plan, guesses: true })).structuredContent.yours.score.rankedBy, 'low');
+    const broken = (await S.tool('machine_plan', { need: 'hearing', plan: { mic: 'software' } })).structuredContent;
+    assert.equal(broken.yours.ok, false); assert.equal(broken.yours.grammar.breaks[0].rule, 'form'); assert.ok(broken.yours.grammar.breaks[0].says);
+    assert.ok((await S.tool('machine_plan', { need: 'moon' })).isError, 'a need the lab does not have');
+    assert.ok((await S.tool('machine_plan', { need: 'hearing', plan: { wings: 'circuit' } })).isError, 'a part the need does not have');
+    /* the schema lists the needs the engine has */
+    const tool = (await S.call('tools/list', {})).result.tools.find(x => x.name === 'submit_machine');
+    assert.deepEqual(tool.inputSchema.properties.need.enum, MACHINES.map(n => n.id)); assert.deepEqual(tool.inputSchema.required, ['need', 'plan', 'kind']);
+  } finally { S.stop(); }
+});
+
+test('an agent submits a machine: a plan the agent assembles is kept on replay, the same one again is not new, and refusals are the ledger\'s', async () => {
+  const S = server();
+  try {
+    const before = settled().machines.hearing.slice(), ai = 'An agent assembled it through the open port.';
+    /* the agent's picks, best first: the first that nobody has kept yet */
+    let yes = null;
+    for (const p of assemble('hearing', 8).picks) {
+      const r = (await S.tool('submit_machine', { need: 'hearing', plan: p.plan, author: 'Port Test', kind: 'ai', ai, words: 'A pick of the agent.' })).structuredContent;
+      if (r.ok) { yes = r; break; }
+      assert.equal(r.reason, EN['ledger.no.same'], 'a pick is refused only when it is kept already');
+    }
+    assert.ok(yes, 'some pick of the agent is new'); assert.match(yes.entry.path, /-try-[a-z0-9-]+\.json$/); assert.match(yes.link, /new\/main\/community\/ledger/);
+    const f = JSON.parse(yes.entry.file); assert.equal(f.machine, 'hearing'); assert.equal(f.made, 'ai'); assert.equal(f.ai, ai);
+    const M = machine('hearing', f.plan);
+    assert.equal(yes.facts.energy, M.score.high); assert.equal(yes.yours.ok, true);
+    /* replayed with the ledger: kept, the four kept before unchanged, scored by the engine */
+    const entry = Object.assign({ id: yes.entry.id }, f), W = settle(collect().concat([entry]));
+    assert.equal(W.machines.hearing.length, before.length + 1); assert.ok(before.every(id => W.byId[id].ok && W.machines.hearing.includes(id)));
+    assert.equal(W.byId[entry.id].facts.energy, M.score.high); assert.ok(['front', 'beaten'].includes(W.byId[entry.id].state));
+    /* once it is in the ledger, the same plan is not new */
+    useLedger(collect().concat([entry]));
+    try { assert.equal(API.submitMachine({ need: 'hearing', plan: f.plan, kind: 'person' }).reason, EN['ledger.no.same']); }
+    finally { useLedger(collect()); }
+    /* refusals: a plan that breaks the grammar (with where), a need that does not exist, AI work that does not say how */
+    const bad = await S.tool('submit_machine', { need: 'hearing', plan: { mic: 'software' }, kind: 'ai', ai });
+    assert.equal(bad.isError, true); assert.equal(bad.structuredContent.reason, EN['ledger.no.machineFails']); assert.equal(bad.structuredContent.yours.grammar.breaks[0].rule, 'form');
+    const none = await S.tool('submit_machine', { need: 'moon', plan: {}, kind: 'ai', ai });
+    assert.equal(none.isError, true); assert.equal(none.structuredContent.reason, EN['ledger.no.machine']);
+    assert.equal((await S.tool('submit_machine', { need: 'hearing', plan: f.plan, kind: 'ai' })).structuredContent.reason, EN['api.sayAI']);
+    for (const need of ['constructor', '__proto__', ['hearing']]) assert.equal((await S.tool('submit_machine', { need, plan: {}, kind: 'person' })).isError, true, 'the need ' + need);
+    /* a plan's form: the port refuses exactly what the ledger refuses as a plan (src/engines/ledger.js machinePlanOk) */
+    const parts = machineNeed('hearing').parts.map(p => p.id), full = Object.fromEntries(parts.map(p => [p, 'circuit']));
+    for (const plan of [{ wings: 'circuit' }, { filter: 5 }, { filter: 'x'.repeat(41) }, ['circuit'], 'circuit', null, { ...full, fab: 'giant', sw: 'si/fin/therm' }, { ...full, fab: 'giant', sw: 'si/fin/therm', extra: 'circuit' }, { constructor: 'circuit' }, { filter: 'software', fab: 'desk' }]) {
+      const port = API.submitMachine({ need: 'hearing', plan, kind: 'person' }), ledger = tryEntry(draft({ kind: 'try', machine: 'hearing', plan, by: 'Port Test', made: 'person' }, 'port test'));
+      assert.equal(port.reason === EN['api.machine.plan'], ledger.reason === 'plan', JSON.stringify(plan));
+    }
+  } finally { S.stop(); }
+});
+
+test('the frontier lists the four machines\' needs, each held while an attempt kept stands', async () => {
+  const S = server();
+  try {
+    const W = settled(), F = (await S.tool('frontier', { kind: 'machine' })).structuredContent;
+    assert.deepEqual(F.edges.map(e => e.where).sort(), MACHINES.map(n => n.id).sort());
+    F.edges.forEach(e => { assert.equal(e.tool, 'submit_machine'); assert.deepEqual(e.args, { need: e.where }); assert.ok(e.why.length > 10);
+      assert.equal(e.state, W.bestMachine[e.where] ? 'holding' : machineAttemptsAt(W, e.where).length ? 'tried' : 'untried'); });
   } finally { S.stop(); }
 });
