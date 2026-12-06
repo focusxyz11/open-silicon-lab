@@ -214,6 +214,7 @@ export default async function run() {
   await moved();
   await cardEnd();
   await frontLink();
+  await namesAndMarks();
 }
 
 /* the address says where the camera is, and what you did is kept (#418, #419): a block and a year are written into the
@@ -712,4 +713,26 @@ async function frontLink() {
     const a = document.querySelector('#hd-root .sec[data-id="distance"] .card .w-fr a.w-go'); if (a && a.getAttribute('href') === '#/on/geo+eff/dive/chip') a.click(); return false; }, null, { timeout: 120000, polling: 1000 }).then(() => true, () => false);
   if (!got) problems.push(tag + ': the distance wall\'s link does not open the block\'s front held at the chip (#/on/geo+eff/dive/chip)');
   await fp.close();
+}
+
+/* the walls' button names read as their headings, capitalised, and a source mark never wraps alone (#951): on a phone in
+   English, Spanish and French, each wall block's button is named as its card's heading, and no source mark stands first on a line */
+async function namesAndMarks() {
+  const { browser3d, base, problems } = S;
+  for (const lang of ['en', 'es', 'fr']) {
+    const tag = 'home: names and marks ' + lang, np = await browser3d.newPage({ viewport: { width: 390, height: 844 }, colorScheme: 'light', hasTouch: true });
+    np.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await np.addInitScript(l => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-lang', l); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } }, lang);
+    await np.goto(base + 'index.html#/');
+    const got = await np.waitForFunction(() => {
+      const heads = ['leak', 'distance', 'power', 'price'].map(id => document.querySelector('#hd-root .sec[data-id="' + id + '"] .w-h')), btns = [...document.querySelectorAll('#hd-root .dblk.viol .dgo')];
+      if (heads.some(e => !e) || btns.length !== 4) return false;
+      const bad = btns.map((b, i) => [b.getAttribute('aria-label'), heads[i].textContent.trim()]).filter(([a, hd]) => !a || a !== hd);
+      return bad.length === 0;
+    }, null, { timeout: 30000 }).then(() => true, () => false);
+    if (!got) problems.push(tag + ': a wall block\'s button is not named as its card\'s heading (capitalised)');
+    const lone = await np.waitForFunction(() => { return ![...document.querySelectorAll('#hd-root .src')].some(m => !!m.previousSibling && !m.parentElement.classList.contains('tie')); }, null, { timeout: 30000 }).then(() => true, () => false);
+    if (!lone) problems.push(tag + ': a source mark is not tied to the last word before it');
+    await np.close();
+  }
 }

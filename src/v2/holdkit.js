@@ -11,10 +11,14 @@ import { figVars, money } from './figures.js';
 /* the page's words (hd.*, src/i18n/<lang>/hold.json, with the figures it shares with the blueprint, src/v2/figures.js)
    and the core questions (home.q.*, one at a time, each a way to its card, #/q/<id>) */
 export const w = (k, v) => t('hd.' + k, v ? { ...figVars(), ...v } : figVars()), Q = id => '<a href="#/q/' + id + '">' + t('home.q.' + id) + '</a>';
+const nm = k => w(k).replace(/<[^>]+>/g, '');
 /* "247 million" times: in French and Spanish a number in words takes "de" before what it counts */
 export const xOf = f => (f < 1000 ? nf(f) : f >= 1e6 ? w('cq.xof', { x: sig(f, 2) }) : sig(f, 2));
 export const $ = (s, r = ROOT || document) => r.querySelector(s), $$ = (s, r = ROOT || document) => [...r.querySelectorAll(s)];
-export const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+/* a source mark never wraps alone: the line's last word and its marks are one unbreakable piece (a no-break space does not hold
+   before a button, which the browser treats as a thing of its own) */
+export const tie = html => typeof html !== 'string' || html.indexOf('class="src"') < 0 ? html : html.replace(/([^\s<>]{1,8})((?:<\/[a-z]+>)*)[\s\u00a0]*((?:<button type="button" class="src"[^>]*>↗<\/button>)+)/g, '<span class="tie">$1\u00a0$3</span>$2');
+export const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = tie(html); return e; };
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, f) => a + (b - a) * f, ss = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
 export const mix = (a, b) => { let v = (a ^ Math.imul(b + 1, 0x9e3779b1)) >>> 0; v ^= v >>> 16; v = Math.imul(v, 0x85ebca6b); v ^= v >>> 13; v = Math.imul(v, 0xc2b2ae35); v ^= v >>> 16; return v >>> 0; };
 export const rnd = v => (mix(v, 0x1234567) & 0xffffff) / 0x1000000;
@@ -58,7 +62,7 @@ export function restore() { let o = null; try { o = JSON.parse(localStorage.getI
 /* a front moved, as the engines judge it (src/v2/holdfronts.js): once moved it stays moved */
 export function done(id) { if (S.done[id] || !CHALS.includes(id)) return; S.done[id] = 1; changed('done'); toast('<i></i>' + w('toast.front', { n: Object.keys(S.done).length, of: CHALS.length }) + ' · ' + w('ch.' + id)); }
 export function tried(id) { if (S.tried[id]) return; S.tried[id] = 1; changed('tried'); }
-export function setOut(id, html) { if (S.out[id] === html) return; S.out[id] = html; keepSoon(); $$('[data-out="' + id + '"]').forEach(e => { e.innerHTML = html; }); }
+export function setOut(id, html) { if (S.out[id] === html) return; S.out[id] = html; keepSoon(); $$('[data-out="' + id + '"]').forEach(e => { e.innerHTML = tie(html); }); }
 
 /* ---- day or night: as the lab is set (◐ in the bar), all the way down; the page never changes it by itself ---- */
 /* the drawings take their colours from the page's own (src/styles/hold.css: the lab's ground and ink, the page's plate
@@ -120,10 +124,10 @@ export const ORDER = ['years', 'leak', 'distance', 'power', 'price', 'next', 'le
 export const WALL_OF = { leak: 0, distance: 1, power: 2, price: 3 }, WID = ['switch', 'memory', 'power', 'cost'];
 export const PW = {
   years: { ch: 'years', name: () => w('tab.years') },
-  leak: { ch: 'walls', name: () => w('wall.switch.s'), k: () => w('walls.n', { n: 1 }), viol: 1, h: 'wall.switch.t', tryq: 'w.switch.q', q: 'physics', facts: [], ways: [['switches', 'lab', '#/dive/switch'], ['pbits', 'lab', '#/dive/switch']] },
-  distance: { ch: 'walls', name: () => w('wall.memory.s'), k: () => w('walls.n', { n: 2 }), viol: 2, h: 'wall.memory.t', tryq: 'w.memory.q', q: 'geo', facts: ['energy-moving-data'], ways: [['stack', 'product', '#/dive/chip'], ['cim', 'product', '#/dive/block']] },
-  power: { ch: 'walls', name: () => w('wall.power.s'), k: () => w('walls.n', { n: 3 }), viol: 3, h: 'wall.power.t', tryq: 'w.power.q', q: 'eff', facts: ['dc-electricity'], ways: [['living', 'product', '#/machines']] },
-  price: { ch: 'walls', name: () => w('wall.cost.s'), k: () => w('walls.n', { n: 4 }), viol: 4, h: 'wall.cost.t', tryq: 'w.cost.q', q: 'moore', facts: ['design-cost-older', 'design-cost-2nm', 'fab-module-cost'], ways: [['smallfab', 'lab', '#/machines'], ['liquid', 'product', '#/machines']] },
+  leak: { ch: 'walls', name: () => nm('wall.switch.t'), k: () => w('walls.n', { n: 1 }), viol: 1, h: 'wall.switch.t', tryq: 'w.switch.q', q: 'physics', facts: [], ways: [['switches', 'lab', '#/dive/switch'], ['pbits', 'lab', '#/dive/switch']] },
+  distance: { ch: 'walls', name: () => nm('wall.memory.t'), k: () => w('walls.n', { n: 2 }), viol: 2, h: 'wall.memory.t', tryq: 'w.memory.q', q: 'geo', facts: ['energy-moving-data'], ways: [['stack', 'product', '#/dive/chip'], ['cim', 'product', '#/dive/block']] },
+  power: { ch: 'walls', name: () => nm('wall.power.t'), k: () => w('walls.n', { n: 3 }), viol: 3, h: 'wall.power.t', tryq: 'w.power.q', q: 'eff', facts: ['dc-electricity'], ways: [['living', 'product', '#/machines']] },
+  price: { ch: 'walls', name: () => nm('wall.cost.t'), k: () => w('walls.n', { n: 4 }), viol: 4, h: 'wall.cost.t', tryq: 'w.cost.q', q: 'moore', facts: ['design-cost-older', 'design-cost-2nm', 'fab-module-cost'], ways: [['smallfab', 'lab', '#/machines'], ['liquid', 'product', '#/machines']] },
   next: { ch: 'next', name: () => w('tab.next'), k: () => w('next.n'), h: 'next.h', tryq: 'next.q', q: 'sutton', facts: ['energy-moving-data', 'landauer-measured'] },
   levels: { ch: 'arch', name: () => w('pl.levels'), k: () => w('arch.n'), h: 'arch.h', tryq: 'arch.q1' },
   eras: { ch: 'arch', name: () => w('era.k'), k: () => w('era.k'), hx: 'eras.h', tryq: 'arch.q3' },
@@ -173,12 +177,12 @@ export function statsHTML(d) { const y = yearShown(d), n = nodeAt(y), hz = upTo(
 /* what is true to notice at a moment: the picture plays it by itself (src/v2/holdplates.js), nothing to pass */
 export function momOut(id) {
   if (id === 'gate') return '<b>' + w('mo.gate.yes.v') + '</b> ' + w('mo.gate.yes');
-  if (id === 'job') return w('mo.job.see') + ' ' + src('asic-vs-cpu') + '<br>' + w('mo.job.after');
-  if (id === 'bug') return '<span class="calc"><span>' + w('mo.bug.right') + ' ' + (FDIV.a / FDIV.b).toFixed(12) + '</span><span class="red">' + w('mo.bug.chip') + ' ' + FDIV.wrong.toFixed(12) + '</span></span>' + w('mo.bug.after') + ' ' + src('fdiv-rate', 'fdiv-charge');
-  return w('mo.light.see') + ' ' + src('euv-wavelength', 'high-na-price') + '<br>' + w('mo.light.after');
+  if (id === 'job') return w('mo.job.see') + ' ' + src('asic-vs-cpu') + '<br>' + w('mo.job.after');
+  if (id === 'bug') return '<span class="calc"><span>' + w('mo.bug.right') + ' ' + (FDIV.a / FDIV.b).toFixed(12) + '</span><span class="red">' + w('mo.bug.chip') + ' ' + FDIV.wrong.toFixed(12) + '</span></span>' + w('mo.bug.after') + ' ' + src('fdiv-rate', 'fdiv-charge');
+  return w('mo.light.see') + ' ' + src('euv-wavelength', 'high-na-price') + '<br>' + w('mo.light.after');
 }
 /* a moment's words: its year, what to watch, and what is true to notice */
-export const momHTML = id => '<div class="w-try"><div class="w-k mono"><i></i>' + w('mo.' + id + '.k') + ' · ' + w('mo.see') + '</div><p class="w-p">' + w('mo.' + id + '.w') + '</p><div class="w-out">' + momOut(id) + '</div></div>';
+export const momHTML = id => tie('<div class="w-try"><div class="w-k mono"><i></i>' + w('mo.' + id + '.k') + ' · ' + w('mo.see') + '</div><p class="w-p">' + w('mo.' + id + '.w') + '</p><div class="w-out">' + momOut(id) + '</div></div>');
 /* what is said at a count: a line of the story, or the moment's thing to try with its question */
 export function yearsWordsHTML(d) {
   const v = viewAt(d), m = momAt(d);
@@ -186,7 +190,7 @@ export function yearsWordsHTML(d) {
   if (m) return momHTML(m.id);
   let k = 'one'; for (const [at, key] of NARR) if (d >= at) k = key;
   if (k === 'one' && S.press > .5) k = 'on';
-  let s = '<p class="say">' + w('m.' + k) + ' ' + ({ garage: src('zeloof-garage'), rule: src('moore-1965', 'transistor-trend'), named: src('node-names'), gaa: src('tsmc-n2'), push: src('rubin-gpu') }[k] || '') + '</p>';
+  let s = '<p class="say">' + w('m.' + k) + ' ' + ({ garage: src('zeloof-garage'), rule: src('moore-1965', 'transistor-trend'), named: src('node-names'), gaa: src('tsmc-n2'), push: src('rubin-gpu') }[k] || '') + '</p>';
   /* the price of a design: the one for the newest node in production in the year beside the count */
   const c = (k === 'pay' || k === 'gaa') && costAt(yearShown(d));
   if (c) { const i = COST.indexOf(c); s += '<div class="cost"><b>' + money(c[1] * 1e6) + '</b><span class="mono dim">' + w('m.cost.at', { node: c[0] }) + '</span>' + src(COSTSRC[i]) + '</div>'; }
