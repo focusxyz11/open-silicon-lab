@@ -15,6 +15,7 @@ import { readWords } from './words.mjs';
 import { GUESSES } from '../src/data/fidelity.js';
 import * as MB from '../src/engines/bits.js';
 import TC from '../src/engines/tinychip.js';
+import { FABS as MACHINE_FABS } from '../src/data/fabs.js';
 
 const root = new URL('..', import.meta.url);
 const EN = readWords();
@@ -30,6 +31,10 @@ const PLAN_ARG = { type: 'object', description: EN['api.arg.plan'], properties: 
   volt: { type: ['number', 'null'], minimum: 0.5, maximum: 1.1 }, batch: { type: 'integer', minimum: 1, maximum: 4096 }, cim: { type: 'boolean' }, adcBits: { type: 'integer', minimum: 2, maximum: 12 },
   pue: { type: 'number', minimum: 1, maximum: 3 }, optics: { type: 'string', enum: ['plug', 'cpo'] } } };
 const FRONT_ARG = { type: 'object', description: EN['api.arg.front'], properties: { p: { type: 'number', minimum: 0, maximum: 1, multipleOf: 0.1 }, n: { type: 'number', minimum: 0, maximum: 1, multipleOf: 0.1 } }, required: ['p', 'n'] };
+/* a machine's plan (src/engines/machine.js): a form for some of the need's parts, a fab and a switch, each a short word;
+   the engine checks the forms and the ledger the plan's form (#927) */
+const MACHINE_NEED = { type: 'string', enum: API.MACHINE_NEEDS.slice(), description: EN['api.arg.machineNeed'] };
+const MACHINE_PLAN = { type: 'object', description: EN['api.arg.machinePlan'], properties: { fab: { type: 'string', enum: MACHINE_FABS.map(F => F.id) }, sw: { type: 'string', maxLength: 40 } }, additionalProperties: { type: 'string', maxLength: 40 } };
 /* a history of Grow an architecture (src/engines/arch.js histOf): the recipe it starts from, its stones, each year's focus
    and the changes between years; the engine checks every value */
 const DIR = { type: 'string', enum: ['device', 'memory', 'tools', 'errors', 'making', 'people'] };
@@ -61,6 +66,8 @@ const TOOLS = [
   { name: 'submit_attempt', fn: a => API.submitAttempt(a), description: EN['api.tool.attempt'], inputSchema: { type: 'object', properties: { plan: PLAN_ARG, words: str(EN['api.arg.words']), ...WHO }, required: ['plan', 'kind'] } },
   { name: 'block_front', fn: a => API.blockFront(a || {}), description: EN['api.tool.blockFront'], inputSchema: { type: 'object', properties: { plan: FRONT_ARG } } },
   { name: 'submit_front', fn: a => API.submitFront(a), description: EN['api.tool.submitFront'], inputSchema: { type: 'object', properties: { plan: FRONT_ARG, words: str(EN['api.arg.words']), ...WHO }, required: ['plan', 'kind'] } },
+  { name: 'machine_plan', fn: a => API.machinePlan(a || {}), description: EN['api.tool.machinePlan'], inputSchema: { type: 'object', properties: { need: MACHINE_NEED, plan: MACHINE_PLAN, guesses: { type: 'boolean', description: EN['api.arg.guesses'] } }, required: ['need'] } },
+  { name: 'submit_machine', fn: a => API.submitMachine(a || {}), description: EN['api.tool.machine'], inputSchema: { type: 'object', properties: { need: MACHINE_NEED, plan: MACHINE_PLAN, words: str(EN['api.arg.words']), ...WHO }, required: ['need', 'plan', 'kind'] } },
   { name: 'try_switch', fn: a => API.trySwitch(a || {}), description: EN['api.tool.trySwitch'], inputSchema: { type: 'object', properties: { sw: str(EN['api.arg.sw']), mat: { type: 'string', enum: ['si', 'ge', 'ingaas', 'gan', 'mos2', 'cnt', 'graphene', 'own'], description: EN['api.arg.swMat'] },
     shape: { type: 'string', enum: ['planar', 'fin', 'gaa', 'sheet', 'cfet'], description: EN['api.arg.swShape'] }, mech: { type: 'string', enum: ['therm', 'tunnel', 'nc'], description: EN['api.arg.swMech'] },
     own: { type: 'object', description: EN['api.arg.swOwn'], properties: { eg: { type: 'number', minimum: 0, maximum: 3.4 }, me: { type: 'number', minimum: 10, maximum: 100000 }, mh: { type: 'number', minimum: 1, maximum: 100000 }, dit: { type: 'number', minimum: 1e10, maximum: 1e13 } } }, words: str(EN['api.arg.words']), ...WHO } } },
