@@ -272,6 +272,16 @@ export const VOTE_GUESSES = {
   'vote-voter': GUESS('vote', 'VOTER_PER_INPUT', [0.25, 1])
 };
 
+/* the converter's guess (#960, src/data/converter.js ADC_FOM): the energy one conversion step of an analog-to-digital
+   converter costs, read by the analog lab's chain (src/engines/analog.js CONST.fom) and the event spec's harness
+   (src/engines/spec.js FOM). A round value chosen for the lab, no fact behind it; by analog, whose figure it is, and set
+   in its one home, the data module (at: its export). Beside GUESSES, not in it: not a parameter of the carry */
+export const ADC_GUESSES = {
+  /* joules a conversion step (ADC_FOM, 20e-15, a sample of b bits costing it times 2^b): a factor of ten each side, from a
+     converter among the most frugal to one ten times dearer than the lab's */
+  'adc-fom': GUESS('analog', 'ADC_FOM', [2e-15, 200e-15])
+};
+
 /* a fork's trait effects computed by an engine, by gene.option (src/engines/arch.js EFFECT, effectFid): the stacked
    shape's energy and ruggedness are the tiers lab's model (src/engines/tiers.js stackShape, #482), read since season 2;
    every other option's are the architecture engine's own choices, a guess */

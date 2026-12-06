@@ -15,13 +15,17 @@
    ADC energy per conversion step (a "Walden figure of merit"), amplifier power per hertz of bandwidth, and radio energy
    per bit. Each is named in CONST so a view can show it. Real systems also filter before sampling, compress what they
    send and sleep between measurements; the model leaves those out. No entry of src/data/facts.json is behind these.
+   The converter's figure of merit has its home in src/data/converter.js (ADC_FOM, a marked guess: src/data/fidelity.js
+   ADC_GUESSES), which the event spec's harness (src/engines/spec.js) reads too.
 
    Power, from a battery to the chip: a linear regulator (LDO), a switching one (buck), and a buck followed by a small
    LDO. Round, illustrative values too (the first version's note: real regulators vary widely, and many switch to a
    low-power mode at light loads). */
 
+import { ADC_FOM } from '../data/converter.js';
+
 export const CONST = {
-  fom: 20e-15,          // ADC: joules per conversion step (energy per sample = fom · 2^bits)
+  fom: ADC_FOM,         // ADC: joules per conversion step (energy per sample = fom · 2^bits), src/data/converter.js
   ampBase: 0.3e-6,      // amplifier: watts at rest
   ampPerHz: 5e-9,       // amplifier: extra watts per hertz of bandwidth (bandwidth = rate / 2)
   ampGainLog: 0.15,     // amplifier: higher gain costs a little more, per decade of gain
