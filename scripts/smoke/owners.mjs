@@ -18,7 +18,7 @@ export const NOT_IN_CI = {};
 /* tools run from a terminal, never by a page: the check before a push and the word files' merge driver */
 export const TOOLS = ['scripts/check.mjs', 'scripts/merge-words.mjs', '.gitattributes'];
 /* the AI jobs' workflows and repository templates touch no page (owner, 6 December 2026); CI's own files stay core */
-export const AUTOMATION = ['.github/workflows/ai-*.yml', '.github/workflows/discussions.yml', '.github/**/*.md', '.github/ISSUE_TEMPLATE/**'];
+export const AUTOMATION = ['.github/workflows/ai-*.yml', 'scripts/ai/**', '.github/workflows/discussions.yml', '.github/**/*.md', '.github/ISSUE_TEMPLATE/**'];
 export const WORDS = ['**/*.md', 'docs/**', 'content/**', 'community/**', 'src/i18n/**', 'tests/**', ...TOOLS, ...AUTOMATION];
 
 /* the shell and what every page shares, and CI itself: always the whole suite, whatever else the list says */
