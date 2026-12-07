@@ -8,9 +8,11 @@
    parts' error at the block, the patterns stored and how damaged the cue is at the atom.
 
    LEVELS[level] { engine, dials: { <dial>: <setting> }, grid: { <setting>: [values] }, terms: { <setting>: [values] },
-   start, lab }: start is where the view opens (a setting that shows the level's surprise), lab the challenge of the
-   level's lab that the view leads to (the labs stay the challenges, #849). The order is the dive's, from the top:
-   src/engines/way.js ENSEMBLE_AT holds the same levels for the moves, and the test keeps the two in step. */
+   start, lab, challenge? }: start is where the view opens (a setting that shows the level's surprise), lab the
+   challenge of the level's lab that the view leads to (the labs stay the challenges, #849), or null where the level's
+   challenge is the view's own (challenge, at the gate). The order is the dive's, from the top. src/engines/way.js
+   ENSEMBLE_AT holds the levels the address and the dive's door know; the door (src/v2/together/portal.js) and the
+   view's glue read LEVEL_IDS here too, so a level added here opens before it is added there (#1021). */
 
 export const DIALS = ['scale', 'organization', 'exchange', 'feedback'];
 
@@ -24,6 +26,22 @@ export const LEVELS = {
     terms: { error: [0.005, 0.01, 0.02, 0.05, 0.1, 0.15] },
     start: { copies: 9, wiring: 'random', inputs: 3, stages: 1, error: 0.02 },
     lab: 'chain'
+  },
+  /* cells with local rules (#1021, src/engines/cells.js): a ring of cells, each seeing only its neighbours, asked to
+     agree on what most of them started as (the density task). In line: a cell holding the start's majority. It opens
+     at the plain local vote, which freezes into blocks and never agrees: the challenge is to find a rule that does.
+     challenge: the terms it is judged at (best kept per scale), and the field's bars, each a fact of facts.json
+     (best: the best rules known; classic: GKL; none: no rule of two states always does it; clock: two rules in turn
+     always do, with a clock every cell hears). The view credits a rule (never a clocked one) when its fan beats your
+     best, or when even the low end of its range beats the field's */
+  gate: {
+    engine: 'cells',
+    dials: { scale: 'n', organization: 'rule', exchange: 'reach', feedback: 'rounds' },
+    grid: { n: [49, 99, 149, 299], rule: ['vote', 'lean', 'relay'], reach: [1, 2, 3], rounds: [0.25, 0.5, 1, 2] },
+    terms: { noise: [0, 0.001, 0.002, 0.005, 0.01] },
+    start: { n: 149, rule: 'vote', reach: 3, rounds: 2, noise: 0 },
+    lab: null,
+    challenge: { n: 149, noise: 0, best: 0.89, bestFact: 'density-best', classic: 0.82, classicFact: 'density-gkl', none: 'density-impossible', clock: 'density-two-rules' }
   },
   /* spins that settle (#803, src/engines/settle.js): coupled spins store patterns and recall one from a damaged cue
      (Hopfield 1982). In line: a spin that agrees with the stored pattern. 'all' hears everyone (n - 1) */

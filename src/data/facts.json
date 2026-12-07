@@ -2882,6 +2882,54 @@
    "verified": "2026-11-28"
   },
   {
+   "id": "density-best",
+   "topic": "future",
+   "detail": "Wolz and de Oliveira, Very effective evolutionary techniques for searching cellular automata rule spaces, Journal of Cellular Automata 3(4), 289 to 312 (2008): rules of radius 3 found by an evolutionary search classify the density of rings of 149 cells, each cell a coin flip at the start, correctly about 89 times in 100 (efficacy about 0.889), the best then known for one rule of two states.",
+   "kind": "peer",
+   "label": "The best rules known for the density task",
+   "source": "Wolz and de Oliveira (J. Cellular Automata, 2008)",
+   "status": "new",
+   "url": "https://www.oldcitypublishing.com/journals/jca-home/jca-issue-contents/jca-volume-3-number-4-2008/jca-3-4-p-289-312",
+   "value": "About 89 in 100 at 149 cells (2008)",
+   "verified": "2026-12-07"
+  },
+  {
+   "id": "density-gkl",
+   "topic": "future",
+   "detail": "The GKL rule (Gacs, Kurdyumov and Levin 1978): a cell at 0 takes the majority of itself and the cells 1 and 3 to its left, a cell at 1 the same to its right. On rings of 149 cells, each a coin flip at the start, it classifies the density correctly about 82 times in 100 (0.816 measured over 10,000 starts), as tabulated by Crutchfield, Mitchell and Das, The Evolutionary Design of Collective Computation in Cellular Automata (1998), with rules found by genetic algorithms (about 0.77 to 0.82) and by coevolution (Juillé and Pollack, about 0.86).",
+   "kind": "peer",
+   "label": "The classic GKL rule on the density task",
+   "source": "Crutchfield, Mitchell and Das (arXiv adap-org/9809001)",
+   "status": "new",
+   "url": "https://arxiv.org/abs/adap-org/9809001",
+   "value": "About 82 in 100 at 149 cells (GKL, 1978)",
+   "verified": "2026-12-07"
+  },
+  {
+   "id": "density-impossible",
+   "topic": "future",
+   "detail": "Land and Belew, No perfect two-state cellular automata for density classification exists, Physical Review Letters 74, 5148 (1995): for any radius, no rule of two states takes every start of a ring to all cells holding the start's majority.",
+   "kind": "peer",
+   "label": "No rule always agrees",
+   "source": "Land and Belew (Physical Review Letters, 1995)",
+   "status": "new",
+   "url": "https://doi.org/10.1103/PhysRevLett.74.5148",
+   "value": "No rule of two states classifies density for every start (1995)",
+   "verified": "2026-12-07"
+  },
+  {
+   "id": "density-two-rules",
+   "topic": "future",
+   "detail": "Fukś, Solution of the density classification problem with two cellular automata rules, Physical Review E 55, R2081 (1997): elementary rule 184 run for floor((n - 2) / 2) rounds and then rule 232 for floor((n - 1) / 2) rounds classifies every start of a ring of n cells (n odd) correctly; every cell must switch rules at the same round.",
+   "kind": "peer",
+   "label": "Two rules in turn always agree",
+   "source": "Fukś (Physical Review E, 1997)",
+   "status": "new",
+   "url": "https://doi.org/10.1103/PhysRevE.55.R2081",
+   "value": "Rule 184, then rule 232: right for every start (1997)",
+   "verified": "2026-12-07"
+  },
+  {
    "id": "five-minute-1986",
    "topic": "memory",
    "detail": "Gray and Putzolu, The 5 Minute Rule for Trading Memory for Disc Accesses and the 5 Byte Rule for Trading Memory for CPU Time, Tandem Technical Report 86.1 (1986), published at SIGMOD 1987 (pages 395 to 398, doi 10.1145/38713.38755). Tandem's prices: about 2,000 dollars for one disc access a second (the disc and its share of processor and channel), 5 dollars for a kilobyte of main memory; the break-even interval is 400,000 divided by the record's size in bytes.",
