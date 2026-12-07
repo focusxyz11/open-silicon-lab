@@ -977,7 +977,7 @@ export function createStack(host, opts = {}) {
     root.dataset.level = lvl; root.dataset.face = face; $('.sk-snd').hidden = lvl === 'field'; root.classList.toggle('sketch', !mine);
     $$('.sk-faces button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.face === face)));
     const rl = railAt(); lastRl = rl;
-    { const mo = mapOn(); root.classList.toggle('mapon', mo); if (mo) drawMap(); }
+    { const mo = on && vw > 0 && mapOn(); root.classList.toggle('mapon', mo); if (mo) drawMap(); }   /* drawn only once shown on the field, never before the view has its size */
     $$('.sk-rail button').forEach(b => { const o = b.dataset.go === rl; b.classList.toggle('on', o); b.setAttribute('aria-current', o ? 'true' : 'false'); if (b.dataset.go === 'stack') b.textContent = mine ? t('sk.rail.stack') : t('sk.rail.other'); });
     $('.sk-pin').style.left = { field: '16.6%', niche: '50%', stack: '83.3%' }[rl];
     { const rs = $('.sk-railsel'); if (rs.value !== rl) rs.value = rl; const o = rs.querySelector('[value="stack"]'), w = mine ? t('sk.rail.stack') : t('sk.rail.other'); if (o.textContent !== w) o.textContent = w; }
