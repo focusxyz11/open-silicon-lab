@@ -351,10 +351,11 @@ export function pointEvidence(landmarks, factOf) {
 }
 /* the tables the scores read, by name: changing any of them changes the print. Of the landmarks the scores read which
    recipes count as built and how far along, each named by its first counting landmark: a landmark joining a recipe
-   already built, its fact, its evidence or a landmark waiting for the next season moves no season */
+   already built, its fact, its evidence or a landmark waiting for the next season moves no season; of Machines' needs,
+   only those this engine scores (NEEDS) are read, so a need added to Machines moves no season either (#983) */
 export const tables = () => ({ OPTIONS, TODAY, TRAITS, EFFECT, CARRY, IDLE, FIXED_CAP, NEEDS, WANT, DIRS, NEED_DIRS, LINK, START_MAIN, START_SIDE, UNBUILT, GROWN, GROWTH, A0,
   BUILT_BOOST, ATTEMPTS, PEOPLE_START, PER_PERSON, JOIN, TODAY_GAIN, GOALS, FOCUS_MAX, KNOWN: KNOWN.map(k => [k.id, keyOf(k.g), k.status]), STONES, STONE, STONE_PEOPLE,
-  ACTIVITY, MACHINE: MACHINE_NEEDS.map(n => [n.id, n.activity || 'steady']), PURPOSE_W, PURPOSE_MUST, PURPOSE_DIRS });
+  ACTIVITY, MACHINE: MACHINE_NEEDS.filter(n => NEEDS.includes(n.id)).map(n => [n.id, n.activity || 'steady']), PURPOSE_W, PURPOSE_MUST, PURPOSE_DIRS });
 /* a plain value written the same way whatever order its keys were added in */
 const canon = x => (Array.isArray(x) ? '[' + x.map(canon).join(',') + ']' : x !== null && typeof x === 'object' ? '{' + Object.keys(x).sort().map(k => JSON.stringify(k) + ':' + canon(x[k])).join(',') + '}' : JSON.stringify(x));
 /* FNV-1a, 32 bits, as eight hex digits: enough to notice a change, not a seal */

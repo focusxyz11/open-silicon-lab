@@ -15,5 +15,8 @@
  "machines.need.rover.why": "Its guide has to take updates from Earth, and its voter and core must be exact, because radiation flips bits out there.",
  "machines.need.radio.t": "Radio that listens everywhere",
  "machines.need.radio.d": "The signals around it change in nanoseconds",
- "machines.need.radio.why": "The signals it hunts change faster than most hardware can be rewired: finding them and pulling them out must reshape every 100 nanoseconds, and pulling them out must be exact."
+ "machines.need.radio.why": "The signals it hunts change faster than most hardware can be rewired: finding them and pulling them out must reshape every 100 nanoseconds, and pulling them out must be exact.",
+ "machines.need.outbreak.t": "Test for a new outbreak",
+ "machines.need.outbreak.d": "Needed in days, for a marker nothing reads yet",
+ "machines.need.outbreak.why": "Nobody sells a probe for a marker that is new, so it must be made, and what reads its signal must learn again as the outbreak changes. What counts is time: every try that waits on a fab is time the outbreak spreads."
 }

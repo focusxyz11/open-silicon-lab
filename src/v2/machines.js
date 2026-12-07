@@ -168,6 +168,8 @@ const GLYPH = {
   counter: '<circle cx="70" cy="50" r="15" class="g"/><path d="M70 41v9l7 5" class="g"/>',
   voter: '<path d="M54 38h8l8 12M54 50h16M54 62h8l8-12M70 50h16" class="g"/><circle cx="70" cy="50" r="3.5" class="gf"/>',
   parity: '<path d="M55 51l9 9 21-21" class="g w"/>',
+  /* a probe: two combs of electrodes, their fingers between each other */
+  probe: '<path d="M54 36h32M54 64h32M60 36v20M72 36v20M84 36v20M66 64v-20M78 64v-20" class="g"/>',
   core: '<rect x="54" y="34" width="32" height="32" rx="4" class="g"/><rect x="62" y="42" width="16" height="16" rx="2" class="gf"/><path d="M60 30v4M70 30v4M80 30v4M60 66v4M70 66v4M80 66v4M50 40h4M50 50h4M50 60h4M86 40h4M86 50h4M86 60h4" class="g"/>'
 };
 const PATTERN = {

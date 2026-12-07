@@ -323,8 +323,12 @@ const roleOf = (n, p) => said('machines.role.' + n + '.' + p, p);
 const machineOpen = (W, n) => { const k = machineAttemptsAt(W, n).length, best = (W.bestMachine || {})[n] || null;
   return { attempts: k, best, state: !k ? 'untried' : best ? 'holding' : 'tried', what: t('api.edge.machine', { name: t('machines.need.' + n + '.t'), why: t('machines.need.' + n + '.why') }) }; };
 const machineNo = (need, extra) => Object.assign({ ok: false, reason: t('api.machine.noNeed', { need: txt(need), needs: MACHINE_NEEDS.join(', ') }), needs: MACHINE_NEEDS.slice() }, extra || {});
+/* a machine's score as the port gives it: what the lab shows a person, the two figures shown and never weighed among it
+   (#1010): the wrong answers that escape unseen per billion where the need lives (the errors engine's, null where never
+   known) and the share of its time it works rather than rewires, { low: if the guesses fail, high: if they hold } */
 const scoreOut = (S, G) => ({ rankedBy: G ? 'low' : 'high', energy: { low: fin(S.low), high: fin(S.high) }, changes: S.changes, exact: S.exact, parts: S.parts, walls: S.walls.slice(),
-  days: { low: fin(S.daysLow), high: fin(S.daysHigh) }, triesAYear: fin(S.tries), fab: S.fab });
+  days: { low: fin(S.daysLow), high: fin(S.daysHigh) }, triesAYear: fin(S.tries), fab: S.fab,
+  silentPerBillion: fin(S.silent), pace: { low: fin(S.paceLow), high: fin(S.paceHigh) } });
 const breakOut = (n, b) => Object.assign({ rule: b.rule, part: b.part }, b.port ? { port: b.port } : {}, { says: t('machines.rule.' + b.rule, { part: roleOf(n, b.part) }) });
 const missOut = (n, m) => ({ rule: m.rule, part: m.part, says: t('machines.miss.' + m.rule, { part: roleOf(n, m.part) }) });
 function verdictOut(n, M, G) {

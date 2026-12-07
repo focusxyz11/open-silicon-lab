@@ -1003,6 +1003,7 @@
  "grow.lab-wildfire": "a wildfire sensor's machine as a model at the Lab, beside a lookout mast and its beacon",
  "grow.lab-rover": "a rover's machine as a model at the Lab, on six wheels, its camera on a mast",
  "grow.lab-radio": "a radio's machine as a model at the Lab, beside a mast with three bars",
+ "grow.lab-outbreak": "an outbreak test's machine as a model at the Lab, beside a test strip on its stand, its line lit",
  "society.does.reality": {
   "one": "checked {n} design with a tool from outside the lab",
   "other": "checked {n} designs with a tool from outside the lab"
