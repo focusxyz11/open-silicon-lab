@@ -224,6 +224,8 @@ export const FILED = {
   'latch': ['emerge', 'dig', 'vn'], 'sensor': ['body', 'geo', 'eff'],
   /* machines from shared blocks: each need's machine, its two goals won (#674) */
   'machine-hearing': ['line', 'human', 'body'], 'machine-wildfire': ['time', 'eff', 'line'], 'machine-rover': ['vn', 'trust', 'line'], 'machine-radio': ['time', 'line', 'physics'],
+  /* a test for a new outbreak (#983): tries a week against energy, at the clean room a giant fab waits in for months */
+  'machine-outbreak': ['time', 'moore', 'human'],
   /* build up, not out: tiers stacked until the heat stops you, chiplets against the dust (#482) */
   'tiers': ['geo', 'physics', 'eff'],
   /* trust it or not: an agent's adder that may hide a trigger, checked within a budget (#497) */

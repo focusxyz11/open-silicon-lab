@@ -395,6 +395,7 @@ export default async function run() {
   await timeOnTheStack();
   await selfOnTheStack();
   await mapOfTheFuture();
+  await callFirst();
 }
 
 /* hold means carry (#579): from the first page's last block, holding its picture carries the square into your stack with
@@ -1015,5 +1016,47 @@ async function mapOfTheFuture() {
     if (!inward) problems.push(tag + ': going in to your niche does not leave the map for the sheet of every recipe');
     if (await mp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) problems.push(tag + ': the stack scrolls sideways');
     await mp.close();
+  }
+}
+
+/* predict, then reveal (#852, src/v2/stack/call.js): on a desktop the call stands open before anything else, a mark on every
+   energy rung (the gate, the chip, the mind); the lab's dotted try taken (0.70 → 0.40 V), the engine's answer stands beside
+   your call, the gate and the chip moving most alike, never a score, and the call is kept with your stack; the next change
+   puts it away. On a phone its button waits under the atom, clear of the plates, and opens the same ladder */
+async function callFirst() {
+  const { browser3d, base, problems } = S;
+  for (const [w, h, scheme] of [[1280, 820, 'dark'], [390, 844, 'light']]) {
+    const tag = 'stack: call it first ' + w, cp = await browser3d.newPage({ viewport: { width: w, height: h }, colorScheme: scheme, reducedMotion: 'reduce' });
+    cp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await cp.addInitScript(th => { try { if (sessionStorage.getItem('osl-smoke-call')) return; sessionStorage.setItem('osl-smoke-call', '1'); localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-theme', th); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-stack'); localStorage.removeItem('osl-lang'); } catch (e) { /* no storage */ } }, scheme);
+    await cp.goto(base + 'index.html#/stack');
+    const first = await cp.waitForFunction(phone => { const v = window.__stack; if (!v || v.busy() || v.view.level !== 'stack' || v.plates().length !== 7) return null;
+      const c = v.call(), box = document.querySelector('#stackv .sk-call'); if (!c || !c.on || !box) return null;
+      if (phone && c.state === 'closed') { const b = box.getBoundingClientRect(), atom = v.plates()[0].y + document.querySelector('#stackv').getBoundingClientRect().top; return { state: c.state, under: b.top >= atom - 1 && b.bottom <= innerHeight, w: b.width }; }
+      return { state: c.state, rungs: [...box.querySelectorAll('.sk-cin')].map(i => i.dataset.rung) }; }, w <= 720, { timeout: 60000, polling: 700 }).then(r => r.jsonValue(), () => null);
+    if (!first) { problems.push(tag + ': Your stack shows no call'); await cp.close(); continue; }
+    if (w > 720 && (first.state !== 'open' || first.rungs.join() !== 'mind,chip,gate')) problems.push(tag + ': on a desktop the call does not stand open with a mark on the mind, the chip and the gate: ' + JSON.stringify(first));
+    if (w <= 720 && (first.state !== 'closed' || !first.under || !(first.w > 40))) problems.push(tag + ': on a phone the call\'s button does not wait under the atom: ' + JSON.stringify(first));
+    if (w <= 720) await cp.evaluate(() => document.querySelector('#stackv .sk-call [data-call="open"]').click());
+    /* your call, by the marks themselves: the mind to fall to half, the gate and the chip a little */
+    const shown = await cp.waitForFunction(() => { const v = window.__stack; if (v.busy()) return null; const c = v.call();
+      if (c.state === 'open') { const set = (r, x) => { const i = document.querySelector('#stackv .sk-cin[data-rung="' + r + '"]'); if (i && i.value !== String(x)) { i.value = String(x); i.dispatchEvent(new Event('input', { bubbles: true })); } };
+        set('mind', -30); set('chip', -10); set('gate', -10); if (Math.abs(v.call().guess.mind - 0.5) > 0.01) return null; if (!v.ghost()) return null; v.takeGhost(); return null; }
+      if (c.state !== 'shown' || !c.call) return null;
+      let kept = []; try { kept = JSON.parse(localStorage.getItem('osl-stack')).calls || []; } catch (e) { /* none */ }
+      const box = document.querySelector('#stackv .sk-call').getBoundingClientRect(), inBox = p => p && p.x >= box.left && p.x <= box.right && p.y >= box.top && p.y <= box.bottom;
+      return { top: c.call.top, yours: c.call.yours, same: c.call.same, keys: Object.keys(c.call).sort().join(), marks: c.rows.every(r => inBox(r.you) && inBox(r.it)), rows: c.rows.length, kept: kept.length, V: v.S.F.V, wide: document.documentElement.scrollWidth > innerWidth + 1 }; }, null, { timeout: 60000, polling: 800 }).then(r => r.jsonValue(), () => null);
+    if (!shown) problems.push(tag + ': taking the lab\'s try after a call does not show the engine\'s answer beside it: ' + await cp.evaluate(() => JSON.stringify(window.__stack.call())));
+    else {
+      if (shown.top.join() !== 'gate,chip' || shown.yours !== 'mind' || shown.same) problems.push(tag + ': lowering the voltage does not reveal the gate and the chip moving most against the mind you called: ' + JSON.stringify(shown));
+      if (/score|right|points/.test(shown.keys)) problems.push(tag + ': the call is scored: ' + shown.keys);
+      if (!shown.marks || shown.rows !== 3) problems.push(tag + ': your mark and the engine\'s do not stand on each of the three rungs: ' + JSON.stringify(shown));
+      if (shown.kept !== 1) problems.push(tag + ': the call is not kept with your stack (' + shown.kept + ')');
+      if (shown.wide) problems.push(tag + ': the stack scrolls sideways');
+      /* the next change puts the answer away */
+      const away = await cp.waitForFunction(() => { const v = window.__stack; if (v.busy()) return false; if (v.call().state === 'shown') { v.letGo('V', 0.6); return false; } return v.call().state; }, null, { timeout: 30000, polling: 800 }).then(r => r.jsonValue(), () => null);
+      if (away !== 'closed') problems.push(tag + ': the next change does not put the answer away (' + away + ')');
+    }
+    await cp.close();
   }
 }

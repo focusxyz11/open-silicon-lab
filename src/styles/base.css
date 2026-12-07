@@ -131,6 +131,24 @@ html[data-move=turn]::view-transition-new(root) { animation-name: vt-turn-in; }
    src/v2/frame2.js bar()). The chip-life steps (Open → Use) left the bar on 3 December 2026 (#806): the loop is met
    on the island (its road, each place's next stop), and along is still ← → */
 .barnow { display: flex; align-items: center; margin: 0 auto 0 0; min-width: 0; }
+/* the main thread in the steps' place (#852, src/v2/thread.js): seven marks, the two told dotted, yours lit and named;
+   another's name under it on hover. On a phone, yours alone, with how far along it is (on the first page, Hold's tally keeps the room) */
+.thread { display: flex; flex: none; margin: 0 auto; }
+.thd { position: relative; display: grid; place-items: center; width: 36px; height: 38px; color: var(--muted); text-decoration: none; }
+.thd + .thd::before { content: ''; position: absolute; left: -11px; width: 22px; top: calc(50% - 5px); border-top: 1px solid var(--line); }
+.thd i { width: 9px; height: 9px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid currentColor; opacity: .75; transform: translateY(-5px); }
+.thd.told i { border-style: dotted; }
+.thd.past i { background: currentColor; opacity: .5; }
+.thd.on { color: var(--accent); }
+.thd.on i { width: 13px; height: 13px; background: currentColor; opacity: 1; box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent); }
+.thd:hover i, .thd:focus-visible i { opacity: 1; }
+.thd b { position: absolute; bottom: 1px; font: 500 10.5px/1 var(--sans); white-space: nowrap; opacity: 0; transition: opacity .2s; pointer-events: none; }
+.thd.on b, .thd:hover b, .thd:focus-visible b { opacity: 1; }
+.thd.on b { color: var(--ink); font-weight: 650; }
+.thread:hover .thd.on:not(:hover) b { opacity: 0; }
+.thd s { display: none; }
+@media (max-width: 720px) { .thd:not(.on), .thd.on b, .hbar ~ .thread { display: none; } .thd.on { display: flex; gap: 6px; width: auto; }
+  .thd.on i { transform: none; } .thd.on::before { display: none; } .thd s { display: block; text-decoration: none; font: 600 12px/1 var(--mono); color: var(--ink); } }
 /* the three ways in (app.js): the island, the Map, your stack. One pill, each its mark (one stroke of
    it in the lab's blue) and its word, the page you are on tinted */
 .ways { display: flex; align-items: center; flex: none; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; }

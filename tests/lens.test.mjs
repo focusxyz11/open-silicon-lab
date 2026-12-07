@@ -151,3 +151,24 @@ test('the analog array\'s error with heat is a measured array\'s spread on a gue
   /* the card says so, with its words */
   assert.ok(EN['lp.physics.cim'] && /\{pp\}/.test(EN['lp.physics.cim']) && /guess/.test(EN['lp.physics.cim']), 'the fork card marks the source and the guess');
 });
+
+/* a lens is opened on Intuition views (the dive, a flight), so a figure shows rough, never as the engine's exact
+   readout (#877): to its order of magnitude, to one figure, or (a count the picture draws) as it is; every measure says
+   which, and the instrument keeps the engine's figure on the page for checks */
+import { orderOf, roughOf } from '../src/engines/lens.js';
+import { instrument } from '../src/v2/lenspaint.js';
+test('a lens\'s figure on an Intuition view is rough: an order of magnitude, one figure, or a count kept', () => {
+  assert.equal(orderOf(300), 100); assert.equal(orderOf(400), 1000); assert.equal(orderOf(2500), 1000); assert.equal(orderOf(0.002), 0.001); assert.equal(orderOf(0.004), 0.01); assert.equal(orderOf(-50), -100); assert.equal(orderOf(0), 0);
+  assert.equal(roughOf(0.37, 'rough'), 0.4); assert.equal(roughOf(1.79, 'rough'), 2); assert.equal(roughOf(37, 'keep'), 37); assert.equal(roughOf(640, 'order'), 1000);
+  for (const [q, M] of Object.entries(MODELS)) {
+    assert.deepEqual(Object.keys(M.rough || {}).sort(), M.measures.slice().sort(), q + ': every measure says how it is rounded');
+    for (const how of Object.values(M.rough)) assert.ok(['order', 'rough', 'keep'].includes(how), q + ': ' + how);
+  }
+  assert.ok('lp.rough' in EN && 'lp.rough.note' in EN && 'lp.rough.exact' in EN);
+  /* at the block: Geometry's trip shows to its order, marked ~, with the engine's figure beside it and the way to Engineering */
+  const h = instrument('geo', 'block'), trip = /data-lpm="trip" data-lpv="([^"]+)">([^<]+)</.exec(h);
+  assert.ok(trip, 'the trip carries its raw figure'); assert.ok(trip[2].startsWith('~'), trip[2]);
+  const shown = +trip[2].replace(/[^0-9.]/g, ''), raw = +trip[1];
+  assert.equal(shown, orderOf(raw), trip[2] + ' is not ' + raw + ' to its order');
+  assert.match(h, /data-lpexact href="#\/stack\/block\?lv=engineering\.model"|href="#\/stack\/block\?lv=engineering\.model" data-lpexact/);
+});

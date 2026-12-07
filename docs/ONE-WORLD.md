@@ -90,7 +90,7 @@ and built on 7 December 2026 (#876): the level strip on the thing.
 | **Set** | a dial on the thing itself; your setting stays, and enters your record | drag the dial | arrow keys on the dial |
 | **Hold** | carries: picks up your chip or a question so it comes with you into the next move | press and hold | Space |
 | **Ask** | picks up a question by its mark; the world drains to grey and what it asks about rises | tap the mark | Enter on the mark |
-| **Level** | the same thing at another level: principle, intuition, engineering, exact, ensemble (§4); keeps the thing, its rung, the part you are looking at (its looks, concept, mechanism or model) and the question you hold | the level strip on the thing (§4, *The Level move, built*) | Tab to the strip, Enter |
+| **Level** | the same thing at another level: principle, intuition, engineering, exact, ensemble (§4); keeps the thing, its rung, the part you are looking at (its looks, concept, mechanism or model) and the question you hold | the level strip on the thing (§4, *The Level move, built*) | [ one level down, ] one up (#1008); Tab to the strip, Enter |
 
 *Set* replaces the proposal's *Turn*, which is already the atlas's word for along the faces (`TWINS`). *Ask* replaces
 *Mark*, which already means both the truth pill and a lens's mark.
@@ -314,9 +314,57 @@ its own fidelity. For the transistor:
   alive in 99 of 100 after ten years at the lowest voltage you can, judged by the model at fixed terms, your best kept.
   The stack's switch rung as made (a chip's copies inside an *Engineering* view) is its neighbour.
 
-Left for later: the strip on Your stack's switch rung (the stack is being changed by #867), the *Level* move in
-`src/engines/way.js` (the first page's budget), by situation opened from a challenge or a "why?" mark, and the
-fab's row (#895).
+The *Level* move is one of the frame's moves (#1008, 7 December 2026): `gridMoves` in `src/engines/way.js` names the
+cell one level down and one up with the part you hold, from the row of the thing the view passes in (way.js never
+imports the grid: the first page loads it, the grid after idle), and nothing where the view holds no cell. Its keys are
+`[` and `]`, wherever a strip is shown (`src/v2/levelstrip.js`, the strip's own ‹ ›); a level that shows nothing of
+the part yet is not moved to, as the strip has no link there.
+
+**Parts acting together is the Ensemble level of the dive's levels** (#849, 7 December 2026): `#/together/<level>`,
+the block and the atom so far, opened from the dive at the level you stopped by a door over the picture, the route
+`ensemble` in `src/engines/focus.js` (no part changes: the rung stays, the dive's stage of use is put down and picked
+up again on the way back). Its language and its levels: `docs/TOGETHER.md`, `docs/SYSTEM.md` §3. The grid's rows for
+the block and the atom (their cells in `src/data/levels.js`, so the strip and its keys reach it) are left for the
+grid's own task.
+
+**The dive, an *Intuition* view** (#877, 7 December 2026). Its marks describe its pictures: every depth is *Idea
+drawn* (`LEVELS` in `src/data/fidelity.js`), the chip, the gate and the wafer too, so the dive wears an idea's grain
+everywhere and its rail draws no model horizon. A lens opened on it (or on a flight) shows its figures rough, marked
+`~`: to their order of magnitude, to one figure for a share or a ratio near one, and a count the picture draws as it
+is (`orderOf`, `roughOf` and each model's `rough` in `src/engines/lens.js`); the engine's figure stays on the page for
+checks (`data-lpv`). The gate, the block and the chip are things of the grid (`CELLS`): *Intuition* is the dive and
+*Engineering* Your stack's rung, so the level strip stands on the dive there and the exact figures are one *Level*
+move away, linked under each instrument. Kept as they were: the tick bar and the chip engine's other overlays (drawn,
+no figure), a challenge played on the dive (*Engineering*'s model opened by situation, its judge's readouts), and
+Follow the joule (the energy puzzle, whose answer is its engine's score). Your design's counts on the line and the
+chip layer by layer show rough (about one figure).
+
+Left for later: the strip on Your stack's switch rung (#1007), by situation opened from a challenge or a "why?"
+mark, and the fab's row's *Ensemble* (#895).
+
+**The factory at its levels, built** (#895, 7 December 2026): `#/level/fab/<level>/<part>` (`src/v2/fab5/view.js`,
+`glue/fab5.js`), the level view's language and strip, one level at a time, each with its five parts.
+- *Principle*: no factory. One wafer round the loop of ten steps once a layer, and the closed form, yield = (yield of
+  one step)^steps (`src/engines/fabloop.js`; a hundred layers of ten steps is the thousand steps of `fab-steps`). You set
+  the layers and how good one step is; its challenge: a hundred layers with half the wafers good. It never feeds the
+  chip engine's die model. Marked *Computed* (fabloop).
+- *Intuition*: inside the machine that prints, larger than life: light through the mask, the lens shrinking it onto the
+  resist, the light's brightness across the lines, the resist clearing where it passes a line and the etch below
+  (`litho`, `resistLines`). Figures rough, marked `~`. You set the light and the width of the lines. *Idea drawn*. The
+  line (`#/line/<step>`) and the scanner's dive are its neighbours (`NEAR`), not cells: they mix goals.
+- *Engineering*: the line as its eight groups of tools, each with its tools and its queue, the bottleneck a wall; each
+  group's capacity, how busy each is and how long its lots wait; the days a layer takes against how full the line runs,
+  climbing to a wall at full, beside the 1 to 1.5 days a layer fabs report (`src/engines/fab.js`, factory physics).
+  You set the chip, how its finest layers print, how full it runs and a tool more at the bottleneck; its challenge: the
+  most wafers a day with every layer in a day and a half. *Computed* (fab). A station of your chip's line (`#/fab/<step>`)
+  is its neighbour.
+- *Exact*: a real line's figures as reported, nothing computed: one layer's flow with the tools that do each step, the
+  layers and days by node (`fab-cycle-time`), one EUV scanner's pace (`euv-throughput`), the figures with their sources
+  and the day each was checked (`NODES`, `SCANNER`, `STEPS_REAL` in `fabloop.js`, each number read back in its fact by
+  the test). It says plainly what it cannot claim (a bay's floor plan, its tools' sizes, the overhead track) and stays
+  waiting for the look of someone who works in a fab. *Real numbers*.
+- *Ensemble* (fabs around the world, a new fab ramping up over years) is still open: the strip shows it dashed.
+The line as it was before is kept on `claude/before-line-2026-12`.
 
 **Still open:** whether *Ensemble* is a level or a switch every level has (spread and wear can be shown at *Intuition*
 as well as at *Exact*); re-assigning the channels the styles collide with (material is the life stage, grain is how
@@ -439,6 +487,32 @@ page's row, `moving` in the chip in use, `fork` at the switch in use, and the fi
 the field and the ledger are. Beside it the thread's seven beads, yours lit and the three acts spaced, and the turn's
 name; a dashed line ties the end of your trail to it when it stands in the grid. No list of turns, nothing ticked or
 locked; the key names it *your machine*. On a phone the square stands alone in its cell (`docs/PHONE.md`).
+
+**The thread on the bar** (#852, 7 December 2026, option A as settled on 6 December): seven quiet marks in the place the
+chip-life steps left, beside where you are (`src/v2/thread.js`, mounted by `wireBar` in `src/v2/shell.js`): the two told
+turns of Hold (`shrink`, `walls`) dotted, the five played solid, the turns behind yours filled, yours lit and named;
+another's name shows under it on hover. A tap goes where that turn is played, on its working default (`turnIn`, the
+Map's own way in). Never a guide, a lock or a box ticked; Hold's count of fronts moved stays beside it. The bar and the
+Map read the turn from the same functions (`turnNow`, `turnIn`, `needIn`, `heldPast`, lifted out of
+`src/v2/glue/pages.js`), so they always agree; the bar reads it again on every move and a moment after a hand lets go
+of anything that changes what you keep. The turns' engines (`src/engines/turns.js`) would break the first page's budget,
+so the thread is fetched once the first page's idle preload has started, never with it (on any other view, in an idle
+moment; with the preload off, once you leave the first page). Its words are the Map's names (`page.map.th.*`) and a few
+of the bar's own (`loop.thread*`).
+
+**Predict, then reveal** (#852, option A): the core act of an AI-native lab, on Your stack first. Before the engine shows
+what your next change moves, you make your call: a mark on every energy rung (the gate, the chip, the mind: the energies
+what moved most compares, `CALLED` in `src/engines/calls.js`), each dragged to the energy you think that rung will take
+after it (a tenth to ten times, on a scale of decades). Then you make the change, any change: a dial let go, a choice,
+the lab's dotted try. As it settles (`settle` in `src/v2/stack/view.js`, never for a what-if), the engine's answer stands
+on each track beside your mark with the gap drawn between them, and which rung moved most (two that moved alike are
+named together) against the one you called. The gap is the lesson: nothing is scored right or wrong, no points, no
+rank. The call is kept with your stack and rides in your chip's record as the optional `calls` (`docs/CHIP.md`). On a
+desktop the call stands open by itself until your first is kept; afterwards *Call your next change first* opens it. The
+lab's first dotted try (0.70 → 0.40 V) is the prototype's question: the gate and the chip keep about a third of their
+energy, an answer 98%, because almost all of an answer's energy moves data. Built in `src/v2/stack/call.js` (named
+*call*: `guess.js` already means the dotted dials of the model's guesses), styles in `src/styles/stack.css`, words
+`sk.call.*`.
 
 **The first sixty seconds.** The square, one press, one wreck, one recovery. **Community traces.** Worn stones where many
 people won, other people's runs as ghosts on the field, the ledger's first-attempt flags.

@@ -54,7 +54,8 @@ export const ENGINES = {
   latch: 'src/engines/latch.js', sensor: 'src/engines/sensor.js', body: 'src/engines/body.js', emerge: 'src/engines/emerge.js',
   time: 'src/engines/time.js',
   mesh: 'src/engines/mesh.js', settle: 'src/engines/settle.js',
-  generations: 'src/engines/generations.js'
+  generations: 'src/engines/generations.js',
+  fabloop: 'src/engines/fabloop.js', fab: 'src/engines/fab.js'
 };
 
 const C = by => ({ f: 'computed', by });
@@ -112,26 +113,21 @@ export const LABS = {
      field as a round textbook figure; the backward current is the ideal trickle, not a measured leak (#683) */
   diode: C('dope'),
   /* each need's machine (#674): its goals' least energy is the machine engine's, over every plan (src/engines/machine.js) */
-  'machine-hearing': C('machine'), 'machine-wildfire': C('machine'), 'machine-rover': C('machine'), 'machine-radio': C('machine')
+  'machine-hearing': C('machine'), 'machine-wildfire': C('machine'), 'machine-rover': C('machine'), 'machine-radio': C('machine'),
+  'machine-outbreak': C('machine')
 };
 /* the challenges the ledger makes: a design someone kept, to be broken */
 export const KINDS = { break: C('design'), design: C('design') };
 export const labFid = ch => (ch && (LABS[ch.id] || KINDS[ch.kind])) || null;
 
-/* each level of the dive, its picture */
+/* each level of the dive, its picture. The dive is an Intuition view (docs/ONE-WORLD.md §4, #877): larger than life,
+   rough numbers marked so, and its mark describes its picture, never its strongest overlay (One mark per thing). So
+   every depth is an idea drawn, the chip, the gate and the wafer too: the chip engine sets how fast your chip's tick
+   beats there, how late its slowest signal runs and which chips a speck kills, but those are drawn, never read out;
+   their figures are one Level move away, at Engineering (Your stack's rung, src/data/levels.js CELLS) */
 export const LEVELS = {
-  building: IDEA, rack: IDEA, board: IDEA,
-  /* your chip's cores, clock and timing come from the chip engine (src/app/scenes.js chipNow) */
-  chip: C('chip'),
-  block: IDEA,
-  /* the slowest signal racing the tick is your chip's, from the chip engine */
-  gate: C('chip'),
-  switch: IDEA, atom: IDEA,
-  phone: IDEA, phoneboard: IDEA, soc: IDEA, car: IDEA, ecu: IDEA, mcu: IDEA, scanner: IDEA,
-  /* the chips on the wafer, the pieces lost at the rim and the specks that kill: your chip's size and generation, by
-     the chip engine's yield */
-  wafer: C('chip'),
-  die: IDEA
+  building: IDEA, rack: IDEA, board: IDEA, chip: IDEA, block: IDEA, gate: IDEA, switch: IDEA, atom: IDEA,
+  phone: IDEA, phoneboard: IDEA, soc: IDEA, car: IDEA, ecu: IDEA, mcu: IDEA, scanner: IDEA, wafer: IDEA, die: IDEA
 };
 
 /* each lens's measure (src/engines/lens.js MODELS) */
@@ -293,5 +289,10 @@ export const EFFECTS = { 'shape.stack': C('tiers') };
    an idea drawn, however much it computes: its wear is a guess and its chip-to-chip spread an assumption (the corners
    three spreads out), with the copy-to-copy spread from ngspice beside them */
 export const GRID = {
-  transistor: { principle: C('switch'), exact: { f: 'figures', fact: 'sky130-nfet-ngspice' }, ensemble: { f: 'idea', fact: 'sky130-nfet-mismatch' } }
+  transistor: { principle: C('switch'), exact: { f: 'figures', fact: 'sky130-nfet-ngspice' }, ensemble: { f: 'idea', fact: 'sky130-nfet-mismatch' } },
+  /* the factory (#895, src/v2/fab5/view.js): Principle the closed form, yield to the power of the steps (fabloop);
+     Intuition an idea drawn, larger than life, however much the printing engine (litho) sets its light; Engineering the
+     line's factory physics (fab: queues, the bottleneck, its times per visit chosen to land on the industry's cycle
+     time); Exact a real line's figures as sourced, nothing computed (fab-cycle-time and the facts beside it) */
+  fab: { principle: C('fabloop'), intuition: IDEA, engineering: C('fab'), exact: { f: 'figures', fact: 'fab-cycle-time' } }
 };

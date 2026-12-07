@@ -311,3 +311,16 @@ you invent. The lab is a static site, so it never runs the tool in the page; you
 
 **The card draws it** (`src/v2/glue/studio.js`: `exactHtml` after the card's ways in `drawCard`, `exactClick` first in
 `V.sui.onclick`), wired by the night of 4 December 2026 once the studio's glue was free.
+
+## Your calls ride in the record (7 December 2026, #852)
+
+Predict, then reveal on Your stack (`src/v2/stack/call.js`, `docs/ONE-WORLD.md` §5): what you said a change would do to
+the energy of each rung before the engine showed it, beside what it found, is kept with your stack (`osl-stack`, its
+`calls`) and rides in the record as an optional field: `recordOf(stack, design, care, { calls })` keeps them
+(`normalCalls` in `src/engines/calls.js`: numbers and ids only, the newest twenty), `keepOf` keeps them and `fromKept`
+gives them back. A record without them is the record of before, to the byte, so `v` stays 1; the calls are never part of
+an id (lineage reads only what was designed and made) nor of the ledger. Each call is `{ at, change, guess, ratio, most,
+yours }`: when, which settings changed (each `[before, after]`, a gene as `g:<gene>`), your call and the engine's ratio
+for each energy rung, the rung that moved most and the one you called. Nothing is a score. Not yet read: the studio's
+record (`src/v2/studio/now.js`) builds your record without them; passing the kept calls in is one line there.
+

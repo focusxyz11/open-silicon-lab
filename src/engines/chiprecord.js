@@ -16,6 +16,10 @@
      power 'back'), so its record passes through the bond between the wires and Test (stationsOf, stepsOf). A record
      that asks neither is the record of before.
    - keepOf(record) and fromKept(kept): the record kept as its inputs and made again from them.
+   - Your calls (#852, src/engines/calls.js): recordOf(stack, design, care, { calls }) keeps what you said a change
+     would do to energy beside what the engine found, as the optional calls (normalCalls: numbers and ids, the newest
+     twenty); keepOf keeps them and fromKept gives them back. A record without them is the record of before (v stays 1);
+     they are never part of an id (lineage) nor of the ledger.
    - A what-if is never kept (#572, docs/ONE-WORLD.md §4): a carry run with a guess assumed (path.js carry(stack,
      { assume }), its R.assumed set) is the engine's answer to a question, not your chip. recordOf refuses to be built on
      one (null), keepOf refuses a record that holds one (null), and fromKept refuses a kept record that names one.
@@ -35,6 +39,7 @@ import { KIND, VERSION, stationsFor } from '../data/chiprecord.js';
 import { RUNGS, CHOICES } from '../data/path.js';
 import { innovationsAt } from '../data/inventions.js';
 import { partOf, designParts, lineIds } from './lineage.js';
+import { normalCalls } from './calls.js';
 
 export { STATION_FNS as stationFns };
 
@@ -154,7 +159,10 @@ export function recordOf(stack, design, care, opts) {
   const plan = Object.assign({ area: D.die ? D.die.area : null, cells: D.cells.map(x => ({ id: x.id, type: x.type })), masks: D.masks ? { drawn: D.masks.drawn, total: D.masks.total } : null, vias: D.vias, broken: D.broken, late: D.late, pack },
     printOf(D.fine), through.length ? { through } : {});
   const made = runLine(bareChip(plan), c);
-  return { kind: KIND, v: VERSION, care: c, designed: D, made, used: carryWith(st, made) };
+  const rec = { kind: KIND, v: VERSION, care: c, designed: D, made, used: carryWith(st, made) };
+  /* your calls (#852, src/engines/calls.js): what you said a change would do to energy, beside what the engine found */
+  const calls = normalCalls(opts && opts.calls); if (calls.length) rec.calls = calls;
+  return rec;
 }
 
 /* your chip after a step of the line (the chip and its report), or null for a step it has not reached */
@@ -167,8 +175,9 @@ export const stationsOf = record => stationsFor(bondedOf(record));
 export const stepsOf = record => stationsOf(record).map(s => s.id).filter(s => !!madeAt(record, s));
 
 /* ---- kept as data ---- */
-export const keepOf = record => (assumedOf(record) ? null : { kind: KIND, v: VERSION, recipe: record.designed.recipe, fine: record.designed.fine, aim: record.designed.aim, design: record.designed.design, care: record.care });
+export const keepOf = record => (assumedOf(record) ? null : Object.assign({ kind: KIND, v: VERSION, recipe: record.designed.recipe, fine: record.designed.fine, aim: record.designed.aim, design: record.designed.design, care: record.care },
+  record.calls && record.calls.length ? { calls: normalCalls(record.calls) } : {}));
 export function fromKept(kept) {
   if (!kept || kept.kind !== KIND || kept.v !== VERSION || assumedOf(kept)) return null;
-  return recordOf(stackOf(kept.recipe, kept.fine, kept.aim), kept.design, kept.care);
+  return recordOf(stackOf(kept.recipe, kept.fine, kept.aim), kept.design, kept.care, kept.calls ? { calls: kept.calls } : undefined);
 }

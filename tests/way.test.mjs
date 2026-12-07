@@ -3,7 +3,7 @@
 import './ledger.setup.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { STAGES, STAGE_PLACE, stageOfPlace, nextPlace, whereOf, alongTo, holds, doHome, riseOf, unOn } from '../src/engines/way.js';
+import { STAGES, STAGE_PLACE, stageOfPlace, nextPlace, whereOf, alongTo, holds, doHome, riseOf, unOn, ENSEMBLE_AT, ensembleOf, diveOfEnsemble, gridMoves, GRID_KEYS } from '../src/engines/way.js';
 import { PLACES, CHALLENGES, DEPTH_ORDER, viewOfDepth, INSIDE } from '../src/v2/game.js';
 import { TWINS } from '../src/data/atlas.js';
 import { readWords } from '../scripts/words.mjs';
@@ -246,4 +246,46 @@ test('an address with a face open: #/on/<face>/<address> is the cell under it, w
       assert.equal(W.on, on); assert.deepEqual(Object.assign({}, W, { on: undefined }), Object.assign({}, U, { on: undefined }), on + h);
     }
   }
+});
+
+/* parts acting together (#849, docs/TOGETHER.md): the dive's portal to the Ensemble view at the level you stopped */
+test('the dive opens parts acting together at the block and the atom, and the view leads back to the same level', async () => {
+  const { LEVEL_IDS } = await import('../src/data/together.js');
+  assert.deepEqual(LEVEL_IDS, ENSEMBLE_AT, 'the view draws the levels the moves name, in the same order');
+  for (const lv of ENSEMBLE_AT) {
+    for (const h of ['#/dive/' + lv, '#/dive/' + lv + '/datacentre', '#/on/perfect/dive/' + lv]) assert.equal(ensembleOf(whereOf(h)), '#/together/' + lv, h);
+    const W = whereOf('#/together/' + lv);
+    assert.deepEqual([W.view, W.level, W.stage, W.place], ['together', lv, null, null]);
+    assert.equal(diveOfEnsemble(W), '#/dive/' + lv);
+    /* along from it holds the level, as from the level view: the same level as used, made and designed */
+    assert.equal(alongTo(W, 'use'), '#/dive/' + lv);
+  }
+  /* nowhere else: the levels it does not draw yet, the chip as made, the stack, the island */
+  for (const h of ['#/dive/chip', '#/dive/gate', '#/dive/switch', '#/dive/die/made', '#/stack/block', '#/studio/block', '#/chip/1/build', '#/']) assert.equal(ensembleOf(whereOf(h)), null, h);
+  assert.equal(ensembleOf(null), null);
+  assert.equal(whereOf('#/together/nowhere').level, ENSEMBLE_AT[0], 'a level it does not draw is the first it does');
+});
+
+/* the Level move as one of the frame's moves (#1008, docs/ONE-WORLD.md §3): way.js reads a small table the view
+   passes in, never the grid itself (the first page loads way.js, and the grid after idle) */
+test('the Level move: one fidelity down and up with the same part, from the table the view passes; nothing where it holds no cell', async () => {
+  const { CELLS, LEVEL_IDS } = await import('../src/data/levels.js');
+  const { moveLevel } = await import('../src/engines/levels.js');
+  assert.deepEqual(GRID_KEYS, { '[': -1, ']': 1 });
+  for (const thing of Object.keys(CELLS)) for (const level of LEVEL_IDS) for (const part of Object.keys(CELLS[thing][level])) {
+    if (!CELLS[thing][level][part]) continue;
+    const held = { thing, level, part }, m = gridMoves(held, CELLS[thing], LEVEL_IDS), i = LEVEL_IDS.indexOf(level);
+    for (const [dir, k] of [[-1, 'down'], [1, 'up']]) {
+      const to = LEVEL_IDS[i + dir], c = to ? moveLevel(held, to) : null;
+      /* the same cell the strip's link leads to: the same thing, the same part, the next level; none where it is open */
+      assert.deepEqual(m[k], c && c.address ? { level: to, part, address: c.address } : null, thing + ' ' + level + ' ' + part + ' ' + k);
+    }
+  }
+  /* where the view holds no cell of the grid, nothing changes */
+  assert.equal(gridMoves(null, CELLS.transistor, LEVEL_IDS), null);
+  assert.equal(gridMoves({ thing: 'transistor', level: 'nowhere', part: 'looks' }, CELLS.transistor, LEVEL_IDS), null);
+  assert.equal(gridMoves({ thing: 'transistor', level: 'exact', part: 'looks' }, null, LEVEL_IDS), null);
+  /* and it stays the first page's: way.js imports nothing new for it */
+  const { readFileSync } = await import('node:fs'), src = readFileSync(new URL('../src/engines/way.js', import.meta.url), 'utf8');
+  assert.ok(!/from '\.\.\/(data|engines)\/levels\.js'|from '\.\/levels\.js'/.test(src), 'way.js does not import the grid');
 });

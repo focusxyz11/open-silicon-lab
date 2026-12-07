@@ -30,14 +30,25 @@ export const PARTS = [
 ];
 export const PART_IDS = PARTS.map(p => p.id);
 
-/* the things seen at every level, so far: the transistor's row first (#876), then the factory's (#895) */
+/* the things seen at every level, so far: the transistor's row first (#876), then the factory's (#895), and the dive's
+   gate, block and chip, whose Intuition is the dive and whose Engineering is Your stack's rung (#877) */
 export const THINGS = [
   { id: 'transistor', name: 'fid.grid.thing.transistor' },
-  { id: 'fab', name: 'fid.grid.thing.fab' }
+  { id: 'fab', name: 'fid.grid.thing.fab' },
+  { id: 'gate', name: 'fid.grid.thing.gate' },
+  { id: 'block', name: 'fid.grid.thing.block' },
+  { id: 'chip', name: 'fid.grid.thing.chip' }
 ];
 export const THING_IDS = THINGS.map(x => x.id);
 
 const none = () => ({ looks: null, concept: null, mechanism: null, model: null, set: null });
+const all = a => ({ looks: a, concept: a, mechanism: a, model: a, set: a });
+/* a level the level view's own address draws, every part (#/level/<thing>/<level>/<part>) */
+const lv = (thing, level) => Object.fromEntries(['looks', 'concept', 'mechanism', 'model', 'set'].map(p => [p, '#/level/' + thing + '/' + level + '/' + p]));
+/* a level of the chip as the dive and Your stack show it (#877): Intuition is the dive (the picture larger than life, a
+   lens's toy model with rough figures marked ~ and its control); Engineering is Your stack's rung (the carry's figures,
+   in direction and ratio, your recipe set). The other levels draw none of it yet */
+const rung = r => ({ principle: none(), intuition: all('#/dive/' + r), engineering: all('#/stack/' + r), exact: none(), ensemble: none() });
 
 export const CELLS = {
   transistor: {
@@ -58,26 +69,39 @@ export const CELLS = {
     ensemble: { looks: '#/level/transistor/ensemble/looks', concept: '#/level/transistor/ensemble/concept', mechanism: '#/level/transistor/ensemble/mechanism', model: '#/level/transistor/ensemble/model', set: '#/level/transistor/ensemble/set' }
   },
   fab: {
-    /* none yet: a wafer round one loop of steps, yield to the power of the steps */
-    principle: none(),
-    /* the line (lit 3D that also wants to be a real bay), and inside the scanner: light through a mask */
-    intuition: { looks: '#/line/print', concept: null, mechanism: '#/dive/scanner/made', model: null, set: null },
-    /* a station of your chip's line (#512, #513): the dose and the spread computed by the station engine, the dose set
-       at Print. The line as stations and queues, its bottleneck a wall, is not drawn yet */
-    engineering: { looks: null, concept: null, mechanism: null, model: '#/fab/print', set: '#/fab/print' },
-    /* none yet: a real bay as built, judged by someone who works in a fab */
-    exact: none(),
-    /* none yet: fabs around the world, a new fab ramping up over years */
+    /* the factory at its levels (#895, #/level/fab/<level>/<part>, src/v2/fab5/view.js): Principle, no factory, a wafer
+       round one loop of ten steps, yield each step's to the power of the steps (src/engines/fabloop.js) */
+    principle: lv('fab', 'principle'),
+    /* inside the machine that prints, larger than life: light through a mask, shrunk onto the resist, then the etch;
+       rough figures marked ~. Today's line (a lit 3D bay that also wants to be a real one) and the scanner's own dive
+       are its neighbours (NEAR) */
+    intuition: lv('fab', 'intuition'),
+    /* the line as stations and queues, its bottleneck a wall, the days a layer takes against how full it runs
+       (src/engines/fab.js). A station of your chip's line (#/fab/<step>: the dose and the spread) is its neighbour */
+    engineering: lv('fab', 'engineering'),
+    /* a real line's figures as sourced, nothing computed, and what it cannot claim; waiting for the look of someone
+       who works in a fab */
+    exact: lv('fab', 'exact'),
+    /* none yet: fabs around the world, a new fab ramping up over years, from sourced figures only (#895, left) */
     ensemble: none()
-  }
+  },
+  gate: rung('gate'),
+  block: rung('block'),
+  chip: rung('chip')
 };
+/* the thing of the grid a level of the dive shows (a depth of src/data/weave.js): where a lens's rough figure finds its
+   exact one, one Level move away (src/v2/lenspaint.js) */
+export const THING_AT = { switch: 'transistor', gate: 'gate', block: 'block', chip: 'chip' };
 
 /* a view near a level, that shows the same thing in another goal's way (it mixes goals, so it is no cell of its
    own): reached from that level, never by the Level move. Hold's card 01 (the leak) draws a cross-section beside
    Principle's closed form; the stack's switch rung as made draws a chip's copies inside an Engineering view */
 export const NEAR = {
   transistor: { principle: ['#/hold/leak'], ensemble: ['#/stack/make/switch'] },
-  fab: {}
+  fab: { intuition: ['#/line/print', '#/dive/scanner/made'], engineering: ['#/fab/print'] },
+  gate: {},
+  block: {},
+  chip: {}
 };
 
 /* the view that draws the cells no other view draws yet: #/level/<thing>/<level>/<part> (src/v2/glue/levels.js) */

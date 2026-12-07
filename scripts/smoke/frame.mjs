@@ -224,11 +224,12 @@ export default async function run() {
         return !!svg && svg.querySelectorAll('rect, path, circle, line').length > 0 && box.width > 200 && !!f.querySelector('.dock .lpinst[data-lpinst="' + q + '"] .lpm b'); }, q, { timeout: 90000, polling: 500 })
         .catch(() => problems.push(tag + ': the ' + q + ' lens does not repaint the block, or has no instrument'));
     }
-    /* a control moved: what it measures moves (Geometry: packing the logic beside the memory shortens the trip) */
+    /* a control moved: what it measures moves (Geometry: packing the logic beside the memory shortens the trip); the
+       engine's own figure (data-lpv), since the dive shows it rough (#877) */
     await lp.waitForFunction(() => { const f = document.querySelector('#diveui'), m = f && f.querySelector('.mark3[data-lens="geo"]'); if (m && m.getAttribute('aria-pressed') !== 'true') { m.click(); return false; }
       const r = f && f.querySelector('.dock [data-lpctl="geo"]'), v = f && f.querySelector('.dock [data-lpm="trip"]'); if (!r || !v) return false;
-      if (!r.dataset.was) { r.dataset.was = v.textContent; r.value = r.max; r.dispatchEvent(new Event('input', { bubbles: true })); return false; }
-      return v.textContent !== r.dataset.was; }, null, { timeout: 30000, polling: 500 })
+      if (!r.dataset.was) { r.dataset.was = v.dataset.lpv; r.value = r.max; r.dispatchEvent(new Event('input', { bubbles: true })); return false; }
+      return !!v.dataset.lpv && v.dataset.lpv !== r.dataset.was && /^~/.test(v.textContent.trim()); }, null, { timeout: 30000, polling: 500 })
       .catch(() => problems.push(tag + ': moving Geometry\'s control does not change what it measures'));
     /* down to the gate: Fight or use physics lives there too and stays on; Geometry does not, and is put down, saying so */
     /* what the frame shows, said with a failure, so a run on a slower machine can be read from its log */
@@ -324,13 +325,13 @@ export default async function run() {
     await lp.waitForFunction(() => { const h = document.querySelector('#diveui .f2head'), b = document.querySelector('#diveui .lsnbtn'); return !!h && /chip/i.test(location.hash) && (!b || b.hidden); }, null, { timeout: 120000, polling: 1000 })
       .catch(() => problems.push(tg + ': the Listen switch shows at the chip, which cannot sound yet'));
     await lp.close(); }
-  /* how true a level's picture is (#325): the dive's caption carries its mark beside the level's name (the chip computed
-     from your chip, the block an idea drawn), tapped it says what it means here; a lens's measures at the block carry
-     theirs at the top of its instrument */
+  /* how true a level's picture is (#325): the dive's caption carries its mark beside the level's name (an Intuition view,
+     #877: the chip an idea drawn like every depth, its mark describing its picture), tapped it says what it means here; a
+     lens's measures at the block carry theirs at the top of its instrument */
   { const tag = 'frame fidelity', fp = await browser3d.newPage({ viewport: { width: 1280, height: 800 }, colorScheme: 'dark' }); fp.on('pageerror', e => problems.push(tag + ': ' + e.message));
     await fp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } });
     await fp.goto(base + 'index.html#/dive/chip');
-    await fp.waitForFunction(() => { const m = document.querySelector('#diveui .f2head .f2t .fid[data-fid="computed"]'); if (!m) return false; if (m.getAttribute('aria-expanded') !== 'true') m.click();
+    await fp.waitForFunction(() => { const m = document.querySelector('#diveui .f2head .f2t .fid[data-fid="idea"]'); if (!m) return false; if (m.getAttribute('aria-expanded') !== 'true') m.click();
       const tip = document.querySelector('.fidtip p'); return !!tip && tip.textContent.length > 30; }, null, { timeout: 120000, polling: 1000 })
       .catch(() => problems.push(tag + ': the chip\'s caption does not carry its mark, or tapping it says nothing'));
     await fp.goto(base + 'index.html#/dive/block');
@@ -473,8 +474,42 @@ export default async function run() {
       const r = box.querySelector('[data-lppc="copy.physics:celsius"]'); if (!r) return false;
       if (r.value !== r.max) { r.value = r.max; r.dispatchEvent(new Event('input', { bubbles: true })); return false; }
       const cells = [...box.querySelectorAll('.lptwo span')], i = cells.findIndex(s => /off/i.test(s.textContent));
-      return i >= 0 && cells[i + 2] && box.querySelector('[data-lpcim]') ? parseFloat(cells[i + 2].textContent) : false; }, at, { timeout: 120000, polling: 1000 }).then(r => r.jsonValue(), () => null);
+      /* the engine's own share (data-lpv), since the dive shows it rough (#877) */
+      return i >= 0 && cells[i + 2] && cells[i + 2].dataset.lpv && box.querySelector('[data-lpcim]') ? +cells[i + 2].dataset.lpv * 100 : false; }, at, { timeout: 120000, polling: 1000 }).then(r => r.jsonValue(), () => null);
     if (off === null) problems.push(tag + ': memory that computes, heated to its hottest, shows no answers off or no mark of what they stand on');
     else if (!(off > 0 && off < 50)) problems.push(tag + ': at 105 °C memory that computes puts ' + off + '% of its answers off (a measured array\'s spread puts some off, far from all)');
     await hp.close(); }
+
+  /* the main thread on the bar (#852, src/v2/thread.js): seven marks beside where you are, the two told dotted, the turn
+     read from your machine lit (at the walls on your stack as the lab's example; moving once the voltage is let go), a tap
+     going where that turn is played; on a phone yours alone, and on the first page's phone bar Hold's tally keeps the room */
+  for (const [w, h, scheme] of [[1280, 820, 'dark'], [390, 844, 'light']]) {
+    const tag = 'frame thread ' + w, tp = await browser3d.newPage({ viewport: { width: w, height: h }, colorScheme: scheme, reducedMotion: 'reduce' }); tp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await tp.addInitScript(th => { try { if (sessionStorage.getItem('osl-smoke-thread')) return; sessionStorage.setItem('osl-smoke-thread', '1'); localStorage.clear(); localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-theme', th); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } }, scheme);
+    await tp.goto(base + 'index.html#/stack');
+    const at = await tp.waitForFunction(() => { if (location.hash !== '#/stack') location.hash = '#/stack'; const T = window.__thread, M = T && T.marks(); if (!M || M.length !== 7) return null;
+      const bar = document.querySelector('.bar').getBoundingClientRect(), shown = [...document.querySelectorAll('#thread [data-thread]')].filter(a => a.offsetParent).map(a => { const r = a.getBoundingClientRect(); return { id: a.dataset.thread, inBar: r.top >= bar.top - 1 && r.bottom <= bar.bottom + 1, x0: r.left, x1: r.right }; });
+      const flag = document.getElementById('breakbtn').getBoundingClientRect();
+      return { now: T.now(), told: M.filter(m => m.told).map(m => m.id), on: M.filter(m => m.on).map(m => m.id), shown, clear: shown.every(s => s.inBar && (s.x1 <= flag.left || s.x0 >= flag.right)), wide: document.documentElement.scrollWidth > innerWidth + 1 }; }, null, { timeout: 90000, polling: 700 }).then(r => r.jsonValue(), () => null);
+    if (!at) problems.push(tag + ': the bar draws no thread of seven marks on #/stack');
+    else {
+      if (at.now !== 'walls' || at.on.join() !== 'walls') problems.push(tag + ': on your stack as the lab\'s example the thread does not light the walls: ' + JSON.stringify(at));
+      if (at.told.join() !== 'shrink,walls') problems.push(tag + ': the told marks are not the two of Hold: ' + at.told.join());
+      if (w > 720 ? at.shown.length !== 7 : at.shown.map(s => s.id).join() !== 'walls') problems.push(tag + ': ' + (w > 720 ? 'a desktop does not show all seven marks' : 'a phone does not fold the thread to the mark lit') + ': ' + JSON.stringify(at.shown));
+      if (!at.clear || at.wide) problems.push(tag + ': the thread leaves the bar, covers Break it or scrolls the page sideways: ' + JSON.stringify(at));
+      /* the voltage let go: your machine moves to the next turn, and the bar follows */
+      const moved = await tp.waitForFunction(() => { const v = window.__stack, T = window.__thread; if (!v || v.busy() || !T) return false;
+        if (Math.abs(v.S.F.V - 0.5) > 1e-6) { v.letGo('V', 0.5); document.dispatchEvent(new Event('pointerup')); return false; }
+        if (T.now() !== 'moving') { document.dispatchEvent(new Event('pointerup')); return false; } return document.querySelector('#thread [aria-current="step"]').dataset.thread; }, null, { timeout: 30000, polling: 900 }).then(r => r.jsonValue(), () => null);
+      if (moved !== 'moving') problems.push(tag + ': letting the voltage go does not light the turn moving on the bar: ' + await tp.evaluate(() => window.__thread && window.__thread.now()));
+      /* a mark tapped goes where its turn is played */
+      if (w > 720) { const href = await tp.evaluate(() => { const a = document.querySelector('#thread [data-thread="fork"]'); a.click(); return a.getAttribute('href'); });
+        const went = await tp.waitForFunction(h => location.hash === h, href, { timeout: 15000, polling: 300 }).then(() => true, () => false);
+        if (!went || !/^#\/do\//.test(href)) problems.push(tag + ': the fork mark does not go where the fork is played (' + href + ')'); }
+      else { await tp.evaluate(() => { location.hash = '#/'; });
+        const hid = await tp.waitForFunction(() => { if (location.hash !== '#/') location.hash = '#/'; const n = document.getElementById('thread'), hb = document.querySelector('.bar .hbar'); return hb && n && !n.querySelector('[data-thread]:not([hidden])')?.offsetParent ? true : false; }, null, { timeout: 60000, polling: 700 }).then(() => true, () => false);
+        if (!hid) problems.push(tag + ': on the first page\'s phone bar the thread does not leave the room to Hold\'s tally'); }
+    }
+    await tp.close();
+  }
 }

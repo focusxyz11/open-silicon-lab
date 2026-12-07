@@ -81,6 +81,8 @@ export const AREAS = {
   hold: ['hd'],
   stack: ['sk'],
   studio: ['sd'],
+  /* parts acting together (#849) */
+  together: ['tg'],
   /* a card for each core question (#/q/<id>, src/v2/qcard.js), loaded when a card first opens */
   cards: ['qc'],
   /* what more than one page says, written once: the four walls (Hold and the blueprint) and the needs a machine is made

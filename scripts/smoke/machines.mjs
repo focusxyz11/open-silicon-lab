@@ -1,6 +1,6 @@
 import { S } from './shared.mjs';
 
-export const about = 'machines from shared blocks, a place: the machine drawn as a block diagram that changes with a form, the agent\'s offers on the front and a pick used, where it is made, liquid hardware keeping up with a radio, the lab\'s curve and an attempt kept, new matter\'s claims and the guesses switch, a block made of your switch, two challenges won in Do, a need\'s every goal won counting as a challenge done on the Map, a kind of new matter leading into its lab, the verdict both ways in Do (a wall, then what a win paid in red), p-bits and superconducting logic as new matter, what a step costs on each place\'s line, the silent answers and the rewiring time the engines give, desktop and phone';
+export const about = 'machines from shared blocks, a place: the machine drawn as a block diagram that changes with a form, the agent\'s offers on the front and a pick used, where it is made, liquid hardware keeping up with a radio, the lab\'s curve and an attempt kept, new matter\'s claims and the guesses switch, a block made of your switch, two challenges won in Do, a need\'s every goal won counting as a challenge done on the Map, a kind of new matter leading into its lab, the verdict both ways in Do (a wall, then what a win paid in red), p-bits and superconducting logic as new matter, what a step costs on each place\'s line, the silent answers and the rewiring time the engines give, a need whose week only a fast line meets, desktop and phone';
 
 export default async function run() {
   const { browser, browser3d, base, problems } = S;
@@ -220,6 +220,30 @@ export default async function run() {
       const pace = document.querySelector('.mach .mrib [data-mpace]'), rw = document.querySelector('.mach .mliquid .mrewire[data-mrewire]');
       return !!pace && Math.abs(+pace.dataset.mpace - want) < 1e-9 && want < 1 && !!rw && Math.abs(+rw.dataset.mrewire - 0.01) < 1e-9; }, paceWant, { timeout: 60000, polling: 500 })
       .catch(() => problems.push(tag + ': the radio\'s Reshaping layer does not say the time its arrays spend rewiring, nor what the machine works'));
+    const side = await fp.evaluate(() => { const p = document.querySelector('.page'); return p ? p.scrollWidth - p.clientWidth : 0; });
+    if (side > 1) problems.push(tag + ': the page scrolls sideways by ' + side + ' px');
+    await fp.close();
+  }
+  /* a need where a fast line's tries matter more than its energy (#983): the outbreak test's probe can only be made, as a
+     circuit; its week is won only on a flexible line, the energy that paid for it red beside the win; back in the giant
+     fab, the days hold it */
+  for (const [w, h] of [[1280, 800], [390, 844]]) {
+    const tag = 'machines outbreak ' + w, fp = await browser.newPage({ viewport: { width: w, height: h } });
+    fp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await fp.addInitScript(() => { localStorage.setItem('osl-quality', 'flat'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); });
+    await fp.goto(base + 'index.html#/machines/outbreak/do');
+    await fp.waitForFunction(() => { const d = document.querySelector('[data-mmode="do"]'); if (d && d.getAttribute('aria-selected') !== 'true') d.click();
+      return !!document.querySelector('.mach [data-mneed="outbreak"][aria-selected="true"]') && document.querySelectorAll('.mach .mstage .mpic .mbk').length === 4 &&
+        !!document.querySelector('.mach .mbk[data-mpart="probe"].f-circuit .glyph path') && ![...document.querySelectorAll('[data-mform^="probe:"]')].some(b => b.dataset.mform !== 'probe:circuit' && !b.disabled); }, null, { timeout: 60000, polling: 500 })
+      .catch(() => problems.push(tag + ': the outbreak test is not drawn with its probe, a circuit only'));
+    await fp.waitForFunction(() => { const g = document.querySelector('[data-mgoal="1"]'); if (g && g.getAttribute('aria-selected') !== 'true') g.click();
+      const f = document.querySelector('[data-mform="read:liquid:fpga"]'); if (f && f.getAttribute('aria-pressed') !== 'true') f.click();
+      const b = document.querySelector('[data-mfab="flexible"]'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click();
+      return !!document.querySelector('.mach .mstage.mwin .mwon') && !!document.querySelector('.mach [data-mfig="energy"][data-change="worse"] b.bad') && !!document.querySelector('.mach [data-mfig="days"][data-change="better"] b.good'); }, null, { timeout: 30000, polling: 300 })
+      .catch(() => problems.push(tag + ': the outbreak test\'s week is not won on a flexible line, or what it paid in energy is not red beside the win'));
+    await fp.waitForFunction(() => { const b = document.querySelector('[data-mfab="giant"]'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click();
+      return !!document.querySelector('.mach .mdo .mbind[data-mbind="goal"]') && !document.querySelector('.mach .mstage.mwin'); }, null, { timeout: 30000, polling: 300 })
+      .catch(() => problems.push(tag + ': in a giant fab the outbreak test\'s week is not held by its days'));
     const side = await fp.evaluate(() => { const p = document.querySelector('.page'); return p ? p.scrollWidth - p.clientWidth : 0; });
     if (side > 1) problems.push(tag + ': the page scrolls sideways by ' + side + ' px');
     await fp.close();

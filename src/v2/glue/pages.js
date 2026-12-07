@@ -38,7 +38,7 @@ import { FIDS, rankOf, LEVELS as FID_LEVELS, labFid } from '../../data/fidelity.
 import { glyph } from '../fid.js';
 import { QUESTIONS } from '../../data/frame.js';
 import { footHtml as labFoot } from '../foot.js';
-import { FRONTS, HOLD_KEY } from '../../data/hold.js';
+import { turnModsIn, turnMods, turnNow, turnIn } from '../thread.js';
 
 export function create() {
   Object.assign(V, { showPage, showRead, showMachines, showWorld, showEcosystem, showWhatif, leaveWhatif, askStop });
@@ -189,26 +189,9 @@ export function create() {
      Hold's square in the cell of that turn's way in (its working default), the thread's seven beads beside it with
      yours lit, and a dashed line from the end of your trail to it. Read, never followed: nothing ticked, nothing locked.
      The engines come once the Map opens (src/engines/turns.js), then the mark is drawn */
-  let turnMods = null;
-  const turnModsIn = () => turnMods ? Promise.resolve(turnMods) : Promise.all([import('../../engines/turns.js'), import('../stack/keep.js')]).then(([T, K]) => (turnMods = { T, K }));
-  /* a turn's way in, from what plays it (src/data/turns.js by): its first challenge, else Hold's part (the fifty years,
-     or the walls at the first wall's block), else its first wall's challenge, else the view of its first engine */
-  const FRONT_IN = Object.fromEntries(FRONTS.map(f => [f[0], f[1]])), ENGINE_IN = { spec: '#/machines', arch: '#/stack/field', population: '#/stack/field', ledger: '#/stack/field' };
-  /* a turn played by needs (#853: Machines' four, each a challenge at turn niche) opens the first need not yet won, else the first (#906) */
-  const needIn = T => { const L = Game.CHALLENGES.filter(x => x.machine && x.turn === T.id); return L.length ? V.doHref(L.find(x => !Game.isDone(V.S, x.id)) || L[0]) : null; };
-  const turnIn = T => { const b = T.by || {}, c = b.challenges && Game.challengeOf(b.challenges[0]); if (c) return V.doHref(c);
-    const nd = (b.engines || [])[0] === 'spec' && needIn(T); if (nd) return nd;
-    if (b.hold) return b.hold[0] === 'years' ? '#/hold/years' : '#/hold/' + (b.fronts || ['chip'])[0];
-    if (b.fronts) return FRONT_IN[b.fronts[0]]; return ENGINE_IN[(b.engines || [])[0]] || '#/stack/field'; };
-  /* past Hold's wall: a stack kept, a wall of the first page tried or moved, or your stack visited */
-  const heldPast = () => { try { const o = JSON.parse(localStorage.getItem(HOLD_KEY) || 'null'); if (o && ((o.tried && Object.keys(o.tried).length) || Game.firstPage(localStorage).some(c => c.done))) return true; } catch (e) { /* not kept */ }
-    return Object.keys(beenSet()).some(h => h.startsWith('#/stack')); };
-  function turnNow() { if (!turnMods) return null; const { T, K } = turnMods; let kept = null; try { kept = JSON.parse(localStorage.getItem(K.KEY) || 'null'); } catch (e) { kept = null; }
-    const stack = kept || heldPast() ? K.stackKept(localStorage) : null; let id;
-    try { id = T.turnOf(stack, Game.world(V.S).entries, { grown: kept && kept.A }); } catch (e) { id = stack ? 'walls' : 'shrink'; }
-    return T.TURNS.find(x => x.id === id) || T.TURNS[0]; }
+  /* the turn, its way in and the engines it is read with are the bar's too (src/v2/thread.js), so the two always agree */
   function markTurn() { const g = V.page.querySelector('.cwmap .wm-world'); if (latOn || !g) return; V.page.querySelectorAll('.cwmap .wm-turn').forEach(x => x.remove());
-    const T = turnNow(); if (!T) return; const L = turnMods.T.TURNS, n = L.indexOf(T), href = turnIn(T), name = t('page.map.th.' + T.id);
+    const T = turnNow(); if (!T) return; const L = turnMods().T.TURNS, n = L.indexOf(T), href = turnIn(T), name = t('page.map.th.' + T.id);
     const f = Focus.focusOf(href), at = T.act === 'hold' ? V.page.querySelector('.cwmap .wm-fl') : g.querySelector('.wm-cell[data-cell="' + cellKey(f.rung && f.rung !== 'world' ? f.rung : 'machine', f.rung && f.stage ? f.stage : 'open') + '"]');
     if (!at) return; const say = t('page.map.thMe', { n: n + 1, of: L.length, name });
     const mk = document.createElement('a'); mk.className = 'wm-turn'; mk.dataset.turn = T.id; mk.href = href; mk.title = say; mk.setAttribute('aria-label', say);
@@ -254,7 +237,7 @@ export function create() {
     if (!latOn) { portalHere(); pickCell = null; }
     requestAnimationFrame(() => { if (latOn) return drawWires(V.page); markHere(); markTurn(); drawTrail(); const h = V.page.querySelector('.cwmap .wm-cell.here'); if (h && phone()) pick(h); });
     /* your machine's turn, once its engines have come */
-    if (!latOn && !turnMods) turnModsIn().then(() => { if (latOn || V.page.hidden || V.partsOf(location.hash)[0] !== 'log') return; markTurn(); drawTrail(); const p = V.page.querySelector('.cwmap .wm-cell.picked'); if (p) pick(p); }, () => { /* the Map stays without it */ });
+    if (!latOn && !turnMods()) turnModsIn().then(() => { if (latOn || V.page.hidden || V.partsOf(location.hash)[0] !== 'log') return; markTurn(); drawTrail(); const p = V.page.querySelector('.cwmap .wm-cell.picked'); if (p) pick(p); }, () => { /* the Map stays without it */ });
   }
   /* Your log (#/you; #/challenges opens it at the challenges), reached from the foot of every page: never a list of
      everything. At the top, three counts; then two columns: what you did (the next challenge, then the challenges of

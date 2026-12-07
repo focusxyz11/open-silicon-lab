@@ -50,4 +50,14 @@ export function wireBar(mapBtn, hereAddr, partsOf) {
   mapBtn.title = t('loop.mapOut'); mapBtn.setAttribute('aria-label', t('loop.mapOut'));
   mapBtn.addEventListener('click', e => { if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || !F.m) return; const to = F.m.mapOf(hereAddr());
     if (partsOf(location.hash)[0] === 'log') return; e.preventDefault(); V.nextMove = 'out'; location.hash = to; });
+  /* the main thread (#852, src/v2/thread.js): fetched once the first page's idle preload has started, never with it */
+  const th = document.getElementById('thread'); if (!th) return;
+  let asked = false, mo = null;
+  const first = () => { const p = partsOf(location.hash)[0]; return !p || p === 'hold' || p === 'home'; };
+  const go = () => { if (asked) return; asked = true; if (mo) mo.disconnect(); removeEventListener('hashchange', check);
+    (window.requestIdleCallback ? requestIdleCallback : f => setTimeout(f, 600))(() => import('./thread.js').then(m => m.mountThread(th)).catch(() => { asked = false; }), { timeout: 2000 }); };
+  function check() { const pre = document.documentElement.dataset.preload; if (!first() || (pre && pre !== 'off')) go(); }
+  addEventListener('hashchange', check);
+  if (typeof MutationObserver === 'function') { mo = new MutationObserver(check); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-preload'] }); }
+  setTimeout(check);   /* the shell is still starting: the router's helpers are not all made yet */
 }

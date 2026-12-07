@@ -199,8 +199,11 @@ test('the agent weighs days and the line\'s energy: a fast line buys tries with 
   assert.ok(F.days < G.days / 10 && F.energy > 50 * G.energy, 'days for energy: a flexible line is weeks faster and far dearer a step');
   /* on today's lines, a fabric configured in a day (an FPGA, about 14 times a circuit) beats every part made on a fast
      line (about 150 times a step and more): no fast line stays on the front, guesses or not. A finding of the sourced
-     figures, not a rule of the engine */
-  for (const guesses of [false, true]) for (const n of NEEDS) {
+     figures, not a rule of the engine. Except where a part can only be made (the outbreak test's probe, #983, below):
+     there no fabric can stand in, and every plan waits on a fab */
+  const madeOnly = n => n.parts.some(p => !blockOf(p.block).stock && M.formsOf(p.block).every(f => f === 'circuit'));
+  assert.deepEqual(NEEDS.filter(madeOnly).map(n => n.id), ['outbreak'], 'one need has a part only a fab can make');
+  for (const guesses of [false, true]) for (const n of NEEDS.filter(x => !madeOnly(x))) {
     const picks = M.assemble(n.id, 99, guesses).picks;
     assert.ok(!picks.some(p => p.score.fab && p.score.fab !== 'giant'), n.id + (guesses ? ' (guesses)' : '') + ': a fast line on the front');
     assert.ok(picks.some(p => p.score.fab === 'giant') && picks.some(p => p.score.days <= TRY_DAYS), n.id + ': the giant fab\'s cheapest beside a try a day');
@@ -208,6 +211,46 @@ test('the agent weighs days and the line\'s energy: a fast line buys tries with 
   /* and a plan that waits on a fast line is beaten by one with a fabric in its place */
   const flex = M.machine('wildfire', { fab: 'flexible' }).score, fpga = M.machine('wildfire', { detect: 'liquid:fpga', check: 'liquid:fpga', clock: 'liquid:fpga' }).score;
   assert.ok(M.beats(fpga, flex), 'a fabric bought and configured beats circuits made on a flexible line');
+});
+
+/* a need where a fast line's tries matter more than its energy (#983): the outbreak test's probe is made for a marker
+   nobody sells a probe for, and no fabric or new matter can sense, so every plan waits on a fab; within a week, only a
+   flexible line makes it (2 to 7 days, in products), at about 150 times a giant fab's energy a step */
+test('the outbreak test: a probe only a fab can make, so a fast line is the way to a try within a week, at an energy the front shows', () => {
+  const N = needOf('outbreak'), P = blockOf('probe');
+  assert.deepEqual(M.formsOf('probe'), ['circuit'], 'a circuit is the probe\'s only form: no fabric or new matter senses');
+  assert.ok(!P.stock && !LIQUID_ON.includes('probe') && !MATTERS.some(m => m.on.includes('probe')), 'nobody sells it: it is made');
+  assert.ok(N.parts.some(p => p.block === 'probe') && (N.change || []).includes('read'), 'its reader must learn again');
+  /* the default front (what is in products or shown in a lab): the giant fab's cheapest beside the flexible line's
+     week; every plan makes the probe, so no try takes a day; a small fab's or a desk's days are guesses, so never */
+  const A = M.assemble('outbreak', 99), fab = f => A.picks.filter(p => p.score.fab === f);
+  assert.ok(A.picks.every(p => p.score.fab), 'every plan on the front makes the probe');
+  assert.ok(fab('giant').length && fab('flexible').length, 'a giant-fab plan and a flexible-line plan on the front');
+  assert.ok(!fab('small').length && !fab('desk').length, 'no plan resting on guessed days');
+  const G = fab('giant')[0].score, F = fab('flexible')[0].score;
+  assert.ok(F.days <= 7 && G.days > 70, 'the flexible line within a week, the giant fab months');
+  assert.ok(F.energy > 50 * G.energy, 'the week paid for in energy: ' + F.energy.toFixed(1) + ' against ' + G.energy.toFixed(2));
+  /* by hand: the probe made on the line (its factor, C V²), the reader a fabric bought and configured (an FPGA, 14), the
+     memory and the core bought */
+  const w = id => N.parts.find(p => p.id === id).work, base = N.parts.reduce((a, p) => a + p.work, 0);
+  const flex = M.machine('outbreak', { read: 'liquid:fpga', fab: 'flexible' }).score;
+  const want = (w('probe') * M.lineFactor('flexible').value + w('read') * M.costOf('liquid:fpga').high + w('mem') + w('ctl')) / base;
+  assert.ok(Math.abs(flex.energy - want) < 1e-9, 'the flexible-line plan\'s energy by hand');
+  assert.ok(fab('flexible').some(p => Math.abs(p.score.energy - flex.energy) < 1e-9), 'it is the front\'s week');
+  /* counting guesses, a fab on a desk stands too (a day a try, if its guess holds), the small fab never: the flexible
+     line beats it on days (2 against 3) and on energy (about 150 against 250 a step) */
+  const Q = M.assemble('outbreak', 99, true), qf = f => Q.picks.filter(p => p.score.fab === f);
+  assert.ok(qf('giant').length && qf('flexible').length && qf('desk').length, 'guesses: the giant fab, the flexible line and the desk');
+  assert.ok(qf('desk').every(p => p.score.days === 1) && !qf('small').length);
+  const sm = M.machine('outbreak', { read: 'liquid:fpga', fab: 'small' }, true).score, fx = M.machine('outbreak', { read: 'liquid:fpga', fab: 'flexible' }, true).score;
+  assert.ok(M.beats(fx, sm), 'the flexible line beats the small fab for the same plan');
+  /* its goals: the least energy in a giant fab, a try within a week only on the flexible line; won, the week paid in
+     energy (red) and gained in days (green) against today's machine */
+  const [least, week] = GOALS.outbreak, bl = M.bestFor('outbreak', least), bw = M.bestFor('outbreak', week);
+  assert.equal(bl.plan.fab, 'giant'); assert.equal(bw.plan.fab, 'flexible'); assert.ok(bw.energy > 50 * bl.energy);
+  const v = M.goalVerdict('outbreak', bw.plan, week), fig = id => v.figures.find(f => f.id === id).change;
+  assert.equal(v.won, true); assert.equal(fig('energy'), 'worse'); assert.equal(fig('days'), 'better');
+  for (const f of ['giant', 'small', 'desk']) assert.deepEqual(M.goalVerdict('outbreak', Object.assign({}, bw.plan, { fab: f }), week).binding, { by: 'goal', rule: 'days', part: null }, f + ': not within a week, counting only what is shown');
 });
 
 /* a part's energy depends on where it is made (#928): a step costs about C V², C grows with the feature, so a line's
@@ -441,4 +484,23 @@ test('rewiring: a part that rewires does no work meanwhile; nothing reshaping ke
   for (const f of ['software', 'liquid:fpga']) { const x = M.machine('radio', { find: f, mix: f }).score; assert.ok(x.pace >= 0 && x.pace <= 1, f); }
   /* the pace is shown, never weighed: the radio's front and goals are the same with it */
   assert.ok(M.assemble('radio').picks.every(p => p.plan.find === 'liquid:cgra'));
+});
+
+/* the open port gives what a person sees (#1010): machine_plan's score carries the silent answers per billion and the
+   pace, the engine's own (rounded as the port rounds every number), for your plan and for each of the agent's picks */
+test('the open port returns a machine\'s silent errors and pace, the engine\'s own', async () => {
+  const API = await import('../src/engines/api.js'), fin = x => (Number.isFinite(x) ? +x.toPrecision(4) : null);
+  const same = (o, s, tag) => {
+    assert.equal(o.silentPerBillion, fin(s.silent), tag + ': silent answers per billion');
+    assert.deepEqual(o.pace, { low: fin(s.paceLow), high: fin(s.paceHigh) }, tag + ': pace');
+  };
+  for (const n of NEEDS) for (const guesses of [false, true]) {
+    const out = API.machinePlan({ need: n.id, guesses });
+    assert.ok(out.ok, n.id);
+    same(out.yours.score, M.machine(n.id, {}, guesses).score, n.id + ' today\'s');
+    out.agent.picks.forEach((p, i) => same(p.score, M.machine(n.id, p.plan, guesses).score, n.id + ' pick ' + i));
+  }
+  /* a plan that rewires: the radio's arrays lose a little of their time; counting guesses, the 50 ns goal loses more */
+  const plan = { find: 'liquid:goal', mix: 'liquid:goal' }, o = API.machinePlan({ need: 'radio', plan, guesses: true }).yours.score, s = M.machine('radio', plan, true).score;
+  same(o, s, 'radio'); assert.ok(o.pace.low < o.pace.high && o.pace.high < 1, 'a range, below the whole');
 });

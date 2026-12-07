@@ -416,3 +416,14 @@ test('the map\'s coordinates move no season: they are not among the tables the s
   for (const k of ['SETS', 'SEARCH_MADE', 'RUNGS']) assert.ok(!Object.hasOwn(T, k));
   assert.equal(A.tablesPrint(), A.SEASONS[A.SEASONS.length - 1].print);
 });
+
+/* a need of Machines' own (src/data/blocks.js NEEDS) moves no season (#983): the tables list the activity of the machine
+   needs the architecture engine scores (its NEEDS) only, so a need added to Machines leaves the print as it was */
+test('a need added to Machines moves no season: the tables list only the architecture engine\'s own needs', async () => {
+  const { NEEDS: MACHINE_NEEDS } = await import('../src/data/blocks.js');
+  assert.deepEqual(A.tables().MACHINE.map(m => m[0]), MACHINE_NEEDS.map(n => n.id).filter(id => A.NEEDS.includes(id)));
+  assert.ok(MACHINE_NEEDS.some(n => !A.NEEDS.includes(n.id)), 'Machines has a need the architecture engine does not score');
+  const was = A.tablesPrint();
+  MACHINE_NEEDS.push({ id: 'no-such-need', activity: 'rare', parts: [], wires: [] });
+  try { assert.equal(A.tablesPrint(), was); } finally { MACHINE_NEEDS.pop(); }
+});
