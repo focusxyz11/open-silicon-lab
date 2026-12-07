@@ -339,8 +339,8 @@ no figure), a challenge played on the dive (*Engineering*'s model opened by situ
 Follow the joule (the energy puzzle, whose answer is its engine's score). Your design's counts on the line and the
 chip layer by layer show rough (about one figure).
 
-Left for later: the strip on Your stack's switch rung (#1007), by situation opened from a challenge or a "why?"
-mark, and the fab's row's *Ensemble* (#895).
+Left for later: the strip on Your stack's switch rung (#1007), and by situation opened from a challenge or a "why?"
+mark. The fab's row is drawn at every level (#895).
 
 **The factory at its levels, built** (#895, 7 December 2026): `#/level/fab/<level>/<part>` (`src/v2/fab5/view.js`,
 `glue/fab5.js`), the level view's language and strip, one level at a time, each with its five parts.
@@ -357,13 +357,28 @@ mark, and the fab's row's *Ensemble* (#895).
   climbing to a wall at full, beside the 1 to 1.5 days a layer fabs report (`src/engines/fab.js`, factory physics).
   You set the chip, how its finest layers print, how full it runs and a tool more at the bottleneck; its challenge: the
   most wafers a day with every layer in a day and a half. *Computed* (fab). A station of your chip's line (`#/fab/<step>`)
-  is its neighbour.
+  is its neighbour. What you set there also draws the die (7 December 2026, #895): the wafer's dies, those a speck
+  lands on, and what a good die costs against today's line as the line fills, past where a layer takes more than a day
+  and a half: the chip engine's die model as the line's Test reads it (`goodDie`, `dieCurve` in `fabloop.js`, from
+  `stations.js dieAt`), the line's pace from `fab.js`, in dollars at a 5 nm wafer's price; never fed by Principle's loop.
+  You set the die's side too. A tool more is counted free (the die model has no price for tools), said beside it.
 - *Exact*: a real line's figures as reported, nothing computed: one layer's flow with the tools that do each step, the
   layers and days by node (`fab-cycle-time`), one EUV scanner's pace (`euv-throughput`), the figures with their sources
   and the day each was checked (`NODES`, `SCANNER`, `STEPS_REAL` in `fabloop.js`, each number read back in its fact by
   the test). It says plainly what it cannot claim (a bay's floor plan, its tools' sizes, the overhead track) and stays
   waiting for the look of someone who works in a fab. *Real numbers*.
-- *Ensemble* (fabs around the world, a new fab ramping up over years) is still open: the strip shows it dashed.
+- *Ensemble*: fabs around the world and a new fab over years, counted over many cases, never one history
+  (`src/engines/fabworld.js`). The world's advanced capacity by region, 2024 and as projected for 2027 (`adv-capacity`);
+  the days a fab takes to build, the average of the fabs each region built from 1990 to 2020 (`fab-build-region`, CSET,
+  a new fact), beside TSMC's two-year aim (`fab-build-time`); your plan over the years (the building, the first wafers a
+  layer's 1 to 1.5 days each later, full output, and the climb between drawn as not known); and how often it lands in
+  time and in budget. Each case is sourced figures at both ends of their ranges: a module's $25 to 35 billion for 20,000
+  wafers a month (`fab-module-cost`), a year of TSMC's spending for each year you wait (`tsmc-capex`), the region's days,
+  the days a layer (`fab-cycle-time`); how the cases fall inside a range and how far one fab strays from its region's
+  average (the spread between the regions, borrowed) are assumptions, so it is marked *Idea drawn*. Minimal Fab
+  (`minimal-fab`) is named as the other end, its pace in no source. You set where, how many modules and the year you
+  start; its challenge: the most wafers a month at full, first wafers before July 2030 and in budget, in nine cases of
+  ten (waiting saves budget and costs time; the best so far is three modules from 2028 in Japan, Korea or Taiwan).
 The line as it was before is kept on `claude/before-line-2026-12`.
 
 **Still open:** whether *Ensemble* is a level or a switch every level has (spread and wear can be shown at *Intuition*

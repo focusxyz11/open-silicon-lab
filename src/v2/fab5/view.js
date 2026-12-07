@@ -1,7 +1,6 @@
 /* The factory at its levels (#895, #/level/fab/<level>/<part>, docs/ONE-WORLD.md §4, "The fab, at every level"): one
    level is one view, one goal, one judge, each with the same five parts (looks, concept, mechanism, model, what you
-   set). Drawn here: Principle, Intuition, Engineering and Exact. Ensemble (fabs around the world, a ramp over years)
-   draws nothing yet: the level strip shows it open. Today's line (#/line/<step>, a lit 3D bay that mixes goals) and its
+   set). Drawn here: all five. Today's line (#/line/<step>, a lit 3D bay that mixes goals) and its
    stations (#/fab/<step>) stay as they were, near Intuition and Engineering (NEAR in src/data/levels.js); the line
    before this view is kept on the branch claude/before-line-2026-12.
 
@@ -13,11 +12,19 @@
                rough and marked ~. You set the light and the line's width.
    Engineering the line as stations and queues, the bottleneck drawn as a wall, the time a layer takes against how full
                you run it (src/engines/fab.js line, summary, curve: factory physics), in ratios and ranges. You set the
-               chip, how it prints, how full the line runs and a tool more at the bottleneck; its challenge: the most
-               wafers a day with every layer under a day and a half (facts.json fab-cycle-time).
+               chip, how it prints, how full the line runs, a tool more at the bottleneck and the die's size; its
+               challenge: the most wafers a day with every layer under a day and a half (facts.json fab-cycle-time).
+               What you set draws the die: the wafer's dies, those a speck hits, and the cost of a good die as the line
+               fills (src/engines/fabloop.js goodDie, dieCurve: the chip engine's die model, never Principle's loop).
    Exact       a real line's figures as sourced (src/engines/fabloop.js NODES, SCANNER, STEPS_REAL; src/data/facts.json),
                nothing computed; it says plainly what it cannot claim (a bay's floor plan, its tools' sizes, the overhead
                track) and stays marked as waiting for the look of someone who works in a fab.
+   Ensemble    fabs around the world and a new fab over years, counted over many cases, never one history
+               (src/engines/fabworld.js planOf: every case made of sourced figures at both ends of their ranges): the
+               advanced capacity by region, the days a fab takes to build by region, the ramp of your plan (building,
+               the first wafers, full output, where the climb is not known) and how often it lands in time and in
+               budget. You set where, how many modules and the year you start; its challenge: the most wafers a month
+               at full, first wafers before July 2030 and in budget, in nine cases of ten.
    Engines compute, this draws; words fab.lv.* (place) and fid.grid.* (atlas). createFab5(el) -> { show(level, part),
    hide() }. */
 import { esc } from '../../core/esc.js';
@@ -31,6 +38,9 @@ import { LOOP_STEPS } from '../../engines/fabline.js';
 import { loopOf, perStepFor, perStepOfNines, principlePasses, PRINCIPLE_START, PRINCIPLE_GOAL, STEPS_PER_LOOP, NODES, SCANNER, STEPS_REAL, nodeOf } from '../../engines/fabloop.js';
 import { litho, resistLines, THRESHOLD, sourceOf } from '../../engines/litho.js';
 import { line as fabLine, summary, curve, capacity, PRODUCTS } from '../../engines/fab.js';
+import { goodDie, dieCurve, today, DIE_SIZES, DIE_START } from '../../engines/fabloop.js';
+import { dies as chipDies, hits as chipHits, defects as chipSpecks, SIDES, WAFER, START as CHIP0 } from '../../engines/chip.js';
+import { planOf, passes as ensPasses, REGIONS, WORLD, TARGET, SHARES, restOf, ENS_START, ENS_GOAL, LIMITS, NOW, SPREAD } from '../../engines/fabworld.js';
 
 const VW = 800, VH = 460;
 const svg = (body, label) => '<svg class="lvsvg" viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="' + esc(label) + '">' + body + '</svg>';
@@ -149,7 +159,23 @@ const ENG = {
     if (Number.isFinite(E.sum.daysPerLayer)) g += '<circle cx="' + X(E.sum.load) + '" cy="' + Y(E.sum.daysPerLayer) + '" r="8" class="lvdot"/>';
     return svg(g + tx(x1, y0 + 46, W('en.axLoad'), 'lvl', END) + tx(x0 + 8, y1 - 14, W('en.axDays')), W('en.alt')); }
 };
-ENG.set = ENG.model;
+/* what you set: the die. The wafer's dies, those a speck lands on (the chip engine's own wafer and specks), and what a
+   good die costs against today's line as the line fills, past where a layer takes more than a day and a half */
+ENG.set = (E) => { const cx = 190, cy = 225, R = 165, k = R / WAFER.R, ds = chipDies(E.size), hit = chipHits(E.size, CHIP0.gen);
+  let g = '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" class="f5waf"/>';
+  ds.forEach((d, i) => { g += rect(cx + (d[0] - 500) * k, cy + (d[1] - 500) * k, d[2] * k, d[3] * k, hit[i] ? 'f5lost' : 'f5good'); });
+  chipSpecks(CHIP0.gen).forEach(p => { g += '<circle cx="' + (cx + (p[0] - 500) * k).toFixed(1) + '" cy="' + (cy + (p[1] - 500) * k).toFixed(1) + '" r="2.2" class="f5speck"/>'; });
+  const good = hit.filter(h => !h).length;
+  g += tx(cx, cy + R + 30, t('fab.lv.en.diesGood', { g: n(good), n: n(ds.length) }), 'lvl', MID);
+  const x0 = 470, x1 = 770, y0 = 380, y1 = 70, Rmax = 3, X = l => x0 + (x1 - x0) * l, Y = r => y0 - (y0 - y1) * Math.min(1, r / Rmax);
+  const slow = E.dcurve.find(p => !(p.daysPerLayer <= 1.5));
+  if (slow) g += rect(X(slow.load), y1, X(1) - X(slow.load), y0 - y1, 'f5slow') + tx(X(slow.load) - 6, y1 + 18, W('en.slow'), 'lvl bad', END);
+  g += line(x0, y0, x1, y0, 'lvink') + line(x0, y0, x0, y1, 'lvink') + line(x0, Y(1), x1, Y(1), 'lvdim') + tx(x0 + 6, Y(1) - 8, W('en.today'), 'lvl mut');
+  for (const r of [0, 1, 2, 3]) g += tx(x0 - 8, Y(r) + 5, '×' + n(r), 'lvl', END);
+  for (const l of [0, 0.5, 1]) g += tx(X(l), y0 + 22, n(l * 100) + '%', 'lvl', MID);
+  g += '<path d="' + E.dcurve.filter(p => p.ratio <= Rmax).map((p, i) => (i ? 'L' : 'M') + X(p.load).toFixed(1) + ' ' + Y(p.ratio).toFixed(1)).join('') + '" class="lvacc thick"/>';
+  g += '<circle cx="' + X(E.sum.load).toFixed(1) + '" cy="' + Y(E.die.ratio).toFixed(1) + '" r="8" class="lvdot"/>';
+  return svg(g + tx(x1, y0 + 46, W('en.axLoad'), 'lvl', END) + tx(x0 - 40, y1 - 34, W('en.axCost')), W('en.dieAlt')); };
 
 /* ================= Exact: a real line's figures, as sourced ================= */
 const EXA = {
@@ -177,12 +203,65 @@ EXA.model = N => { const F = factsNow() || {}; let g = '<rect width="' + VW + '"
   return svg(g, W('ex.alt')); };
 EXA.set = EXA.concept;
 
+/* ================= Ensemble: fabs around the world, a new fab over years, how often ================= */
+/* a year as its quarter: Q3 2029 (a year is a name here, never grouped by thousands) */
+const quarter = y => { const Y = Math.floor(y + 1e-9); return t('fab.lv.ens.q', { q: Math.min(4, Math.floor((y - Y) * 4) + 1), y: String(Y) }); };
+/* a share as cases of ten, to a tenth where it is not whole: 9.4 in 10 */
+const tenth = v => fmtNum(Math.round(v * 100) / 10, { maximumFractionDigits: 1 });
+const yearAx = (X, y0, a, b) => { let g = ''; for (let y = a; y <= b; y++) g += line(X(y), y0, X(y), y0 + 6, 'lvink') + tx(X(y), y0 + 24, String(y), 'lvl', MID); return g; };
+const ENS = {
+  /* the world's advanced capacity (16/14 nm and below): a hundred squares in 2024 and as projected for 2027 */
+  looks: () => { let g = ''; const cell = 25;
+    SHARES.years.forEach((yr, j) => { const x0 = 70 + j * 360, y0 = 70, tw = SHARES.tw[j], us = SHARES.us[j];
+      for (let i = 0; i < 100; i++) g += rect(x0 + (i % 10) * cell, y0 + Math.floor(i / 10) * cell, cell - 4, cell - 4, i < tw ? 'f5tw' : i < tw + us ? 'f5us' : 'f5rest', 3);
+      g += tx(x0, y0 - 18, t(j ? 'fab.lv.ens.proj' : 'fab.lv.ens.year', { y: String(yr) }), 'lvl big'); });
+    const key = (y, cls, k, i) => rect(70, y - 13, 16, 16, cls, 3) + tx(96, y, t('fab.lv.ens.' + k, { a: n(i === 2 ? restOf(0) : SHARES[k][0]), b: n(i === 2 ? restOf(1) : SHARES[k][1]) }));
+    return svg(g + key(352, 'f5tw', 'tw', 0) + key(378, 'f5us', 'us', 1) + key(404, 'f5rest', 'rest', 2) + tx(70, 440, W('ens.src.shares'), 'lvl mut f5foot'), W('ens.alt')); },
+  /* the days a fab takes from its first digging to its first production, region by region: averages of many fabs */
+  concept: (P) => { const x0 = 230, x1 = 700, Dmax = 1000, X = d => x0 + (x1 - x0) * d / Dmax; let g = '';
+    REGIONS.forEach((R, i) => { const y = 46 + i * 46, on = R.id === P.region;
+      g += tx(x0 - 12, y + 19, W('region.' + R.id), 'lvl' + (on ? ' acc' : ''), END) + rect(x0, y + 4, X(R.days) - x0, 22, on ? 'f5you' : 'f5cap', 3) +
+        line(X(R.days * SPREAD[0]), y + 15, X(R.days * SPREAD[1]), y + 15, 'f5whisk') + tx(x1 + 70, y + 20, n(R.days), 'lvl mono' + (on ? ' acc' : ''), END); });
+    const yb = 46 + REGIONS.length * 46;
+    g += line(X(WORLD.days), 36, X(WORLD.days), yb, 'lvink dash') + tx(X(WORLD.days), yb + 18, t('fab.lv.ens.world', { d: n(WORLD.days) }), 'lvl', MID) +
+      line(X(TARGET.years * 365), 36, X(TARGET.years * 365), yb, 'lvgood dash') + tx(X(TARGET.years * 365) + 6, 30, W('ens.target'), 'lvl good', END);
+    return svg(g + tx(x0, yb + 44, W('ens.axDays'), 'lvl mut') + tx(30, 446, W('ens.src.days'), 'lvl mut f5foot'), W('ens.alt')); },
+  /* your plan over the years: building (its days, the spread assumed), the first wafers (every case a tick), and full
+     output, where how fast it climbs is not known; the challenge's date a wall */
+  mechanism: (P) => { const a = NOW, b = NOW + 8, x0 = 80, x1 = 760, y0 = 360, y1 = 80, X = y => x0 + (x1 - x0) * (y - a) / (b - a), Wmax = Math.max(P.wpm, 20000) * 1.3, Y = w => y0 - (y0 - y1) * w / Wmax;
+    let g = line(x0, y0, x1, y0, 'lvink') + yearAx(X, y0, a, b);
+    const s = P.start, bA = s + P.build[0] / 365.25, bB = s + P.build[1] / 365.25;
+    g += rect(X(s), y0 - 26, X(bA) - X(s), 20, 'f5build', 3) + rect(X(bA), y0 - 26, X(bB) - X(bA), 20, 'f5buildq', 3) + tx(X(s), y0 - 36, t('fab.lv.ens.building', { a: n(P.build[0]), b: n(P.build[1]) }), 'lvl');
+    g += rect(X(P.out[0]), y1, X(P.out[1]) - X(P.out[0]), y0 - 30 - y1, 'fillb');
+    const seen = new Set(); P.cases.forEach(c => { const x = X(c.out).toFixed(0); if (seen.has(x)) return; seen.add(x); g += line(+x, y0 - 4, +x, y0 + 4, 'lvtick'); });
+    g += tx(X(P.out[0]), y1 - 10, t('fab.lv.ens.first', { a: quarter(P.out[0]), b: quarter(P.out[1]) }), 'lvl acc');
+    g += line(X(P.out[1]), Y(P.wpm), x1, Y(P.wpm), 'lvacc thick') + '<path d="M' + X(P.out[0]).toFixed(1) + ' ' + (y0 - 30) + ' L' + X(P.out[1]).toFixed(1) + ' ' + Y(P.wpm).toFixed(1) + '" class="lvink dash f5unk"/>' +
+      tx(x1, Y(P.wpm) - 12, t('fab.lv.ens.full', { n: n(P.wpm) }), 'lvl', END) + tx(x1, Y(P.wpm) + 24, W('ens.climb'), 'lvl mut', END);
+    g += line(X(ENS_GOAL.by), y1 - 30, X(ENS_GOAL.by), y0, 'lvbad') + tx(X(ENS_GOAL.by) - 6, y0 + 46, W('ens.by'), 'lvl bad', END);
+    return svg(g + tx(30, 40, t('fab.lv.ens.cost', { m: n(P.modules), a: n(P.cost[0]), b: n(P.cost[1]), c: n(P.budget[0]), d: n(P.budget[1]) }), 'lvl') + tx(30, 446, W('ens.minimal'), 'lvl mut f5foot'), W('ens.alt')); },
+  /* how often: every case's first wafers, by quarter, in time and in budget, late, or over budget */
+  model: (P) => { const a = Math.floor(P.out[0]), b = Math.max(Math.ceil(P.out[1] + 1e-9), Math.ceil(ENS_GOAL.by)), k = Math.max(1, Math.round((b - a) * 4));
+    const bins = Array.from({ length: k }, () => ({ ok: 0, late: 0, over: 0 }));
+    P.cases.forEach(c => { const i = Math.min(k - 1, Math.floor((c.out - a) * 4)); bins[i][!c.fits ? 'over' : c.late ? 'late' : 'ok']++; });
+    const mx = Math.max(1, ...bins.map(x => x.ok + x.late + x.over)), x0 = 70, x1 = 470, y0 = 370, y1 = 70, bw = (x1 - x0) / k, Y = v => (y0 - y1) * v / mx;
+    let g = line(x0, y0, x1, y0, 'lvink');
+    bins.forEach((B, i) => { let y = y0; for (const [key, cls] of [['ok', 'f5ok'], ['late', 'f5late'], ['over', 'f5over']]) { const h = Y(B[key]); if (h > 0) g += rect(x0 + i * bw + 2, y - h, bw - 4, h, cls, 2); y -= h; } });
+    const Xy = y => x0 + (x1 - x0) * (y - a) / (b - a);
+    for (let q = 0; q <= k; q++) { const y = a + q / 4; if (Math.abs(y - Math.round(y)) < 1e-9) g += tx(Xy(y), y0 + 24, String(Math.round(y)), 'lvl', MID); }
+    if (ENS_GOAL.by > a && ENS_GOAL.by < b) g += line(Xy(ENS_GOAL.by), y1 - 20, Xy(ENS_GOAL.by), y0, 'lvbad') + tx(Xy(ENS_GOAL.by), y1 - 28, W('ens.by'), 'lvl bad', MID);
+    g += tx(510, 120, t('fab.lv.ens.inTen', { n: tenth(P.ok) }), 'lvl big') + tx(510, 148, W('ens.inTenK'), 'lvl mut');
+    const key = (y, cls, k2) => rect(510, y - 13, 16, 16, cls, 3) + tx(536, y, W('ens.k.' + k2));
+    return svg(g + key(220, 'f5ok', 'ok') + key(248, 'f5late', 'late') + key(276, 'f5over', 'over') + tx(x1, y0 + 46, W('ens.axOut'), 'lvl', END) + tx(x0, y1 - 40, t('fab.lv.ens.cases', { n: n(P.cases.length) }), 'lvl mut'), W('ens.alt')); }
+};
+ENS.set = ENS.model;
+
 /* ================= the view ================= */
-const DRAWN = ['principle', 'intuition', 'engineering', 'exact'];
-const START = { layers: PRINCIPLE_START.layers, nines: PRINCIPLE_START.nines, src: 'euv', hp: 20, product: 'phone', print: 'euv', load: 0.85, tools: {}, node: 'n7' };
+const DRAWN = ['principle', 'intuition', 'engineering', 'exact', 'ensemble'];
+const START = { layers: PRINCIPLE_START.layers, nines: PRINCIPLE_START.nines, src: 'euv', hp: 20, product: 'phone', print: 'euv', load: 0.85, tools: {}, die: DIE_START, node: 'n7',
+  region: ENS_START.region, modules: ENS_START.modules, start: ENS_START.start };
 export function createFab5(el) {
   const S = Object.assign({}, START, { tools: {} });
-  let at = { level: 'principle', part: 'looks' }, best = null;
+  let at = { level: 'principle', part: 'looks' }, best = null, bestEns = null;
   el.innerHTML = '<div class="lvv-in"><div class="lvpic"><div class="lvhost"></div><figure class="lvfig" data-lvfig></figure><p class="lvcap" data-lvcap></p></div><aside class="lvside" data-lvside></aside></div>';
   const fig = el.querySelector('[data-lvfig]'), cap = el.querySelector('[data-lvcap]'), side = el.querySelector('[data-lvside]'), host = el.querySelector('.lvhost');
   const pr = () => loopOf(S.layers, perStepOfNines(S.nines));
@@ -191,34 +270,45 @@ export function createFab5(el) {
     const L = fabLine(S.tools, { print: S.print }), layers = PRODUCTS[S.product].layers, c = capacity(L, layers), sum = summary(L, layers, S.load * c);
     /* each group's own capacity, lots a day: the starts over how busy they keep it (u = starts × visits × hours ÷ tools up) */
     const caps = sum.groups.map(g => ({ id: g.id, c: g.u > 0 ? sum.starts / g.u : Infinity })).filter(g => Number.isFinite(g.c));
-    return { L, layers, sum, caps, curve: curve(L, layers, 48, 0.98) };
+    /* the die (what you set): its yield and the cost of a good one, from the chip engine's die model (fabloop.js goodDie) */
+    return { L, layers, sum, caps, curve: curve(L, layers, 48, 0.98), size: S.die, die: goodDie(sum, today(layers), S.die), dcurve: dieCurve(L, layers, S.die, 48) };
   }
+  const ens = () => planOf({ region: S.region, modules: S.modules, start: S.start });
   function picture() {
     const L = at.level, p = at.part;
     if (L === 'principle') return PR[p](pr());
     if (L === 'intuition') return INT[p](li(), S);
     if (L === 'engineering') return ENG[p](eng());
+    if (L === 'ensemble') return ENS[p](ens());
     return EXA[p](nodeOf(S.node));
   }
   const pct = v => n(v * 100) + '%';
-  const dialVal = k => k === 'layers' ? n(S.layers) : k === 'nines' ? pctOf(perStepOfNines(S.nines)) + '%' : k === 'hp' ? rough(S.hp) + ' nm' : k === 'load' ? pct(S.load) : '';
-  const DIALS = { principle: [['layers', 1, 120, 1], ['nines', 1.5, 5, 0.05]], intuition: [['src'], ['hp', 8, 80, 1]], engineering: [['product'], ['print'], ['load', 0.3, 0.98, 0.01], ['tool']], exact: [['node']] };
-  const OPTS = { src: SRC, product: Object.keys(PRODUCTS), print: ['duv', 'euv', 'highna'], node: NODES.map(x => x.id) };
+  const dialVal = k => k === 'layers' ? n(S.layers) : k === 'nines' ? pctOf(perStepOfNines(S.nines)) + '%' : k === 'hp' ? rough(S.hp) + ' nm' : k === 'load' ? pct(S.load) : k === 'modules' ? n(S.modules) : k === 'start' ? String(S.start) : '';
+  const DIALS = { principle: [['layers', 1, 120, 1], ['nines', 1.5, 5, 0.05]], intuition: [['src'], ['hp', 8, 80, 1]], engineering: [['product'], ['print'], ['load', 0.3, 0.98, 0.01], ['tool'], ['die']], exact: [['node']],
+    ensemble: [['region'], ['modules', LIMITS.modules[0], LIMITS.modules[1], 1], ['start', LIMITS.start[0], LIMITS.start[1], 1]] };
+  const OPTS = { src: SRC, product: Object.keys(PRODUCTS), print: ['duv', 'euv', 'highna'], node: NODES.map(x => x.id), die: DIE_SIZES, region: REGIONS.map(r => r.id) };
+  const optName = (k, v) => k === 'die' ? t('fab.lv.die', { mm: n(SIDES[v]) }) : W(k + '.' + v);
+  const NUMERIC = ['die'];
   function dialsHtml() {
     return '<div class="lvdials">' + DIALS[at.level].map(([k, a, b, st]) => {
       const lab = '<span class="lvdk">' + esc(W('dial.' + k)) + '</span>';
       if (k === 'tool') { const s = eng().sum;
         return '<div class="lvdial">' + lab + '<span class="lvchips"><button type="button" class="lvc" data-f5tool>' + esc(t('fab.lv.en.addTool', { g: W('g.' + s.bottleneck) })) + '</button>' + (Object.keys(S.tools).length ? '<button type="button" class="lvc" data-f5reset>' + esc(W('en.resetTools')) + '</button>' : '') + '</span></div>'; }
       if (a != null) return '<label class="lvdial">' + lab + '<span class="lvdv" data-f5v="' + k + '">' + esc(dialVal(k)) + '</span><input type="range" min="' + a + '" max="' + b + '" step="' + st + '" value="' + S[k] + '" data-f5k="' + k + '"></label>';
-      return '<div class="lvdial">' + lab + '<span class="lvchips" role="group" aria-label="' + esc(W('dial.' + k)) + '">' + OPTS[k].map(v => '<button type="button" class="lvc" data-f5k="' + k + '" data-f5o="' + v + '" aria-pressed="' + (v === S[k]) + '">' + esc(W(k + '.' + v)) + '</button>').join('') + '</span></div>';
+      return '<div class="lvdial">' + lab + '<span class="lvchips" role="group" aria-label="' + esc(W('dial.' + k)) + '">' + OPTS[k].map(v => '<button type="button" class="lvc" data-f5k="' + k + '" data-f5o="' + v + '" aria-pressed="' + (v === S[k]) + '">' + esc(optName(k, v)) + '</button>').join('') + '</span></div>';
     }).join('') + '</div>';
   }
   const dd = (k, v) => '<div><dt>' + esc(W(k)) + '</dt><dd>' + esc(v) + '</dd></div>';
   function readHtml() {
     if (at.level === 'principle') { const P = pr(); return '<dl class="lvread">' + dd('r.steps', n(P.steps)) + dd('r.yield', pctOf(P.yield) + '%') + dd('r.half', Number.isFinite(P.half) ? n(P.half) : '∞') + '</dl>'; }
     if (at.level === 'intuition') { const r = li(); return '<dl class="lvread">' + dd('r.light', rough(r.lam) + ' nm') + dd('r.line', rough(r.hp) + ' nm') + dd('r.prints', W('in.verdict.' + r.status)) + '</dl><p class="lvtool">' + esc(W('in.roughNote')) + '</p>'; }
-    if (at.level === 'engineering') { const s = eng().sum, ok = Number.isFinite(s.daysPerLayer);
-      return '<dl class="lvread">' + dd('r.out', sig(s.outWafers, 2)) + dd('r.perLayer', ok ? t('fab.lv.en.days', { d: sig(s.daysPerLayer, 2) }) : '∞') + dd('r.xf', ok ? '×' + sig(s.xFactor, 2) : '∞') + dd('r.wall', W('g.' + s.bottleneck)) + '</dl><p class="lvtool">' + esc(W('en.model')) + '</p>'; }
+    if (at.level === 'engineering') { const E = eng(), s = E.sum, ok = Number.isFinite(s.daysPerLayer);
+      return '<dl class="lvread">' + dd('r.out', sig(s.outWafers, 2)) + dd('r.perLayer', ok ? t('fab.lv.en.days', { d: sig(s.daysPerLayer, 2) }) : '∞') + dd('r.xf', ok ? '×' + sig(s.xFactor, 2) : '∞') + dd('r.wall', W('g.' + s.bottleneck)) +
+        (at.part === 'set' ? dd('r.dieYield', pctOf(E.die.yield) + '%') + dd('r.goodDie', t('fab.lv.en.cost', { x: sig(E.die.ratio, 2), usd: sig(E.die.usd, 2) })) : '') +
+        '</dl><p class="lvtool">' + esc(W(at.part === 'set' ? 'en.dieModel' : 'en.model')) + '</p>'; }
+    if (at.level === 'ensemble') { const P = ens();
+      return '<dl class="lvread">' + dd('ens.r.ok', t('fab.lv.ens.inTen', { n: tenth(P.ok) })) + dd('ens.r.out', quarter(P.out[0]) + ' – ' + quarter(P.out[1])) + dd('ens.r.wpm', n(P.wpm)) +
+        dd('ens.r.cost', t('fab.lv.ens.bn', { a: n(P.cost[0]), b: n(P.cost[1]) })) + dd('ens.r.budget', t('fab.lv.ens.bn', { a: n(P.budget[0]), b: n(P.budget[1]) })) + '</dl><p class="lvtool">' + esc(W('ens.model')) + '</p><p class="lvtool">' + esc(W('ens.sources')) + '</p>'; }
     return '<div class="f5cannot"><p class="kicker">' + esc(W('ex.cannotK')) + '</p><p class="small">' + esc(W('ex.cannot')) + '</p></div>';
   }
   /* the challenge comes first where the level has one, judged by the level's own model; your best kept */
@@ -230,6 +320,10 @@ export function createFab5(el) {
       if (ok && (best == null || s.outWafers > best + 1e-9)) best = s.outWafers;
       return '<div class="lvch' + (ok ? ' ok' : '') + '"><p class="kicker">' + esc(W('chK')) + '</p><p class="lvcht">' + esc(W('en.chT')) + '</p><p class="small">' +
         esc(ok ? t('fab.lv.en.chYes', { n: sig(s.outWafers, 2) }) : W('en.chNo')) + (best != null ? ' ' + esc(t('fab.lv.en.chBest', { n: sig(best, 2) })) : '') + '</p></div>'; }
+    if (at.level === 'ensemble') { const P = ens(), ok = ensPasses(P);
+      if (ok && (bestEns == null || P.wpm > bestEns)) bestEns = P.wpm;
+      return '<div class="lvch' + (ok ? ' ok' : '') + '"><p class="kicker">' + esc(W('chK')) + '</p><p class="lvcht">' + esc(W('ens.chT')) + '</p><p class="small">' +
+        esc(t(ok ? 'fab.lv.ens.chYes' : 'fab.lv.ens.chNo', { n: n(P.wpm), k: tenth(P.ok) })) + (bestEns != null ? ' ' + esc(t('fab.lv.ens.chBest', { n: n(bestEns) })) : '') + '</p></div>'; }
     return '';
   }
   function sideHtml() {
@@ -239,7 +333,7 @@ export function createFab5(el) {
       '<p class="lvgoal">' + esc(t('fid.grid.v.goal', { goal: t(L.goal), gives: t(L.gives) })) + '</p>' +
       '<p class="lvjudge"><span>' + esc(t('fid.grid.v.judge')) + '</span> ' + esc(W(at.level + '.judge')) + '</p>' + challengeHtml() +
       '<nav class="lvparts" aria-label="' + esc(t('fid.grid.v.parts')) + '">' + PARTS.map(P => '<a href="' + esc(levelAddress('fab', at.level, P.id)) + '"' + (P.id === at.part ? ' aria-current="page"' : '') + '>' + esc(t(P.name)) + '</a>').join('') + '</nav>' +
-      '<p class="lvwords">' + esc(W(at.level + '.' + at.part)) + '</p>' + readHtml() + dialsHtml() +
+      '<p class="lvwords">' + esc(W(at.level + '.' + at.part)) + (at.level === 'engineering' && at.part === 'set' ? ' ' + esc(W('en.setDie')) : '') + '</p>' + readHtml() + dialsHtml() +
       (near.length ? '<p class="lvnear small">' + esc(t('fid.grid.v.near')) + ' ' + near.map(a => '<a href="' + esc(a) + '">' + esc(W('near.' + a.replace(/[^a-z]+/g, ''))) + '</a>').join(' · ') + '</p>' : '');
   }
   function draw(all) {
@@ -247,14 +341,14 @@ export function createFab5(el) {
     cap.textContent = W(at.level + '.cap');
     if (all) { side.innerHTML = sideHtml(); host.innerHTML = stripHtml({ thing: 'fab', level: at.level, part: at.part }); return; }
     /* a dial moved: the picture, the readouts, the challenge and the dial's own value; the dial keeps its hand */
-    const r = side.querySelector('.lvread, .f5cannot'); if (r) { const w = document.createElement('div'); w.innerHTML = readHtml(); r.nextElementSibling && r.nextElementSibling.classList.contains('lvtool') && r.nextElementSibling.remove(); r.replaceWith(...w.childNodes); }
+    const r = side.querySelector('.lvread, .f5cannot'); if (r) { const w = document.createElement('div'); w.innerHTML = readHtml(); while (r.nextElementSibling && r.nextElementSibling.classList.contains('lvtool')) r.nextElementSibling.remove(); r.replaceWith(...w.childNodes); }
     const c = side.querySelector('.lvch'); if (c) c.outerHTML = challengeHtml();
     side.querySelectorAll('[data-f5v]').forEach(v => { v.textContent = dialVal(v.dataset.f5v); });
   }
   side.addEventListener('input', e => { const i = e.target.closest('input[data-f5k]'); if (!i) return; S[i.dataset.f5k] = +i.value; draw(false); });
   side.addEventListener('click', e => {
     const b = e.target.closest('button[data-f5k]');
-    if (b) { S[b.dataset.f5k] = b.dataset.f5o; return draw(true); }
+    if (b) { S[b.dataset.f5k] = NUMERIC.includes(b.dataset.f5k) ? +b.dataset.f5o : b.dataset.f5o; return draw(true); }
     if (e.target.closest('[data-f5tool]')) { const s = eng().sum, L = fabLine(S.tools, { print: S.print }); S.tools[s.bottleneck] = L.find(g => g.id === s.bottleneck).tools + 1; return draw(true); }
     if (e.target.closest('[data-f5reset]')) { S.tools = {}; return draw(true); }
   });
