@@ -1,0 +1,147 @@
+/* levelstrip.css: the level strip on the thing (src/v2/levelstrip.js, #876), on any view that shows a cell of the grid
+   of levels, and the level view itself (#/level/<thing>/<level>/<part>, src/v2/levels/view.js). Loaded with the first
+   strip or the view, never with the first page */
+
+/* ---- the strip ---- */
+.lvhost { pointer-events: none; }
+.lvstrip { pointer-events: auto; display: flex; align-items: center; gap: 6px; padding: 5px 6px 5px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: var(--shadow); max-width: 100%; }
+.lvstrip .lvk { font: 600 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-right: 4px; white-space: nowrap; }
+.lvstrip ol { display: flex; gap: 2px; margin: 0; padding: 0; list-style: none; min-width: 0; }
+.lvstrip li { display: flex; min-width: 0; }
+.lvstrip a, .lvstrip .lvopen { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; text-decoration: none; color: var(--ink); font: 600 14px/1 var(--sans); white-space: nowrap; border: 1px solid transparent; }
+.lvstrip a:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.lvstrip a:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.lvstrip .lvn { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; font: 700 10.5px/1 var(--mono); color: var(--muted); border: 1px solid var(--line); flex: none; }
+.lvstrip a.lvon { background: var(--accent); color: var(--accent-ink); }
+.lvstrip a.lvon .lvn { color: var(--accent-ink); border-color: color-mix(in srgb, var(--accent-ink) 45%, transparent); }
+.lvstrip .lvopen { color: var(--muted); border: 1px dashed var(--line); cursor: help; }
+/* on a view's frame: over the top of the picture, at its right, clear of where you are and of the side panel; while
+   a lab has the stage, beside where you are, without its kicker and numbers */
+.lvstrip .lvstep { display: none; }
+section.f2 > .lvhost { position: absolute; z-index: 13; top: 84px; right: 16px; max-width: calc(100% - 28px); }
+section.f2:is(.f2side, .f2stage) > .lvhost { right: calc(var(--f2-sr, 472px) + 8px); }
+section.f2.f2stage .lvstrip :is(.lvk, .lvn) { display: none; }
+section.f2.f2stage .lvstrip :is(a, .lvopen) { padding: 7px 9px; font-size: 13px; }
+
+/* ---- the level view ---- */
+.lvv { position: absolute; inset: 0; z-index: 11; background: var(--bg); color: var(--ink); font: 15px/1.45 var(--sans); }
+.lvv[hidden] { display: none !important; }
+.lvv-in { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) 400px; padding-top: 72px; }
+.lvpic { position: relative; display: flex; flex-direction: column; align-items: center; min-height: 0; padding: 12px 20px 16px 28px; }
+.lvpic > .lvhost { flex: none; margin: 4px 0 8px; }
+.lvfig { flex: 1; min-height: 0; width: 100%; margin: 0; display: flex; align-items: center; justify-content: center; }
+.lvsvg { width: 100%; height: 100%; max-height: 100%; }
+.lvcap { flex: none; margin: 6px 0 0; max-width: 72ch; text-align: center; font-size: 13.5px; color: var(--muted); }
+.lvwait { color: var(--muted); }
+.lvside { min-height: 0; overflow-y: auto; margin: 8px 14px 14px 0; padding: 20px 22px 24px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); }
+.lvside .lvt { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 4px 0 6px; font: 700 26px/1.15 var(--serif); }
+.lvgoal { margin: 0 0 4px; color: var(--muted); font-size: 14px; }
+.lvjudge { margin: 0 0 12px; font-weight: 700; }
+.lvjudge span { font: 600 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-right: 4px; }
+.lvparts { display: flex; flex-wrap: wrap; gap: 2px; margin: 12px 0 10px; padding: 4px; border-radius: 12px; background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.lvparts a { flex: 1 1 auto; text-align: center; padding: 7px 5px; border-radius: 9px; text-decoration: none; font: 600 13.5px/1.1 var(--sans); color: var(--muted); white-space: nowrap; }
+.lvparts a:hover { color: var(--ink); }
+.lvparts a[aria-current] { background: var(--panel-solid); color: var(--ink); box-shadow: 0 1px 6px rgba(0, 0, 0, .18); }
+.lvwords { margin: 4px 0 12px; }
+.lvread { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 0 0 12px; }
+.lvread div { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); }
+.lvread dt { font-size: 12px; color: var(--muted); }
+.lvread dd { margin: 2px 0 0; font: 600 15px/1.3 var(--mono); }
+.lvtool { margin: -4px 0 12px; font-size: 12.5px; color: var(--muted); }
+.lvdials { display: grid; gap: 10px; margin: 4px 0 14px; }
+.lvdial { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 10px; }
+.lvdial input[type=range] { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); }
+.lvdial.guess input[type=range] { accent-color: var(--warm); opacity: .8; }
+.lvdk { font-size: 13.5px; font-weight: 600; }
+.lvguess { font: italic 400 12px var(--sans); color: var(--warm); }
+.lvdv { font: 500 13px var(--mono); color: var(--muted); }
+.lvchips { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px; }
+.lvc { padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); background: transparent; font: 600 12.5px/1.2 var(--mono); cursor: pointer; }
+.lvc[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.lvch { margin: 0 0 12px; padding: 12px 14px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--warm) 55%, transparent); background: color-mix(in srgb, var(--warm) 9%, transparent); }
+.lvch.ok { border-color: color-mix(in srgb, var(--good) 60%, transparent); background: color-mix(in srgb, var(--good) 9%, transparent); }
+.lvch p { margin: 0; }
+.lvcht { margin: 4px 0 4px !important; font-weight: 700; }
+.lvclimb { margin: 6px 0 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+.lvclimb ol { margin: 8px 0 6px; padding: 0; list-style: none; display: grid; gap: 4px; }
+.lvclimb li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 10px; border-radius: 9px; font-size: 13.5px; border-left: 3px solid var(--line); }
+.lvclimb li a { text-decoration: none; }
+.lvclimb li a:hover { text-decoration: underline; }
+.lvclimb li span { flex: none; font: 600 11.5px var(--mono); color: var(--muted); }
+.lvclimb li.yes { border-left-color: var(--good); }
+.lvclimb li.no { border-left-color: var(--bad); }
+.lvclimb li.open { border-left-style: dashed; }
+.lvclimb li.at { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.lvnear { margin: 8px 0 0; color: var(--muted); }
+
+/* the drawings, one language: ink, one accent, warm for what moves, good and bad for verdicts */
+.lvsvg text { font-family: var(--sans); }
+.lvl { fill: var(--ink); font-size: 15px; }
+.lvl.mut { fill: var(--muted); font-size: 13.5px; }
+.lvl.acc { fill: var(--accent); font-weight: 600; }
+.lvl.big { font-size: 21px; font-weight: 700; }
+.lvl.mono { font-family: var(--mono); font-size: 12.5px; }
+.lvl.mono.big { font-size: 19px; }
+.lvl.bad { fill: var(--bad); font-weight: 600; }
+.lvl.good { fill: var(--good); font-weight: 600; }
+.lvl.diffk { fill: var(--good); }
+.lvl.polyk { fill: var(--bad); }
+.lvink { stroke: var(--ink); stroke-width: 1.5; fill: none; }
+.lvacc { stroke: var(--accent); stroke-width: 2; fill: none; }
+.thick { stroke-width: 4; stroke-linecap: round; }
+.dash { stroke-dasharray: 7 6; }
+.fillb { fill: color-mix(in srgb, var(--accent) 16%, transparent); }
+.lvsea { fill: color-mix(in srgb, var(--accent) 22%, transparent); }
+.lvel { fill: var(--accent); }
+.lvel.on { fill: var(--warm); }
+.lvtick { stroke: var(--warm); stroke-width: 2; }
+.lvgrid { stroke: var(--line); stroke-width: 1; }
+.lvdot { fill: var(--warm); stroke: var(--bg); stroke-width: 2; }
+.lvcanvas { fill: color-mix(in srgb, var(--panel-solid) 70%, transparent); }
+.lvdiff { fill: color-mix(in srgb, var(--good) 28%, transparent); stroke: var(--good); stroke-width: 1.5; }
+.lvpoly { fill: color-mix(in srgb, var(--bad) 40%, transparent); stroke: var(--bad); stroke-width: 1.5; }
+.lvdim { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 4; }
+.lvcurve { stroke: var(--muted); stroke-width: 1.6; fill: none; opacity: .75; }
+.lvcurve.on { stroke: var(--accent); stroke-width: 3; opacity: 1; }
+.lvcurve.c1, .lvl.c1 { stroke: var(--good); }
+.lvcurve.c2, .lvl.c2 { stroke: var(--bad); }
+.lvcurve.c3, .lvl.c3 { stroke: var(--warm); }
+.lvcurve.c4 { stroke: color-mix(in srgb, var(--ink) 60%, transparent); }
+.lvl.c0 { fill: var(--accent); } .lvl.c1 { fill: var(--good); stroke: none; } .lvl.c2 { fill: var(--bad); stroke: none; } .lvl.c3 { fill: var(--warm); stroke: none; }
+.lvchip.ok { fill: color-mix(in srgb, var(--good) 75%, transparent); }
+.lvchip.worn { fill: var(--warm); }
+.lvchip.dead { fill: var(--bad); }
+.lvbad { stroke: var(--bad); stroke-width: 2; }
+.lvgood { stroke: var(--good); stroke-width: 2; fill: none; }
+.lvwear { stroke: var(--muted); stroke-width: 1.2; fill: none; stroke-dasharray: 2 4; opacity: .6; }
+.lvwear.worn { stroke: var(--warm); opacity: .9; }
+
+/* ---- a phone (docs/PHONE.md): the picture, the strip under it, then the parts and what you set, one column ---- */
+@media (max-width: 760px) {
+  /* a frame's strip: the level held alone, a step down and up beside it, under the bar at the right (clear of where you
+     are and the joule) */
+  section.f2 > .lvhost, section.f2:is(.f2side, .f2stage) > .lvhost { top: 112px; right: 10px; }
+  /* while a lab has the stage, at the foot of its instrument, just above the sheet (--f2-sheet, src/v2/frame2.js) */
+  section.f2.f2stage > .lvhost { top: calc(var(--f2-sheet, 600px) - 48px); }
+  section.f2 .lvstrip { padding: 3px; gap: 0; }
+  section.f2 .lvstrip li:not(:has(.lvon)) { display: none; }
+  section.f2 .lvstrip .lvstep { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; text-decoration: none; font: 700 18px/1 var(--sans); color: var(--ink); }
+  section.f2 .lvstrip span.lvstep { color: var(--line); }
+  section.f2 .lvstrip .lvprev { order: -1; }
+  section.f2 .lvstrip a.lvon { padding: 7px 12px; }
+  .lvstrip { padding: 4px; gap: 2px; }
+  .lvstrip .lvk { display: none; }
+  .lvstrip a, .lvstrip .lvopen { padding: 7px 6px; font-size: 12px; gap: 0; }
+  .lvstrip .lvn { display: none; }
+  .lvv { overflow-y: auto; }
+  .lvv-in { position: static; display: block; padding-top: 64px; }
+  .lvpic { padding: 4px 8px 6px; }
+  .lvfig { height: auto; }
+  .lvsvg { height: auto; }
+  .lvpic > .lvhost { order: 2; margin: 6px 0 0; max-width: 100%; }
+  .lvcap { order: 3; }
+  .lvside { margin: 8px 10px 16px; padding: 16px 16px 20px; }
+  .lvside .lvt { font-size: 22px; }
+  /* the drawings scale down whole: their words are drawn larger, so they read at a phone's width */
+  .lvl { font-size: 23px; } .lvl.mut { font-size: 21px; } .lvl.big { font-size: 27px; } .lvl.mono { font-size: 19px; } .lvl.mono.big { font-size: 24px; }
+}

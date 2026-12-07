@@ -239,6 +239,9 @@ export function attach(host, api, o, x) {
     if (e.target.closest('[data-mode]')) { open = false; update(); }
   }, alive);
   update();
+  /* the level strip on the thing, where the view shows a cell of the grid of levels (#876): loaded with the first
+     frame worn, never with the first page */
+  import('./levelstrip.js').then(m => { if (now()) m.mount(host); }).catch(() => { /* the view stands without it */ });
 }
 
 /* ---- a phone (#275): the sheet at three heights, the notices in it, and the bar's log beside the loop ----

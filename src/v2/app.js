@@ -32,10 +32,10 @@ export function start() {
   /* each view's glue (src/v2/glue/) loads when its view first opens, after the glue it builds on, with its areas' words
      (src/core/i18n.js; the first page needs only core); its moves load it, then run; hiding a view never opened does
      nothing. Then the other areas' words load when idle */
-  const GLUE = {'island': [], 'frame': [], 'flights': ['frame'], 'studio': ['frame'], 'chip': ['frame'], 'flat': ['frame'], 'supply': ['flat'], 'board': ['frame'], 'pages': ['frame'], 'stack': ['frame']}, glueP = {};
-  const WORDS = { island: ['atlas', 'place', 'design', 'pages', 'shared'], frame: ['atlas', 'place', 'design', 'pages', 'shared'], pages: ['pages', 'hold'], stack: ['stack', 'labs'], studio: ['studio', 'labs'] };
+  const GLUE = {'island': [], 'frame': [], 'flights': ['frame'], 'studio': ['frame'], 'chip': ['frame'], 'flat': ['frame'], 'supply': ['flat'], 'board': ['frame'], 'pages': ['frame'], 'stack': ['frame'], 'levels': ['frame']}, glueP = {};
+  const WORDS = { island: ['atlas', 'place', 'design', 'pages', 'shared'], frame: ['atlas', 'place', 'design', 'pages', 'shared'], pages: ['pages', 'hold'], stack: ['stack', 'labs'], studio: ['studio', 'labs'], levels: ['atlas'] };
   /* and the styles of its view (src/core/styles.js): the frame's with the frame, each view's own with its glue */
-  const STYLES = { island: ['frame', 'island'], frame: ['frame'], studio: ['studio', 'modelcard'], flat: ['flat'], supply: ['supply'], pages: ['pages'], stack: ['stack'] };
+  const STYLES = { island: ['frame', 'island'], frame: ['frame'], studio: ['studio', 'modelcard'], flat: ['flat'], supply: ['supply'], pages: ['pages'], stack: ['stack'], levels: ['levelstrip'] };
   const glue = k => glueP[k] || (glueP[k] = Promise.all(GLUE[k].map(glue).concat(needWords(...(WORDS[k] || [])), needStyles(...(STYLES[k] || [])), beyond())).then(() => import('./glue/' + k + '.js')).then(m => { m.create(); afterPaint(() => { if (preloadOk()) needAllWords(); }); }));
   /* every route has a number (route): a view's move or tail that waited for its code stands aside if it changed (#365) */
   V.routeN = 0; const waits = (k, names, view) => names.forEach(n => { V[n] = (...a) => { const r = V.routeN; return glue(k).then(() => (view && r !== V.routeN ? null : V[n](...a))); }; });
@@ -56,6 +56,7 @@ export function start() {
   waits('board', ['ensureBoard']); waits('board', ['showBoard'], true);
   V.hideBoard = () => {};
   waits('stack', ['showStack'], true);
+  waits('levels', ['showLevel'], true);
   waits('pages', ['showPage', 'showRead', 'showMachines', 'showWorld', 'showEcosystem', 'showWhatif', 'askStop'], true);
   V.leaveWhatif = () => {};
   Object.assign(V, { hideSeam, crossed, arrive, islandState, hud, foldHero, chCard, designCard, kept, won, toast, hideAll, enter });
@@ -463,6 +464,7 @@ export function start() {
     if (k === 'blueprint') return showBlueprint();
     if (k === 'q') return showQ(parts[1]);
     if (k === 'stack') return V.showStack(parts[1]);
+    if (k === 'level') return V.showLevel(parts[1], parts[2], parts[3]);
     if (k === 'studio') return V.showStudio(parts[1], from);
     if (k === 'fab') return V.showFab(parts[1], parts[2], from);
     if (k === 'board') return V.showBoard();

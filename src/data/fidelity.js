@@ -26,6 +26,7 @@
      FRONTS   a front drawn beside a machine (src/v2/machines.js);
      GUESSES  figures a model leans on that no fact backs yet, each by its engine and where it is set: a guess until a
               fact in src/data/facts.json replaces it;
+     GRID     each level of a thing the level view draws (src/data/levels.js), by thing and level;
      EFFECTS  the architecture engine's fork options (src/engines/arch.js EFFECT, by gene.option) whose trait effects
               an engine computes; every other option's are a guess (arch.js effectFid).
    A machine's claims carry their mark beside their status (src/data/inventions.js, liquid.js, fabs.js): fid says how
@@ -286,3 +287,11 @@ export const ADC_GUESSES = {
    shape's energy and ruggedness are the tiers lab's model (src/engines/tiers.js stackShape, #482), read since season 2;
    every other option's are the architecture engine's own choices, a guess */
 export const EFFECTS = { 'shape.stack': C('tiers') };
+/* the cells of the grid of levels the level view draws (#876, src/data/levels.js, src/v2/levels/view.js), one mark a
+   level: Principle the closed form, (kT/q)·ln 10 (the switch engine's swingLimit); Exact SkyWater's own models run in
+   ngspice ahead of time and looked up (a real tool's figures, sourced; not run here, so never checked here); Ensemble
+   an idea drawn, however much it computes: its wear is a guess and its chip-to-chip spread an assumption (the corners
+   three spreads out), with the copy-to-copy spread from ngspice beside them */
+export const GRID = {
+  transistor: { principle: C('switch'), exact: { f: 'figures', fact: 'sky130-nfet-ngspice' }, ensemble: { f: 'idea', fact: 'sky130-nfet-mismatch' } }
+};
