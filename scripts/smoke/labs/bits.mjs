@@ -19,4 +19,13 @@ export default async ({ fp, adr, inDo, playLab, problems, tag }) => {
     .catch(() => problems.push(tag + ': tapping places during a trip starts more than one loop'));
   await fp.waitForFunction(() => { const p = document.querySelector('.player[data-ch="chef"]'); return !!p && +(p.parentElement.dataset.loops || 0) === 0 && (window.__mbLoops || 0) <= 1; }, null, { timeout: 30000, polling: 500 })
     .catch(() => problems.push(tag + ': the trip\'s loop does not stop, or more than one ran'));
+  /* a refused keep draws the form again with the name and the GitHub name typed in it (#1011): serve a plan, sign it with a
+     name and a GitHub name the ledger refuses, and the fields still hold what was typed */
+  await fp.waitForFunction(() => { const P = '.player[data-ch="chef"] ', c = q => { const b = document.querySelector(q); if (b) b.click(); }, f = document.querySelector(P + '.mbkeep');
+    if (!document.querySelector(P + '[data-mb-tab="chef"][aria-pressed="true"]')) { c(P + '[data-mb-tab="chef"]'); return false; }
+    if (!f) { if (!document.querySelector(P + '[data-mb-serve][disabled]')) c(P + '[data-mb-serve]'); return false; }
+    const n = f.querySelector('[data-sign]'), g = f.querySelector('[data-gh]'), set = (i, v) => { i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); };
+    if (!f.querySelector('.bad')) { set(n, 'Smoke'); set(g, 'not a name!'); c(P + '[data-mb-keep]'); return false; }
+    return n.value === 'Smoke' && g.value === 'not a name!'; }, null, { timeout: 60000, polling: 1500 })
+    .catch(() => problems.push(tag + ': a refused keep empties the name typed in the chef\'s keep form'));
 };

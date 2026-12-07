@@ -215,7 +215,7 @@ export default function lab(L) {
     h += '<p class="small mbprog">' + esc(t('mb.progress', { n: MB.TO_WIN.filter(id => C.cleared[id]).length, of: MB.TO_WIN.length })) + (cleared ? ' · ' + esc(t('mb.cleared')) : '') + '</p>';
     h += curve(Lv, K);
     /* keep this attempt in the ledger: after serving, signed, checked by the engine */
-    if (served && !view.serving) h += view.slip && draftOf(S, view.slip) ? slipHtml(S, view.slip) : '<div class="keep mbkeep"><p class="small muted">' + esc(t('mb.keep.lead')) + '</p>' + signHtml(S) + (view.no ? '<p class="small bad">' + esc(view.no) + '</p>' : '') + '<button type="button" class="btn" data-mb-keep>' + esc(t('mb.keep')) + '</button></div>';
+    if (served && !view.serving) h += view.slip && draftOf(S, view.slip) ? slipHtml(S, view.slip) : '<div class="keep mbkeep"><p class="small muted">' + esc(t('mb.keep.lead')) + '</p>' + signHtml(view.sign ? Object.assign({}, S, { name: view.sign.by, github: view.sign.github }) : S, view.sign && view.sign.made) + (view.no ? '<p class="small bad">' + esc(view.no) + '</p>' : '') + '<button type="button" class="btn" data-mb-keep>' + esc(t('mb.keep')) + '</button></div>';
     return h + '<p class="small muted">' + esc(t('mb.k.note')) + '</p>' + doneNote() + reward();
   }
   function finish() {
@@ -253,8 +253,9 @@ export default function lab(L) {
       if (q('[data-mb-serve]')) { if (!view.serving) serve(); return true; }
       if (q('[data-mb-all]')) { view.all = !view.all; draw(); return true; }
       if (q('[data-mb-keep]')) {
-        const k = keep(S, { kind: 'try', chef: C.at, plan: MB.normalPlan(C.plans[C.at] || {}), words: '' }, 'chef ' + C.at, signOf(el.querySelector('.mbkeep') || el));
-        view.no = k.ok ? null : refusal(k.r); if (k.ok) { view.slip = k.e.id; save(); L.ctx.kept && L.ctx.kept(k.e); }
+        const sign = signOf(el.querySelector('.mbkeep') || el), k = keep(S, { kind: 'try', chef: C.at, plan: MB.normalPlan(C.plans[C.at] || {}), words: '' }, 'chef ' + C.at, sign);
+        /* a refusal draws the form again with the name typed in it, never empty (#998) */
+        view.no = k.ok ? null : refusal(k.r); view.sign = k.ok ? null : sign; if (k.ok) { view.slip = k.e.id; save(); L.ctx.kept && L.ctx.kept(k.e); }
         draw(); show('.slip, .mbkeep'); return true;
       }
       if (slipClick(e, S, redraw => { save(); if (redraw) { view.slip = null; draw(); } })) return true;
