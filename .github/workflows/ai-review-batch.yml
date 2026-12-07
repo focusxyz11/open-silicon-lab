@@ -3,8 +3,10 @@ name: AI · review each batch
 # After a batch ("Train ...") merges to main, an independent check against the lab's standards.
 # Read-only on code; files task issues for real problems.
 on:
-  push:
+  workflow_run:            # the action does not accept push events; start after main's CI instead
+    workflows: ['Test and deploy']
     branches: [main]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -15,11 +17,12 @@ permissions:
 
 jobs:
   review:
-    if: github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, 'Train')
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success' && startsWith(github.event.workflow_run.head_commit.message, 'Train'))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           fetch-depth: 2
       - uses: anthropics/claude-code-action@v1
         env:
@@ -28,12 +31,12 @@ jobs:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           claude_args: --model claude-haiku-5-5 --max-turns 12 --allowedTools "Read,Glob,Grep,Bash(git diff:*),Bash(git log:*),Bash(gh issue create:*),Bash(gh issue list:*)"
           prompt: |
-            You review one merged batch of Open Silicon Lab (${{ github.repository }}), commit ${{ github.sha }}.
+            You review one merged batch of Open Silicon Lab (${{ github.repository }}), commit ${{ github.event.workflow_run.head_sha || github.sha }}.
             Read CLAUDE.md (principles, quality bars) and docs/CONCEPT.md §10. Then read `git diff HEAD~1 HEAD`.
             Check only real problems against the lab's standards: a number with no source or a guess not marked as one,
             a connection or rule the lab invented, explanation placed before the challenge, text in a small corner
             window or side panel, duplicated content, a new page or system where a connection would do, broken words.
             Ignore style nitpicks. For each real problem (at most 3), first check `gh issue list` for a duplicate, then
             open one issue: title "[Task] <problem>", labels task and size:small (or size:medium), body with Touches,
-            What and why (quote the file and line), Done when, and "Found by the batch review of ${{ github.sha }}".
+            What and why (quote the file and line), Done when, and "Found by the batch review of ${{ github.event.workflow_run.head_sha || github.sha }}".
             If you find nothing real, open nothing. Never edit code.
