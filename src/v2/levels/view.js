@@ -1,12 +1,14 @@
 /* The level view (#876, #/level/<thing>/<level>/<part>, docs/ONE-WORLD.md §4): the cells of the grid no other view
-   draws yet. For the transistor: Principle (an energy hill, no chip), Exact (SkyWater's 130 nm kit, run ahead in
-   ngspice) and Ensemble (a chip's worth of copies, the worst deciding). Intuition and Engineering live where they were
-   (the dive's switch, Invent a transistor) and the level strip leads there.
+   draws yet. For the transistor: Principle (an energy hill, no chip), Intuition's model and what you set there (a toy,
+   larger than life, #1009), Exact (SkyWater's 130 nm kit, run ahead in ngspice) and Ensemble (a chip's worth of copies,
+   the worst deciding). Intuition's other parts and Engineering live where they were (the dive's switch, Invent a
+   transistor) and the level strip and the parts lead there.
 
    One level is one view, one goal, one judge: the object stays in the middle and the level strip on it; the side
    holds the five parts (the part you hold is in the address), what you set, and the readouts at the level's fidelity.
    What you set carries between the levels that share it (the temperature, the size), each at its own fidelity: Exact
-   snaps to the runs it has. Engines compute (src/engines/switch.js swingLimit; ./model.js), this only draws.
+   snaps to the runs it has. Engines compute (src/engines/switch.js swingLimit; src/engines/levelmodel.js), this only
+   draws.
    createLevels(el, o) -> { show(thing, level, part), hide() }; o: { still, facts() (a promise of facts.json's facts
    by id), data() (a promise of ./sky130.json) }. */
 import { esc } from '../../core/esc.js';
@@ -14,12 +16,12 @@ import { t, fmtNum } from '../../core/i18n.js';
 import { LEVELS, PARTS, NEAR, levelAddress } from '../../data/levels.js';
 import { GRID as GRID_FID } from '../../data/fidelity.js';
 import { mark } from '../fid.js';
-import { stripHtml } from '../levelstrip.js';
-import { climb } from '../../engines/levels.js';
+import { stripHtml, hrefOf } from '../levelstrip.js';
+import { climb, cellOf } from '../../engines/levels.js';
 import { swingLimit } from '../../engines/switch.js';
 import { specOf } from '../../engines/switch.js';
 import { keptSwitch } from '../kept.js';
-import * as M from './model.js';
+import * as M from '../../engines/levelmodel.js';
 
 const VW = 800, VH = 460;
 const svg = (body, label) => '<svg class="lvsvg" viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="' + esc(label) + '">' + body + '</svg>';
@@ -66,6 +68,52 @@ const PR = {
       tx(x1, y0 + 46, t('fid.grid.tr.pr.axv'), 'lvl', END) + tx(x0 + 8, y1 - 14, t('fid.grid.tr.pr.axi')) + tx(x1 - 10, Y(dmax) + 36, t('fid.grid.tr.pr.law', { s: n(P.r.S, 1) }), 'lvl big', END), t('fid.grid.tr.pr.model.alt')); }
 };
 PR.set = PR.model;
+
+/* ================= Intuition: a toy, larger than life ================= */
+/* every number it shows is rough: said with ~, never fed to another level */
+const ro = (v, d = 1) => '~' + n(v, d), rx = v => '~×' + sig(v, 2);
+const INX = { x0: 96, x1: 600, y0: 400, y1: 50, lo: -9, hi: 1 };
+const inX = v => INX.x0 + (INX.x1 - INX.x0) * v / M.TOY_RANGE.V[1], inY = l => INX.y0 - (INX.y0 - INX.y1) * (Math.min(INX.hi, Math.max(INX.lo, l)) - INX.lo) / (INX.hi - INX.lo);
+const inPath = (r, V) => r.curve.map((l, i) => (i ? 'L' : 'M') + inX(V * i / 40).toFixed(1) + ' ' + inY(l).toFixed(1)).join('');
+const INT = {
+  /* the cross-section, larger than life: source and drain, the gate over a channel as long as you set; under it the
+     hill along the channel, off (the gate at 0 V) and on, the drain's side pulled down; a thin hill gone through */
+  set: (r, I) => {
+    const cx = 400, l = 30 + 9 * I.toyL, a = cx - l / 2, b = cx + l / 2, PE = 360, y0 = 390, yd = y0 + 40 * I.toyV;
+    const peak = a + l * (0.5 - 0.3 * (1 - r.grip)), hillD = top => { const yt = y0 - top * PE;
+      return 'M60 ' + y0 + ' L' + a + ' ' + y0 + ' C' + (a + (peak - a) * 0.6) + ' ' + y0 + ' ' + (a + (peak - a) * 0.4) + ' ' + yt.toFixed(1) + ' ' + peak.toFixed(1) + ' ' + yt.toFixed(1) +
+        ' C' + (peak + (b - peak) * 0.5).toFixed(1) + ' ' + yt.toFixed(1) + ' ' + (peak + (b - peak) * 0.5).toFixed(1) + ' ' + yd.toFixed(1) + ' ' + b + ' ' + yd.toFixed(1) + ' L740 ' + yd.toFixed(1); };
+    const onTop = Math.max(0, r.top - r.grip * I.toyV), yOff = y0 - r.top * PE;
+    let g = '<rect x="60" y="104" width="680" height="66" rx="6" class="lvcanvas"/>' +
+      '<rect x="70" y="104" width="' + (a - 70) + '" height="42" rx="6" class="lvdiff"/><rect x="' + b + '" y="104" width="' + (730 - b) + '" height="42" rx="6" class="lvdiff"/>' +
+      '<rect x="' + a + '" y="54" width="' + l + '" height="44" rx="4" class="lvpoly"/>' +
+      tx((70 + a) / 2, 131, t('fid.grid.tr.in.src'), 'lvl', MID) + tx((b + 730) / 2, 131, t('fid.grid.tr.in.drn'), 'lvl', MID) + tx(cx, 44, t('fid.grid.tr.in.gate'), 'lvl', MID) +
+      '<line x1="' + a + '" x2="' + b + '" y1="186" y2="186" class="lvdim"/>' + tx(cx, 206, t('fid.grid.tr.in.L', { l: n(I.toyL) }), 'lvl mono', MID);
+    g += '<path d="M60 ' + y0 + ' L' + a + ' ' + y0 + ' L' + a + ' ' + (y0 + 20) + ' L60 ' + (y0 + 20) + 'Z" class="lvsea"/><path d="M' + b + ' ' + yd + ' L740 ' + yd + ' L740 ' + (yd + 20) + ' L' + b + ' ' + (yd + 20) + 'Z" class="lvsea"/>';
+    g += '<path d="' + hillD(r.top) + '" class="lvink thick"/><path d="' + hillD(onTop) + '" class="lvacc thick dash"/>';
+    for (let i = 0; i < 9; i++) g += '<circle cx="' + (80 + ((i * 41) % (Math.max(40, a - 100)))) + '" cy="' + (y0 - 6 - (i % 3) * 7) + '" r="4" class="lvel"/>';
+    g += tx(peak, yOff - 12, t('fid.grid.tr.in.off'), 'lvl', MID) + tx(66, y0 + 46, t('fid.grid.tr.in.on', { v: n(I.toyV, 2) }), 'lvl acc');
+    if (r.pull > 0.01) g += tx(740, yd - 14, t('fid.grid.tr.in.pull', { v: ro(r.pull, 2) }), 'lvl mut', END);
+    if (r.tunnels) { const yt = y0 - Math.min(r.top, r.hill) * PE * 0.5; g += '<line x1="' + (a - 10) + '" x2="' + (b + 10) + '" y1="' + yt.toFixed(1) + '" y2="' + yt.toFixed(1) + '" class="lvbad dash"/>' + tx(b + 14, yOff + 26, t('fid.grid.tr.in.tunnel'), 'lvl bad'); }
+    return svg(g + '<line x1="30" x2="30" y1="440" y2="262" class="lvink"/>' + tx(40, 276, t('fid.grid.tr.pr.energy')) + tx(60, 18, t('fid.grid.tr.in.rough'), 'lvl mut'), t('fid.grid.tr.in.set.alt'));
+  },
+  /* the toy's curve: the current against the gate's voltage, yours beside where you began, the tenfolds between off
+     and on as a bracket */
+  model: (r, I) => {
+    const ref = M.intuition(M.TOY.ref.V, M.TOY.ref.L), xe = inX(I.toyV);
+    let g = '';
+    for (let k = INX.lo; k <= INX.hi; k += 2) g += '<line x1="' + INX.x0 + '" x2="' + INX.x1 + '" y1="' + inY(k) + '" y2="' + inY(k) + '" class="lvgrid"/><text x="' + (INX.x0 - 10) + '" y="' + (inY(k) + 5) + '" class="lvl" ' + END + '>' + tenTo(k) + '</text>';
+    for (let v = 0; v <= M.TOY_RANGE.V[1] + 1e-9; v += 0.2) g += tx(inX(v), INX.y0 + 22, n(v, 1), 'lvl', MID);
+    g += '<line x1="' + INX.x0 + '" x2="' + INX.x1 + '" y1="' + INX.y0 + '" y2="' + INX.y0 + '" class="lvink"/><line x1="' + INX.x0 + '" x2="' + INX.x0 + '" y1="' + INX.y0 + '" y2="' + INX.y1 + '" class="lvink"/>';
+    g += '<path d="' + inPath(ref, M.TOY.ref.V) + '" class="lvink dash"/><path d="' + inPath(r, I.toyV) + '" class="lvacc thick"/>';
+    g += '<line x1="' + (xe + 18) + '" x2="' + (xe + 18) + '" y1="' + inY(r.logOff) + '" y2="' + inY(r.logOn) + '" class="lvink"/>' +
+      '<line x1="' + (xe + 12) + '" x2="' + (xe + 24) + '" y1="' + inY(r.logOff) + '" y2="' + inY(r.logOff) + '" class="lvink"/><line x1="' + (xe + 12) + '" x2="' + (xe + 24) + '" y1="' + inY(r.logOn) + '" y2="' + inY(r.logOn) + '" class="lvink"/>' +
+      (xe > 540 ? tx(xe - 10, (inY(r.logOff) + inY(r.logOn)) / 2 + 40, t('fid.grid.tr.in.tens', { n: ro(r.tens) }), 'lvl big', END) : tx(xe + 30, (inY(r.logOff) + inY(r.logOn)) / 2 + 6, t('fid.grid.tr.in.tens', { n: ro(r.tens) }), 'lvl big')) +
+      '<circle cx="' + inX(0) + '" cy="' + inY(r.logOff) + '" r="7" class="lvdot"/><circle cx="' + xe + '" cy="' + inY(r.logOn) + '" r="7" class="lvdot"/>';
+    g += '<line x1="440" x2="470" y1="22" y2="22" class="lvacc thick"/>' + tx(478, 28, t('fid.grid.tr.in.yours')) + '<line x1="560" x2="590" y1="22" y2="22" class="lvink dash"/>' + tx(598, 28, t('fid.grid.tr.in.start'));
+    return svg(g + tx(INX.x1, INX.y0 + 46, t('fid.grid.tr.in.axv'), 'lvl', END) + tx(INX.x0 + 8, INX.y1 - 16, t('fid.grid.tr.in.axi')), t('fid.grid.tr.in.model.alt'));
+  }
+};
 
 /* ================= Exact: a tool's canvas ================= */
 const EX = { x0: 96, x1: 600, y0: 400, y1: 40, lo: -12, hi: -2 };
@@ -160,16 +208,18 @@ ENS.set = ENS.looks;
 /* ================= the view ================= */
 const DRAWN = ['principle', 'exact', 'ensemble'];
 /* what you set, one state for the levels: the temperature in °C (Principle in kelvin from it), the size, the corner */
-const START = { vg: 0.3, Tc: 27, W: 1, L: 0.15, corner: 'tt', V: M.ENSEMBLE_START.V, copies: 9, years: 10, wear: M.ENSEMBLE_START.wear, spread: 1 };
+const START = { vg: 0.3, Tc: 27, W: 1, L: 0.15, corner: 'tt', V: M.ENSEMBLE_START.V, copies: 9, years: 10, wear: M.ENSEMBLE_START.wear, spread: 1, toyV: M.TOY.ref.V, toyL: M.TOY.ref.L };
 const DIALS = {
   principle: [['vg', 0, 0.6, 0.01], ['Tc', -40, 125, 1]],
+  /* Intuition's toy has its own voltage and length (in nm, larger than life): what Exact and Ensemble set is not its */
+  intuition: [['toyV', M.TOY_RANGE.V[0], M.TOY_RANGE.V[1], 0.01], ['toyL', M.TOY_RANGE.L[0], M.TOY_RANGE.L[1], 1]],
   exact: [['W'], ['L'], ['corner'], ['Tc']],
   ensemble: [['V', 0.8, 1.8, 0.01], ['copies', 3, 10, 1], ['years', 1, 20, 1], ['spread', 0.5, 2, 0.05], ['Tc', -40, 125, 1], ['wear', 0, 60, 1]]
 };
 
 export function createLevels(el, o) {
   const S = Object.assign({}, START);
-  let D = null, at = { thing: 'transistor', level: 'principle', part: 'looks' }, best = null;
+  let D = null, at = { thing: 'transistor', level: 'principle', part: 'looks' }, best = null, bestToy = null;
   el.innerHTML = '<div class="lvv-in"><div class="lvpic"><div class="lvhost"></div><figure class="lvfig" data-lvfig></figure><p class="lvcap" data-lvcap></p></div><aside class="lvside" data-lvside></aside></div>';
   const fig = el.querySelector('[data-lvfig]'), cap = el.querySelector('[data-lvcap]'), side = el.querySelector('[data-lvside]'), host = el.querySelector('.lvhost');
   const ex = () => ({ T: M.nearest(D.T, S.Tc), W: S.W, L: S.L, corner: S.corner });
@@ -177,12 +227,13 @@ export function createLevels(el, o) {
   function picture() {
     const L = at.level, p = at.part;
     if (L === 'principle') { const T = S.Tc + K0; return PR[p]({ vg: S.vg, T, r: M.principle(S.vg, T) }); }
+    if (L === 'intuition') return (INT[p] || INT.model)(M.intuition(S.toyV, S.toyL), S);
     if (!D) return '<p class="lvwait">' + esc(t('fid.grid.v.loading')) + '</p>';
     if (L === 'exact') return EXD[p](D, ex());
     const E = ens(); return ENS[p](D, E, M.ensemble(D, E));
   }
   const dialVal = k => k === 'vg' || k === 'V' ? n(S[k], 2) + ' V' : k === 'Tc' ? (at.level === 'exact' && D ? n(M.nearest(D.T, S.Tc)) : n(S[k])) + ' °C' + (at.level === 'principle' ? ' · ' + n(S.Tc + K0) + ' K' : '')
-    : k === 'copies' ? '10' + '<sup>' + S.copies + '</sup>' : k === 'years' ? t('fid.grid.v.years', { n: S.years }) : k === 'spread' ? '×' + n(S.spread, 2) : k === 'wear' ? n(S.wear) + ' mV' : '';
+    : k === 'toyV' ? n(S.toyV, 2) + ' V' : k === 'toyL' ? n(S.toyL) + ' nm' : k === 'copies' ? '10' + '<sup>' + S.copies + '</sup>' : k === 'years' ? t('fid.grid.v.years', { n: S.years }) : k === 'spread' ? '×' + n(S.spread, 2) : k === 'wear' ? n(S.wear) + ' mV' : '';
   function dialsHtml() {
     return '<div class="lvdials">' + DIALS[at.level].map(([k, a, b, st]) => {
       const lab = '<span class="lvdk">' + esc(t('fid.grid.v.dial.' + k)) + (k === 'wear' ? ' <em class="lvguess">' + esc(t('fid.grid.v.guess')) + '</em>' : '') + '</span>';
@@ -196,6 +247,8 @@ export function createLevels(el, o) {
   function readHtml() {
     if (at.level === 'principle') { const r = M.principle(S.vg, S.Tc + K0);
       return '<dl class="lvread"><div><dt>' + esc(t('fid.grid.tr.pr.rS')) + '</dt><dd>' + n(r.S, 1) + ' mV</dd></div><div><dt>' + esc(t('fid.grid.tr.pr.rX')) + '</dt><dd>×' + sig(r.ratio, 3) + '</dd></div><div><dt>' + esc(t('fid.grid.tr.pr.rkT')) + '</dt><dd>' + n(r.kT * 1000, 1) + ' meV</dd></div></dl>'; }
+    if (at.level === 'intuition') { const r = M.intuition(S.toyV, S.toyL), row = (k, v) => '<div><dt>' + esc(t(k)) + '</dt><dd>' + v + '</dd></div>';
+      return '<dl class="lvread">' + row('fid.grid.tr.in.rT', esc(ro(r.tens))) + row('fid.grid.tr.in.rSp', esc(rx(r.speed))) + row('fid.grid.tr.in.rE', esc(rx(r.energy))) + row('fid.grid.tr.in.rS', esc(ro(r.swing, 0)) + ' mV') + '</dl>'; }
     if (!D) return '';
     if (at.level === 'exact') { const X = exRun(D, ex());
       return '<dl class="lvread"><div><dt>' + esc(t('fid.grid.tr.ex.on')) + '</dt><dd>' + sig(X.ion * 1e6) + ' µA/µm</dd></div><div><dt>' + esc(t('fid.grid.tr.ex.off')) + '</dt><dd>' + sig(X.ioff * 1e12) + ' pA/µm</dd></div><div><dt>' + esc(t('fid.grid.tr.ex.vt')) + '</dt><dd>' + n(X.vt, 3) + ' V</dd></div><div><dt>' + esc(t('fid.grid.tr.ex.ss')) + '</dt><dd>' + n(X.ss, 1) + ' mV</dd></div></dl>' +
@@ -205,11 +258,21 @@ export function createLevels(el, o) {
   }
   /* the challenge comes first where the level has one: Ensemble's, judged by the model at fixed terms, your best kept */
   function challengeHtml() {
+    if (at.level === 'intuition') return toyChallengeHtml();
     if (at.level !== 'ensemble' || !D) return '';
     const ok = M.passes(D, ens());
     if (ok && (best == null || S.V < best - 1e-9)) best = S.V;
     return '<div class="lvch' + (ok ? ' ok' : '') + '"><p class="kicker">' + esc(t('fid.grid.tr.en.chK')) + '</p><p class="lvcht">' + esc(t('fid.grid.tr.en.chT')) + '</p><p class="small">' +
       esc(t(ok ? 'fid.grid.tr.en.chYes' : 'fid.grid.tr.en.chNo', { v: n(S.V, 2) })) + (best != null ? ' ' + esc(t('fid.grid.tr.en.chBest', { v: n(best, 2) })) : '') + '</p></div>';
+  }
+  /* Intuition's: twice as fast as where you began and still off by four tenfolds, at the least energy, judged by the
+     toy; your best kept as its energy (rough, like every number of the toy) */
+  function toyChallengeHtml() {
+    const r = M.intuition(S.toyV, S.toyL), ok = M.toyPasses(S.toyV, S.toyL);
+    if (ok && (bestToy == null || r.energy < bestToy - 1e-9)) bestToy = r.energy;
+    const said = { t: ro(r.tens), s: rx(r.speed), e: rx(r.energy) };
+    return '<div class="lvch' + (ok ? ' ok' : '') + '"><p class="kicker">' + esc(t('fid.grid.tr.in.chK')) + '</p><p class="lvcht">' + esc(t('fid.grid.tr.in.chT')) + '</p><p class="small">' +
+      esc(t(ok ? 'fid.grid.tr.in.chYes' : r.tens < M.TOY_GOAL.tens ? 'fid.grid.tr.in.chLeak' : 'fid.grid.tr.in.chSlow', said)) + (bestToy != null ? ' ' + esc(t('fid.grid.tr.in.chBest', { e: rx(bestToy) })) : '') + '</p></div>';
   }
   /* your switch against the five judges, in order (src/engines/levels.js climb): it stops at the first that says no,
      and an idea with no real tool at Engineering */
@@ -221,6 +284,8 @@ export function createLevels(el, o) {
   }
   /* a stop opens that level's view as the explanation: its concept */
   const levelOfClimb = l => (DRAWN.includes(l) ? levelAddress(at.thing, l, 'concept') : l === 'intuition' ? '#/dive/switch?lv=intuition.concept' : '#/do/transistor?lv=engineering.concept');
+  /* a part of this level another view draws (Intuition's looks at the dive's switch): its own address, the part held */
+  const partHref = p => { const c = cellOf(at.thing, at.level, p); return (c && hrefOf(c)) || levelAddress(at.thing, at.level, p); };
   function sideHtml() {
     const L = LEVELS.find(x => x.id === at.level), i = LEVELS.indexOf(L), near = ((NEAR[at.thing] || {})[at.level] || []);
     return '<p class="kicker">' + esc(t('fid.grid.v.k', { thing: t('fid.grid.thing.' + at.thing), i: i + 1 })) + '</p>' +
@@ -228,9 +293,9 @@ export function createLevels(el, o) {
       '<p class="lvgoal">' + esc(t('fid.grid.v.goal', { goal: t(L.goal), gives: t(L.gives) })) + '</p>' +
       '<p class="lvjudge"><span>' + esc(t('fid.grid.v.judge')) + '</span> ' + esc(t(L.judge)) + '</p>' +
       challengeHtml() +
-      '<nav class="lvparts" aria-label="' + esc(t('fid.grid.v.parts')) + '">' + PARTS.map(P => '<a href="' + esc(levelAddress(at.thing, at.level, P.id)) + '"' + (P.id === at.part ? ' aria-current="page"' : '') + '>' + esc(t(P.name)) + '</a>').join('') + '</nav>' +
+      '<nav class="lvparts" aria-label="' + esc(t('fid.grid.v.parts')) + '">' + PARTS.map(P => '<a href="' + esc(partHref(P.id)) + '"' + (P.id === at.part ? ' aria-current="page"' : '') + '>' + esc(t(P.name)) + '</a>').join('') + '</nav>' +
       '<p class="lvwords">' + esc(t('fid.grid.tr.' + at.level + '.' + at.part)) + '</p>' +
-      readHtml() + dialsHtml() + climbHtml() +
+      readHtml() + (at.level === 'intuition' ? '<p class="lvtool">' + esc(t('fid.grid.tr.in.roughK')) + '</p>' : '') + dialsHtml() + climbHtml() +
       (near.length ? '<p class="lvnear small">' + esc(t('fid.grid.v.near')) + ' ' + near.map(a => '<a href="' + esc(a) + '">' + esc(t('fid.grid.v.nearTo.' + a.replace(/[^a-z]+/g, ''))) + '</a>').join(' · ') + '</p>' : '');
   }
   function draw(all) {
@@ -247,7 +312,7 @@ export function createLevels(el, o) {
   return {
     show(thing, level, part) {
       at = { thing, level, part }; el.hidden = false; draw(true);
-      if (!D && level !== 'principle') o.data().then(d => { D = d; draw(true); }, () => { fig.innerHTML = '<p class="lvwait">' + esc(t('fid.grid.v.nodata')) + '</p>'; });
+      if (!D && level !== 'principle' && level !== 'intuition') o.data().then(d => { D = d; draw(true); }, () => { fig.innerHTML = '<p class="lvwait">' + esc(t('fid.grid.v.nodata')) + '</p>'; });
       else if (!D) o.data().then(d => { D = d; draw(true); }, () => {});
     },
     hide() { el.hidden = true; }

@@ -307,5 +307,10 @@
  "tg.opt.all": 12,
  "tg.opt.near": 12,
  "tg.opt.everyone": 10,
+ "tg.lv.gate": 9,
+ "tg.opt.vote": 12,
+ "tg.opt.lean": 14,
+ "tg.opt.relay": 18,
+ "tg.val.none": 8,
  "sk.call.next": 18
 }

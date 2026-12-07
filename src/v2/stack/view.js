@@ -47,6 +47,7 @@ import * as FX from './faces.js';
 import * as GR from './grow.js';
 import { unOn } from '../../engines/way.js';
 import { tailFor, mapOf, versionOf, versionKey } from '../../engines/focus.js';
+import { ADDRESS } from '../levelstrip.js';
 import { switchOfFine } from './keep.js';
 import { diffsOf, diffHtml, SHOW_MS } from './diffs.js';
 import { mountVerdict } from './verdict.js';
@@ -235,8 +236,11 @@ export function createStack(host, opts = {}) {
      machine (version: the recipe shown, another attempt's or yours once it is not today's: #616), so a shared link opens
      exactly that */
   const tailNow = () => new URLSearchParams(unOn(location.hash).split('?')[1] || '');
+  /* the level and the part held (?lv=<level>.<part>, the level strip's, #1007) stay while the rung does; the strip is told
+     of every rewrite (ADDRESS), as replaceState sends no hashchange */
   function address() { if (!on) return; const fp = face === 'use' ? '' : '/' + face, T = tailNow(), other = view.level !== 'field' && view.r !== mineRi() && RECIPES[view.r];
-    const h = (view.level === 'field' ? '#/stack/field' : view.level === 'rung' ? '#/stack' + fp + '/' + RUNGS[view.i] : '#/stack' + fp) + (view.level === 'field' ? '' : tailFor({ thing: T.get('thing'), time: T.get('time'), q: T.get('q'), version: other ? other.key : A.novelty(S.g) || swMine() ? versionKey(mineKey(), swMine() ? swKey() : null) : null })); if (unOn(location.hash) !== h) { history.replaceState(null, '', h); if (opts.moved) opts.moved(); } }   /* a face opened by its address (#/on/…/stack/<rung>, #549) is kept while the rung is */
+    const lv = view.level === 'rung' && unOn(location.hash).split('?')[0].split('/').pop() === RUNGS[view.i] ? T.get('lv') : null;
+    const h = (view.level === 'field' ? '#/stack/field' : view.level === 'rung' ? '#/stack' + fp + '/' + RUNGS[view.i] : '#/stack' + fp) + (view.level === 'field' ? '' : tailFor({ thing: T.get('thing'), time: T.get('time'), q: T.get('q'), version: other ? other.key : A.novelty(S.g) || swMine() ? versionKey(mineKey(), swMine() ? swKey() : null) : null, lv })); if (unOn(location.hash) !== h) { history.replaceState(null, '', h); dispatchEvent(new Event(ADDRESS)); if (opts.moved) opts.moved(); } }   /* a face opened by its address (#/on/…/stack/<rung>, #549) is kept while the rung is */
   /* the moves */
   function goField() { view.level = 'field'; view.i = -1; closeAll(); fly(poseField(), 1100); ui(); }
   function goNear(n, ri) { view.level = 'field'; view.i = -1; view.n = n; view.r = ri; closeAll(); fly(poseNear(n, ri), 900); ui(); }

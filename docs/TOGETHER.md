@@ -1,6 +1,6 @@
 # Parts acting together
 
-A note so the prototypes (#802, #803), the decision (#804) and later work share one frame. Status: **decided by the owner on 3 December 2026 (#804, option 1): parts acting together is the third core visual system, the *Ensemble* level of the grid; its first two levels, the block and the atom, are built (#849, 7 December 2026).** The shared engine is `together.js` (#801).
+A note so the prototypes (#802, #803), the decision (#804) and later work share one frame. Status: **decided by the owner on 3 December 2026 (#804, option 1): parts acting together is the third core visual system, the *Ensemble* level of the grid; its first two levels, the block and the atom, are built (#849, 7 December 2026), and the gate (#1021, the same night).** The shared engine is `together.js` (#801).
 
 ## The owner's framing (2 December 2026)
 
@@ -75,13 +75,50 @@ One picture language, the same at both levels (2.5D, flat on purpose; every labe
 |---|---|---|---|---|---|---|
 | Block (`vote.js`) | lines in a bundle | how voters are wired | lines a voter reads | restoring rows | a part's error | the chain's bit right |
 | Atom (`settle.js`) | spins | who a spin hears | others each spin hears | how hard a spin follows | patterns stored, the cue's damage | the pattern recalled |
+| Gate (`cells.js`) | cells in the ring | how a cell reads what it sees | cells it sees on each side | rounds the ring gets | how often a cell's signal is wrong | every cell holds the start's majority |
 
 The picture of the parts is the fan's first history, moment by moment (`trace` in `together.js`), and the fan is the
 engines' own, value for value (the test checks both). The block opens at nine lines, where copying wins; three lines do
-worse than none, which a visitor can find. Not yet: the other levels (switch, gate, chip, machine, mind, the world),
+worse than none, which a visitor can find. Not yet: the other levels (switch, chip, machine, mind, the world),
 one task each; the grid's rows for the block and the atom in `src/data/levels.js`, so the level strip reaches the view;
 the view's own section in CI (its checks stand in `scripts/smoke/ways.mjs` until the owner gives the `together`
 section its line).
+
+## The gate: cells with local rules (#1021)
+
+`src/engines/cells.js` (tests `tests/cells.test.mjs`), on `together.js`, reusing the elementary rules of
+`src/engines/automaton.js`. A ring of cells (odd, 49 to 299), each 0 or 1 by a coin flip at the start; every round each
+cell looks only at the cells within its reach and becomes 0 or 1 by one rule. **The challenge comes first:** make every
+cell hold what most of them started as (the density task, Gacs, Kurdyumov and Levin 1978; Packard 1988; Mitchell,
+Crutchfield and Das 1996). No cell can count the ring, so a rule must carry the news round it.
+
+- **vote round** (the view opens here): the local majority of the 2 reach + 1 cells round a cell. Blocks of one value
+  freeze where they meet: 0 of 100 histories agree, at any reach. The obvious rule fails, which a visitor sees first.
+- **lean by value**: a 0 reads leftwards, a 1 rightwards, the majority of itself, its next cell and the cell `reach`
+  away on that side. At reach 3 it is exactly the GKL rule: the model's fan gives 78 of 100 at 149 cells (69 to 85),
+  round the 0.816 measured over 10,000 starts (fact `density-gkl`); at reach 1 or 2 it never agrees.
+- **two rules in turn**: rule 184 (traffic) for floor((n - 2) / 2) rounds, then the local majority (rule 232): it
+  agrees for every start (Fuks 1997, fact `density-two-rules`) once the ring gets about n rounds, and never when cut
+  short. But every cell must switch at the same round, a clock all of them hear that no cell's neighbours can give:
+  the view says so and does not credit it. That is the gate's lesson for a machine with no central clock.
+- **Noise** (what the level is given): each round a cell's signal is wrong with a chance (none, 1 in 1,000 to 1 in
+  100). The clocked relay breaks first (7 of 100 at 1 in 500), GKL bends (67): exactness against robustness, a
+  trade-off a person judges.
+
+The judge: a history ends well when every cell holds the start's majority after the last round (a history that agrees
+on the minority is counted too, "agreed, the wrong way"). The bar: the best rules known agree about 89 times in 100 at
+149 cells (Wolz and de Oliveira 2008, fact `density-best`), the classic GKL about 82, and no rule of two states always
+does (Land and Belew 1995, fact `density-impossible`). Your best is kept per ring size in this browser only
+(`osl-tg-gate-best`), credited when a rule's whole fan beats it; beating the field needs even the low end of the
+range above 89. The picture of the parts at the gate is a row, so it is drawn as rows over time (at most 150 rounds,
+sampled evenly), the cell in the middle ringed and the cells it read marked; the rule at work stands under it larger
+than life (the window, the cells read, what it became).
+
+Not yet at the gate: the dive's address does not know the level: `src/engines/way.js` `ENSEMBLE_AT` lists the block and
+the atom, so `whereOf('#/together/gate')` reads the block (the frame's address and the level strip there say the
+block). The door and the route read `LEVEL_IDS` of `src/data/together.js` instead, so both work; adding `'gate'` to
+`ENSEMBLE_AT` puts the address right. The grid's Ensemble cell for the gate (`src/data/levels.js`) waits for
+`src/engines/focus.js` to declare the `together` view (`tests/levels.test.mjs` reads the views it declares).
 
 ## What is open
 

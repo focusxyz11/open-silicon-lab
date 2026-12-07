@@ -66,3 +66,13 @@ test('a part\'s model card loads when first asked for, never with the first page
   /* the commons asks for it, its words and its sheet together, when a slip's part is first opened */
   assert.match(readFileSync(resolve(ROOT, 'src/v2/commons.js'), 'utf8'), /import\('\.\/modelcard\.js'\), needWords\('atlas'\), needStyles\('modelcard'\)/);
 });
+
+test('the first page leaves what it does not draw before its preload to come after it (#1023)', () => {
+  /* the questions from the field (src/v2/field.js: a leak's note when you cross its seam) and the community's plan
+     (src/data/build.js: the island's floors) come with what is beyond the first page (beyond, a seam crossed; the idle
+     preload brings them); the worlds' data (src/data/worlds.js) with the views that read it (their glue) */
+  const R = reach('src/main2.js'), mods = [...R.keys()].map(rel);
+  const pre = new Set([...reach('src/v2/beyond.js').keys()].map(rel));
+  for (const f of ['src/v2/field.js', 'src/data/build.js', 'src/data/worlds.js']) assert.ok(!mods.includes(f), f + ' is imported by the first page (from ' + rel(R.get(resolve(ROOT, f)) || '') + ')');
+  for (const f of ['src/v2/field.js', 'src/data/build.js']) assert.ok(pre.has(f), f + ' no longer comes with what is beyond the first page');
+});

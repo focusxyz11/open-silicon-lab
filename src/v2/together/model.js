@@ -11,32 +11,40 @@
    summary(level, R)      how often it ended well (k of n, and the Wilson range), the median history, and at the block
                           the same chain with no copies on the same seeds, and the cost of both
    agentsOf(level, S)     the first history of the fan seen part by part: which parts are in line before the first
-                          period and after each, the grid they sit on, and who one part in the middle listens to */
+                          period and after each, the grid they sit on, and who one part in the middle listens to
+                          (at the gate a row, kind 'row', drawn as rows over time)
+   readsAt(A, f)          at the gate: the cells the middle cell read to make its value at moment f (offsets from it,
+                          in the row before), by its rule (src/engines/cells.js readsOf) */
 import * as Vote from '../../engines/vote.js';
 import * as Settle from '../../engines/settle.js';
+import * as Cells from '../../engines/cells.js';
 import { run, trace, fanSeed, median, range, rng } from '../../engines/together.js';
 import { FAN } from '../../data/together.js';
 
 export function settingOf(level, S) {
   if (level === 'block') return Vote.setting(S);
+  if (level === 'gate') return Cells.dialsOf(S);
   const n = Settle.dialsOf({ n: S.n }).n;
   return Settle.dialsOf(Object.assign({}, S, { hears: S.hears === 'all' ? n - 1 : Math.min(+S.hears, n - 1) }));
 }
-const modelOf = (level, s) => (level === 'block' ? Vote.model(s) : Settle.model(s));
-/* a history as the share of parts in line, from before the first period: the block's lines all start right */
-export const curveOf = (level, h) => (level === 'block' ? Float64Array.from([1].concat(Array.from(h.wrong, w => 1 - w))) : Float64Array.from(h.m, m => (1 + m) / 2));
-export const okOf = (level, h) => (level === 'block' ? h.right : h.recalled);
-/* the share in line a history must end at or above to count, where the level's judge reads one (a recall's overlap) */
-export const barOf = level => (level === 'atom' ? (1 + Settle.RECALLED) / 2 : 0.5);
+const modelOf = (level, s) => (level === 'block' ? Vote.model(s) : level === 'gate' ? Cells.model(s) : Settle.model(s));
+/* a history as the share of parts in line, from before the first period: the block's lines all start right; the
+   gate's cells holding the start's majority */
+export const curveOf = (level, h) => (level === 'block' ? Float64Array.from([1].concat(Array.from(h.wrong, w => 1 - w))) : level === 'gate' ? Float64Array.from(h.share) : Float64Array.from(h.m, m => (1 + m) / 2));
+export const okOf = (level, h) => (level === 'block' ? h.right : level === 'gate' ? h.agreed : h.recalled);
+/* the share in line a history must end at or above to count, where the level's judge reads one (a recall's overlap;
+   every cell, at the gate) */
+export const barOf = level => (level === 'atom' ? (1 + Settle.RECALLED) / 2 : level === 'gate' ? 1 : 0.5);
 
 export function fanRunner(level, S) {
   const s = settingOf(level, S), M = modelOf(level, s), B = level === 'block' ? Vote.model(Vote.bare(s)) : null;
-  const R = { level, s, k: FAN.k, curves: [], ok: [], bareOk: [], i: 0 };
+  const R = { level, s, k: FAN.k, curves: [], ok: [], bareOk: [], wrong: [], i: 0 };
   R.step = (n = FAN.chunk) => {
     for (let j = 0; j < n && R.i < R.k; j++, R.i++) {
       const seed = fanSeed(FAN.seed, R.i), h = run(M, seed);
       R.curves.push(curveOf(level, h)); R.ok.push(okOf(level, h));
       if (B) R.bareOk.push(run(B, seed).right);
+      if (level === 'gate') R.wrong.push(h.wrongWay);
     }
     return R.i >= R.k;
   };
@@ -46,6 +54,7 @@ export function fanRunner(level, S) {
 export function summary(level, R) {
   const n = R.curves.length, good = R.ok.filter(Boolean).length, T = n ? R.curves[0].length : 0;
   const out = { n, good, range: range(good, n), median: n ? median(R.curves, T) : new Float64Array(0) };
+  if (level === 'gate') Object.assign(out, { wrongWay: R.wrong.filter(Boolean).length, periods: T - 1, clocked: Cells.clocked(R.s) });
   if (level === 'block') Object.assign(out, { bare: R.bareOk.filter(Boolean).length, cost: Vote.cost(R.s), bareCost: Vote.cost(Vote.bare(R.s)) });
   return out;
 }
@@ -66,6 +75,13 @@ export function agentsOf(level, S) {
     }
     return { n, side, mid, listens: listens.filter(j => j !== mid), frames: tr.frames, ok: tr.history.right };
   }
+  if (level === 'gate') {
+    /* a row, not a grid: the parts drawn as rows over time (each frame one round), the cell in the middle ringed;
+       raw keeps each frame's values, so the cells it reads are its rule's (readsAt) */
+    n = s.n; let maj = 0;
+    const raw = [], tr = trace(Cells.model(s), seed, st => { maj = st.maj; raw.push(st.row); return Uint8Array.from(st.row, v => (v === st.maj ? 1 : 0)); });
+    return { kind: 'row', n, side: n, mid: n >> 1, maj, raw, s, listens: [], frames: tr.frames, ok: tr.history.agreed };
+  }
   n = s.n;
   let nb = null;
   const tr = trace(Settle.model(s), seed, (st, t) => { if (t < 0 && st.nb) nb = st.nb; const x = st.x, out = new Uint8Array(n); for (let i = 0; i < n; i++) out[i] = st.s[i] === x[i] ? 1 : 0; return out; });
@@ -73,4 +89,9 @@ export function agentsOf(level, S) {
   if (nb) for (let c = 0; c < s.hears; c++) listens.push(nb[mid * s.hears + c]);
   else for (let j = 0; j < n; j++) if (j !== mid) listens.push(j);
   return { n, side, mid, listens, frames: tr.frames, ok: tr.history.recalled };
+}
+
+export function readsAt(A, f) {
+  if (!A || A.kind !== 'row' || f <= 0) return [];
+  return Cells.readsOf(A.s, A.raw[f - 1], A.mid, f - 1);
 }

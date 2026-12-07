@@ -30,14 +30,16 @@ export const PARTS = [
 ];
 export const PART_IDS = PARTS.map(p => p.id);
 
-/* the things seen at every level, so far: the transistor's row first (#876), then the factory's (#895), and the dive's
-   gate, block and chip, whose Intuition is the dive and whose Engineering is Your stack's rung (#877) */
+/* the things seen at every level, so far: the transistor's row first (#876), then the factory's (#895), the dive's
+   gate, block and chip, whose Intuition is the dive and whose Engineering is Your stack's rung (#877), and the atom's
+   (#1020), whose Ensemble, as the block's, is parts acting together */
 export const THINGS = [
   { id: 'transistor', name: 'fid.grid.thing.transistor' },
   { id: 'fab', name: 'fid.grid.thing.fab' },
   { id: 'gate', name: 'fid.grid.thing.gate' },
   { id: 'block', name: 'fid.grid.thing.block' },
-  { id: 'chip', name: 'fid.grid.thing.chip' }
+  { id: 'chip', name: 'fid.grid.thing.chip' },
+  { id: 'atom', name: 'fid.grid.thing.atom' }
 ];
 export const THING_IDS = THINGS.map(x => x.id);
 
@@ -49,6 +51,10 @@ const lv = (thing, level) => Object.fromEntries(['looks', 'concept', 'mechanism'
    lens's toy model with rough figures marked ~ and its control); Engineering is Your stack's rung (the carry's figures,
    in direction and ratio, your recipe set). The other levels draw none of it yet */
 const rung = r => ({ principle: none(), intuition: all('#/dive/' + r), engineering: all('#/stack/' + r), exact: none(), ensemble: none() });
+/* a level of the dive that parts acting together draws many at a time (#849, #1020): its Ensemble is #/together/<level>,
+   every part (the parts at one moment, its looks; the question and the lead, its concept; the local rule drawn, its
+   mechanism; the fan of histories and how often, its model; the four dials, what you set) */
+const together = r => Object.assign(rung(r), { ensemble: all('#/together/' + r) });
 
 export const CELLS = {
   transistor: {
@@ -56,9 +62,10 @@ export const CELLS = {
        electrons with heat hopping over, tenfold current for every ~60 mV as a closed form, the gate's voltage and the
        temperature set. Hold's card 01 (the leak) draws a cross-section near it: Principle's neighbour (NEAR) */
     principle: { looks: '#/level/transistor/principle/looks', concept: '#/level/transistor/principle/concept', mechanism: '#/level/transistor/principle/mechanism', model: '#/level/transistor/principle/model', set: '#/level/transistor/principle/set' },
-    /* the dive's switch: the device larger than life, how the channel opens. No toy simulation with rough counts and
-       no dial of voltage or length there yet */
-    intuition: { looks: '#/dive/switch', concept: '#/dive/switch', mechanism: '#/dive/switch', model: null, set: null },
+    /* the dive's switch: the device larger than life, how the channel opens; its model and what you set are the level
+       view's toy (#1009, src/engines/levelmodel.js intuition): the hill the gate and the drain share, rough figures
+       marked ~, the voltage and the channel's length set */
+    intuition: { looks: '#/dive/switch', concept: '#/dive/switch', mechanism: '#/dive/switch', model: '#/level/transistor/intuition/model', set: '#/level/transistor/intuition/set' },
     /* Invent a transistor (#329): the device beside its curves, the switch engine, material, shape, way and voltage */
     engineering: { looks: '#/do/transistor', concept: '#/do/transistor', mechanism: '#/do/transistor', model: '#/do/transistor', set: '#/do/transistor' },
     /* the level view: SkyWater's 130 nm kit run ahead in ngspice 42 (ngspice does not run here: looked up, and said
@@ -82,26 +89,34 @@ export const CELLS = {
     /* a real line's figures as sourced, nothing computed, and what it cannot claim; waiting for the look of someone
        who works in a fab */
     exact: lv('fab', 'exact'),
-    /* none yet: fabs around the world, a new fab ramping up over years, from sourced figures only (#895, left) */
-    ensemble: none()
+    /* fabs around the world and a new fab over years, counted over many cases made of sourced figures, never one
+       history (src/engines/fabworld.js) */
+    ensemble: lv('fab', 'ensemble')
   },
-  gate: rung('gate'),
-  block: rung('block'),
-  chip: rung('chip')
+  gate: together('gate'),
+  block: together('block'),
+  chip: rung('chip'),
+  atom: together('atom')
 };
 /* the thing of the grid a level of the dive shows (a depth of src/data/weave.js): where a lens's rough figure finds its
    exact one, one Level move away (src/v2/lenspaint.js) */
-export const THING_AT = { switch: 'transistor', gate: 'gate', block: 'block', chip: 'chip' };
+export const THING_AT = { switch: 'transistor', gate: 'gate', block: 'block', chip: 'chip', atom: 'atom' };
 
 /* a view near a level, that shows the same thing in another goal's way (it mixes goals, so it is no cell of its
    own): reached from that level, never by the Level move. Hold's card 01 (the leak) draws a cross-section beside
-   Principle's closed form; the stack's switch rung as made draws a chip's copies inside an Engineering view */
+   Principle's closed form; the stack's switch rung as made draws a chip's copies inside an Engineering view. Your
+   stack's rungs that are no cell (#1007): the switch rung as used and as designed (the carry's figures for your
+   switch, beside the challenge that is the transistor's Engineering), and a rung of the grid turned to a face along the
+   chip's life (as designed, as made: the rung's making, beside the rung as used). The strip stands on them too, the
+   level they are near ringed, never lit (src/v2/levelstrip.js) */
+const faces = r => ['#/stack/design/' + r, '#/stack/make/' + r];
 export const NEAR = {
-  transistor: { principle: ['#/hold/leak'], ensemble: ['#/stack/make/switch'] },
+  transistor: { principle: ['#/hold/leak'], engineering: ['#/stack/switch', '#/stack/design/switch'], ensemble: ['#/stack/make/switch'] },
   fab: { intuition: ['#/line/print', '#/dive/scanner/made'], engineering: ['#/fab/print'] },
-  gate: {},
-  block: {},
-  chip: {}
+  gate: { engineering: faces('gate') },
+  block: { engineering: faces('block') },
+  chip: { engineering: faces('chip') },
+  atom: { engineering: faces('atom') }
 };
 
 /* the view that draws the cells no other view draws yet: #/level/<thing>/<level>/<part> (src/v2/glue/levels.js) */

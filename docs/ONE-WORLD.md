@@ -292,7 +292,7 @@ that have no part in their own path (the dive's switch, Invent a transistor), an
 picture, clear of where you are and the side panel; on a phone `docs/PHONE.md` says where.
 
 The cells no view drew are drawn by **the level view**, `#/level/<thing>/<level>/<part>` (`src/v2/glue/levels.js`,
-`src/v2/levels/`): the object in the middle with the strip on it, the five parts beside it (the part in the address),
+`src/v2/levels/`; its models an engine, `src/engines/levelmodel.js`, #1009): the object in the middle with the strip on it, the five parts beside it (the part in the address),
 what you set and the readouts at the level's fidelity, and *Your switch climbs*: your kept switch (or today's fin)
 against the five judges in order (`climb`), each stop opening that level's concept, an idea with no real kit stopping
 honestly at *Engineering*. What you set carries between the levels that share it (the temperature, the size), each at
@@ -301,8 +301,14 @@ its own fidelity. For the transistor:
   (kT/q)·ln 10, the closed form; you set the gate voltage and the temperature. Computed by the switch engine's
   `swingLimit`. Hold's card 01 (the leak, a cross-section) is its neighbour (`NEAR` in `src/data/levels.js`), not a
   cell: it mixes goals.
-- *Intuition* and *Engineering* stay where they were: the dive's switch and Invent a transistor. *Intuition*'s model (a
-  toy with rough counts) and what you set there (voltage and the channel's length) are still open.
+- *Intuition*'s looks, concept and mechanism stay at the dive's switch, and *Engineering* in Invent a transistor.
+  *Intuition*'s model and what you set there are the level view's toy (#1009, `intuition` in
+  `src/engines/levelmodel.js`): the same hill, larger than life, the gate's grip on it weaker and the drain's pull
+  stronger as the channel shortens, a hill a few nanometres thin gone through; you set the voltage and the channel's
+  length (in nanometres, its own dials, not Exact's). Every figure is rough and marked ~ (tenfolds between off and on,
+  speed and energy against where you began), it is marked *Idea drawn*, and no other level reads it. Its challenge
+  comes first: twice as fast as where you began, still off by four tenfolds, at the least energy you can, judged by the
+  toy.
 - *Exact*: SkyWater's 130 nm kit, its `sky130_fd_pr__nfet_01v8` models run in ngspice 42 ahead of time (the prototype's
   runs, thinned to `src/v2/levels/sky130.json`; facts `sky130-nfet-ngspice`, `sky130-nfet-mismatch`). ngspice is not
   installed here nor in CI, so the curves are looked up, and the view says so; marked *Real numbers*. You set width,
@@ -324,8 +330,15 @@ the part yet is not moved to, as the strip has no link there.
 the block and the atom so far, opened from the dive at the level you stopped by a door over the picture, the route
 `ensemble` in `src/engines/focus.js` (no part changes: the rung stays, the dive's stage of use is put down and picked
 up again on the way back). Its language and its levels: `docs/TOGETHER.md`, `docs/SYSTEM.md` §3. The grid's rows for
-the block and the atom (their cells in `src/data/levels.js`, so the strip and its keys reach it) are left for the
-grid's own task.
+the block and the atom name it (#1020, 7 December 2026): `CELLS.block.ensemble` and `CELLS.atom.ensemble` are
+`#/together/<level>`, every part (the parts at one moment its looks, the question and the lead its concept, the local
+rule drawn its mechanism, the fan of histories and how often its model, the four dials what you set). The atom is a
+thing of the grid like the gate, the block and the chip: *Intuition* the dive, *Engineering* Your stack's rung,
+*Ensemble* parts acting together. So the strip on the dive's block and atom, and on Your stack's, shows *Ensemble*
+reachable; a step of the strip (its ‹ ›, the keys `[` `]`) goes over a level that shows nothing of the part yet, never
+onto it, so `]` on Your stack's block steps over the open *Exact* to parts acting together. The way back is the
+view's own (back to the dive at the same level); the strip on parts acting together itself waits for that view's
+frame.
 
 **The dive, an *Intuition* view** (#877, 7 December 2026). Its marks describe its pictures: every depth is *Idea
 drawn* (`LEVELS` in `src/data/fidelity.js`), the chip, the gate and the wafer too, so the dive wears an idea's grain
@@ -339,8 +352,20 @@ no figure), a challenge played on the dive (*Engineering*'s model opened by situ
 Follow the joule (the energy puzzle, whose answer is its engine's score). Your design's counts on the line and the
 chip layer by layer show rough (about one figure).
 
-Left for later: the strip on Your stack's switch rung (#1007), by situation opened from a challenge or a "why?"
-mark, and the fab's row's *Ensemble* (#895).
+**The strip on Your stack** (#1007, 7 December 2026). Every rung of Your stack that is a thing of the grid wears the
+strip, at the foot of the picture on the right (a phone: just above its sheet): the gate, the block, the chip and the
+atom as used are their *Engineering* cells, lit. A rung that is no cell is a neighbour (`NEAR`): the switch rung as
+used and as designed is near the transistor's *Engineering* (Invent a transistor), the switch as made near its
+*Ensemble*, and a rung of the grid turned to a face (as designed, as made) near its own *Engineering*. On a neighbour
+the strip rings the level it is near, never lights it, and every level is a link to the same thing and the part held
+there: from the switch rung, the transistor at all five levels. The strip stands on neighbours only on Your stack;
+Hold, the line and a station are ways in with ways of their own. The stack rewrites its own address as you move
+(`history.replaceState`): the `?lv=<level>.<part>` tail stays while the rung does, and the stack tells the strip of
+each rewrite (`ADDRESS` in `src/v2/levelstrip.js`), so it follows a rung moved inside the stack.
+
+Left for later: by situation opened from a challenge or a "why?" mark, the strip on parts acting together's own view, and the Level move's route between the dive and Your stack (`ROUTES.level` in
+`src/engines/focus.js` names the level view, the dive and a challenge, not Your stack or parts acting together, so the
+bar's log calls those moves a link).
 
 **The factory at its levels, built** (#895, 7 December 2026): `#/level/fab/<level>/<part>` (`src/v2/fab5/view.js`,
 `glue/fab5.js`), the level view's language and strip, one level at a time, each with its five parts.
@@ -357,13 +382,28 @@ mark, and the fab's row's *Ensemble* (#895).
   climbing to a wall at full, beside the 1 to 1.5 days a layer fabs report (`src/engines/fab.js`, factory physics).
   You set the chip, how its finest layers print, how full it runs and a tool more at the bottleneck; its challenge: the
   most wafers a day with every layer in a day and a half. *Computed* (fab). A station of your chip's line (`#/fab/<step>`)
-  is its neighbour.
+  is its neighbour. What you set there also draws the die (7 December 2026, #895): the wafer's dies, those a speck
+  lands on, and what a good die costs against today's line as the line fills, past where a layer takes more than a day
+  and a half: the chip engine's die model as the line's Test reads it (`goodDie`, `dieCurve` in `fabloop.js`, from
+  `stations.js dieAt`), the line's pace from `fab.js`, in dollars at a 5 nm wafer's price; never fed by Principle's loop.
+  You set the die's side too. A tool more is counted free (the die model has no price for tools), said beside it.
 - *Exact*: a real line's figures as reported, nothing computed: one layer's flow with the tools that do each step, the
   layers and days by node (`fab-cycle-time`), one EUV scanner's pace (`euv-throughput`), the figures with their sources
   and the day each was checked (`NODES`, `SCANNER`, `STEPS_REAL` in `fabloop.js`, each number read back in its fact by
   the test). It says plainly what it cannot claim (a bay's floor plan, its tools' sizes, the overhead track) and stays
   waiting for the look of someone who works in a fab. *Real numbers*.
-- *Ensemble* (fabs around the world, a new fab ramping up over years) is still open: the strip shows it dashed.
+- *Ensemble*: fabs around the world and a new fab over years, counted over many cases, never one history
+  (`src/engines/fabworld.js`). The world's advanced capacity by region, 2024 and as projected for 2027 (`adv-capacity`);
+  the days a fab takes to build, the average of the fabs each region built from 1990 to 2020 (`fab-build-region`, CSET,
+  a new fact), beside TSMC's two-year aim (`fab-build-time`); your plan over the years (the building, the first wafers a
+  layer's 1 to 1.5 days each later, full output, and the climb between drawn as not known); and how often it lands in
+  time and in budget. Each case is sourced figures at both ends of their ranges: a module's $25 to 35 billion for 20,000
+  wafers a month (`fab-module-cost`), a year of TSMC's spending for each year you wait (`tsmc-capex`), the region's days,
+  the days a layer (`fab-cycle-time`); how the cases fall inside a range and how far one fab strays from its region's
+  average (the spread between the regions, borrowed) are assumptions, so it is marked *Idea drawn*. Minimal Fab
+  (`minimal-fab`) is named as the other end, its pace in no source. You set where, how many modules and the year you
+  start; its challenge: the most wafers a month at full, first wafers before July 2030 and in budget, in nine cases of
+  ten (waiting saves budget and costs time; the best so far is three modules from 2028 in Japan, Korea or Taiwan).
 The line as it was before is kept on `claude/before-line-2026-12`.
 
 **Still open:** whether *Ensemble* is a level or a switch every level has (spread and wear can be shown at *Intuition*

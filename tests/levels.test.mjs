@@ -8,17 +8,19 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { LEVELS, LEVEL_IDS, PARTS, PART_IDS, THINGS, THING_IDS, CELLS, SITUATIONS, NEAR, THING_AT, levelAddress } from '../src/data/levels.js';
 import { cellOf, moveLevel, climb, levelBySituation } from '../src/engines/levels.js';
-import { focusOf, addressOf, RUNGS } from '../src/engines/focus.js';
-import { whereOf, stepsOf } from '../src/engines/way.js';
+import { focusOf, addressOf, RUNGS, ROUTES } from '../src/engines/focus.js';
+import { whereOf, stepsOf, ENSEMBLE_AT, ensembleOf } from '../src/engines/way.js';
 import { challengeOf } from '../src/v2/loop.js';
 import { WORLDS } from '../src/data/weave.js';
 import { readWords } from '../scripts/words.mjs';
 
 const EN = readWords();
 const FOCUS = readFileSync(new URL('../src/engines/focus.js', import.meta.url), 'utf8');
-/* the views src/engines/focus.js reads by name (focusOf's `k === '<view>'`), and its reading pages */
+/* the views src/engines/focus.js reads by name (focusOf's `k === '<view>'`), its reading pages, and the views its routes
+   name (parts acting together, #/together/<level>, is the ensemble route's) */
 const DECLARED = new Set([...FOCUS.matchAll(/\bk === '(\w+)'/g)].map(m => m[1])
-  .concat(JSON.parse(/const READING = (\[[^\]]*\])/.exec(FOCUS)[1].replace(/'/g, '"'))));
+  .concat(JSON.parse(/const READING = (\[[^\]]*\])/.exec(FOCUS)[1].replace(/'/g, '"')))
+  .concat(Object.values(ROUTES).flatMap(R => R.views || [])));
 const ADDRESSES = THING_IDS.flatMap(x => LEVEL_IDS.flatMap(l => PART_IDS.map(p => CELLS[x][l][p]))).filter(a => a != null);
 
 test('five levels in the order an idea climbs, five parts, each with its words', () => {
@@ -40,10 +42,11 @@ test('the transistor and the fab: every level holds the same five parts, each an
       for (const p of PART_IDS) { const a = CELLS[x][l][p]; assert.ok(a === null || (typeof a === 'string' && a.startsWith('#/')), x + '/' + l + '/' + p + ': ' + a); }
     }
   }
-  /* a cell with no place says so: the fab's Ensemble stays null until a view is built (#895); the transistor's
-     row is drawn at every level but Intuition's model and what you set there (#876) */
-  assert.ok(PART_IDS.every(p => cellOf('fab', 'ensemble', p).open));
-  assert.deepEqual(LEVEL_IDS.flatMap(l => PART_IDS.filter(p => cellOf('transistor', l, p).open).map(p => l + '.' + p)), ['intuition.model', 'intuition.set']);
+  /* a cell with no place says so: the fab's row is drawn at every level (#895); the transistor's row is whole since
+     Intuition's model and what you set there are the level view's toy (#876, #1009) */
+  assert.deepEqual(LEVEL_IDS.flatMap(l => PART_IDS.filter(p => cellOf('fab', l, p).open).map(p => l + '.' + p)), []);
+  assert.deepEqual(LEVEL_IDS.flatMap(l => PART_IDS.filter(p => cellOf('transistor', l, p).open).map(p => l + '.' + p)), []);
+  assert.equal(cellOf('transistor', 'intuition', 'model').address, '#/level/transistor/intuition/model');
   assert.equal(cellOf('transistor', 'engineering', 'model').address, '#/do/transistor');
   assert.equal(cellOf('transistor', 'engineering', 'model').open, false);
 });
@@ -61,6 +64,8 @@ test('every address in CELLS is a declared route of src/engines/focus.js, and re
     else if (v === 'line') assert.ok(stepsOf('line').includes(W.level), a + ': no step of the line');
     else if (v === 'fab') assert.ok(journey.includes(W.step) && !f.camera.level, a + ': no station of the line');
     else if (v === 'stack') assert.ok(RUNGS.includes(W.level), a + ': no rung');
+    /* parts acting together draws its own level, many at a time: the same rung as the address says */
+    else if (v === 'together') assert.ok(ENSEMBLE_AT.includes(W.level) && a === '#/together/' + W.level && f.rung === W.level, a + ': not a level parts acting together draws');
     /* the level view draws its own cell, and only its own: the thing, the level and the part of the address */
     else if (v === 'level') { const [, thing, level, part] = a.slice(2).split('/'); assert.equal(CELLS[thing][level][part], a, a + ': drawn as another cell'); assert.equal(levelAddress(thing, level, part), a); }
     else assert.fail(a + ': a view this test does not check yet (' + v + ')');
@@ -76,7 +81,7 @@ test('the Level move keeps the thing and the part, for every pair of levels', ()
   }
   /* never leaves the thing, never invents a level */
   assert.equal(moveLevel({ thing: 'transistor', level: 'intuition', part: 'model' }, 'real'), null);
-  assert.equal(moveLevel({ thing: 'atom', level: 'intuition', part: 'model' }, 'exact'), null);
+  assert.equal(moveLevel({ thing: 'quark', level: 'intuition', part: 'model' }, 'exact'), null);
   assert.equal(moveLevel({ thing: 'fab', level: 'intuition', part: 'colour' }, 'exact'), null);
   assert.equal(moveLevel(null, 'exact'), null);
   assert.equal(cellOf('toString', 'exact', 'model'), null);
@@ -85,14 +90,15 @@ test('the Level move keeps the thing and the part, for every pair of levels', ()
 /* the dive is an Intuition view (#877): at the gate, the block and the chip its every part is the dive (a lens's rough toy
    model and its control too), and the Level move to Engineering lands on Your stack's rung, the same thing, where the
    exact figures are; the other levels draw none of them yet */
-test('the dive\'s gate, block and chip: Intuition on the dive, Engineering on Your stack\'s rung', () => {
-  for (const x of ['gate', 'block', 'chip']) {
+test('the dive\'s gate, block, chip and atom: Intuition on the dive, Engineering on Your stack\'s rung', () => {
+  for (const x of ['gate', 'block', 'chip', 'atom']) {
     assert.ok(THING_IDS.includes(x), x);
     for (const p of PART_IDS) {
       assert.equal(cellOf(x, 'intuition', p).address, '#/dive/' + x);
       assert.equal(moveLevel({ thing: x, level: 'intuition', part: p }, 'engineering').address, '#/stack/' + x);
     }
-    for (const l of ['principle', 'exact', 'ensemble']) assert.ok(PART_IDS.every(p => cellOf(x, l, p).open), x + ' at ' + l);
+    /* Ensemble is parts acting together where it draws that level (#1020), open elsewhere */
+    for (const l of ['principle', 'exact'].concat(ENSEMBLE_AT.includes(x) ? [] : ['ensemble'])) assert.ok(PART_IDS.every(p => cellOf(x, l, p).open), x + ' at ' + l);
     assert.equal(THING_AT[x], x);
   }
   assert.equal(THING_AT.switch, 'transistor');
@@ -129,17 +135,40 @@ test('by situation: what the visitor is doing opens one cell', () => {
   for (const [k, S] of Object.entries(SITUATIONS)) { assert.ok(S.level === null || LEVEL_IDS.includes(S.level), k); assert.ok(PART_IDS.includes(S.part), k); }
 });
 
+/* parts acting together is the Ensemble of the block and the atom (#1020, #849): every part, so the strip and its keys
+   reach it from the dive and Your stack, and come back */
+test('the block\'s, the gate\'s and the atom\'s Ensemble is parts acting together, every part', () => {
+  assert.deepEqual(ENSEMBLE_AT.slice().sort(), ['atom', 'block', 'gate']);
+  for (const x of ENSEMBLE_AT) {
+    for (const p of PART_IDS) {
+      assert.equal(cellOf(x, 'ensemble', p).address, '#/together/' + x, x + '/' + p);
+      for (const from of ['intuition', 'engineering']) assert.equal(moveLevel({ thing: x, level: from, part: p }, 'ensemble').address, '#/together/' + x);
+      assert.equal(moveLevel({ thing: x, level: 'ensemble', part: p }, 'intuition').address, '#/dive/' + x, 'and back to the dive');
+    }
+    /* the door on the dive leads to the same cell */
+    assert.equal(ensembleOf(whereOf('#/dive/' + x)), CELLS[x].ensemble.looks);
+  }
+  /* the chip is not drawn many at a time yet: open, never filled with something near (the gate joined, #1021) */
+  for (const x of ['chip']) assert.ok(PART_IDS.every(p => cellOf(x, 'ensemble', p).open), x);
+});
+
 test('a view near a level is real, and no cell of the grid', () => {
   for (const x of THING_IDS) for (const [l, list] of Object.entries(NEAR[x] || {})) {
     assert.ok(LEVEL_IDS.includes(l), x + ': ' + l);
     for (const a of list) { assert.equal(addressOf(focusOf(a)), a, a); assert.ok(!ADDRESSES.includes(a), a + ' is a cell, not a neighbour'); }
   }
   assert.ok(NEAR.transistor.principle.includes('#/hold/leak'));
+  /* Your stack's rungs that are no cell (#1007): the switch rung, and every rung of the grid turned to a face along the
+     chip's life, near Engineering (the switch as made near Ensemble), each a rung of the stack */
+  assert.deepEqual(NEAR.transistor.engineering, ['#/stack/switch', '#/stack/design/switch']);
+  assert.ok(NEAR.transistor.ensemble.includes('#/stack/make/switch'));
+  for (const x of ['gate', 'block', 'chip', 'atom']) assert.deepEqual(NEAR[x].engineering, ['#/stack/design/' + x, '#/stack/make/' + x], x);
+  for (const x of THING_IDS) for (const list of Object.values(NEAR[x] || {})) for (const a of list.filter(a => a.startsWith('#/stack/'))) assert.ok(RUNGS.includes(whereOf(a).level), a + ': no rung');
 });
 
-/* the three levels the level view draws (#876, src/v2/levels/model.js): each at its own fidelity, and they agree in
-   direction where they should (Principle's floor under Exact's swing) */
-import * as LM from '../src/v2/levels/model.js';
+/* three levels the level view draws (#876, src/engines/levelmodel.js; Intuition's toy: tests/levelmodel.test.mjs):
+   each at its own fidelity, and they agree in direction where they should (Principle's floor under Exact's swing) */
+import * as LM from '../src/engines/levelmodel.js';
 import { swingLimit } from '../src/engines/switch.js';
 const SKY = JSON.parse(readFileSync(new URL('../src/v2/levels/sky130.json', import.meta.url), 'utf8'));
 const FACT = Object.fromEntries(JSON.parse(readFileSync(new URL('../src/data/facts.json', import.meta.url), 'utf8')).facts.map(f => [f.id, f]));
@@ -185,4 +214,37 @@ test('the climb: silicon clears every level, a switch with no real tool stops ho
   assert.deepEqual(climb(LM.verdictsOf({ mat: 'graphene', shape: 'sheet', mech: 'therm' }, SKY)).at, 'principle');
   /* without the runs there is no judge at Exact */
   assert.equal(LM.verdictsOf({ mat: 'si', shape: 'fin', mech: 'therm' }, null).exact, null);
+});
+
+/* the level strip on Your stack (#1007) and its steps to parts acting together (#1020), src/v2/levelstrip.js: a rung of
+   the grid holds its cell, the part said in the tail kept; a rung that is no cell is near a level, ringed; a step goes
+   over a level that shows nothing of the part yet, never onto it */
+test('the strip on Your stack\'s rungs, and its steps over an open level to parts acting together', async () => {
+  const S = await import('../src/v2/levelstrip.js');
+  for (const x of ['gate', 'block', 'chip', 'atom']) {
+    assert.deepEqual(S.heldAt('#/stack/' + x + '?version=far&lv=engineering.model'), { thing: x, level: 'engineering', part: 'model' }, x);
+    assert.deepEqual(S.heldAt('#/stack/make/' + x + '?lv=engineering.set'), { thing: x, level: 'engineering', part: 'set', near: true }, x + ' as made');
+  }
+  assert.deepEqual(S.heldAt('#/stack/switch?lv=engineering.mechanism'), { thing: 'transistor', level: 'engineering', part: 'mechanism', near: true });
+  assert.deepEqual(S.heldAt('#/stack/make/switch?lv=ensemble.looks'), { thing: 'transistor', level: 'ensemble', part: 'looks', near: true });
+  /* Your stack whole, the field, a rung of no thing, and the ways in hold no cell and show no strip */
+  for (const a of ['#/stack', '#/stack/field', '#/stack/machine', '#/stack/mind', '#/hold/leak', '#/line/print']) assert.equal(S.heldAt(a), null, a);
+  /* from the switch rung, the transistor at every level, the part kept */
+  assert.equal(S.hrefOf(moveLevel(S.heldAt('#/stack/switch?lv=engineering.mechanism'), 'exact')), '#/level/transistor/exact/mechanism');
+  /* the block: the dive, Your stack's rung, then over the open Exact to parts acting together, and back */
+  assert.equal(S.keyTo('#/dive/block?lv=intuition.model', 1), '#/stack/block?lv=engineering.model');
+  assert.equal(S.keyTo('#/stack/block?lv=engineering.model', 1), '#/together/block?lv=ensemble.model');
+  assert.equal(S.keyTo('#/together/atom?lv=ensemble.concept', -1), '#/stack/atom?lv=engineering.concept');
+  assert.equal(S.keyTo('#/together/block?lv=ensemble.looks', 1), null, 'nothing above Ensemble');
+  /* the gate: over the open Exact to parts acting together (#1021); the chip: nothing above Your stack's rung yet,
+     nothing under the dive */
+  assert.equal(S.keyTo('#/stack/gate?lv=engineering.looks', 1), '#/together/gate?lv=ensemble.looks');
+  assert.equal(S.keyTo('#/stack/chip?lv=engineering.looks', 1), null);
+  assert.equal(S.keyTo('#/dive/chip?lv=intuition.looks', -1), null);
+  for (const x of THING_IDS) for (const l of LEVEL_IDS) for (const p of PART_IDS) for (const d of [-1, 1]) {
+    const c = S.stepTo({ thing: x, level: l, part: p }, d); if (!c) continue;
+    const i = LEVEL_IDS.indexOf(l), j = LEVEL_IDS.indexOf(c.level);
+    assert.ok(Math.sign(j - i) === d && c.address === CELLS[x][c.level][p] && c.part === p && c.thing === x, x + ' ' + l + ' ' + p + ' ' + d);
+    for (let k = i + d; k !== j; k += d) assert.equal(CELLS[x][LEVEL_IDS[k]][p], null, 'stepped over a level that shows the part');
+  }
 });

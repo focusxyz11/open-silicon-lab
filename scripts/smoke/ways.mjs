@@ -283,4 +283,59 @@ export default async function run() {
       return !!h && !!h.querySelector('.lvon[data-lv="intuition"]') && !!a && /^#\/stack\/gate\?lv=engineering\./.test(a.getAttribute('href')) && !!document.querySelector('#diveui .f2head .fid[data-fid="idea"]'); }, null, { timeout: 120000, polling: 2000 })
       .catch(() => problems.push(tag + ': the dive\'s gate shows no strip with Intuition lit and Engineering on Your stack\'s gate, or its mark is not an idea drawn'));
     await dp.close(); }
+
+  /* the grid's rows for the block and the atom reach parts acting together (#1020): on the dive's block the strip shows
+     Ensemble reachable, a tap there opens #/together/block; from Your stack's block, ] steps over the open Exact to it */
+  S.at = 'ways strip together'; { const tag = 'ways strip together', gp = await browser3d.newPage({ viewport: { width: 1280, height: 820 } });
+    gp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await gp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } });
+    await gp.goto(base + 'index.html#/dive/block');
+    await gp.waitForFunction(() => { if (!/^#\/(dive|together)\/block/.test(location.hash)) location.hash = '#/dive/block';
+      const h = document.querySelector('section.f2:not([hidden]) > .lvhost:not([hidden])'), e = h && h.querySelector('a[data-lv="ensemble"]');
+      if (e && h.querySelector('.lvon[data-lv="intuition"]') && /^#\/together\/block\?lv=ensemble\./.test(e.getAttribute('href')) && /^#\/dive\//.test(location.hash)) e.click();
+      const v = document.getElementById('tgv'); return /^#\/together\/block/.test(location.hash) && !!v && !v.hidden && v.dataset.level === 'block'; }, null, { timeout: 120000, polling: 3000 })
+      .catch(() => problems.push(tag + ': the strip on the dive\'s block does not show Ensemble reachable, or its tap does not open parts acting together at the block'));
+    await gp.goto(base + 'index.html#/stack/block?lv=engineering.mechanism');
+    await gp.waitForFunction(() => { const v = window.__stack;
+      if (v && !v.busy() && v.view.level === 'rung' && /^#\/stack\/block/.test(location.hash) && document.querySelector('#stackv > section.skframe > .lvhost:not([hidden]) .lvon[data-lv="engineering"]')) document.dispatchEvent(new KeyboardEvent('keydown', { key: ']', bubbles: true, cancelable: true }));
+      return /^#\/together\/block\?lv=ensemble\.mechanism$/.test(location.hash); }, null, { timeout: 90000, polling: 2000 })
+      .catch(() => problems.push(tag + ': ] on Your stack\'s block does not step over the open Exact to parts acting together, the part kept'));
+    await gp.close(); }
+
+  /* Intuition's model and what you set there (#1009): the level view's toy, the strip on it with Intuition lit and its
+     mark an idea drawn; its challenge judged by the toy at the voltage and length set, its readouts marked rough; [ one
+     level down to Principle, the model kept (the strip on Invent a transistor is the labs section's, switch.mjs) */
+  S.at = 'ways intuition toy'; { const tag = 'ways intuition toy', rp = await browser.newPage({ viewport: { width: 1280, height: 820 } });
+    rp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await rp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } });
+    await rp.goto(base + 'index.html#/level/transistor/intuition/model');
+    await rp.waitForFunction(() => { const v = document.getElementById('lvv');
+      return !!v && !v.hidden && !!v.querySelector('.lvstrip .lvon[data-lv="intuition"]') && !v.querySelector('.lvstrip .lvopen') && !!v.querySelector('.lvparts [aria-current][href$="/intuition/model"]') && !!v.querySelector('.lvfig svg path.lvacc') && !!v.querySelector('.lvside .fid[data-fid="idea"]'); }, null, { timeout: 90000, polling: 1000 })
+      .catch(() => problems.push(tag + ': #/level/transistor/intuition/model does not draw the toy with its strip (no level open), its part and its mark'));
+    await rp.waitForFunction(() => { for (const [k, x] of [['toyV', '0.76'], ['toyL', '7']]) { const i = document.querySelector('#lvv input[data-lvk="' + k + '"]'); if (i && i.value !== x) { i.value = x; i.dispatchEvent(new Event('input', { bubbles: true })); } }
+      return !!document.querySelector('#lvv .lvch.ok') && /~/.test((document.querySelector('#lvv .lvread dd') || {}).textContent || ''); }, null, { timeout: 30000, polling: 1000 })
+      .catch(() => problems.push(tag + ': Intuition\'s challenge is not met at 0.76 V and 7 nm, or its readouts are not marked rough'));
+    await rp.waitForFunction(() => { if (location.hash === '#/level/transistor/intuition/model') document.dispatchEvent(new KeyboardEvent('keydown', { key: '[', bubbles: true, cancelable: true }));
+      return location.hash === '#/level/transistor/principle/model' && !!document.querySelector('#lvv:not([hidden]) .lvstrip .lvon[data-lv="principle"]'); }, null, { timeout: 30000, polling: 1500 })
+      .catch(() => problems.push(tag + ': [ from Intuition\'s toy does not move one level down to Principle, the model kept'));
+    await rp.close(); }
+
+  /* parts acting together at the gate (#1021): the door from the dive's gate, a ring of cells drawn as rows over time
+     with the rule at work, a fan of a hundred histories with how often and its range, and the challenge: the plain local
+     vote never agrees; the rule that leans by value does, and is credited */
+  S.at = 'ways together gate'; { const tag = 'ways together gate', gp = await browser3d.newPage({ viewport: { width: 1280, height: 820 } });
+    gp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await gp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-tg-gate-best'); } catch (e) { /* no storage */ } });
+    await gp.goto(base + 'index.html#/dive/gate');
+    await gp.waitForFunction(() => { const d = document.querySelector('section.f2:not([hidden]) > a.tgdoor:not([hidden])'); if (d && /^#\/dive\/gate/.test(location.hash)) d.click(); return /^#\/together\/gate$/.test(location.hash); }, null, { timeout: 120000, polling: 3000 })
+      .catch(() => problems.push(tag + ': the dive at the gate shows no door to parts acting together, or it does not lead to #/together/gate'));
+    await gp.waitForFunction(() => { if (!/^#\/together\/gate$/.test(location.hash)) location.hash = '#/together/gate';
+      const v = document.getElementById('tgv'); return !!v && !v.hidden && v.dataset.level === 'gate' && !!v.querySelector('.tgrowsvg .tgring') && !!v.querySelector('.tgzoom:not([hidden]) .tgzrow') &&
+        v.querySelectorAll('.tgfansvg .tgh path').length === 100 && /^0 of 100/.test((v.querySelector('.tgbig') || {}).textContent || '') && !!v.querySelector('.tgrange') && !!v.querySelector('.tgch .tgchb'); }, null, { timeout: 90000, polling: 1500 })
+      .catch(() => problems.push(tag + ': #/together/gate does not draw the ring as rows, the rule at work, a fan of 100 histories, how often (0 of 100 for the local vote) and the challenge'));
+    await gp.waitForFunction(() => { const b = document.querySelector('#tgv button[data-tgk="rule"][data-tgo="lean"]'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click();
+      const v = document.getElementById('tgv'), m = /^(\d+) of 100/.exec((v.querySelector('.tgbig') || {}).textContent || '');
+      return !!m && +m[1] > 50 && v.querySelectorAll('.tgfansvg .tgh path').length === 100 && !!v.querySelector('.tgch .tgwin'); }, null, { timeout: 90000, polling: 1500 })
+      .catch(() => problems.push(tag + ': the rule that leans by value does not agree in most of 100 histories, or is not credited'));
+    await gp.close(); }
 }
