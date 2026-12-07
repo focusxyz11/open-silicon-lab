@@ -371,3 +371,74 @@ test('p-bits sample and can change; superconducting logic is exact and fixed; th
   assert.ok(M.formsOf('learner').includes('matter:pbit') && M.formsOf('counter').includes('matter:superconducting'));
   for (const n of NEEDS) M.assemble(n.id, 99).picks.forEach(p => assert.ok(!Object.values(p.plan).some(f => f === 'matter:pbit' || f === 'matter:superconducting'), n.id + ': a pick on a guess alone'));
 });
+
+/* the energy and errors puzzles score machines (#985): computing in memory costs what the energy puzzle's own answer says
+   for the place the need lives, and the wrong answers that escape unseen are the errors puzzle's, with the protection the
+   machine's own parts give. Nothing written twice: the machine engine calls the two engines */
+test('the energy puzzle prices computing in memory where the need lives; the errors puzzle counts its silent answers', async () => {
+  const { budget } = await import('../src/engines/budget.js'), E = await import('../src/engines/errors.js');
+  for (const env of E.ENVIRONMENT_IDS) {
+    const X = E.ENVIRONMENTS[env], want = budget(X.job, Object.assign({}, X.run, { cim: true })).total / budget(X.job, X.run).total;
+    assert.equal(M.cimCost(env), want, env + ': the budget engine\'s ratio');
+    assert.ok(want > 0 && want < 1, env + ': the arrays save some of the answer, never all');
+  }
+  /* where the numbers stream from memory chips (a phone) the arrays save little; where they sit on the chip (a car), most */
+  assert.ok(M.cimCost('phone') > 0.9 && M.cimCost('car') < 0.05, 'the place decides');
+  for (const n of NEEDS) {
+    const c = M.costOf('matter:cim', n);
+    assert.equal(c.low, M.cimCost(n.env)); assert.equal(c.high, M.cimCost(n.env));
+    /* a machine with its learner in memory: its energy by hand, from the engine's ratio */
+    const L = n.parts.find(p => p.block === 'learner'), plan = { [L.id]: 'matter:cim' }, s = M.machine(n.id, plan).score;
+    const base = n.parts.reduce((a, p) => a + p.work, 0), want = n.parts.reduce((a, p) => a + p.work * (p.id === L.id ? M.cimCost(n.env) : 1), 0) / base;
+    assert.ok(Math.abs(s.energy - want) < 1e-12, n.id + ': energy from the budget engine');
+    /* the silent answers: the errors engine's, for the need's place and the protection its parts give */
+    const P = M.protectionOf(n), r = E.errors(n.env, P);
+    assert.ok(r.ok, n.id + ': a plan the errors engine runs');
+    assert.equal(s.silent, r.perBillion.silent, n.id + ': silent from the errors engine');
+    assert.equal(M.machine(n.id).score.silent, s.silent, n.id + ': the protection is the parts\', whatever their form');
+  }
+  assert.deepEqual(M.protectionOf(needOf('rover')), { logic: 'tmr' }, 'a voter votes');
+  assert.deepEqual(M.protectionOf(needOf('wildfire')), { memory: 'parity' }, 'a parity check checks what is stored');
+  assert.deepEqual(M.protectionOf(needOf('hearing')), {});
+  /* shown, never weighed: two machines alike but for silent answers or pace beat neither */
+  const a = M.machine('hearing', { filter: 'software' }).score;
+  assert.equal(M.beats(Object.assign({}, a, { silent: 0, pace: 1 }), Object.assign({}, a, { silent: 1e6, pace: 0.1 })), false);
+  /* the open port gives the same energy as the engine */
+  const API = await import('../src/engines/api.js');
+  for (const n of NEEDS) {
+    const L = n.parts.find(p => p.block === 'learner'), plan = { [L.id]: 'matter:cim' }, out = API.machinePlan({ need: n.id, plan }), s = M.machine(n.id, plan).score;
+    assert.ok(out.ok, n.id);
+    assert.ok(Math.abs(out.yours.score.energy.high - s.high) <= 1e-3 * s.high, n.id + ': machine_plan\'s energy is the engine\'s');
+    const f = out.parts.find(p => p.id === L.id).forms.find(x => x.form === 'matter:cim');
+    assert.ok(Math.abs(f.energy.high - M.cimCost(n.env)) <= 1e-3 * M.cimCost(n.env), n.id + ': machine_plan\'s form cost is the budget engine\'s');
+  }
+});
+
+/* a fabric's rewiring time is spent (#984): a part that must change rewires as often as the job changes and does no work
+   meanwhile; the machine's pace is what is left. Nothing reshaping, nothing spent */
+test('rewiring: a part that rewires does no work meanwhile; nothing reshaping keeps the whole pace in every fab', () => {
+  for (const n of NEEDS) for (const F of FABS) {
+    const s = M.machine(n.id, { fab: F.id }).score;
+    /* today's machine, every part a circuit: nothing reshapes, in every fab (the radio's misses its rule instead) */
+    assert.equal(s.pace, 1, n.id + ' ' + F.id + ': nothing reshaping');
+    assert.deepEqual(M.rewiring(n, M.machine(n.id, { fab: F.id }).plan), { low: 0, high: 0, parts: [] });
+  }
+  /* every need but the radio has no changing job: whatever its plan, it works all its time */
+  for (const n of NEEDS.filter(x => !x.every)) for (const p of M.assemble(n.id, 99).picks) assert.equal(p.score.pace, 1, n.id);
+  /* the radio's arrays rewired every tick: each loses 1 ns in every 100 ns, weighed by its share of the work */
+  const R = needOf('radio'), base = R.parts.reduce((a, p) => a + p.work, 0), w = id => R.parts.find(p => p.id === id).work;
+  const plan = { find: 'liquid:cgra', mix: 'liquid:cgra' }, s = M.machine('radio', plan).score, lost = (w('find') + w('mix')) / base * (1e-9 / R.every);
+  assert.ok(Math.abs(s.pace - (1 - lost)) < 1e-12, 'the radio\'s pace by hand');
+  assert.equal(s.paceLow, s.paceHigh, 'a figure shown in a lab: one number');
+  const RW = M.rewiring(R, M.machine('radio', plan).plan);
+  assert.deepEqual(RW.parts.map(x => x.part), ['find', 'mix']);
+  assert.ok(Math.abs(RW.parts[0].high - 0.01) < 1e-12, 'an array loses a hundredth of its time');
+  /* the guessed fabric (50 ns of every 100): if the guesses hold it keeps up, and loses half its parts' time */
+  const g = M.machine('radio', { find: 'liquid:goal', mix: 'liquid:goal' }, true).score;
+  assert.ok(Math.abs(g.pace - (1 - (w('find') + w('mix')) / base * 0.5)) < 1e-12);
+  assert.ok(g.paceLow < g.pace && g.pace === g.paceHigh, 'if the guesses fail, it is an FPGA, and loses more');
+  /* a share is never more than all the time */
+  for (const f of ['software', 'liquid:fpga']) { const x = M.machine('radio', { find: f, mix: f }).score; assert.ok(x.pace >= 0 && x.pace <= 1, f); }
+  /* the pace is shown, never weighed: the radio's front and goals are the same with it */
+  assert.ok(M.assemble('radio').picks.every(p => p.plan.find === 'liquid:cgra'));
+});
