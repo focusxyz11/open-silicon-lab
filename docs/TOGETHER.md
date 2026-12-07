@@ -1,6 +1,6 @@
 # Parts acting together
 
-A note so the prototypes (#802, #803), the decision (#804) and later work share one frame. Status: **decided by the owner on 3 December 2026 (#804, option 1): parts acting together is the third core visual system, the *Ensemble* level of the grid; its first two levels, the block and the atom, are built (#849, 7 December 2026), and the gate (#1021, the same night).** The shared engine is `together.js` (#801).
+A note so the prototypes (#802, #803), the decision (#804) and later work share one frame. Status: **decided by the owner on 3 December 2026 (#804, option 1): parts acting together is the third core visual system, the *Ensemble* level of the grid; its first two levels, the block and the atom, are built (#849, 7 December 2026), the gate (#1021) and the switch (#1022) the same night.** The shared engine is `together.js` (#801).
 
 ## The owner's framing (2 December 2026)
 
@@ -76,10 +76,11 @@ One picture language, the same at both levels (2.5D, flat on purpose; every labe
 | Block (`vote.js`) | lines in a bundle | how voters are wired | lines a voter reads | restoring rows | a part's error | the chain's bit right |
 | Atom (`settle.js`) | spins | who a spin hears | others each spin hears | how hard a spin follows | patterns stored, the cue's damage | the pattern recalled |
 | Gate (`cells.js`) | cells in the ring | how a cell reads what it sees | cells it sees on each side | rounds the ring gets | how often a cell's signal is wrong | every cell holds the start's majority |
+| Switch (`pbitnet.js`) | p-bits | how the p-bits take turns | how strongly a p-bit hears its neighbours | sweeps the network gets | each p-bit's own pull (a device's mismatch) | the biggest cut found |
 
 The picture of the parts is the fan's first history, moment by moment (`trace` in `together.js`), and the fan is the
 engines' own, value for value (the test checks both). The block opens at nine lines, where copying wins; three lines do
-worse than none, which a visitor can find. Not yet: the other levels (switch, chip, machine, mind, the world),
+worse than none, which a visitor can find. Not yet: the other levels (chip, machine, mind, the world),
 one task each; the grid's rows for the block and the atom in `src/data/levels.js`, so the level strip reaches the view;
 the view's own section in CI (its checks stand in `scripts/smoke/ways.mjs` until the owner gives the `together`
 section its line).
@@ -114,11 +115,49 @@ range above 89. The picture of the parts at the gate is a row, so it is drawn as
 sampled evenly), the cell in the middle ringed and the cells it read marked; the rule at work stands under it larger
 than life (the window, the cells read, what it became).
 
-Not yet at the gate: the dive's address does not know the level: `src/engines/way.js` `ENSEMBLE_AT` lists the block and
-the atom, so `whereOf('#/together/gate')` reads the block (the frame's address and the level strip there say the
-block). The door and the route read `LEVEL_IDS` of `src/data/together.js` instead, so both work; adding `'gate'` to
-`ENSEMBLE_AT` puts the address right. The grid's Ensemble cell for the gate (`src/data/levels.js`) waits for
-`src/engines/focus.js` to declare the `together` view (`tests/levels.test.mjs` reads the views it declares).
+The gate joined `ENSEMBLE_AT` in `src/engines/way.js` and the grid's Ensemble cell for the gate in `src/data/levels.js`
+the same night (#1021).
+
+## The switch: p-bits sampling from noise (#1022)
+
+`src/engines/pbitnet.js` (tests `tests/pbitnet.test.mjs`), on `together.js`. A p-bit (probabilistic bit, Camsari et
+al. 2017) flips at random, a coin that leans: m = sign(tanh(I) - u), u drawn evenly in (-1, 1). Here n p-bits (8 to
+20) sit on a fixed graph of three bonds each (a ring with chords drawn at random, seeded by n), and each leans away from
+what its neighbours hold (I = beta times its own offset less the sum of its neighbours), so together they wander among
+the ways to split the graph in two and stay longer where more bonds are cut: they sample the biggest cut (max-cut, one
+of the hard problems). They never stop; the read is the best split visited. The biggest cut is known for sure (every
+split tried, in Gray-code order), so a history is judged exactly: did it find the biggest cut within its sweeps. Beside
+it, a blind search on the same tries and seeds (a fresh split by coin flips each sweep).
+
+**The challenge comes first:** find the biggest cut of 16 p-bits in at least 90 histories of 100, in the fewest ticks
+of the clock. How the p-bits take turns (organization) is the trade-off:
+
+- **all at once** (the view opens here, at a pull of 2): every p-bit flips each tick from what the others held a tick
+  before. A sweep is one tick, but neighbours that move together undo each other: the network swings, and often falls
+  into every p-bit on one side, cutting nothing (19 of 100 find it at 50 sweeps; the blind search 1).
+- **one at a time** (the textbook, Gibbs sampling): a sweep is n ticks. At a pull of 1 it finds the biggest cut in 99
+  of 100 at 50 sweeps. Its bar, the fewest ticks over the grid's pulls and sweeps that pass, is worked out by the engine
+  (`textbook`) and kept in the level's data (the test checks): 80, 120, 400 and 1,000 ticks at 8, 12, 16 and 20 p-bits.
+- **by colour**: the graph coloured so no two neighbours share a colour (three colours here), each colour's p-bits flip
+  at once: a sweep is three ticks, and it samples as the textbook does (Aadit et al. 2022, fact `pbits-colour-2022`).
+  At a pull of 1 and 25 sweeps, 92 of 100 in 75 ticks.
+
+The pull (information exchange) is the other trade-off: 0 is a fair coin (a blind search by another name), too strong a
+pull freezes the network in a split that is not the best (50 of 100 at a pull of 4, one at a time, whatever the sweeps).
+**What the level is given**: each p-bit's own offset, a device's mismatch, drawn per history (each a different chip):
+at up to three bonds' pull the colour order falls from 84 to 9 of 100.
+
+The judge: found in at least 90 of 100. Your best (fewest ticks) is kept per scale in this browser only
+(`osl-tg-switch-best`), credited when a passing fan needs fewer ticks; beating the textbook's ticks is said so, with the
+colouring's source when it was found by colour. **Claims stay claims** (marked in the card): in every refereed p-bit
+network so far, the noise is the device's but the sum each p-bit leans by is worked out in ordinary logic beside it
+(facts `pbits-factor-2019`, `pbits-tsp-2024`), and what a sample costs in energy is the model's guess: no network's
+whole energy is measured, and the big savings claimed are simulated (`carrier-extropic`; #910, #933). The picture of the
+parts is the graph seen a little from above (2.5D): each p-bit filled or hollow by its side, ink when most of its bonds
+are cut, warm when not; a cut bond solid, an uncut one dashed; the first p-bit ringed with its three bonds. The dive's
+door at the switch opens it (`'switch'` in `ENSEMBLE_AT`, between the gate and the atom); the grid's transistor row keeps
+its Ensemble (the level view's copies of one switch), and `#/together/switch` is that cell's neighbour in `NEAR`. Its
+lab is *Let the noise compute* (`#/do/noise`), the same p-bits factoring a number.
 
 ## What is open
 

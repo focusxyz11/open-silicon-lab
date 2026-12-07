@@ -12,7 +12,8 @@
    challenge of the level's lab that the view leads to (the labs stay the challenges, #849), or null where the level's
    challenge is the view's own (challenge, at the gate). The order is the dive's, from the top. src/engines/way.js
    ENSEMBLE_AT holds the levels the address and the dive's door know; the door (src/v2/together/portal.js) and the
-   view's glue read LEVEL_IDS here too, so a level added here opens before it is added there (#1021). */
+   view's glue read LEVEL_IDS here too, so a level added here opens before it is added there (#1021). The switch
+   (#1022) sits between the gate and the atom, as in the dive. */
 
 export const DIALS = ['scale', 'organization', 'exchange', 'feedback'];
 
@@ -42,6 +43,25 @@ export const LEVELS = {
     start: { n: 149, rule: 'vote', reach: 3, rounds: 2, noise: 0 },
     lab: null,
     challenge: { n: 149, noise: 0, best: 0.89, bestFact: 'density-best', classic: 0.82, classicFact: 'density-gkl', none: 'density-impossible', clock: 'density-two-rules' }
+  },
+  /* p-bits sampling from noise (#1022, src/engines/pbitnet.js): probabilistic bits on a graph of three bonds each, each
+     flipping at random, leaning away from what its neighbours hold, so together they sample the biggest cut. In line:
+     a p-bit with most of its bonds cut. It opens with every p-bit at once, the fastest clock, which swings and rarely
+     finds it: the challenge is to find the biggest cut in PASS histories of 100 in the fewest clock ticks.
+     challenge: the scale it is judged at, and the textbook's bar (one p-bit at a time, Gibbs) at each scale: the fewest
+     ticks over the grid's betas and sweeps that pass, worked out by the engine (pbitnet.textbook; the test checks).
+     The facts: refereed p-bit networks still work out each bit's input in ordinary logic (logic), what a sample costs is
+     the model's guess (energy), the parallel order engineers use (colour). The view credits a setting whose fan passes
+     in fewer ticks than your best at that scale, or than the textbook's. Its lab: Let the noise compute (#/do/noise),
+     the same p-bits factoring a number */
+  switch: {
+    engine: 'pbitnet',
+    dials: { scale: 'n', organization: 'order', exchange: 'beta', feedback: 'sweeps' },
+    grid: { n: [8, 12, 16, 20], order: ['all', 'turn', 'colour'], beta: [0, 0.5, 1, 2, 4], sweeps: [10, 25, 50, 100, 200] },
+    terms: { spread: [0, 0.2, 0.5, 1] },
+    start: { n: 16, order: 'all', beta: 2, sweeps: 50, spread: 0 },
+    lab: 'noise',
+    challenge: { n: 16, textbook: { 8: 80, 12: 120, 16: 400, 20: 1000 }, logic: ['pbits-factor-2019', 'pbits-tsp-2024'], energy: 'carrier-extropic', colour: 'pbits-colour-2022' }
   },
   /* spins that settle (#803, src/engines/settle.js): coupled spins store patterns and recall one from a damaged cue
      (Hopfield 1982). In line: a spin that agrees with the stored pattern. 'all' hears everyone (n - 1) */

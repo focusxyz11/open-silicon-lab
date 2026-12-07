@@ -94,6 +94,28 @@ section.f2.f2stage > .tgdoor { display: none; }
 .tgchf { color: var(--muted); }
 .tgsrc { margin-left: 4px; font-size: 12px; color: var(--muted); }
 
+/* the switch (#1022): p-bits round a ring seen a little from above, on a faint floor; a bond cut solid ink, one not cut
+   faint and dashed; a p-bit filled on one side, hollow on the other, ink in line, warm not; the ringed p-bit's bonds
+   the accent (dashed where not cut); a claim marked as one */
+.tgv[data-level=switch] .tgagbox { aspect-ratio: 320 / 230; }
+.tgfloor { fill: color-mix(in srgb, var(--ink) 5%, transparent); stroke: var(--line); stroke-width: 1; }
+.tgcut { stroke: color-mix(in srgb, var(--ink) 70%, transparent); stroke-width: 1.6; stroke-linecap: round; }
+.tguncut { stroke: var(--warm); stroke-width: 1.2; stroke-dasharray: 3 4; opacity: .7; }
+.tgmine line.un { stroke-dasharray: 4 4; }
+.tgpb { stroke-width: 2.4; }
+.tgpb.in { stroke: color-mix(in srgb, var(--ink) 85%, transparent); }
+.tgpb.out { stroke: var(--warm); }
+.tgpb.up.in { fill: color-mix(in srgb, var(--ink) 85%, transparent); }
+.tgpb.up.out { fill: var(--warm); }
+.tgpb.dn { fill: var(--bg); }
+.tgkeysw { display: contents; }
+.tgkeysw > span { display: inline-flex; align-items: center; gap: 6px; }
+.tgkeysw[hidden] { display: none; }
+.tgsw.up { border-radius: 50%; background: color-mix(in srgb, var(--ink) 78%, transparent); }
+.tgsw.dn { border-radius: 50%; border: 2px solid color-mix(in srgb, var(--ink) 78%, transparent); }
+.tgsw.cut { height: 2px; border-radius: 0; background: color-mix(in srgb, var(--ink) 70%, transparent); }
+.tgclaim .tgk { display: inline; margin-right: 2px; color: var(--warm); }
+
 /* the side: the level, how often, the rule, the four dials and what the level is given */
 .tgside { min-height: 0; overflow-y: auto; margin: 8px 14px 14px 0; padding: 20px 22px 24px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); }
 .tglevels { display: flex; gap: 2px; margin: 10px 0 12px; padding: 4px; border-radius: 12px; background: color-mix(in srgb, var(--ink) 6%, transparent); }

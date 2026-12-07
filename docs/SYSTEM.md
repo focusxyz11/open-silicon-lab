@@ -180,7 +180,7 @@ nothing else. A visitor never has to know a view's name.
 | Stack | a chip's levels as made, the lower half of the Make column | inside a chip, built bottom up; reached along from the dive, never a second way down |
 | Line | the factory, step by step, following a wafer | crystal to package |
 | Bench | doing: describe, code, simulate, check | the studio, and every challenge |
-| Together | many parts acting together over time: agents, their local rule, the four dials and a fan of histories (#849) | the block, the gate and the atom so far, the Ensemble level of the dive's levels |
+| Together | many parts acting together over time: agents, their local rule, the four dials and a fan of histories (#849) | the block, the gate, the switch and the atom so far, the Ensemble level of the dive's levels |
 
 The flat dive stays: below the chip a blueprint zoom reads better than 3D. The earlier site's dive moves into the
 frame below for exactly those levels.
@@ -200,7 +200,9 @@ never one story of what will happen. The first two levels are the block (gates t
 the atom (spins that settle, `src/engines/settle.js`), both on `src/engines/together.js`; their labs stay their
 challenges, and the view leads to them. The third is the gate (cells with local rules, `src/engines/cells.js`, #1021):
 a row, so its parts are drawn as rows over time, and its challenge (the density task) is the view's own, credited when
-a rule's fan beats your best. The other levels follow, one task each.
+a rule's fan beats your best. The fourth is the switch (p-bits sampling from noise, `src/engines/pbitnet.js`, #1022):
+a graph, so its parts are p-bits on a ring seen a little from above, and its challenge (the biggest cut in the fewest
+ticks of the clock) is the view's own, its claims marked as claims. The other levels follow, one task each.
 
 ## 4. One frame, three modes
 

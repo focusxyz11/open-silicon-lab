@@ -2021,6 +2021,7 @@
  "fid.grid.v.near": "Near this level:",
  "fid.grid.v.nearTo.holdleak": "the first page’s leak, a cross-section",
  "fid.grid.v.nearTo.stackmakeswitch": "your stack’s switch rung, as made",
+ "fid.grid.v.nearTo.togetherswitch": "p-bits, switches that sample from noise, many acting together",
  "fid.grid.v.climbK": "Your switch climbs",
  "fid.grid.v.verdict.yes": "passes",
  "fid.grid.v.verdict.no": "stops here",
