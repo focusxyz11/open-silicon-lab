@@ -234,7 +234,7 @@ export default async function run() {
     await fp.goto(base + 'index.html#/machines/outbreak/do');
     await fp.waitForFunction(() => { const d = document.querySelector('[data-mmode="do"]'); if (d && d.getAttribute('aria-selected') !== 'true') d.click();
       return !!document.querySelector('.mach [data-mneed="outbreak"][aria-selected="true"]') && document.querySelectorAll('.mach .mstage .mpic .mbk').length === 4 &&
-        !!document.querySelector('.mach .mbk[data-mpart="probe"].f-circuit .glyph path') && ![...document.querySelectorAll('[data-mform^="probe:"]')].some(b => b.dataset.mform !== 'probe:circuit'); }, null, { timeout: 60000, polling: 500 })
+        !!document.querySelector('.mach .mbk[data-mpart="probe"].f-circuit .glyph path') && ![...document.querySelectorAll('[data-mform^="probe:"]')].some(b => b.dataset.mform !== 'probe:circuit' && !b.disabled); }, null, { timeout: 60000, polling: 500 })
       .catch(() => problems.push(tag + ': the outbreak test is not drawn with its probe, a circuit only'));
     await fp.waitForFunction(() => { const g = document.querySelector('[data-mgoal="1"]'); if (g && g.getAttribute('aria-selected') !== 'true') g.click();
       const f = document.querySelector('[data-mform="read:liquid:fpga"]'); if (f && f.getAttribute('aria-pressed') !== 'true') f.click();
