@@ -138,8 +138,13 @@ test('by situation: what the visitor is doing opens one cell', () => {
 /* parts acting together is the Ensemble of the block and the atom (#1020, #849): every part, so the strip and its keys
    reach it from the dive and Your stack, and come back */
 test('the block\'s, the gate\'s and the atom\'s Ensemble is parts acting together, every part', () => {
-  assert.deepEqual(ENSEMBLE_AT.slice().sort(), ['atom', 'block', 'gate']);
-  for (const x of ENSEMBLE_AT) {
+  assert.deepEqual(ENSEMBLE_AT.slice().sort(), ['atom', 'block', 'gate', 'switch']);
+  /* the switch (#1022) is the transistor's row, whose Ensemble stays the level view's copies: p-bits are its neighbour */
+  assert.equal(THING_AT.switch, 'transistor');
+  assert.equal(cellOf('transistor', 'ensemble', 'looks').address, '#/level/transistor/ensemble/looks');
+  assert.ok(NEAR.transistor.ensemble.includes('#/together/switch'));
+  assert.equal(ensembleOf(whereOf('#/dive/switch')), '#/together/switch');
+  for (const x of ENSEMBLE_AT.filter(x => x !== 'switch')) {
     for (const p of PART_IDS) {
       assert.equal(cellOf(x, 'ensemble', p).address, '#/together/' + x, x + '/' + p);
       for (const from of ['intuition', 'engineering']) assert.equal(moveLevel({ thing: x, level: from, part: p }, 'ensemble').address, '#/together/' + x);

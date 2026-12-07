@@ -249,9 +249,10 @@ test('an address with a face open: #/on/<face>/<address> is the cell under it, w
 });
 
 /* parts acting together (#849, docs/TOGETHER.md): the dive's portal to the Ensemble view at the level you stopped */
-test('the dive opens parts acting together at the block, the gate and the atom, and the view leads back to the same level', async () => {
+test('the dive opens parts acting together at the block, the gate, the switch and the atom, and the view leads back to the same level', async () => {
   const { LEVEL_IDS } = await import('../src/data/together.js');
-  /* the view draws the levels the moves name, in the same order (the gate joined on 7 December 2026, #1021) */
+  /* the view draws the levels the moves name, in the same order (the gate joined on 7 December 2026, #1021; the switch the
+     same night, #1022) */
   assert.deepEqual(LEVEL_IDS, ENSEMBLE_AT, 'the view draws the levels the moves name, in the same order');
   for (const lv of ENSEMBLE_AT) {
     for (const h of ['#/dive/' + lv, '#/dive/' + lv + '/datacentre', '#/on/perfect/dive/' + lv]) assert.equal(ensembleOf(whereOf(h)), '#/together/' + lv, h);
@@ -262,7 +263,7 @@ test('the dive opens parts acting together at the block, the gate and the atom, 
     assert.equal(alongTo(W, 'use'), '#/dive/' + lv);
   }
   /* nowhere else: the levels it does not draw yet, the chip as made, the stack, the island */
-  for (const h of ['#/dive/chip', '#/dive/switch', '#/dive/die/made', '#/stack/block', '#/studio/block', '#/chip/1/build', '#/']) assert.equal(ensembleOf(whereOf(h)), null, h);
+  for (const h of ['#/dive/chip', '#/dive/die/made', '#/stack/block', '#/studio/block', '#/chip/1/build', '#/']) assert.equal(ensembleOf(whereOf(h)), null, h);
   assert.equal(ensembleOf(null), null);
   assert.equal(whereOf('#/together/nowhere').level, ENSEMBLE_AT[0], 'a level it does not draw is the first it does');
 });

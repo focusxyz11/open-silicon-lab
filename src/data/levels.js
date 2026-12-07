@@ -107,11 +107,13 @@ export const THING_AT = { switch: 'transistor', gate: 'gate', block: 'block', ch
    Principle's closed form; the stack's switch rung as made draws a chip's copies inside an Engineering view. Your
    stack's rungs that are no cell (#1007): the switch rung as used and as designed (the carry's figures for your
    switch, beside the challenge that is the transistor's Engineering), and a rung of the grid turned to a face along the
-   chip's life (as designed, as made: the rung's making, beside the rung as used). The strip stands on them too, the
+   chip's life (as designed, as made: the rung's making, beside the rung as used). Parts acting together at the switch
+   (#1022, p-bits sampling from noise) is near the transistor's Ensemble, which stays the level view's copies of one
+   switch: p-bits are switches acting together in another way. The strip stands on them too, the
    level they are near ringed, never lit (src/v2/levelstrip.js) */
 const faces = r => ['#/stack/design/' + r, '#/stack/make/' + r];
 export const NEAR = {
-  transistor: { principle: ['#/hold/leak'], engineering: ['#/stack/switch', '#/stack/design/switch'], ensemble: ['#/stack/make/switch'] },
+  transistor: { principle: ['#/hold/leak'], engineering: ['#/stack/switch', '#/stack/design/switch'], ensemble: ['#/stack/make/switch', '#/together/switch'] },
   fab: { intuition: ['#/line/print', '#/dive/scanner/made'], engineering: ['#/fab/print'] },
   gate: { engineering: faces('gate') },
   block: { engineering: faces('block') },
