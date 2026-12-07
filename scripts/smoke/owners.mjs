@@ -17,13 +17,15 @@ export const NOT_IN_CI = {};
 /* words and documents: the logic and words tests check them (tests/ only runs there) */
 /* tools run from a terminal, never by a page: the check before a push and the word files' merge driver */
 export const TOOLS = ['scripts/check.mjs', 'scripts/merge-words.mjs', '.gitattributes'];
-export const WORDS = ['**/*.md', 'docs/**', 'content/**', 'community/**', 'src/i18n/**', 'tests/**', ...TOOLS];
+/* the AI jobs' workflows and repository templates touch no page (owner, 6 December 2026); CI's own files stay core */
+export const AUTOMATION = ['.github/workflows/ai-*.yml', '.github/workflows/discussions.yml', '.github/**/*.md', '.github/ISSUE_TEMPLATE/**'];
+export const WORDS = ['**/*.md', 'docs/**', 'content/**', 'community/**', 'src/i18n/**', 'tests/**', ...TOOLS, ...AUTOMATION];
 
 /* the shell and what every page shares, and CI itself: always the whole suite, whatever else the list says */
 export const CORE = ['src/core/**', 'src/main2.js', 'src/v2/app.js', 'src/v2/game.js', 'src/v2/shell.js', 'src/v2/loop.js',
   'src/v2/beyond.js', 'src/engines/way.js', 'src/v2/labs/loop.js', 'src/v2/labs/bets.js', 'src/styles/base.css', 'src/styles/frame.css', 'src/vendor/**', 'index.html',
   'scripts/smoke.mjs', 'scripts/smoke/shared.mjs', 'scripts/smoke/owners.mjs', 'scripts/ci-plan.mjs', 'package.json',
-  '.github/**',
+  '.github/workflows/ci.yml', '.github/actions/**',
   /* the stage's material, shared by the island (map3d.js, itself core), the stack, the studio and the dive's grain: core on
      purpose, as a file given to a view may be imported only by files of the same views (tests/owners.test.mjs) */
   'src/v2/material.js'];
