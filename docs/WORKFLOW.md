@@ -45,7 +45,7 @@ The word files merge key by key (`scripts/merge-words.mjs`, named in `.gitattrib
 
 A pull request is tested by its lane, so a small change waits minutes, not the whole suite. CI's first job, `plan` (`scripts/ci-plan.mjs`), reads the files the pull request changes (its merge into `main`) and sorts them with `scripts/smoke/owners.mjs`:
 
-- **Words:** only `*.md`, `docs/`, `content/`, `community/`, `src/i18n/` or `tests/` changed. The logic and words tests run, and no browser. The AI jobs' workflow files (`.github/workflows/ai-*.yml`, `discussions.yml`) and repository templates count as words too, since they touch no page (owner, 6 December 2026); CI's own `ci.yml` and any other workflow run everything.
+- **Words:** only `*.md`, `docs/`, `content/`, `community/`, `src/i18n/` or `tests/` changed. The logic and words tests run, and no browser. The AI jobs' workflow files and scripts (`.github/workflows/ai-*.yml`, `scripts/ai/`, `discussions.yml`) and repository templates count as words too, since they touch no page (owner, 6 December 2026); CI's own `ci.yml` and any other workflow run everything.
 - **View:** every file changed belongs to a known view or lab (`OWNERS` in `scripts/smoke/owners.mjs`). The logic and words tests run, and only the smoke sections those files belong to, in the groups that hold them. A lab is its section, `labs`, plus the sections that also play it (`LAB_ALSO`).
 - **Core (the default):** anything else: the shell and what every page shares (`src/core/`, `src/v2/app.js`, `src/v2/game.js`, `src/styles/base.css`, `src/styles/frame.css`, …), the smoke test's own `shared.mjs`, `smoke.mjs` and `owners.mjs`, `package.json`, `.github/`, or any file the list does not know. Everything runs. When in doubt, core.
 
