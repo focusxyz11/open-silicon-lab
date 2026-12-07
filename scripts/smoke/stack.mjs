@@ -396,6 +396,7 @@ export default async function run() {
   await selfOnTheStack();
   await mapOfTheFuture();
   await callFirst();
+  await levelStrip();
 }
 
 /* hold means carry (#579): from the first page's last block, holding its picture carries the square into your stack with
@@ -1058,5 +1059,57 @@ async function callFirst() {
       if (away !== 'closed') problems.push(tag + ': the next change does not put the answer away (' + away + ')');
     }
     await cp.close();
+  }
+}
+
+/* the level strip on Your stack (#1007, src/v2/levelstrip.js): on the switch rung, near the transistor's Engineering
+   (ringed, never lit), a tap goes to the same transistor at another level; on a rung of the grid (the gate) Engineering is
+   lit, the ?lv tail survives the stack's own rewriting of its address, and the strip follows a rung moved inside the
+   stack; on a phone the pill with ‹ ›, the block's › stepping over the open Exact to parts acting together (#1020).
+   Nowhere does the strip cover the faces, the card, the polish panel or a figure of the plates */
+async function levelStrip() {
+  const { browser3d, base, problems } = S;
+  for (const [w, h, scheme] of [[1280, 820, 'dark'], [390, 844, 'light']]) {
+    const tag = 'stack strip ' + w, lp = await browser3d.newPage({ viewport: { width: w, height: h }, colorScheme: scheme, reducedMotion: 'reduce' });
+    lp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await lp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-stack'); localStorage.removeItem('osl-lang'); } catch (e) { /* no storage */ } });
+    const clear = () => { const v = window.__stack, s = document.querySelector('#stackv > section.skframe > .lvhost:not([hidden]) .lvstrip'); if (!v || v.busy() || !s) return null;
+      const box = e => { if (!e || e.hidden) return null; const b = e.getBoundingClientRect(); return b.width && b.height ? { x0: b.left, y0: b.top, x1: b.right, y1: b.bottom } : null; };
+      const st = box(s); if (!st) return null;
+      const meet = (a, b) => a && b && a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0, bad = [];
+      for (const [k, q] of [['faces', '#stackv .sk-faces'], ['card', '#stackv .skframe .dockwrap'], ['polish', '#stackv .sk-foot > :not([hidden])']]) for (const e of document.querySelectorAll(q)) if (meet(st, box(e))) bad.push(k + ' ' + (e.className || e.tagName) + ' ' + JSON.stringify(box(e)) + ' strip ' + JSON.stringify(st));
+      for (const f of v.figureBoxes()) if (meet(st, f)) bad.push('a figure at ' + Math.round(f.x0) + ',' + Math.round(f.y0));
+      if (st.x0 < 0 || st.x1 > innerWidth || st.y1 > innerHeight) bad.push('out of the window');
+      return bad; };
+    if (w > 720) {
+      await lp.goto(base + 'index.html#/stack/switch');
+      const sw = await lp.waitForFunction(clear => { if (location.hash.split('?')[0] !== '#/stack/switch') location.hash = '#/stack/switch';
+        const n = document.querySelector('#stackv > section.skframe > .lvhost:not([hidden]) .lvstrip.lvnearby'), a = n && n.querySelector('a.lvnear[data-lv="engineering"]');
+        if (!a || n.querySelector('.lvon') || !/^#\/do\/transistor\?lv=engineering\./.test(a.getAttribute('href')) || !/^#\/level\/transistor\/exact\//.test((n.querySelector('a[data-lv="exact"]') || { getAttribute: () => '' }).getAttribute('href'))) return null;
+        const bad = new Function('return (' + clear + ')()')(); return bad && { bad }; }, clear.toString(), { timeout: 60000, polling: 1000 }).then(r => r.jsonValue(), () => null);
+      if (!sw) problems.push(tag + ': the switch rung shows no strip near the transistor\'s Engineering, linking to Invent a transistor and the level view');
+      else if (sw.bad.length) problems.push(tag + ': the strip on the switch rung covers ' + sw.bad.join(', '));
+      await lp.waitForFunction(() => { const a = document.querySelector('#stackv > section.skframe > .lvhost:not([hidden]) a[data-lv="intuition"]'); if (a && /^#\/stack\//.test(location.hash)) a.click();
+        return /^#\/dive\/switch(\?|$)/.test(location.hash) && !!document.querySelector('section.f2:not([hidden]) > .lvhost:not([hidden]) .lvon[data-lv="intuition"]'); }, null, { timeout: 90000, polling: 2000 })
+        .catch(() => problems.push(tag + ': a tap on the switch rung\'s strip does not go to the same transistor at Intuition (the dive\'s switch, its strip lit there)'));
+    }
+    /* a rung of the grid, opened by an address with the part held: the tail kept, Engineering lit, the part kept in every link */
+    await lp.goto(base + 'index.html#/stack/' + (w > 720 ? 'gate' : 'block') + '?lv=engineering.model');
+    const r = w > 720 ? 'gate' : 'block';
+    const at = await lp.waitForFunction(([clear, r, phone]) => { const v = window.__stack; if (!v || v.busy() || v.view.level !== 'rung') return null;
+      const n = document.querySelector('#stackv > section.skframe > .lvhost:not([hidden]) .lvstrip'), on = n && n.querySelector('a.lvon[data-lv="engineering"]'), i = n && n.querySelector('a[data-lv="intuition"]');
+      if (!on || !i || !/lv=engineering\.model/.test(location.hash) || i.getAttribute('href') !== '#/dive/' + r + '?lv=intuition.model') return null;
+      if (phone) { const nx = n.querySelector('a.lvnext'), shown = [...n.querySelectorAll('li')].filter(li => li.offsetParent); if (!nx || nx.getAttribute('href') !== '#/together/block?lv=ensemble.model' || shown.length !== 1) return null; }
+      const bad = new Function('return (' + clear + ')()')(); return bad && { bad, hash: location.hash }; }, [clear.toString(), r, w <= 720], { timeout: 60000, polling: 1000 }).then(x => x.jsonValue(), () => null);
+    if (!at) problems.push(tag + ': #/stack/' + r + '?lv=engineering.model loses its tail, or its strip does not light Engineering with the model held' + (w <= 720 ? ', the pill alone with › to parts acting together' : ''));
+    else if (at.bad.length) problems.push(tag + ': the strip on the ' + r + ' covers ' + at.bad.join(', '));
+    if (w > 720) {
+      /* a rung moved inside the stack (its address rewritten, no hashchange): the strip follows, to the block, Ensemble reachable */
+      await lp.waitForFunction(() => { const v = window.__stack; if (!v || v.busy()) return false; if (v.view.level === 'rung' && v.view.i !== 3) v.goRung(3);
+        const n = document.querySelector('#stackv > section.skframe > .lvhost:not([hidden]) .lvstrip'), e = n && n.querySelector('a[data-lv="ensemble"]');
+        return /^#\/stack\/block/.test(location.hash) && !!e && /^#\/together\/block\?lv=ensemble\./.test(e.getAttribute('href')) && !!n.querySelector('a.lvon[data-lv="engineering"]'); }, null, { timeout: 60000, polling: 1000 })
+        .catch(() => problems.push(tag + ': moving to the block inside the stack does not move its strip there, with parts acting together as its Ensemble'));
+    }
+    await lp.close();
   }
 }

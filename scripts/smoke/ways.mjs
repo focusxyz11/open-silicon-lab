@@ -283,4 +283,22 @@ export default async function run() {
       return !!h && !!h.querySelector('.lvon[data-lv="intuition"]') && !!a && /^#\/stack\/gate\?lv=engineering\./.test(a.getAttribute('href')) && !!document.querySelector('#diveui .f2head .fid[data-fid="idea"]'); }, null, { timeout: 120000, polling: 2000 })
       .catch(() => problems.push(tag + ': the dive\'s gate shows no strip with Intuition lit and Engineering on Your stack\'s gate, or its mark is not an idea drawn'));
     await dp.close(); }
+
+  /* the grid's rows for the block and the atom reach parts acting together (#1020): on the dive's block the strip shows
+     Ensemble reachable, a tap there opens #/together/block; from Your stack's block, ] steps over the open Exact to it */
+  S.at = 'ways strip together'; { const tag = 'ways strip together', gp = await browser3d.newPage({ viewport: { width: 1280, height: 820 } });
+    gp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await gp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } });
+    await gp.goto(base + 'index.html#/dive/block');
+    await gp.waitForFunction(() => { if (!/^#\/(dive|together)\/block/.test(location.hash)) location.hash = '#/dive/block';
+      const h = document.querySelector('section.f2:not([hidden]) > .lvhost:not([hidden])'), e = h && h.querySelector('a[data-lv="ensemble"]');
+      if (e && h.querySelector('.lvon[data-lv="intuition"]') && /^#\/together\/block\?lv=ensemble\./.test(e.getAttribute('href')) && /^#\/dive\//.test(location.hash)) e.click();
+      const v = document.getElementById('tgv'); return /^#\/together\/block/.test(location.hash) && !!v && !v.hidden && v.dataset.level === 'block'; }, null, { timeout: 120000, polling: 3000 })
+      .catch(() => problems.push(tag + ': the strip on the dive\'s block does not show Ensemble reachable, or its tap does not open parts acting together at the block'));
+    await gp.goto(base + 'index.html#/stack/block?lv=engineering.mechanism');
+    await gp.waitForFunction(() => { const v = window.__stack;
+      if (v && !v.busy() && v.view.level === 'rung' && /^#\/stack\/block/.test(location.hash) && document.querySelector('#stackv > section.skframe > .lvhost:not([hidden]) .lvon[data-lv="engineering"]')) document.dispatchEvent(new KeyboardEvent('keydown', { key: ']', bubbles: true, cancelable: true }));
+      return /^#\/together\/block\?lv=ensemble\.mechanism$/.test(location.hash); }, null, { timeout: 90000, polling: 2000 })
+      .catch(() => problems.push(tag + ': ] on Your stack\'s block does not step over the open Exact to parts acting together, the part kept'));
+    await gp.close(); }
 }
