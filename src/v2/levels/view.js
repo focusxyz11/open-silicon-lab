@@ -94,7 +94,7 @@ const INT = {
     for (let i = 0; i < 9; i++) g += '<circle cx="' + (80 + ((i * 41) % (Math.max(40, a - 100)))) + '" cy="' + (y0 - 6 - (i % 3) * 7) + '" r="4" class="lvel"/>';
     g += tx(peak, yOff - 12, t('fid.grid.tr.in.off'), 'lvl', MID) + tx(66, y0 + 46, t('fid.grid.tr.in.on', { v: n(I.toyV, 2) }), 'lvl acc');
     if (r.pull > 0.01) g += tx(740, yd - 14, t('fid.grid.tr.in.pull', { v: ro(r.pull, 2) }), 'lvl mut', END);
-    if (r.tunnels) { const yt = y0 - Math.min(r.top, r.hill) * PE * 0.5; g += '<line x1="' + (a - 10) + '" x2="' + (b + 10) + '" y1="' + yt.toFixed(1) + '" y2="' + yt.toFixed(1) + '" class="lvbad dash"/>' + tx(b + 14, yOff + 6, t('fid.grid.tr.in.tunnel'), 'lvl bad'); }
+    if (r.tunnels) { const yt = y0 - Math.min(r.top, r.hill) * PE * 0.5; g += '<line x1="' + (a - 10) + '" x2="' + (b + 10) + '" y1="' + yt.toFixed(1) + '" y2="' + yt.toFixed(1) + '" class="lvbad dash"/>' + tx(b + 14, yOff + 26, t('fid.grid.tr.in.tunnel'), 'lvl bad'); }
     return svg(g + '<line x1="30" x2="30" y1="440" y2="262" class="lvink"/>' + tx(40, 276, t('fid.grid.tr.pr.energy')) + tx(60, 18, t('fid.grid.tr.in.rough'), 'lvl mut'), t('fid.grid.tr.in.set.alt'));
   },
   /* the toy's curve: the current against the gate's voltage, yours beside where you began, the tenfolds between off
