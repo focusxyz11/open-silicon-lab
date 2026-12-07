@@ -187,7 +187,7 @@ export const ROUTES = {
   read: { to: READING, parts: PARTS.slice() },
   leave: { from: READING, parts: PARTS.slice() },
   link: { parts: PARTS.slice() },
-  level: { views: ['level', 'dive', 'do'], parts: [], steps: ['thing', 'stage'] },
+  level: { views: ['level', 'dive', 'do', 'stack', 'together'], parts: [], steps: ['thing', 'stage'] },
   ensemble: { views: ['dive', 'together'], parts: [], steps: ['stage'] }
 };
 /* the parts that differ between two focuses */

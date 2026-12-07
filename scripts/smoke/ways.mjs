@@ -358,4 +358,17 @@ export default async function run() {
       return !!m && +m[1] >= 90 && v.querySelectorAll('.tgfansvg .tgh path').length === 100 && !!v.querySelector('.tgch .tgwin'); }, null, { timeout: 90000, polling: 1500 })
       .catch(() => problems.push(tag + ': p-bits by colour at a gentle pull do not find the biggest cut in 90 of 100 histories, or are not credited'));
     await sp.close(); }
+
+  /* the level strip on parts acting together (#1033): it shows Ensemble lit, and [ goes down to Your stack with the part held */
+  S.at = 'ways together strip'; { const tag = 'ways together strip', sp = await browser3d.newPage({ viewport: { width: 1280, height: 820 } });
+    sp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await sp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } });
+    await sp.goto(base + 'index.html#/together/block');
+    await sp.waitForFunction(() => { if (!/^#\/together\/block/.test(location.hash)) location.hash = '#/together/block';
+      const on = document.querySelector('#tgv .lvstrip a.lvon'); return !!on && on.dataset.lv === 'ensemble' && !!on.offsetParent; }, null, { timeout: 90000, polling: 1500 })
+      .catch(() => problems.push(tag + ': #/together/block shows no level strip with Ensemble lit'));
+    await sp.waitForFunction(() => { if (/^#\/stack\/block/.test(location.hash) && /lv=engineering\./.test(location.hash)) return true;
+      if (/^#\/together\/block/.test(location.hash)) document.dispatchEvent(new KeyboardEvent('keydown', { key: '[', bubbles: true })); return false; }, null, { timeout: 90000, polling: 1500 })
+      .catch(() => problems.push(tag + ': [ on #/together/block does not go down to #/stack/block?lv=engineering.<part>'));
+    await sp.close(); }
 }

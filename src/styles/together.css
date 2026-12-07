@@ -162,7 +162,7 @@ section.f2.f2stage > .tgdoor { display: none; }
   .tgdi { grid-template-columns: repeat(3, 5px); gap: 2px; padding: 3px; } .tgdi i { width: 5px; height: 5px; }
   .tgdw b { font-size: 13px; } .tgdoork { font-size: 10px; }
   .tgv { overflow-y: auto; }
-  .tgv-in { position: static; display: block; padding-top: 64px; }
+  .tgv-in { position: static; display: block; padding-top: 116px; }   /* room for the level strip (levelstrip.css) */
   .tgpic { display: block; padding: 6px 12px 4px; }
   .tgfig + .tgfig { margin-top: 14px; }
   .tgagbox { max-width: 250px; margin: 0 auto; }

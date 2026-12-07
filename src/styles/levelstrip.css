@@ -23,6 +23,8 @@
 .lvstrip .lvstep { display: none; }
 section.f2 > .lvhost { position: absolute; z-index: 13; top: 84px; right: 16px; max-width: calc(100% - 28px); }
 section.f2:is(.f2side, .f2stage) > .lvhost { right: calc(var(--f2-sr, 472px) + 8px); }
+/* parts acting together (#1033): it wears no frame; at the top of the picture's column, clear of the side panel */
+.tgv > .lvhost { position: absolute; z-index: 13; top: 84px; right: 436px; max-width: calc(100% - 460px); }
 /* Your stack (#1007): at the foot of the picture, right, clear of where you are, the faces along the chip's life and the
    rail of attempts at the top, the caption at the bottom left, and above the line the stack says at its foot (.sk-say,
    over the room the card leaves: --sk-fb, stack.css) */
@@ -130,6 +132,7 @@ section.f2.f2stage .lvstrip :is(a, .lvopen) { padding: 7px 9px; font-size: 13px;
   section.f2 > .lvhost, section.f2:is(.f2side, .f2stage) > .lvhost { top: 112px; right: 10px; }
   /* while a lab has the stage, at the foot of its instrument, just above the sheet (--f2-sheet, src/v2/frame2.js) */
   section.f2.f2stage > .lvhost { top: calc(var(--f2-sheet, 600px) - 48px); }
+  .tgv > .lvhost { top: 70px; right: 10px; max-width: calc(100% - 20px); }
   /* Your stack: just above its sheet (--lv-sheet, the sheet's height, kept by src/v2/levelstrip.js), never higher than
      under the faces' row */
   #stackv > section.skframe > .lvhost { top: auto; right: 10px; bottom: min(calc(var(--lv-sheet, 420px) + 8px), calc(100% - 184px)); }

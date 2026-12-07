@@ -161,6 +161,13 @@ test('the level view and the Level move (#876): the thing in the path, the level
   assert.equal(routeFor('level', focusOf('#/level/transistor/exact/model'), focusOf('#/line/print')), null);
 });
 
+test('the Level move through Your stack and parts acting together (#1033): a strip move between them is Level, not a link', () => {
+  const L = ['#/dive/block?lv=engineering.model', '#/stack/block?lv=engineering.model', '#/together/block?lv=ensemble.model'];
+  for (const a of L) for (const b of L) if (a !== b) assert.ok(['level', 'stay'].includes(routeFor('level', focusOf(a), focusOf(b))), a + ' → ' + b);
+  assert.equal(routeFor('level', focusOf(L[1]), focusOf(L[2])), 'level');
+  assert.ok(ROUTES.level.views.includes('stack') && ROUTES.level.views.includes('together'));
+});
+
 test('parts acting together (#849): the dive at a level and the same level many at a time are one focus but the camera; the move changes no part', () => {
   for (const lv of ['block', 'atom']) {
     const a = focusOf('#/dive/' + lv), b = focusOf('#/together/' + lv);
