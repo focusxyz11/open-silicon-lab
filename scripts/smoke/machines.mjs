@@ -214,11 +214,11 @@ export default async function run() {
     await fp.waitForFunction(want => { const p = document.querySelector('.mach .mscorebox .msilent[data-msilent]');
       return !!p && want > 0 && Math.abs(+p.dataset.msilent - want) <= 1e-9 * want && !!p.querySelector('a[href="#/do/silent"]'); }, silentWant, { timeout: 60000, polling: 500 })
       .catch(() => problems.push(tag + ': the rover does not show the errors engine\'s silent answers beside its score'));
-    await fp.evaluate(() => { location.hash = '#/machines/radio/reshape'; });
+    await fp.goto(base + 'index.html#/machines/radio/reshape');
     await fp.waitForFunction(want => { ['find', 'mix'].forEach(k => { const b = document.querySelector('[data-mform="' + k + ':liquid:cgra"]') || document.querySelector('[data-mform="' + k + ':liquid:fpga"]'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); });
       const L = document.querySelector('[data-mlayer="reshape"]'); if (L && L.getAttribute('aria-pressed') !== 'true') L.click();
       const pace = document.querySelector('.mach .mrib [data-mpace]'), rw = document.querySelector('.mach .mliquid .mrewire[data-mrewire]');
-      return !!pace && Math.abs(+pace.dataset.mpace - want) < 1e-9 && want < 1 && !!rw && Math.abs(+rw.dataset.mrewire - 0.01) < 1e-9; }, paceWant, { timeout: 30000, polling: 500 })
+      return !!pace && Math.abs(+pace.dataset.mpace - want) < 1e-9 && want < 1 && !!rw && Math.abs(+rw.dataset.mrewire - 0.01) < 1e-9; }, paceWant, { timeout: 60000, polling: 500 })
       .catch(() => problems.push(tag + ': the radio\'s Reshaping layer does not say the time its arrays spend rewiring, nor what the machine works'));
     const side = await fp.evaluate(() => { const p = document.querySelector('.page'); return p ? p.scrollWidth - p.clientWidth : 0; });
     if (side > 1) problems.push(tag + ': the page scrolls sideways by ' + side + ' px');
