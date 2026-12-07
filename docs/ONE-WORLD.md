@@ -324,8 +324,15 @@ the part yet is not moved to, as the strip has no link there.
 the block and the atom so far, opened from the dive at the level you stopped by a door over the picture, the route
 `ensemble` in `src/engines/focus.js` (no part changes: the rung stays, the dive's stage of use is put down and picked
 up again on the way back). Its language and its levels: `docs/TOGETHER.md`, `docs/SYSTEM.md` §3. The grid's rows for
-the block and the atom (their cells in `src/data/levels.js`, so the strip and its keys reach it) are left for the
-grid's own task.
+the block and the atom name it (#1020, 7 December 2026): `CELLS.block.ensemble` and `CELLS.atom.ensemble` are
+`#/together/<level>`, every part (the parts at one moment its looks, the question and the lead its concept, the local
+rule drawn its mechanism, the fan of histories and how often its model, the four dials what you set). The atom is a
+thing of the grid like the gate, the block and the chip: *Intuition* the dive, *Engineering* Your stack's rung,
+*Ensemble* parts acting together. So the strip on the dive's block and atom, and on Your stack's, shows *Ensemble*
+reachable; a step of the strip (its ‹ ›, the keys `[` `]`) goes over a level that shows nothing of the part yet, never
+onto it, so `]` on Your stack's block steps over the open *Exact* to parts acting together. The way back is the
+view's own (back to the dive at the same level); the strip on parts acting together itself waits for that view's
+frame.
 
 **The dive, an *Intuition* view** (#877, 7 December 2026). Its marks describe its pictures: every depth is *Idea
 drawn* (`LEVELS` in `src/data/fidelity.js`), the chip, the gate and the wafer too, so the dive wears an idea's grain
@@ -339,8 +346,21 @@ no figure), a challenge played on the dive (*Engineering*'s model opened by situ
 Follow the joule (the energy puzzle, whose answer is its engine's score). Your design's counts on the line and the
 chip layer by layer show rough (about one figure).
 
-Left for later: the strip on Your stack's switch rung (#1007), by situation opened from a challenge or a "why?"
-mark, and the fab's row's *Ensemble* (#895).
+**The strip on Your stack** (#1007, 7 December 2026). Every rung of Your stack that is a thing of the grid wears the
+strip, at the foot of the picture on the right (a phone: just above its sheet): the gate, the block, the chip and the
+atom as used are their *Engineering* cells, lit. A rung that is no cell is a neighbour (`NEAR`): the switch rung as
+used and as designed is near the transistor's *Engineering* (Invent a transistor), the switch as made near its
+*Ensemble*, and a rung of the grid turned to a face (as designed, as made) near its own *Engineering*. On a neighbour
+the strip rings the level it is near, never lights it, and every level is a link to the same thing and the part held
+there: from the switch rung, the transistor at all five levels. The strip stands on neighbours only on Your stack;
+Hold, the line and a station are ways in with ways of their own. The stack rewrites its own address as you move
+(`history.replaceState`): the `?lv=<level>.<part>` tail stays while the rung does, and the stack tells the strip of
+each rewrite (`ADDRESS` in `src/v2/levelstrip.js`), so it follows a rung moved inside the stack.
+
+Left for later: by situation opened from a challenge or a "why?" mark, the fab's row's *Ensemble* (#895), the strip
+on parts acting together's own view, and the Level move's route between the dive and Your stack (`ROUTES.level` in
+`src/engines/focus.js` names the level view, the dive and a challenge, not Your stack or parts acting together, so the
+bar's log calls those moves a link).
 
 **The factory at its levels, built** (#895, 7 December 2026): `#/level/fab/<level>/<part>` (`src/v2/fab5/view.js`,
 `glue/fab5.js`), the level view's language and strip, one level at a time, each with its five parts.

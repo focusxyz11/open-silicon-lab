@@ -15,11 +15,17 @@
 .lvstrip a.lvon { background: var(--accent); color: var(--accent-ink); }
 .lvstrip a.lvon .lvn { color: var(--accent-ink); border-color: color-mix(in srgb, var(--accent-ink) 45%, transparent); }
 .lvstrip .lvopen { color: var(--muted); border: 1px dashed var(--line); cursor: help; }
+/* near a level (#1007, NEAR in src/data/levels.js): the level the view is near ringed, never lit; a link to that level */
+.lvstrip a.lvnear { border-color: var(--accent); color: var(--accent); }
+.lvstrip a.lvnear .lvn { border-color: var(--accent); color: var(--accent); }
 /* on a view's frame: over the top of the picture, at its right, clear of where you are and of the side panel; while
    a lab has the stage, beside where you are, without its kicker and numbers */
 .lvstrip .lvstep { display: none; }
 section.f2 > .lvhost { position: absolute; z-index: 13; top: 84px; right: 16px; max-width: calc(100% - 28px); }
 section.f2:is(.f2side, .f2stage) > .lvhost { right: calc(var(--f2-sr, 472px) + 8px); }
+/* Your stack (#1007): at the foot of the picture, right, clear of where you are, the faces along the chip's life and the
+   rail of attempts at the top, and of the caption at the bottom left */
+#stackv > section.skframe > .lvhost { top: auto; bottom: 16px; }
 section.f2.f2stage .lvstrip :is(.lvk, .lvn) { display: none; }
 section.f2.f2stage .lvstrip :is(a, .lvopen) { padding: 7px 9px; font-size: 13px; }
 
@@ -123,12 +129,15 @@ section.f2.f2stage .lvstrip :is(a, .lvopen) { padding: 7px 9px; font-size: 13px;
   section.f2 > .lvhost, section.f2:is(.f2side, .f2stage) > .lvhost { top: 112px; right: 10px; }
   /* while a lab has the stage, at the foot of its instrument, just above the sheet (--f2-sheet, src/v2/frame2.js) */
   section.f2.f2stage > .lvhost { top: calc(var(--f2-sheet, 600px) - 48px); }
+  /* Your stack: just above its sheet (--lv-sheet, the sheet's height, kept by src/v2/levelstrip.js), never higher than
+     under the faces' row */
+  #stackv > section.skframe > .lvhost { top: auto; right: 10px; bottom: min(calc(var(--lv-sheet, 420px) + 8px), calc(100% - 184px)); }
   section.f2 .lvstrip { padding: 3px; gap: 0; }
-  section.f2 .lvstrip li:not(:has(.lvon)) { display: none; }
+  section.f2 .lvstrip li:not(:has(.lvon, .lvnear)) { display: none; }
   section.f2 .lvstrip .lvstep { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; text-decoration: none; font: 700 18px/1 var(--sans); color: var(--ink); }
   section.f2 .lvstrip span.lvstep { color: var(--line); }
   section.f2 .lvstrip .lvprev { order: -1; }
-  section.f2 .lvstrip a.lvon { padding: 7px 12px; }
+  section.f2 .lvstrip :is(a.lvon, a.lvnear) { padding: 7px 12px; }
   .lvstrip { padding: 4px; gap: 2px; }
   .lvstrip .lvk { display: none; }
   .lvstrip a, .lvstrip .lvopen { padding: 7px 6px; font-size: 12px; gap: 0; }
