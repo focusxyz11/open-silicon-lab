@@ -70,7 +70,9 @@ never from a second model:
   wrong answers come from flipped memory, which three copies of the logic never see.
 
 The silent answers are shown (beside the score, with the way into *Catch the silent errors*), never weighed: they are not
-in `beats`, `FIGURES`, the agent's front or the ledger's standings, so no standing moved with them. What moved is the
+in `beats`, `FIGURES`, the agent's front or the ledger's standings, so no standing moved with them. An agent sees them
+as a person does: the open port's `machine_plan` returns them with every score (#1010, `scoreOut` in
+`src/engines/api.js`: `silentPerBillion`, and `pace` as `{ low, high }`, `docs/MCP.md`). What moved is the
 energy of every plan with a learner in memory:
 
 | Need (place) | Learner in memory, before → now | The least energy (goal 1), before → now |
@@ -113,7 +115,7 @@ of the four offers uses it. It is the same drawing as two lenses meeting at the 
 **Do.** Each need has a challenge, played on the picture: its goal across the top of the stage (energy now, the least
 it can be, the rules, the days a try), the parts and the places to make them beside, a hint, and why the winning
 machine wins. The first goal is always to keep the need's rules with the least energy; the second is harder (the
-hearing aid, the wildfire sensor and the radio: a try within a week; the rover: its guide exact too). The engine
+hearing aid, the wildfire sensor, the radio and the outbreak test: a try within a week; the rover: its guide exact too). The engine
 checks it (`play`): the least energy is worked out over every plan in every place, as the agent tries them, counting
 only what is shown, so the scoring is unchanged. Goals won are kept in this browser only.
 
@@ -134,8 +136,8 @@ stands at the Lab, where Machines is entered, and is won when every goal of its 
 grew), and its address everywhere is the machine itself (`#/machines/<need>/do`). It grows the need's own machine as a
 model at the Lab (`src/v2/growers/machines.js`): one block per part of the need, taller the more of the work it does,
 the learner lit, the wires between them, and what the machine is for at one end (an ear's curve, a lookout mast, six
-wheels, a radio's mast). The four stand south of the computer's floors, each on a spot no other growth at the Lab takes
-(`tests/needs.test.mjs`).
+wheels, a radio's mast, a test strip on its stand). The first four stand south of the computer's floors and the outbreak
+test's north-east of them, each on a spot no other growth at the Lab takes (`tests/needs.test.mjs`).
 
 ## Beyond today's chip (Invent)
 
@@ -357,9 +359,35 @@ grown and configured parts keep their energy.
 A guessed supply widens a machine's range (the cheap end if the guesses hold, the dear end if they fail). What it shows:
 on today's lines a fast line buys tries with energy, and a fabric bought and configured in a day (an FPGA, about 14 times
 a circuit) beats every part made on one, so the agent's front holds the giant fab's cheapest beside a try a day, and no
-fast line, guesses or not (`tests/machine.test.mjs`). Two challenges' second goals moved with it: the wildfire sensor and
-the radio within a week are now won with fabrics, where a flexible line won before. The ledger's attempts were all made
-in a giant fab, so no standing changed.
+fast line, guesses or not (`tests/machine.test.mjs`), wherever a fabric can stand in for every made part. Two challenges'
+second goals moved with it: the wildfire sensor and the radio within a week are now won with fabrics, where a flexible
+line won before. The ledger's attempts were all made in a giant fab, so no standing changed.
+
+**A need where a fast line's tries matter more than its energy (#983).** The point of the place is that tries are
+scarce: *can a new kind of computer survive long enough to get good?* So one need's goal is a deadline in tries, not a
+ceiling in energy: **a test for a new outbreak** (`outbreak` in `src/data/blocks.js`; a phone's place, read now and then).
+Its sensing part is a new block, a **probe**: a sensing circuit made for one target, its electrodes and the circuit that
+reads them on one piece. Nobody sells one for a marker that is new, so it is not `stock`, and no fabric or new matter
+can sense, so a circuit is its only form (in no `mattersFor` or liquid `ON` list). Its reader (a learner) must learn
+again as the outbreak changes. Every plan makes the probe, so every plan waits on a fab, and none takes a day. Its challenge
+opens the clean room's stop (`make.clean`) and puts a target on *Through the factory in time* (`make-months`: how long a
+wafer waits), filed under the question on time.
+
+| Counting | On the agent's front | |
+| --- | --- | --- |
+| What is shown (the default) | the giant fab's cheapest (the reader as spiking neurons, about 0.44×, 126–182 days); a fabric reader in the giant fab (about 8.8×, every part exact); the **flexible line** (the probe made there, the reader an FPGA bought and configured: about 38×, 2–7 days) | the small fab's and the desk's days are guesses, so never |
+| Guesses too | the same, and a **fab on a desk** (a day a try, if its guess holds; about 490× at its cheap end) | the small fab never: the flexible line beats it for the same plan on days (2 against 3) and energy (about 150 against 250 a step) |
+
+Its two goals: the least energy (won in a giant fab), then the same within a week, which only the flexible line meets,
+at about 88 times the energy of the least: the week is paid for in energy, red against today's machine, and won. The
+need's numbers (the parts' shares of the work, its place, how often it is read) are choices of the model, like every
+need's; no factor is fitted, and the line's factor is the one above. Read the issue's "a giant-fab and a small-fab plan"
+as a plan made on a fast line: with sourced figures the flexible line beats the small fab on both days and energy, so a
+fab on a desk stands only under marked guesses.
+
+A need added to Machines no longer changes the architecture engine's season print: `tables()` in `src/engines/arch.js`
+lists the activity of the machine needs that engine scores (its own `NEEDS`) only, so season 3's print is unchanged
+(`tests/arch.test.mjs`). Whether the outbreak test joins the architecture engine's needs is a new season, the owner's call.
 
 ## Moore's law for ideas
 
@@ -483,15 +511,10 @@ charge point's where) shows none.
 
 - A win at a need grows the island and is recorded with every other challenge (`DECLARED` in `src/v2/loop.js`, #674); the per-goal wins stay in this browser (`osl-machines-v1`), like all state.
 - The agent chooses forms only; choosing the blocks themselves, and the wires, comes next.
-- The open port's `machine_plan` gives the engine's energy (computing in memory at the need's place), but not yet the
-  silent answers or the pace: its `scoreOut` in `src/engines/api.js` picks its fields one by one (#985, #984).
 - Whether the silent answers or the pace should weigh on the front, the goals or the ledger's standings (they would
   move the hearing aid's attempts): the owner's call.
-- A need where a fast line's tries matter more than its energy (#983): adding a need to `NEEDS` changes the
-  architecture engine's print (`tables()` in `src/engines/arch.js` lists every machine need's activity), so it waits on
-  that table following `arch.js`'s own `NEEDS` or on a new season. Note for it: the flexible line beats the small fab
-  for the same plan on days (2 against 3, guesses or not) and on energy (about 150 against 250 a step), so a small-fab
-  plan never stands on a front; under guesses the fab on a desk (a day a try) does.
+- The outbreak test in the architecture engine's needs (`NEEDS`, `WANT`, `NEED_DIRS` in `src/engines/arch.js`): a new
+  season, the owner's call (#983).
 - New blocks and needs from the community, through the forms on GitHub.
 
 ## Open decisions

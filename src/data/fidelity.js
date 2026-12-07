@@ -112,7 +112,8 @@ export const LABS = {
      field as a round textbook figure; the backward current is the ideal trickle, not a measured leak (#683) */
   diode: C('dope'),
   /* each need's machine (#674): its goals' least energy is the machine engine's, over every plan (src/engines/machine.js) */
-  'machine-hearing': C('machine'), 'machine-wildfire': C('machine'), 'machine-rover': C('machine'), 'machine-radio': C('machine')
+  'machine-hearing': C('machine'), 'machine-wildfire': C('machine'), 'machine-rover': C('machine'), 'machine-radio': C('machine'),
+  'machine-outbreak': C('machine')
 };
 /* the challenges the ledger makes: a design someone kept, to be broken */
 export const KINDS = { break: C('design'), design: C('design') };
