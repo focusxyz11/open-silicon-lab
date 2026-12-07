@@ -44,6 +44,9 @@ export default async function run() {
     await play('the first page does not open as one chip, with its one count of four fronts in the bar', () => !document.getElementById('home').hidden && !!window.__hold && document.querySelectorAll('#hd-root .dblk .plate').length === 11 &&
       !document.querySelector('.bar .hbar .d-map') && !document.querySelector('.bar .hbar .b-chap') && document.querySelectorAll('.bar .hbar .tally [data-ch]').length === 4 && /^\d+\/4$/.test(document.querySelector('.bar .hbar .tally .tl-s').textContent), null, 20000);
     if (await hp.evaluate(() => !document.getElementById('mapCanvas').hidden)) problems.push(tag + ': the island is drawn behind the first page');
+    /* the count in the bar says what it counts, beside 0/4 (#1068) */
+    await play('the count in the bar does not say what it counts', () => { const u = document.querySelector('.bar .hbar .tally .tl-u'), r = u && u.getBoundingClientRect(), c = document.querySelector('.bar .hbar .tally .tl-c').getBoundingClientRect();
+      return !!u && u.textContent.trim().length > 2 && getComputedStyle(u).display !== 'none' && r.width > 10 && r.left >= c.left - 1 && r.right <= c.right + 1; });
     if (!(await hp.evaluate(() => document.body.classList.contains('firstpage') && getComputedStyle(document.getElementById('barnow')).display === 'none' && !document.querySelector('.bar [data-stage]')))) problems.push(tag + ': the bar\'s Reading slot shows on the first page, or the bar still holds the chip-life steps (#806)');
     /* it opens quietly, on the square, the count and the hold button: Moore's law waits under the window (on a phone its
        place says how to move), and the readouts wait for the first press */
@@ -54,6 +57,8 @@ export default async function run() {
     const press = () => { const b = document.querySelector('#hd-root .b-hold .holdbtn'); if (!window.__hold.state().holding) b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' })); };
     await play('holding does not make the transistor read 1', `(${press})(), /1\\s*$/.test(window.__p('years').querySelector('.pl-fr span:last-child').textContent)`);
     const release = () => hp.evaluate(() => window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })));
+    /* a press of any length shows that time moved: the doublings over the button, counted in tenths (#1068) */
+    await play('a press does not show the doublings moving over the hold button', `(${press})(), (() => { const e = document.querySelector('#hd-root .b-hold .dbl'); return !!e && e.classList.contains('on') && +getComputedStyle(e).opacity > .5 && /[1-9]/.test(e.textContent); })()`);
     await release();
     /* scrolling is time: scroll down and the count follows, with nothing held */
     await play('scrolling does not move the fifty years', () => { const e = document.getElementById('home'); if (e.scrollTop < 900) e.scrollTop = 1000; return window.__hold.state().d > 3; });
@@ -235,8 +240,11 @@ async function kept() {
   /* from the top of the page: "skip to the story" is the first stop, and the stop after it is inside the story */
   await kp.keyboard.press('Tab');
   if (!(await kp.evaluate(() => document.activeElement && document.activeElement.classList.contains('hskip')))) problems.push(tag + ': the first Tab stop is not "skip to the story"');
-  await kp.keyboard.press('Enter'); await kp.keyboard.press('Tab');
-  if (!(await kp.evaluate(() => !!document.activeElement.closest('#hd-root') && document.getElementById('home').scrollTop < 5))) problems.push(tag + ': the third Tab stop is not inside the story, or skipping moved the camera');
+  /* skipping goes forward where it can be seen: the camera flies to the fifty years' first moment, which it names (#1068) */
+  await kp.keyboard.press('Enter');
+  await play('"skip to the story" does not fly to the first moment, or does not name it', () => { const d = window.__hold.state().d, b = document.querySelector('.hskip'); if (d < 1.9 && b) b.click(); return d >= 2 && d <= 3.3 && !!b && b.textContent.length > 20; });
+  await kp.keyboard.press('Tab');
+  if (!(await kp.evaluate(() => !!document.activeElement.closest('#hd-root')))) problems.push(tag + ': the third Tab stop is not inside the story');
   /* the tally is one button, and its words (what comes next) show when it has the keyboard's focus */
   if (await kp.evaluate(() => [...document.querySelectorAll('.bar .hbar .tally button')].filter(b => b.tabIndex >= 0).length !== 1)) problems.push(tag + ': the tally is more than one stop of the keyboard');
   /* one heading, every picture named, one polite voice that speaks while you hold */

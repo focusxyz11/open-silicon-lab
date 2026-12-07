@@ -30,7 +30,7 @@ body.firstpage .bar .barnow{display:none}
 .hbar .tl-r{position:relative;flex:none;width:28px;height:28px}
 .hbar .tl-r i{position:absolute;left:12.5px;top:1px;width:3px;height:6px;border-radius:1.5px;background:var(--line);transform-origin:1.5px 13px;transform:rotate(calc(var(--i)*90deg + 45deg));transition:background .3s}
 .hbar .tl-r i.on{background:var(--red)}.hbar .tl-r i.nx{background:var(--ink)}
-.hbar .tally .tl-s{color:var(--ink);font-weight:700;font-size:13px;letter-spacing:.02em}
+.hbar .tally .tl-s{color:var(--ink);font-weight:700;font-size:13px;letter-spacing:.02em}.hbar .tl-u{margin-left:-2px;font-size:11px;white-space:nowrap}
 .hbar .tl-t{position:absolute;right:0;top:calc(100% + 8px);display:grid;gap:2px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);box-shadow:0 8px 24px rgba(0,0,0,.12);text-align:left;line-height:1.2;white-space:nowrap;opacity:0;visibility:hidden;transform:translateY(-3px);transition:opacity .15s,transform .15s,visibility .15s;pointer-events:none;z-index:5}
 .hbar .tally .tl-c:hover+.tl-t,.hbar .tally .tl-c:hover .tl-t,.hbar .tally .tl-c:focus-visible .tl-t{opacity:1;visibility:visible;transform:none}
 .hbar .tl-k{font-size:11px;color:var(--mid)}.hbar .tl-k b{color:var(--mid);font-weight:600}
@@ -267,6 +267,8 @@ body.firstpage .bar .barnow{display:none}
 @media (max-width:760px),(max-width:1099px) and (max-height:519px){.hbar .d-mid{gap:6px}
 .hbar .d-map{grid-template-columns:repeat(4,8px);grid-auto-rows:6px;gap:1px;padding:2px}
 }
+/* the doublings over it, in tenths (#1068) */
+.hold .b-hold .dbl{position:absolute;left:calc(var(--u)*46);bottom:calc(100% + var(--u)*14);transform:translateX(-50%);white-space:nowrap;padding:3px 7px;border-radius:5px;background:var(--paper);font-size:12px;font-weight:600;color:var(--ink);opacity:0;transition:opacity .2s;pointer-events:none}.hold .b-hold .dbl.on{opacity:1}
 .hold .b-step{display:none}
 /* the end of the page (its words and footer are styled by the late sheet, holdnotes.css) */
 .hold .b-end{height:150vh;display:flex}
@@ -289,7 +291,7 @@ body.firstpage .bar .barnow{display:none}
 .hold .card.one .w-h{font-size:36px}.hold .card.one .w-head .w-k{display:none}.hold .w-fj{display:none}
 .hold .holdbtn,.hold .b-hold.lands .holdbtn{width:62px;height:62px;font-size:15px}
 .hold .b-hud.lands{display:none}
-.hold .b-hold .hint{display:none}
+.hold .b-hold .hint{display:none}.hold .b-hold .dbl{left:auto;right:0;transform:none}
 .hold .b-band{position:fixed;top:calc(var(--barH) + var(--stageH) - var(--band) - 4px);bottom:auto;height:var(--band);padding:4px calc(50% - var(--S)/2 - 4px) 0;grid-template-columns:1fr;border-top:0;background:none;z-index:5}
 .hold .b-band .cq{display:none!important}
 .hold .b-band.off{transform:none;display:none}
@@ -340,7 +342,7 @@ body.firstpage .bar .barnow{display:none}
 /* the words' small furniture has the lab's round corners; the drawings and their controls stay square */
 .hold .bbtn{border-radius:999px;background:transparent}
 /* the count of challenges on a phone, in the bar */
-@media (max-width:760px){.hbar{gap:6px;padding:0 2px 0 4px}.hbar .b-chap{display:none}.hbar .tally .tl-c{height:38px;padding:0 10px 0 5px}.hbar .tl-t{display:none}
+@media (max-width:760px){.hbar{gap:6px;padding:0 2px 0 4px}.hbar .b-chap{display:none}.hbar .tally .tl-c{height:38px;padding:0 10px;flex-direction:column;justify-content:center;align-items:flex-start;gap:1px}.hbar .tl-r{display:none}.hbar .tl-u{margin:0;max-width:48px;text-align:left;font-size:8.5px;line-height:1;white-space:normal}.hbar .tl-t{display:none}
 .hbar .d-map{grid-template-columns:repeat(4,9px);grid-auto-rows:7px;gap:1px;padding:3px;border-radius:4px}}
 /* a short phone (most, with the browser's bars): shorter words under the picture */
 @media (max-width:760px) and (max-height:780px){.hold .card .w-h{font-size:36px}.hold .card.wall .w-h{font-size:32px}
