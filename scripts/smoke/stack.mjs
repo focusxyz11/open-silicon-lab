@@ -394,6 +394,7 @@ export default async function run() {
   await roomBesideCard();
   await timeOnTheStack();
   await selfOnTheStack();
+  await mapOfTheFuture();
 }
 
 /* hold means carry (#579): from the first page's last block, holding its picture carries the square into your stack with
@@ -962,5 +963,57 @@ async function selfOnTheStack() {
       .catch(() => problems.push(tag + ': holding Machines that build machines at the mind does not paint it as set by learning'));
     if (await sp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) problems.push(tag + ': the stack scrolls sideways');
     await sp.close();
+  }
+}
+
+/* The map of the future (#867, src/v2/stack/map.js): Every attempt is every architecture on one map, the rungs kept across
+   and when the structure is set up. A mark for every built point, today's computer bottom left with yours on it, yours
+   moving with your recipe (living neurons: three rungs, changing itself in use, the top row), the top right empty with
+   the seventeenth question, a point opening its recipe's stack, the camera going in leaving the map for the sheet; a
+   phone gets the list of routes under the picture. Desktop at night, phone by day */
+async function mapOfTheFuture() {
+  const { browser3d, base, problems } = S;
+  for (const [w, h, scheme] of [[1280, 820, 'dark'], [390, 844, 'light']]) {
+    const tag = 'stack: the map of the future ' + w, mp = await browser3d.newPage({ viewport: { width: w, height: h }, colorScheme: scheme, reducedMotion: 'reduce' });
+    mp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await mp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-stack'); localStorage.removeItem('osl-lang'); } catch (e) { /* no storage */ } });
+    await mp.goto(base + 'index.html#/stack/field');
+    /* where a point stands: the cell whose box holds its centre, and whether that cell is the bottom left, or in the top row */
+    const where = sel => mp.waitForFunction(sel => { const v = window.__stack; if (!v || v.busy() || !v.mapOn()) { if (v && !v.busy() && v.view.level !== 'field') v.goField(); return null; }
+      const M = document.querySelector('#stackv .sk-map'), cells = [...M.querySelectorAll('rect.cell')].map(r => ({ id: r.dataset.cell, b: r.getBoundingClientRect() })), p = M.querySelector(sel);
+      if (!cells.length || !p) return null;
+      const pb = p.querySelector('.hit').getBoundingClientRect(), x = pb.left + pb.width / 2, y = pb.top + pb.height / 2, at = cells.find(c => x >= c.b.left && x <= c.b.right && y >= c.b.top && y <= c.b.bottom);
+      const left = Math.min(...cells.map(c => c.b.left)), bottom = Math.max(...cells.map(c => c.b.bottom)), top = Math.min(...cells.map(c => c.b.top)), right = Math.max(...cells.map(c => c.b.right));
+      const built = new Set([...M.querySelectorAll('[data-pt][data-built]')].map(e => e.dataset.pt)), want = new Set(v.landmarks().map(p => p.key)), corner = cells.find(c => c.b.right === right && c.b.top === top);
+      return { at: at ? at.id : null, bottomLeft: !!at && at.b.left === left && at.b.bottom === bottom, topRow: !!at && at.b.top === top, leftCol: !!at && at.b.left === left,
+        marks: built.size === want.size && [...want].every(k => built.has(k)), cornerEmpty: !!corner && ![...M.querySelectorAll('[data-pt]')].some(e => e.dataset.cell === corner.id),
+        question: !!M.querySelector('a.sk-mapq[href="#/q/self"]'), routes: M.querySelectorAll('.sk-maproutes li').length }; }, sel, { timeout: 60000, polling: 700 }).then(r => r.jsonValue(), () => null);
+    const T = await where('[data-pt][data-today]');
+    if (!T) problems.push(tag + ': Every attempt does not draw the map with today\'s computer on it (#/stack/field)');
+    else {
+      if (!T.bottomLeft) problems.push(tag + ': today\'s computer does not stand bottom left: ' + JSON.stringify(T));
+      if (!T.marks) problems.push(tag + ': the map does not draw a mark for every built point');
+      if (!T.cornerEmpty || !T.question) problems.push(tag + ': the top right is not empty with the seventeenth question there: ' + JSON.stringify(T));
+      if (w <= 720 ? T.routes !== 5 : T.routes) problems.push(tag + ': ' + (w <= 720 ? 'a phone does not list the routes under the picture (the question and the four families)' : 'a desktop lists the routes under its picture'));
+    }
+    const Y = await where('[data-pt][data-mine]');
+    if (!Y || !Y.bottomLeft) problems.push(tag + ': yours, still today\'s computer, does not stand on it: ' + JSON.stringify(Y));
+    /* your recipe changed to living neurons: yours moves to three rungs, changing itself in use (the top row) */
+    await mp.evaluate(() => window.__stack.setGene('carrier', 'living'));
+    const Z = await mp.waitForFunction(() => { const M = document.querySelector('#stackv .sk-map'), p = M && M.querySelector('[data-pt][data-mine]'); return p && p.dataset.pt === window.__stack.A.keyOf(window.__stack.S.g) ? p.dataset.cell : null; }, null, { timeout: 30000, polling: 500 }).then(r => r.jsonValue(), () => null);
+    const Z2 = Z ? await where('[data-pt][data-mine]') : null;
+    if (!Z2 || !Z2.topRow || Z2.leftCol) problems.push(tag + ': yours does not move with your recipe (living neurons: fewer rungs, changing itself in use): ' + JSON.stringify(Z2));
+    /* a point opens its recipe's stack; the camera going in leaves the map for the sheet */
+    const opened = await mp.waitForFunction(() => { const v = window.__stack; if (v.busy()) return false; const pt = v.landmarks().find(p => p.ids.includes('photonic')), ri = v.RIDX.get(pt.key);
+      if (v.view.level === 'stack' && v.view.r === ri) return !v.mapOn();
+      if (v.view.level !== 'field' || !v.mapOn()) { v.goField(); return false; }
+      const el = document.querySelector('#stackv .sk-map [data-pt="' + CSS.escape(pt.key) + '"]'); if (el) el.dispatchEvent(new MouseEvent('click', { bubbles: true })); return false; }, null, { timeout: 30000, polling: 700 }).then(() => true, () => false);
+    if (!opened) problems.push(tag + ': a point on the map does not open its recipe\'s stack');
+    const inward = await mp.waitForFunction(() => { const v = window.__stack; if (v.busy()) return false; const n = document.querySelector('#stackv .sk-rail [data-go="niche"]');
+      if (v.view.level !== 'field') { v.goField(); return false; } if (v.mapOn()) { v.goNear(v.mine()[0], v.mine()[1]); return false; }
+      return n.classList.contains('on') && getComputedStyle(document.querySelector('#stackv .sk-map')).visibility === 'hidden'; }, null, { timeout: 30000, polling: 700 }).then(() => true, () => false);
+    if (!inward) problems.push(tag + ': going in to your niche does not leave the map for the sheet of every recipe');
+    if (await mp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) problems.push(tag + ': the stack scrolls sideways');
+    await mp.close();
   }
 }
