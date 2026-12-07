@@ -301,7 +301,7 @@
  "tg.portal.t": 22,
  "tg.lv.block": 9,
  "tg.lv.atom": 9,
- "tg.lv.switch": 9,
+ "tg.lv.switch": 12,
  "tg.opt.random": 12,
  "tg.opt.ring": 12,
  "tg.opt.shared": 14,
@@ -309,9 +309,13 @@
  "tg.opt.near": 12,
  "tg.opt.everyone": 10,
  "tg.lv.gate": 9,
- "tg.opt.vote": 12,
+ "tg.opt.vote": 14,
  "tg.opt.lean": 14,
  "tg.opt.relay": 18,
  "tg.val.none": 8,
- "sk.call.next": 18
+ "sk.call.next": 18,
+ "tg.play": 7,
+ "tg.order.all": 16,
+ "tg.order.turn": 15,
+ "tg.order.colour": 13
 }

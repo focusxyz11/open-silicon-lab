@@ -23,7 +23,7 @@
    in step). */
 export const LANGS = { en: 'English', zh: '中文', fr: 'Français', es: 'Español' };   // i18n-ok: each language is named in its own words
 /* the areas each language other than English has a file for */
-const DONE = ['core', 'blueprint', 'hold', 'shared', 'pages', 'atlas', 'design', 'stack'];
+const DONE = ['core', 'blueprint', 'hold', 'shared', 'pages', 'atlas', 'design', 'stack', 'together'];
 export const TRANSLATED = { zh: DONE, fr: DONE, es: DONE };
 const KEY = 'osl-lang';
 let LANG = 'en', MSG = {}, EN = {};
