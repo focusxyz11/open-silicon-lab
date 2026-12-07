@@ -325,3 +325,18 @@ test('the stations inside the line walk the record\'s own steps: the bond after 
   assert.equal(PL.planOf(today, 'bond').station.report, null, 'no bond in the record: nothing made there');
   for (const s of ['test', 'pkg']) assert.deepEqual(PL.planOf(back, s).station.f, PL.planOf(today, s).station.f, s + ' is drawn in its own state with or without the bond');
 });
+
+test('your calls (#852) ride in the record as an optional field: kept, made again, never in an id, v stays 1', async () => {
+  const { callOf, keptOf } = await import('../src/engines/calls.js');
+  const c = keptOf(callOf({ gate: 0.5, chip: 0.5, mind: 0.9 }, P.carry(ST), P.carry(P.stackOf(undefined, { V: 0.5 }))), { V: [0.7, 0.5] }, '2026-12-07T21:00:00.000Z');
+  const plain = rec(ok('half')), mine = R.recordOf(ST, ok('half'), undefined, { calls: [c] });
+  assert.equal(plain.calls, undefined, 'a record without calls is the record of before');
+  assert.deepEqual(mine.calls, [c]); assert.equal(mine.v, 1);
+  assert.deepEqual(Object.assign({}, mine, { calls: undefined }), Object.assign({}, plain, { calls: undefined }), 'nothing else changes');
+  const kept = JSON.parse(JSON.stringify(R.keepOf(mine)));
+  assert.deepEqual(kept.calls, [c]); assert.equal(kept.v, D.VERSION);
+  assert.deepEqual(R.fromKept(kept), mine, 'made again with its calls');
+  assert.equal('calls' in R.keepOf(plain), false);
+  assert.equal(R.partsOf(ST, ok('half')).chip.id, R.partsOf(ST, ok('half')).chip.id);
+  assert.ok(!JSON.stringify(mine.designed).includes('"calls"'), 'never in what an id is made from');
+});

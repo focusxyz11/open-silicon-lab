@@ -13,7 +13,9 @@
                  ok, n, cells }]: the design rules on the routed tile, each break by the cells it stands by), place,
                  wire, clock, timing, late (#508), fid },
      made: [{ step, chip, report }] (one per station, in the line's order),
-     used: the carry, rung by rung (carry in src/engines/path.js), reading the made part }
+     used: the carry, rung by rung (carry in src/engines/path.js), reading the made part,
+     calls (optional, #852): [{ at, change, guess, ratio, most, yours }] what you said a change would do to the energy of
+       each rung (src/engines/calls.js CALLED) before the engine showed it, beside what it found; never in an id }
 
    The chip as made, after each step, keeps what every step before it added:
      ingot    { usableMm, wafers, neckOk }               crystal  (crystal.js, pullRun)

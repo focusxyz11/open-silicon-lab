@@ -306,5 +306,6 @@
  "tg.opt.shared": 14,
  "tg.opt.all": 12,
  "tg.opt.near": 12,
- "tg.opt.everyone": 10
+ "tg.opt.everyone": 10,
+ "sk.call.next": 18
 }

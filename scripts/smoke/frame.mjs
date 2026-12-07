@@ -477,4 +477,37 @@ export default async function run() {
     if (off === null) problems.push(tag + ': memory that computes, heated to its hottest, shows no answers off or no mark of what they stand on');
     else if (!(off > 0 && off < 50)) problems.push(tag + ': at 105 °C memory that computes puts ' + off + '% of its answers off (a measured array\'s spread puts some off, far from all)');
     await hp.close(); }
+
+  /* the main thread on the bar (#852, src/v2/thread.js): seven marks beside where you are, the two told dotted, the turn
+     read from your machine lit (at the walls on your stack as the lab's example; moving once the voltage is let go), a tap
+     going where that turn is played; on a phone yours alone, and on the first page's phone bar Hold's tally keeps the room */
+  for (const [w, h, scheme] of [[1280, 820, 'dark'], [390, 844, 'light']]) {
+    const tag = 'frame thread ' + w, tp = await browser3d.newPage({ viewport: { width: w, height: h }, colorScheme: scheme, reducedMotion: 'reduce' }); tp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await tp.addInitScript(th => { try { if (sessionStorage.getItem('osl-smoke-thread')) return; sessionStorage.setItem('osl-smoke-thread', '1'); localStorage.clear(); localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-theme', th); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } }, scheme);
+    await tp.goto(base + 'index.html#/stack');
+    const at = await tp.waitForFunction(() => { if (location.hash !== '#/stack') location.hash = '#/stack'; const T = window.__thread, M = T && T.marks(); if (!M || M.length !== 7) return null;
+      const bar = document.querySelector('.bar').getBoundingClientRect(), shown = [...document.querySelectorAll('#thread [data-thread]')].filter(a => a.offsetParent).map(a => { const r = a.getBoundingClientRect(); return { id: a.dataset.thread, inBar: r.top >= bar.top - 1 && r.bottom <= bar.bottom + 1, x0: r.left, x1: r.right }; });
+      const flag = document.getElementById('breakbtn').getBoundingClientRect();
+      return { now: T.now(), told: M.filter(m => m.told).map(m => m.id), on: M.filter(m => m.on).map(m => m.id), shown, clear: shown.every(s => s.inBar && (s.x1 <= flag.left || s.x0 >= flag.right)), wide: document.documentElement.scrollWidth > innerWidth + 1 }; }, null, { timeout: 90000, polling: 700 }).then(r => r.jsonValue(), () => null);
+    if (!at) problems.push(tag + ': the bar draws no thread of seven marks on #/stack');
+    else {
+      if (at.now !== 'walls' || at.on.join() !== 'walls') problems.push(tag + ': on your stack as the lab\'s example the thread does not light the walls: ' + JSON.stringify(at));
+      if (at.told.join() !== 'shrink,walls') problems.push(tag + ': the told marks are not the two of Hold: ' + at.told.join());
+      if (w > 720 ? at.shown.length !== 7 : at.shown.map(s => s.id).join() !== 'walls') problems.push(tag + ': ' + (w > 720 ? 'a desktop does not show all seven marks' : 'a phone does not fold the thread to the mark lit') + ': ' + JSON.stringify(at.shown));
+      if (!at.clear || at.wide) problems.push(tag + ': the thread leaves the bar, covers Break it or scrolls the page sideways: ' + JSON.stringify(at));
+      /* the voltage let go: your machine moves to the next turn, and the bar follows */
+      const moved = await tp.waitForFunction(() => { const v = window.__stack, T = window.__thread; if (!v || v.busy() || !T) return false;
+        if (Math.abs(v.S.F.V - 0.5) > 1e-6) { v.letGo('V', 0.5); document.dispatchEvent(new Event('pointerup')); return false; }
+        if (T.now() !== 'moving') { document.dispatchEvent(new Event('pointerup')); return false; } return document.querySelector('#thread [aria-current="step"]').dataset.thread; }, null, { timeout: 30000, polling: 900 }).then(r => r.jsonValue(), () => null);
+      if (moved !== 'moving') problems.push(tag + ': letting the voltage go does not light the turn moving on the bar: ' + await tp.evaluate(() => window.__thread && window.__thread.now()));
+      /* a mark tapped goes where its turn is played */
+      if (w > 720) { const href = await tp.evaluate(() => { const a = document.querySelector('#thread [data-thread="fork"]'); a.click(); return a.getAttribute('href'); });
+        const went = await tp.waitForFunction(h => location.hash === h, href, { timeout: 15000, polling: 300 }).then(() => true, () => false);
+        if (!went || !/^#\/do\//.test(href)) problems.push(tag + ': the fork mark does not go where the fork is played (' + href + ')'); }
+      else { await tp.evaluate(() => { location.hash = '#/'; });
+        const hid = await tp.waitForFunction(() => { if (location.hash !== '#/') location.hash = '#/'; const n = document.getElementById('thread'), hb = document.querySelector('.bar .hbar'); return hb && n && !n.querySelector('[data-thread]:not([hidden])')?.offsetParent ? true : false; }, null, { timeout: 60000, polling: 700 }).then(() => true, () => false);
+        if (!hid) problems.push(tag + ': on the first page\'s phone bar the thread does not leave the room to Hold\'s tally'); }
+    }
+    await tp.close();
+  }
 }
