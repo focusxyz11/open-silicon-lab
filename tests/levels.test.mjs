@@ -137,8 +137,8 @@ test('by situation: what the visitor is doing opens one cell', () => {
 
 /* parts acting together is the Ensemble of the block and the atom (#1020, #849): every part, so the strip and its keys
    reach it from the dive and Your stack, and come back */
-test('the block\'s and the atom\'s Ensemble is parts acting together, every part', () => {
-  assert.deepEqual(ENSEMBLE_AT.slice().sort(), ['atom', 'block']);
+test('the block\'s, the gate\'s and the atom\'s Ensemble is parts acting together, every part', () => {
+  assert.deepEqual(ENSEMBLE_AT.slice().sort(), ['atom', 'block', 'gate']);
   for (const x of ENSEMBLE_AT) {
     for (const p of PART_IDS) {
       assert.equal(cellOf(x, 'ensemble', p).address, '#/together/' + x, x + '/' + p);
@@ -148,8 +148,8 @@ test('the block\'s and the atom\'s Ensemble is parts acting together, every part
     /* the door on the dive leads to the same cell */
     assert.equal(ensembleOf(whereOf('#/dive/' + x)), CELLS[x].ensemble.looks);
   }
-  /* the gate and the chip are not drawn many at a time yet: open, never filled with something near */
-  for (const x of ['gate', 'chip']) assert.ok(PART_IDS.every(p => cellOf(x, 'ensemble', p).open), x);
+  /* the chip is not drawn many at a time yet: open, never filled with something near (the gate joined, #1021) */
+  for (const x of ['chip']) assert.ok(PART_IDS.every(p => cellOf(x, 'ensemble', p).open), x);
 });
 
 test('a view near a level is real, and no cell of the grid', () => {
@@ -236,8 +236,10 @@ test('the strip on Your stack\'s rungs, and its steps over an open level to part
   assert.equal(S.keyTo('#/stack/block?lv=engineering.model', 1), '#/together/block?lv=ensemble.model');
   assert.equal(S.keyTo('#/together/atom?lv=ensemble.concept', -1), '#/stack/atom?lv=engineering.concept');
   assert.equal(S.keyTo('#/together/block?lv=ensemble.looks', 1), null, 'nothing above Ensemble');
-  /* the gate and the chip: nothing above Your stack's rung yet, nothing under the dive */
-  assert.equal(S.keyTo('#/stack/gate?lv=engineering.looks', 1), null);
+  /* the gate: over the open Exact to parts acting together (#1021); the chip: nothing above Your stack's rung yet,
+     nothing under the dive */
+  assert.equal(S.keyTo('#/stack/gate?lv=engineering.looks', 1), '#/together/gate?lv=ensemble.looks');
+  assert.equal(S.keyTo('#/stack/chip?lv=engineering.looks', 1), null);
   assert.equal(S.keyTo('#/dive/chip?lv=intuition.looks', -1), null);
   for (const x of THING_IDS) for (const l of LEVEL_IDS) for (const p of PART_IDS) for (const d of [-1, 1]) {
     const c = S.stepTo({ thing: x, level: l, part: p }, d); if (!c) continue;

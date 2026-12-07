@@ -93,7 +93,7 @@ export const CELLS = {
        history (src/engines/fabworld.js) */
     ensemble: lv('fab', 'ensemble')
   },
-  gate: rung('gate'),
+  gate: together('gate'),
   block: together('block'),
   chip: rung('chip'),
   atom: together('atom')
