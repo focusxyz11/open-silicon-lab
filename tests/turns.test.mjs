@@ -142,3 +142,17 @@ test('turnOf is pure and reads a carry given to it as its own', () => {
   assert.equal(holdsTurn(null, { stack: null }), true, 'no condition: the floor');
   assert.equal(holdsTurn({ fine: 'V', not: 0.7 }, { stack: null }), false, 'no stack: nothing but the floor');
 });
+
+test('the bar\'s thread and the Map read your turn from one place, and the first page never fetches it (#852)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+  /* the told turns are the dotted marks: the act of Hold */
+  assert.deepEqual(TURNS.filter(T => T.act === 'hold').map(T => T.id), ['shrink', 'walls']);
+  const th = src('src/v2/thread.js'), pages = src('src/v2/glue/pages.js'), shell = src('src/v2/shell.js'), html = src('index.html');
+  for (const f of ['turnModsIn', 'turnMods', 'turnNow', 'turnIn', 'needIn', 'heldPast', 'mountThread']) assert.match(th, new RegExp('export (const|function) ' + f + '\\b'), f);
+  assert.match(pages, /import \{[^}]*turnNow[^}]*\} from '\.\.\/thread\.js'/, 'the Map imports the bar\'s turn');
+  assert.doesNotMatch(pages, /function turnNow|const turnIn =|import\('[./]*engines\/turns\.js'\)/, 'the Map keeps no turn of its own');
+  assert.doesNotMatch(shell, /^\s*import[^(]*thread\.js/m, 'the shell never imports the thread statically');
+  assert.match(shell, /import\('\.\/thread\.js'\)/);
+  assert.match(html, /id="barnow"><\/div>\s*<!--[^>]*-->\s*<nav class="thread" id="thread" hidden><\/nav>/, 'the thread stands beside where you are');
+});

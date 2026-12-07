@@ -655,3 +655,51 @@
   .sk-maproutes li.q a span { grid-column: 2; color: var(--ink); font: italic 500 14px/1.3 var(--serif); }
   .sk-maproutes li.q small { color: var(--muted); font-size: 11.5px; }
 }
+
+/* ---- predict, then reveal (#852, src/v2/stack/call.js): your call on every energy rung, then the engine's beside it.
+   Your mark is warm (a call is yours, like a question), the engine's the lab's blue, the gap between them drawn ---- */
+.stackv .sk-call { position: absolute; z-index: 9; right: 18px; bottom: 18px; width: 400px; display: grid; gap: 5px; padding: 10px 14px 11px; border-radius: 14px; background: color-mix(in srgb, var(--panel-solid) 92%, transparent); border: 1px solid var(--line); box-shadow: var(--shadow); font: 400 13px/1.35 var(--sans); color: var(--ink); overflow: auto; }
+.stackv .sk-call.away { display: none; }
+.stackv .sk-call[data-state=closed] { width: auto; padding: 0; background: none; border: 0; box-shadow: none; }
+.stackv .sk-call .sk-cbtn { justify-self: start; align-self: start; padding: 7px 14px; border-radius: 999px; border: 1.5px dashed color-mix(in srgb, var(--warm) 75%, transparent); background: color-mix(in srgb, var(--bg) 70%, transparent); color: var(--ink); font: 600 13px/1.2 var(--sans); cursor: pointer; }
+.stackv .sk-call .sk-cbtn:hover, .stackv .sk-call .sk-cbtn:focus-visible { border-style: solid; }
+.stackv .sk-chead { display: flex; align-items: center; gap: 8px; }
+.stackv .sk-chead b { margin-right: auto; }
+.stackv .sk-call .sk-cnext { padding: 4px 10px; font-size: 12px; }
+.stackv .sk-chead b { font: 600 10.5px/1.3 var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--warm); }
+.stackv .sk-cx { width: 26px; height: 26px; border-radius: 50%; border: 0; background: transparent; color: var(--muted); font-size: 17px; line-height: 1; cursor: pointer; }
+.stackv .sk-cx:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.stackv .sk-clead, .stackv .sk-csay { margin: 0; color: var(--muted); font-size: 12.5px; }
+.stackv .sk-csay { color: var(--ink); }
+.stackv .sk-csay small { color: var(--muted); font-size: 11.5px; }
+.stackv .sk-crow { display: grid; grid-template-columns: 128px 1fr auto; align-items: center; gap: 10px; min-height: 32px; }
+.stackv .sk-cname { display: grid; line-height: 1.15; }
+.stackv .sk-cname b { font: italic 600 14px/1.15 var(--serif); }
+.stackv .sk-cname small { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stackv .sk-crow output { min-width: 58px; text-align: right; font: 600 12px/1.2 var(--mono); color: var(--warm); white-space: nowrap; }
+.stackv .sk-crow.shown { grid-template-columns: 128px 1fr; row-gap: 0; }
+.stackv .sk-crow.shown .sk-cname { grid-row: span 2; }
+.stackv .sk-crow.shown output { grid-column: 2; min-width: 0; text-align: left; color: var(--muted); font-weight: 500; font-size: 11px; }
+.stackv .sk-crow.most .sk-cname b { color: var(--accent); }
+.stackv .sk-ctrack { position: relative; height: 22px; }
+.stackv .sk-ctrack::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 4px; margin-top: -2px; border-radius: 2px; background: color-mix(in srgb, var(--muted) 25%, transparent); }
+.stackv .sk-ctrack .one { position: absolute; left: 50%; top: 3px; bottom: 3px; width: 1px; background: var(--muted); opacity: .6; }
+.stackv .sk-ctrack u { position: absolute; top: 50%; height: 4px; margin-top: -2px; background: color-mix(in srgb, var(--warm) 45%, transparent); }
+.stackv .sk-ctrack .you, .stackv .sk-ctrack .it { position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; box-sizing: border-box; }
+.stackv .sk-ctrack .you { border: 2px solid var(--warm); background: var(--bg); }
+.stackv .sk-ctrack .it { width: 4px; height: 18px; margin: -9px 0 0 -2px; border-radius: 2px; background: var(--accent); }
+.stackv .sk-cin { position: absolute; inset: 0; width: 100%; margin: 0; background: transparent; -webkit-appearance: none; appearance: none; cursor: grab; }
+.stackv .sk-cin::-webkit-slider-runnable-track { height: 22px; background: transparent; }
+.stackv .sk-cin::-moz-range-track { height: 22px; background: transparent; }
+.stackv .sk-cin::-webkit-slider-thumb { -webkit-appearance: none; width: 6px; height: 20px; margin-top: 1px; border-radius: 3px; background: var(--warm); box-shadow: 0 0 0 3px color-mix(in srgb, var(--warm) 25%, transparent); }
+.stackv .sk-cin::-moz-range-thumb { width: 6px; height: 20px; border: 0; border-radius: 3px; background: var(--warm); }
+.stackv .sk-cin:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+/* a phone: the same ladder, the width of the screen, over the card's top edge (docs/PHONE.md) */
+.stackv .sk-call.ph { left: 10px; right: 10px; width: auto; padding: 9px 11px; gap: 4px; }
+.stackv .sk-call.ph[data-state=closed] { right: auto; }
+.stackv .sk-vd.on:not(.away) ~ .sk-call.ph[data-state=closed] { visibility: hidden; }
+.stackv .sk-call.ph .sk-crow { grid-template-columns: 70px 1fr auto; gap: 8px; min-height: 28px; }
+.stackv .sk-call.ph .sk-crow.shown { grid-template-columns: 70px 1fr; }
+.stackv .sk-call.ph .sk-clead, .stackv .sk-call.ph .sk-csay { font-size: 11.5px; }
+.stackv .sk-call.ph .sk-cname small { display: none; }
+.stackv .sk-call.ph .sk-crow.shown .sk-cname { grid-row: auto; }

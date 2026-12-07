@@ -440,6 +440,32 @@ the field and the ledger are. Beside it the thread's seven beads, yours lit and 
 name; a dashed line ties the end of your trail to it when it stands in the grid. No list of turns, nothing ticked or
 locked; the key names it *your machine*. On a phone the square stands alone in its cell (`docs/PHONE.md`).
 
+**The thread on the bar** (#852, 7 December 2026, option A as settled on 6 December): seven quiet marks in the place the
+chip-life steps left, beside where you are (`src/v2/thread.js`, mounted by `wireBar` in `src/v2/shell.js`): the two told
+turns of Hold (`shrink`, `walls`) dotted, the five played solid, the turns behind yours filled, yours lit and named;
+another's name shows under it on hover. A tap goes where that turn is played, on its working default (`turnIn`, the
+Map's own way in). Never a guide, a lock or a box ticked; Hold's count of fronts moved stays beside it. The bar and the
+Map read the turn from the same functions (`turnNow`, `turnIn`, `needIn`, `heldPast`, lifted out of
+`src/v2/glue/pages.js`), so they always agree; the bar reads it again on every move and a moment after a hand lets go
+of anything that changes what you keep. The turns' engines (`src/engines/turns.js`) would break the first page's budget,
+so the thread is fetched once the first page's idle preload has started, never with it (on any other view, in an idle
+moment; with the preload off, once you leave the first page). Its words are the Map's names (`page.map.th.*`) and a few
+of the bar's own (`loop.thread*`).
+
+**Predict, then reveal** (#852, option A): the core act of an AI-native lab, on Your stack first. Before the engine shows
+what your next change moves, you make your call: a mark on every energy rung (the gate, the chip, the mind: the energies
+what moved most compares, `CALLED` in `src/engines/calls.js`), each dragged to the energy you think that rung will take
+after it (a tenth to ten times, on a scale of decades). Then you make the change, any change: a dial let go, a choice,
+the lab's dotted try. As it settles (`settle` in `src/v2/stack/view.js`, never for a what-if), the engine's answer stands
+on each track beside your mark with the gap drawn between them, and which rung moved most (two that moved alike are
+named together) against the one you called. The gap is the lesson: nothing is scored right or wrong, no points, no
+rank. The call is kept with your stack and rides in your chip's record as the optional `calls` (`docs/CHIP.md`). On a
+desktop the call stands open by itself until your first is kept; afterwards *Call your next change first* opens it. The
+lab's first dotted try (0.70 → 0.40 V) is the prototype's question: the gate and the chip keep about a third of their
+energy, an answer 98%, because almost all of an answer's energy moves data. Built in `src/v2/stack/call.js` (named
+*call*: `guess.js` already means the dotted dials of the model's guesses), styles in `src/styles/stack.css`, words
+`sk.call.*`.
+
 **The first sixty seconds.** The square, one press, one wreck, one recovery. **Community traces.** Worn stones where many
 people won, other people's runs as ghosts on the field, the ledger's first-attempt flags.
 

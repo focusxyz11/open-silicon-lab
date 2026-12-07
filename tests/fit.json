@@ -296,5 +296,6 @@
  "sk.print.single": 20,
  "sk.resist.car": 25,
  "sk.resist.dry": 14,
- "sk.resist.dsa": 17
+ "sk.resist.dsa": 17,
+ "sk.call.next": 18
 }
