@@ -651,5 +651,20 @@
  "sk.pair.short.time.ms": "{n} ms",
  "sk.pair.short.time.s": "{n} s",
  "sk.pair.measure.time": "la durée d’un pas",
- "sk.here.timeSlow": "Votre pile met plus d’une seconde à chaque réponse. Le monde ne l’attend pas : une voix, une main qui se tend, une voiture sur la route avancent chacune à leur rythme, et une réponse qui arrive quand le moment est passé ne répond à rien. Quels rythmes du monde votre pile peut-elle encore suivre ?"
+ "sk.here.timeSlow": "Votre pile met plus d’une seconde à chaque réponse. Le monde ne l’attend pas : une voix, une main qui se tend, une voiture sur la route avancent chacune à leur rythme, et une réponse qui arrive quand le moment est passé ne répond à rien. Quels rythmes du monde votre pile peut-elle encore suivre ?",
+ "sk.call.k": "Votre pari, avant le moteur",
+ "sk.call.open": "Parier d’abord sur votre prochain changement",
+ "sk.call.lead": "Que fera votre prochain changement à l’énergie de chaque barreau ? Glissez chaque repère sur votre pari, puis faites le changement : un cadran, un choix, ou l’essai en pointillés du lab.",
+ "sk.call.aria": "Votre pari : l’énergie à {rung} après votre prochain changement",
+ "sk.call.close": "Ranger le pari",
+ "sk.call.none": "aucun changement",
+ "sk.call.shownK": "Votre pari, puis le moteur",
+ "sk.call.pair": "vous {you} · moteur {it}",
+ "sk.call.gap": "écart ×{x}",
+ "sk.call.the": "le barreau {rung}",
+ "sk.call.same": "Bien vu : l’énergie a le plus bougé à {rung}.",
+ "sk.call.most": "L’énergie a le plus bougé à {rung} ; vous aviez parié sur {yours}.",
+ "sk.call.mostNone": "L’énergie a le plus bougé à {rung} ; vous n’aviez prévu aucun changement.",
+ "sk.call.kept": "Gardé dans votre dossier.",
+ "sk.call.next": "Le suivant"
 }

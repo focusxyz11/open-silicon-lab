@@ -4,7 +4,8 @@
    placement and the clock you set in the studio (osl-studio), and the line's care your stack sets. */
 import { recordOf } from '../../engines/chiprecord.js';
 import { solutionOf } from '../../engines/design.js';
-import { stackKept } from '../stack/keep.js';
+import { stackKept, KEY as STACK_KEY } from '../stack/keep.js';
+import { normalCalls } from '../../engines/calls.js';
 import { benchDesign } from '../game.js';
 
 export const SKEY = 'osl-studio';
@@ -20,4 +21,6 @@ export function keepDesign(d, more) {
   try { store().setItem(SKEY, JSON.stringify(k)); } catch (e) { /* not kept */ }
 }
 export const stackNow = () => stackKept(store() || { getItem: () => null });
-export const recordNow = S => recordOf(stackNow(), designNow(S), null);
+/* the calls you made at the stack (#852), kept with it: the record carries them */
+const callsNow = () => { try { const k = JSON.parse((store() && store().getItem(STACK_KEY)) || 'null'); return normalCalls(k && k.calls); } catch (e) { return []; } };
+export const recordNow = S => recordOf(stackNow(), designNow(S), null, { calls: callsNow() });
