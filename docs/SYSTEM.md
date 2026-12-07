@@ -75,12 +75,13 @@ The lab is one grid (`src/engines/way.js`, `docs/reviews/structure.md`).
 
 An address is a cell, and it is always in the browser's address bar: moving inside a view rewrites it. Where the
 things inside a place follow each other in time they are **steps**; where one is inside the next they are
-**levels**. There are two moves besides the tap:
+**levels**. There are two moves besides the tap, and the *Level* move across the grid of levels (#876, #1008):
 
 | Move | Means | Touch and mouse | Keys |
 | --- | --- | --- | --- |
 | **In · out** | scale: into the part in view, or up to the level above | scroll, pinch, tap the part, the rail, ↑ top left (on the island it leads to the world around it) | ↓ ↑; Escape goes out |
 | **Along** | the chip's life: another stage, keeping your level where that level exists there; on a row of steps, the step before or after | the island's places round the loop; *Next* in a place's card; swipe on the line (the bar held the six steps until #806) | ← → |
+| **Level** | the same thing and the part you hold, at another level of the grid (principle, intuition, engineering, exact, ensemble; `docs/ONE-WORLD.md` §4) | the level strip on the thing, wherever a view shows a cell of the grid | [ one level down, ] one up (#1008) |
 
 Along holds the depth (`alongTo`, tested for every level): a gate in use → the gate being printed → the gates you
 designed. Where a level does not exist at a stage,
@@ -179,9 +180,25 @@ nothing else. A visitor never has to know a view's name.
 | Stack | a chip's levels as made, the lower half of the Make column | inside a chip, built bottom up; reached along from the dive, never a second way down |
 | Line | the factory, step by step, following a wafer | crystal to package |
 | Bench | doing: describe, code, simulate, check | the studio, and every challenge |
+| Together | many parts acting together over time: agents, their local rule, the four dials and a fan of histories (#849) | the block and the atom so far, the Ensemble level of the dive's levels |
 
 The flat dive stays: below the chip a blueprint zoom reads better than 3D. The earlier site's dive moves into the
 frame below for exactly those levels.
+
+**The three core visual systems** (the owner, 3 December 2026, #804): **the dive** (scale: one thing inside the next,
+chip to atom), **Your stack** (composition: a machine's levels built on each other, `src/v2/stack/`) and **parts
+acting together** (many over time: `#/together/<level>`, `src/v2/together/`, `docs/TOGETHER.md`, #849). The third is
+the grid's *Ensemble* level (`docs/ONE-WORLD.md` §4): it is opened from the dive at the level you stopped, through a
+door over the picture (`src/v2/together/portal.js`, mounted by the frame as the level strip is; `ensembleOf` in
+`src/engines/way.js`), shows the same level with many of its parts acting together, and leads back to it, so the zoom
+stays one world (the route `ensemble` in `src/engines/focus.js`, which changes no part). One language at every level:
+a grid of parts, each in line with the whole's right answer or not, one ringed with lines to the parts it listens to;
+a fan of a hundred seeded histories coloured by how they ended, the median through them; how often, with its range;
+the local rule in words; the four dials of Emergence (scale, organization, information exchange, feedback) and what
+the level is given. 2.5D, flat on purpose; every label is HTML. Its numbers are counts of histories and their range,
+never one story of what will happen. The first two levels are the block (gates that vote, `src/engines/vote.js`) and
+the atom (spins that settle, `src/engines/settle.js`), both on `src/engines/together.js`; their labs stay their
+challenges, and the view leads to them. The other levels follow, one task each.
 
 ## 4. One frame, three modes
 

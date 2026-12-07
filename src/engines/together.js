@@ -13,6 +13,9 @@
      fanSeed(seed, i)        the seed of the i-th history of a fan: every history has its own, so a fan comes out the
                              same, value for value, whatever order its histories are run in.
      fan(model, k, seed)     k seeded histories (HISTORIES, 100, by default), in order.
+     trace(model, seed, snap) the same history as run(model, seed), with what snap(state) says of its agents before the
+                             first period and after each one (the Ensemble view's picture of the parts, #849).
+     range(k, n)             how often, as a range: the Wilson interval (95%) round k of n histories, as shares.
      median(curves, T)       the median of each period across curves.
      shapeOf(curve, shape)   whether a curve has a shape: a long wait under `low` for at least `wait` of the time, then
                              past `high` within the next `rise` (fractions of the horizon), and how far it is from it.
@@ -38,6 +41,20 @@ export function run(model, seed = 1) {
   const r = historyRng(seed), state = model.start(seed);
   for (let t = 0; t < model.periods; t++) model.step(state, t, r);
   return model.end ? model.end(state) : state;
+}
+
+/* one seeded history, its agents seen before the first period and after each: the same history as run's */
+export function trace(model, seed = 1, snap = st => st) {
+  const r = historyRng(seed), state = model.start(seed), frames = [snap(state, -1)];
+  for (let t = 0; t < model.periods; t++) { model.step(state, t, r); frames.push(snap(state, t)); }
+  return { history: model.end ? model.end(state) : state, frames };
+}
+
+/* how often, never what will happen: the Wilson interval (95%) round k of n, as shares { lo, mid, hi } */
+export function range(k, n, z = 1.96) {
+  if (!(n > 0)) return { lo: 0, mid: 0, hi: 1 };
+  const p = k / n, d = 1 + z * z / n, c = (p + z * z / (2 * n)) / d, w = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d;
+  return { lo: Math.max(0, c - w), mid: p, hi: Math.min(1, c + w) };
 }
 
 /* the i-th history's seed in a fan of seed `seed` */

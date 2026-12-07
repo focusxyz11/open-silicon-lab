@@ -1,0 +1,168 @@
+/* Parts acting together (#849, #/together/<level>, docs/TOGETHER.md): the third core visual system, beside the dive
+   (scale) and Your stack (composition): what many parts do together over time, the Ensemble level of the grid
+   (docs/ONE-WORLD.md §4). One picture language at every level:
+     the parts      a grid of agents, each in line with the whole's right answer or not, at the moment you pick; one
+                    part in the middle ringed, with lines to the parts it listens to (its local rule, drawn);
+     the fan        a fan of histories, each the share of parts in line over time, coloured by how it ended, the
+                    median through them: how often, never what will happen;
+     the four dials scale, organization, information exchange, feedback (src/data/together.js), and what the level
+                    is given (its terms);
+     how often      how many histories of the fan ended well, with the range that count allows.
+   2.5D, flat on purpose (it reads better here); every label is HTML, never drawn into the picture. The models are the
+   levels' engines (./model.js); this only draws. The fan is run a chunk at a time in idle moments and drawn as it
+   fills, so a dial never waits for it.
+   createTogether(el, o) -> { show(level), hide() }; o: { still } */
+import { esc } from '../../core/esc.js';
+import { t, fmtNum } from '../../core/i18n.js';
+import { phone } from '../../core/ui.js';
+import { DIALS, LEVELS, LEVEL_IDS } from '../../data/together.js';
+import { diveOfEnsemble, whereOf } from '../../engines/way.js';
+import { GATES } from '../../engines/vote.js';
+import { mark } from '../fid.js';
+import * as M from './model.js';
+
+const n0 = v => fmtNum(Math.round(v));
+const n2 = (v, d = 2) => fmtNum(+v, { maximumFractionDigits: d });
+/* a dial's value in words: the part error as one use in so many, the cue's damage as a share, 'all' as everyone */
+function valOf(k, v) {
+  if (k === 'wiring') return t('tg.opt.' + v);
+  if (k === 'hears' && v === 'all') return t('tg.opt.everyone');
+  if (k === 'error') return t('tg.val.oneIn', { n: n0(1 / v) });
+  if (k === 'flip') return t('tg.val.pct', { n: n0(v * 100) });
+  return n2(v);
+}
+
+/* ---- the parts: a grid of agents at one moment ---- */
+const CELL = 10;
+function agentsSvg(A, f) {
+  const fr = A.frames[f], side = A.side, at = i => [(i % side) * CELL + CELL / 2, Math.floor(i / side) * CELL + CELL / 2], W = side * CELL;
+  let cells = '', inl = 0;
+  for (let i = 0; i < A.n; i++) { const [x, y] = at(i), on = fr[i] === 1; if (on) inl++;
+    cells += '<rect x="' + (x - 4.1) + '" y="' + (y - 4.1) + '" width="8.2" height="8.2" rx="1.6" class="tga ' + (on ? 'in' : 'out') + '"/>'; }
+  const [mx, my] = at(A.mid);
+  const links = A.listens.map(j => { const [x, y] = at(j); return '<line x1="' + mx + '" y1="' + my + '" x2="' + x + '" y2="' + y + '"/>'; }).join('');
+  const ring = '<rect x="' + (mx - 6.4) + '" y="' + (my - 6.4) + '" width="12.8" height="12.8" rx="3" class="tgring"/>';
+  return { inl, svg: '<svg class="tgsvg tgagsvg" viewBox="-3 -3 ' + (W + 6) + ' ' + (W + 6) + '" role="img" aria-label="' + esc(t('tg.agents.alt', { n: A.n, in: inl })) + '">' + cells +
+    '<g class="tglinks' + (A.listens.length > 40 ? ' many' : '') + '">' + links + '</g>' + ring + '</svg>' };
+}
+
+/* ---- the fan: every history the share of parts in line, over time ---- */
+const FW = 600, FH = 300;
+function fanSvg(level, R, S, f) {
+  const T = R.curves.length ? R.curves[0].length : 1, X = i => (i / Math.max(1, T - 1)) * FW, Y = v => FH - v * FH;
+  const path = c => { let d = ''; for (let i = 0; i < c.length; i++) d += (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(c[i]).toFixed(1); return d; };
+  /* one path a history, so where many run together the fan grows dense */
+  let good = '', bad = '';
+  R.curves.forEach((c, i) => { const p = '<path d="' + path(c) + '"/>'; if (R.ok[i]) good += p; else bad += p; });
+  const bar = M.barOf(level), cur = X(f);
+  return '<svg class="tgsvg tgfansvg" viewBox="0 0 ' + FW + ' ' + FH + '" preserveAspectRatio="none" role="img" aria-label="' + esc(t('tg.fan.alt', { n: R.curves.length, good: S.good })) + '">' +
+    [0, 0.5, 1].map(v => '<line x1="0" x2="' + FW + '" y1="' + Y(v) + '" y2="' + Y(v) + '" class="tggrid"/>').join('') +
+    '<line x1="0" x2="' + FW + '" y1="' + Y(bar) + '" y2="' + Y(bar) + '" class="tgbar"/>' +
+    '<g class="tgh bad">' + bad + '</g><g class="tgh good">' + good + '</g>' +
+    (S.median.length ? '<path d="' + path(S.median) + '" class="tgmed"/>' : '') +
+    '<line x1="' + cur + '" x2="' + cur + '" y1="0" y2="' + FH + '" class="tgnow"/></svg>';
+}
+
+export function createTogether(el, o) {
+  const S = {};   /* what you set, per level: kept while you move between the levels */
+  LEVEL_IDS.forEach(l => { S[l] = Object.assign({}, LEVELS[l].start); });
+  let level = LEVEL_IDS[0], R = null, A = null, f = 0, token = 0, timer = 0, playing = 0;
+  el.innerHTML = '<div class="tgv-in"><div class="tgpic">' +
+    '<figure class="tgfig tgag"><figcaption class="tgcap"><span class="tgk">' + esc(t('tg.agents.k')) + '</span> <span data-tgat></span></figcaption><div class="tgagbox" data-tgag></div>' +
+      '<p class="tgkey"><span><i class="tgsw in"></i>' + esc(t('tg.agents.in')) + '</span><span><i class="tgsw out"></i>' + esc(t('tg.agents.out')) + '</span><span><i class="tgsw ring"></i>' + esc(t('tg.agents.one')) + '</span></p></figure>' +
+    '<figure class="tgfig tgfan"><figcaption class="tgcap"><span class="tgk" data-tgfank></span> ' + esc(t('tg.fan.y')) + ' <span class="tgrun" data-tgrun></span></figcaption>' +
+      '<div class="tgplot"><span class="tgy t">' + esc(t('tg.val.pct', { n: 100 })) + '</span><span class="tgy m">' + esc(t('tg.val.pct', { n: 50 })) + '</span><span class="tgy b">' + esc(t('tg.val.pct', { n: 0 })) + '</span>' +
+      '<div class="tgfanbox" data-tgfan></div><span class="tgx l" data-tgx0></span><span class="tgx r" data-tgx1></span></div>' +
+      '<p class="tgkey"><span><i class="tgsw good"></i>' + esc(t('tg.fan.good')) + '</span><span><i class="tgsw bad"></i>' + esc(t('tg.fan.bad')) + '</span><span><i class="tgsw med"></i>' + esc(t('tg.fan.median')) + '</span><span><i class="tgsw lim"></i><span data-tgbark></span></span></p></figure>' +
+    '<div class="tgtime"><button type="button" class="btn tgplay" data-tgplay aria-pressed="false"><span aria-hidden="true">▶</span> ' + esc(t('tg.play')) + '</button>' +
+      '<input type="range" min="0" max="1" step="1" value="1" data-tgtime aria-label="' + esc(t('tg.time')) + '"><span class="tgtnow" data-tgtnow></span></div>' +
+    '</div><aside class="tgside" data-tgside></aside></div>';
+  const $ = s => el.querySelector(s), side = $('[data-tgside]'), time = $('[data-tgtime]'), play = $('[data-tgplay]');
+  const T = () => (A ? A.frames.length - 1 : 1);
+  const atWords = i => (i <= 0 ? t('tg.at0.' + level) : t('tg.at.' + level, { t: i, T: T() }));
+
+  function drawAgents() {
+    const g = agentsSvg(A, f);
+    $('[data-tgag]').innerHTML = g.svg;
+    $('[data-tgat]').textContent = atWords(f);
+    $('[data-tgtnow]').textContent = atWords(f);
+    time.value = String(f);
+  }
+  function drawFan() {
+    const s = M.summary(level, R);
+    $('[data-tgfan]').innerHTML = fanSvg(level, R, s, f);
+    $('[data-tgfank]').textContent = t('tg.fan.k', { n: R.k });
+    $('[data-tgrun]').textContent = R.i < R.k ? t('tg.running', { i: R.i, n: R.k }) : '';
+    const c = side.querySelector('[data-tgoften]'); if (c) c.innerHTML = oftenHtml(s);
+  }
+  function oftenHtml(s) {
+    if (!s.n) return '<p class="tgwait">' + esc(t('tg.running', { i: 0, n: R.k })) + '</p>';
+    const pc = v => n0(v * 100);
+    let h = '<p class="tgbig"><b>' + esc(t('tg.often.n', { good: s.good, n: s.n })) + '</b> ' + esc(t('tg.often.' + level)) + '</p>' +
+      '<p class="tgrange">' + esc(t('tg.range', { lo: pc(s.range.lo), hi: pc(s.range.hi), n: s.n })) + '</p><dl class="tgread">';
+    if (level === 'block') h += '<div><dt>' + esc(t('tg.bare.k')) + '</dt><dd>' + esc(t('tg.often.n', { good: s.bare, n: s.n })) + '</dd></div>' +
+      '<div><dt>' + esc(t('tg.cost.k')) + '</dt><dd>' + esc(t('tg.cost.v', { x: n2(s.cost / s.bareCost, 1) })) + '</dd></div>';
+    else { const st = R.s; h += '<div><dt>' + esc(t('tg.load.k')) + '</dt><dd>' + esc(t('tg.load.v', { l: n2(st.patterns / st.n, 3) })) + '</dd></div>'; }
+    return h + '</dl>' + (level === 'block' ? '<p class="tgsmall">' + esc(t('tg.cost.guess')) + '</p>' : '');
+  }
+  function ruleHtml() {
+    const s = M.settingOf(level, S[level]);
+    if (level === 'block') return s.copies > 1 && s.inputs > 1 && s.stages > 0 ? t('tg.rule.block', { n: s.stages, k: s.inputs, e: n0(1 / Math.max(1e-9, s.error)) }) : t('tg.rule.blockNone', { e: n0(1 / Math.max(1e-9, s.error)) });
+    return t('tg.rule.atom', { h: s.hears, n: s.n });
+  }
+  const chips = k => { const L = LEVELS[level], vals = L.grid[k] || L.terms[k], cur = S[level][k];
+    return '<span class="tgchips" role="group">' + vals.map(v => '<button type="button" class="tgc" data-tgk="' + k + '" data-tgo="' + v + '" aria-pressed="' + (String(v) === String(cur)) + '">' + esc(valOf(k, v)) + '</button>').join('') + '</span>'; };
+  function sideHtml() {
+    const L = LEVELS[level];
+    return '<p class="kicker">' + esc(t('tg.k')) + '</p>' +
+      '<nav class="tglevels" aria-label="' + esc(t('tg.levels')) + '">' + LEVEL_IDS.map(l => '<a href="#/together/' + l + '"' + (l === level ? ' aria-current="page"' : '') + '>' + esc(t('tg.lv.' + l)) + '</a>').join('') + '</nav>' +
+      '<h2 class="tgt">' + esc(t('tg.' + level + '.t')) + ' ' + mark({ f: 'computed', by: L.engine }) + '</h2>' +
+      '<p class="tgq">' + esc(t('tg.' + level + '.q')) + '</p>' +
+      '<p class="tglead">' + esc(t('tg.' + level + '.lead', { g: GATES })) + '</p>' +
+      '<div class="tgoften" data-tgoften aria-live="polite"></div>' +
+      '<div class="tgrule"><p class="tgk">' + esc(t('tg.rule.k')) + '</p><p data-tgrule>' + esc(ruleHtml()) + '</p></div>' +
+      '<div class="tgdials"><p class="tgk">' + esc(t('tg.dials.k')) + '</p>' + DIALS.map(d => { const k = L.dials[d];
+        return '<div class="tgdial"><span class="tgdk"><b>' + esc(t('tg.dial.' + d)) + '</b> · ' + esc(t('tg.set.' + level + '.' + k)) + '</span>' + chips(k) + '</div>'; }).join('') + '</div>' +
+      '<div class="tgdials tgterms"><p class="tgk">' + esc(t('tg.terms.k')) + '</p>' + Object.keys(L.terms).map(k => '<div class="tgdial"><span class="tgdk">' + esc(t('tg.set.' + level + '.' + k)) + '</span>' + chips(k) + '</div>').join('') + '</div>' +
+      '<p class="tgnote">' + esc(t('tg.note')) + '</p>' +
+      '<p class="tgways"><a class="btn" href="' + esc(diveOfEnsemble(whereOf('#/together/' + level))) + '">' + esc(t('tg.back.' + level)) + '</a> <a class="btn" href="#/do/' + esc(L.lab) + '">' + esc(t('tg.lab')) + '</a></p>';
+  }
+  /* the fan, a chunk at a time, drawn as it fills; a newer setting stops an older fan */
+  function runFan() {
+    const me = ++token; R = M.fanRunner(level, S[level]); clearTimeout(timer);
+    const next = () => { if (me !== token || el.hidden) return; const done = R.step(); drawFan(); if (!done) timer = setTimeout(() => (typeof requestIdleCallback === 'function' ? requestIdleCallback(next, { timeout: 120 }) : next()), 0); };
+    drawFan(); timer = setTimeout(next, 0);
+  }
+  function setLevel() {
+    A = M.agentsOf(level, S[level]); f = T();
+    time.max = String(T());
+    $('[data-tgx0]').textContent = t('tg.fan.x0'); $('[data-tgx1]').textContent = t('tg.at.' + level, { t: T(), T: T() });
+    $('[data-tgbark]').textContent = t('tg.fan.bar.' + level);
+    drawAgents(); runFan();
+  }
+  function stop() { if (playing) cancelAnimationFrame(playing); playing = 0; play.setAttribute('aria-pressed', 'false'); }
+  function startPlay() {
+    stop(); if (o.still && o.still()) { f = T(); drawAgents(); if (R) drawFan(); return; }
+    let t0 = null; const per = level === 'block' ? 70 : 160; f = 0; play.setAttribute('aria-pressed', 'true');
+    const tick = ts => { if (t0 === null) t0 = ts; const i = Math.min(T(), Math.floor((ts - t0) / per)); if (i !== f) { f = i; drawAgents(); drawFan(); }
+      if (i < T() && !el.hidden) playing = requestAnimationFrame(tick); else stop(); };
+    playing = requestAnimationFrame(tick);
+  }
+  play.addEventListener('click', () => (playing ? stop() : startPlay()));
+  time.addEventListener('input', () => { stop(); f = +time.value; drawAgents(); if (R) drawFan(); });
+  side.addEventListener('click', e => {
+    const b = e.target.closest('button[data-tgk]'); if (!b) return;
+    const k = b.dataset.tgk, v = b.dataset.tgo, num = +v; S[level][k] = v === '' || isNaN(num) ? v : num;
+    side.querySelectorAll('button[data-tgk="' + k + '"]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    side.querySelector('[data-tgrule]').textContent = ruleHtml();
+    stop(); setLevel();
+  });
+  return {
+    show(lv) {
+      level = LEVEL_IDS.includes(lv) ? lv : LEVEL_IDS[0]; el.hidden = false; el.dataset.level = level; stop();
+      side.innerHTML = sideHtml(); setLevel();
+      if (phone()) el.scrollTop = 0;
+    },
+    hide() { el.hidden = true; stop(); token++; clearTimeout(timer); }
+  };
+}

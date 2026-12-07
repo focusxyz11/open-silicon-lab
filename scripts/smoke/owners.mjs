@@ -53,9 +53,10 @@ export const LAB_ALSO = {
 const LAB_ENGINES = { analog: ['analog'], corearch: ['corearch'], dies: ['dies'],
   evolve: ['evolve'], fabsteps: ['overlay', 'implant', 'semiconductor', 'junction'], grover: ['grover'], halt: ['halt'],
   rvpuzzles: ['rv'], search: ['search'], strands: ['bridge'], trigger: ['trigger'],
-  latch: ['latch'], sensor: ['sensor'],
-  /* gates that vote (#802) and spins that remember (#803) */
-  vote: ['vote'], settle: ['settle'] };
+  latch: ['latch'], sensor: ['sensor'] };
+/* gates that vote (#802) and spins that remember (#803) left the labs' own engines on 7 December 2026: the Ensemble
+   view draws them too (src/v2/together/, #849), so they are core, as the redundancy engine is, until the owner's
+   `together` section owns that view and these two engines with the labs (#849's note for the owner) */
 const labSections = labs => ['labs', ...new Set(labs.flatMap(l => LAB_ALSO[l] || []))];
 
 /* a view's or a lab's files → the sections that open them */
