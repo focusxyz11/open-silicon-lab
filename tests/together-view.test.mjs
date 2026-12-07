@@ -7,13 +7,15 @@ import { DIALS, LEVELS, LEVEL_IDS, FAN } from '../src/data/together.js';
 import * as T from '../src/engines/together.js';
 import * as Vote from '../src/engines/vote.js';
 import * as Settle from '../src/engines/settle.js';
+import * as Cells from '../src/engines/cells.js';
+import { readFileSync } from 'node:fs';
 import * as M from '../src/v2/together/model.js';
 
 const run = (level, S) => { const R = M.fanRunner(level, S); let n = 0; while (!R.step(7)) n++; return { R, chunks: n + 1 }; };
 
 test('every level names the four dials of Emergence, and every value it offers is inside its engine\'s range', () => {
   assert.deepEqual(DIALS, ['scale', 'organization', 'exchange', 'feedback']);
-  assert.deepEqual(LEVEL_IDS, ['block', 'atom']);
+  assert.deepEqual(LEVEL_IDS, ['block', 'gate', 'atom']);
   for (const l of LEVEL_IDS) {
     const L = LEVELS[l];
     assert.deepEqual(Object.keys(L.dials), DIALS, l);
@@ -32,6 +34,34 @@ test('every level names the four dials of Emergence, and every value it offers i
   for (const v of LEVELS.atom.grid.follow) assert.ok(v >= D.follow.min && v <= D.follow.max);
   for (const v of LEVELS.atom.terms.patterns) assert.ok(v >= D.patterns.min && v <= D.patterns.max);
   for (const v of LEVELS.atom.terms.flip) assert.ok(v >= D.flip.min && v <= D.flip.max);
+  /* the gate: inside cells' DIALS, held as offered (odd rings), and its challenge's bars facts that say them */
+  const G = Cells.DIALS, GL = LEVELS.gate;
+  for (const v of GL.grid.n) assert.equal(Cells.dialsOf({ n: v }).n, v);
+  assert.deepEqual(GL.grid.rule, Cells.RULES);
+  for (const v of GL.grid.reach) assert.equal(Cells.dialsOf({ reach: v }).reach, v);
+  for (const v of GL.grid.rounds) assert.ok(v >= G.rounds.min && v <= G.rounds.max);
+  for (const v of GL.terms.noise) assert.ok(v >= G.noise.min && v <= G.noise.max);
+  const FACT = Object.fromEntries(JSON.parse(readFileSync(new URL('../src/data/facts.json', import.meta.url), 'utf8')).facts.map(f => [f.id, f])), C = GL.challenge;
+  assert.ok(GL.grid.n.includes(C.n), 'the challenge is judged at an offered scale');
+  assert.ok(FACT[C.bestFact].value.includes(String(Math.round(C.best * 100))), 'the best known is the fact\'s');
+  assert.ok(FACT[C.classicFact].value.includes(String(Math.round(C.classic * 100))), 'the classic rule is the fact\'s');
+  assert.ok(FACT[C.none] && FACT[C.clock]);
+  assert.equal(GL.lab, null, 'the gate\'s challenge is the view\'s own');
+});
+
+test('the gate: the fan is the cells engine\'s own, value for value, and the parts drawn are its first history as a row', () => {
+  const S = { ...LEVELS.gate.start, n: 49, rule: 'lean' }, { R, chunks } = run('gate', S), s = M.summary('gate', R), f = Cells.agree(M.settingOf('gate', S), { k: FAN.k, seed: FAN.seed });
+  assert.ok(chunks > 1);
+  assert.equal(s.good, f.agreed); assert.equal(s.wrongWay, f.wrongWay); assert.equal(s.periods, Cells.periodsOf(S)); assert.equal(s.clocked, false);
+  R.curves.forEach((c, i) => assert.deepEqual(Array.from(c), Array.from(f.runs[i].share)));
+  assert.deepEqual(Array.from(s.median), Array.from(f.median));
+  assert.equal(M.barOf('gate'), 1);
+  const A = M.agentsOf('gate', S), h = Cells.history(M.settingOf('gate', S), T.fanSeed(FAN.seed, 0));
+  assert.equal(A.kind, 'row'); assert.equal(A.n, 49); assert.equal(A.frames.length, Cells.periodsOf(S) + 1); assert.equal(A.ok, h.agreed);
+  A.frames.forEach((fr, t) => assert.ok(Math.abs(fr.reduce((a, x) => a + x, 0) / 49 - h.share[t]) < 1e-12, 'round ' + t));
+  assert.deepEqual(M.readsAt(A, 0), []);
+  const r1 = M.readsAt(A, 1); assert.equal(r1.length, 3); assert.equal(r1[0], 0);
+  assert.equal(M.summary('gate', run('gate', { ...S, rule: 'relay' }).R).clocked, true);
 });
 
 test('the fan the view draws is the engine\'s own fan, value for value, however it is cut into chunks', () => {

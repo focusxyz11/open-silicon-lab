@@ -251,7 +251,10 @@ test('an address with a face open: #/on/<face>/<address> is the cell under it, w
 /* parts acting together (#849, docs/TOGETHER.md): the dive's portal to the Ensemble view at the level you stopped */
 test('the dive opens parts acting together at the block and the atom, and the view leads back to the same level', async () => {
   const { LEVEL_IDS } = await import('../src/data/together.js');
-  assert.deepEqual(LEVEL_IDS, ENSEMBLE_AT, 'the view draws the levels the moves name, in the same order');
+  /* the view draws the levels the moves name, in the same order; it may run ahead of them by the gate (#1021: its door
+     and route read the view's levels until 'gate' joins ENSEMBLE_AT, which way.js could not take that night) */
+  assert.deepEqual(LEVEL_IDS.filter(l => ENSEMBLE_AT.includes(l)), ENSEMBLE_AT, 'the view draws the levels the moves name, in the same order');
+  assert.ok(LEVEL_IDS.every(l => ENSEMBLE_AT.includes(l) || l === 'gate'), 'only the gate runs ahead of the moves');
   for (const lv of ENSEMBLE_AT) {
     for (const h of ['#/dive/' + lv, '#/dive/' + lv + '/datacentre', '#/on/perfect/dive/' + lv]) assert.equal(ensembleOf(whereOf(h)), '#/together/' + lv, h);
     const W = whereOf('#/together/' + lv);
@@ -261,7 +264,7 @@ test('the dive opens parts acting together at the block and the atom, and the vi
     assert.equal(alongTo(W, 'use'), '#/dive/' + lv);
   }
   /* nowhere else: the levels it does not draw yet, the chip as made, the stack, the island */
-  for (const h of ['#/dive/chip', '#/dive/gate', '#/dive/switch', '#/dive/die/made', '#/stack/block', '#/studio/block', '#/chip/1/build', '#/']) assert.equal(ensembleOf(whereOf(h)), null, h);
+  for (const h of ['#/dive/chip', '#/dive/switch', '#/dive/die/made', '#/stack/block', '#/studio/block', '#/chip/1/build', '#/']) assert.equal(ensembleOf(whereOf(h)), null, h);
   assert.equal(ensembleOf(null), null);
   assert.equal(whereOf('#/together/nowhere').level, ENSEMBLE_AT[0], 'a level it does not draw is the first it does');
 });

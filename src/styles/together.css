@@ -70,6 +70,30 @@ section.f2.f2stage > .tgdoor { display: none; }
 .tgbar { stroke: var(--good); stroke-width: 2; stroke-dasharray: 7 6; vector-effect: non-scaling-stroke; }
 .tgnow { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 3 4; opacity: .6; vector-effect: non-scaling-stroke; }
 
+/* the gate (#1021): a ring of cells drawn as rows over time, the rows still to come faint; the cells the ringed one
+   read marked above it; the rule at work, larger than life, under the picture */
+.tgwait2 { fill: color-mix(in srgb, var(--ink) 5%, transparent); }
+.tgrowsvg .tga { shape-rendering: crispEdges; }
+.tgread1 { fill: var(--accent); }
+.tgzoom { margin: 10px 0 0; }
+.tgzoom[hidden] { display: none; }
+.tgzrow { display: flex; align-items: center; justify-content: center; gap: 4px; }
+.tgz { display: inline-block; width: 22px; height: 22px; border-radius: 4px; flex: none; }
+.tgz.in { background: color-mix(in srgb, var(--ink) 78%, transparent); }
+.tgz.out { background: var(--warm); }
+.tgz.off { opacity: .22; }
+.tgz.read { box-shadow: 0 0 0 2px var(--accent); }
+.tgz.self { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tgzto { margin: 0 6px; font: 600 16px/1 var(--mono); color: var(--muted); }
+.tgzoomw { margin: 6px 0 0; font-size: 12.5px; color: var(--muted); text-align: center; }
+.tgchq .tgk { display: block; margin-bottom: 2px; color: var(--accent); font-style: normal; }
+.tgch { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+.tgch p { margin: 4px 0 0 !important; font-size: 13px; }
+.tgwin { font-weight: 700; color: var(--good); }
+.tgchb { font-weight: 600; }
+.tgchf { color: var(--muted); }
+.tgsrc { margin-left: 4px; font-size: 12px; color: var(--muted); }
+
 /* the side: the level, how often, the rule, the four dials and what the level is given */
 .tgside { min-height: 0; overflow-y: auto; margin: 8px 14px 14px 0; padding: 20px 22px 24px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); }
 .tglevels { display: flex; gap: 2px; margin: 10px 0 12px; padding: 4px; border-radius: 12px; background: color-mix(in srgb, var(--ink) 6%, transparent); }

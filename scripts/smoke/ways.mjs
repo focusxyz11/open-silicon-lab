@@ -283,4 +283,23 @@ export default async function run() {
       return !!h && !!h.querySelector('.lvon[data-lv="intuition"]') && !!a && /^#\/stack\/gate\?lv=engineering\./.test(a.getAttribute('href')) && !!document.querySelector('#diveui .f2head .fid[data-fid="idea"]'); }, null, { timeout: 120000, polling: 2000 })
       .catch(() => problems.push(tag + ': the dive\'s gate shows no strip with Intuition lit and Engineering on Your stack\'s gate, or its mark is not an idea drawn'));
     await dp.close(); }
+
+  /* parts acting together at the gate (#1021): the door from the dive's gate, a ring of cells drawn as rows over time
+     with the rule at work, a fan of a hundred histories with how often and its range, and the challenge: the plain local
+     vote never agrees; the rule that leans by value does, and is credited */
+  S.at = 'ways together gate'; { const tag = 'ways together gate', gp = await browser3d.newPage({ viewport: { width: 1280, height: 820 } });
+    gp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await gp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-tg-gate-best'); } catch (e) { /* no storage */ } });
+    await gp.goto(base + 'index.html#/dive/gate');
+    await gp.waitForFunction(() => { const d = document.querySelector('section.f2:not([hidden]) > a.tgdoor:not([hidden])'); if (d && /^#\/dive\/gate/.test(location.hash)) d.click(); return /^#\/together\/gate$/.test(location.hash); }, null, { timeout: 120000, polling: 3000 })
+      .catch(() => problems.push(tag + ': the dive at the gate shows no door to parts acting together, or it does not lead to #/together/gate'));
+    await gp.waitForFunction(() => { if (!/^#\/together\/gate$/.test(location.hash)) location.hash = '#/together/gate';
+      const v = document.getElementById('tgv'); return !!v && !v.hidden && v.dataset.level === 'gate' && !!v.querySelector('.tgrowsvg .tgring') && !!v.querySelector('.tgzoom:not([hidden]) .tgzrow') &&
+        v.querySelectorAll('.tgfansvg .tgh path').length === 100 && /^0 of 100/.test((v.querySelector('.tgbig') || {}).textContent || '') && !!v.querySelector('.tgrange') && !!v.querySelector('.tgch .tgchb'); }, null, { timeout: 90000, polling: 1500 })
+      .catch(() => problems.push(tag + ': #/together/gate does not draw the ring as rows, the rule at work, a fan of 100 histories, how often (0 of 100 for the local vote) and the challenge'));
+    await gp.waitForFunction(() => { const b = document.querySelector('#tgv button[data-tgk="rule"][data-tgo="lean"]'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click();
+      const v = document.getElementById('tgv'), m = /^(\d+) of 100/.exec((v.querySelector('.tgbig') || {}).textContent || '');
+      return !!m && +m[1] > 50 && v.querySelectorAll('.tgfansvg .tgh path').length === 100 && !!v.querySelector('.tgch .tgwin'); }, null, { timeout: 90000, polling: 1500 })
+      .catch(() => problems.push(tag + ': the rule that leans by value does not agree in most of 100 histories, or is not credited'));
+    await gp.close(); }
 }
