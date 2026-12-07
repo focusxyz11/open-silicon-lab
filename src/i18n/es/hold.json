@@ -1,7 +1,7 @@
 {
  "hd.hero.k": "Cincuenta años de computación bajo un solo dedo",
  "hd.btn": "Mantén",
- "hd.skip": "Saltar a la historia",
+ "hd.skip": "Ir al primer momento: cuatro transistores forman una puerta",
  "hd.tab.walls": "Cuatro muros",
  "hd.tab.arch": "Cómo funciona un ordenador",
  "hd.tab.machine": "Tu máquina",
@@ -412,6 +412,8 @@
  "hd.ch.price": "Cultiva una arquitectura",
  "hd.chm.moved": "movido",
  "hd.rail.fronts": "Frentes movidos <b>{n}</b> de {of}",
+ "hd.rail.unit": "frentes movidos",
+ "hd.dbl": "Duplicaciones: {n}",
  "hd.rail.allf": "Cuatro frentes movidos",
  "hd.toast.front": "Frente {n} de {of} movido",
  "hd.land.t": "Un chip, <em>cuatro muros</em>",
