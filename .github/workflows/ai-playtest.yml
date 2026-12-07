@@ -1,0 +1,39 @@
+name: AI · newcomer playtest
+
+# Monthly: a vision model plays opensilicon.cc as a newcomer (the 90-second test, docs/ONE-WORLD.md §7) and reports
+# where it got lost or bored, by the modern-game bar. Read-only; files one report issue.
+on:
+  schedule:
+    - cron: '37 16 5 * *'   # the 5th of each month
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+  issues: write
+
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Browser
+        run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - uses: anthropics/claude-code-action@v1
+        env:
+          GH_TOKEN: ${{ github.token }}
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude_args: --model claude-sonnet-5-5 --max-turns 50 --allowedTools "Read,Write,Bash(node:*),Bash(mkdir:*),Bash(gh issue create:*),Bash(gh issue list:*)"
+          prompt: |
+            Play https://opensilicon.cc/ as a curious newcomer who knows nothing about chips. Do NOT read the repository's
+            docs or code: only the site. Drive a real browser by writing small Playwright scripts (node, chromium is
+            installed) that click, hold, scroll and type, and save screenshots to play/ after each step; look at every
+            screenshot with Read before deciding your next move. Play for about 30 steps at 1280x820, then 10 at 390x844.
+            Note: what you understood in the first 90 seconds; where you got lost, bored or stuck; which challenge you
+            tried and whether it felt like a game; text you skipped; anything broken. Then open ONE issue
+            "[Report] Newcomer playtest, <month>" (label to-discuss) with a timeline of what you did and felt, the three
+            biggest problems, and three things that worked. Judge by the standard of a modern game.

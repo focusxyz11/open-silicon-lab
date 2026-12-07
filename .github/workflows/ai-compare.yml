@@ -1,0 +1,37 @@
+name: AI · compare Actions with sessions
+
+# Monthly, from one month after setup: for every AI job, compare cost, speed, success and quality with the same
+# kind of work done by the evening and night sessions; recommend keep, move to a session, or stop. Read-only.
+on:
+  schedule:
+    - cron: '7 15 8 * *'   # the 8th of each month
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+  actions: read
+  issues: write
+  pull-requests: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: anthropics/claude-code-action@v1
+        env:
+          GH_TOKEN: ${{ github.token }}
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude_args: --model claude-sonnet-5-5 --max-turns 40 --allowedTools "Read,Glob,Grep,Bash(gh run list:*),Bash(gh run view:*),Bash(gh pr list:*),Bash(gh issue list:*),Bash(gh issue create:*),Bash(gh api:*)"
+          prompt: |
+            Review the last month of Open Silicon Lab's AI jobs (the workflows named "AI · ...").
+            For each: runs, successes and failures (gh run list), time from trigger to result, and cost per run (from
+            the run logs: the action's result line with total_cost_usd), and what it produced (PRs merged or closed,
+            issues opened and whether they were built or closed as wrong). Compare with the same kind of work by the
+            evening and night sessions, from the plan issues' reports (label plan) and their PRs: e.g. red PRs fixed by
+            the sweep vs by a shift, problems found by the batch review vs by the shifts.
+            Open ONE issue "[Report] AI jobs vs sessions, <month>" (label to-discuss) with a table per job: cost, runs,
+            useful results, cost per useful result, and a recommendation: keep, tune (how), move to a session, or stop.
+            End with the month's total cost against the $100 budget.

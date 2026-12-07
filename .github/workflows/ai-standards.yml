@@ -1,0 +1,39 @@
+name: AI · standards check
+
+# Every pull request from this repository: pass or fail against the lab's principles, shown as a check on the PR.
+# Advisory: not in the ruleset's required checks until it proves reliable. Fork PRs are skipped (no secrets there).
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review]
+
+permissions:
+  id-token: write
+  contents: read
+  pull-requests: write
+
+jobs:
+  standards:
+    if: github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: anthropics/claude-code-action@v1
+        env:
+          GH_TOKEN: ${{ github.token }}
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude_args: --model claude-haiku-5-5 --max-turns 10 --allowedTools "Read,Glob,Grep,Write,Bash(git diff:*),Bash(gh pr comment:*)"
+          prompt: |
+            Check pull request #${{ github.event.pull_request.number }} of Open Silicon Lab against its standards.
+            Read CLAUDE.md and docs/CONCEPT.md §10, then `git diff origin/${{ github.base_ref }}...HEAD`.
+            FAIL only for a real breach: an unsourced number or an unmarked guess, an invented rule or connection,
+            explanation before the challenge, text in a small corner window or side panel, duplicated content,
+            a new page or system where a connection would do, translations added against the English-first rule.
+            Write exactly PASS or FAIL as the first line of the file standards.txt, then one line per finding.
+            On FAIL, also post one short PR comment listing the findings with file and line.
+      - name: Result
+        run: |
+          cat standards.txt 2>/dev/null || { echo "No result written"; exit 0; }
+          head -1 standards.txt | grep -q '^FAIL' && exit 1 || exit 0
