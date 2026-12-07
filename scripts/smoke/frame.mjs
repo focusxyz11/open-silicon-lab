@@ -224,11 +224,12 @@ export default async function run() {
         return !!svg && svg.querySelectorAll('rect, path, circle, line').length > 0 && box.width > 200 && !!f.querySelector('.dock .lpinst[data-lpinst="' + q + '"] .lpm b'); }, q, { timeout: 90000, polling: 500 })
         .catch(() => problems.push(tag + ': the ' + q + ' lens does not repaint the block, or has no instrument'));
     }
-    /* a control moved: what it measures moves (Geometry: packing the logic beside the memory shortens the trip) */
+    /* a control moved: what it measures moves (Geometry: packing the logic beside the memory shortens the trip); the
+       engine's own figure (data-lpv), since the dive shows it rough (#877) */
     await lp.waitForFunction(() => { const f = document.querySelector('#diveui'), m = f && f.querySelector('.mark3[data-lens="geo"]'); if (m && m.getAttribute('aria-pressed') !== 'true') { m.click(); return false; }
       const r = f && f.querySelector('.dock [data-lpctl="geo"]'), v = f && f.querySelector('.dock [data-lpm="trip"]'); if (!r || !v) return false;
-      if (!r.dataset.was) { r.dataset.was = v.textContent; r.value = r.max; r.dispatchEvent(new Event('input', { bubbles: true })); return false; }
-      return v.textContent !== r.dataset.was; }, null, { timeout: 30000, polling: 500 })
+      if (!r.dataset.was) { r.dataset.was = v.dataset.lpv; r.value = r.max; r.dispatchEvent(new Event('input', { bubbles: true })); return false; }
+      return !!v.dataset.lpv && v.dataset.lpv !== r.dataset.was && /^~/.test(v.textContent.trim()); }, null, { timeout: 30000, polling: 500 })
       .catch(() => problems.push(tag + ': moving Geometry\'s control does not change what it measures'));
     /* down to the gate: Fight or use physics lives there too and stays on; Geometry does not, and is put down, saying so */
     /* what the frame shows, said with a failure, so a run on a slower machine can be read from its log */
@@ -324,13 +325,13 @@ export default async function run() {
     await lp.waitForFunction(() => { const h = document.querySelector('#diveui .f2head'), b = document.querySelector('#diveui .lsnbtn'); return !!h && /chip/i.test(location.hash) && (!b || b.hidden); }, null, { timeout: 120000, polling: 1000 })
       .catch(() => problems.push(tg + ': the Listen switch shows at the chip, which cannot sound yet'));
     await lp.close(); }
-  /* how true a level's picture is (#325): the dive's caption carries its mark beside the level's name (the chip computed
-     from your chip, the block an idea drawn), tapped it says what it means here; a lens's measures at the block carry
-     theirs at the top of its instrument */
+  /* how true a level's picture is (#325): the dive's caption carries its mark beside the level's name (an Intuition view,
+     #877: the chip an idea drawn like every depth, its mark describing its picture), tapped it says what it means here; a
+     lens's measures at the block carry theirs at the top of its instrument */
   { const tag = 'frame fidelity', fp = await browser3d.newPage({ viewport: { width: 1280, height: 800 }, colorScheme: 'dark' }); fp.on('pageerror', e => problems.push(tag + ': ' + e.message));
     await fp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } });
     await fp.goto(base + 'index.html#/dive/chip');
-    await fp.waitForFunction(() => { const m = document.querySelector('#diveui .f2head .f2t .fid[data-fid="computed"]'); if (!m) return false; if (m.getAttribute('aria-expanded') !== 'true') m.click();
+    await fp.waitForFunction(() => { const m = document.querySelector('#diveui .f2head .f2t .fid[data-fid="idea"]'); if (!m) return false; if (m.getAttribute('aria-expanded') !== 'true') m.click();
       const tip = document.querySelector('.fidtip p'); return !!tip && tip.textContent.length > 30; }, null, { timeout: 120000, polling: 1000 })
       .catch(() => problems.push(tag + ': the chip\'s caption does not carry its mark, or tapping it says nothing'));
     await fp.goto(base + 'index.html#/dive/block');

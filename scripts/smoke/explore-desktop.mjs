@@ -62,9 +62,9 @@ async function handles() {
   await page.close();
 }
 
-/* how sure, on the dive's levels (#618): the block, an idea drawn, wears the grain of an idea; the gate, which the chip
-   engine computes, a faint one; and the rail draws the model horizon under the block, the first level above the gate
-   drawn as an idea */
+/* how sure, on the dive's levels (#618): the block, an idea drawn, wears the grain of an idea, and so does the gate since
+   the dive is an Intuition view whose marks describe its pictures (#877); with no level computed, the rail draws no
+   model horizon */
 async function grain() {
   const { browser3d, base, problems } = S, tag = 'explore desktop: grain on the dive';
   S.at = tag; const page = await browser3d.newPage({ viewport: { width: 1280, height: 800 }, colorScheme: 'dark', reducedMotion: 'reduce' });
@@ -77,8 +77,8 @@ async function grain() {
     return !!b && b.width > 100 && el.dataset.level === lv && Math.abs(+getComputedStyle(el).opacity - g) < 0.01;
   }, [level, want], { timeout: 60000, polling: 500 }).then(() => true, () => false);
   if (!(await at('block', 0.22))) problems.push(tag + ': the block, an idea drawn, does not wear the grain of an idea');
-  const hz = await page.evaluate(() => { const li = document.querySelector('.rail2 li.hz'), b = li && li.querySelector('[data-rail]'); return b ? { at: b.dataset.rail, title: li.title } : null; });
-  if (!hz || hz.at !== 'block' || !hz.title) problems.push(tag + ': the rail does not draw the model horizon under the block (' + JSON.stringify(hz) + ')');
-  if (!(await at('gate', 0.07))) problems.push(tag + ': the gate, which an engine computes, does not wear a faint grain');
+  const hz = await page.evaluate(() => { const li = document.querySelector('.rail2 li.hz'); return li ? li.title || 'drawn' : null; });
+  if (hz) problems.push(tag + ': the rail draws a model horizon on the dive, where no level is computed (' + hz + ')');
+  if (!(await at('gate', 0.22))) problems.push(tag + ': the gate, an idea drawn, does not wear the grain of an idea');
   await page.close();
 }

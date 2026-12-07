@@ -314,6 +314,18 @@ its own fidelity. For the transistor:
   alive in 99 of 100 after ten years at the lowest voltage you can, judged by the model at fixed terms, your best kept.
   The stack's switch rung as made (a chip's copies inside an *Engineering* view) is its neighbour.
 
+**The dive, an *Intuition* view** (#877, 7 December 2026). Its marks describe its pictures: every depth is *Idea
+drawn* (`LEVELS` in `src/data/fidelity.js`), the chip, the gate and the wafer too, so the dive wears an idea's grain
+everywhere and its rail draws no model horizon. A lens opened on it (or on a flight) shows its figures rough, marked
+`~`: to their order of magnitude, to one figure for a share or a ratio near one, and a count the picture draws as it
+is (`orderOf`, `roughOf` and each model's `rough` in `src/engines/lens.js`); the engine's figure stays on the page for
+checks (`data-lpv`). The gate, the block and the chip are things of the grid (`CELLS`): *Intuition* is the dive and
+*Engineering* Your stack's rung, so the level strip stands on the dive there and the exact figures are one *Level*
+move away, linked under each instrument. Kept as they were: the tick bar and the chip engine's other overlays (drawn,
+no figure), a challenge played on the dive (*Engineering*'s model opened by situation, its judge's readouts), and
+Follow the joule (the energy puzzle, whose answer is its engine's score). Your design's counts on the line and the
+chip layer by layer show rough (about one figure).
+
 Left for later: the strip on Your stack's switch rung (the stack is being changed by #867), the *Level* move in
 `src/engines/way.js` (the first page's budget), by situation opened from a challenge or a "why?" mark, and the
 fab's row (#895).

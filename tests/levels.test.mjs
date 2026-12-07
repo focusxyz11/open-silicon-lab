@@ -6,7 +6,7 @@ import './ledger.setup.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { LEVELS, LEVEL_IDS, PARTS, PART_IDS, THINGS, THING_IDS, CELLS, SITUATIONS, NEAR, levelAddress } from '../src/data/levels.js';
+import { LEVELS, LEVEL_IDS, PARTS, PART_IDS, THINGS, THING_IDS, CELLS, SITUATIONS, NEAR, THING_AT, levelAddress } from '../src/data/levels.js';
 import { cellOf, moveLevel, climb, levelBySituation } from '../src/engines/levels.js';
 import { focusOf, addressOf, RUNGS } from '../src/engines/focus.js';
 import { whereOf, stepsOf } from '../src/engines/way.js';
@@ -76,10 +76,27 @@ test('the Level move keeps the thing and the part, for every pair of levels', ()
   }
   /* never leaves the thing, never invents a level */
   assert.equal(moveLevel({ thing: 'transistor', level: 'intuition', part: 'model' }, 'real'), null);
-  assert.equal(moveLevel({ thing: 'gate', level: 'intuition', part: 'model' }, 'exact'), null);
+  assert.equal(moveLevel({ thing: 'atom', level: 'intuition', part: 'model' }, 'exact'), null);
   assert.equal(moveLevel({ thing: 'fab', level: 'intuition', part: 'colour' }, 'exact'), null);
   assert.equal(moveLevel(null, 'exact'), null);
   assert.equal(cellOf('toString', 'exact', 'model'), null);
+});
+
+/* the dive is an Intuition view (#877): at the gate, the block and the chip its every part is the dive (a lens's rough toy
+   model and its control too), and the Level move to Engineering lands on Your stack's rung, the same thing, where the
+   exact figures are; the other levels draw none of them yet */
+test('the dive\'s gate, block and chip: Intuition on the dive, Engineering on Your stack\'s rung', () => {
+  for (const x of ['gate', 'block', 'chip']) {
+    assert.ok(THING_IDS.includes(x), x);
+    for (const p of PART_IDS) {
+      assert.equal(cellOf(x, 'intuition', p).address, '#/dive/' + x);
+      assert.equal(moveLevel({ thing: x, level: 'intuition', part: p }, 'engineering').address, '#/stack/' + x);
+    }
+    for (const l of ['principle', 'exact', 'ensemble']) assert.ok(PART_IDS.every(p => cellOf(x, l, p).open), x + ' at ' + l);
+    assert.equal(THING_AT[x], x);
+  }
+  assert.equal(THING_AT.switch, 'transistor');
+  for (const [lv, x] of Object.entries(THING_AT)) assert.ok(CELLS[x].intuition.looks.endsWith('/' + lv), lv + ': the dive at ' + lv + ' is ' + x + '\'s Intuition');
 });
 
 test('climb stops at the first level whose judge says no', () => {

@@ -118,20 +118,14 @@ export const LABS = {
 export const KINDS = { break: C('design'), design: C('design') };
 export const labFid = ch => (ch && (LABS[ch.id] || KINDS[ch.kind])) || null;
 
-/* each level of the dive, its picture */
+/* each level of the dive, its picture. The dive is an Intuition view (docs/ONE-WORLD.md §4, #877): larger than life,
+   rough numbers marked so, and its mark describes its picture, never its strongest overlay (One mark per thing). So
+   every depth is an idea drawn, the chip, the gate and the wafer too: the chip engine sets how fast your chip's tick
+   beats there, how late its slowest signal runs and which chips a speck kills, but those are drawn, never read out;
+   their figures are one Level move away, at Engineering (Your stack's rung, src/data/levels.js CELLS) */
 export const LEVELS = {
-  building: IDEA, rack: IDEA, board: IDEA,
-  /* your chip's cores, clock and timing come from the chip engine (src/app/scenes.js chipNow) */
-  chip: C('chip'),
-  block: IDEA,
-  /* the slowest signal racing the tick is your chip's, from the chip engine */
-  gate: C('chip'),
-  switch: IDEA, atom: IDEA,
-  phone: IDEA, phoneboard: IDEA, soc: IDEA, car: IDEA, ecu: IDEA, mcu: IDEA, scanner: IDEA,
-  /* the chips on the wafer, the pieces lost at the rim and the specks that kill: your chip's size and generation, by
-     the chip engine's yield */
-  wafer: C('chip'),
-  die: IDEA
+  building: IDEA, rack: IDEA, board: IDEA, chip: IDEA, block: IDEA, gate: IDEA, switch: IDEA, atom: IDEA,
+  phone: IDEA, phoneboard: IDEA, soc: IDEA, car: IDEA, ecu: IDEA, mcu: IDEA, scanner: IDEA, wafer: IDEA, die: IDEA
 };
 
 /* each lens's measure (src/engines/lens.js MODELS) */

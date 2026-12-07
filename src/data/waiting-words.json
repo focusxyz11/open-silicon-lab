@@ -23,9 +23,13 @@
   "srv": "the cluster's network (its switch layers and optics) and the AI chip architectures of the timeline",
   "hd.first": "the first page's drag down through scale (#685), retired on 1 December 2026 when the page went back to the fifty years (#739); the view is kept on claude/before-hold11-2026-12",
   "hd.chal": "the first page's twelve challenges (tap, drag, guess or pick until it passed) and the questions on Moore's law, retired on 2 December 2026 when the four walls led to real challenges judged by the engines (#755); the page is kept on claude/before-hold12-2026-12",
-  "hd.power": "the power wall's drag-your-guess dial for the electricity of 2030 (its question, its show-me button, its result line and verdicts, the labels and the drag handle), removed on 2 December 2026 (#795): the guess counted toward nothing since the walls led to real challenges (#755), and its result still said the world asks for far more answers, the rebound premise retired on 1 December (#708, #728); the other languages' copies were deleted"
+  "hd.power": "the power wall's drag-your-guess dial for the electricity of 2030 (its question, its show-me button, its result line and verdicts, the labels and the drag handle), removed on 2 December 2026 (#795): the guess counted toward nothing since the walls led to real challenges (#755), and its result still said the world asks for far more answers, the rebound premise retired on 1 December (#708, #728); the other languages' copies were deleted",
+  "chipx.yours": "the exact counts of your design on the line and on the chip layer by layer, replaced by rough ones (about one figure) when those views were marked Intuition (#877); the studio shows them exact"
  },
  "keys": [
+  "chipx.yours.print",
+  "chipx.yours.etch",
+  "chipx.yours.wires",
   "xray.title",
   "station.crystal.when",
   "station.slice.when",

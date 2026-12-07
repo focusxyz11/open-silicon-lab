@@ -30,14 +30,23 @@ export const PARTS = [
 ];
 export const PART_IDS = PARTS.map(p => p.id);
 
-/* the things seen at every level, so far: the transistor's row first (#876), then the factory's (#895) */
+/* the things seen at every level, so far: the transistor's row first (#876), then the factory's (#895), and the dive's
+   gate, block and chip, whose Intuition is the dive and whose Engineering is Your stack's rung (#877) */
 export const THINGS = [
   { id: 'transistor', name: 'fid.grid.thing.transistor' },
-  { id: 'fab', name: 'fid.grid.thing.fab' }
+  { id: 'fab', name: 'fid.grid.thing.fab' },
+  { id: 'gate', name: 'fid.grid.thing.gate' },
+  { id: 'block', name: 'fid.grid.thing.block' },
+  { id: 'chip', name: 'fid.grid.thing.chip' }
 ];
 export const THING_IDS = THINGS.map(x => x.id);
 
 const none = () => ({ looks: null, concept: null, mechanism: null, model: null, set: null });
+const all = a => ({ looks: a, concept: a, mechanism: a, model: a, set: a });
+/* a level of the chip as the dive and Your stack show it (#877): Intuition is the dive (the picture larger than life, a
+   lens's toy model with rough figures marked ~ and its control); Engineering is Your stack's rung (the carry's figures,
+   in direction and ratio, your recipe set). The other levels draw none of it yet */
+const rung = r => ({ principle: none(), intuition: all('#/dive/' + r), engineering: all('#/stack/' + r), exact: none(), ensemble: none() });
 
 export const CELLS = {
   transistor: {
@@ -69,15 +78,24 @@ export const CELLS = {
     exact: none(),
     /* none yet: fabs around the world, a new fab ramping up over years */
     ensemble: none()
-  }
+  },
+  gate: rung('gate'),
+  block: rung('block'),
+  chip: rung('chip')
 };
+/* the thing of the grid a level of the dive shows (a depth of src/data/weave.js): where a lens's rough figure finds its
+   exact one, one Level move away (src/v2/lenspaint.js) */
+export const THING_AT = { switch: 'transistor', gate: 'gate', block: 'block', chip: 'chip' };
 
 /* a view near a level, that shows the same thing in another goal's way (it mixes goals, so it is no cell of its
    own): reached from that level, never by the Level move. Hold's card 01 (the leak) draws a cross-section beside
    Principle's closed form; the stack's switch rung as made draws a chip's copies inside an Engineering view */
 export const NEAR = {
   transistor: { principle: ['#/hold/leak'], ensemble: ['#/stack/make/switch'] },
-  fab: {}
+  fab: {},
+  gate: {},
+  block: {},
+  chip: {}
 };
 
 /* the view that draws the cells no other view draws yet: #/level/<thing>/<level>/<part> (src/v2/glue/levels.js) */
