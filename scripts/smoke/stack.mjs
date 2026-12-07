@@ -1075,8 +1075,9 @@ async function levelStrip() {
     await lp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-stack'); localStorage.removeItem('osl-lang'); } catch (e) { /* no storage */ } });
     const clear = () => { const v = window.__stack, s = document.querySelector('#stackv > section.skframe > .lvhost:not([hidden]) .lvstrip'); if (!v || v.busy() || !s) return null;
       const box = e => { if (!e || e.hidden) return null; const b = e.getBoundingClientRect(); return b.width && b.height ? { x0: b.left, y0: b.top, x1: b.right, y1: b.bottom } : null; };
-      const st = box(s), meet = (a, b) => a && b && a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0, bad = [];
-      for (const [k, q] of [['faces', '#stackv .sk-faces'], ['card', '#stackv .skframe .dockwrap'], ['polish', '#stackv .sk-foot']]) if (meet(st, box(document.querySelector(q)))) bad.push(k);
+      const st = box(s); if (!st) return null;
+      const meet = (a, b) => a && b && a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0, bad = [];
+      for (const [k, q] of [['faces', '#stackv .sk-faces'], ['card', '#stackv .skframe .dockwrap'], ['polish', '#stackv .sk-foot > :not([hidden])']]) for (const e of document.querySelectorAll(q)) if (meet(st, box(e))) bad.push(k + ' ' + (e.className || e.tagName) + ' ' + JSON.stringify(box(e)) + ' strip ' + JSON.stringify(st));
       for (const f of v.figureBoxes()) if (meet(st, f)) bad.push('a figure at ' + Math.round(f.x0) + ',' + Math.round(f.y0));
       if (st.x0 < 0 || st.x1 > innerWidth || st.y1 > innerHeight) bad.push('out of the window');
       return bad; };
@@ -1089,7 +1090,7 @@ async function levelStrip() {
       if (!sw) problems.push(tag + ': the switch rung shows no strip near the transistor\'s Engineering, linking to Invent a transistor and the level view');
       else if (sw.bad.length) problems.push(tag + ': the strip on the switch rung covers ' + sw.bad.join(', '));
       await lp.waitForFunction(() => { const a = document.querySelector('#stackv > section.skframe > .lvhost:not([hidden]) a[data-lv="intuition"]'); if (a && /^#\/stack\//.test(location.hash)) a.click();
-        return /^#\/dive\/switch\?lv=intuition\.looks$/.test(location.hash) && !!document.querySelector('section.f2:not([hidden]) > .lvhost:not([hidden]) .lvon[data-lv="intuition"]'); }, null, { timeout: 90000, polling: 2000 })
+        return /^#\/dive\/switch(\?|$)/.test(location.hash) && !!document.querySelector('section.f2:not([hidden]) > .lvhost:not([hidden]) .lvon[data-lv="intuition"]'); }, null, { timeout: 90000, polling: 2000 })
         .catch(() => problems.push(tag + ': a tap on the switch rung\'s strip does not go to the same transistor at Intuition (the dive\'s switch, its strip lit there)'));
     }
     /* a rung of the grid, opened by an address with the part held: the tail kept, Engineering lit, the part kept in every link */

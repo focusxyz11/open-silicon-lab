@@ -24,8 +24,9 @@
 section.f2 > .lvhost { position: absolute; z-index: 13; top: 84px; right: 16px; max-width: calc(100% - 28px); }
 section.f2:is(.f2side, .f2stage) > .lvhost { right: calc(var(--f2-sr, 472px) + 8px); }
 /* Your stack (#1007): at the foot of the picture, right, clear of where you are, the faces along the chip's life and the
-   rail of attempts at the top, and of the caption at the bottom left */
-#stackv > section.skframe > .lvhost { top: auto; bottom: 16px; }
+   rail of attempts at the top, the caption at the bottom left, and above the line the stack says at its foot (.sk-say,
+   over the room the card leaves: --sk-fb, stack.css) */
+#stackv > section.skframe > .lvhost { top: auto; bottom: calc(var(--sk-fb, 12px) + 44px); }
 section.f2.f2stage .lvstrip :is(.lvk, .lvn) { display: none; }
 section.f2.f2stage .lvstrip :is(a, .lvopen) { padding: 7px 9px; font-size: 13px; }
 
