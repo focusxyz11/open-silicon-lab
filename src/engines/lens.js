@@ -240,24 +240,39 @@ export function timeLens(F, years = 0) {
     measures: { cpu: round(W.cpu, 2), mem: round(W.mem, 2), gap: round(W.gap, 2) } };
 }
 
-/* each lens's model, its control (the values it takes, and where it starts) and its measures, by the core question */
+/* A measure at the precision its level claims (#877, docs/ONE-WORLD.md §4): a lens is opened on the dive, an Intuition
+   view, where a figure shows only rough and marked so, never as the engine's exact readout. Three ways, by measure:
+     order   to its order of magnitude, the power of ten nearest it (a figure that spans many: a length, an energy, a
+             one-in-so-many; nearest as the eye reads a log scale): orderOf(300) = 100, orderOf(400) = 1000
+     rough   to one figure (a share or a ratio near one, whose order says nothing: 37% is about 40%, ×1.8 about ×2)
+     keep    as it is: a count of what the picture itself draws (the layouts, the bits held), which you can count there
+   The exact figure is one Level move away, at Engineering (src/data/levels.js CELLS); the raw value stays on the page
+   for checks (data-lpv, src/v2/lenspaint.js). */
+export function orderOf(v) {
+  if (!Number.isFinite(v) || v === 0) return v;
+  return Math.sign(v) * Math.pow(10, Math.round(Math.log10(Math.abs(v))));
+}
+export const roughOf = (v, how) => (!Number.isFinite(v) || v === 0 || how === 'keep' ? v : how === 'order' ? orderOf(v) : Number((+v).toPrecision(1)));
+
+/* each lens's model, its control (the values it takes, and where it starts), its measures, and how each is rounded on
+   an Intuition view (rough, above), by the core question */
 export const MODELS = {
-  geo: { run: geometry, control: { values: [0, 0.25, 0.5, 0.75, 1], start: 0 }, measures: ['trip', 'heat'] },
-  eff: { run: efficiency, control: { values: Array.from({ length: EFF_STEPS + 1 }, (_, i) => i), start: 0 }, measures: ['energy', 'answers', 'power'] },
-  copy: { run: brainCopy, control: { values: COPY_SHARES, start: 0.3 }, measures: ['energy', 'own', 'copied'] },
-  perfect: { run: perfect, control: { values: CLOCKS, start: 1 }, measures: ['late'] },
-  dig: { run: digital, control: { values: NOISE, start: 0.1 }, measures: ['wrong'] },
-  physics: { run: physics, control: { values: HOT, start: 25 }, measures: ['fight', 'use', 'off'] },
-  human: { run: humans, control: { values: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], start: 1 }, measures: ['drawn', 'pass', 'shortest', 'longest'] },
+  geo: { run: geometry, control: { values: [0, 0.25, 0.5, 0.75, 1], start: 0 }, measures: ['trip', 'heat'], rough: { trip: 'order', heat: 'rough' } },
+  eff: { run: efficiency, control: { values: Array.from({ length: EFF_STEPS + 1 }, (_, i) => i), start: 0 }, measures: ['energy', 'answers', 'power'], rough: { energy: 'order', answers: 'order', power: 'rough' } },
+  copy: { run: brainCopy, control: { values: COPY_SHARES, start: 0.3 }, measures: ['energy', 'own', 'copied'], rough: { energy: 'rough', own: 'rough', copied: 'rough' } },
+  perfect: { run: perfect, control: { values: CLOCKS, start: 1 }, measures: ['late'], rough: { late: 'rough' } },
+  dig: { run: digital, control: { values: NOISE, start: 0.1 }, measures: ['wrong'], rough: { wrong: 'order' } },
+  physics: { run: physics, control: { values: HOT, start: 25 }, measures: ['fight', 'use', 'off'], rough: { fight: 'order', use: 'order', off: 'rough' } },
+  human: { run: humans, control: { values: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], start: 1 }, measures: ['drawn', 'pass', 'shortest', 'longest'], rough: { drawn: 'keep', pass: 'keep', shortest: 'keep', longest: 'keep' } },
   /* the two lenses added on 28 November (#567). Body and world paints the block wherever it is opened on it; Emergence
      lives at the block (Hopfield's question, #564) */
-  body: { run: bodyWorld, control: { values: EDGE, start: 0 }, measures: ['data', 'nj', 'unseen'] },
+  body: { run: bodyWorld, control: { values: EDGE, start: 0 }, measures: ['data', 'nj', 'unseen'], rough: { data: 'order', nj: 'order', unseen: 'rough' } },
   /* its second control, the loop, is a switch in its instrument (src/v2/lenspaint.js): run(F, k, loop) */
-  emerge: { run: emergence, control: { values: SCALE, start: 4 }, measures: ['sum', 'held'] },
+  emerge: { run: emergence, control: { values: SCALE, start: 4 }, measures: ['sum', 'held'], rough: { sum: 'keep', held: 'keep' } },
   /* the question on time (#627): it lives at the clean room, the deposition chamber, the implanter, the wires and the
      logic, none with its parts' facts yet, so it paints the block, the level with the closest facts, wherever it is
      opened on it, as Body and world does */
-  time: { run: timeLens, control: { values: YEARS, start: 0 }, measures: ['cpu', 'mem', 'gap'] }
+  time: { run: timeLens, control: { values: YEARS, start: 0 }, measures: ['cpu', 'mem', 'gap'], rough: { cpu: 'order', mem: 'order', gap: 'order' } }
 };
 
 /* ---- where two lenses meet (#315, MEETS in src/data/frame.js): the engines of the pairs held at a level ---- */

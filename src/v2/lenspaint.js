@@ -11,7 +11,8 @@ import { still } from '../core/ui.js';
 import { esc } from '../core/esc.js';
 import { t, fmtNum, fmtWords } from '../core/i18n.js';
 import { factsOf } from '../data/partfacts.js';
-import { MODELS, geometry, efficiency, brainCopy, physics as physicsModel, digital, geoEffFront, memoryFork, cleanOne, HOT, SWING } from '../engines/lens.js';
+import { MODELS, geometry, efficiency, brainCopy, physics as physicsModel, digital, geoEffFront, memoryFork, cleanOne, HOT, SWING, roughOf } from '../engines/lens.js';
+import { CELLS, THING_AT } from '../data/levels.js';
 import { pairOf } from '../engines/frame.js';
 import { frontFigure } from './front.js';
 import { mark as fidMark } from './fid.js';
@@ -150,11 +151,23 @@ const unit = { trip: v => t('lp.um', { v: fmtNum(v) }), heat: v => t('lp.times',
   off: v => t('lp.pct', { v: fmtNum(Math.round(v * 100)) }), late: v => t('lp.pct', { v: fmtNum(Math.round(v * 100)) }), drawn: v => fmtNum(v), pass: v => fmtNum(v), shortest: v => t('lp.tracks', { v: fmtNum(v) }), longest: v => t('lp.tracks', { v: fmtNum(v) }),
   data: v => t('lp.bits', { v: fmtNum(v) }), nj: v => t('lp.nj', { v: fmtNum(v) }), unseen: v => t('lp.pct', { v: fmtNum(Math.round(v * 100)) }), sum: v => fmtNum(v), held: v => t('lp.bits', { v: fmtNum(v) }),
   cpu: v => t('lp.times', { v: fmtNum(v) }), mem: v => t('lp.times', { v: fmtNum(v) }), gap: v => t('lp.times', { v: fmtNum(v) }) };
-/* one measure, its name and its value (id: the measure it shows, kept in step as the instrument moves) */
-const meter = (label, value, id) => '<div class="lpm"><span class="lpml">' + esc(label) + '</span><b' + (id ? ' data-lpm="' + id + '"' : '') + '>' + esc(value) + '</b></div>';
-const measuresHtml = (q, m) => MODELS[q].measures.map(id => meter(t('lp.' + q + '.m.' + id), unit[id](m.measures[id], q), id) +
+/* one measure, its name and its value (id: the measure it shows, kept in step as the instrument moves; raw: the engine's
+   own figure, kept on the page for checks while the value shows it rough) */
+const meter = (label, value, id, raw) => '<div class="lpm"><span class="lpml">' + esc(label) + '</span><b' + (id ? ' data-lpm="' + id + '"' : '') + (Number.isFinite(raw) ? ' data-lpv="' + raw + '"' : '') + '>' + esc(value) + '</b></div>';
+/* a figure as the level claims it (#877): every view a lens is opened on is an Intuition view (the dive, a flight), so
+   it shows rough, marked ~, to its order of magnitude or to one figure (src/engines/lens.js roughOf, MODELS[q].rough);
+   a count the picture draws stays as it is. f writes the rounded value in its unit */
+const rough = (how, v, f) => (how === 'keep' ? f(v) : t('lp.rough', { v: f(roughOf(v, how)) }));
+const howOf = (q, id) => (MODELS[q] && MODELS[q].rough && MODELS[q].rough[id]) || 'order';
+const measure = (q, id, v) => rough(howOf(q, id), v, x => unit[id](x, q));
+const measuresHtml = (q, m) => MODELS[q].measures.map(id => meter(t('lp.' + q + '.m.' + id), measure(q, id, m.measures[id]), id, m.measures[id]) +
   /* Efficiency's energy per answer stands beside its rival's, served together (#669) */
-  (q === 'eff' && id === 'energy' && m.served ? meter(t('lp.eff.served'), unit.energy(m.served.energy, q), 'served') : '')).join('');
+  (q === 'eff' && id === 'energy' && m.served ? meter(t('lp.eff.served'), measure(q, 'energy', m.served.energy), 'served', m.served.energy) : '')).join('');
+/* what ~ means, and where the exact figures are: one Level move away, at Engineering, on the same thing (the level's
+   thing of the grid, src/data/levels.js THING_AT), the part held the model */
+const exactOf = level => { const x = THING_AT[level], a = x && CELLS[x] && CELLS[x].engineering.model; return a ? a + (a.includes('?') ? '&' : '?') + 'lv=engineering.model' : null; };
+const roughNote = level => { const a = exactOf(level);
+  return '<p class="small muted lprough" data-lprough>' + esc(t('lp.rough.note')) + (a ? ' <a href="' + esc(a) + '" data-lpexact>' + esc(t('lp.rough.exact')) + '</a>' : '') + '</p>'; };
 /* where a control stands, in words (a share as a percentage) */
 const atText = (q, v) => t('lp.' + q + '.at', { v: fmtNum(['geo', 'copy', 'dig', 'body'].includes(q) ? Math.round(v * 100) : v) });
 /* the control: a slider over its values, its two ends said; Only humans' is a button that draws one more layout */
@@ -219,7 +232,7 @@ export function instrument(q, level) {
   if (!paints(q, level)) return q === 'eff' && MODELS.eff ? rivalInstrument() : '';
   const m = run(q, level);
   /* how true its measures are: one mark, tapped for what it means here (#325) */
-  return '<div class="lpinst" data-lpinst="' + q + '" data-lplevel="' + esc(level) + '"><p class="fidrow">' + fidMark(LENSES[q]) + '</p>' + keyHtml(q) + controlHtml(q) + '<div class="lpms">' + measuresHtml(q, m) + '</div>' +
+  return '<div class="lpinst" data-lpinst="' + q + '" data-lplevel="' + esc(level) + '"><p class="fidrow">' + fidMark(LENSES[q]) + '</p>' + keyHtml(q) + controlHtml(q) + '<div class="lpms">' + measuresHtml(q, m) + '</div>' + roughNote(level) +
     (q === 'dig' ? scopeHtml(m) : q === 'human' ? layoutsHtml(m) : q === 'eff' && m.served ? rivalHtml(m) : q === 'physics' && m.cim ? cimNote(m.cim) : '') + '</div>';
 }
 /* the mark (#909) under Fight or use physics and the fork memory that computes: what the answers off with heat stand on,
@@ -230,8 +243,8 @@ const cimNote = S => '<p class="small muted lpdrawn" data-lpcim>' + esc(t('lp.ph
    layer, only the energy of one answer both ways, its two models side by side (#669), today's, before any step */
 function rivalInstrument() {
   const m = MODELS.eff.run(null, MODELS.eff.control.start);
-  return '<div class="lpinst"><p class="fidrow">' + fidMark(LENSES.eff) + '</p><div class="lpms">' + meter(t('lp.eff.m.energy'), unit.energy(m.measures.energy, 'eff'), 'energy') +
-    meter(t('lp.eff.served'), unit.energy(m.served.energy, 'eff'), 'served') + '</div>' + rivalHtml(m) + '</div>';
+  return '<div class="lpinst"><p class="fidrow">' + fidMark(LENSES.eff) + '</p><div class="lpms">' + meter(t('lp.eff.m.energy'), measure('eff', 'energy', m.measures.energy), 'energy', m.measures.energy) +
+    meter(t('lp.eff.served'), measure('eff', 'energy', m.served.energy), 'served', m.served.energy) + '</div>' + roughNote(null) + rivalHtml(m) + '</div>';
 }
 
 /* ---- the layer on the picture ---- */
@@ -410,8 +423,8 @@ function frontChart(F, S, k) {
     lines: [{ pts: pts(l0), cls: 'lpline0' }, l1 ? { pts: pts(l1), cls: 'lpline1' } : null, best.length > 1 ? { pts: best.map(a => [px(a.x), py(a.y)]), cls: 'lpledger' } : null],
     dots: A.map(a => ({ x: px(a.x), y: py(a.y), r: 4.5, cls: 'lpatt ' + a.state + (a.draft ? ' mine' : ''), attrs: 'data-lpatt="' + esc(a.id) + '"', title: a.by + ' · ' + t('build.kind.' + a.made) })).concat([{ x: px(me.energy), y: py(me.heat), r: 7, cls: 'lpdot' }]),
     key: [['', t('lp.front.x')], ['', t('lp.front.y')], ['k0', t('lp.front.today')]].concat(l1 ? [['k1', t('lp.front.moved')]] : [], [['kd', t('lp.front.dot')]], A.length ? [['ka', t('lp.front.tries')]] : [], [['kn', t('lp.front.nobody')]]) }) +
-    '<div class="lpms">' + meter(t('lp.front.energy'), t('lp.joules', { v: fmtNum(+me.energy.toPrecision(2)) })) + meter(t('lp.front.heat'), t('lp.times', { v: fmtNum(+me.heat.toPrecision(2)) })) + meter(t('lp.geo.m.trip'), t('lp.um', { v: fmtNum(+me.trip.toPrecision(2)) })) + '</div>' +
-    '<p class="small muted lpwhole">' + esc(t('lp.front.whole', { v: fmtWords(Math.round(E.whole)), share: fmtNum(+(100 * E.today.energy / E.whole).toPrecision(1)) })) + '</p>';
+    '<div class="lpms">' + meter(t('lp.front.energy'), rough('order', me.energy, v => t('lp.joules', { v: fmtNum(v) })), null, me.energy) + meter(t('lp.front.heat'), rough('rough', me.heat, v => t('lp.times', { v: fmtNum(v) })), null, me.heat) + meter(t('lp.geo.m.trip'), rough('order', me.trip, v => t('lp.um', { v: fmtNum(v) })), null, me.trip) + '</div>' +
+    '<p class="small muted lpwhole">' + esc(t('lp.front.whole', { v: fmtWords(Math.round(roughOf(E.whole, 'order'))), share: fmtNum(roughOf(100 * E.today.energy / E.whole, 'rough')) })) + '</p>';
 }
 /* the open problem, live (#326): the attempts kept at this front, the ledger's best first, and yours to keep */
 function frontTries(k, S) {
@@ -440,18 +453,19 @@ function pairBody(a, b, level) {
     const C = cleanOne(F, S.celsius, S.swing), sci = v => (v < 1e-30 ? t('lp.none') : t('lp.oneIn', { v: fmtWords(Math.round(1 / v)) }));
     return '<ol class="lpchain">' + C.steps.map((s, i) => '<li class="' + (s.lit ? 'lit' : '') + '"><b>' + (i + 1) + '</b><span>' + esc(t('lp.chain.step.' + s.id)) + '</span><em>' + esc(t(s.lit ? 'lp.chain.lit' : 'lp.chain.unlit')) + '</em></li>').join('') + '</ol>' +
       hot + range(k, 'swing', SWING, at('swing', S.swing), t('lp.chain.lo'), t('lp.chain.hi'), t('lp.chain.swing'), t('lp.chain.at', { v: fmtNum(S.swing) })) +
-      '<div class="lpms">' + meter(t('lp.chain.noise'), t('lp.pct', { v: fmtNum(+(C.noise * 100).toPrecision(2)) })) + meter(t('lp.chain.misread'), sci(C.measures.misread)) + meter(t('lp.chain.kept'), sci(C.measures.kept)) + meter(t('lp.chain.energy'), t('lp.times', { v: fmtNum(+C.measures.energy.toPrecision(3)) })) + '</div>' +
+      '<div class="lpms">' + meter(t('lp.chain.noise'), rough('rough', C.noise * 100, v => t('lp.pct', { v: fmtNum(v) })), null, C.noise * 100) + meter(t('lp.chain.misread'), C.measures.misread < 1e-30 ? sci(0) : rough('order', C.measures.misread, sci), null, C.measures.misread) +
+        meter(t('lp.chain.kept'), C.measures.kept < 1e-30 ? sci(0) : rough('order', C.measures.kept, sci), null, C.measures.kept) + meter(t('lp.chain.energy'), rough('rough', C.measures.energy, v => t('lp.times', { v: fmtNum(v) })), null, C.measures.energy) + '</div>' + roughNote(level) +
       /* the mark (#878): the picture is drawn larger than life, the numbers are a real wire's, each with its source */
       '<p class="small muted lpdrawn" data-lpdrawn><b>' + esc(t('lp.chain.drawnPin')) + '.</b> ' + esc(t('lp.chain.drawn', { n: fmtNum(Math.round(C.larger)), mv: fmtNum(+(C.real.volts * 1e3).toPrecision(2)), um: fmtNum(Math.round(C.real.um)) })) + '</p>';
   }
   /* a fork: the two ways side by side; where an engine measures both (memory that computes), its measures; any other,
      each lens's own */
   const split = range(k, 'split', STEPS.split, Math.round(S.split * 20), t('lp.fork.slo'), t('lp.fork.shi'), t('lp.fork.split'), t('lp.fork.at', { v: pct(S.split) }));
-  if (k === 'copy.physics') { const Fk = memoryFork(F, S.celsius), row = (id, f) => '<span>' + esc(t('lp.fork.' + id)) + '</span><span class="n">' + esc(f(Fk.exact[id])) + '</span><span class="n">' + esc(f(Fk.computes[id])) + '</span>';
+  if (k === 'copy.physics') { const Fk = memoryFork(F, S.celsius), row = (id, f) => '<span>' + esc(t('lp.fork.' + id)) + '</span><span class="n" data-lpv="' + Fk.exact[id] + '">' + esc(f(Fk.exact[id])) + '</span><span class="n" data-lpv="' + Fk.computes[id] + '">' + esc(f(Fk.computes[id])) + '</span>';
     return '<div class="lptwo"><span></span><span class="hd">' + esc(t('lp.fork.exact')) + '</span><span class="hd">' + esc(t('lp.fork.computes')) + '</span>' +
-      row('energy', v => t('lp.pj', { v: fmtNum(v) })) + row('off', v => t('lp.pct', { v: pct(v) })) + row('copied', v => t('lp.pct', { v: fmtNum(v) })) + '</div>' + split + hot + cimNote(Fk.cim); }
-  const side = q => { const m = run(q, level); return '<div class="lpside"><p class="kicker">' + esc(t('frame.q.' + q)) + '</p>' + (PAIRS[k] ? '' : '<p class="fidrow">' + fidMark(LENSES[q]) + '</p>') + MODELS[q].measures.map(id => meter(t('lp.' + q + '.m.' + id), unit[id](m.measures[id], q))).join('') + '</div>'; };
-  return '<div class="lpsides">' + side(P.a) + side(P.b) + '</div>' + split;
+      row('energy', v => rough('order', v, x => t('lp.pj', { v: fmtNum(x) }))) + row('off', v => rough('rough', v, x => t('lp.pct', { v: pct(x) }))) + row('copied', v => rough('rough', v, x => t('lp.pct', { v: fmtNum(x) }))) + '</div>' + roughNote(level) + split + hot + cimNote(Fk.cim); }
+  const side = q => { const m = run(q, level); return '<div class="lpside"><p class="kicker">' + esc(t('frame.q.' + q)) + '</p>' + (PAIRS[k] ? '' : '<p class="fidrow">' + fidMark(LENSES[q]) + '</p>') + MODELS[q].measures.map(id => meter(t('lp.' + q + '.m.' + id), measure(q, id, m.measures[id]), null, m.measures[id])).join('') + '</div>'; };
+  return '<div class="lpsides">' + side(P.a) + side(P.b) + '</div>' + roughNote(level) + split;
 }
 export function pairInstrument(a, b, level) {
   if (!paintsPair(a, b, level)) return '';

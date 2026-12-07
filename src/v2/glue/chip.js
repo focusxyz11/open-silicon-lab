@@ -1,12 +1,15 @@
 /* Inside a chip, layer by layer (src/v2/chip3d.js): the dive's levels as they are made, the rows above not made yet.
    Glue of the shell (src/v2/app.js): create() runs once, when the view first opens; what it shares with the shell and
    the other views is on V (src/v2/shell.js). */
-import { t } from '../../core/i18n.js';
+import { t, fmtNum } from '../../core/i18n.js';
 import * as Game from '../game.js';
 import { CHIP_ROWS as ROWS, CHIP_ASK } from '../../data/views3d.js';
 import { sizeOf } from '../../data/atlas.js';
 import { V, $, showStage, esc } from '../shell.js';
 
+/* your design's counts as the line and the chip, layer by layer, show them: Intuition views (#877), so rough, to one
+   figure (as src/engines/lens.js roughOf 'rough'); the exact counts are at the studio, where you design it */
+const about = v => fmtNum(Number((+v || 0).toPrecision(1)));
 export function create() {
   Object.assign(V, { showChip });
   
@@ -29,7 +32,7 @@ export function create() {
     const line = t('chipx.order', { steps: stepNames(r), n: ROWS.length - r, total: ROWS.length }) + ' ' + R.made.map(d => t('depth.' + d + '.see')).join(' ');
     /* your own design, where the chip carries it: the gates you wrote are printed, etched and wired here */
     const Y = Game.yourDesign(V.S), yk = Y && ({ 1: 'wires', 2: 'print', 3: 'etch' })[r];
-    const yours = yk ? '<div class="yours"><span class="kicker">' + esc(t('chipx.yours')) + '</span>' + esc(t('chipx.yours.' + yk, { name: t('design.proj.' + Y.p + '.t'), gates: Y.B.M.cells.length, transistors: Y.B.transistors, masks: Y.B.masks, wire: Math.round(Y.B.RT ? Y.B.RT.wl : 0) })) + '</div>'
+    const yours = yk ? '<div class="yours"><span class="kicker">' + esc(t('chipx.yours')) + '</span>' + esc(t('chipx.yours.r.' + yk, { name: t('design.proj.' + Y.p + '.t'), gates: about(Y.B.M.cells.length), transistors: about(Y.B.transistors), masks: about(Y.B.masks), wire: about(Y.B.RT ? Y.B.RT.wl : 0) })) + '</div>'
       : !Y && r === 2 ? '<a class="yours none" href="#/place/studio">' + esc(t('chipx.yoursNone')) + '</a>' : '';
     /* the same card as the dive's: up and deeper (↑ ↓), the step on the factory's line, and the level at the other
        stages of the loop (In use is the dive, at this level) */

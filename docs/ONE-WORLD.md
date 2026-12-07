@@ -327,8 +327,44 @@ up again on the way back). Its language and its levels: `docs/TOGETHER.md`, `doc
 the block and the atom (their cells in `src/data/levels.js`, so the strip and its keys reach it) are left for the
 grid's own task.
 
-Left for later: the strip on Your stack's switch rung (the stack is being changed by #867), by situation opened from a
-challenge or a "why?" mark, and the fab's row (#895).
+**The dive, an *Intuition* view** (#877, 7 December 2026). Its marks describe its pictures: every depth is *Idea
+drawn* (`LEVELS` in `src/data/fidelity.js`), the chip, the gate and the wafer too, so the dive wears an idea's grain
+everywhere and its rail draws no model horizon. A lens opened on it (or on a flight) shows its figures rough, marked
+`~`: to their order of magnitude, to one figure for a share or a ratio near one, and a count the picture draws as it
+is (`orderOf`, `roughOf` and each model's `rough` in `src/engines/lens.js`); the engine's figure stays on the page for
+checks (`data-lpv`). The gate, the block and the chip are things of the grid (`CELLS`): *Intuition* is the dive and
+*Engineering* Your stack's rung, so the level strip stands on the dive there and the exact figures are one *Level*
+move away, linked under each instrument. Kept as they were: the tick bar and the chip engine's other overlays (drawn,
+no figure), a challenge played on the dive (*Engineering*'s model opened by situation, its judge's readouts), and
+Follow the joule (the energy puzzle, whose answer is its engine's score). Your design's counts on the line and the
+chip layer by layer show rough (about one figure).
+
+Left for later: the strip on Your stack's switch rung (#1007), by situation opened from a challenge or a "why?"
+mark, and the fab's row's *Ensemble* (#895).
+
+**The factory at its levels, built** (#895, 7 December 2026): `#/level/fab/<level>/<part>` (`src/v2/fab5/view.js`,
+`glue/fab5.js`), the level view's language and strip, one level at a time, each with its five parts.
+- *Principle*: no factory. One wafer round the loop of ten steps once a layer, and the closed form, yield = (yield of
+  one step)^steps (`src/engines/fabloop.js`; a hundred layers of ten steps is the thousand steps of `fab-steps`). You set
+  the layers and how good one step is; its challenge: a hundred layers with half the wafers good. It never feeds the
+  chip engine's die model. Marked *Computed* (fabloop).
+- *Intuition*: inside the machine that prints, larger than life: light through the mask, the lens shrinking it onto the
+  resist, the light's brightness across the lines, the resist clearing where it passes a line and the etch below
+  (`litho`, `resistLines`). Figures rough, marked `~`. You set the light and the width of the lines. *Idea drawn*. The
+  line (`#/line/<step>`) and the scanner's dive are its neighbours (`NEAR`), not cells: they mix goals.
+- *Engineering*: the line as its eight groups of tools, each with its tools and its queue, the bottleneck a wall; each
+  group's capacity, how busy each is and how long its lots wait; the days a layer takes against how full the line runs,
+  climbing to a wall at full, beside the 1 to 1.5 days a layer fabs report (`src/engines/fab.js`, factory physics).
+  You set the chip, how its finest layers print, how full it runs and a tool more at the bottleneck; its challenge: the
+  most wafers a day with every layer in a day and a half. *Computed* (fab). A station of your chip's line (`#/fab/<step>`)
+  is its neighbour.
+- *Exact*: a real line's figures as reported, nothing computed: one layer's flow with the tools that do each step, the
+  layers and days by node (`fab-cycle-time`), one EUV scanner's pace (`euv-throughput`), the figures with their sources
+  and the day each was checked (`NODES`, `SCANNER`, `STEPS_REAL` in `fabloop.js`, each number read back in its fact by
+  the test). It says plainly what it cannot claim (a bay's floor plan, its tools' sizes, the overhead track) and stays
+  waiting for the look of someone who works in a fab. *Real numbers*.
+- *Ensemble* (fabs around the world, a new fab ramping up over years) is still open: the strip shows it dashed.
+The line as it was before is kept on `claude/before-line-2026-12`.
 
 **Still open:** whether *Ensemble* is a level or a switch every level has (spread and wear can be shown at *Intuition*
 as well as at *Exact*); re-assigning the channels the styles collide with (material is the life stage, grain is how

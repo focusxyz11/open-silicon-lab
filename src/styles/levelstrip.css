@@ -146,3 +146,36 @@ section.f2.f2stage .lvstrip :is(a, .lvopen) { padding: 7px 9px; font-size: 13px;
   .lvsideg { display: none; }   /* Exact's readouts beside its curve: in the card under it */
   .lvl { font-size: 23px; } .lvl.mut { font-size: 21px; } .lvl.big { font-size: 27px; } .lvl.mono { font-size: 19px; } .lvl.mono.big { font-size: 24px; }
 }
+
+/* ---- the factory at its levels (#895, #/level/fab/<level>/<part>, src/v2/fab5/view.js): the level view's language,
+   and these few marks of its own. Kept in this sheet, the level view's, so a new sheet needs no place in ORDER ---- */
+.f5step { fill: var(--panel-solid); stroke: var(--ink); stroke-width: 1.5; }
+.f5thin { stroke-width: 1; opacity: .55; }
+.f5good { fill: var(--accent); }
+.f5lost { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.f5src { fill: color-mix(in srgb, var(--warm) 30%, transparent); stroke: var(--warm); stroke-width: 1.5; }
+.f5ray { stroke: var(--warm); stroke-width: 2; opacity: .7; }
+.f5light { stroke: var(--warm); fill: none; }
+.f5mask { fill: var(--ink); }
+.f5lens { fill: color-mix(in srgb, var(--accent) 14%, transparent); stroke: var(--accent); stroke-width: 1.5; }
+.f5resist { fill: color-mix(in srgb, var(--bad) 45%, transparent); stroke: var(--bad); stroke-width: 1; }
+.f5resistd { fill: var(--bad); }
+.f5film { fill: color-mix(in srgb, var(--good) 30%, transparent); stroke: var(--good); stroke-width: 1; }
+.f5etch { fill: var(--bg); stroke: var(--good); stroke-width: 1; stroke-dasharray: 3 2; }
+.f5wafer { fill: color-mix(in srgb, var(--ink) 18%, transparent); }
+.f5station { fill: color-mix(in srgb, var(--panel-solid) 80%, transparent); stroke: var(--ink); stroke-width: 1.5; }
+.f5station.wall { stroke: var(--bad); stroke-width: 2.5; }
+.f5tool { fill: var(--accent); }
+.f5lot { fill: var(--warm); opacity: .85; }
+.f5wall { fill: var(--bad); }
+.f5cap { fill: color-mix(in srgb, var(--accent) 35%, transparent); }
+.f5capw { fill: var(--bad); }
+.f5band { fill: color-mix(in srgb, var(--good) 14%, transparent); }
+.f5cannot { margin: 0 0 12px; padding: 12px 14px; border-radius: 12px; border: 1px dashed var(--line); }
+.f5cannot p { margin: 0; }
+.lvl.mono.f5gear { font-size: 11px; }
+/* a phone: Exact's tools column would not fit beside the steps at the phone's larger type; the steps stay (docs/PHONE.md) */
+@media (max-width: 760px) { .lvl.mono.f5gear { display: none; } }
+/* the dive wears the strip at its gate, block and chip too (#877), where Follow the joule opens its box at the top right
+   on a wide screen (frame.css): the strip stands left of it, so its close button stays in reach */
+@media (min-width: 1100px) { section.f2.jouling > .lvhost { right: 372px; } }

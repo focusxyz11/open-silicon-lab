@@ -447,8 +447,9 @@ the lab's model. Only claims beyond today's chips carry a status, because everyt
 
 A thing is marked for what it is, never lifted to look better: a picture whose lesson is a shape (the phone is mostly
 battery and screen) is an idea drawn even when an engine sets one of its numbers; it rises to real numbers when it is
-drawn to a sourced figure. Most pictures of the dive are ideas drawn today; the chip, the gate and the wafer are
-computed from your chip. Something marked checked has its comparison run in the test, so it cannot quietly drift.
+drawn to a sourced figure. Every picture of the dive is an idea drawn: the dive is an *Intuition* view (`ONE-WORLD.md` §4, #877), and
+its mark describes its picture, not the chip engine's overlays (your chip's tick, its slowest signal, the specks that
+kill), which are drawn, never read out. Something marked checked has its comparison run in the test, so it cannot quietly drift.
 
 **Checked from outside: the Reality Port** (#666, 1 December 2026). The Open Port connects the lab to intelligence; the
 Reality Port connects it to reality, so that no design is generated, judged and confirmed only by the lab's own models.

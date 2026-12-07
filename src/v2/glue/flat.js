@@ -2,7 +2,7 @@
    studio, src/v2/bench.js), and the levels drawn in 3D as the dive reaches them (src/v2/level3d.js).
    Glue of the shell (src/v2/app.js): create() runs once, when the view first opens; what it shares with the shell and
    the other views is on V (src/v2/shell.js). */
-import { t, has } from '../../core/i18n.js';
+import { t, has, fmtNum } from '../../core/i18n.js';
 import * as Game from '../game.js';
 import * as Way from '../../engines/way.js';
 import * as Focus from '../../engines/focus.js';
@@ -19,6 +19,9 @@ import { mark as fidMark, grainOf, horizonAt } from '../fid.js';
 import { grainTile } from '../material.js';
 import { LEVELS as FID_LEVELS } from '../../data/fidelity.js';
 
+/* your design's counts as the line and the chip, layer by layer, show them: Intuition views (#877), so rough, to one
+   figure (as src/engines/lens.js roughOf 'rough'); the exact counts are at the studio, where you design it */
+const about = v => fmtNum(Number((+v || 0).toPrecision(1)));
 export function create() {
   Object.assign(V, { openBench, showFlat });
   const FLAT = {
@@ -240,7 +243,8 @@ export function create() {
   }
   /* the model horizon on the dive's rail (#574, #618): between the last level an engine computes and the first above it
      drawn as an idea (src/v2/fid.js horizonAt, the levels from the bottom up), a dotted line; its words, the stack's
-     (fid.horizon.*), say what lies on either side of it */
+     (fid.horizon.*), say what lies on either side of it. Since the dive is an Intuition view whose marks describe its
+     pictures (#877), every depth is an idea drawn and no horizon shows; it returns when a depth's picture is computed */
   function railHorizon(L) {
     const up = L.slice().reverse(), hk = horizonAt(up.map(k => FID_LEVELS[k] || null)), rail = V.diveFrame && V.vui.querySelector(':scope > .rail2');
     if (hk <= 0 || !rail) return;
@@ -266,7 +270,7 @@ export function create() {
     /* on the bench, what this station did with your design (the studio's caption, moved off the picture) */
     /* on the bench, your design's state (right or not, who wrote it, which job) is words, so it is here, not drawn */
     const benchYours = V.flatKind === 'bench' && V.Bench ? '<div class="yours benchy">' + benchWords(id) + '</div>' : '';
-    const yours = benchYours + (yk ? '<div class="yours"><span class="kicker">' + esc(t('chipx.yours')) + '</span>' + esc(t('chipx.yours.' + yk, { name: t('design.proj.' + Y.p + '.t'), gates: Y.B.M.cells.length, transistors: Y.B.transistors, masks: Y.B.masks, wire: Math.round(Y.B.RT ? Y.B.RT.wl : 0) })) + '</div>' : '');
+    const yours = benchYours + (yk ? '<div class="yours"><span class="kicker">' + esc(t('chipx.yours')) + '</span>' + esc(t('chipx.yours.r.' + yk, { name: t('design.proj.' + Y.p + '.t'), gates: about(Y.B.M.cells.length), transistors: about(Y.B.transistors), masks: about(Y.B.masks), wire: about(Y.B.RT ? Y.B.RT.wl : 0) })) + '</div>' : '');
     /* a dive goes up and down; the line and the studio go earlier and later in the work */
     const [ar0, ar1] = V.flatKind === 'dive' ? ['↑ ', '↓ '] : ['← ', '→ '], nm = d => t('depth.' + d + '.name');
     /* along (the line, the studio): the next step is marked data-along, and the frame shows it on the picture too */

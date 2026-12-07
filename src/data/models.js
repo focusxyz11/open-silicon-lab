@@ -122,6 +122,8 @@ export const NOT_YET = [
   'timing', 'rules', 'arch', 'floorplan', 'placer', 'latch', 'sensor', 'body', 'emerge', 'time',
   /* gates that vote (#802) */
   'vote',
+  /* the factory at its levels (#895): the loop's closed form, and the line's factory physics */
+  'fabloop', 'fab',
   /* spins that remember (#803) */
   'settle',
   /* machines that build machines (#908) */
