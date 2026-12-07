@@ -229,12 +229,17 @@ async function deeper(page, tag, viewport, scheme, at) {
   at.at = tag + ' commons'; await page.evaluate(() => { location.hash = '#/do/break:2026-11-12-design-studio-agent-counter'; });
   await page.waitForSelector('#sheet .ticks [data-tick="3"]', { timeout: 20000 }).catch(() => problems.push(tag + ': the break did not open with its ticks'));
   if (await page.$('#sheet .verdict.good')) problems.push(tag + ': the counter looks broken before any case was set');
-  await page.click('#sheet [data-tick="3"]').catch(() => {});
-  await page.waitForSelector('#sheet .verdict.good', { timeout: 10000 }).catch(() => problems.push(tag + ': pausing the counter at three did not break it'));
+  /* each move is polled, redone until it shows (#998): on CI's software renderer a frame of the island can take seconds,
+     so a pointer's click waits out its time for the button to stand still and is lost. A tick is set again only while
+     it is still on (a second tap would set it back), the case kept only while the form is there */
+  await page.waitForFunction(() => { if (document.querySelector('#sheet .verdict.good')) return true; const b = document.querySelector('#sheet [data-tick="3"]');
+    if (b && b.getAttribute('aria-pressed') === 'true') b.click(); return !!document.querySelector('#sheet .verdict.good'); }, null, { timeout: 20000, polling: 500 })
+    .catch(() => problems.push(tag + ': pausing the counter at three did not break it'));
   if (!(await page.$('#sheet .opens'))) problems.push(tag + ': a won break opens no question');
   if (await page.$('#sheet [data-keep]')) {   /* not once someone's break of it is in the ledger: then the case is only found again */
-    await page.fill('#sheet [data-sign]', 'Smoke test'); await page.click('#sheet [data-keep]');
-    await page.waitForSelector('#sheet .slip [data-send]', { timeout: 10000 }).catch(() => problems.push(tag + ': a kept case has no slip'));
+    await page.waitForFunction(() => { if (document.querySelector('#sheet .slip [data-send]')) return true; const k = document.querySelector('#sheet [data-keep]'), s = document.querySelector('#sheet [data-sign]');
+      if (k && s) { s.value = 'Smoke test'; k.click(); } return !!document.querySelector('#sheet .slip [data-send]'); }, null, { timeout: 20000, polling: 500 })
+      .catch(() => problems.push(tag + ': a kept case has no slip'));
     if (!/\/new\/main\/community\/ledger\?filename=[^&]*break[^&]*\.json&value=/.test(await page.getAttribute('#sheet .slip [data-send]', 'href').catch(() => '') || '')) problems.push(tag + ': the slip does not lead to a new file in the ledger');
     await page.waitForFunction(() => !!document.querySelector('#mapLabels .work3.ent.broken') && !!document.querySelector('#mapLabels .plot3.guard.draft'), null, { timeout: 10000 }).catch(() => problems.push(tag + ': the island does not show the broken design and the case guarding its piece'));
   }
@@ -244,12 +249,16 @@ async function deeper(page, tag, viewport, scheme, at) {
   if (!(await page.$('#page [data-arrive] [data-askown]'))) problems.push(tag + ': a question in its world cannot be asked under');
   await page.evaluate(() => { location.hash = '#/ask/fail/check'; });
   await page.waitForSelector('.stopx .dochip', { timeout: 25000 }).catch(() => problems.push(tag + ': a question shows nothing to do about it'));
-  await page.click('.stopx .asked summary').catch(() => problems.push(tag + ': a question has no place for what people ask'));
-  await page.click('.stopx [data-askown]').catch(() => {});
-  await page.fill('.stopx [data-askq]', 'Not a question').catch(() => {}); await page.fill('.stopx [data-sign]', 'Smoke test').catch(() => {}); await page.click('.stopx [data-askkeep]').catch(() => {});
-  await page.waitForSelector('.stopx .askform .bad', { timeout: 10000 }).catch(() => problems.push(tag + ': a sentence that is not a question was not refused'));
-  await page.fill('.stopx [data-askq]', 'If one case can break a design that passed, how many cases are enough?').catch(() => {}); await page.click('.stopx [data-askkeep]').catch(() => {});
-  await page.waitForSelector('.stopx .asked1.draft .slip', { timeout: 10000 }).catch(() => problems.push(tag + ': a question asked under a question was not kept'));
+  /* the stop shown (the world's own copy waits hidden on its page): its asked opened, then the form for your own; the
+     moves redone until they show, as above. The name is typed once: a refusal keeps it in the form drawn again */
+  { const askIn = (q, sign) => page.waitForFunction(([q, sign]) => { const x = [...document.querySelectorAll('.stopx')].find(e => e.getClientRects().length); if (!x) return false;
+    if (q === null) { if (x.querySelector('[data-askq]')) return true; const d = x.querySelector('details.asked'), o = x.querySelector('[data-askown]');
+      if (d && !d.open) d.querySelector('summary').click(); else if (o) o.click(); return !!x.querySelector('[data-askq]'); }
+    const done = () => q === 'Not a question' ? !!x.querySelector('.askform .bad') : !!x.querySelector('.asked1.draft .slip'); if (done()) return true;
+    const f = x.querySelector('[data-askq]'), k = x.querySelector('[data-askkeep]'), s = x.querySelector('[data-sign]'); if (f && k) { f.value = q; if (sign) s.value = sign; k.click(); } return done(); }, [q, sign], { timeout: 20000, polling: 500 }).then(() => true, () => false);
+    if (!(await askIn(null))) problems.push(tag + ': a question has no place for what people ask');
+    if (!(await askIn('Not a question', 'Smoke test'))) problems.push(tag + ': a sentence that is not a question was not refused');
+    if (!(await askIn('If one case can break a design that passed, how many cases are enough?'))) problems.push(tag + ': a question asked under a question was not kept'); }
   await page.evaluate(() => { location.hash = '#/build/record'; });
   await page.waitForSelector('#sheet .record .rec', { timeout: 10000 }).catch(() => problems.push(tag + ': the build page shows no record'));
   /* the record names the part an entry is evidence about or built on, by its id, with its lineage (#845); the ledger's reality entries name one */
