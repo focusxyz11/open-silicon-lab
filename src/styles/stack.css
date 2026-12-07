@@ -634,7 +634,7 @@
 .sk-mapkey .kf { font-style: italic; }
 .sk-mapkey .kf::before { border: 1px dashed var(--muted); border-radius: 2px; }
 @media (max-width: 759px) {
-  .sk-map { overflow-y: auto; overscroll-behavior: contain; left: 8px; right: 8px; }
+  .sk-map { overflow-y: auto; overscroll-behavior: contain; left: 8px; right: 8px; -webkit-mask-image: linear-gradient(#000 calc(100% - 16px), transparent); mask-image: linear-gradient(#000 calc(100% - 16px), transparent); }
   .sk-mapsvg text { font-size: 10px; }
   .sk-mapsvg .ch { font-size: 9.5px; }
   .sk-mapsvg .rl { font: 600 10px var(--sans); fill: var(--muted); }
