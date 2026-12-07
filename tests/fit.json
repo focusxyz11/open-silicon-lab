@@ -296,5 +296,15 @@
  "sk.print.single": 20,
  "sk.resist.car": 25,
  "sk.resist.dry": 14,
- "sk.resist.dsa": 17
+ "sk.resist.dsa": 17,
+ "tg.portal.k": 10,
+ "tg.portal.t": 22,
+ "tg.lv.block": 9,
+ "tg.lv.atom": 9,
+ "tg.opt.random": 12,
+ "tg.opt.ring": 12,
+ "tg.opt.shared": 14,
+ "tg.opt.all": 12,
+ "tg.opt.near": 12,
+ "tg.opt.everyone": 10
 }

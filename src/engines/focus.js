@@ -162,7 +162,11 @@ export const fromOf = address => { const f = focusOf(address); return f.camera.v
      level       the Level move (src/engines/levels.js moveLevel): the same thing and the part you hold, at another
                  level; it changes no part. Only the camera changes (the level, the part held, and the view that shows
                  that cell); where a view has a thing or a stage the level view stands outside of (the challenge's
-                 own, the dive's stage of use), it puts them down and picks them up again, as along steps off a rung */
+                 own, the dive's stage of use), it puts them down and picks them up again, as along steps off a rung
+     ensemble    parts acting together (#849, #/together/<level>): from the dive at a level to the same level, many of
+                 its parts over time, and back; the Ensemble level of the grid (way.js ensembleOf). It changes no part:
+                 the rung stays, and the dive's stage of use is put down (the view stands outside the chip's life) and
+                 picked up again on the way back */
 const READING = ['log', 'you', 'challenges', 'questions', 'read', 'w', 'machines', 'build', 'blueprint', 'stations'];
 export const ROUTES = {
   tap: { parts: ['thing'] },
@@ -183,7 +187,8 @@ export const ROUTES = {
   read: { to: READING, parts: PARTS.slice() },
   leave: { from: READING, parts: PARTS.slice() },
   link: { parts: PARTS.slice() },
-  level: { views: ['level', 'dive', 'do'], parts: [], steps: ['thing', 'stage'] }
+  level: { views: ['level', 'dive', 'do'], parts: [], steps: ['thing', 'stage'] },
+  ensemble: { views: ['dive', 'together'], parts: [], steps: ['stage'] }
 };
 /* the parts that differ between two focuses */
 export const changed = (a, b) => PARTS.filter(k => (a[k] == null ? null : String(a[k])) !== (b[k] == null ? null : String(b[k])));
@@ -200,7 +205,7 @@ export function routeFor(move, a, b) {
   const ch = changed(a, b);
   if (!ch.length) return 'stay';
   const ok = id => { const R = ROUTES[id]; if (!R || !fits(R, a, b)) return false;
-    return ch.every(k => R.parts.includes(k) || (R.steps && R.steps.includes(k) && (id === 'level' ? levelSteps(k, a, b) : mayStep(k, a, b)))); };
+    return ch.every(k => R.parts.includes(k) || (R.steps && R.steps.includes(k) && (id === 'level' || id === 'ensemble' ? levelSteps(k, a, b) : mayStep(k, a, b)))); };
   if (move !== 'link' && ok(move)) return move;
   const named = ['step', 'hold-stack', 'hold-years', 'go-inside', 'lit-level', 'pull-back', 'map-cell', 'read', 'leave'].find(ok);
   return named || (move === 'link' && ok('link') ? 'link' : null);

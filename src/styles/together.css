@@ -1,0 +1,131 @@
+/* together.css: parts acting together, the Ensemble view (#/together/<level>, src/v2/together/view.js, #849), and its
+   door from the dive (src/v2/together/portal.js). Loaded with the view or the first door, never with the first page.
+   One language at every level: a part in line is ink, out of line warm; the part that listens and what it hears are
+   the accent; a history that ended well is the accent, one that did not warm; the median is ink */
+
+/* ---- the door from the dive: over the picture, at its foot on the right ---- */
+.tgdoor { position: absolute; z-index: 13; right: 24px; bottom: 28px; display: inline-flex; align-items: center; gap: 12px; padding: 8px 18px 8px 10px;
+  border-radius: 999px; background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); color: var(--ink); text-decoration: none;
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.tgdoor[hidden] { display: none; }
+/* clear of the side panel when the card is one; away while a lab has the stage */
+section.f2.f2side > .tgdoor { right: calc(var(--f2-sr, 472px) + 8px); }
+section.f2.f2stage > .tgdoor { display: none; }
+.tgdoor:hover { border-color: var(--accent); }
+.tgdoor:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.tgdi { display: grid; grid-template-columns: repeat(3, 7px); gap: 3px; padding: 4px; border-radius: 8px; background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.tgdi i { width: 7px; height: 7px; border-radius: 2px; background: var(--ink); opacity: .85; }
+.tgdi i:nth-child(3), .tgdi i:nth-child(7) { background: var(--warm); opacity: 1; }
+.tgdi i:nth-child(5) { background: var(--accent); opacity: 1; }
+.tgdw { display: grid; line-height: 1.15; }
+.tgdoork { font: 600 10.5px/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.tgdw b { font: 700 14.5px/1.2 var(--sans); white-space: nowrap; }
+
+/* ---- the view ---- */
+.tgv { position: absolute; inset: 0; z-index: 11; background: var(--bg); color: var(--ink); font: 15px/1.45 var(--sans); }
+.tgv[hidden] { display: none !important; }
+.tgv-in { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) 420px; padding-top: 72px; }
+.tgpic { min-height: 0; display: grid; grid-template-columns: minmax(220px, 340px) minmax(0, 1fr); align-content: center; gap: 18px 30px; padding: 12px 28px 20px; }
+.tgfig { margin: 0; min-width: 0; }
+.tgcap { margin: 0 0 10px; font-size: 13.5px; color: var(--muted); min-height: 1.45em; }
+.tgk { font: 600 11px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0; }
+.tgcap .tgk { color: var(--ink); margin-right: 4px; }
+.tgagbox { aspect-ratio: 1; width: 100%; }
+.tgsvg { display: block; width: 100%; height: 100%; }
+.tgplot { position: relative; height: 342px; padding: 0 0 22px 46px; }
+.tgfanbox { height: 320px; border-left: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.tgy, .tgx { position: absolute; font: 500 12px/1 var(--mono); color: var(--muted); white-space: nowrap; }
+.tgy { left: 0; width: 40px; text-align: right; transform: translateY(-50%); }
+.tgy.t { top: 0; } .tgy.m { top: 160px; } .tgy.b { top: 320px; }
+.tgx { bottom: 0; }
+.tgx.l { left: 46px; } .tgx.r { right: 0; }
+.tgkey { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 10px 0 0; font-size: 12.5px; color: var(--muted); }
+.tgkey > span { display: inline-flex; align-items: center; gap: 6px; }
+.tgsw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; flex: none; }
+.tgsw.in { background: color-mix(in srgb, var(--ink) 78%, transparent); }
+.tgsw.out { background: var(--warm); }
+.tgsw.ring { border: 2px solid var(--accent); }
+.tgsw.good { height: 3px; background: var(--accent); }
+.tgsw.bad { height: 3px; background: var(--warm); }
+.tgsw.med { height: 4px; background: var(--ink); }
+.tgsw.lim { height: 2px; border-radius: 0; background: repeating-linear-gradient(90deg, var(--good) 0 4px, transparent 4px 7px); }
+.tgrun { color: var(--accent); }
+.tgtime { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; }
+.tgtime input[type=range] { flex: 1; min-width: 0; accent-color: var(--accent); }
+.tgplay { flex: none; }
+.tgplay[aria-pressed=true] { border-color: var(--accent); }
+.tgtnow { flex: none; min-width: 14ch; font: 500 13px var(--mono); color: var(--muted); }
+
+/* the drawings */
+.tga.in { fill: color-mix(in srgb, var(--ink) 78%, transparent); }
+.tga.out { fill: var(--warm); }
+.tgring { fill: none; stroke: var(--accent); stroke-width: 3; vector-effect: non-scaling-stroke; }
+.tglinks line { stroke: var(--accent); stroke-width: 2; stroke-linecap: round; opacity: .85; vector-effect: non-scaling-stroke; }
+.tglinks.many line { stroke-width: .6; opacity: .45; }
+.tgh path { fill: none; stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+.tgh.good path { stroke: var(--accent); stroke-opacity: .2; }
+.tgh.bad path { stroke: var(--warm); stroke-opacity: .45; }
+.tgmed { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.tggrid { stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.tgbar { stroke: var(--good); stroke-width: 2; stroke-dasharray: 7 6; vector-effect: non-scaling-stroke; }
+.tgnow { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 3 4; opacity: .6; vector-effect: non-scaling-stroke; }
+
+/* the side: the level, how often, the rule, the four dials and what the level is given */
+.tgside { min-height: 0; overflow-y: auto; margin: 8px 14px 14px 0; padding: 20px 22px 24px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); }
+.tglevels { display: flex; gap: 2px; margin: 10px 0 12px; padding: 4px; border-radius: 12px; background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.tglevels a { flex: 1; text-align: center; padding: 7px 5px; border-radius: 9px; text-decoration: none; font: 600 13.5px/1.1 var(--sans); color: var(--muted); }
+.tglevels a:hover { color: var(--ink); }
+.tglevels a[aria-current] { background: var(--panel-solid); color: var(--ink); box-shadow: 0 1px 6px rgba(0, 0, 0, .18); }
+.tgt { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 4px 0 6px; font: 700 26px/1.15 var(--serif); }
+.tgq { margin: 0 0 8px; font: italic 400 17px/1.4 var(--serif); }
+.tglead { margin: 0 0 14px; font-size: 14px; color: var(--muted); }
+.tgoften { margin: 0 0 14px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: color-mix(in srgb, var(--accent) 7%, transparent); min-height: 92px; }
+.tgoften p { margin: 0; }
+.tgbig b { font: 700 24px/1.2 var(--sans); margin-right: 4px; }
+.tgrange { margin: 2px 0 8px !important; font-size: 13px; color: var(--muted); }
+.tgread { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 0; }
+.tgread div { padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line); }
+.tgread dt { font-size: 12px; color: var(--muted); }
+.tgread dd { margin: 2px 0 0; font: 600 14.5px/1.3 var(--mono); }
+.tgsmall { margin: 8px 0 0 !important; font-size: 12px; color: var(--warm); }
+.tgwait { color: var(--muted); }
+.tgrule { margin: 0 0 14px; }
+.tgrule p:last-child { margin: 4px 0 0; font-size: 14px; }
+.tgdials { display: grid; gap: 10px; margin: 0 0 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.tgdial { display: grid; gap: 5px; }
+.tgdk { font-size: 13.5px; color: var(--muted); }
+.tgdk b { color: var(--ink); }
+.tgchips { display: flex; flex-wrap: wrap; gap: 4px; }
+.tgc { padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink); font: 600 12.5px/1.2 var(--mono); cursor: pointer; }
+.tgc:hover { border-color: var(--accent); }
+.tgc[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.tgc:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.tgnote { margin: 0 0 12px; font-size: 13px; color: var(--muted); }
+.tgways { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+
+/* ---- a desktop narrower than the two figures side by side: the parts above the fan ---- */
+@media (max-width: 1099px) and (min-width: 761px) {
+  .tgv-in { grid-template-columns: minmax(0, 1fr) 360px; }
+  .tgpic { grid-template-columns: minmax(0, 1fr); overflow-y: auto; align-content: start; }
+  .tgagbox { max-width: 300px; margin: 0 auto; }
+}
+
+/* ---- a phone (docs/PHONE.md): one column, the parts, the fan, the moment, then the side; the door under the bar ---- */
+@media (max-width: 760px) {
+  .tgdoor, section.f2.f2side > .tgdoor { right: auto; bottom: auto; left: 10px; top: 168px; padding: 5px 12px 5px 6px; gap: 8px; box-shadow: none; }
+  .tgdi { grid-template-columns: repeat(3, 5px); gap: 2px; padding: 3px; } .tgdi i { width: 5px; height: 5px; }
+  .tgdw b { font-size: 13px; } .tgdoork { font-size: 10px; }
+  .tgv { overflow-y: auto; }
+  .tgv-in { position: static; display: block; padding-top: 64px; }
+  .tgpic { display: block; padding: 6px 12px 4px; }
+  .tgfig + .tgfig { margin-top: 14px; }
+  .tgagbox { max-width: 250px; margin: 0 auto; }
+  .tgplot { height: 222px; padding-left: 40px; }
+  .tgfanbox { height: 200px; }
+  .tgy { width: 34px; } .tgy.m { top: 100px; } .tgy.b { top: 200px; }
+  .tgx.l { left: 40px; }
+  .tgtime { margin-top: 12px; gap: 10px; }
+  .tgtnow { display: none; }
+  .tgside { margin: 12px 10px 16px; padding: 16px 16px 20px; }
+  .tgt { font-size: 22px; }
+}

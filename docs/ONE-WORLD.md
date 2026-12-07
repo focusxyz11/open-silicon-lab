@@ -90,7 +90,7 @@ and built on 7 December 2026 (#876): the level strip on the thing.
 | **Set** | a dial on the thing itself; your setting stays, and enters your record | drag the dial | arrow keys on the dial |
 | **Hold** | carries: picks up your chip or a question so it comes with you into the next move | press and hold | Space |
 | **Ask** | picks up a question by its mark; the world drains to grey and what it asks about rises | tap the mark | Enter on the mark |
-| **Level** | the same thing at another level: principle, intuition, engineering, exact, ensemble (§4); keeps the thing, its rung, the part you are looking at (its looks, concept, mechanism or model) and the question you hold | the level strip on the thing (§4, *The Level move, built*) | Tab to the strip, Enter |
+| **Level** | the same thing at another level: principle, intuition, engineering, exact, ensemble (§4); keeps the thing, its rung, the part you are looking at (its looks, concept, mechanism or model) and the question you hold | the level strip on the thing (§4, *The Level move, built*) | [ one level down, ] one up (#1008); Tab to the strip, Enter |
 
 *Set* replaces the proposal's *Turn*, which is already the atlas's word for along the faces (`TWINS`). *Ask* replaces
 *Mark*, which already means both the truth pill and a lens's mark.
@@ -314,9 +314,21 @@ its own fidelity. For the transistor:
   alive in 99 of 100 after ten years at the lowest voltage you can, judged by the model at fixed terms, your best kept.
   The stack's switch rung as made (a chip's copies inside an *Engineering* view) is its neighbour.
 
-Left for later: the strip on Your stack's switch rung (the stack is being changed by #867), the *Level* move in
-`src/engines/way.js` (the first page's budget), by situation opened from a challenge or a "why?" mark, and the
-fab's row (#895).
+The *Level* move is one of the frame's moves (#1008, 7 December 2026): `gridMoves` in `src/engines/way.js` names the
+cell one level down and one up with the part you hold, from the row of the thing the view passes in (way.js never
+imports the grid: the first page loads it, the grid after idle), and nothing where the view holds no cell. Its keys are
+`[` and `]`, wherever a strip is shown (`src/v2/levelstrip.js`, the strip's own ‹ ›); a level that shows nothing of
+the part yet is not moved to, as the strip has no link there.
+
+**Parts acting together is the Ensemble level of the dive's levels** (#849, 7 December 2026): `#/together/<level>`,
+the block and the atom so far, opened from the dive at the level you stopped by a door over the picture, the route
+`ensemble` in `src/engines/focus.js` (no part changes: the rung stays, the dive's stage of use is put down and picked
+up again on the way back). Its language and its levels: `docs/TOGETHER.md`, `docs/SYSTEM.md` §3. The grid's rows for
+the block and the atom (their cells in `src/data/levels.js`, so the strip and its keys reach it) are left for the
+grid's own task.
+
+Left for later: the strip on Your stack's switch rung (the stack is being changed by #867), by situation opened from a
+challenge or a "why?" mark, and the fab's row (#895).
 
 **Still open:** whether *Ensemble* is a level or a switch every level has (spread and wear can be shown at *Intuition*
 as well as at *Exact*); re-assigning the channels the styles collide with (material is the life stage, grain is how

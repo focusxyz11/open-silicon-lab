@@ -230,4 +230,45 @@ export default async function run() {
       return !!document.querySelector('#lvv .lvch.ok'); }, null, { timeout: 30000, polling: 1000 })
       .catch(() => problems.push(tag + ': Ensemble\'s challenge is not met at 1.8 V'));
     await lp.close(); }
+
+  /* the Level move's keys (#1008): ] one level up and [ one down, the part held kept, wherever a strip is shown */
+  S.at = 'ways level keys'; { const tag = 'ways level keys', kp = await browser.newPage({ viewport: { width: 1280, height: 820 } });
+    kp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await kp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } });
+    await kp.goto(base + 'index.html#/level/transistor/exact/model');
+    await kp.waitForFunction(() => !!document.querySelector('#lvv:not([hidden]) .lvstrip .lvon[data-lv="exact"]'), null, { timeout: 90000, polling: 1000 })
+      .catch(() => problems.push(tag + ': #/level/transistor/exact/model shows no strip'));
+    /* redone until it lands: ] from Exact is Ensemble, holding the model */
+    await kp.waitForFunction(() => { if (location.hash === '#/level/transistor/exact/model') document.dispatchEvent(new KeyboardEvent('keydown', { key: ']', bubbles: true, cancelable: true }));
+      return location.hash === '#/level/transistor/ensemble/model' && !!document.querySelector('#lvv:not([hidden]) .lvstrip .lvon[data-lv="ensemble"]'); }, null, { timeout: 30000, polling: 1500 })
+      .catch(() => problems.push(tag + ': ] from Exact does not move one level up to Ensemble, the model kept'));
+    await kp.waitForFunction(() => { if (location.hash === '#/level/transistor/ensemble/model') document.dispatchEvent(new KeyboardEvent('keydown', { key: '[', bubbles: true, cancelable: true }));
+      return location.hash === '#/level/transistor/exact/model'; }, null, { timeout: 30000, polling: 1500 })
+      .catch(() => problems.push(tag + ': [ from Ensemble does not move one level down to Exact'));
+    await kp.close(); }
+
+  /* parts acting together (#849, docs/TOGETHER.md): the door from the dive at the block, the Ensemble view's two levels
+     in one language (the parts, a fan of a hundred histories that fills, how often with its range), a dial that runs
+     the fan again, and the way back to the dive at the same level. The together section's checks, here until the owner
+     gives it its line in CI */
+  S.at = 'ways together'; { const tag = 'ways together', tp = await browser3d.newPage({ viewport: { width: 1280, height: 820 } });
+    tp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await tp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } });
+    await tp.goto(base + 'index.html#/dive/block');
+    await tp.waitForFunction(() => { const d = document.querySelector('section.f2:not([hidden]) > a.tgdoor:not([hidden])'); if (d && /^#\/dive\/block/.test(location.hash)) d.click(); return /^#\/together\/block$/.test(location.hash); }, null, { timeout: 120000, polling: 3000 })
+      .catch(() => problems.push(tag + ': the dive at the block shows no door to parts acting together, or it does not lead to #/together/block'));
+    await tp.waitForFunction(() => { const v = document.getElementById('tgv'); return !!v && !v.hidden && v.dataset.level === 'block' && v.querySelectorAll('.tgagsvg .tga').length === 9 && v.querySelectorAll('.tgfansvg .tgh path').length === 100 && /\d+ of 100/.test((v.querySelector('.tgbig') || {}).textContent || '') && !!v.querySelector('.tgrange'); }, null, { timeout: 60000, polling: 1000 })
+      .catch(() => problems.push(tag + ': #/together/block does not draw nine parts, a fan of 100 histories and how often with its range'));
+    /* a dial: 25 lines in a bundle, the parts redrawn and the fan run again */
+    await tp.waitForFunction(() => { const b = document.querySelector('#tgv button[data-tgk="copies"][data-tgo="25"]'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click();
+      return document.querySelectorAll('#tgv .tgagsvg .tga').length === 25 && document.querySelectorAll('#tgv .tgfansvg .tgh path').length === 100; }, null, { timeout: 30000, polling: 1000 })
+      .catch(() => problems.push(tag + ': a dial of scale does not redraw the parts and run the fan again'));
+    /* the atom, the same language */
+    await tp.waitForFunction(() => { const a = document.querySelector('#tgv .tglevels a[href="#/together/atom"]'); if (a && location.hash !== '#/together/atom') a.click();
+      const v = document.getElementById('tgv'); return location.hash === '#/together/atom' && v.dataset.level === 'atom' && v.querySelectorAll('.tgagsvg .tga').length === 144 && v.querySelectorAll('.tgfansvg .tgh path').length === 100; }, null, { timeout: 60000, polling: 2000 })
+      .catch(() => problems.push(tag + ': the atom does not draw 144 spins and a fan of 100 histories'));
+    /* and back to the dive at the same level */
+    await tp.waitForFunction(() => { const a = document.querySelector('#tgv:not([hidden]) .tgways a[href="#/dive/atom"]'); if (a && location.hash === '#/together/atom') a.click(); return /^#\/dive\/atom/.test(location.hash) && document.getElementById('tgv').hidden; }, null, { timeout: 60000, polling: 2000 })
+      .catch(() => problems.push(tag + ': the way back does not return to the dive at the atom'));
+    await tp.close(); }
 }
