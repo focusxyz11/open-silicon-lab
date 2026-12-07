@@ -95,15 +95,21 @@ const LOCAL = {
 
 /* tools: names from LOCAL, plus 'web_search' / 'web_fetch' (the API's own); allow: command prefixes for run;
    extra: { name: { description, input_schema, run } } for job-specific tools */
-export async function agent({ model = MODELS.sonnet, system, task, tools = [], allow = [], extra = {}, maxTurns = 30, maxTokens = 8000 }) {
+export async function agent({ model = MODELS.sonnet, system, task, tools = [], allow = [], extra = {}, maxTurns = 30, maxTokens = 8000, toolChars = 20000 }) {
   const local = { ...Object.fromEntries(tools.filter(t => LOCAL[t]).map(t => [t, LOCAL[t]])), ...extra };
   const defs = Object.entries(local).map(([name, t]) => ({ name, description: t.description, input_schema: t.input_schema }));
-  if (tools.includes('web_search')) defs.push({ type: 'web_search_20250305', name: 'web_search', max_uses: 20 });
-  if (tools.includes('web_fetch')) defs.push({ type: 'web_fetch_20250910', name: 'web_fetch', max_uses: 20 });
+  if (tools.includes('web_search')) defs.push({ type: 'web_search_20250305', name: 'web_search', max_uses: 12 });
+  if (tools.includes('web_fetch')) defs.push({ type: 'web_fetch_20250910', name: 'web_fetch', max_uses: 10 });
   const messages = [{ role: 'user', content: task }];
   let last = '';
   for (let turn = 1; turn <= maxTurns; turn++) {
-    const body = { model, max_tokens: maxTokens, system: `${system}\n\n${DATA_RULE}`.trim(), messages, tools: defs };
+    // prompt caching: the system prompt, the tools and the history so far are cached, so each new step pays a tenth
+    // for what it re-sends (the steps' cost grew with the history: the first facts check cost $9, #998)
+    for (const m of messages) if (Array.isArray(m.content)) for (const b of m.content) delete b.cache_control;
+    const lastMsg = messages[messages.length - 1];
+    if (typeof lastMsg.content === 'string') lastMsg.content = [{ type: 'text', text: lastMsg.content }];
+    lastMsg.content[lastMsg.content.length - 1].cache_control = { type: 'ephemeral' };
+    const body = { model, max_tokens: maxTokens, system: [{ type: 'text', text: `${system}\n\n${DATA_RULE}`.trim(), cache_control: { type: 'ephemeral' } }], messages, tools: defs };
     let res;
     try { res = await call(body); }
     catch (e) { if (/web_fetch/.test(e.message) && defs.some(d => d.name === 'web_fetch')) { defs.splice(defs.findIndex(d => d.name === 'web_fetch'), 1); turn--; continue; } throw e; }
@@ -116,7 +122,7 @@ export async function agent({ model = MODELS.sonnet, system, task, tools = [], a
       let out, isError = false;
       try { out = await local[u.name].run(u.input, allow); } catch (e) { out = String(e.message || e); isError = true; }
       console.log(`  tool ${u.name} ${JSON.stringify(u.input).slice(0, 120)}${isError ? ' -> ' + out : ''}`);
-      results.push({ type: 'tool_result', tool_use_id: u.id, content: String(out ?? '').slice(0, 60000), is_error: isError });
+      results.push({ type: 'tool_result', tool_use_id: u.id, content: String(out ?? '').slice(0, toolChars), is_error: isError });
     }
     messages.push({ role: 'user', content: results });
   }
