@@ -436,7 +436,7 @@ export function create() {
     const A = Game.askedAt(key, V.S);
     h += '<details class="more2 asked"' + (A.some(e => e.draft) || askOpen ? ' open' : '') + '><summary>' + esc(t(A.length ? 'trail.asked' : 'trail.askedNone', { n: A.length })) + '</summary>' + A.map(V.askedHtml).join('') +
       (askOpen ? '<div class="askform"><label><span class="kicker">' + esc(t('ask.q')) + '</span><input type="text" data-askq maxlength="160" value="' + esc(askVals.q) + '" placeholder="' + esc(t('ask.qPh')) + '"></label><label><span class="kicker">' + esc(t('ask.noticed')) + '</span><input type="text" data-asknoticed maxlength="240" value="' + esc(askVals.noticed) + '" placeholder="' + esc(t('ask.noticedPh')) + '"></label>' +
-        signHtml(V.S) + (askNo ? '<p class="small bad">' + esc(askNo) + '</p>' : '') + '<div class="acts"><button type="button" class="btn primary" data-askkeep>' + esc(t('ask.keep')) + '</button><span class="small muted">' + esc(t('ask.rule')) + '</span></div></div>'
+        signHtml(askVals.sign ? Object.assign({}, V.S, { name: askVals.sign.by, github: askVals.sign.github }) : V.S, askVals.sign && askVals.sign.made) + (askNo ? '<p class="small bad">' + esc(askNo) + '</p>' : '') + '<div class="acts"><button type="button" class="btn primary" data-askkeep>' + esc(t('ask.keep')) + '</button><span class="small muted">' + esc(t('ask.rule')) + '</span></div></div>'
         : '<button type="button" class="btn" data-askown>' + esc(t('ask.own')) + '</button>') + '</details>';
     /* the question behind the question: one root at a time, once two of its stops have been met, or one after you
        have done something about it */
@@ -474,8 +474,9 @@ export function create() {
     const again = () => askStop(nowStop.th, nowStop.d, true);
     if (e.target.closest('[data-askown]')) { askOpen = true; again(); const f = document.querySelector('.stopx [data-askq]'); if (f) f.focus(); return; }
     if (e.target.closest('[data-askkeep]')) {
-      askVals = { q: box.querySelector('[data-askq]').value.trim(), noticed: box.querySelector('[data-asknoticed]').value.trim() };
-      const key = nowStop.th + '.' + nowStop.d, k = keep(V.S, { kind: 'question', at: nowStop.d, under: key, q: askVals.q, noticed: askVals.noticed }, askVals.q.split(/\s+/).slice(0, 5).join(' '), signOf(box));
+      /* the signature is kept with the words: a refusal draws the form again, and never empties the name typed in it */
+      askVals = { q: box.querySelector('[data-askq]').value.trim(), noticed: box.querySelector('[data-asknoticed]').value.trim(), sign: signOf(box) };
+      const key = nowStop.th + '.' + nowStop.d, k = keep(V.S, { kind: 'question', at: nowStop.d, under: key, q: askVals.q, noticed: askVals.noticed }, askVals.q.split(/\s+/).slice(0, 5).join(' '), askVals.sign);
       if (k.ok) { askOpen = false; askNo = null; askVals = { q: '', noticed: '' }; V.kept(k.e); } else askNo = refusal(k.r);
       return again();
     }

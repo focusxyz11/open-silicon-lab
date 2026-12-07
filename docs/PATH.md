@@ -271,13 +271,28 @@ sensor, a Mars rover, a radio), sits at the top of the stack, starts on *Any pro
 - **Growth:** fifty years of polish against today's computer, in five directions (devices, moving data, tools, errors,
   making) plus people; worse at first, improved by attempts as Wright's law describes; agents propose forks, you decide.
   Its panel stands on *Every attempt*, not under the instrument (#896).
-- **Population:** zoom out to its niche, then to every attempt: needs across, distance from today up, each niche's
-  champion, attempts from the ledger as points, the untried regions open, your stack one point among them.
+- **Population:** zoom out to its niche on the sheet of every recipe (needs across, distance from today up, each
+  niche's champion, attempts from the ledger as points, the untried regions open, your stack one point among them),
+  then to every attempt: the map of the future (below).
 - **One map (#866):** every recipe and attempt by two coordinates, `route` (the rungs it keeps: the rungs a fork jumps,
   passed by, are the lattice's cells marked *past*) and `set` (when its structure is set: by people, by search, or in
   use). Across, rungs kept; up, when it is set. The paths are routes on it, and its top right, physics-native and
   self-evolving, is mostly empty (`docs/MACHINES.md`, "Every architecture on one map"; `routeOf`, `setOf` in
   `src/engines/arch.js`, `mapOf` in `src/engines/population.js`).
+- **The map of the future (#867):** *Every attempt* draws that map (`src/v2/stack/map.js`, one SVG with HTML words where
+  they wrap): columns for the rungs kept (all seven at the left, then each count a recipe reaches, then one past the
+  fewest, where the physics computes directly and no recipe reaches yet), rows for when the structure is set (people at
+  the bottom, then search, then use). Each cell says how many recipes could stand there and holds its points: built
+  recipes filled (their outline the evidence behind them), the ledger's attempts open, an agent's a diamond, yours in
+  blue; a cell draws at most its room and counts the rest. Today's computer stands bottom left, alone on its cell's
+  bottom line with its name; the families of routes are bands round the cells their recipes stand in, named over them
+  (from logic to RISC-V and on, the physics computing directly, matter to intelligent things; molecules to living logic
+  has no carrier in the engine yet, so it is named under the map, not placed). The seventeenth question (#863, *Can a
+  machine build a machine more complex than itself?*) stands in the empty top right, a dashed line rising to it from
+  today's computer, with how many recipes, built points and attempts the top right holds and that none reaches the
+  corner. A point opens its recipe's stack; going in (*Its niche*, the wheel) leaves the map for the sheet of every
+  recipe, need by need, which stays under it, and so does proposing a purpose (its column stands on the sheet). A phone
+  gets one picture and the list of routes under it (`docs/PHONE.md`).
 
 **What keeps it diverse:** the best per niche, never one leaderboard (quality-diversity, as in MAP-Elites); an open
 genome (genes and options are data, so a new carrier, way of telling or shape can be proposed with its trait effects

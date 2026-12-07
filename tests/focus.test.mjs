@@ -143,3 +143,20 @@ test('a move no view declared (an address typed, a plain link, the browser\'s ba
   /* your stack's version: the recipe it shows, read back whole */
   const v = focusOf('#/stack/chip?version=far%2Flight%2Fprogram%2Ffew'); assert.equal(v.version, 'far/light/program/few'); assert.equal(addressOf(v), '#/stack/chip?version=far%2Flight%2Fprogram%2Ffew'); assert.equal(routeFor('set', focusOf('#/stack/chip'), v), 'set');
 });
+
+test('the level view and the Level move (#876): the thing in the path, the level and the part held the camera\'s; the move changes no part', () => {
+  const f = focusOf('#/level/transistor/exact/model');
+  assert.deepEqual([f.camera.view, f.thing, f.rung, f.stage, f.camera.level, f.camera.part], ['level', 'transistor', 'switch', null, 'exact', 'model']);
+  for (const a of ['#/level/transistor/principle/concept', '#/level/fab/exact/looks', '#/dive/switch?lv=intuition.mechanism', '#/do/transistor?lv=engineering.model', '#/level/transistor/ensemble/set?q=think'])
+    assert.equal(addressOf(focusOf(a)), a, a + ' reads back unchanged');
+  /* the part held is a camera's tail, never a part */
+  assert.equal(focusOf('#/dive/switch?lv=intuition.mechanism').camera.lv, 'intuition.mechanism');
+  assert.deepEqual(changed(focusOf('#/dive/switch'), focusOf('#/dive/switch?lv=intuition.mechanism')), []);
+  assert.ok(!PARTS.includes('lv') && !ROUTES.level.parts.length);
+  const L = ['#/level/transistor/principle/mechanism', '#/dive/switch?lv=intuition.mechanism', '#/do/transistor?lv=engineering.mechanism', '#/level/transistor/exact/mechanism', '#/level/transistor/ensemble/mechanism'];
+  for (const a of L) for (const b of L) assert.ok(['level', 'stay'].includes(routeFor('level', focusOf(a), focusOf(b))), a + ' → ' + b);
+  /* it keeps the rung and the question you hold: a move that changes them is not the Level move */
+  assert.equal(routeFor('level', focusOf('#/level/transistor/exact/model'), focusOf('#/dive/gate')), null);
+  assert.equal(routeFor('level', focusOf('#/level/transistor/exact/model?q=think'), focusOf('#/level/transistor/principle/model')), null);
+  assert.equal(routeFor('level', focusOf('#/level/transistor/exact/model'), focusOf('#/line/print')), null);
+});

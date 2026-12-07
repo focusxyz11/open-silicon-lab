@@ -85,6 +85,9 @@ const times = x => (x >= 10 ? fmtNum(Math.round(x)) : fmtNum(x, x < 0.01 ? { max
 const span = s => (Math.abs(s.low - s.high) / s.high < 0.005 ? times(s.high) : times(s.low) + ' – ' + times(s.high));
 const days = (lo, hi) => (!isFinite(lo) ? t('machines.ui.never') : lo === hi || !isFinite(hi) ? fmtNum(lo) + (isFinite(hi) ? '' : '+') : fmtNum(lo) + '–' + fmtNum(hi));
 const frac = v => (v >= 1 ? '1' : '1/' + fmtNum(Math.round(1 / v)));
+/* a share of the time, as a percentage of two figures; a count per billion, of two figures */
+const pct = x => fmtNum(+(x * 100).toPrecision(2)) + '%';
+const two = x => (!isFinite(x) ? t('machines.ui.never') : fmtNum(+x.toPrecision(2)));
 /* a place to make parts, drawn as one small mark: a giant fab, a small one, a roll of film, a desk */
 const FABMARK = {
   giant: '<svg class="fmark" viewBox="0 0 32 24" aria-hidden="true"><path d="M2 22V10l7 4V10l7 4V10l7 4V3h6v19z"/></svg>',
@@ -304,7 +307,9 @@ export function machines(el, ctx) {
       const un = m.check.breaks.some(x => x.rule === 'fab'), lo = un ? Infinity : s.daysLow, hi = un ? Infinity : s.daysHigh;
       return esc(t('machines.rib.try', { days: days(lo, hi) })) + (s.tries && !un ? ' · ' + esc(t('machines.ui.tries', { n: fmtNum(Math.round(s.tries)) })) : '');
     }
-    if (L === 'reshape') return esc(need.every ? t('liquid.ui.every', { t: secs(need.every) }) + ' · ' + t('machines.rib.every') : t('machines.rib.reshape'));
+    /* a need whose job changes: what the machine has left once its parts have rewired (#984, src/engines/machine.js rewiring) */
+    if (L === 'reshape') return esc(need.every ? t('liquid.ui.every', { t: secs(need.every) }) + ' · ' + t('machines.rib.every') : t('machines.rib.reshape')) +
+      (need.every && m.meets.ok ? ' · <b data-mpace="' + s.pace + '">' + esc(t('machines.rib.pace', { pct: pct(s.pace) })) + '</b>' : '');
     if (L === 'claims') return STATUS.map(x => '<span class="mkey">' + TRUTH[x] + esc(t('invent.status.' + x)) + '</span>').join('') +
       '<span class="mkeybr" aria-hidden="true"></span><span class="mkey mkeyk">' + esc(t('fid.key')) + '</span>' + ['idea', 'figures', 'computed'].map(f => '<span class="mkey mkeyf">' + fidGlyph(f) + esc(t('fid.' + f + '.t')) + '</span>').join('');
     if (L === 'blocks') return esc(t('machines.rib.blocks'));
@@ -373,7 +378,14 @@ export function machines(el, ctx) {
         (f ? '<span class="small mtoday">' + esc(t('machines.do.today', { v: todayOf(k, f) })) + '</span>' : '') + '</div>'; };
     return '<section class="mscorebox">' + (V ? '<p class="small muted mvs">' + esc(t('machines.do.vs')) + '</p>' : '') + '<div class="mscore">' + read('energy', span(s), esc(t('machines.ui.energy'))) +
       read('changes', s.changes + ' / ' + s.parts, esc(t('machines.ui.changes'))) + read('exact', s.exact + ' / ' + s.parts, esc(t('machines.ui.exact'))) +
-      read('days', days(s.daysLow, s.daysHigh), esc(t('machines.ui.days')) + (s.tries ? ' · ' + esc(t('machines.ui.tries', { n: fmtNum(Math.round(s.tries)) })) : '')) + '</div><ul class="mchecks">' + list.join('') + '</ul></section>';
+      read('days', days(s.daysLow, s.daysHigh), esc(t('machines.ui.days')) + (s.tries ? ' · ' + esc(t('machines.ui.tries', { n: fmtNum(Math.round(s.tries)) })) : '')) + '</div>' + silentHtml(s) + '<ul class="mchecks">' + list.join('') + '</ul></section>';
+  }
+  /* where the need lives, the wrong answers that escape unseen: the errors puzzle's count with the protection the
+     machine's own parts give (#985, src/engines/machine.js silentOf); shown, never weighed */
+  function silentHtml(s) {
+    const P = M.protectionOf(need), prot = Object.keys(P).map(k => t('machines.prot.' + k + '.' + P[k])).join(', ') || t('machines.prot.none');
+    return '<p class="small msilent" data-msilent="' + s.silent + '">' + esc(t('machines.ui.silent', { place: t('machines.env.' + need.env), n: two(s.silent), prot })) +
+      ' <a href="#/do/silent">' + esc(t('machines.ui.silentGo')) + '</a></p>';
   }
   /* the front: every machine the agent found that no other beats, as a point (less energy to the left, more parts that
      can still change higher up, filled when every part is exact); today's best compromises the line through them; the
@@ -480,13 +492,16 @@ export function machines(el, ctx) {
     const src = fact => { const f = fact && ctx.FACT && ctx.FACT[fact]; return f && f.url ? ' <span class="small"><a href="' + esc(f.url) + '" target="_blank" rel="noopener">' + esc(t('invent.ui.source')) + '</a></span>' : ''; };
     const li = (c, words) => '<li class="k-note">' + marks(c.status, c) + '<span>' + esc(words) + src(c.fact) + '</span></li>';
     if (!parts.length) h += '<p class="small">' + esc(t('liquid.ui.none')) + '</p>';
-    const shown = new Set();
+    const shown = new Set(), RW = M.rewiring(need, view.plan);
+    /* a fabric that rewires as often as the job changes does no work meanwhile (#984): the share of the time its parts lose */
+    const rewireLine = ids => { const at = RW.parts.filter(x => ids.includes(x.part)), sh = at.reduce((a, x) => a + (view.guesses ? x.low : x.high), 0) / Math.max(1, at.length);
+      return need.every && at.length && sh < 1 ? '<p class="small mrewire" data-mrewire="' + sh + '">' + esc(t('liquid.ui.rewire', { t: secs(need.every), pct: pct(sh) })) + '</p>' : ''; };
     parts.forEach(p => { const L = M.liquidIn(view.plan[p.id]); if (shown.has(L.id)) return; shown.add(L.id);
       const names = parts.filter(q => M.liquidIn(view.plan[q.id]).id === L.id).map(q => partName(q.id)).join(', '), r = L.reshape.value;
       h += '<div class="mclaims"><p><b>' + esc(names) + ' · ' + esc(t('liquid.kind.' + L.id + '.t')) + '</b> <span class="small muted">' + esc(t('liquid.kind.' + L.id + '.d')) + '</span></p><ul>' +
         li(L.energy, t('liquid.ui.energy', { x: times(L.energy.value) })) +
         li(L.reshape, t('liquid.ui.reshape', { range: r[0] === r[1] ? secs(r[0]) : secs(r[0]) + ' – ' + secs(r[1]) })) +
-        L.notes.map(n => li(n, t('liquid.note.' + n.id))).join('') + '</ul>' +
+        L.notes.map(n => li(n, t('liquid.note.' + n.id))).join('') + '</ul>' + rewireLine(parts.filter(q => M.liquidIn(view.plan[q.id]).id === L.id).map(q => q.id)) +
         (L.energy.status === 'guess' || L.reshape.status === 'guess' ? '<p class="small muted">' + esc(t('liquid.ui.fallback')) + '</p>' : '') + '</div>'; });
     const ev = ctx.FACT && ctx.FACT['thompson-evolved'];
     h += '<p class="small levolve">' + esc(t('liquid.ui.evolve')) + (ev && ev.url ? ' <a href="' + esc(ev.url) + '" target="_blank" rel="noopener">' + esc(t('invent.ui.source')) + '</a>' : '') + ' <a href="#/do/evolve">' + esc(t('liquid.ui.evolveGo')) + '</a></p>';
@@ -504,7 +519,9 @@ export function machines(el, ctx) {
     parts.forEach(p => {
       const k = M.matterIn(view.plan[p.id]), c = M.costOf(view.plan[p.id], need, view.plan.sw);
       h += '<div class="mclaims"><p><b>' + esc(partName(p.id)) + ' · ' + esc(t('invent.matter.' + k.id + '.t')) + '</b> <span class="small muted">' + esc(t('invent.matter.' + k.id + '.d')) + '</span></p>' +
-        '<p class="small mrange">' + esc(t('invent.ui.range', { low: times(c.low), high: times(c.high) })) + '</p>' + (k.id === 'switch' ? switchLine() : '') + '<ul>' + M.claimsOf(k, view.plan.sw).map(cl => {
+        '<p class="small mrange">' + esc(t('invent.ui.range', { low: times(c.low), high: times(c.high) })) + '</p>' + (k.id === 'switch' ? switchLine() : '') +
+        /* computing in memory where the need lives: the energy puzzle's own answer for that place (#985) */
+        (k.claims.some(cl => cl.energy === 'cim') ? '<p class="small mcimat" data-mcimat="' + need.env + '">' + esc(t('machines.ui.cimAt', { place: t('machines.env.' + need.env), x: fmtNum(+M.cimCost(need.env).toPrecision(3)) + '×' })) + '</p>' : '') + '<ul>' + M.claimsOf(k, view.plan.sw).map(cl => {
           /* a guess with its makers' claim beside it (#926) links the claim's source */
           const fid = cl.fact || (cl.claimed && cl.claimed.fact), f = fid && ctx.FACT && ctx.FACT[fid], src = f && f.url ? '<a href="' + esc(f.url) + '" target="_blank" rel="noopener">' + esc(t('invent.ui.source')) + '</a>' : cl.engine ? '<a href="' + esc(REPO + cl.engine) + '" target="_blank" rel="noopener">' + esc(t('invent.ui.engine')) + '</a>' : '';
           return '<li class="k-' + cl.kind + '">' + marks(cl.status, cl) + '<span>' + esc(t('invent.claim.' + cl.id, { pct: cl.value != null ? fmtNum(Math.round(cl.value * 100)) + '%' : '' })) + (src ? ' <span class="small">' + src + '</span>' : '') + '</span></li>';

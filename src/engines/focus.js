@@ -20,6 +20,12 @@
    lab's own path addresses). The Map (#/log) is the world pulled back: its address carries the address it was pulled
    back from (#/log/from/<that address>), and its focus is that one's.
 
+   The level view (#/level/<thing>/<level>/<part>, docs/ONE-WORLD.md §4, #876) holds a thing of the grid of levels
+   (src/data/levels.js): its thing is that thing, its rung the thing's (the transistor is the switch), and it stands
+   outside the chip's life (no stage). The level and the part held are the camera's: any view that shows a cell of the
+   grid says them after the path as ?lv=<level>.<part> (a camera's tail, never a part), so the Level move keeps the
+   part you hold wherever it lands.
+
    ROUTES declares every move: which parts each changes. A move changes only what its route declares (the continuity
    contract); routeFor(move, from, to) finds the route a move takes, or null for one no route declares. */
 import { whereOf, alongTo, carryOf, STAGES, stageOfPlace } from './way.js';
@@ -35,7 +41,7 @@ const RUNG_OF = { mind: 'mind', machine: 'machine', building: 'machine', rack: '
   die: 'chip', wafer: 'chip', test: 'chip', ship: 'chip', deposit: 'switch', slice: 'atom', clean: 'atom' };
 export const rungOf = level => (!level ? null : RUNGS.includes(level) ? level : RUNG_OF[level] || (twinOf(level) || {}).used || null);
 
-const TAIL = ['thing', 'time', 'version', 'q'];
+const TAIL = ['thing', 'time', 'version', 'q', 'lv'];
 const segs = h => String(h || '').replace(/^#\/?/, '').split('?')[0].split('/').filter(Boolean);
 const tailOf = h => { const i = String(h || '').indexOf('?'); return i < 0 ? new URLSearchParams() : new URLSearchParams(String(h).slice(i + 1)); };
 /* the tail: the parts the path does not say, in one order, so an address written twice is written the same */
@@ -44,7 +50,9 @@ const tailStr = o => { const q = TAIL.filter(k => o[k] != null && o[k] !== '').m
 /* the tail for some parts (thing, time, version, q), for a view that builds its own path */
 export const tailFor = o => tailStr(o);
 /* the views whose own path holds a thing, a time or a question; anywhere else they go in the tail */
-const THING_IN_PATH = ['place', 'flight', 'hold', 'do'];
+const THING_IN_PATH = ['place', 'flight', 'hold', 'do', 'level'];
+/* the rung of a thing of the grid of levels (src/data/levels.js THINGS): the fab is a place, no rung */
+const THING_RUNG = { transistor: 'switch' };
 const blank = view => ({ camera: { view }, thing: null, rung: null, stage: null, time: null, version: null, question: null });
 
 export function focusOf(address) {
@@ -71,10 +79,11 @@ export function focusOf(address) {
   } else if (k === 'fab') { f = blank('fab'); f.camera.step = p[1] || null; if (p[2]) f.camera.level = p[2]; }
   else if (k === 'chip') { f = blank('chip'); f.camera.row = p[1] != null ? p[1] : null; if (p[2]) f.camera.build = p[2]; }
   else if (k === 'stack') { f = blank('stack'); f.camera.rest = p.slice(1); }
+  else if (k === 'level') { f = blank('level'); f.thing = p[1] || null; f.camera.level = p[2] || null; f.camera.part = p[3] || null; f.rung = THING_RUNG[f.thing] || null; }
   else { f = blank(k); f.camera.rest = p.slice(1); }
   /* the parts every view shares, from the cell of the grid the address is (way.js): the stage, and the rung of its level */
   const W = whereOf('#/' + p.join('/'));
-  if (!['hold', 'q', 'log'].includes(f.camera.view) && !['you', 'challenges', 'questions', 'read', 'w', 'machines', 'blueprint', 'stations'].includes(k)) {
+  if (!['hold', 'q', 'log', 'level'].includes(f.camera.view) && !['you', 'challenges', 'questions', 'read', 'w', 'machines', 'blueprint', 'stations'].includes(k)) {
     f.stage = W.stage || null;
     f.rung = f.camera.view === 'place' || f.camera.view === 'island' ? (W.place ? 'world' : null) : rungOf(W.level);
   }
@@ -83,6 +92,7 @@ export function focusOf(address) {
   if (f.camera.view !== 'hold' && T.has('time')) f.time = T.get('time');
   if (T.has('version')) f.version = T.get('version');
   if (!f.question && T.has('q')) { f.question = T.get('q'); f.camera.q = true; }
+  if (T.has('lv')) f.camera.lv = T.get('lv');
   return f;
 }
 
@@ -99,10 +109,11 @@ export function addressOf(f) {
   else if (v === 'dive' || v === 'line' || v === 'studio' || v === 'bench') path = [v, c.level, c.world || c.ch].filter(x => x != null).join('/');
   else if (v === 'fab') path = ['fab', c.step, c.level].filter(x => x != null).join('/');
   else if (v === 'chip') path = ['chip', c.row, c.build].filter(x => x != null).join('/');
+  else if (v === 'level') path = ['level', f.thing, c.level, c.part].filter(x => x != null).join('/');
   else path = [v].concat(c.rest || []).join('/');
   const on = c.on != null ? 'on/' + c.on + '/' : '';
   const qInTail = c.q || (f.question && c.on == null && !['q', 'ask'].includes(v));
-  const tail = tailStr({ thing: THING_IN_PATH.includes(v) ? null : f.thing, time: v === 'hold' ? null : f.time, version: f.version, q: qInTail ? f.question : null });
+  const tail = tailStr({ thing: THING_IN_PATH.includes(v) ? null : f.thing, time: v === 'hold' ? null : f.time, version: f.version, q: qInTail ? f.question : null, lv: c.lv });
   return '#/' + on + path + tail;
 }
 
@@ -147,7 +158,11 @@ export const fromOf = address => { const f = focusOf(address); return f.camera.v
      map-cell    a cell of the Map, or a jump by name: the atlas sets how close and the stage at once
      read/leave  to a reading page with no place on the grid (a world, your log, the Map opened by its address), and out
                  of one: it holds no part while you read, and its way back returns you
-     link        a shared link or an address typed: what it says, whole */
+     link        a shared link or an address typed: what it says, whole
+     level       the Level move (src/engines/levels.js moveLevel): the same thing and the part you hold, at another
+                 level; it changes no part. Only the camera changes (the level, the part held, and the view that shows
+                 that cell); where a view has a thing or a stage the level view stands outside of (the challenge's
+                 own, the dive's stage of use), it puts them down and picks them up again, as along steps off a rung */
 const READING = ['log', 'you', 'challenges', 'questions', 'read', 'w', 'machines', 'build', 'blueprint', 'stations'];
 export const ROUTES = {
   tap: { parts: ['thing'] },
@@ -167,7 +182,8 @@ export const ROUTES = {
   'map-cell': { from: ['log'], parts: ['thing', 'rung', 'stage', 'question'] },
   read: { to: READING, parts: PARTS.slice() },
   leave: { from: READING, parts: PARTS.slice() },
-  link: { parts: PARTS.slice() }
+  link: { parts: PARTS.slice() },
+  level: { views: ['level', 'dive', 'do'], parts: [], steps: ['thing', 'stage'] }
 };
 /* the parts that differ between two focuses */
 export const changed = (a, b) => PARTS.filter(k => (a[k] == null ? null : String(a[k])) !== (b[k] == null ? null : String(b[k])));
@@ -175,6 +191,8 @@ export const changed = (a, b) => PARTS.filter(k => (a[k] == null ? null : String
    page with no rung; and it puts the thing down where the thing does not exist (a challenge, or a part of one picture) */
 const stepped = (a, b) => b.rung == null || b.rung === 'world' || a.rung == null;
 const mayStep = (k, a, b) => (k === 'thing' ? b.thing == null || stepped(a, b) : stepped(a, b));
+/* the Level move keeps the rung and the question; a thing or a stage only one side has is put down or picked up */
+const levelSteps = (k, a, b) => a[k] == null || b[k] == null || a.camera.view === 'do' || b.camera.view === 'do';
 const fits = (R, a, b) => (!R.from || R.from.includes(a.camera.view)) && (!R.to || R.to.includes(b.camera.view)) && (!R.views || (R.views.includes(a.camera.view) && R.views.includes(b.camera.view)));
 /* the route a move takes from one focus to another: the move's own if it declares every part that changed, else a way
    in whose views fit; null when no route declares it. A move that changes nothing needs none ('stay') */
@@ -182,7 +200,7 @@ export function routeFor(move, a, b) {
   const ch = changed(a, b);
   if (!ch.length) return 'stay';
   const ok = id => { const R = ROUTES[id]; if (!R || !fits(R, a, b)) return false;
-    return ch.every(k => R.parts.includes(k) || (R.steps && R.steps.includes(k) && mayStep(k, a, b))); };
+    return ch.every(k => R.parts.includes(k) || (R.steps && R.steps.includes(k) && (id === 'level' ? levelSteps(k, a, b) : mayStep(k, a, b)))); };
   if (move !== 'link' && ok(move)) return move;
   const named = ['step', 'hold-stack', 'hold-years', 'go-inside', 'lit-level', 'pull-back', 'map-cell', 'read', 'leave'].find(ok);
   return named || (move === 'link' && ok('link') ? 'link' : null);

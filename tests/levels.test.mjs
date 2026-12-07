@@ -6,7 +6,7 @@ import './ledger.setup.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { LEVELS, LEVEL_IDS, PARTS, PART_IDS, THINGS, THING_IDS, CELLS, SITUATIONS } from '../src/data/levels.js';
+import { LEVELS, LEVEL_IDS, PARTS, PART_IDS, THINGS, THING_IDS, CELLS, SITUATIONS, NEAR, levelAddress } from '../src/data/levels.js';
 import { cellOf, moveLevel, climb, levelBySituation } from '../src/engines/levels.js';
 import { focusOf, addressOf, RUNGS } from '../src/engines/focus.js';
 import { whereOf, stepsOf } from '../src/engines/way.js';
@@ -40,8 +40,10 @@ test('the transistor and the fab: every level holds the same five parts, each an
       for (const p of PART_IDS) { const a = CELLS[x][l][p]; assert.ok(a === null || (typeof a === 'string' && a.startsWith('#/')), x + '/' + l + '/' + p + ': ' + a); }
     }
   }
-  /* a cell with no place says so: the edges are thin today, and stay null until a view is built */
-  assert.ok(PART_IDS.every(p => cellOf('transistor', 'exact', p).open && cellOf('fab', 'exact', p).open));
+  /* a cell with no place says so: the fab's edges are thin today, and stay null until a view is built; the transistor's
+     row is drawn at every level but Intuition's model and what you set there (#876) */
+  assert.ok(PART_IDS.every(p => cellOf('fab', 'exact', p).open));
+  assert.deepEqual(LEVEL_IDS.flatMap(l => PART_IDS.filter(p => cellOf('transistor', l, p).open).map(p => l + '.' + p)), ['intuition.model', 'intuition.set']);
   assert.equal(cellOf('transistor', 'engineering', 'model').address, '#/do/transistor');
   assert.equal(cellOf('transistor', 'engineering', 'model').open, false);
 });
@@ -59,6 +61,8 @@ test('every address in CELLS is a declared route of src/engines/focus.js, and re
     else if (v === 'line') assert.ok(stepsOf('line').includes(W.level), a + ': no step of the line');
     else if (v === 'fab') assert.ok(journey.includes(W.step) && !f.camera.level, a + ': no station of the line');
     else if (v === 'stack') assert.ok(RUNGS.includes(W.level), a + ': no rung');
+    /* the level view draws its own cell, and only its own: the thing, the level and the part of the address */
+    else if (v === 'level') { const [, thing, level, part] = a.slice(2).split('/'); assert.equal(CELLS[thing][level][part], a, a + ': drawn as another cell'); assert.equal(levelAddress(thing, level, part), a); }
     else assert.fail(a + ': a view this test does not check yet (' + v + ')');
   }
 });
@@ -106,4 +110,62 @@ test('by situation: what the visitor is doing opens one cell', () => {
   assert.equal(levelBySituation('stopped', { principle: true, intuition: true, engineering: true }), null);
   assert.equal(levelBySituation('dance'), null);
   for (const [k, S] of Object.entries(SITUATIONS)) { assert.ok(S.level === null || LEVEL_IDS.includes(S.level), k); assert.ok(PART_IDS.includes(S.part), k); }
+});
+
+test('a view near a level is real, and no cell of the grid', () => {
+  for (const x of THING_IDS) for (const [l, list] of Object.entries(NEAR[x] || {})) {
+    assert.ok(LEVEL_IDS.includes(l), x + ': ' + l);
+    for (const a of list) { assert.equal(addressOf(focusOf(a)), a, a); assert.ok(!ADDRESSES.includes(a), a + ' is a cell, not a neighbour'); }
+  }
+  assert.ok(NEAR.transistor.principle.includes('#/hold/leak'));
+});
+
+/* the three levels the level view draws (#876, src/v2/levels/model.js): each at its own fidelity, and they agree in
+   direction where they should (Principle's floor under Exact's swing) */
+import * as LM from '../src/v2/levels/model.js';
+import { swingLimit } from '../src/engines/switch.js';
+const SKY = JSON.parse(readFileSync(new URL('../src/v2/levels/sky130.json', import.meta.url), 'utf8'));
+const FACT = Object.fromEntries(JSON.parse(readFileSync(new URL('../src/data/facts.json', import.meta.url), 'utf8')).facts.map(f => [f.id, f]));
+
+test('Principle is the closed form: tenfold for every (kT/q)·ln 10', () => {
+  const p = LM.principle(0.3, 300);
+  assert.ok(Math.abs(p.S - swingLimit(300)) < 1e-12 && Math.abs(p.S - 59.5) < 0.1);
+  assert.ok(Math.abs(Math.log10(p.ratio) - 300 / p.S) < 1e-9);
+  assert.ok(LM.principle(0, 400).S > LM.principle(0, 300).S, 'heat makes it less steep');
+});
+
+test('Exact is SkyWater\'s kit as ngspice ran it, said with its figure in facts.json', () => {
+  assert.equal(SKY.tool.name, 'ngspice'); assert.match(SKY.models.commit, /^f62031a/); assert.equal(SKY.models.device, 'sky130_fd_pr__nfet_01v8');
+  const x = LM.exactOf(SKY, 'tt', 27, 1, 0.15), long = LM.exactOf(SKY, 'tt', 27, 1, 1);
+  const said = FACT['sky130-nfet-ngspice'].value;
+  for (const v of [Math.round(x.ion * 1e6), +(x.ioff * 1e12).toFixed(2), x.ss, long.ss]) assert.ok(said.includes(String(v)), v + ' is not in the fact: ' + said);
+  /* every run of the grid is there, and no run is steeper than Principle's floor at its temperature */
+  for (const c of SKY.corners) for (const T of SKY.T) for (const W of SKY.W) for (const L of SKY.L) {
+    const r = LM.exactOf(SKY, c, T, W, L); assert.ok(r && r.curve.length === SKY.vg.length, c + T + W + L);
+    assert.ok(r.ss >= swingLimit(T + 273.15) - 0.5, c + ' ' + T + ' °C: ' + r.ss + ' mV is steeper than the floor');
+  }
+  assert.ok(LM.exactOf(SKY, 'ff', 27, 1, 0.15).ion > x.ion && LM.exactOf(SKY, 'ss', 27, 1, 0.15).ion < x.ion, 'the fast corner is faster');
+  assert.equal(LM.exactOf(SKY, 'tt', 30, 1, 0.15), null);
+});
+
+test('Ensemble: seeded, the worst decides, a higher voltage keeps more chips alive', () => {
+  const o = Object.assign({}, LM.ENSEMBLE_START), a = LM.ensemble(SKY, o), b = LM.ensemble(SKY, o);
+  assert.deepEqual(a.chips, b.chips, 'the same chips each time');
+  assert.equal(a.chips.length, LM.CHIPS);
+  assert.ok(LM.ensemble(SKY, Object.assign({}, o, { V: 1.4 })).alive >= a.alive);
+  assert.ok(LM.ensemble(SKY, Object.assign({}, o, { copies: 1e3 })).alive >= a.alive, 'fewer copies, fewer worst cases');
+  assert.ok(Math.abs(LM.avtOf(SKY) - 6.3) < 0.05, 'the spread is the fact\'s');
+  assert.ok(!LM.passes(SKY, o) && LM.passes(SKY, Object.assign({}, o, { V: 1.8 })), 'the challenge is neither won at the start nor out of reach');
+});
+
+test('the climb: silicon clears every level, a switch with no real tool stops honestly at Engineering', () => {
+  assert.equal(climb(LM.verdictsOf({ mat: 'si', shape: 'fin', mech: 'therm' }, SKY)).verdict, 'yes');
+  /* a new way to switch on silicon beats the fin in the switch engine, and no real kit can run it yet */
+  assert.deepEqual(climb(LM.verdictsOf({ mat: 'si', shape: 'gaa', mech: 'nc' }, SKY)), { at: 'engineering', verdict: 'open', next: 'exact', passed: ['principle', 'intuition', 'engineering'] });
+  /* a flat silicon switch does not beat today's fin: the judge at Engineering says no */
+  assert.equal(climb(LM.verdictsOf({ mat: 'si', shape: 'planar', mech: 'therm' }, SKY)).at, 'engineering');
+  /* graphene never turns off: physics does not allow it as a switch */
+  assert.deepEqual(climb(LM.verdictsOf({ mat: 'graphene', shape: 'sheet', mech: 'therm' }, SKY)).at, 'principle');
+  /* without the runs there is no judge at Exact */
+  assert.equal(LM.verdictsOf({ mat: 'si', shape: 'fin', mech: 'therm' }, null).exact, null);
 });

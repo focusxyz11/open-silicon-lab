@@ -7,7 +7,8 @@ import './ledger.setup.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { FIDS, rankOf, STATUS_MAX, ENGINES, LABS, KINDS, labFid, LEVELS, LENSES, PAIRS, FRONTS, GUESSES, WORLD_GUESSES, TIERS_GUESSES, LISTEN_GUESSES, CIM_GUESSES, VOTE_GUESSES, ADC_GUESSES } from '../src/data/fidelity.js';
+import { FIDS, rankOf, STATUS_MAX, ENGINES, LABS, KINDS, labFid, LEVELS, LENSES, PAIRS, FRONTS, GUESSES, WORLD_GUESSES, TIERS_GUESSES, LISTEN_GUESSES, CIM_GUESSES, VOTE_GUESSES, ADC_GUESSES, GRID } from '../src/data/fidelity.js';
+import { CELLS } from '../src/data/levels.js';
 import { CHALLENGES } from '../src/v2/game.js';
 import { WORLDS } from '../src/data/weave.js';
 import { MODELS } from '../src/engines/lens.js';
@@ -246,4 +247,12 @@ test('the converter\'s figure of merit is a guess of its own, by analog, in its 
   assert.equal(A.CONST.fom, D[g.at], 'analog.js reads it'); assert.equal(S.FOM, D[g.at], 'spec.js reads it');
   for (const T of [GUESSES, WORLD_GUESSES, TIERS_GUESSES, LISTEN_GUESSES, CIM_GUESSES, VOTE_GUESSES, F.FAB_GUESSES, F.POSTER_GUESSES]) assert.ok(!('adc-fom' in T), 'in no other table');
   assert.ok(!ASSUMES.includes('adc-fom'), 'not a parameter of the carry');
+});
+
+test('every level the level view draws says how true it is (#876)', () => {
+  for (const [thing, row] of Object.entries(CELLS)) for (const [level, cell] of Object.entries(row)) {
+    const own = Object.values(cell).some(a => a && a.startsWith('#/level/'));
+    assert.equal(!!(GRID[thing] && GRID[thing][level]), own, thing + ' at ' + level + (own ? ': drawn by the level view with no mark' : ': marked, but the level view does not draw it'));
+    if (own) valid(GRID[thing][level], 'the grid ' + thing + '/' + level);
+  }
 });

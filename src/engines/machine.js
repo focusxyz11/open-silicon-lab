@@ -17,7 +17,8 @@
      (if the guesses hold, and if they fail; a made part's energy times its line's factor, lineFactor, #928), how many
      parts can still change, how many are exact, where a claim hit the floor, and how many days one try takes, as a
      range (a try with nothing to make takes TRY_DAYS; a grown part's days are not known, so never), with the tries
-     that fit in a year.
+     that fit in a year; and, shown but never weighed, the wrong answers that escape unseen where the need lives (the
+     errors puzzle's, silentOf, #985) and the share of its time it works rather than rewires (rewiring, #984).
    An agent (assemble) tries every plan in every fab, keeps those that pass, and offers the ones no other beats on all
    four at once. By default it counts only what is in products or shown in a lab (the energy if the guesses fail); told to
    count guesses, it ranks by the energy if they hold. It decides nothing: the person picks.
@@ -55,8 +56,9 @@
 
 import { BLOCKS, NEEDS, FORMS, PORTS, SOFTWARE_COST, blockOf, needOf } from '../data/blocks.js';
 import { MATTERS, ACTIVITY, matterOf, mattersFor } from '../data/inventions.js';
-import { cimEnergy, E16 } from './paradigms.js';
-import { CIM_ARRAY, CIM_ADC } from './budget.js';
+import { E16 } from './paradigms.js';
+import { budget } from './budget.js';
+import { errors, ENVIRONMENTS } from './errors.js';
 import { landauer, bitsErased, T_ROOM } from './floor.js';
 import { FABS, TRY_DAYS, YEAR, DESK_VOLTS, fabOf } from '../data/fabs.js';
 import { LIQUIDS, RESHAPE, FALLBACK, liquidOf, liquidsFor } from '../data/liquid.js';
@@ -66,8 +68,18 @@ import { GUESSES, ENGINES, FAB_GUESSES } from '../data/fidelity.js';
 import { KINDS, ENTRIES } from '../data/inventions.js';
 
 export { SOFTWARE_COST };                                           // facts.json asic-vs-cpu, said in src/data/blocks.js
-const CIM = cimEnergy(CIM_ARRAY, CIM_ARRAY, CIM_ADC);
-const MATTER_COST = CIM.analog / CIM.digital;                 // compute in memory against a digital array
+/* compute in memory where the need lives (#985): the energy puzzle's own answer (src/engines/budget.js) for the place's
+   job and run (src/engines/errors.js ENVIRONMENTS, the same the errors puzzle pays its protection in), with its arrays
+   against without them. Not a second model: where the numbers stream from far memory (a phone's, a data centre's), the
+   arrays save little of the answer; where they sit on the chip (a car's, a satellite's), most of it. A need with no
+   place is the data centre's, the budget engine's own answer */
+const CIM_AT = {};
+export function cimCost(env) {
+  const k = ENVIRONMENTS[env] ? env : 'datacentre';
+  if (k in CIM_AT) return CIM_AT[k];
+  const E = ENVIRONMENTS[k], a = budget(E.job, E.run), b = budget(E.job, Object.assign({}, E.run, { cim: true }));
+  return (CIM_AT[k] = b.total / a.total);
+}
 /* the floor against a circuit: kT ln 2 for each bit erased, over a 16-bit multiply-add (E16 is in pJ) */
 const OP_PJ = E16.add + E16.mul, BIT_PJ = landauer(T_ROOM) * 1e12;
 export const floorOf = m => (m.floor === 'op' ? bitsErased(16) : m.floor) * BIT_PJ / OP_PJ;
@@ -113,7 +125,7 @@ export function costOf(f, need, sw) {
   const L = liquidIn(f);
   if (L) { const e = L.energy; return { low: e.value, high: e.status === 'guess' ? liquidOf(FALLBACK).energy.value : e.value, wall: false }; }
   const m = matterIn(f); if (!m) return { low: Infinity, high: Infinity, wall: false };
-  const value = c => (c.energy === 'cim' ? MATTER_COST : c.energy === 'activity' ? ACTIVITY[(need && need.activity) || 'steady'] : c.energy === 'switch' ? c.value : c.energy);
+  const value = c => (c.energy === 'cim' ? cimCost(need && need.env) : c.energy === 'activity' ? ACTIVITY[(need && need.activity) || 'steady'] : c.energy === 'switch' ? c.value : c.energy);
   let low = 1, high = 1;
   claimsOf(m, sw).forEach(c => {
     /* measured against claimed (#700): a claim beside a measured gain counts only if the guesses hold */
@@ -214,7 +226,50 @@ export function meets(need, plan, guesses = false) {
   return { ok: misses.length === 0, misses };
 }
 
-/* what it costs and keeps; energy is the one the agent ranks by: if the guesses fail, unless told to count them */
+/* the errors puzzle's protection a machine's own parts give (#985), as a plan of src/engines/errors.js: a voter votes
+   (three copies, its logic 'tmr'), a parity check finds a flipped bit in what is stored (its memory 'parity'). A choice of
+   the model (docs/MACHINES.md); every form a voter or a parity check can take is exact, so the form does not change it */
+export const PROTECTS = { voter: ['logic', 'tmr'], parity: ['memory', 'parity'] };
+export function protectionOf(need) {
+  const P = {};
+  need.parts.forEach(p => { const x = PROTECTS[p.block]; if (x) P[x[0]] = x[1]; });
+  return P;
+}
+/* the wrong answers that escape unseen, per billion, where the need lives with the protection its parts give: the errors
+   engine's own (errors().perBillion.silent), never a second model; a need with no place of the errors engine, never
+   known (Infinity). Kept once worked out */
+const SILENT = {};
+export function silentOf(need) {
+  const P = protectionOf(need), k = need.env + '|' + JSON.stringify(P);
+  if (k in SILENT) return SILENT[k];
+  const r = errors(need.env, P);
+  return (SILENT[k] = r.ok ? r.perBillion.silent : Infinity);
+}
+
+/* the time a machine spends rewiring (#984): where a need's job changes every so often (need.every), each part that
+   must change rewires that often and does no work while it does, so it loses reshape / every of its time (the form's
+   reshaping time, reshapeOf: low if the guesses hold, high if they fail; at most all of it). The machine loses each such
+   part's share of the work (its work over the whole machine's) times that. Returns { low, high } as shares of its
+   time, with each part's { part, low, high, seconds }; a need with no changing job, or nothing that reshapes (a part fixed
+   once made never rewires: it misses the need's rule instead), loses none */
+export function rewiring(need, plan) {
+  const out = { low: 0, high: 0, parts: [] };
+  if (!need.every) return out;
+  const base = need.parts.reduce((a, p) => a + p.work, 0);
+  (need.change || []).forEach(id => {
+    const p = partOf(need, id), f = norm(plan[id]); if (!p || !changes(f)) return;
+    const r = reshapeOf(f), low = Math.min(1, r.low / need.every), high = Math.min(1, r.high / need.every);
+    out.parts.push({ part: id, low, high, seconds: r });
+    out.low += p.work / base * low; out.high += p.work / base * high;
+  });
+  out.low = Math.min(1, out.low); out.high = Math.min(1, out.high);
+  return out;
+}
+
+/* what it costs and keeps; energy is the one the agent ranks by: if the guesses fail, unless told to count them. Two more
+   figures are shown and never weighed (beats, FIGURES and the ledger's standings leave them out): the wrong answers that
+   escape unseen per billion where the need lives (silent, the errors puzzle's), and the share of its time a machine
+   works rather than rewires (pace, 1 when nothing reshapes: as counted, and paceLow, paceHigh if the guesses fail, hold) */
 export function score(need, plan, guesses = false) {
   let low = 0, high = 0, base = 0, kept = 0, sure = 0;
   const walls = [], mk = new Set(made(need, plan)), L = mk.size ? lineFactor(plan.fab || START_FAB) : null;
@@ -226,9 +281,10 @@ export function score(need, plan, guesses = false) {
     if (changes(f)) kept++;
     if (exact(f)) sure++;
   });
-  const D = tryDays(need, plan), days = guesses ? D.low : D.high;
+  const D = tryDays(need, plan), days = guesses ? D.low : D.high, R = rewiring(need, plan);
   return { energy: (guesses ? low : high) / base, low: low / base, high: high / base, changes: kept, exact: sure, parts: need.parts.length, walls,
-    days, daysLow: D.low, daysHigh: D.high, tries: triesAYear(days), fab: made(need, plan).length ? (plan.fab || START_FAB) : null };
+    days, daysLow: D.low, daysHigh: D.high, tries: triesAYear(days), fab: made(need, plan).length ? (plan.fab || START_FAB) : null,
+    silent: silentOf(need), pace: 1 - (guesses ? R.low : R.high), paceLow: 1 - R.high, paceHigh: 1 - R.low };
 }
 
 /* everything about one machine */
