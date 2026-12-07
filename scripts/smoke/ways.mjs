@@ -283,4 +283,22 @@ export default async function run() {
       return !!h && !!h.querySelector('.lvon[data-lv="intuition"]') && !!a && /^#\/stack\/gate\?lv=engineering\./.test(a.getAttribute('href')) && !!document.querySelector('#diveui .f2head .fid[data-fid="idea"]'); }, null, { timeout: 120000, polling: 2000 })
       .catch(() => problems.push(tag + ': the dive\'s gate shows no strip with Intuition lit and Engineering on Your stack\'s gate, or its mark is not an idea drawn'));
     await dp.close(); }
+
+  /* Intuition's model and what you set there (#1009): the level view's toy, the strip on it with Intuition lit and its
+     mark an idea drawn; its challenge judged by the toy at the voltage and length set, its readouts marked rough; [ one
+     level down to Principle, the model kept (the strip on Invent a transistor is the labs section's, switch.mjs) */
+  S.at = 'ways intuition toy'; { const tag = 'ways intuition toy', rp = await browser.newPage({ viewport: { width: 1280, height: 820 } });
+    rp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await rp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } });
+    await rp.goto(base + 'index.html#/level/transistor/intuition/model');
+    await rp.waitForFunction(() => { const v = document.getElementById('lvv');
+      return !!v && !v.hidden && !!v.querySelector('.lvstrip .lvon[data-lv="intuition"]') && !v.querySelector('.lvstrip .lvopen') && !!v.querySelector('.lvparts [aria-current][href$="/intuition/model"]') && !!v.querySelector('.lvfig svg path.lvacc') && !!v.querySelector('.lvside .fid[data-fid="idea"]'); }, null, { timeout: 90000, polling: 1000 })
+      .catch(() => problems.push(tag + ': #/level/transistor/intuition/model does not draw the toy with its strip (no level open), its part and its mark'));
+    await rp.waitForFunction(() => { for (const [k, x] of [['toyV', '0.76'], ['toyL', '7']]) { const i = document.querySelector('#lvv input[data-lvk="' + k + '"]'); if (i && i.value !== x) { i.value = x; i.dispatchEvent(new Event('input', { bubbles: true })); } }
+      return !!document.querySelector('#lvv .lvch.ok') && /~/.test((document.querySelector('#lvv .lvread dd') || {}).textContent || ''); }, null, { timeout: 30000, polling: 1000 })
+      .catch(() => problems.push(tag + ': Intuition\'s challenge is not met at 0.76 V and 7 nm, or its readouts are not marked rough'));
+    await rp.waitForFunction(() => { if (location.hash === '#/level/transistor/intuition/model') document.dispatchEvent(new KeyboardEvent('keydown', { key: '[', bubbles: true, cancelable: true }));
+      return location.hash === '#/level/transistor/principle/model' && !!document.querySelector('#lvv:not([hidden]) .lvstrip .lvon[data-lv="principle"]'); }, null, { timeout: 30000, polling: 1500 })
+      .catch(() => problems.push(tag + ': [ from Intuition\'s toy does not move one level down to Principle, the model kept'));
+    await rp.close(); }
 }

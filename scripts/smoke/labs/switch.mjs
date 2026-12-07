@@ -36,4 +36,10 @@ export default async ({ fp, adr, inDo, playLab, problems, tag }) => {
     if (!f.querySelector('.slip')) { const n = f.querySelector('[data-sign]'), b = f.querySelector('[data-swfront-keep]'); if (n && !n.value) n.value = 'Smoke'; if (b) b.click(); return false; }
     return !!f.querySelector('.tswqfig .ring') && !!f.querySelector('.tswqfig .pt.mine'); }, null, { timeout: 30000, polling: 1000 })
     .catch(() => problems.push(tag + ': keeping a switch on the 60 mV front does not ring it with its slip'));
+  /* the level strip on the lab's frame (#876, #1009): Engineering lit, every level a link (the transistor's row is
+     whole), and holding the model the strip leads down to Intuition's toy in the level view */
+  await fp.goto(adr('#/do/transistor?lv=engineering.model'));
+  await fp.waitForFunction(() => { const h = document.querySelector('section.f2:not([hidden]) > .lvhost:not([hidden])'), i = h && h.querySelector('a[data-lv="intuition"]');
+    return !!document.querySelector('.player[data-ch="transistor"]') && !!h && !!h.querySelector('.lvon[data-lv="engineering"]') && !h.querySelector('.lvopen') && !!i && i.getAttribute('href') === '#/level/transistor/intuition/model'; }, null, { timeout: 60000, polling: 1000 })
+    .catch(() => problems.push(tag + ': the lab on its frame shows no strip with Engineering lit, every level a link and Intuition\'s model one step down'));
 };

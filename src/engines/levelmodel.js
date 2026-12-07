@@ -1,18 +1,24 @@
-/* The transistor at the three levels drawn here (#876, docs/ONE-WORLD.md §4): pure functions, no DOM, each at its
-   level's fidelity. The other two levels already live elsewhere: Intuition at the dive's switch, Engineering in
-   Invent a transistor (the switch engine). Tests: tests/levels.test.mjs.
+/* The transistor at the levels the level view draws (#876, #1009, docs/ONE-WORLD.md §4): pure functions, no DOM, each
+   at its level's fidelity, so the open port could ask them too. Drawn by src/v2/levels/view.js; Intuition's looks,
+   concept and mechanism stay at the dive's switch, Engineering in Invent a transistor (the switch engine). Tests:
+   tests/levels.test.mjs (Principle, Exact, Ensemble, the climb), tests/levelmodel.test.mjs (Intuition's toy).
 
    principle(vg, T)          closed forms only: a barrier the gate lowers, tenfold current for every (kT/q)·ln 10 of
                              gate voltage (the lab's swingLimit, src/engines/switch.js)
-   exactOf(D, c, T, W, L)    a run of ngspice 42 on SkyWater's sky130_fd_pr models, made ahead (D: sky130.json beside
-                             this file, thinned from the prototype's runs on claude/proto-876, its source in facts.json
+   intuition(V, L)           a toy, larger than life, its numbers rough (the view marks each ~): the same hill, the gate's
+                             grip on it weaker and the drain's pull stronger as the channel shortens, electrons tunnelling
+                             through a hill a few nanometres thin; how many tenfolds part off from on, and how fast and
+                             how dear a switch is against where you began (TOY.ref). Its own numbers only: never read by
+                             another level (CLAUDE.md, Levels × parts)
+   exactOf(D, c, T, W, L)    a run of ngspice 42 on SkyWater's sky130_fd_pr models, made ahead (D: src/v2/levels/sky130.json,
+                             thinned from the prototype's runs on claude/proto-876, its source in facts.json
                              sky130-nfet-ngspice): looked up, never simulated here, as the view says
    ensemble(D, o)            a chip's worth of copies, each a little different, the worst deciding: CHIPS seeded chips,
                              each one's worst copy drawn exactly from P(max ≤ x) = Φ(x)^N; the spread from ngspice's
                              300 mismatch copies (facts.json sky130-nfet-mismatch); chip to chip, the corners taken as
                              three spreads out; wear, years to the power 0.2 with a size that is a guess (marked so)
    climb verdicts for a switch: verdictsOf(spec), read in order by src/engines/levels.js climb */
-import { swingLimit, switchOf, K_B, DECADES, START } from '../../engines/switch.js';
+import { swingLimit, switchOf, K_B, DECADES, START } from './switch.js';
 
 /* ---------- Principle ---------- */
 export const BARRIER = 0.6;   /* eV: the hill at 0 V, the drawing's height (a principle has no chip's numbers) */
@@ -20,6 +26,43 @@ export function principle(vg, T) {
   const S = swingLimit(T), kT = K_B * T, decades = (vg * 1000) / S;
   return { S, kT, decades, ratio: Math.pow(10, decades), top: Math.max(0, BARRIER - vg) };
 }
+
+/* ---------- Intuition: a toy, rough and larger than life ----------
+   Every figure here is chosen to be read, not measured: a picture of why short channels leak, never a device.
+     reach    nm: how far the drain's field reaches under the gate. The gate's grip on the hill is 1 − e^(−L/reach),
+              the drain's pull e^(−L/reach) times half its voltage: a long channel is all gate, a short one shares it
+     hill     eV: the hill with the gate at 0 V
+     tenfold  eV: the energy for each tenfold of electrons over it at room temperature, rounded (Principle's law, ~60 mV)
+     tunnel   eV per nm: a hill thinner than a few nanometres is gone through, not over; it counts no higher than this
+              times the length
+     ref      where you begin: speed and energy are said against it, never in units
+   The current is the hill's crossing, smoothed into a straight climb once the hill is gone; a switch's speed is that
+   current over the charge it moves (the next gate, as long as this one, to the same voltage), its energy that charge
+   times the voltage. The challenge (TOY_GOAL) is the model's to judge: twice as fast as where you began, still apart
+   by DECADES tenfolds (the switch engine's clean switch), at the least energy you can (#668: a dial counts for nothing) */
+export const TOY = { reach: 10, hill: 0.4, tenfold: 0.06, tunnel: 0.05, ref: { V: 0.8, L: 30 } };
+export const TOY_RANGE = { V: [0.3, 1.2], L: [3, 50] };
+const smooth = x => TOY.tenfold * Math.log10(1 + Math.pow(10, x / TOY.tenfold));
+function toyOf(V, L) {
+  const e = Math.exp(-L / TOY.reach), grip = 1 - e, pull = 0.5 * V * e;
+  const over = TOY.hill - pull, through = TOY.tunnel * L, hill = Math.max(0, Math.min(over, through));
+  const at = vg => smooth(grip * vg - hill), on = at(V), off = at(0);
+  return { grip, pull, hill, top: Math.max(0, over), tunnels: through < over, at, on, off, speed: on / (L * V), energy: L * V * V };
+}
+const REF = toyOf(TOY.ref.V, TOY.ref.L);
+/* the toy at voltage V (the gate's and the drain's, on) and channel length L in nm: { grip, pull (eV the drain lowers
+   the hill by), top (eV, the hill off as drawn), hill (eV, as the electrons meet it: no higher than tunnelling
+   allows), tunnels (thin enough to go through), swing (mV a tenfold, rough), tens (tenfolds
+   between off and on), dead (under one: no switch), speed and energy (times the start's), curve (log10 of the current
+   at 41 gate voltages from 0 to V, against the start's on), logOff, logOn } */
+export function intuition(V, L) {
+  const r = toyOf(V, L), lg = x => Math.log10(Math.max(x, 1e-30) / REF.on);
+  const tens = Math.log10(r.on / r.off);
+  return { grip: r.grip, pull: r.pull, top: r.top, hill: r.hill, tunnels: r.tunnels, swing: TOY.tenfold * 1000 / r.grip, tens, dead: tens < 1,
+    speed: r.speed / REF.speed, energy: r.energy / REF.energy, curve: Array.from({ length: 41 }, (_, i) => lg(r.at(V * i / 40))), logOff: lg(r.off), logOn: lg(r.on) };
+}
+export const TOY_GOAL = { speed: 2, tens: DECADES };
+export const toyPasses = (V, L) => { const r = intuition(V, L); return r.speed >= TOY_GOAL.speed && r.tens >= TOY_GOAL.tens; };
 
 /* ---------- Exact ---------- */
 export const runKey = (c, T, W, L) => c + '|' + T + '|' + W + '|' + L;
