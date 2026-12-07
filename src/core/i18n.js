@@ -81,7 +81,7 @@ export const AREAS = {
   hold: ['hd'],
   stack: ['sk'],
   studio: ['sd'],
-  /* parts acting together, the Ensemble view (#/together/<level>, src/v2/together/, #849) and its portal from the dive */
+  /* parts acting together (#849) */
   together: ['tg'],
   /* a card for each core question (#/q/<id>, src/v2/qcard.js), loaded when a card first opens */
   cards: ['qc'],

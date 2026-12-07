@@ -50,9 +50,7 @@ export function wireBar(mapBtn, hereAddr, partsOf) {
   mapBtn.title = t('loop.mapOut'); mapBtn.setAttribute('aria-label', t('loop.mapOut'));
   mapBtn.addEventListener('click', e => { if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || !F.m) return; const to = F.m.mapOf(hereAddr());
     if (partsOf(location.hash)[0] === 'log') return; e.preventDefault(); V.nextMove = 'out'; location.hash = to; });
-  /* the main thread (#852, src/v2/thread.js), beside where you are: its marks need the turns' engines, so it is fetched
-     once the first page's idle preload has started (data-preload), never with that page, and in an idle moment on any
-     other view; with the preload off (a connection that saves data) it waits until you leave the first page */
+  /* the main thread (#852, src/v2/thread.js): fetched once the first page's idle preload has started, never with it */
   const th = document.getElementById('thread'); if (!th) return;
   let asked = false, mo = null;
   const first = () => { const p = partsOf(location.hash)[0]; return !p || p === 'hold' || p === 'home'; };

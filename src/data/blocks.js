@@ -36,7 +36,7 @@ export const BLOCKS = [
   { id: 'voter', in: ['bit', 'bit', 'bit'], out: ['bit'], forms: ['software', 'circuit'], need: 'safety' },
   { id: 'parity', in: ['word'], out: ['bit'], forms: ['software', 'circuit'], need: 'check' },
   { id: 'core', in: ['word'], out: ['word'], forms: ['circuit'], need: 'core', runs: true, stock: true },
-  /* a sensing circuit made for one new target (#983): never bought, and only a circuit senses */
+  /* made for one new target, only as a circuit (#983) */
   { id: 'probe', in: ['signal'], out: ['word'], forms: ['circuit'], lab: 'analog' }
 ];
 export const blockOf = id => BLOCKS.find(b => b.id === id) || null;
@@ -60,7 +60,7 @@ export const NEEDS = [
     parts: [{ id: 'ant', block: 'sensor', work: 2 }, { id: 'find', block: 'learner', work: 20 }, { id: 'mix', block: 'adder', work: 10 }, { id: 'clock', block: 'counter', work: 1 }, { id: 'ctl', block: 'core', work: 3 }],
     wires: [['world', 'ant.in0'], ['world', 'clock.in0'], ['ant.out0', 'find.in0'], ['ant.out0', 'mix.in0'], ['find.out0', 'mix.in1'], ['mix.out0', 'ctl.in0']],
     change: ['find', 'mix'], exact: ['mix'] },
-  /* a test for a new outbreak (#983): its probe must be made, its reader learn again; what counts is a try within a week */
+  /* a test for a new outbreak (#983): a try within a week counts */
   { id: 'outbreak', env: 'phone', activity: 'rare',
     parts: [{ id: 'probe', block: 'probe', work: 4 }, { id: 'read', block: 'learner', work: 12 }, { id: 'mem', block: 'memory', work: 2 }, { id: 'ctl', block: 'core', work: 2 }],
     wires: [['world', 'probe.in0'], ['probe.out0', 'read.in0'], ['read.out0', 'mem.in0'], ['mem.out0', 'ctl.in0']],

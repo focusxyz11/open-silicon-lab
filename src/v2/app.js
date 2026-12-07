@@ -11,7 +11,7 @@
    Routes: #/ (Hold, the first page: src/v2/hold.js; #/hold/<block> and #/hold/years/<year> where its camera is), #/blueprint (the blueprint: src/v2/blueprint.js), #/stations (the station map: src/v2/stations.js), #/island (the island), #/place/<id>, #/place/datacentre/<level>, #/chip/<row>/build (inside a chip, layer by layer: the dive's levels as made),
    #/board (one board, with a story that drives it), #/dive/<depth>[/<world>] (the dive), #/line/<step> (the factory),
    #/studio/<level>, #/bench/<level>[/<challenge>] (the studio), #/do/<challenge>, #/ask/<thread>/<depth>, #/on/<lens|do>/<address> (a face open), #/supply, #/log, #/build,
-   #/ecosystem, #/together/<level> (parts acting together: src/v2/together/). Words are read with t(). */
+   #/ecosystem, #/together/<level>. Words are read with t(). */
 import { still, theme } from '../core/ui.js';
 import { t, needWords, needAllWords, lang, langName, LANGS } from '../core/i18n.js';
 import { needStyles } from '../core/styles.js';

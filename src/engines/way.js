@@ -77,8 +77,7 @@ export function whereOf(hash) {
   if (k === 'chip') { const row = Math.min(DIVE_LEVELS.length - 1, Math.max(0, +p[1] || 0)), level = DIVE_LEVELS[row], made = twinOf(level).made;
     return cell('chip', 'fab', level, 'make', { row, build: true, step: made[made.length - 1] }); }
   if (k === 'stack') { const s = p[1] === 'field' ? null : FACE.test(p[1]) ? p[1] : 'use'; return cell('stack', null, s && p[p[1] === s ? 2 : 1], s); }
-  /* parts acting together (#849): the Ensemble level of a level of the dive, many over time; it stands outside the
-     chip's life (no stage), as the level view does, and keeps the dive's level as its rung */
+  /* parts acting together (#849): the dive's level, many over time; no stage */
   if (k === 'together') return cell('together', null, ENSEMBLE_AT.includes(p[1]) ? p[1] : ENSEMBLE_AT[0], null);
   if (k === 'board') return cell('board', 'datacentre', 'board');
   if (k === 'supply') return cell('supply', 'port', 'ship');
@@ -187,23 +186,12 @@ export function alongStep(where, dir) {
 }
 /* out and up from the dive's chip, onto your stack: its machine (then its mind, docs/PATH.md) */
 export const riseOf = W => (W && W.view === 'dive' && W.level === 'chip' && W.stage === 'use' ? '#/stack/machine' : null);
-/* Parts acting together (#849, docs/TOGETHER.md): the third core visual system, the Ensemble level of the grid
-   (docs/ONE-WORLD.md §4). The dive's levels it draws so far, and the portal to it from the dive at the level you
-   stopped (src/v2/together/portal.js, mounted by the frame): the same level, many of its parts acting together over
-   time. Null anywhere else: above the block, the chip as made, any other view */
+/* Parts acting together (#849, docs/TOGETHER.md): the dive's levels it draws, the portal to it and back */
 export const ENSEMBLE_AT = ['block', 'atom'];
 export const ensembleOf = W => (W && W.view === 'dive' && W.stage === 'use' && ENSEMBLE_AT.includes(W.level) ? '#/together/' + W.level : null);
-/* and back: the same level, one at a time, in the dive */
 export const diveOfEnsemble = W => (W && W.view === 'together' && W.level ? '#/dive/' + W.level : null);
-/* The Level move (#1008, docs/ONE-WORLD.md §3 and §4): the same thing and the part you hold, at another level of the
-   grid. In this file "level" means scale (levelOfStep, DIVE_LEVELS), so the grid's levels are called fidelities here.
-   The grid itself is not imported (the first page loads this file, and the grid's data loads after idle): the view
-   passes in its own small table, the row of the thing it holds ({ <fidelity>: { <part>: address or null } }) and the
-   fidelities in the order an idea climbs them.
-     gridMoves(held, row, order)    { down, up }: the cell one fidelity down and one up with the same part
-                                    ({ level, part, address }), or null where there is none or nothing shows it yet;
-                                    null where the view holds no cell of the grid, so nothing changes there
-     GRID_KEYS                      the keys that take it: [ one fidelity down, ] one up (the strip's ‹ ›) */
+/* The Level move (#1008, docs/ONE-WORLD.md §4): the cell one fidelity down and up with the part held, from the row
+   the view passes in (the grid is not imported: the first page loads this file); keys [ and ] */
 export const GRID_KEYS = { '[': -1, ']': 1 };
 export function gridMoves(held, row, order) {
   if (!held || !row || !order || !row[held.level] || !order.includes(held.level)) return null;
