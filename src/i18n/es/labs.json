@@ -1,0 +1,16 @@
+{
+ "ar.known.cpu": "El procesador de hoy",
+ "ar.known.gpu": "El chip gráfico",
+ "ar.known.asic": "Un chip a medida",
+ "ar.known.tpu": "Un chip tensorial",
+ "ar.known.wafer": "Un chip a escala de oblea",
+ "ar.known.photonic": "Un procesador fotónico",
+ "ar.known.neuro": "Un sistema neuromórfico",
+ "ar.known.cim": "Un chip de cómputo en memoria",
+ "ar.known.living": "Un ordenador de neuronas vivas",
+ "ar.known.reversible": "Un chip de prueba reversible",
+ "ar.known.lpu": "Una unidad de procesamiento de lenguaje",
+ "ar.known.hc1": "Un modelo cableado en un chip",
+ "ar.st.product": "en productos",
+ "ar.st.lab": "mostrado en un laboratorio"
+}

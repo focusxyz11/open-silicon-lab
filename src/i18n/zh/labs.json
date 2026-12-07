@@ -1,0 +1,16 @@
+{
+ "ar.known.cpu": "今天的处理器",
+ "ar.known.gpu": "图形芯片",
+ "ar.known.asic": "定制芯片",
+ "ar.known.tpu": "张量芯片",
+ "ar.known.wafer": "晶圆级芯片",
+ "ar.known.photonic": "光子处理器",
+ "ar.known.neuro": "类脑系统",
+ "ar.known.cim": "存内计算芯片",
+ "ar.known.living": "活体神经元计算机",
+ "ar.known.reversible": "可逆测试芯片",
+ "ar.known.lpu": "语言处理单元",
+ "ar.known.hc1": "把模型固化进芯片",
+ "ar.st.product": "已进入产品",
+ "ar.st.lab": "已在实验室中展示"
+}
