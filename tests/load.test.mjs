@@ -76,3 +76,17 @@ test('the first page leaves what it does not draw before its preload to come aft
   for (const f of ['src/v2/field.js', 'src/data/build.js', 'src/data/worlds.js']) assert.ok(!mods.includes(f), f + ' is imported by the first page (from ' + rel(R.get(resolve(ROOT, f)) || '') + ')');
   for (const f of ['src/v2/field.js', 'src/data/build.js']) assert.ok(pre.has(f), f + ' no longer comes with what is beyond the first page');
 });
+
+test('the first page leaves the machines\' blocks to Your machine\'s first draw (#1056)', () => {
+  /* the blocks and the fabrics (src/data/blocks.js, liquid.js) come with the plate (src/v2/holdmachine.js, asked for by
+     src/v2/holdplates.js at its first draw); the loop counts each need's challenge from src/data/goals.js alone */
+  const R = reach('src/main2.js'), mods = [...R.keys()].map(rel);
+  for (const f of ['src/data/blocks.js', 'src/data/liquid.js', 'src/v2/holdmachine.js']) assert.ok(!mods.includes(f), f + ' is imported by the first page (from ' + rel(R.get(resolve(ROOT, f)) || '') + ')');
+  assert.ok(mods.includes('src/data/goals.js'), 'the loop reads the needs\' challenges from src/data/goals.js');
+  assert.match(readFileSync(resolve(ROOT, 'src/v2/holdplates.js'), 'utf8'), /import\('\.\/holdmachine\.js'\)/);
+  const M = [...reach('src/v2/holdmachine.js').keys()].map(rel);
+  for (const f of ['src/data/blocks.js', 'src/data/liquid.js']) assert.ok(M.includes(f), 'the plate brings ' + f);
+  /* the idle preload is unchanged: what is beyond the first page still brings the blocks and the fabrics */
+  const pre = new Set([...reach('src/v2/beyond.js').keys()].map(rel));
+  for (const f of ['src/data/blocks.js', 'src/data/liquid.js']) assert.ok(pre.has(f), f + ' no longer comes with what is beyond the first page');
+});
