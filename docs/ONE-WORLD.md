@@ -292,7 +292,7 @@ that have no part in their own path (the dive's switch, Invent a transistor), an
 picture, clear of where you are and the side panel; on a phone `docs/PHONE.md` says where.
 
 The cells no view drew are drawn by **the level view**, `#/level/<thing>/<level>/<part>` (`src/v2/glue/levels.js`,
-`src/v2/levels/`): the object in the middle with the strip on it, the five parts beside it (the part in the address),
+`src/v2/levels/`; its models an engine, `src/engines/levelmodel.js`, #1009): the object in the middle with the strip on it, the five parts beside it (the part in the address),
 what you set and the readouts at the level's fidelity, and *Your switch climbs*: your kept switch (or today's fin)
 against the five judges in order (`climb`), each stop opening that level's concept, an idea with no real kit stopping
 honestly at *Engineering*. What you set carries between the levels that share it (the temperature, the size), each at
@@ -301,8 +301,14 @@ its own fidelity. For the transistor:
   (kT/q)·ln 10, the closed form; you set the gate voltage and the temperature. Computed by the switch engine's
   `swingLimit`. Hold's card 01 (the leak, a cross-section) is its neighbour (`NEAR` in `src/data/levels.js`), not a
   cell: it mixes goals.
-- *Intuition* and *Engineering* stay where they were: the dive's switch and Invent a transistor. *Intuition*'s model (a
-  toy with rough counts) and what you set there (voltage and the channel's length) are still open.
+- *Intuition*'s looks, concept and mechanism stay at the dive's switch, and *Engineering* in Invent a transistor.
+  *Intuition*'s model and what you set there are the level view's toy (#1009, `intuition` in
+  `src/engines/levelmodel.js`): the same hill, larger than life, the gate's grip on it weaker and the drain's pull
+  stronger as the channel shortens, a hill a few nanometres thin gone through; you set the voltage and the channel's
+  length (in nanometres, its own dials, not Exact's). Every figure is rough and marked ~ (tenfolds between off and on,
+  speed and energy against where you began), it is marked *Idea drawn*, and no other level reads it. Its challenge
+  comes first: twice as fast as where you began, still off by four tenfolds, at the least energy you can, judged by the
+  toy.
 - *Exact*: SkyWater's 130 nm kit, its `sky130_fd_pr__nfet_01v8` models run in ngspice 42 ahead of time (the prototype's
   runs, thinned to `src/v2/levels/sky130.json`; facts `sky130-nfet-ngspice`, `sky130-nfet-mismatch`). ngspice is not
   installed here nor in CI, so the curves are looked up, and the view says so; marked *Real numbers*. You set width,

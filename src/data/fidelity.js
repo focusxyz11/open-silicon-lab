@@ -287,9 +287,10 @@ export const EFFECTS = { 'shape.stack': C('tiers') };
    level: Principle the closed form, (kT/q)·ln 10 (the switch engine's swingLimit); Exact SkyWater's own models run in
    ngspice ahead of time and looked up (a real tool's figures, sourced; not run here, so never checked here); Ensemble
    an idea drawn, however much it computes: its wear is a guess and its chip-to-chip spread an assumption (the corners
-   three spreads out), with the copy-to-copy spread from ngspice beside them */
+   three spreads out), with the copy-to-copy spread from ngspice beside them; Intuition's model and what you set there
+   (#1009) an idea drawn: a toy larger than life, its figures chosen to be read (src/engines/levelmodel.js TOY) */
 export const GRID = {
-  transistor: { principle: C('switch'), exact: { f: 'figures', fact: 'sky130-nfet-ngspice' }, ensemble: { f: 'idea', fact: 'sky130-nfet-mismatch' } },
+  transistor: { principle: C('switch'), intuition: IDEA, exact: { f: 'figures', fact: 'sky130-nfet-ngspice' }, ensemble: { f: 'idea', fact: 'sky130-nfet-mismatch' } },
   /* the factory (#895, src/v2/fab5/view.js): Principle the closed form, yield to the power of the steps (fabloop);
      Intuition an idea drawn, larger than life, however much the printing engine (litho) sets its light; Engineering the
      line's factory physics (fab: queues, the bottleneck, its times per visit chosen to land on the industry's cycle

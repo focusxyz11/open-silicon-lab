@@ -42,10 +42,11 @@ test('the transistor and the fab: every level holds the same five parts, each an
       for (const p of PART_IDS) { const a = CELLS[x][l][p]; assert.ok(a === null || (typeof a === 'string' && a.startsWith('#/')), x + '/' + l + '/' + p + ': ' + a); }
     }
   }
-  /* a cell with no place says so: the fab's row is drawn at every level (#895); the transistor's row is drawn at
-     every level but Intuition's model and what you set there (#876) */
+  /* a cell with no place says so: the fab's row is drawn at every level (#895); the transistor's row is whole since
+     Intuition's model and what you set there are the level view's toy (#876, #1009) */
   assert.deepEqual(LEVEL_IDS.flatMap(l => PART_IDS.filter(p => cellOf('fab', l, p).open).map(p => l + '.' + p)), []);
-  assert.deepEqual(LEVEL_IDS.flatMap(l => PART_IDS.filter(p => cellOf('transistor', l, p).open).map(p => l + '.' + p)), ['intuition.model', 'intuition.set']);
+  assert.deepEqual(LEVEL_IDS.flatMap(l => PART_IDS.filter(p => cellOf('transistor', l, p).open).map(p => l + '.' + p)), []);
+  assert.equal(cellOf('transistor', 'intuition', 'model').address, '#/level/transistor/intuition/model');
   assert.equal(cellOf('transistor', 'engineering', 'model').address, '#/do/transistor');
   assert.equal(cellOf('transistor', 'engineering', 'model').open, false);
 });
@@ -165,9 +166,9 @@ test('a view near a level is real, and no cell of the grid', () => {
   for (const x of THING_IDS) for (const list of Object.values(NEAR[x] || {})) for (const a of list.filter(a => a.startsWith('#/stack/'))) assert.ok(RUNGS.includes(whereOf(a).level), a + ': no rung');
 });
 
-/* the three levels the level view draws (#876, src/v2/levels/model.js): each at its own fidelity, and they agree in
-   direction where they should (Principle's floor under Exact's swing) */
-import * as LM from '../src/v2/levels/model.js';
+/* three levels the level view draws (#876, src/engines/levelmodel.js; Intuition's toy: tests/levelmodel.test.mjs):
+   each at its own fidelity, and they agree in direction where they should (Principle's floor under Exact's swing) */
+import * as LM from '../src/engines/levelmodel.js';
 import { swingLimit } from '../src/engines/switch.js';
 const SKY = JSON.parse(readFileSync(new URL('../src/v2/levels/sky130.json', import.meta.url), 'utf8'));
 const FACT = Object.fromEntries(JSON.parse(readFileSync(new URL('../src/data/facts.json', import.meta.url), 'utf8')).facts.map(f => [f.id, f]));

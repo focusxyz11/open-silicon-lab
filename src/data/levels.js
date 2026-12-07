@@ -62,9 +62,10 @@ export const CELLS = {
        electrons with heat hopping over, tenfold current for every ~60 mV as a closed form, the gate's voltage and the
        temperature set. Hold's card 01 (the leak) draws a cross-section near it: Principle's neighbour (NEAR) */
     principle: { looks: '#/level/transistor/principle/looks', concept: '#/level/transistor/principle/concept', mechanism: '#/level/transistor/principle/mechanism', model: '#/level/transistor/principle/model', set: '#/level/transistor/principle/set' },
-    /* the dive's switch: the device larger than life, how the channel opens. No toy simulation with rough counts and
-       no dial of voltage or length there yet */
-    intuition: { looks: '#/dive/switch', concept: '#/dive/switch', mechanism: '#/dive/switch', model: null, set: null },
+    /* the dive's switch: the device larger than life, how the channel opens; its model and what you set are the level
+       view's toy (#1009, src/engines/levelmodel.js intuition): the hill the gate and the drain share, rough figures
+       marked ~, the voltage and the channel's length set */
+    intuition: { looks: '#/dive/switch', concept: '#/dive/switch', mechanism: '#/dive/switch', model: '#/level/transistor/intuition/model', set: '#/level/transistor/intuition/set' },
     /* Invent a transistor (#329): the device beside its curves, the switch engine, material, shape, way and voltage */
     engineering: { looks: '#/do/transistor', concept: '#/do/transistor', mechanism: '#/do/transistor', model: '#/do/transistor', set: '#/do/transistor' },
     /* the level view: SkyWater's 130 nm kit run ahead in ngspice 42 (ngspice does not run here: looked up, and said
