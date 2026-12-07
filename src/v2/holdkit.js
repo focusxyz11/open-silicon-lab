@@ -5,7 +5,7 @@
 import { esc } from '../core/esc.js';
 import { facts } from '../core/facts.js';
 import { t, locale, hasWords, fmtWords } from '../core/i18n.js';
-import { ARR, CHALS, COST, COSTSRC, D2011, D71, D94, DGAR, DWALL, ERAS, FDIV, FORMS, FRONTS, GEN, HOLD_KEY, LOOP, MOMENTS, NAMED_ONLY, NEEDS, RETIRED, costAt, dAt, heldDone, nodeAt, upTo, yearShown } from '../data/hold.js';
+import { ARR, CHALS, COST, COSTSRC, D2011, D71, D94, DGAR, DWALL, ERAS, FDIV, FORMS, FRONTS, GEN, HOLD_KEY, LOOP, MOMENTS, NAMED_ONLY, NEED_IDS, RETIRED, costAt, dAt, heldDone, nodeAt, upTo, yearShown } from '../data/hold.js';
 import { figVars, money } from './figures.js';
 
 /* the page's words (hd.*, src/i18n/<lang>/hold.json, with the figures it shares with the blueprint, src/v2/figures.js)
@@ -54,7 +54,7 @@ export function restore() { let o = null; try { o = JSON.parse(localStorage.getI
   const pick = (v, ok) => Object.fromEntries(Object.keys(obj(v)).filter(ok).map(k => [k, 1]));
   S.first = o.first ? 1 : 0; S.done = heldDone(o); S.past = pick(o.done, k => RETIRED.includes(k)); S.tried = pick(o.tried, k => ['switch', 'memory', 'power', 'cost'].includes(k));
   S.eraSeen = pick(o.eraSeen, k => +k >= 0 && +k < ERAS.length); S.arrSeen = pick(o.arrSeen, k => ARR.some(a => a[0] === k));
-  S.need = Math.round(num(o.need, 0, NEEDS.length - 1, 0)); S.forms = Object.fromEntries(Object.entries(obj(o.forms)).filter(([k, v]) => k.length < 40 && FORMS.includes(v)));
+  S.need = Math.round(num(o.need, 0, NEED_IDS.length - 1, 0)); S.forms = Object.fromEntries(Object.entries(obj(o.forms)).filter(([k, v]) => k.length < 40 && FORMS.includes(v)));
   S.place = LOOP.some(l => l[1] === o.place) ? o.place : null; S.kept = o.kept === true; S.agent = o.agent && Number.isFinite(o.agent.n) ? { n: o.agent.n, ok: !!o.agent.ok } : null;
   const q = obj(o.cq);
   S.leak = num(o.leak, 0, 330, 0); S.dist = Math.round(num(o.dist, 0, 2, 0)); S.price = o.price === 1 ? 1 : 0;

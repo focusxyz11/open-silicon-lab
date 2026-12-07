@@ -6,8 +6,6 @@
    from src/i18n/<lang>/hold.json (hd.*). Designed with Claude Fable 5.2 (the Hold prototype, 22 November 2026) and
    brought into the lab with Claude Opus 5.5. */
 import { FIG } from './figures.js';
-import { NEEDS as ALL_NEEDS, BLOCKS, SOFTWARE_COST } from './blocks.js';
-import { LIQUIDS, FALLBACK } from './liquid.js';
 
 /* ---- the count: doublings from one transistor ---- */
 export const D71 = Math.log2(2300);              /* transistor-trend: 2,300 in 1971, doubling about every two years */
@@ -117,14 +115,9 @@ export const ARR = [['classic', null, ['energy-moving-data'], '#/dive/block'], [
 /* how far a number travels in each arrangement (in the drawings' units) */
 export const TRIP = { classic: 3, stack: 1, cim: 0, light: 2, spikes: 0 };
 
-/* ---- the next machine: three of the lab's needs, read from src/data/blocks.js (each part: its id, its block, its share
-   of the work per answer; the parts that must stay changeable; the wires between parts, as indexes). Software and a
-   liquid fabric cost what the machines' engine counts against a circuit made for the job (SOFTWARE_COST, asic-vs-cpu;
-   the FPGA's energy in src/data/liquid.js, fpga-asic-gap); their words are machines.need.* (shared.json) ---- */
-export const NEEDS = ['hearing', 'wildfire', 'rover'].map(id => { const n = ALL_NEEDS.find(x => x.id === id), ids = n.parts.map(p => p.id), at = e => ids.indexOf(e.split('.')[0]);
-  return { id, parts: n.parts.map(p => [p.id, p.block, p.work]), change: n.change, wires: n.wires.map(([a, b]) => [at(a), at(b)]).filter(([a, b]) => a >= 0 && b >= 0) }; });
-export const STOCK = BLOCKS.filter(b => b.stock).map(b => b.id), FORMS = ['software', 'circuit', 'liquid'];
-export const FCOST = { software: SOFTWARE_COST, circuit: 1, liquid: LIQUIDS.find(l => l.id === FALLBACK).energy.value };
+/* ---- the next machine: three of the lab's needs and the forms a block can take; the plate reads the needs from
+   src/data/blocks.js when it first draws (src/v2/holdmachine.js, #1056) ---- */
+export const NEED_IDS = ['hearing', 'wildfire', 'rover'], FORMS = ['software', 'circuit', 'liquid'];
 
 /* ---- the island: a chip's life round the loop, and where each is played for real ---- */
 export const LOOP = [['open', 'lab', 500, 150], ['design', 'studio', 850, 310], ['make', 'fab', 850, 690], ['test', 'test', 500, 850], ['ship', 'port', 150, 690], ['use', 'datacentre', 150, 310]];

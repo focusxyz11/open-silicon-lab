@@ -7,7 +7,7 @@ import { w, sw, Q, h, clamp, lerp, ss, mix, rnd, nf, sig, xOf, S, tried, setOut,
 import { money } from './figures.js';
 import { FIG } from '../data/figures.js';
 import { MOMENTS } from '../data/hold.js';
-import { AHEAD, ARR, BEHIND, CHIPS, COST, DWALL, ERAS, FCOST, FORMS, GEN, KNEE, LIGHTS, MOORE65, NEEDS, RUNGS, SERIES, STOCK, TRIP, dAt, formAt, trend, yearAt } from '../data/hold.js';
+import { AHEAD, ARR, BEHIND, CHIPS, COST, DWALL, ERAS, GEN, KNEE, LIGHTS, MOORE65, RUNGS, SERIES, TRIP, dAt, formAt, trend, yearAt } from '../data/hold.js';
 
 /* ================= the plates =================
    Each plate is drawn in a square of 1000 units and carries its own controls (HTML over it, placed in per cent), so
@@ -36,7 +36,7 @@ export const btn = (host, html, pos, fn, cls) => { const b = h('button', 'pbtn '
 export const big = (host, l, tp) => { const e = h('div', 'big'); at(e, l, tp); host.appendChild(e); return e; };
 export const put = (e, html) => { if (e._h !== html) { e._h = html; e.innerHTML = tie(html); } };
 export const path = (c, pts, col, lw, dash) => { c.strokeStyle = col; c.lineWidth = lw; c.setLineDash(dash || []); c.beginPath(); pts.forEach((q, i) => (i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]))); c.stroke(); c.setLineDash([]); };
-const hatch = (c, x, y, ww, hh, step, col, lw) => { c.save(); c.beginPath(); c.rect(x, y, ww, hh); c.clip(); c.strokeStyle = col; c.lineWidth = lw || 1.5; c.beginPath(); for (let q = -hh; q < ww; q += step) { c.moveTo(x + q, y + hh); c.lineTo(x + q + hh, y); } c.stroke(); c.restore(); };
+export const hatch = (c, x, y, ww, hh, step, col, lw) => { c.save(); c.beginPath(); c.rect(x, y, ww, hh); c.clip(); c.strokeStyle = col; c.lineWidth = lw || 1.5; c.beginPath(); for (let q = -hh; q < ww; q += step) { c.moveTo(x + q, y + hh); c.lineTo(x + q + hh, y); } c.stroke(); c.restore(); };
 /* a point a given way along a line of points */
 export function along(pts, f) { let tot = 0; const L = []; for (let i = 1; i < pts.length; i++) { const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); L.push(l); tot += l; }
   let u = ((f % 1) + 1) % 1 * tot; for (let i = 0; i < L.length; i++) { if (u <= L[i]) return [lerp(pts[i][0], pts[i + 1][0], u / L[i]), lerp(pts[i][1], pts[i + 1][1], u / L[i])]; u -= L[i]; } return pts[pts.length - 1]; }
@@ -278,7 +278,7 @@ export const OUTS = {
   arr: () => { const a = ARR[S.arr], id = a[0];
     return '<b>' + (id === 'classic' ? w('arr.classic.t') : t('bp.next.' + id + '.t')) + '</b> ' + (id === 'classic' ? w('arr.classic.d') : t('bp.next.' + id + '.d')) + ' ' + src(...a[2]) + '<br><span class="mono dim">' + w('arr.trip') + '</span> ' + w('trip.' + TRIP[id]) + (a[1] ? ' · <span class="mono dim">' + w('status.' + a[1]) + '</span>' : '') +
       (TRIP[id] ? '' : '<br><span class="ok">' + w('arch.ch.why') + '</span>'); },
-  machine: () => { const m = machNow(); return sw('machines.need.' + m.need.id + '.why') + (m.ok ? '' : '<br><span class="ok">' + w('mach.bad', { part: w('piece.' + m.bad).toLowerCase() }) + '</span>') + (S.agent ? '<br>' + w('tri.gen.done', S.agent) : '') + (S.kept ? ' <b class="ok">' + w('tri.dec.done') + '</b>' : ''); },
+  machine: () => '',
   island: () => (PL.island.out ? PL.island.out() : '')
 };
 export const out = id => setOut(id, OUTS[id]());
@@ -434,49 +434,11 @@ PL.arr = {
     const tr = lbl(host, '', 9, 6, 'wide'); pl.sync = () => { [...sg.children].forEach((b, i) => { b.classList.toggle('on', S.arr === i); }); put(tr, w('arr.trip') + '<b>' + w('trip.' + TRIP[ARR[S.arr][0]]) + '</b>'); }; }
 };
 
-/* ---------------- your machine: pick a need, set each block's form; an agent generates, engines check, you decide ---------------- */
-const formOf = (need, part) => (STOCK.includes(part[1]) ? 'stock' : S.forms[need.id + '.' + part[0]] || 'software');
-function machEnergy(need, get) { let e = 0, tot = 0; for (const p of need.parts) { const f = get(p); e += p[2] * (f === 'stock' ? 1 : FCOST[f]); tot += p[2]; } return e / tot; }
-function machNow() { const need = NEEDS[S.need], bad = need.change.find(id => formOf(need, need.parts.find(p => p[0] === id)) === 'circuit'); return { need, e: machEnergy(need, p => formOf(need, p)), ok: !bad, bad }; }
-export function agent() { const need = NEEDS[S.need], free = need.parts.filter(p => !STOCK.includes(p[1])); let n = 0, ok = 0, best = null;
-  (function rec(i, pick) { if (i === free.length) { n++; const good = !need.change.some(id => pick[id] === 'circuit'); if (!good) return; ok++; const e = machEnergy(need, p => (STOCK.includes(p[1]) ? 'stock' : pick[p[0]])); if (!best || e < best.e) best = { e, pick: { ...pick } }; return; }
-    for (const f of FORMS) { pick[free[i][0]] = f; rec(i + 1, pick); } })(0, {});
-  for (const id in best.pick) S.forms[need.id + '.' + id] = best.pick[id]; S.agent = { n, ok }; }
-/* a phone: the blocks in one row, each name under its block */
-const narrow = () => innerWidth <= 760, tilePos = (need, i) => { const n = need.parts.length, sp = n > 4 ? 172 : 205, x0 = 500 - (n - 1) * sp / 2; return [x0 + i * sp, narrow() ? 360 : 400 + (i % 2 ? 62 : -62)]; };
-PL.machine = {
-  frame: () => [w('s.yours'), sw('machines.need.' + NEEDS[S.need].id + '.t')],
-  paint(c, T) { const need = NEEDS[S.need], ts = need.parts.length > 4 ? 138 : 158;
-    for (const [a, b] of need.wires) { const p = tilePos(need, a), q = tilePos(need, b), pp = p[1] <= q[1] ? [p, [q[0], p[1]], q] : [p, [p[0], q[1]], q]; path(c, pp, K.ink, 3.5); c.fillStyle = K.red; const pt = along(pp, (T * .5 + a * .3) % 1); c.fillRect(pt[0] - 7, pt[1] - 7, 14, 14); }
-    need.parts.forEach((p, i) => { const [cx, cy] = tilePos(need, i), x = cx - ts / 2, y = cy - ts / 2, f = formOf(need, p), bad = need.change.includes(p[0]) && f === 'circuit';
-      c.fillStyle = K.plate; c.fillRect(x, y, ts, ts);
-      if (f === 'stock') hatch(c, x, y, ts, ts, 18, fg(.22), 2);
-      else if (f === 'software') { c.fillStyle = fg(.5); for (let a = 0; a < 6; a++) for (let b = 0; b < 6; b++) c.fillRect(x + 14 + a * (ts - 28) / 5 - 3, y + 14 + b * (ts - 28) / 5 - 3, 6, 6); }
-      else if (f === 'circuit') { c.fillStyle = K.ink; c.fillRect(x, y, ts, ts); c.strokeStyle = K.plate; c.lineWidth = 2.5; c.beginPath(); for (let a = 1; a < 5; a++) { c.moveTo(x + a * ts / 5, y + 12); c.lineTo(x + a * ts / 5, y + ts - 12); } c.stroke(); }
-      else { c.strokeStyle = K.ink; c.lineWidth = 3; c.beginPath(); for (let a = 0; a < 5; a++) { const yy = y + 22 + a * (ts - 44) / 4; for (let xx = 0; xx <= ts - 24; xx += 4) { const py = yy + 7 * Math.sin(xx / 13 + T * 2.2 + a); if (!xx) c.moveTo(x + 12, py); else c.lineTo(x + 12 + xx, py); } } c.stroke(); }
-      c.strokeStyle = bad ? K.red : K.ink; c.lineWidth = bad ? 6 : 3.5; c.strokeRect(x, y, ts, ts);
-      if (need.change.includes(p[0])) { c.fillStyle = K.red; c.beginPath(); c.moveTo(x + ts, y); c.lineTo(x + ts - 34, y); c.lineTo(x + ts, y + 34); c.fill(); } }); },
-  ui(host, pl) { const s = seg(host, NEEDS.map(n => sw('machines.need.' + n.id + '.t')), () => S.need, i => { S.need = i; S.agent = null; S.kept = false; pl.fade = 1; out('machine'); build(); }, [6, 4, 88]);
-    const sub = lbl(host, '', 6, 12.5), tiles = h('div', 'layer on'); host.appendChild(tiles); let tb = [], nw = narrow();
-    const build = () => { tiles.innerHTML = ''; tb = []; const need = NEEDS[S.need], ts = need.parts.length > 4 ? 13.8 : 15.8;
-      /* i18n-ok: styles */ need.parts.forEach((p, i) => { const [cx, cy] = tilePos(need, i), b = h('button', nw ? 'mtile nw' : 'mtile'), bw = nw ? (need.parts.length > 4 ? 17.2 : 20.5) - 1.6 : ts + 6; b.type = 'button'; at(b, cx / 10 - bw / 2, cy / 10 - ts / 2, bw, nw ? ts + 22 : ts + 6.4); b.style.cssText += ';display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;line-height:1.1'; if (nw) b.style.paddingTop = ts + 1.2 + '%';
-        b.innerHTML = '<b style="font-weight:600;font-size:max(11px,.92em);white-space:nowrap"></b><span class="lb" style="position:static;font-size:max(11px,calc(var(--p)*16))"></span>'; if (STOCK.includes(p[1])) b.disabled = true;
-        b.onclick = () => { const k = need.id + '.' + p[0], f = S.forms[k] || 'software'; S.forms[k] = FORMS[(FORMS.indexOf(f) + 1) % FORMS.length]; S.kept = false; out('machine'); }; tiles.appendChild(b); tb.push([b, p]); }); };
-    build();
-    /* i18n-ok: styles */ const tri = h('div', 'tri'); const triAt = () => at(tri, 6, nw ? 63 : 70.5, 88, nw ? 33 : 25); triAt(); tri.style.cssText += ';display:grid;grid-template-columns:1fr 1.15fr 1fr;border:1.5px solid var(--ink);background:var(--plate)'; host.appendChild(tri);
-    /* i18n-ok: styles */ const cell = (k, who) => { const d = h('div'); d.style.cssText = 'padding:5% 6% 4%;border-left:1.5px solid var(--ink);display:flex;flex-direction:column;justify-content:space-between;gap:4px;min-width:0'; d.innerHTML = '<span class="lb" style="position:static;white-space:normal">' + w('tri.' + k) + ' · <span class="red">' + w('tri.' + k + '.who') + '</span></span>'; tri.appendChild(d); return d; };
-    const g = cell('gen'), ck = cell('chk'), dc = cell('dec'); g.style.borderLeft = '0';
-    const gb = h('button', 'pbtn ghost', w('tri.gen.b')); gb.type = 'button'; gb.style.position = 'static'; gb.onclick = () => { agent(); out('machine'); }; g.appendChild(gb);
-    /* i18n-ok: styles */ const en = h('div', 'big'); en.style.cssText = 'position:static;font-size:calc(var(--p)*76)'; ck.appendChild(en);
-    /* i18n-ok: styles */ const kb = h('button', 'pbtn', w('tri.dec.b')); kb.type = 'button'; kb.style.cssText = 'position:static;white-space:normal'; kb.onclick = () => { S.kept = true; changed('kept'); out('machine'); out('island'); }; dc.appendChild(kb);
-    const sg = host.querySelector('.seg');
-    /* i18n-ok: styles */ sub.style.cssText += ';white-space:normal;width:88%';
-    pl.sync = () => { s(); const m = machNow(); put(sub, sw('machines.need.' + m.need.id + '.d'));
-      /* the need's words just under its row of needs, however many lines the row takes */
-      if (host.clientHeight) at(sub, 6, (sg.offsetTop + sg.offsetHeight) / host.clientHeight * 100 + 3); [...sg.children].forEach((b, i) => put(b, sw('machines.need.' + NEEDS[i].id + '.t'))); if (nw !== narrow()) { nw = narrow(); build(); triAt(); } if (tb.length !== m.need.parts.length || tb[0][1] !== m.need.parts[0]) build();
-      tb.forEach(([b, p]) => { const f = formOf(m.need, p); put(b.children[0], w('piece.' + p[0])); put(b.children[1], f === 'stock' ? w('form.stock') : w('form.' + f)); b.children[1].classList.toggle('hot', m.bad === p[0]); });
-      put(en, '×' + (m.e >= 10 ? Math.round(m.e) : m.e.toFixed(1)) + '<small style="font-size:max(11px,calc(var(--p)*15.5))">' + (m.ok ? w('mach.ok') : w('mach.no')) + '</small>'); en.style.color = m.ok ? '' : 'var(--mid)'; kb.disabled = !m.ok || S.kept; put(kb, S.kept ? w('tri.dec.done') : w('tri.dec.b')); }; }
-};
+/* ---------------- your machine: drawn by src/v2/holdmachine.js with the lab's blocks, fetched at the plate's first draw
+   once the idle preload has started, never with the first page (#1056); until then the plate is empty ---------------- */
+let machP = null; const machPls = new Set();
+const machine = () => machP || (machP = import('./holdmachine.js').then(M => { Object.assign(PL.machine, M.plate); OUTS.machine = M.say; out('machine'); for (const q of machPls) { if (q.ui) PL.machine.ui(q.ui, q); q.paint(S.T, 0); } }, () => { machP = null; }));
+PL.machine = { frame: () => [w('s.yours'), ''], paint(c, T, dt, pl) { machPls.add(pl); if (document.documentElement.dataset.preload) machine(); }, ui() {} };
 
 /* ---------------- the loop round the chip: the places a visitor's work here lights (the pads, the board) ---------------- */
 /* a moment counts as seen once the count has gone some way into it */
