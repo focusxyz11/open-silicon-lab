@@ -1,0 +1,59 @@
+name: AI · check after deploy
+
+# When "Test and deploy" finishes on main, screenshot the live site and let a vision model look for breaks.
+# Read-only; files an issue only for a real break.
+on:
+  workflow_run:
+    workflows: ['Test and deploy']
+    branches: [main]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+  issues: write
+
+jobs:
+  look:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Screenshots of the live site
+        run: |
+          sleep 90   # let Pages publish
+          npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+          cat > shots.mjs <<'JS'
+          import { chromium } from 'playwright';
+          const pages = ['', '#/build', '#/ecosystem', '#/do/world', '#/fab/bond'];
+          const b = await chromium.launch();
+          for (const [w, h, scheme] of [[1280, 820, 'dark'], [390, 844, 'light']]) {
+            const p = await b.newPage({ viewport: { width: w, height: h }, colorScheme: scheme });
+            const errors = []; p.on('pageerror', e => errors.push(e.message));
+            for (const path of pages) {
+              await p.goto('https://opensilicon.cc/' + path, { waitUntil: 'networkidle' }).catch(e => errors.push(String(e)));
+              await p.waitForTimeout(2500);
+              await p.screenshot({ path: `shots/${w}-${(path || 'home').replace(/\W+/g, '_')}.png` });
+            }
+            await import('fs').then(fs => fs.writeFileSync(`shots/errors-${w}.txt`, errors.join('\n')));
+          }
+          await b.close();
+          JS
+          mkdir -p shots && node shots.mjs
+      - uses: anthropics/claude-code-action@v1
+        env:
+          GH_TOKEN: ${{ github.token }}
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude_args: --model claude-sonnet-5-5 --max-turns 15 --allowedTools "Read,Glob,Bash(gh issue create:*),Bash(gh issue list:*)"
+          prompt: |
+            The live Open Silicon Lab site was just deployed (commit ${{ github.event.workflow_run.head_sha || github.sha }}).
+            Look at every image in shots/ (1280 dark and 390 light) and read shots/errors-*.txt.
+            Report only real breaks: blank or half-drawn pages, overlapping or cut-off text, content off-screen, console
+            errors, a page that clearly failed to load. Not taste. For each (at most 3), check gh issue list for a
+            duplicate, then open "[Task] Live site: <break>" with labels task and size:small, naming the page, the size
+            and what is wrong. If all is well, open nothing.

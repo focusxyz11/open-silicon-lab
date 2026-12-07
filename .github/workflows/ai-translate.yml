@@ -1,0 +1,34 @@
+name: AI · translate a stable page
+
+# When the owner adds the label `stable` to an issue naming a page, translate that page's English texts into
+# zh, fr and es in one batch and open a pull request (owner's English-first rule, 2 December 2026). Never merges.
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  id-token: write
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  translate:
+    if: github.event.label.name == 'stable' && github.actor == 'focusxyz11'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude_args: --model claude-sonnet-5-5 --max-turns 30 --allowedTools "Read,Glob,Grep,Edit,Write,Bash(git:*),Bash(gh pr create:*),Bash(node:*),Bash(npm run check)"
+          prompt: |
+            The owner marked a page of Open Silicon Lab stable on issue #${{ github.event.issue.number }}
+            ("${{ github.event.issue.title }}"). Read the issue to find which page. Read CLAUDE.md and docs/WORKFLOW.md
+            for the language rule and how words are stored (scripts/words.mjs, scripts/i18n-check.mjs).
+            Translate every English text of that page into zh, fr and es in one go, keeping terms, numbers and units
+            exact and the lab's plain voice. Run `node scripts/i18n-check.mjs` and `npm run check`. Open one pull request
+            from claude/translate-<page> that says "Closes #${{ github.event.issue.number }}". Never merge.

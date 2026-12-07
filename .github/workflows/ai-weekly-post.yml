@@ -1,0 +1,34 @@
+name: AI · this week in the lab
+
+# Sundays: turns the week's merged pull requests into a short post in GitHub Discussions for the community.
+on:
+  schedule:
+    - cron: '19 17 * * 0'   # Sundays, 12:19 pm New York
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+  pull-requests: read
+  discussions: write
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 300
+      - uses: anthropics/claude-code-action@v1
+        env:
+          GH_TOKEN: ${{ github.token }}
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude_args: --model claude-haiku-5-5 --max-turns 12 --allowedTools "Read,Glob,Grep,Bash(git log:*),Bash(gh pr list:*),Bash(gh api graphql:*)"
+          prompt: |
+            Write "This week in Open Silicon Lab, <date range>" from `git log --since="7 days ago"` and the merged PRs
+            (gh pr list --state merged --search "merged:>=<7 days ago>"). For newcomers, not developers: at most five
+            things a visitor can now see or do, each with its lab address (https://opensilicon.cc/#/...), one line on why
+            it matters, and one open question someone could try. No internal jargon (trains, shifts, issue numbers).
+            Post it as a new discussion in the "Announcements" category (find the repository and category ids with
+            gh api graphql; if that category is missing, use "General"). Post once.

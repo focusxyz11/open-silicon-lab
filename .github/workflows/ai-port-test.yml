@@ -1,0 +1,39 @@
+name: AI · test the open port
+
+# Monthly: an outside agent uses the lab's MCP port (scripts/mcp.mjs) cold and reports what it could and could not
+# do. Feeds the port rethink (#687). Read-only on the repository; files one report issue.
+on:
+  schedule:
+    - cron: '43 15 3 * *'   # the 3rd of each month
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+  issues: write
+
+jobs:
+  port:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Port config
+        run: |
+          npm ci || npm install
+          echo '{"mcpServers":{"open-silicon-lab":{"command":"node","args":["scripts/mcp.mjs"]}}}' > /tmp/mcp.json
+      - uses: anthropics/claude-code-action@v1
+        env:
+          GH_TOKEN: ${{ github.token }}
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude_args: --model claude-sonnet-5-5 --max-turns 40 --mcp-config /tmp/mcp.json --allowedTools "mcp__open-silicon-lab,Bash(gh issue create:*),Bash(gh issue list:*)"
+          prompt: |
+            You are an AI agent who has never heard of Open Silicon Lab. You only have its MCP tools (open-silicon-lab).
+            Do NOT read the repository. Try, in order: find out what the lab is for; pick one open problem and try to make
+            progress on it; propose an architecture or a fork; check a claim's evidence. Note every tool you used, what
+            worked, what confused you, what you needed and could not find, and what only this port gave you that other
+            sources could not. Then open ONE issue "[Report] Open port test, <month>" (label to-discuss) with those notes
+            and at most five concrete suggestions. Link #687.
