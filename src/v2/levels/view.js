@@ -82,8 +82,8 @@ const exPath = (D, X) => X.curve.map((l, i) => (i ? 'L' : 'M') + exX(D, D.vg[i])
 const exRun = (D, E, c) => Object.assign(M.exactOf(D, c || E.corner, E.T, E.W, E.L), { w: E.W });
 function exSide(X, x = 630) {
   const row = (y, k, v) => tx(x, y, t(k), 'lvl mut') + tx(x, y + 22, v, 'lvl mono big');
-  return row(70, 'fid.grid.tr.ex.on', sig(X.ion * 1e6) + ' µA/µm') + row(136, 'fid.grid.tr.ex.off', sig(X.ioff * 1e12) + ' pA/µm') +
-    row(202, 'fid.grid.tr.ex.vt', n(X.vt, 3) + ' V') + row(268, 'fid.grid.tr.ex.ss', n(X.ss, 1) + ' mV');
+  return '<g class="lvsideg">' + row(70, 'fid.grid.tr.ex.on', sig(X.ion * 1e6) + ' µA/µm') + row(136, 'fid.grid.tr.ex.off', sig(X.ioff * 1e12) + ' pA/µm') +
+    row(202, 'fid.grid.tr.ex.vt', n(X.vt, 3) + ' V') + row(268, 'fid.grid.tr.ex.ss', n(X.ss, 1) + ' mV') + '</g>';
 }
 const EXD = {
   /* the gate seen from above, to scale: the channel W wide and L long; nothing else of the layout is claimed here */

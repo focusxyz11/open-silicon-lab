@@ -143,5 +143,6 @@ section.f2.f2stage .lvstrip :is(a, .lvopen) { padding: 7px 9px; font-size: 13px;
   .lvside { margin: 8px 10px 16px; padding: 16px 16px 20px; }
   .lvside .lvt { font-size: 22px; }
   /* the drawings scale down whole: their words are drawn larger, so they read at a phone's width */
+  .lvsideg { display: none; }   /* Exact's readouts beside its curve: in the card under it */
   .lvl { font-size: 23px; } .lvl.mut { font-size: 21px; } .lvl.big { font-size: 27px; } .lvl.mono { font-size: 19px; } .lvl.mono.big { font-size: 24px; }
 }
