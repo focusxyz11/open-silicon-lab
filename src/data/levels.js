@@ -43,6 +43,8 @@ export const THING_IDS = THINGS.map(x => x.id);
 
 const none = () => ({ looks: null, concept: null, mechanism: null, model: null, set: null });
 const all = a => ({ looks: a, concept: a, mechanism: a, model: a, set: a });
+/* a level the level view's own address draws, every part (#/level/<thing>/<level>/<part>) */
+const lv = (thing, level) => Object.fromEntries(['looks', 'concept', 'mechanism', 'model', 'set'].map(p => [p, '#/level/' + thing + '/' + level + '/' + p]));
 /* a level of the chip as the dive and Your stack show it (#877): Intuition is the dive (the picture larger than life, a
    lens's toy model with rough figures marked ~ and its control); Engineering is Your stack's rung (the carry's figures,
    in direction and ratio, your recipe set). The other levels draw none of it yet */
@@ -67,16 +69,20 @@ export const CELLS = {
     ensemble: { looks: '#/level/transistor/ensemble/looks', concept: '#/level/transistor/ensemble/concept', mechanism: '#/level/transistor/ensemble/mechanism', model: '#/level/transistor/ensemble/model', set: '#/level/transistor/ensemble/set' }
   },
   fab: {
-    /* none yet: a wafer round one loop of steps, yield to the power of the steps */
-    principle: none(),
-    /* the line (lit 3D that also wants to be a real bay), and inside the scanner: light through a mask */
-    intuition: { looks: '#/line/print', concept: null, mechanism: '#/dive/scanner/made', model: null, set: null },
-    /* a station of your chip's line (#512, #513): the dose and the spread computed by the station engine, the dose set
-       at Print. The line as stations and queues, its bottleneck a wall, is not drawn yet */
-    engineering: { looks: null, concept: null, mechanism: null, model: '#/fab/print', set: '#/fab/print' },
-    /* none yet: a real bay as built, judged by someone who works in a fab */
-    exact: none(),
-    /* none yet: fabs around the world, a new fab ramping up over years */
+    /* the factory at its levels (#895, #/level/fab/<level>/<part>, src/v2/fab5/view.js): Principle, no factory, a wafer
+       round one loop of ten steps, yield each step's to the power of the steps (src/engines/fabloop.js) */
+    principle: lv('fab', 'principle'),
+    /* inside the machine that prints, larger than life: light through a mask, shrunk onto the resist, then the etch;
+       rough figures marked ~. Today's line (a lit 3D bay that also wants to be a real one) and the scanner's own dive
+       are its neighbours (NEAR) */
+    intuition: lv('fab', 'intuition'),
+    /* the line as stations and queues, its bottleneck a wall, the days a layer takes against how full it runs
+       (src/engines/fab.js). A station of your chip's line (#/fab/<step>: the dose and the spread) is its neighbour */
+    engineering: lv('fab', 'engineering'),
+    /* a real line's figures as sourced, nothing computed, and what it cannot claim; waiting for the look of someone
+       who works in a fab */
+    exact: lv('fab', 'exact'),
+    /* none yet: fabs around the world, a new fab ramping up over years, from sourced figures only (#895, left) */
     ensemble: none()
   },
   gate: rung('gate'),
@@ -92,7 +98,7 @@ export const THING_AT = { switch: 'transistor', gate: 'gate', block: 'block', ch
    Principle's closed form; the stack's switch rung as made draws a chip's copies inside an Engineering view */
 export const NEAR = {
   transistor: { principle: ['#/hold/leak'], ensemble: ['#/stack/make/switch'] },
-  fab: {},
+  fab: { intuition: ['#/line/print', '#/dive/scanner/made'], engineering: ['#/fab/print'] },
   gate: {},
   block: {},
   chip: {}

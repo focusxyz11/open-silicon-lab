@@ -1733,6 +1733,8 @@
  "fid.by.fabline": "the factory line's model",
  "fid.by.etch": "the etch engine",
  "fid.by.litho": "the printing engine (light, lens and the finest line they allow)",
+ "fid.by.fabloop": "the fab's loop: each step's yield to the power of the steps",
+ "fid.by.fab": "the line's factory physics (stations, queues and the bottleneck)",
  "fid.by.paradigms": "the engine of new ways to compute",
  "fid.by.mesh": "the light lab's mesh of interferometers, a table of weights carried out in one pass",
  "fid.by.grover": "the quantum search engine",

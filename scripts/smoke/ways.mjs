@@ -230,4 +230,16 @@ export default async function run() {
       return !!document.querySelector('#lvv .lvch.ok'); }, null, { timeout: 30000, polling: 1000 })
       .catch(() => problems.push(tag + ': Ensemble\'s challenge is not met at 1.8 V'));
     await lp.close(); }
+
+  /* the dive is an Intuition view (#877): at the gate the strip stands on the dive with Intuition lit, and Engineering
+     one move away is Your stack's gate, where the exact figures are; a lens's figure there is rough, marked ~ */
+  S.at = 'ways dive level'; { const tag = 'ways dive level', dp = await browser3d.newPage({ viewport: { width: 1280, height: 820 } });
+    dp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await dp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } });
+    await dp.goto(base + 'index.html#/dive/gate');
+    await dp.waitForFunction(() => { if (location.hash.split('?')[0] !== '#/dive/gate') location.hash = '#/dive/gate';
+      const h = document.querySelector('section.f2:not([hidden]) > .lvhost:not([hidden])'), a = h && h.querySelector('a[data-lv="engineering"]');
+      return !!h && !!h.querySelector('.lvon[data-lv="intuition"]') && !!a && /^#\/stack\/gate\?lv=engineering\./.test(a.getAttribute('href')) && !!document.querySelector('#diveui .f2head .fid[data-fid="idea"]'); }, null, { timeout: 120000, polling: 2000 })
+      .catch(() => problems.push(tag + ': the dive\'s gate shows no strip with Intuition lit and Engineering on Your stack\'s gate, or its mark is not an idea drawn'));
+    await dp.close(); }
 }

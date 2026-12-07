@@ -54,7 +54,8 @@ export const ENGINES = {
   latch: 'src/engines/latch.js', sensor: 'src/engines/sensor.js', body: 'src/engines/body.js', emerge: 'src/engines/emerge.js',
   time: 'src/engines/time.js',
   mesh: 'src/engines/mesh.js', settle: 'src/engines/settle.js',
-  generations: 'src/engines/generations.js'
+  generations: 'src/engines/generations.js',
+  fabloop: 'src/engines/fabloop.js', fab: 'src/engines/fab.js'
 };
 
 const C = by => ({ f: 'computed', by });
@@ -287,5 +288,10 @@ export const EFFECTS = { 'shape.stack': C('tiers') };
    an idea drawn, however much it computes: its wear is a guess and its chip-to-chip spread an assumption (the corners
    three spreads out), with the copy-to-copy spread from ngspice beside them */
 export const GRID = {
-  transistor: { principle: C('switch'), exact: { f: 'figures', fact: 'sky130-nfet-ngspice' }, ensemble: { f: 'idea', fact: 'sky130-nfet-mismatch' } }
+  transistor: { principle: C('switch'), exact: { f: 'figures', fact: 'sky130-nfet-ngspice' }, ensemble: { f: 'idea', fact: 'sky130-nfet-mismatch' } },
+  /* the factory (#895, src/v2/fab5/view.js): Principle the closed form, yield to the power of the steps (fabloop);
+     Intuition an idea drawn, larger than life, however much the printing engine (litho) sets its light; Engineering the
+     line's factory physics (fab: queues, the bottleneck, its times per visit chosen to land on the industry's cycle
+     time); Exact a real line's figures as sourced, nothing computed (fab-cycle-time and the facts beside it) */
+  fab: { principle: C('fabloop'), intuition: IDEA, engineering: C('fab'), exact: { f: 'figures', fact: 'fab-cycle-time' } }
 };
