@@ -301,6 +301,7 @@
  "tg.portal.t": 22,
  "tg.lv.block": 9,
  "tg.lv.atom": 9,
+ "tg.lv.switch": 9,
  "tg.opt.random": 12,
  "tg.opt.ring": 12,
  "tg.opt.shared": 14,

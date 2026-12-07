@@ -3735,6 +3735,18 @@
    "verified": "2026-12-04"
   },
   {
+   "id": "pbits-colour-2022",
+   "topic": "pbits",
+   "detail": "Sparse networks of p-bits on FPGAs, updated in parallel by graph colouring: the graph is coloured so that no two connected p-bits share a colour, and all the p-bits of one colour update at once, which samples as one-at-a-time (Gibbs) updating does while letting every colour's p-bits work together. The p-bits were digital (pseudo-random numbers in programmable logic), not stochastic magnets, and their couplings ordinary logic. A refereed paper by Aadit, Grimaldi, Carpentieri, Theogarajan, Martinis, Finocchio and Camsari (Nature Electronics 5, 2022; arXiv:2110.02481).",
+   "kind": "peer",
+   "label": "P-bits that take turns by colour",
+   "source": "Aadit et al. (Nature Electronics)",
+   "status": "new",
+   "url": "https://arxiv.org/abs/2110.02481",
+   "value": "Graph-coloured p-bits update every colour at once and still sample as one-at-a-time updating does, 2022 (digital p-bits on FPGAs)",
+   "verified": "2026-12-07"
+  },
+  {
    "id": "carrier-imec-sfq",
    "topic": "beyond",
    "detail": "imec measured superconducting (Josephson) switching at about 2×10⁻²⁰ J per event, but its figure of about 100 times the efficiency is an initial calculation that leaves out three racks of cryocoolers. The claimed side of superconducting logic as a carrier, its cooling left out.",

@@ -338,4 +338,24 @@ export default async function run() {
       return !!m && +m[1] > 50 && v.querySelectorAll('.tgfansvg .tgh path').length === 100 && !!v.querySelector('.tgch .tgwin'); }, null, { timeout: 90000, polling: 1500 })
       .catch(() => problems.push(tag + ': the rule that leans by value does not agree in most of 100 histories, or is not credited'));
     await gp.close(); }
+
+  /* parts acting together at the switch (#1022): the dive's door at the switch opens p-bits on their graph, a fan of 100
+     histories and the challenge; every p-bit at once (where it opens) rarely finds the biggest cut, by colour at a
+     gentle pull it does, in fewer ticks than the textbook, and is credited */
+  S.at = 'ways together switch'; { const tag = 'ways together switch', sp = await browser3d.newPage({ viewport: { width: 1280, height: 820 } });
+    sp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await sp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-tg-switch-best'); } catch (e) { /* no storage */ } });
+    await sp.goto(base + 'index.html#/dive/switch');
+    await sp.waitForFunction(() => { const d = document.querySelector('section.f2:not([hidden]) > a.tgdoor:not([hidden])'); if (d && /^#\/dive\/switch/.test(location.hash)) d.click(); return /^#\/together\/switch$/.test(location.hash); }, null, { timeout: 120000, polling: 3000 })
+      .catch(() => problems.push(tag + ': the dive at the switch shows no door to parts acting together, or it does not lead to #/together/switch'));
+    await sp.waitForFunction(() => { if (!/^#\/together\/switch$/.test(location.hash)) location.hash = '#/together/switch';
+      const v = document.getElementById('tgv'), m = /^(\d+) of 100/.exec((v && v.querySelector('.tgbig') || {}).textContent || '');
+      return !!v && !v.hidden && v.dataset.level === 'switch' && v.querySelectorAll('.tggraphsvg circle.tgpb').length === 16 && !!v.querySelector('.tggraphsvg .tgring') &&
+        v.querySelectorAll('.tgfansvg .tgh path').length === 100 && !!m && +m[1] < 90 && !!v.querySelector('.tgrange') && !!v.querySelector('.tgch .tgchb') && v.querySelectorAll('.tgch .tgclaim').length === 2; }, null, { timeout: 90000, polling: 1500 })
+      .catch(() => problems.push(tag + ': #/together/switch does not draw 16 p-bits on their graph, a fan of 100 histories, how often (under 90 with every p-bit at once), the challenge and its two claims'));
+    await sp.waitForFunction(() => { for (const [k, o] of [['order', 'colour'], ['beta', '1']]) { const b = document.querySelector('#tgv button[data-tgk="' + k + '"][data-tgo="' + o + '"]'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); }
+      const v = document.getElementById('tgv'), m = /^(\d+) of 100/.exec((v.querySelector('.tgbig') || {}).textContent || '');
+      return !!m && +m[1] >= 90 && v.querySelectorAll('.tgfansvg .tgh path').length === 100 && !!v.querySelector('.tgch .tgwin'); }, null, { timeout: 90000, polling: 1500 })
+      .catch(() => problems.push(tag + ': p-bits by colour at a gentle pull do not find the biggest cut in 90 of 100 histories, or are not credited'));
+    await sp.close(); }
 }

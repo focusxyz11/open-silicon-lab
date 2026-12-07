@@ -187,7 +187,7 @@ export function alongStep(where, dir) {
 /* out and up from the dive's chip, onto your stack: its machine (then its mind, docs/PATH.md) */
 export const riseOf = W => (W && W.view === 'dive' && W.level === 'chip' && W.stage === 'use' ? '#/stack/machine' : null);
 /* Parts acting together (#849, docs/TOGETHER.md): the dive's levels it draws, the portal to it and back */
-export const ENSEMBLE_AT = ['block', 'gate', 'atom'];
+export const ENSEMBLE_AT = ['block', 'gate', 'switch', 'atom'];
 export const ensembleOf = W => (W && W.view === 'dive' && W.stage === 'use' && ENSEMBLE_AT.includes(W.level) ? '#/together/' + W.level : null);
 export const diveOfEnsemble = W => (W && W.view === 'together' && W.level ? '#/dive/' + W.level : null);
 /* The Level move (#1008, docs/ONE-WORLD.md §4): the cell one fidelity down and up with the part held, from the row

@@ -15,7 +15,7 @@ const run = (level, S) => { const R = M.fanRunner(level, S); let n = 0; while (!
 
 test('every level names the four dials of Emergence, and every value it offers is inside its engine\'s range', () => {
   assert.deepEqual(DIALS, ['scale', 'organization', 'exchange', 'feedback']);
-  assert.deepEqual(LEVEL_IDS, ['block', 'gate', 'atom']);
+  assert.deepEqual(LEVEL_IDS, ['block', 'gate', 'switch', 'atom']);
   for (const l of LEVEL_IDS) {
     const L = LEVELS[l];
     assert.deepEqual(Object.keys(L.dials), DIALS, l);
@@ -100,4 +100,31 @@ test('the shared engine: a trace is the same history as run, and how often comes
   assert.ok(r.lo < 0.93 && r.hi > 0.93 && r.lo > 0.85 && r.hi < 0.98);
   assert.equal(T.range(0, 100).lo, 0); assert.ok(T.range(100, 100).hi > 1 - 1e-12);
   assert.ok(T.range(50, 100).hi - T.range(50, 100).lo > T.range(500, 1000).hi - T.range(500, 1000).lo, 'more histories, a narrower range');
+});
+
+test('the switch: its dials inside the p-bit engine, the textbook\'s bar the engine\'s, its fan the engine\'s own, the parts its first history', async () => {
+  const P = await import('../src/engines/pbitnet.js'), L = LEVELS.switch, D = P.DIALS;
+  for (const v of L.grid.n) assert.equal(P.dialsOf({ n: v }).n, v);
+  assert.deepEqual(L.grid.order.slice().sort(), P.ORDERS.slice().sort());
+  for (const v of L.grid.beta) assert.ok(v >= D.beta.min && v <= D.beta.max);
+  for (const v of L.grid.sweeps) assert.equal(P.dialsOf({ sweeps: v }).sweeps, v);
+  for (const v of L.terms.spread) assert.ok(v >= D.spread.min && v <= D.spread.max);
+  assert.ok(L.grid.n.includes(L.challenge.n));
+  /* the textbook's bar, at each scale offered, is what the engine works out over the grid */
+  for (const n of L.grid.n) assert.equal(P.textbook(n, L.grid).ticks, L.challenge.textbook[n], 'the textbook at ' + n);
+  const FACT = Object.fromEntries(JSON.parse(readFileSync(new URL('../src/data/facts.json', import.meta.url), 'utf8')).facts.map(f => [f.id, f]));
+  for (const id of L.challenge.logic.concat([L.challenge.energy, L.challenge.colour])) assert.ok(FACT[id], id);
+  /* the view opens where the obvious parallel order rarely finds it */
+  assert.ok(P.sample(M.settingOf('switch', L.start)).found < P.PASS);
+  const S = { ...L.start, n: 12, sweeps: 25, order: 'colour', beta: 1 }, { R, chunks } = run('switch', S), s = M.summary('switch', R), f = P.sample(M.settingOf('switch', S));
+  assert.ok(chunks > 1);
+  assert.equal(s.good, f.found); assert.equal(s.bare, f.blind); assert.equal(s.ticks, P.ticksOf(S)); assert.equal(s.pass, P.PASS);
+  assert.deepEqual(Array.from(s.median), Array.from(f.median));
+  assert.equal(M.barOf('switch'), 1);
+  const A = M.agentsOf('switch', S), h = P.history(M.settingOf('switch', S), T.fanSeed(FAN.seed, 0)), G = P.graphOf(12);
+  assert.equal(A.kind, 'graph'); assert.equal(A.frames.length, 26); assert.equal(A.ok, h.found);
+  A.sides.forEach((m, i) => assert.equal(P.cutOf(G, m), h.cut[i], 'sweep ' + i));
+  A.frames.forEach((fr, i) => fr.forEach((v, j) => assert.equal(v, 2 * G.nb[j].filter(k => A.sides[i][k] !== A.sides[i][j]).length > 3 ? 1 : 0)));
+  assert.deepEqual(A.listens, G.nb[0]);
+  assert.equal(M.switchOf(S).textbook, L.challenge.textbook[12]);
 });
