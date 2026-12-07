@@ -330,6 +330,30 @@ Left for later: the strip on Your stack's switch rung (the stack is being change
 `src/engines/way.js` (the first page's budget), by situation opened from a challenge or a "why?" mark, and the
 fab's row (#895).
 
+**The factory at its levels, built** (#895, 7 December 2026): `#/level/fab/<level>/<part>` (`src/v2/fab5/view.js`,
+`glue/fab5.js`), the level view's language and strip, one level at a time, each with its five parts.
+- *Principle*: no factory. One wafer round the loop of ten steps once a layer, and the closed form, yield = (yield of
+  one step)^steps (`src/engines/fabloop.js`; a hundred layers of ten steps is the thousand steps of `fab-steps`). You set
+  the layers and how good one step is; its challenge: a hundred layers with half the wafers good. It never feeds the
+  chip engine's die model. Marked *Computed* (fabloop).
+- *Intuition*: inside the machine that prints, larger than life: light through the mask, the lens shrinking it onto the
+  resist, the light's brightness across the lines, the resist clearing where it passes a line and the etch below
+  (`litho`, `resistLines`). Figures rough, marked `~`. You set the light and the width of the lines. *Idea drawn*. The
+  line (`#/line/<step>`) and the scanner's dive are its neighbours (`NEAR`), not cells: they mix goals.
+- *Engineering*: the line as its eight groups of tools, each with its tools and its queue, the bottleneck a wall; each
+  group's capacity, how busy each is and how long its lots wait; the days a layer takes against how full the line runs,
+  climbing to a wall at full, beside the 1 to 1.5 days a layer fabs report (`src/engines/fab.js`, factory physics).
+  You set the chip, how its finest layers print, how full it runs and a tool more at the bottleneck; its challenge: the
+  most wafers a day with every layer in a day and a half. *Computed* (fab). A station of your chip's line (`#/fab/<step>`)
+  is its neighbour.
+- *Exact*: a real line's figures as reported, nothing computed: one layer's flow with the tools that do each step, the
+  layers and days by node (`fab-cycle-time`), one EUV scanner's pace (`euv-throughput`), the figures with their sources
+  and the day each was checked (`NODES`, `SCANNER`, `STEPS_REAL` in `fabloop.js`, each number read back in its fact by
+  the test). It says plainly what it cannot claim (a bay's floor plan, its tools' sizes, the overhead track) and stays
+  waiting for the look of someone who works in a fab. *Real numbers*.
+- *Ensemble* (fabs around the world, a new fab ramping up over years) is still open: the strip shows it dashed.
+The line as it was before is kept on `claude/before-line-2026-12`.
+
 **Still open:** whether *Ensemble* is a level or a switch every level has (spread and wear can be shown at *Intuition*
 as well as at *Exact*); re-assigning the channels the styles collide with (material is the life stage, grain is how
 sure); the names.
