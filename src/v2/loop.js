@@ -11,7 +11,7 @@ import { fieldOf, fieldAtLevel, fieldAtPlace } from '../data/questions.js';
 import { DEBATES } from '../data/debates.js';
 import { normalLooked } from '../data/seek.js';
 import { LAB_CHALLENGES, challengeOnly } from '../data/labs/index.js';
-import { NEED_CHALLENGES } from '../data/blocks.js';
+import { NEED_CHALLENGES } from '../data/goals.js';
 
 /* the loop, in order, and the station of each step on the island */
 export const STEPS = ['design', 'make', 'test', 'ship', 'use'];

@@ -405,3 +405,31 @@ test('the frontier lists the four machines\' needs, each held while an attempt k
       assert.deepEqual(o.tools, ['machine_plan', 'submit_machine']); assert.equal(o.attempts, machineAttemptsAt(W, o.machine).length); assert.equal(o.best, W.bestMachine[o.machine] || null); });
   } finally { S.stop(); }
 });
+
+test('every propose and submit tool lists the authorship keys in its schema, and a call missing one is refused by name (#1055)', async () => {
+  const S = server();
+  try {
+    const tools = (await S.call('tools/list', {})).result.tools;
+    const READ_ONLY = ['propose_arrangement', 'propose_placement']; /* they make no entry, so they say nobody's name */
+    const walked = tools.filter(x => /^(propose|submit)_/.test(x.name) && !READ_ONLY.includes(x.name));
+    assert.ok(walked.length >= 12, 'the walk found the entry tools');
+    for (const x of walked) {
+      const props = x.inputSchema.properties;
+      assert.deepEqual(props.kind.enum, ['person', 'ai', 'both', 'program'], x.name + ' lists kind and its values');
+      assert.ok(props.ai && props.ai.description && props.author, x.name + ' lists ai and author');
+      assert.ok(x.inputSchema.required.includes('kind'), x.name + ' requires kind');
+      assert.match(props.kind.description, /made/, x.name + ' says kind is kept as made');
+      assert.equal(props.kind.description, EN['api.arg.kind'], x.name + ' uses the shared fragment');
+      assert.equal(props.ai.description, EN['api.arg.ai']);
+      assert.equal((await S.tool(x.name, {})).structuredContent.reason, EN['api.kind'], x.name + ' names kind when it is missing');
+      assert.equal((await S.tool(x.name, { kind: 'ai' })).structuredContent.reason, EN['api.sayAI'], x.name + ' names ai when it is missing');
+    }
+    for (const name of ['propose_report', 'propose_question', 'submit_attempt']) {
+      const a = name === 'propose_report' ? { at: '#/line/print', say: 'confusing', words: 'unclear' } : name === 'propose_question' ? { at: 'fail', question: 'why?' } : { plan: {} };
+      assert.equal((await S.tool(name, a)).structuredContent.reason, EN['api.kind'], name + ' names kind');
+      assert.match(EN['api.kind'], /`kind`/);
+      assert.equal((await S.tool(name, { ...a, kind: 'ai' })).structuredContent.reason, EN['api.sayAI'], name + ' names ai');
+      assert.match(EN['api.sayAI'], /`ai`/);
+    }
+  } finally { S.stop(); }
+});

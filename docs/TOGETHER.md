@@ -1,6 +1,6 @@
 # Parts acting together
 
-A note so the prototypes (#802, #803), the decision (#804) and later work share one frame. Status: **decided by the owner on 3 December 2026 (#804, option 1): parts acting together is the third core visual system, the *Ensemble* level of the grid; its first two levels, the block and the atom, are built (#849, 7 December 2026), the gate (#1021) and the switch (#1022) the same night.** The shared engine is `together.js` (#801).
+A note so the prototypes (#802, #803), the decision (#804) and later work share one frame. Status: **decided by the owner on 3 December 2026 (#804, option 1): parts acting together is the third core visual system, the *Ensemble* level of the grid; its first two levels, the block and the atom, are built (#849, 7 December 2026), the gate (#1021) and the switch (#1022) the same night; the chip's engine stands alone, its view to come (#1057).** The shared engine is `together.js` (#801).
 
 ## The owner's framing (2 December 2026)
 
@@ -80,7 +80,7 @@ One picture language, the same at both levels (2.5D, flat on purpose; every labe
 
 The picture of the parts is the fan's first history, moment by moment (`trace` in `together.js`), and the fan is the
 engines' own, value for value (the test checks both). The block opens at nine lines, where copying wins; three lines do
-worse than none, which a visitor can find. Not yet: the other levels (chip, machine, mind, the world),
+worse than none, which a visitor can find. Not yet: the other levels (the chip's view, its engine built (#1057, below); machine, mind, the world),
 one task each; the grid's rows for the block and the atom in `src/data/levels.js`, so the level strip reaches the view;
 the view's own section in CI (its checks stand in `scripts/smoke/ways.mjs` until the owner gives the `together`
 section its line).
@@ -158,6 +158,43 @@ are cut, warm when not; a cut bond solid, an uncut one dashed; the first p-bit r
 door at the switch opens it (`'switch'` in `ENSEMBLE_AT`, between the gate and the atom); the grid's transistor row keeps
 its Ensemble (the level view's copies of one switch), and `#/together/switch` is that cell's neighbour in `NEAR`. Its
 lab is *Let the noise compute* (`#/do/noise`), the same p-bits factoring a number.
+
+## The chip: cores sharing one job (#1057, the engine only)
+
+`src/engines/together-chip.js` (tests `tests/together-chip.test.mjs`), on `together.js`; no view yet (the next task).
+The job is the gate's density task scaled to cores: a ring of n cells (49 to 599) runs the GKL rule (`cells.js`,
+`lean` at reach 3) until every cell holds one value, or 2 n rounds (then it has no answer). On one core it is a plain
+loop; on c cores (1 to 64) each holds a stretch of the ring and needs its neighbours' edge cells. **The challenge comes
+first:** split it so the hundred jobs cost less time x energy than the field's best, with every answer the one core's.
+
+- **Scale**: cores. **Organization**: how they share their edges: `halo` (a message to each neighbour, waited for),
+  `shared` (one coherent memory: no message software, but a whole cache line through its home in the mesh, farther as
+  the mesh grows), `stale` (messages not waited for, each core computing with an edge a window old). **Information
+  exchange**: depth, the rounds between exchanges (a halo of depth x 3 cells, its shrinking edge recomputed by the core:
+  more work, fewer exchanges, ghost cells). **Feedback**: check, the exchanges between agreement checks (a reduction up
+  and down a tree of cores; rarer checks overrun the agreement). **Given**: n, the job's size.
+- **The costs**, every one computed from the carry's chip (`path.js`: its clock, instructions a cycle, energy an
+  instruction, and die area, which sets the core pitch the wires cross; today's stack, or yours as `chip`) and seven
+  marked guesses, kept in a registry in the engine (`GUESSES`, each where it is set and its range; `PARTS` says which
+  part leans on which): instructions a cell's update, a message's instructions, a hop's cycles, a bit's energy a
+  millimetre, a header's bits, a cache line's bits, and the share of its power a waiting core draws. No fact backs any
+  of them yet; they move to `src/data/fidelity.js` with the view. The parts: compute, sync, check and idle, in seconds
+  and joules.
+- **The split is exact**: with halos (or the shared memory) the cores' ring is the one core's, cell for cell (the test
+  runs the split cell by cell and checks it), so only the rounds a check can see differ. Stale halos give a different
+  ring: at 149 cells, 8 cores and a check every 4 rounds, 62 of 100 answers are the one core's.
+- **The judge** (never a dial's position, #668): `wrong` when any answer differs; `loses` when time x energy (the fan's
+  mean time times its mean energy) is no better than one core's; `pays` when it is better but not better than the
+  field's; `beats` when it beats the field's best, the textbook split (halo, an exchange and a check every round) at the
+  best of 1 to 64 cores, worked out by the engine (`field`). **Credited** (#755): the same answers, and better than the
+  field's best or than your own best, when given.
+
+The two honest cases the test pins: 49 cells over 16 cores lose, about 106 times one core's time x energy, the cores
+mostly waiting on their messages and checks (at that size the field's best is not to split); 599 cells over 32 cores
+with an exchange every 4 rounds and a check every 16 beat the field's best (4 cores, the textbook) by four times, about
+0.15 of one core's. The textbook at 32 cores loses (2.3 times one core's): more cores pay only once each exchange
+carries more rounds. Checking less often alone also beats the field at 4 cores (0.42 of one core's): a person may
+find either, and both together go furthest.
 
 ## What is open
 
