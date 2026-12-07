@@ -651,5 +651,20 @@
  "sk.pair.short.time.ms": "{n} ms",
  "sk.pair.short.time.s": "{n} s",
  "sk.pair.measure.time": "一步要多久",
- "sk.here.timeSlow": "你的堆栈每给出一个答案都要超过一秒。世界不会等它：一句话、一只伸出的手、路上的一辆车，各有各的节奏，而在那一刻过去之后才到的答案，什么也没有回答。世界的哪些节奏，你的堆栈还跟得上？"
+ "sk.here.timeSlow": "你的堆栈每给出一个答案都要超过一秒。世界不会等它：一句话、一只伸出的手、路上的一辆车，各有各的节奏，而在那一刻过去之后才到的答案，什么也没有回答。世界的哪些节奏，你的堆栈还跟得上？",
+ "sk.call.k": "你的判断，在引擎之前",
+ "sk.call.open": "先判断你的下一步改动",
+ "sk.call.lead": "你的下一步改动会让每一层的能耗怎样变化？把每个标记拖到你的判断处，再去改：拨一个旋钮、做一个选择，或用实验室的虚线尝试。",
+ "sk.call.aria": "你的判断：下一步改动后，{rung}的能耗",
+ "sk.call.close": "收起判断",
+ "sk.call.none": "无变化",
+ "sk.call.shownK": "你的判断，然后是引擎",
+ "sk.call.pair": "你 {you} · 引擎 {it}",
+ "sk.call.gap": "相差 ×{x}",
+ "sk.call.the": "{rung}",
+ "sk.call.same": "你判对了：能耗变化最大的是{rung}。",
+ "sk.call.most": "能耗变化最大的是{rung}；你判断的是{yours}。",
+ "sk.call.mostNone": "能耗变化最大的是{rung}；你判断无变化。",
+ "sk.call.kept": "已记入你的记录。",
+ "sk.call.next": "判断下一个"
 }
