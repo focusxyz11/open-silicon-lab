@@ -1,0 +1,16 @@
+{
+ "ar.known.cpu": "Le processeur d’aujourd’hui",
+ "ar.known.gpu": "La puce graphique",
+ "ar.known.asic": "Une puce sur mesure",
+ "ar.known.tpu": "Une puce tensorielle",
+ "ar.known.wafer": "Une puce à l’échelle de la plaquette",
+ "ar.known.photonic": "Un processeur photonique",
+ "ar.known.neuro": "Un système neuromorphique",
+ "ar.known.cim": "Une puce de calcul en mémoire",
+ "ar.known.living": "Un ordinateur de neurones vivants",
+ "ar.known.reversible": "Une puce de test réversible",
+ "ar.known.lpu": "Une unité de traitement du langage",
+ "ar.known.hc1": "Un modèle câblé dans une puce",
+ "ar.st.product": "dans des produits",
+ "ar.st.lab": "montré dans un labo"
+}

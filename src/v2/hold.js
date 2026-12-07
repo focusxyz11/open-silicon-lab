@@ -4,7 +4,7 @@
    Every picture is a block of one chip, laid out once, and the scroll is the camera over it; nothing is swapped or cut.
    createHold(host, ctx) → { show(), hide() }; ctx: still(). For checks: window.__hold.set(v) goes to
    v doublings (99: the wall), .go(id) to a block, .ch(id) to where a challenge is played, .state(). */
-import { hasWords, lang, needWords } from '../core/i18n.js';
+import { hasWords, lang, needWords, fmtNum } from '../core/i18n.js';
 import { still, theme } from '../core/ui.js';
 import { w, $, $$, h, tie, clamp, ss, PHONE, LAND, S, LIVE, setRoot, fitU, CHAPS, mkTop, ORDER, WALL_OF, WID, PW, lab, words, fillWays, loadFacts,
   momAt, viewAt, countParts, countSay, statsHTML, momHTML, yearsWordsHTML, Yr, TICK, lerp, loop, bindHold, setHolding, onChange, Q, src, sheet, fitHead, fillShared, restore as kept, keep, rove } from './holdkit.js';
@@ -40,7 +40,8 @@ export function createHold(host, ctx = {}) {
      and one polite voice that says the count and the year while you hold, a moment or the wall as it comes, and the
      block the camera settles on */
   const h1 = h('h1', 'vh', w('hero.k')), voice = h('div', 'vh'), skip = h('button', 'hskip', w('skip')), plain = h('div'); h1.tabIndex = -1; voice.setAttribute('aria-live', 'polite'); skip.type = 'button';
-  skip.onclick = () => h1.focus({ preventScroll: true });
+  /* it goes forward where it can be seen (#1068): the camera flies to the fifty years' first moment, which it names */
+  skip.onclick = () => { h1.focus({ preventScroll: true }); goChallenge(MOMENTS[0].id); };
   const say = html => { plain.innerHTML = html; voice.textContent = plain.textContent; };
   stage.append(world, slot, hud); root.append(h1, stage, h('div', 'd-cover'), story, band, h('div', 'b-railbg'), rail, holdBox, ycard, voice);
   /* ---- the chip: twelve cells, the path through them a snake ---- */
@@ -61,12 +62,13 @@ export function createHold(host, ctx = {}) {
   const mks = [1, 2].map(n => { const e = h('span', 'b-mk mono', n); slot.appendChild(e); return e; });
   hud.innerHTML = '<div class="w-k mono" aria-hidden="true">' + w('hero.k') + '</div><div class="count"></div><div class="stats"></div><div class="say"></div>';
   const chart = mkChart({ onScrub: d => { touch(); host.scrollTo({ top: secs.years.offsetTop + yOfD(d) }); } }), cq = mkCQ(), start = h('div', 'b-start mono', w('hint.start.t')); band.append(cq, chart.el, start);
-  const hb = h('button', 'holdbtn', w('btn')), hint = h('div', 'hint mono'); hb.type = 'button';
+  /* the doublings, counted in tenths over the button: a press of any length shows that time moved (#1068) */
+  const hb = h('button', 'holdbtn', w('btn')), hint = h('div', 'hint mono'), dbl = h('div', 'dbl mono'); hb.type = 'button'; dbl.setAttribute('aria-hidden', 'true');
   /* after the wall, moving on is a step, not a hold: back, and on to what comes next, said by name */
   const stp = h('div', 'b-step', '<button type="button" class="sp" aria-label="' + w('step.back') + '">←</button><button type="button" class="sn"><span></span><i>→</i></button>'), stN = stp.lastChild.firstChild;
   stp.firstChild.onclick = () => step(-1); stp.lastChild.onclick = () => step(1);
   /* a phone's way back to the whole chip (#680) */
-  const wb = h('button', 'b-whole', '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 1h6v6H1zM9 1h6v6H9zM1 9h6v6H1zM9 9h6v6H9z"/></svg>' + w('a.chip')); wb.type = 'button'; wb.onclick = () => goOver(); holdBox.append(hb, hint, stp, wb);
+  const wb = h('button', 'b-whole', '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 1h6v6H1zM9 1h6v6H9zM1 9h6v6H1zM9 9h6v6H9z"/></svg>' + w('a.chip')); wb.type = 'button'; wb.onclick = () => goOver(); holdBox.append(hb, hint, stp, wb, dbl);
   const holdOn = () => { touch(); setHolding(true); }, holdOff = () => setHolding(false);
   for (const e of [hud, ycard]) e.addEventListener('click', ev => { if (ev.target.closest('.d-yrs')) { ev.preventDefault(); goPlate('years', 0, false, true); } });
   bindHold(hb, holdOn, holdOff); bindHold(plates.years.el, holdOn, holdOff);
@@ -371,6 +373,7 @@ export function createHold(host, ctx = {}) {
       const early = S.cq.maxD < RISE; if (cq._e !== early) { cq._e = early; cq.style.display = early ? 'none' : ''; } }
     ycard.classList.toggle('off', !yrs || !!mom || (wall && !(lands && !wcOn))); holdBox.classList.toggle('quiet', yrs && wcOn); /* on a phone it goes only at the wall, where holding stops working: at a moment it stays under the finger (#585) */
     const hk = hintKey(d); if (hk !== 'x') put(hint, w('hint.' + hk));
+    { const on = yrs && !lands && d > .04; dbl.classList.toggle('on', on); if (on) put(dbl, w('dbl', { n: fmtNum(d, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) })); }
     /* said aloud: a moment or the wall as it comes; while you hold, the count and the year, at most once a second */
     const ev = !yrs ? '' : wcOn ? 'wall' : lands ? 'land' : mom ? mom.id : '';
     if (ev !== heard) { heard = ev; if (ev) { say(ev === 'land' ? countSay(d) + '. ' + w(EARLY ? 'land.early' : 'land.say') : ev === 'wall' ? w('m.wall.h') + '. ' + w('m.wall.p') : w('mo.' + ev + '.k') + '. ' + w('mo.' + ev + '.w')); sayAt = T + 2.5; } }

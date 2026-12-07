@@ -13,7 +13,7 @@
    #/studio/<level>, #/bench/<level>[/<challenge>] (the studio), #/do/<challenge>, #/ask/<thread>/<depth>, #/on/<lens|do>/<address> (a face open), #/supply, #/log, #/build,
    #/ecosystem, #/together/<level>. Words are read with t(). */
 import { still, theme } from '../core/ui.js';
-import { t, needWords, needAllWords, lang, langName, LANGS } from '../core/i18n.js';
+import { t, has, needWords, needAllWords, lang, langName, LANGS } from '../core/i18n.js';
 import { needStyles } from '../core/styles.js';
 import { THREADS } from '../data/weave.js';
 import * as Game from './loop.js'; import { titleOf, goalOf } from './loop.js';
@@ -154,7 +154,7 @@ export function start() {
       deeper: (place, part) => { const to = deeperOf(place, part); if (to) enter(to); },
       inside: (place, part) => !!deeperOf(place, part),
       leave: id => { if (V.cur && V.cur.place === id) { closeSheet(); if (location.hash.startsWith('#/place/')) history.replaceState(null, '', '#/island'); hud(); } },
-      question: key => V.openQuestion(key), mover: info => V.openMover(info), unfollow: () => { if (sheet.classList.contains('mover')) closeSheet(); }, challenge: id => { const ch = chOf(id); if (ch) location.hash = doHref(ch); }, report: at => { if (location.hash !== at) location.hash = at; setTimeout(() => openBreak(true), 0); }, ask: id => V.openPlace(id, 'ask'), job: need => openJob(need), entry: id => openEntry(id), interact: () => foldHero() });
+      question: key => V.openQuestion(key), mover: info => V.openMover(info), unfollow: () => { if (sheet.classList.contains('mover')) closeSheet(); }, challenge: id => { const ch = chOf(id); if (ch) location.hash = doHref(ch); }, report: at => { if (location.hash !== at) { breakFor = at; location.hash = at; } else openBreak(true); }, ask: id => V.openPlace(id, 'ask'), job: need => openJob(need), entry: id => openEntry(id), interact: () => foldHero() });
     loading(false); V.map.setState(islandState(), false); afterPaint(preload);
     /* the first minute: a first visit to the island opens on a wide shot and comes down to it, and the hero rises after */
     if (!S.seen && location.hash === '#/island' && !still()) { V.map.intro(); $('hero').classList.add('intro'); }
@@ -558,12 +558,15 @@ export function start() {
      becomes a report in the ledger (src/engines/ledger.js), through the same slip as every entry, and calls for a fix
      until someone makes one. What was reported here already is shown first, so it is said once and seen by all. ---- */
   const breakp = $('breakp');
-  let breakSay = 'confusing', breakMine = null, breakErr = '';
+  let breakSay = null /* no kind is chosen for you (#1068) */, breakMine = null, breakErr = '', breakFor = null;
   const breakAt = /* where a report is filed: the address as read (#/do/break%3A… is #/do/break:…), without a focus's tail, else the first page */ () => { let h = location.hash.split('?')[0]; try { h = decodeURIComponent(h); } catch (e) { /* not encoded as an address is */ } return B.PLACE.test(h) ? h : '#/'; };
+  /* where you are, in words (#1068): the first page and its part, a place, or a view and its level (the address stays in data-at) */
+  const HOLD_PART = { chip: 'a.chip', leak: 'tab.walls', distance: 'tab.walls', power: 'tab.walls', price: 'tab.walls', next: 'tab.next', levels: 'tab.arch', eras: 'tab.arch', arr: 'tab.arch', machine: 'tab.machine', island: 'tab.island', end: 'tab.island' }, said = key => (has(key) ? t(key) : '');
+  const hereSaid = at => { const p = partsOf(at), k = p[0] || '', w = !k || k === 'hold' || k === 'q' ? null : Way.whereOf(at), s = (!w ? (k === 'q' ? [t('break.at.q')] : [t('break.at.first'), p[1] ? said('hd.' + (HOLD_PART[p[1]] || 'tab.years')) : '']) : w.view === 'island' ? [w.place ? said('map.' + w.place + '.t') : t('foot.island')] : has('loop.view.' + w.view) ? [t('loop.view.' + w.view), w.level ? said('depth.' + w.level + '.name') : ''] : [t('break.at.page')]).filter(Boolean).join(' › '); return s.charAt(0).toLocaleUpperCase() + s.slice(1); };
   function drawBreak() {   /* once what is beyond the first page is in (beyond): the reports, the slips, the ledger's checks */
     const at = breakAt(), here = B.reportsAt(B.Game.world(S), at);
     let h = '<button type="button" class="x" data-breakx aria-label="' + esc(t('sheet.close')) + '">×</button><p class="kicker">' + esc(t('break.k')) + '</p><h2>' + esc(t('break.t')) + '</h2>' +
-      '<p class="small">' + esc(t('break.lead')) + '</p><p class="small muted">' + esc(t('break.here')) + ' <span class="mono">' + esc(at) + '</span></p>';
+      '<p class="small">' + esc(t('break.lead')) + '</p><p class="small muted">' + esc(t('break.here')) + ' <b class="here" data-at="' + esc(at) + '">' + esc(hereSaid(at)) + '</b></p>';
     h += here.length ? '<p class="kicker">' + esc(t('break.reported')) + '</p><ul class="reports">' + here.map(e => '<li class="' + esc(e.state || '') + (e.draft ? ' draft' : '') + '"><span class="made ' + esc(e.made) + '"></span><span><b>' + esc(t('report.say.' + e.say)) + '</b> ' + esc(e.words) +
       '<span class="small muted"> · ' + B.byLine(e) + ' · ' + esc(t('ledger.state.' + (e.draft ? 'draft' : e.state))) + (e.fixedBy ? ' · ' + esc(t('break.fixedBy', { words: (B.Game.world(S).byId[e.fixedBy] || {}).words || '' })) : '') + '</span>' + (e.draft ? B.slipHtml(S, e.id) : '') + '</span></li>').join('') + '</ul>'
       : '<p class="small muted">' + esc(t('break.none')) + '</p>';
@@ -572,7 +575,7 @@ export function start() {
       (breakErr ? '<p class="small err" role="alert">' + esc(breakErr) + '</p>' : '') + '<div class="acts"><button type="button" class="btn primary" data-breakkeep>' + esc(t('break.keep')) + '</button></div><p class="small muted">' + esc(t('break.gh')) + '</p></div>';
     breakp.innerHTML = h;
   }
-  const openBreak = on => { breakp.hidden = !on; $('breakbtn').setAttribute('aria-expanded', String(on)); if (!on) return; breakMine = null; breakErr = '';
+  const openBreak = on => { breakp.hidden = !on; $('breakbtn').setAttribute('aria-expanded', String(on)); if (!on) return; breakMine = null; breakErr = ''; breakSay = null;
     const draw = () => { if (breakp.hidden) return; drawBreak(); const f = breakp.querySelector('textarea'); if (f && innerWidth > 700) f.focus(); }; if (B) draw(); else { loading(true); beyond().then(() => { loading(false); draw(); }, () => loading(false)); } };
   $('breakbtn').addEventListener('click', () => openBreak(breakp.hidden));
   breakp.addEventListener('click', e => {
@@ -580,14 +583,14 @@ export function start() {
     if (B.slipClick(e, S, () => { save(); refresh(true); drawBreak(); })) return;
     const say = e.target.closest('[data-say]'); if (say) { breakSay = say.dataset.say; breakp.querySelectorAll('[data-say]').forEach(b => b.setAttribute('aria-pressed', String(b === say))); return; }
     if (e.target.closest('[data-breakkeep]')) {
-      const words = (breakp.querySelector('[data-breakwords]') || {}).value || '', r = B.keep(S, { kind: 'report', at: breakAt(), say: breakSay, words: words.trim() }, breakSay, B.signOf(breakp));
-      if (r.ok) { breakMine = r.e.id; breakErr = ''; save(); refresh(true); } else breakErr = B.refusal(r.r);
+      const words = (breakp.querySelector('[data-breakwords]') || {}).value || '', r = breakSay ? B.keep(S, { kind: 'report', at: breakAt(), say: breakSay, words: words.trim() }, breakSay, B.signOf(breakp)) : { ok: false };
+      if (r.ok) { breakMine = r.e.id; breakErr = ''; save(); refresh(true); } else breakErr = r.r ? B.refusal(r.r) : t('break.pick');
       const keepWords = words; drawBreak(); const f = breakp.querySelector('[data-breakwords]'); if (f && !r.ok) f.value = keepWords;
     }
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !breakp.hidden && $('langmenu').hidden) { e.preventDefault(); e.stopPropagation(); openBreak(false); $('breakbtn').focus(); } }, true);
-  /* the place changes under an open panel: it follows, and shows what was reported there */
-  window.addEventListener('hashchange', () => { if (!breakp.hidden && B) { breakMine = null; breakErr = ''; drawBreak(); } });
+  /* it never stays over what the visitor goes to (#1068): a move closes it, unless made to open it there (a report on the island), and so does a press outside it */
+  window.addEventListener('hashchange', () => { const f = breakFor; breakFor = null; if (f && location.hash === f) openBreak(true); else if (!breakp.hidden) openBreak(false); }); document.addEventListener('pointerdown', e => { if (!breakp.hidden && e.target.closest && !e.target.closest('#breakp, #breakbtn, #langmenu')) openBreak(false); }, true);
   window.addEventListener('hashchange', route);
   hud(); drawHero(); firstGo();
   route();

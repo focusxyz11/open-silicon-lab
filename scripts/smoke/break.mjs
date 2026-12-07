@@ -18,8 +18,14 @@ export default async function run() {
     await page.waitForTimeout(1500);
     await page.click('#breakbtn').catch(() => problems.push(tag + ': Break it cannot be tapped'));
     await page.waitForSelector('#breakp:not([hidden]) [data-breakwords]', { timeout: 5000 }).catch(() => problems.push(tag + ': the panel did not open'));
-    if (!/#\/line\/print/.test(await page.textContent('#breakp').catch(() => ''))) problems.push(tag + ': the panel does not say where you are');
+    /* it says where you are in words, the address kept beside them for checks (#1068) */
+    if (!(await page.evaluate(() => { const e = document.querySelector('#breakp .here'); return !!e && e.dataset.at === '#/line/print' && e.textContent.trim().length > 3 && !/#\//.test(e.textContent); }))) problems.push(tag + ': the panel does not say where you are, in words');
+    /* no kind is chosen for you: Keep it without one asks for one (#1068) */
+    if (await page.evaluate(() => document.querySelectorAll('#breakp [data-say][aria-pressed="true"]').length)) problems.push(tag + ': the panel opens with a kind already chosen');
     await page.fill('[data-breakwords]', 'Next step did nothing the first time I pressed it.').catch(() => {});
+    await page.waitForFunction(() => { const k = document.querySelector('#breakp [data-breakkeep]'); if (k && !document.querySelector('#breakp .err')) k.click(); const e = document.querySelector('#breakp .err'); return !!e && document.querySelector('#breakp [data-breakwords]').value.length > 10; }, null, { timeout: 10000 })
+      .catch(() => problems.push(tag + ': a report without a kind was not asked for one, or lost its words'));
+    await page.click('[data-say="broken"]').catch(() => {});
     await page.click('[data-breakkeep]').catch(() => {});
     if (!(await page.$('#breakp .err'))) problems.push(tag + ': a report without a name was not refused');
     await page.fill('[data-sign]', 'A tester').catch(() => {}); await page.fill('[data-breakwords]', 'Next step did nothing the first time I pressed it.').catch(() => {});
@@ -27,6 +33,13 @@ export default async function run() {
     const href = await page.getAttribute('#breakp [data-send]', 'href').catch(() => '');
     if (!/\/new\/main\/community\/ledger\?filename=\d{4}-\d{2}-\d{2}-report-/.test(href || '')) problems.push(tag + ': the report was not kept as an entry with its link');
     if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) problems.push(tag + ': sideways scrolling with the panel open');
+    /* it never stays over what you go to: a press outside it closes it, and so does a move (#1068) */
+    await page.waitForFunction(() => { const p = document.getElementById('breakp'); if (!p.hidden) document.querySelector('.bar .brand, .bar').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); return p.hidden; }, null, { timeout: 10000 })
+      .catch(() => problems.push(tag + ': a press outside the panel does not close it'));
+    await page.click('#breakbtn').catch(() => {});
+    await page.waitForFunction(() => { const p = document.getElementById('breakp'); if (!p.hidden && location.hash !== '#/line/crystal') location.hash = '#/line/crystal'; return p.hidden; }, null, { timeout: 10000 })
+      .catch(() => problems.push(tag + ': moving to another address leaves the panel open'));
+    await page.evaluate(() => { location.hash = '#/line/print'; });
     /* the report stands on the island, at the factory where printing is, until a fix names it; tapping it goes back there */
     if (w > 700) { await page.evaluate(() => { location.hash = '#/island'; });
       await page.waitForSelector('#mapLabels .poi3.report[data-poi="report:#/line/print"]', { state: 'attached', timeout: 30000 }).catch(() => problems.push(tag + ': a kept report does not stand on the island'));
@@ -40,8 +53,8 @@ export default async function run() {
     ep.on('pageerror', e => problems.push(tag + ': ' + e.message));
     await ep.addInitScript(() => { localStorage.setItem('osl-quality', 'flat'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); });
     await ep.goto(base + 'index.html#/do/job%3Acore');
-    await ep.waitForFunction(() => { const p = document.getElementById('breakp'); if (p && p.hidden) document.getElementById('breakbtn').click(); return !!p && !p.hidden && (p.querySelector('.mono') || {}).textContent === '#/do/job:core'; }, null, { timeout: 30000, polling: 1000 })
-      .catch(async () => problems.push(tag + ': the report is filed at ' + await ep.evaluate(() => (document.querySelector('#breakp .mono') || {}).textContent).catch(() => '?')));
+    await ep.waitForFunction(() => { const p = document.getElementById('breakp'); if (p && p.hidden) document.getElementById('breakbtn').click(); return !!p && !p.hidden && (p.querySelector('.here') || { dataset: {} }).dataset.at === '#/do/job:core'; }, null, { timeout: 30000, polling: 1000 })
+      .catch(async () => problems.push(tag + ': the report is filed at ' + await ep.evaluate(() => (document.querySelector('#breakp .here') || { dataset: {} }).dataset.at).catch(() => '?')));
     await ep.waitForFunction(() => { const p = document.getElementById('breakp'), b = p.querySelector('[data-say]'); if (!p.hidden && b) { b.focus(); b.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); } return p.hidden; }, null, { timeout: 20000, polling: 1000 })
       .catch(() => problems.push(tag + ': Escape does not close the panel'));
     if (await ep.evaluate(() => location.hash) !== '#/do/job%3Acore') problems.push(tag + ': Escape in the panel also moved the view');
