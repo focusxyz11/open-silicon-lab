@@ -16,13 +16,11 @@ import { still, theme } from '../core/ui.js';
 import { t, needWords, needAllWords, lang, langName, LANGS } from '../core/i18n.js';
 import { needStyles } from '../core/styles.js';
 import { THREADS } from '../data/weave.js';
-import { NEEDS } from '../data/build.js';
 import * as Game from './loop.js'; import { titleOf, goalOf } from './loop.js';
 import * as Way from '../engines/way.js';
 import { PLACES, CHIP_ROWS as ROWS, partName, shipOrPkg } from '../data/views3d.js';
 import { stopsAt } from '../data/places.js';
 import { levelAt, sizeOf } from '../data/atlas.js';
-import * as Field from './field.js';
 import { setBetScene, setChipScene } from '../app/betscene.js';
 import { createHold } from './hold.js';
 import { boot as frame2Boot, reading as frame2Reading } from './frame2.js';
@@ -68,18 +66,18 @@ export function start() {
   /* beyond the first page (src/v2/beyond.js): the game's checks, the standings and the challenge player, with the
      ledger's entries (one list made from community/ledger/ by the server and at deploy). Loaded when a view showing them
      first opens (any glue, the island, a challenge, Break it), or once the first page has painted; never with it */
-  let B = null, beyondP = null;
+  let B = null, beyondP = null, PLAN = [];   /* PLAN: the community's plan (src/data/build.js), with it */
   const entries = () => fetch('community/ledger.json').then(r => (r.ok ? r.json() : [])).catch(() => []);
-  function beyond() { return beyondP || (beyondP = Promise.all([import('./beyond.js'), entries()]).then(([m, list]) => { m.useLedger(list); m.Game.complete(S); setChipScene(S.chip); B = m; return m; }, e => { beyondP = null; throw e; })); }
+  function beyond() { return beyondP || (beyondP = Promise.all([import('./beyond.js'), entries(), import('../data/build.js')]).then(([m, list, b]) => { m.useLedger(list); m.Game.complete(S); setChipScene(S.chip); PLAN = b.NEEDS; B = m; return m; }, e => { beyondP = null; throw e; })); }
   /* a leak raised when you cross its seam (src/data/questions.js), shown beside the view until you follow or close it */
   const seamEl = document.createElement('aside'); seamEl.className = 'seamnote'; seamEl.hidden = true; seamEl.setAttribute('aria-live', 'polite'); document.body.appendChild(seamEl);
-  let seamTimer = null; V.seamFrom = null;
-  function hideSeam() { seamEl.hidden = true; clearTimeout(seamTimer); }
+  let seamTimer = null, seamN = 0; V.seamFrom = null;
+  function hideSeam() { seamN++; seamEl.hidden = true; clearTimeout(seamTimer); }
   /* a move from one cell to another: if it crossed a seam with a leak not yet met, the leak rises beside the view */
   function crossed(from, to) {
     const id = Way.seamOf(from, to); if (!id || S.crossed[id]) return;
-    S.crossed[id] = true; save();
-    seamEl.innerHTML = Field.seamNote(id); seamEl.hidden = false; clearTimeout(seamTimer); seamTimer = setTimeout(hideSeam, 14000);
+    S.crossed[id] = true; save(); const n = ++seamN;   /* its words (src/v2/field.js) come with it, never with the first page */
+    import('./field.js').then(m => { if (n !== seamN) return; seamEl.innerHTML = m.seamNote(id); seamEl.hidden = false; clearTimeout(seamTimer); seamTimer = setTimeout(hideSeam, 14000); }, () => 0);
   }
   /* ---- the frame: one frame, three modes (src/v2/frame2.js, #271) ---- */
   frame2Boot();
@@ -102,7 +100,7 @@ export function start() {
 
   /* ---- what the island shows: growth, steps, your chip, the community's pieces ---- */
   function islandState() {
-    const C = B.Game.community(S), leaves = NEEDS.filter(n => !B.childrenOf(n.id).length), order = ['built', 'yours', 'open', 'engine'];
+    const C = B.Game.community(S), leaves = PLAN.filter(n => !B.childrenOf(n.id).length), order = ['built', 'yours', 'open', 'engine'];
     const floors = leaves.map(n => { const p = C.state[n.id]; return p.state === 'built' ? 'built' : p.state === 'engine' ? 'engine' : p.yours ? 'yours' : 'open'; }).sort((a, b) => order.indexOf(a) - order.indexOf(b));
     const places = Object.fromEntries(Game.PLACES.map(id => { const L = doList(id); return [id, { done: L.filter(c => S.done[c.id]).length, total: L.length }]; }));
     return { grown: Game.grown(S), steps: Object.fromEntries(Game.STEPS.map(s => [s, Game.stepState(S, s)])), places, chipAt: (V.cur && Way.stageOfPlace(V.cur.place)) || Game.chipAt(S), floors, designs: C.designs, cases: C.cases, asks: C.asks.map(a => Object.assign({}, a, { at: placeOfStop(a.under) })), loud: C.loud, square: squareState(), wanted: wantedNow(), reports: reportsNow(C), pull: pullNow(C), aiShare: aiShare(), chip: B.chipModel(S.chip), jobList: C.jobs, engineList: C.engines };

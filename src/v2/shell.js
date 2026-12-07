@@ -3,7 +3,6 @@
    each view's glue is one module in src/v2/glue/, loaded when its view first opens (docs/ARCHITECTURE.md). */
 import { THREADS } from '../data/weave.js';
 import * as Game from './loop.js';
-import { WORLD_IDS } from '../data/worlds.js';
 import { t } from '../core/i18n.js';
 
 /* the shared context: the state the views share (the island, which view is shown, where the dive is, each view's
@@ -23,8 +22,9 @@ export const qColor = key => 'hsl(' + hue(key.split('.')[0]) + ' 70% 55%)';
 export const follow = key => Game.askHref(key);
 /* following a question from a card opens it in its world (#/w/<world>/at/<depth>): the question as it was met at its
    place, with what is tried and asked there, then the world it belongs to. Its marks inside a picture still open it
-   in the picture (follow). */
-export const followW = key => { const [th, d] = key.split('.'); return WORLD_IDS.includes(th) ? '#/w/' + th + '/at/' + d : Game.askHref(key); };
+   in the picture (follow). Each thread is a world (WORLD_IDS in src/data/worlds.js are the threads, tests/content.test.mjs),
+   so the first page need not fetch the worlds' data for it. */
+export const followW = key => { const [th, d] = key.split('.'); return THREADS.some(x => x.id === th) ? '#/w/' + th + '/at/' + d : Game.askHref(key); };
 /* where you have been, for the Map (src/v2/glue/pages.js): the addresses arrived at in this browser (src/v2/app.js,
    arrive), the newest 400, in the order arrived at (the Map's trail); an address under a place (#/place/datacentre/3)
    marks the place too. A focus's tail (?thing=…) is kept with the view, not as an address of its own */
