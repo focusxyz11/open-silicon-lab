@@ -45,11 +45,44 @@ means the community's record (the ledger), so it is not used here.
 | The browser check | `scripts/smoke.mjs`, section `machines` |
 
 **How it is scored.** For the same work, software costs about 500 times a circuit made for it (a general-purpose chip
-against a custom one, for video; `facts.json` `asic-vs-cpu`). A learner as new matter costs what compute in memory
-costs against a digital array (`cimEnergy` in `src/engines/paradigms.js`, at the energy puzzle's array size). Each
-part's share of the work is a choice of the model, so the energy is always a machine against itself (all as
-circuits), never in joules. Software and new matter can still change after the machine is made; new matter is not
-exact.
+against a custom one, for video; `facts.json` `asic-vs-cpu`). A learner computing in memory costs what the energy
+puzzle says it does where the need lives (#985, below). Each part's share of the work is a choice of the model, so the
+energy is always a machine against itself (all as circuits), never in joules. Software and new matter can still change
+after the machine is made; new matter is not exact.
+
+**The energy and errors puzzles score machines (#985).** Each need names its place among the errors engine's
+environments (`env`: a phone, a car, a data centre, a satellite), and each place carries the energy puzzle's job and
+run for it (`ENVIRONMENTS` in `src/engines/errors.js`). Two of a machine's figures now come from those two engines,
+never from a second model:
+
+- **Computing in memory** costs the energy puzzle's own answer for the place with its arrays against the same answer
+  without them (`cimCost(env)` in `src/engines/machine.js`: `budget(job, { ...run, cim: true }).total /
+  budget(job, run).total`, `src/engines/budget.js`). The place decides: in a phone, whose numbers stream in from its
+  memory chips, the arrays save about a quarter of a percent of the answer (0.998×); in a car or a satellite, whose
+  numbers sit on the chip, they leave about 0.8% of it (0.008×); in a data centre, 0.98×. It replaced one fixed figure,
+  the crossbar against a digital array alone (0.0032×), which counted the sums and never what feeds them.
+- **The silent wrong answers** per billion are the errors puzzle's (`silentOf(need)`: `errors(env, plan).perBillion.silent`)
+  for the place, with the protection the machine's own parts give (`protectionOf`, `PROTECTS`): a voter votes (the
+  errors engine's three copies, `logic: 'tmr'`) and a parity check finds a flipped bit in what is stored (`memory:
+  'parity'`). That mapping is a choice of the model; every form a voter or a parity check can take is exact, so the
+  form does not change it. The hearing aid and the radio (a phone, no protection) let about 400 in a billion through;
+  the wildfire sensor (a car, parity) about 0.28; the rover (a satellite, a voter) about 22,000, since in orbit most
+  wrong answers come from flipped memory, which three copies of the logic never see.
+
+The silent answers are shown (beside the score, with the way into *Catch the silent errors*), never weighed: they are not
+in `beats`, `FIGURES`, the agent's front or the ledger's standings, so no standing moved with them. What moved is the
+energy of every plan with a learner in memory:
+
+| Need (place) | Learner in memory, before → now | The least energy (goal 1), before → now |
+| --- | --- | --- |
+| Hearing aid (a phone) | 0.19× → 1.00× (0.998) | 0.19× → 1.00×, the same plan |
+| Wildfire sensor (a car) | 0.21× → 0.22× | 0.198× → 0.202×, the same plan |
+| Mars rover (a satellite) | 0.20× → 0.21× | 0.191× → 0.195×, the same plan |
+| Radio (a phone) | 0.45× → 1.00× | 11.8×, unchanged (its learner must reshape in 100 ns) |
+
+Every need stays winnable with the same winning plans; the agent's fronts keep their size; counting guesses nothing
+moved (living neurons and light lead there). The ledger's four hearing-aid attempts keep their standings (memory that
+computes is still the cheapest on the front, now at 0.998×).
 
 **The agent** tries every plan, keeps those that follow the grammar and meet the need, and offers the ones no other
 beats on energy, change and exactness at once. It decides nothing.
@@ -277,6 +310,19 @@ the need draws; and it links to the Evolve lab, after Thompson's 1996 circuit ev
 fully explain. Because a fabric is exact, changeable and a try a day, it now beats plain software on energy wherever
 speed of switching is not asked: on the hearing aid the agent offers an FPGA beside memory that computes.
 
+**Rewiring is spent (#984).** A part that reshapes does no work while it rewires. Where a need's job changes every so
+often (`every`), each part that must change rewires that often and loses its reshaping time over `every` of its time
+(`reshapeOf`: low if the guesses hold, high if they fail; at most all of it); the machine loses each such part's share
+of the work times that (`rewiring(need, plan)` in `src/engines/machine.js`; the share of the work is the model's
+choice, as for the energy). What is left is the machine's **pace** (`score.pace`, with `paceLow` and `paceHigh`), shown
+on the Reshaping layer, where a fabric is chosen: under each fabric in use the share of its parts' time spent
+rewiring, and on the ribbon the share the machine works. A part fixed once made never rewires (it misses the need's
+rule instead), so a machine with nothing reshaping, or a need whose job never changes, keeps its whole pace in every
+fab: only the radio has a changing job, and no rate is invented for the others. On the radio, arrays rewired every
+tick lose 1 ns of every 100 ns, 0.8% of the machine's time; the guessed 50 ns fabric keeps up only if the guesses
+hold, and then spends half its parts' time rewiring (the machine works 58% of its time). The pace is shown, never
+weighed: it is not in `beats`, `FIGURES`, the agent's front or the ledger's standings.
+
 ## Fab on a desk
 
 A try that runs as software can change the same day. Anything else has to be made first, and *where* it is made sets
@@ -437,9 +483,15 @@ charge point's where) shows none.
 
 - A win at a need grows the island and is recorded with every other challenge (`DECLARED` in `src/v2/loop.js`, #674); the per-goal wins stay in this browser (`osl-machines-v1`), like all state.
 - The agent chooses forms only; choosing the blocks themselves, and the wires, comes next.
-- A fabric's rewiring time is not yet spent: a part that reshapes does no work while it rewires, and the score does not count that.
-- The energy and errors puzzles (`src/engines/budget.js`, `src/engines/errors.js`) do not score machines yet: each
-  need already names its place among the errors engine's environments.
+- The open port's `machine_plan` gives the engine's energy (computing in memory at the need's place), but not yet the
+  silent answers or the pace: its `scoreOut` in `src/engines/api.js` picks its fields one by one (#985, #984).
+- Whether the silent answers or the pace should weigh on the front, the goals or the ledger's standings (they would
+  move the hearing aid's attempts): the owner's call.
+- A need where a fast line's tries matter more than its energy (#983): adding a need to `NEEDS` changes the
+  architecture engine's print (`tables()` in `src/engines/arch.js` lists every machine need's activity), so it waits on
+  that table following `arch.js`'s own `NEEDS` or on a new season. Note for it: the flexible line beats the small fab
+  for the same plan on days (2 against 3, guesses or not) and on energy (about 150 against 250 a step), so a small-fab
+  plan never stands on a front; under guesses the fab on a desk (a day a try) does.
 - New blocks and needs from the community, through the forms on GitHub.
 
 ## Open decisions

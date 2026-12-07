@@ -1,6 +1,6 @@
 import { S } from './shared.mjs';
 
-export const about = 'machines from shared blocks, a place: the machine drawn as a block diagram that changes with a form, the agent\'s offers on the front and a pick used, where it is made, liquid hardware keeping up with a radio, the lab\'s curve and an attempt kept, new matter\'s claims and the guesses switch, a block made of your switch, two challenges won in Do, a need\'s every goal won counting as a challenge done on the Map, a kind of new matter leading into its lab, the verdict both ways in Do (a wall, then what a win paid in red), p-bits and superconducting logic as new matter, what a step costs on each place\'s line, desktop and phone';
+export const about = 'machines from shared blocks, a place: the machine drawn as a block diagram that changes with a form, the agent\'s offers on the front and a pick used, where it is made, liquid hardware keeping up with a radio, the lab\'s curve and an attempt kept, new matter\'s claims and the guesses switch, a block made of your switch, two challenges won in Do, a need\'s every goal won counting as a challenge done on the Map, a kind of new matter leading into its lab, the verdict both ways in Do (a wall, then what a win paid in red), p-bits and superconducting logic as new matter, what a step costs on each place\'s line, the silent answers and the rewiring time the engines give, desktop and phone';
 
 export default async function run() {
   const { browser, browser3d, base, problems } = S;
@@ -201,4 +201,27 @@ export default async function run() {
       return location.hash === '#/machines/hearing/do' && !!document.querySelector('.mach [data-mneed="hearing"][aria-selected="true"]'); }, null, { timeout: 60000, polling: 1000 })
       .catch(() => problems.push(tag + ': the mark does not open the need it names'));
     await mp.close(); }
+  /* the energy and errors puzzles score machines (#985), and a fabric's rewiring time is spent (#984): beside the score,
+     the wrong answers that escape unseen where the need lives, the errors engine's own; on the radio's Reshaping layer,
+     where a fabric is chosen, the share of its parts' time spent rewiring and what the machine works, the engine's own */
+  /* what the engine says, worked out here and passed in */
+  const ME = await import('../../src/engines/machine.js'), silentWant = ME.machine('rover').score.silent, paceWant = ME.machine('radio', { find: 'liquid:cgra', mix: 'liquid:cgra' }).score.pace;
+  for (const [w, h] of [[1280, 800], [390, 844]]) {
+    const tag = 'machines engines ' + w, fp = await browser.newPage({ viewport: { width: w, height: h } });
+    fp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await fp.addInitScript(() => { localStorage.setItem('osl-quality', 'flat'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); });
+    await fp.goto(base + 'index.html#/machines/rover');
+    await fp.waitForFunction(want => { const p = document.querySelector('.mach .mscorebox .msilent[data-msilent]');
+      return !!p && want > 0 && Math.abs(+p.dataset.msilent - want) <= 1e-9 * want && !!p.querySelector('a[href="#/do/silent"]'); }, silentWant, { timeout: 60000, polling: 500 })
+      .catch(() => problems.push(tag + ': the rover does not show the errors engine\'s silent answers beside its score'));
+    await fp.evaluate(() => { location.hash = '#/machines/radio/reshape'; });
+    await fp.waitForFunction(want => { ['find', 'mix'].forEach(k => { const b = document.querySelector('[data-mform="' + k + ':liquid:cgra"]') || document.querySelector('[data-mform="' + k + ':liquid:fpga"]'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); });
+      const L = document.querySelector('[data-mlayer="reshape"]'); if (L && L.getAttribute('aria-pressed') !== 'true') L.click();
+      const pace = document.querySelector('.mach .mrib [data-mpace]'), rw = document.querySelector('.mach .mliquid .mrewire[data-mrewire]');
+      return !!pace && Math.abs(+pace.dataset.mpace - want) < 1e-9 && want < 1 && !!rw && Math.abs(+rw.dataset.mrewire - 0.01) < 1e-9; }, paceWant, { timeout: 30000, polling: 500 })
+      .catch(() => problems.push(tag + ': the radio\'s Reshaping layer does not say the time its arrays spend rewiring, nor what the machine works'));
+    const side = await fp.evaluate(() => { const p = document.querySelector('.page'); return p ? p.scrollWidth - p.clientWidth : 0; });
+    if (side > 1) problems.push(tag + ': the page scrolls sideways by ' + side + ' px');
+    await fp.close();
+  }
 }
