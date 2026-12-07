@@ -583,6 +583,18 @@
    "verified": "2026-11-04"
   },
   {
+   "id": "fab-build-region",
+   "topic": "factory",
+   "detail": "CSET's count from fab data (John VerWey, No Permits, No Fabs, October 2021, Figure 1): the average days from the start of construction to production for the fabs built in each region from 1990 to 2020; the regions' labels for 654, 690 and 701 as Tom's Hardware reports the figure. Averages of many fabs: how widely one fab strays from its region's average is not given. In the US the average rose to 918 days in the 2010s. Read by the factory's Ensemble (src/engines/fabworld.js).",
+   "kind": "reported",
+   "label": "Days to build a fab, by region (1990–2020)",
+   "source": "CSET, No Permits, No Fabs",
+   "status": "new",
+   "url": "https://cset.georgetown.edu/wp-content/uploads/CSET-No-Permits-No-Fabs.pdf",
+   "value": "Japan 584 days, South Korea 620, Taiwan 654, Europe and Mideast 690, China 701, Americas 736, Southeast Asia 781; 682 worldwide",
+   "verified": "2026-12-07"
+  },
+  {
    "id": "hyperscaler-capex",
    "topic": "economics",
    "detail": "Alphabet, Amazon, Meta and Microsoft combined plans.",

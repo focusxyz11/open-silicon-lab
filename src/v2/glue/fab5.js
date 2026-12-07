@@ -2,7 +2,7 @@
    first opens, with the words of the atlas and the place (fid.grid.*, fab.lv.*, fab.loop.*) and its styles (the level
    view's, src/styles/levelstrip.css, which holds its few marks of its own). It makes the view (src/v2/fab5/view.js) over the
    stage, hides the other views while it shows (the transistor's level view too, which shares #/level), and hides it again
-   when the address leaves it. A level it does not draw yet (Ensemble) goes to the first page, as a cell no view draws. */
+   when the address leaves it. It draws all five levels; a cell no view draws would go to the first page. */
 import { V, $ } from '../shell.js';
 import { unOn } from '../../engines/way.js';
 import { cellOf } from '../../engines/levels.js';

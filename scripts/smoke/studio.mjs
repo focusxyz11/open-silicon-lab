@@ -347,7 +347,7 @@ export default async function run() {
 
   /* the factory at its levels (#895, #/level/fab/<level>/<part>): Principle's loop with its challenge judged by the
      closed form (a hundred layers, half the wafers good); the strip to Engineering keeping the part, the line as stations
-     with its wall, a tool more at the bottleneck moving it; Exact saying what it cannot claim; Ensemble open */
+     with its wall, a tool more at the bottleneck moving it; Exact saying what it cannot claim; Ensemble drawn too */
   S.at = 'studio fab levels'; { const tag = 'studio fab levels', fp = await browser3d.newPage({ viewport: { width: 1280, height: 820 } });
     fp.on('pageerror', e => problems.push(tag + ': ' + e.message));
     await fp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } });
@@ -355,8 +355,8 @@ export default async function run() {
     await fp.waitForFunction(() => { const v = document.getElementById('f5v'); if (!v || v.hidden) return false;
       const set = (k, x) => { const i = v.querySelector('input[data-f5k="' + k + '"]'); if (i && i.value !== x) { i.value = x; i.dispatchEvent(new Event('input', { bubbles: true })); } };
       set('layers', '100'); set('nines', '4');
-      return !!v.querySelector('.lvstrip .lvon[data-lv="principle"]') && !!v.querySelector('.lvstrip .lvopen[data-lv="ensemble"]') && !!v.querySelector('.lvfig svg path.lvacc') && !!v.querySelector('.lvch.ok'); }, null, { timeout: 90000, polling: 1000 })
-      .catch(() => problems.push(tag + ': Principle does not draw the loop\'s closed form with its strip (Ensemble open), or its challenge is not met at a hundred layers of 99.99% steps'));
+      return !!v.querySelector('.lvstrip .lvon[data-lv="principle"]') && !!v.querySelector('.lvstrip a[data-lv="ensemble"]') && !!v.querySelector('.lvfig svg path.lvacc') && !!v.querySelector('.lvch.ok'); }, null, { timeout: 90000, polling: 1000 })
+      .catch(() => problems.push(tag + ': Principle does not draw the loop\'s closed form with its strip (Ensemble among its levels), or its challenge is not met at a hundred layers of 99.99% steps'));
     await fp.waitForFunction(() => { const a = document.querySelector('#f5v .lvstrip a[data-lv="engineering"]'); if (a && !/\/engineering\//.test(location.hash)) a.click();
       return location.hash === '#/level/fab/engineering/set' && !!document.querySelector('#f5v .lvfig svg path.lvacc') && !!document.querySelector('#f5v [data-f5tool]'); }, null, { timeout: 60000, polling: 1500 })
       .catch(() => problems.push(tag + ': the strip does not move from Principle to Engineering keeping what you set'));
@@ -370,4 +370,33 @@ export default async function run() {
       .catch(() => problems.push(tag + ': Exact does not show its sourced figures, its mark, or what it cannot claim'));
     if (await fp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) problems.push(tag + ': the factory\'s levels scroll sideways');
     await fp.close(); }
+
+  /* the factory's Engineering die and its Ensemble (#895): what you set at Engineering draws the wafer's dies and the cost
+     of a good die, a bigger die costing more; Ensemble counts a plan over many cases, its challenge met by the count
+     (three modules started in 2028 in Japan), and the strip back to Engineering keeping the part */
+  S.at = 'studio fab ensemble'; { const tag = 'studio fab ensemble', ep = await browser3d.newPage({ viewport: { width: 1280, height: 820 } });
+    ep.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await ep.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } });
+    await ep.goto(base + 'index.html#/level/fab/engineering/set');
+    await ep.waitForFunction(() => { const v = document.getElementById('f5v'); if (!v || v.hidden || !v.querySelector('.f5waf')) return false;
+      const cost = () => { const d = [...v.querySelectorAll('.lvread dd')].pop(); return d ? d.textContent : ''; };
+      if (!v.dataset.cost) { v.dataset.cost = cost(); const b = v.querySelector('button[data-f5k="die"][data-f5o="4"]'); if (b) b.click(); return false; }
+      const b = v.querySelector('button[data-f5k="die"][data-f5o="4"]'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click();
+      return !!b && b.getAttribute('aria-pressed') === 'true' && cost() !== v.dataset.cost && v.querySelectorAll('.lvfig rect.f5lost').length > 0; }, null, { timeout: 90000, polling: 1000 })
+      .catch(() => problems.push(tag + ': Engineering\'s die draws no wafer, or a bigger die does not change the cost of a good die'));
+    await ep.evaluate(() => { location.hash = '#/level/fab/ensemble/set'; });
+    await ep.waitForFunction(() => { const v = document.getElementById('f5v'); if (!v || v.hidden || !v.querySelector('.lvstrip .lvon[data-lv="ensemble"]')) return false;
+      const set = (k, x) => { const i = v.querySelector('input[data-f5k="' + k + '"]'); if (i && i.value !== x) { i.value = x; i.dispatchEvent(new Event('input', { bubbles: true })); } };
+      const r = v.querySelector('button[data-f5k="region"][data-f5o="jp"]'); if (r && r.getAttribute('aria-pressed') !== 'true') { r.click(); return false; }
+      set('start', '2028'); set('modules', '3');
+      return !!v.querySelector('.lvfig rect.f5ok') && !!v.querySelector('.lvch.ok') && /60,000/.test(v.querySelector('.lvch').textContent) && !!v.querySelector('.lvside .fid[data-fid="idea"]'); }, null, { timeout: 90000, polling: 1000 })
+      .catch(() => problems.push(tag + ': Ensemble does not count its cases, or three modules started in 2028 in Japan do not meet its challenge'));
+    await ep.waitForFunction(() => { const v = document.getElementById('f5v'), set = (k, x) => { const i = v.querySelector('input[data-f5k="' + k + '"]'); if (i && i.value !== x) { i.value = x; i.dispatchEvent(new Event('input', { bubbles: true })); } };
+      set('modules', '5'); return !v.querySelector('.lvch.ok') && !!v.querySelector('.lvfig rect.f5over'); }, null, { timeout: 60000, polling: 1000 })
+      .catch(() => problems.push(tag + ': five modules still meet Ensemble\'s challenge, or no case is over budget'));
+    await ep.waitForFunction(() => { const a = document.querySelector('#f5v .lvstrip a[data-lv="engineering"]'); if (a && /\/ensemble\//.test(location.hash)) a.click();
+      return location.hash === '#/level/fab/engineering/set'; }, null, { timeout: 60000, polling: 1500 })
+      .catch(() => problems.push(tag + ': the strip does not move from Ensemble to Engineering keeping the part'));
+    if (await ep.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) problems.push(tag + ': the factory\'s Ensemble scrolls sideways');
+    await ep.close(); }
 }

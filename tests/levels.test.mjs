@@ -40,9 +40,9 @@ test('the transistor and the fab: every level holds the same five parts, each an
       for (const p of PART_IDS) { const a = CELLS[x][l][p]; assert.ok(a === null || (typeof a === 'string' && a.startsWith('#/')), x + '/' + l + '/' + p + ': ' + a); }
     }
   }
-  /* a cell with no place says so: the fab's Ensemble stays null until a view is built (#895); the transistor's
-     row is drawn at every level but Intuition's model and what you set there (#876) */
-  assert.ok(PART_IDS.every(p => cellOf('fab', 'ensemble', p).open));
+  /* a cell with no place says so: the fab's row is drawn at every level (#895); the transistor's row is drawn at
+     every level but Intuition's model and what you set there (#876) */
+  assert.deepEqual(LEVEL_IDS.flatMap(l => PART_IDS.filter(p => cellOf('fab', l, p).open).map(p => l + '.' + p)), []);
   assert.deepEqual(LEVEL_IDS.flatMap(l => PART_IDS.filter(p => cellOf('transistor', l, p).open).map(p => l + '.' + p)), ['intuition.model', 'intuition.set']);
   assert.equal(cellOf('transistor', 'engineering', 'model').address, '#/do/transistor');
   assert.equal(cellOf('transistor', 'engineering', 'model').open, false);

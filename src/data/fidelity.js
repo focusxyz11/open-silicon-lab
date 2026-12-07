@@ -293,6 +293,9 @@ export const GRID = {
   /* the factory (#895, src/v2/fab5/view.js): Principle the closed form, yield to the power of the steps (fabloop);
      Intuition an idea drawn, larger than life, however much the printing engine (litho) sets its light; Engineering the
      line's factory physics (fab: queues, the bottleneck, its times per visit chosen to land on the industry's cycle
-     time); Exact a real line's figures as sourced, nothing computed (fab-cycle-time and the facts beside it) */
-  fab: { principle: C('fabloop'), intuition: IDEA, engineering: C('fab'), exact: { f: 'figures', fact: 'fab-cycle-time' } }
+     time); Exact a real line's figures as sourced, nothing computed (fab-cycle-time and the facts beside it); Ensemble an
+     idea drawn, however much it counts: every case is made of sourced figures (fab-build-region and the facts beside it,
+     src/engines/fabworld.js), but how the cases fall inside each range and how far one fab strays from its region's
+     average are assumptions */
+  fab: { principle: C('fabloop'), intuition: IDEA, engineering: C('fab'), exact: { f: 'figures', fact: 'fab-cycle-time' }, ensemble: { f: 'idea', fact: 'fab-build-region' } }
 };

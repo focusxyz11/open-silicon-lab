@@ -82,8 +82,9 @@ export const CELLS = {
     /* a real line's figures as sourced, nothing computed, and what it cannot claim; waiting for the look of someone
        who works in a fab */
     exact: lv('fab', 'exact'),
-    /* none yet: fabs around the world, a new fab ramping up over years, from sourced figures only (#895, left) */
-    ensemble: none()
+    /* fabs around the world and a new fab over years, counted over many cases made of sourced figures, never one
+       history (src/engines/fabworld.js) */
+    ensemble: lv('fab', 'ensemble')
   },
   gate: rung('gate'),
   block: rung('block'),

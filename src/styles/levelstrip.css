@@ -179,3 +179,21 @@ section.f2.f2stage .lvstrip :is(a, .lvopen) { padding: 7px 9px; font-size: 13px;
 /* the dive wears the strip at its gate, block and chip too (#877), where Follow the joule opens its box at the top right
    on a wide screen (frame.css): the strip stands left of it, so its close button stays in reach */
 @media (min-width: 1100px) { section.f2.jouling > .lvhost { right: 372px; } }
+/* Engineering's die (what you set) and Ensemble's world, ramp and cases (#895) */
+.f5waf { fill: color-mix(in srgb, var(--ink) 8%, transparent); stroke: var(--ink); stroke-width: 1.5; }
+.f5speck { fill: var(--bad); }
+.f5slow { fill: color-mix(in srgb, var(--bad) 10%, transparent); }
+.f5tw { fill: var(--accent); }
+.f5us { fill: var(--warm); }
+.f5rest { fill: none; stroke: var(--muted); stroke-width: 1.2; }
+.f5you { fill: var(--accent); }
+.f5whisk { stroke: var(--ink); stroke-width: 1.5; opacity: .6; }
+.f5build { fill: color-mix(in srgb, var(--ink) 45%, transparent); }
+.f5buildq { fill: color-mix(in srgb, var(--ink) 18%, transparent); stroke: var(--ink); stroke-width: 1; stroke-dasharray: 3 3; }
+.f5unk { opacity: .5; }
+.f5ok { fill: var(--good); }
+.f5late { fill: var(--warm); }
+.f5over { fill: none; stroke: var(--bad); stroke-width: 1.5; }
+/* a phone: the long source lines under Ensemble's pictures would run past the picture at the phone's larger type; the
+   sources stay in the card under it (docs/PHONE.md) */
+@media (max-width: 760px) { .lvl.f5foot { display: none; } }
