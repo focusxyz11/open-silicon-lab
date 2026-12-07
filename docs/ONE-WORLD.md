@@ -79,8 +79,8 @@ around you; going from a spread to a close-up, you fly into what you picked.
 ## 3. One interaction language
 
 Seven moves, the same in every view, each bound to things on the picture rather than to buttons beside it. The seventh,
-*Level*, was approved by the owner on 3 December 2026 (§4, *Levels*); its form is prototyped before it is built
-(#876).
+*Level*, was approved by the owner on 3 December 2026 (§4, *Levels*); its form was settled with the recommended option
+and built on 7 December 2026 (#876): the level strip on the thing.
 
 | Move | What it does | Mouse and touch | Keys |
 | --- | --- | --- | --- |
@@ -90,7 +90,7 @@ Seven moves, the same in every view, each bound to things on the picture rather 
 | **Set** | a dial on the thing itself; your setting stays, and enters your record | drag the dial | arrow keys on the dial |
 | **Hold** | carries: picks up your chip or a question so it comes with you into the next move | press and hold | Space |
 | **Ask** | picks up a question by its mark; the world drains to grey and what it asks about rises | tap the mark | Enter on the mark |
-| **Level** | the same thing at another level: principle, intuition, engineering, exact, ensemble (§4); keeps the thing, its rung, the part you are looking at (its looks, concept, mechanism or model) and the question you hold | to be prototyped (#876) | to be prototyped |
+| **Level** | the same thing at another level: principle, intuition, engineering, exact, ensemble (§4); keeps the thing, its rung, the part you are looking at (its looks, concept, mechanism or model) and the question you hold | the level strip on the thing (§4, *The Level move, built*) | Tab to the strip, Enter |
 
 *Set* replaces the proposal's *Turn*, which is already the atlas's word for along the faces (`TWINS`). *Ask* replaces
 *Mark*, which already means both the truth pill and a lens's mark.
@@ -280,6 +280,43 @@ cells, six things by five levels, 12 have a view with one goal, 9 a view that mi
 9 none. *Intuition* and *Engineering* are full; *Exact* and *Principle* are thin. The transistor's row comes first
 (#876), then the factory's (#895). The grid as data (#980): `src/data/levels.js` (each cell an address, or null where
 none), the *Level* move and `climb` in `src/engines/levels.js`.
+
+**The Level move, built** (#876, 7 December 2026). Wherever a view shows a cell of the grid, the **level strip** sits
+on the thing: its five levels in the order an idea climbs them, the one you are at lit, a level that draws no such cell
+yet shown open (dashed), never filled with something near. A level is a link to `moveLevel` (`src/engines/levels.js`):
+the same thing and the same part at that level. Its route in `src/engines/focus.js` is `level`, which changes no part
+of the focus; the level and the part held are the camera's, said after the path as `?lv=<level>.<part>` by the views
+that have no part in their own path (the dive's switch, Invent a transistor), and kept by the strip
+(`src/v2/levelstrip.js`) where a view rewrites its address. The strip is mounted by the frame (`src/v2/frame2.js`
+`attach`, loaded with the first frame worn, never with the first page); on a desktop it stands over the top of the
+picture, clear of where you are and the side panel; on a phone `docs/PHONE.md` says where.
+
+The cells no view drew are drawn by **the level view**, `#/level/<thing>/<level>/<part>` (`src/v2/glue/levels.js`,
+`src/v2/levels/`): the object in the middle with the strip on it, the five parts beside it (the part in the address),
+what you set and the readouts at the level's fidelity, and *Your switch climbs*: your kept switch (or today's fin)
+against the five judges in order (`climb`), each stop opening that level's concept, an idea with no real kit stopping
+honestly at *Engineering*. What you set carries between the levels that share it (the temperature, the size), each at
+its own fidelity. For the transistor:
+- *Principle*: the energy hill, the gate lowering it, electrons spread by their energy with a step every
+  (kT/q)·ln 10, the closed form; you set the gate voltage and the temperature. Computed by the switch engine's
+  `swingLimit`. Hold's card 01 (the leak, a cross-section) is its neighbour (`NEAR` in `src/data/levels.js`), not a
+  cell: it mixes goals.
+- *Intuition* and *Engineering* stay where they were: the dive's switch and Invent a transistor. *Intuition*'s model (a
+  toy with rough counts) and what you set there (voltage and the channel's length) are still open.
+- *Exact*: SkyWater's 130 nm kit, its `sky130_fd_pr__nfet_01v8` models run in ngspice 42 ahead of time (the prototype's
+  runs, thinned to `src/v2/levels/sky130.json`; facts `sky130-nfet-ngspice`, `sky130-nfet-mismatch`). ngspice is not
+  installed here nor in CI, so the curves are looked up, and the view says so; marked *Real numbers*. You set width,
+  length, corner and temperature, snapped to the runs made. Its layout is drawn to scale as the gate over the active
+  area only: no design rule is claimed.
+- *Ensemble*: 240 seeded chips, each one's worst copy drawn exactly from the spread (the worst of N), the spread
+  between neighbours from 300 ngspice copies, the corners taken as three spreads out, wear as years to the power 0.2
+  with a guessed size (a dial marked *a guess*); marked *Idea drawn*. Its challenge comes first: a billion-copy chip
+  alive in 99 of 100 after ten years at the lowest voltage you can, judged by the model at fixed terms, your best kept.
+  The stack's switch rung as made (a chip's copies inside an *Engineering* view) is its neighbour.
+
+Left for later: the strip on Your stack's switch rung (the stack is being changed by #867), the *Level* move in
+`src/engines/way.js` (the first page's budget), by situation opened from a challenge or a "why?" mark, and the
+fab's row (#895).
 
 **Still open:** whether *Ensemble* is a level or a switch every level has (spread and wear can be shown at *Intuition*
 as well as at *Exact*); re-assigning the channels the styles collide with (material is the life stage, grain is how

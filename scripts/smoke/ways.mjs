@@ -200,4 +200,34 @@ export default async function run() {
     await ip.waitForFunction(() => { window.heroLook(); return window.heroSeen.length > 0; }, null, { timeout: 90000, polling: 500 })
       .catch(() => problems.push(tag + ': the island opened from its address no longer shows its welcome card'));
     await ip.close(); }
+
+  /* the Level move (#876, docs/ONE-WORLD.md §4): the level strip on the thing at every level of the transistor, the part
+     you hold kept as you change level, through the views that already draw a level (the dive's switch, Invent a
+     transistor) and the level view that draws the rest; Ensemble's challenge judged by its model */
+  S.at = 'ways level'; { const tag = 'ways level', lp = await browser3d.newPage({ viewport: { width: 1280, height: 820 } });
+    lp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await lp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } });
+    await lp.goto(base + 'index.html#/level/transistor/principle/mechanism');
+    await lp.waitForFunction(() => { const v = document.getElementById('lvv'); return !!v && !v.hidden && !!v.querySelector('.lvstrip .lvon[data-lv="principle"]') && !!v.querySelector('.lvparts [aria-current][href$="/principle/mechanism"]') && !!v.querySelector('.lvfig svg .lvtick') && !!v.querySelector('.lvside .fid'); }, null, { timeout: 90000, polling: 1000 })
+      .catch(() => problems.push(tag + ': #/level/transistor/principle/mechanism does not show the energy hill with its strip, its parts and its mark'));
+    /* a level the view draws: the same part, the runs looked up */
+    await lp.waitForFunction(() => { const a = document.querySelector('#lvv .lvstrip a[data-lv="exact"]'); if (a && !/\/exact\//.test(location.hash)) a.click();
+      return location.hash === '#/level/transistor/exact/mechanism' && !!document.querySelector('#lvv .lvfig .lvcurve.on') && !!document.querySelector('#lvv .lvtool'); }, null, { timeout: 60000, polling: 2000 })
+      .catch(() => problems.push(tag + ': the strip does not move from Principle to Exact keeping the mechanism, or Exact draws no curve from the runs'));
+    /* a level another view draws: the dive's switch, the strip on its frame, Intuition lit */
+    await lp.waitForFunction(() => { const a = document.querySelector('#lvv:not([hidden]) .lvstrip a[data-lv="intuition"]'); if (a && /^#\/level\//.test(location.hash)) a.click();
+      return /^#\/dive\/switch/.test(location.hash) && !!document.querySelector('section.f2:not([hidden]) > .lvhost:not([hidden]) .lvon[data-lv="intuition"]'); }, null, { timeout: 90000, polling: 3000 })
+      .catch(() => problems.push(tag + ': the strip does not lead to the dive\'s switch, or the dive shows no strip with Intuition lit'));
+    await lp.waitForFunction(() => { const a = document.querySelector('section.f2:not([hidden]) > .lvhost:not([hidden]) a[data-lv="engineering"]'); if (a && /^#\/dive\//.test(location.hash)) a.click();
+      return /^#\/do\/transistor/.test(location.hash) && !!document.querySelector('section.f2:not([hidden]) > .lvhost:not([hidden]) .lvon[data-lv="engineering"]'); }, null, { timeout: 90000, polling: 3000 })
+      .catch(() => problems.push(tag + ': from the dive the strip does not lead to Invent a transistor, Engineering lit'));
+    /* and on to Ensemble, the mechanism still held */
+    await lp.waitForFunction(() => { const a = document.querySelector('section.f2:not([hidden]) > .lvhost:not([hidden]) a[data-lv="ensemble"]'); if (a && /^#\/do\//.test(location.hash)) a.click();
+      return location.hash === '#/level/transistor/ensemble/mechanism' && !!document.querySelector('#lvv:not([hidden]) .lvfig .lvwear'); }, null, { timeout: 90000, polling: 3000 })
+      .catch(() => problems.push(tag + ': the strip does not reach Ensemble holding the mechanism'));
+    /* the challenge: judged by the model, at the voltage you set */
+    await lp.waitForFunction(() => { const i = document.querySelector('#lvv input[data-lvk="V"]'); if (i && i.value !== '1.8') { i.value = '1.8'; i.dispatchEvent(new Event('input', { bubbles: true })); }
+      return !!document.querySelector('#lvv .lvch.ok'); }, null, { timeout: 30000, polling: 1000 })
+      .catch(() => problems.push(tag + ': Ensemble\'s challenge is not met at 1.8 V'));
+    await lp.close(); }
 }

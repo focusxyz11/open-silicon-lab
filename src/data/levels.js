@@ -41,19 +41,21 @@ const none = () => ({ looks: null, concept: null, mechanism: null, model: null, 
 
 export const CELLS = {
   transistor: {
-    /* Hold's card 01, the leak: the tenfold per 60 mV said, computed (the leak's ×) and set (the turn-on lowered). It
-       draws a cross-section where Principle draws an energy hill, so its looks and its mechanism are not this cell's */
-    principle: { looks: null, concept: '#/hold/leak', mechanism: null, model: '#/hold/leak', set: '#/hold/leak' },
+    /* the level view (#876, #/level/transistor/principle/<part>): an energy hill, no chip; the barrier the gate lowers,
+       electrons with heat hopping over, tenfold current for every ~60 mV as a closed form, the gate's voltage and the
+       temperature set. Hold's card 01 (the leak) draws a cross-section near it: Principle's neighbour (NEAR) */
+    principle: { looks: '#/level/transistor/principle/looks', concept: '#/level/transistor/principle/concept', mechanism: '#/level/transistor/principle/mechanism', model: '#/level/transistor/principle/model', set: '#/level/transistor/principle/set' },
     /* the dive's switch: the device larger than life, how the channel opens. No toy simulation with rough counts and
        no dial of voltage or length there yet */
     intuition: { looks: '#/dive/switch', concept: '#/dive/switch', mechanism: '#/dive/switch', model: null, set: null },
     /* Invent a transistor (#329): the device beside its curves, the switch engine, material, shape, way and voltage */
     engineering: { looks: '#/do/transistor', concept: '#/do/transistor', mechanism: '#/do/transistor', model: '#/do/transistor', set: '#/do/transistor' },
-    /* none yet: a real process kit in a real tool (SkyWater 130 nm in ngspice, #876, #879) */
-    exact: none(),
-    /* the stack's switch rung as made: a chip's copies drawn (twelve fins), inside an Engineering view; no spread,
-       wear or seeded copies computed yet */
-    ensemble: { looks: '#/stack/make/switch', concept: null, mechanism: null, model: null, set: null }
+    /* the level view: SkyWater's 130 nm kit run ahead in ngspice 42 (ngspice does not run here: looked up, and said
+       so), width, length, corner and temperature set */
+    exact: { looks: '#/level/transistor/exact/looks', concept: '#/level/transistor/exact/concept', mechanism: '#/level/transistor/exact/mechanism', model: '#/level/transistor/exact/model', set: '#/level/transistor/exact/set' },
+    /* the level view: a chip's worth of seeded copies, the worst deciding, spread and wear over years. The stack's
+       switch rung as made also draws a chip's copies (twelve fins), inside an Engineering view: Ensemble's neighbour */
+    ensemble: { looks: '#/level/transistor/ensemble/looks', concept: '#/level/transistor/ensemble/concept', mechanism: '#/level/transistor/ensemble/mechanism', model: '#/level/transistor/ensemble/model', set: '#/level/transistor/ensemble/set' }
   },
   fab: {
     /* none yet: a wafer round one loop of steps, yield to the power of the steps */
@@ -69,6 +71,17 @@ export const CELLS = {
     ensemble: none()
   }
 };
+
+/* a view near a level, that shows the same thing in another goal's way (it mixes goals, so it is no cell of its
+   own): reached from that level, never by the Level move. Hold's card 01 (the leak) draws a cross-section beside
+   Principle's closed form; the stack's switch rung as made draws a chip's copies inside an Engineering view */
+export const NEAR = {
+  transistor: { principle: ['#/hold/leak'], ensemble: ['#/stack/make/switch'] },
+  fab: {}
+};
+
+/* the view that draws the cells no other view draws yet: #/level/<thing>/<level>/<part> (src/v2/glue/levels.js) */
+export const levelAddress = (thing, level, part) => '#/level/' + thing + '/' + level + '/' + part;
 
 /* what the visitor is doing opens one cell (docs/ONE-WORLD.md §4, "By situation"); 'stopped' opens the concept of the
    level whose judge said no (src/engines/levels.js levelBySituation) */

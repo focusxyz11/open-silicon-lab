@@ -2018,6 +2018,30 @@
    "verified": "2026-11-20"
   },
   {
+   "id": "sky130-nfet-ngspice",
+   "topic": "tiny",
+   "detail": "Run ahead by the lab with ngspice 42 on SkyWater's own transistor models (sky130_fd_pr__nfet_01v8, BSIM4, commit f62031a): 5 process corners, 3 temperatures and 12 sizes, each swept from 0 to 1.8 V on the gate (docs/prototypes/876/grid/exact on the branch claude/proto-876). A simulation by a real tool on the foundry's models, not a measurement of a chip.",
+   "kind": "estimate",
+   "label": "SKY130's n-type transistor, in ngspice",
+   "source": "ngspice 42 on google/skywater-pdk-libs-sky130_fd_pr (commit f62031a), run by the lab",
+   "status": "current",
+   "url": "https://github.com/google/skywater-pdk-libs-sky130_fd_pr/tree/f62031a1be9aefe902d6d54cddd6f59b57627436",
+   "value": "At 1 µm wide and 0.15 µm long, typical corner, 27 °C, 1.8 V: 501 µA per µm on, 2.05 pA per µm off, 87.1 mV per tenfold; 78.9 mV per tenfold at 1 µm long",
+   "verified": "2026-12-07"
+  },
+  {
+   "id": "sky130-nfet-mismatch",
+   "topic": "tiny",
+   "detail": "300 copies drawn from the models' own mismatch parameters (threshold, offset and oxide), each run in ngspice 42, the threshold found at 100 nA × W/L; the spread of the threshold shrinks as one over the square root of the gate's area (Pelgrom's rule), so one number, A_Vt, holds every size.",
+   "kind": "estimate",
+   "label": "How much SKY130's transistors differ from their neighbours",
+   "source": "ngspice 42 on google/skywater-pdk-libs-sky130_fd_pr (commit f62031a), run by the lab",
+   "status": "current",
+   "url": "https://github.com/google/skywater-pdk-libs-sky130_fd_pr/tree/f62031a1be9aefe902d6d54cddd6f59b57627436",
+   "value": "A_Vt about 6.3 mV·µm (6.0 to 6.6 across three sizes): a threshold spread of 16 mV at 1 µm by 0.15 µm, from 300 copies",
+   "verified": "2026-12-07"
+  },
+  {
    "id": "gf180-pdk",
    "topic": "tiny",
    "detail": "Includes digital standard cell libraries, low-, medium- and high-voltage devices, SRAM blocks and I/O cells. Tiny Tapeout and wafer.space now run shuttles on it.",
