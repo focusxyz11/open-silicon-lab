@@ -42,6 +42,7 @@ export const hrefOf = c => (!c || !c.address ? null : /^#\/level\//.test(c.addre
 
 export function stripHtml(held) {
   if (!held) return '';
+  keep(held);
   const name = l => t(LEVELS.find(x => x.id === l).name), i = LEVEL_IDS.indexOf(held.level);
   /* a phone's frame shows the level held alone, between the levels below and above it (docs/PHONE.md) */
   const step = (d, cls, sym) => { const l = LEVEL_IDS[i + d], href = l && hrefOf(moveLevel(held, l));
