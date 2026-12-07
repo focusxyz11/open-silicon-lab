@@ -90,7 +90,7 @@ and built on 7 December 2026 (#876): the level strip on the thing.
 | **Set** | a dial on the thing itself; your setting stays, and enters your record | drag the dial | arrow keys on the dial |
 | **Hold** | carries: picks up your chip or a question so it comes with you into the next move | press and hold | Space |
 | **Ask** | picks up a question by its mark; the world drains to grey and what it asks about rises | tap the mark | Enter on the mark |
-| **Level** | the same thing at another level: principle, intuition, engineering, exact, ensemble (§4); keeps the thing, its rung, the part you are looking at (its looks, concept, mechanism or model) and the question you hold | the level strip on the thing (§4, *The Level move, built*) | [ one level down, ] one up (#1008); Tab to the strip, Enter |
+| **Level** | the same thing at another level: principle, intuition, engineering, exact, ensemble (§4); keeps the thing, its rung, the part you are looking at (its looks, concept, mechanism or model) and the question you hold | the level strip on the thing (§4, *The Level move, built*) | [ one level down, ] one up (#1008); Tab to the strip, Enter; the strip also stands on parts acting together (Ensemble lit, #1033) |
 
 *Set* replaces the proposal's *Turn*, which is already the atlas's word for along the faces (`TWINS`). *Ask* replaces
 *Mark*, which already means both the truth pill and a lens's mark.

@@ -2,7 +2,8 @@
    with its words (the together area, and the frame's for the how-true mark) and its styles (src/styles/together.css).
    It makes the view (src/v2/together/view.js) over the stage, hides the other views while it shows, and hides it again
    when the address leaves it. A level it does not draw yet goes to the first it does (LEVEL_IDS of
-   src/data/together.js, which may run ahead of src/engines/way.js ENSEMBLE_AT: the gate, #1021). */
+   src/data/together.js, which may run ahead of src/engines/way.js ENSEMBLE_AT: the gate, #1021). The view wears no
+   frame, so the glue mounts the level strip on it (#1033): Ensemble lit, [ down to Your stack with the part held. */
 import { V, $ } from '../shell.js';
 import { still } from '../../core/ui.js';
 import { unOn } from '../../engines/way.js';
@@ -17,7 +18,7 @@ export function create() {
     if (!LEVEL_IDS.includes(level)) { location.replace('#/together/' + LEVEL_IDS[0]); return; }
     V.hideAll(); V.loading(false);
     if (!el) { el = document.createElement('section'); el.className = 'tgv'; el.id = 'tgv'; $('stage').appendChild(el); }
-    if (!view) view = m.createTogether(el, { still });
+    if (!view) { view = m.createTogether(el, { still }); import('../levelstrip.js').then(l => l.mount(el)).catch(() => { /* the view stands without it */ }); }
     view.show(level);
   });
 }
