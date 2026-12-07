@@ -474,7 +474,8 @@ export default async function run() {
       const r = box.querySelector('[data-lppc="copy.physics:celsius"]'); if (!r) return false;
       if (r.value !== r.max) { r.value = r.max; r.dispatchEvent(new Event('input', { bubbles: true })); return false; }
       const cells = [...box.querySelectorAll('.lptwo span')], i = cells.findIndex(s => /off/i.test(s.textContent));
-      return i >= 0 && cells[i + 2] && box.querySelector('[data-lpcim]') ? parseFloat(cells[i + 2].textContent) : false; }, at, { timeout: 120000, polling: 1000 }).then(r => r.jsonValue(), () => null);
+      /* the engine's own share (data-lpv), since the dive shows it rough (#877) */
+      return i >= 0 && cells[i + 2] && cells[i + 2].dataset.lpv && box.querySelector('[data-lpcim]') ? +cells[i + 2].dataset.lpv * 100 : false; }, at, { timeout: 120000, polling: 1000 }).then(r => r.jsonValue(), () => null);
     if (off === null) problems.push(tag + ': memory that computes, heated to its hottest, shows no answers off or no mark of what they stand on');
     else if (!(off > 0 && off < 50)) problems.push(tag + ': at 105 °C memory that computes puts ' + off + '% of its answers off (a measured array\'s spread puts some off, far from all)');
     await hp.close(); }
