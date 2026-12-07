@@ -176,3 +176,6 @@ section.f2.f2stage .lvstrip :is(a, .lvopen) { padding: 7px 9px; font-size: 13px;
 .lvl.mono.f5gear { font-size: 11px; }
 /* a phone: Exact's tools column would not fit beside the steps at the phone's larger type; the steps stay (docs/PHONE.md) */
 @media (max-width: 760px) { .lvl.mono.f5gear { display: none; } }
+/* the dive wears the strip at its gate, block and chip too (#877), where Follow the joule opens its box at the top right
+   on a wide screen (frame.css): the strip stands left of it, so its close button stays in reach */
+@media (min-width: 1100px) { section.f2.jouling > .lvhost { right: 372px; } }
