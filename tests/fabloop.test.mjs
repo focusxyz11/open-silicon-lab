@@ -236,3 +236,92 @@ test('a second pattern\'s figures are read back in their facts\' words, and its 
   assert.equal(FL.EDGE, VIA.limitNm / VIA.pitchNm);
   for (const f of ['mask-set-price', 'metal-pitch-node', 'duv-overlay']) assert.ok(FACT[f] && FACT[f].status === 'new');
 });
+
+/* Self-aligned patterning (#1131): a spacer halves the pitch. A split layer printed by spacers pays one mandrel mask and
+   its cut masks, a deposit and two etches each spacer pass and a print and an etch each cut; only the cut masks overlay.
+   Litho-etch's results and today's line stay exactly as they were; the learner finds where spacers beat litho-etch and
+   where EUV beats both */
+const atS = (tools, layers, print, pattern, load = FL.PACE0_LOAD) => { const L = FL.lineOf(tools, { print, pattern }, layers), s = summary(L, layers, load * capacity(L, layers)); return { L, s, d: FL.toolDie(L, s, FL.today(layers)), P: FL.patternOf(s, print, pattern) }; };
+const bestS = (tools, layers, print, pattern) => { const L = FL.lineOf(tools, { print, pattern }, layers), c = capacity(L, layers), s0 = FL.today(layers); let b = Infinity;
+  for (let i = 0; i <= 68; i++) { const s = summary(L, layers, (0.3 + i * 0.01) * c); if (s.daysPerLayer <= FL.DAYS_LIMIT) b = Math.min(b, FL.toolDie(L, s, s0).ratio); } return b; };
+/* seeded: the same wafers out a day as today's line, each route given a tool more at its wall, one at a time, until it
+   runs at most 85% full */
+const fitS = (layers, print, pattern) => { const out = FL.today(layers).starts; let T = {};
+  for (let i = 0; i < 60; i++) { const L = FL.lineOf(T, { print, pattern }, layers);
+    if (out / capacity(L, layers) <= FL.PACE0_LOAD) { const s = summary(L, layers, out); return { s, d: FL.toolDie(L, s, FL.today(layers)) }; }
+    T = Object.fromEntries(L.map(g => [g.id, g.tools])); T[summary(L, layers, 0).bottleneck]++; } };
+const visitsOf = (s, id) => s.groups.find(g => g.id === id).n;
+
+test('spacers: the passes come from the light, each halving the pitch; the mandrel prints in one exposure', () => {
+  assert.deepEqual(FL.PATTERNS, ['le', 'sa']);
+  assert.deepEqual([FL.spacerPasses('duv', 28), FL.spacerPasses('duv', 40), FL.spacerPasses('euv', 28)], [2, 1, 1], 'DUV: SAQP at 28 nm, SADP at 40 nm; EUV\'s split layers: SADP');
+  for (const [print, pitch] of [['duv', 28], ['duv', 40]]) { const p = FL.spacerPasses(print, pitch), hp = pitch / 2, single = FL.singleHalfPitch(print);
+    assert.ok(hp * Math.pow(2, p) >= single, print + ' ' + pitch + ': the mandrel prints in one exposure');
+    assert.ok(hp * Math.pow(2, p - 1) < single, print + ' ' + pitch + ': the fewest passes'); }
+  assert.deepEqual(FL.saVisits(1, 1), { depo: 1, litho: 1, etch: 3 });
+  assert.deepEqual(FL.saVisits(2, 1), { depo: 2, litho: 1, etch: 5 });
+});
+
+test('spacers: litho-etch and today\'s line are unchanged; a chip with nothing split is the same either way', () => {
+  for (const layers of [45, 80, 100]) assert.ok(Math.abs(atS({}, layers, 'euv', 'le').d.ratio - 1) < 1e-12);
+  assert.equal(FL.lineOf({}, { print: 'euv' }, 100).pattern, 'le', 'litho-etch unless spacers are chosen');
+  for (const [layers, print] of [[100, 'duv'], [80, 'duv'], [100, 'euv']]) { const a = atP({}, layers, print), b = atS({}, layers, print, 'le');
+    assert.equal(a.d.ratio, b.d.ratio); assert.equal(a.d.masks, b.d.masks); }
+  for (const [layers, print] of [[45, 'duv'], [45, 'euv'], [80, 'euv'], [100, 'highna']]) { const a = atS({}, layers, print, 'le'), b = atS({}, layers, print, 'sa');
+    assert.equal(a.d.ratio, b.d.ratio, layers + ' ' + print); assert.equal(b.P.pattern, 'le', 'nothing split, nothing spaced'); }
+});
+
+test('spacers: for the same pitch, fewer masks and further exposures than litho-etch, more deposition and etching', () => {
+  /* a 5 nm-class pitch on DUV: SAQP against three litho-etch passes */
+  const le = atS({}, 100, 'duv', 'le'), sa = atS({}, 100, 'duv', 'sa');
+  assert.deepEqual([sa.P.masks, sa.P.more, sa.P.passes, sa.P.cuts, sa.P.extra, sa.P.exposures], [160, 60, 2, 1, 60, 1]);
+  assert.ok(sa.P.masks < le.P.masks && sa.P.more < le.P.more, 'masks ' + sa.P.masks + ' against ' + le.P.masks);
+  assert.ok(visitsOf(sa.s, 'depo') + visitsOf(sa.s, 'etch') > visitsOf(le.s, 'depo') + visitsOf(le.s, 'etch'));
+  assert.ok(visitsOf(sa.s, 'etch') > visitsOf(le.s, 'etch') && visitsOf(sa.s, 'litho') < visitsOf(le.s, 'litho'));
+  assert.equal(visitsOf(sa.s, 'etch'), 100 + 60 * 5); assert.equal(visitsOf(sa.s, 'depo'), 100 + 60 * 2); assert.equal(visitsOf(sa.s, 'litho'), 100 + 60);
+  assert.ok(sa.d.overlay > le.d.overlay, 'only the cut overlays: more dies kept');
+  assert.equal(sa.d.extraMasks, 45);
+  /* a 7 nm-class pitch on DUV: SADP's mandrel and cut are as many masks as two litho-etch passes, with more etching */
+  const le7 = atS({}, 80, 'duv', 'le'), sa7 = atS({}, 80, 'duv', 'sa');
+  assert.equal(sa7.P.passes, 1); assert.equal(sa7.P.masks, le7.P.masks); assert.equal(sa7.P.more, le7.P.more);
+  assert.ok(visitsOf(sa7.s, 'depo') + visitsOf(sa7.s, 'etch') > visitsOf(le7.s, 'depo') + visitsOf(le7.s, 'etch'));
+  /* the binding tool on an SAQP line: etch at first, deposition once the etch is fitted */
+  assert.equal(sa.s.bottleneck, 'etch'); assert.equal(FL.bindingTool(sa.L, sa.s, 100), 'etch');
+  const fit = atS({ etch: 8 }, 100, 'duv', 'sa'); assert.equal(fit.s.bottleneck, 'depo'); assert.equal(FL.bindingTool(fit.L, fit.s, 100), 'depo');
+});
+
+test('spacers: SAQP beats three litho-etch passes on DUV; EUV beats both at a 5 nm-class pitch, across the guesses', () => {
+  const r = (layers, print, pattern) => fitS(layers, print, pattern).d.ratio;
+  assert.ok(r(100, 'duv', 'sa') < r(100, 'duv', 'le'), 'SAQP ' + r(100, 'duv', 'sa') + ' against LE3 ' + r(100, 'duv', 'le'));
+  assert.ok(bestS({ depo: 5, litho: 2, etch: 8, cmp: 2 }, 100, 'duv', 'sa') < bestS({ depo: 6, etch: 5, cmp: 2 }, 100, 'duv', 'le'), 'each fitted round its wall, at its best load');
+  /* at a relaxed pitch, SADP buys nothing litho-etch lacks: its mask count is the same and it etches more */
+  assert.ok(r(80, 'duv', 'le') < r(80, 'duv', 'sa'));
+  /* the cut is the hinge: with two cut masks a split layer, SAQP no longer beats three litho-etch passes */
+  const cuts = FL.CUTS.masks, sigma = FL.OVERLAY.sigma;
+  try {
+    FL.CUTS.masks = 2; assert.ok(r(100, 'duv', 'sa') > r(100, 'duv', 'le'));
+    /* EUV wins on a good die at a 5 nm-class pitch wherever the guesses sit, unless the tools' prices change */
+    for (const c of [1, 2, 3, 4]) for (const g of FL.OVERLAY.range.concat([sigma])) { FL.CUTS.masks = c; FL.OVERLAY.sigma = g;
+      const euv = r(100, 'euv', 'le');
+      for (const [print, pattern] of [['duv', 'le'], ['duv', 'sa'], ['euv', 'sa'], ['highna', 'le']]) assert.ok(euv < r(100, print, pattern), 'cuts ' + c + ', σ ' + g + ': ' + print + ' ' + pattern); }
+  } finally { FL.CUTS.masks = cuts; FL.OVERLAY.sigma = sigma; }
+});
+
+test('spacers: the field\'s best counts them and stays where it was; the challenge keeps a credited win', () => {
+  for (const layers of [45, 80, 100]) { const bar = FL.toolsBar(layers);
+    const le = Math.min(...['duv', 'euv', 'highna'].map(p => bestS({}, layers, p, 'le'))), sa = Math.min(...['duv', 'euv', 'highna'].map(p => bestS({}, layers, p, 'sa')));
+    assert.ok(Math.abs(bar - Math.min(le, sa)) < 1e-12, layers + ': the bar is every route\'s best');
+    assert.ok(Math.abs(bar - le) < 1e-12, layers + ': spacers at today\'s tools never beat litho-etch\'s best'); }
+  /* no spacer line at today's tools passes; the EUV line fitted round its wall still does */
+  const bar = FL.toolsBar(100);
+  for (const print of ['duv', 'euv']) for (const load of [0.7, 0.85, 0.9]) { const X = atS({}, 100, print, 'sa', load); assert.ok(!FL.toolsPass(X.s, X.d, bar), print + ' at ' + load); }
+  const W = atS({ depo: 5, litho: 4, etch: 5, clean: 3 }, 100, 'euv', 'le', 0.9); assert.ok(FL.toolsPass(W.s, W.d, bar));
+});
+
+test('spacers\' cut masks are a marked guess, their upper end read back in its fact\'s words', () => {
+  assert.equal(FL.CUTS.guess, true); assert.equal(FL.CUTS.masks, 1);
+  assert.ok(FL.CUTS.masks >= FL.CUTS.range[0] && FL.CUTS.masks <= FL.CUTS.range[1]);
+  const f = FACT['saqp-masks']; assert.ok(f && f.url && f.source && f.verified && f.status === 'new' && f.kind === 'estimate');
+  assert.match(f.value, /one core \(mandrel\) mask/); assert.match(f.value, /up to four cut/); assert.equal(FL.CUTS.range[1], 4);
+  assert.match(f.detail, /guess/);
+});
