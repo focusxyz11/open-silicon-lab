@@ -353,7 +353,9 @@ export function pointEvidence(landmarks, factOf) {
 /* ---- the graveyard of machines (#1162): lost machines as recipes of the same space ----
    Each grave is a machine that was built, sold or shown, and died: its recipe (g, mapped by the nearest of the four
    genes, the mapping itself the model's guess), the year it died, and its cause: 'sourced' (a facts.json id, checked by
-   tests/arch.test.mjs) or 'guess' (marked, drawn dotted). Never in LANDMARKS or KNOWN: a grave makes no recipe built, so
+   tests/arch.test.mjs) or 'guess' (marked, drawn dotted). The death year is the one its fact states, unless marked
+   about: true, an approximation the fact only brackets (the Lisp machine: most makers gone "by the early 1990s";
+   dataflow: no single date of death, 1994 the year of the survey that turned the field to hybrids). Never in LANDMARKS or KNOWN: a grave makes no recipe built, so
    no score and no season moves with it, and none of this is among tables().
    The genome is coarse, the honest limit: the Lisp machine and Itanium make today's computer's four choices (far,
    charge, program, few). Their grave is level with today's computer, never above it, and what killed them is outside
@@ -364,8 +366,8 @@ export function pointEvidence(landmarks, factOf) {
      itanium    EPIC, a VLIW: one core, the parallelism found by the compiler
      cell       one core and eight small ones, each with a local memory beside it, programmed by hand */
 export const GRAVES = [
-  { id: 'lisp', g: TODAY, died: 1990, cause: { kind: 'sourced', fact: 'grave-lisp' } },
-  { id: 'dataflow', g: { where: 'flow', carrier: 'charge', told: 'graph', shape: 'few' }, died: 1994, cause: { kind: 'sourced', fact: 'grave-dataflow' } },
+  { id: 'lisp', g: TODAY, died: 1990, about: true, cause: { kind: 'sourced', fact: 'grave-lisp' } },
+  { id: 'dataflow', g: { where: 'flow', carrier: 'charge', told: 'graph', shape: 'few' }, died: 1994, about: true, cause: { kind: 'sourced', fact: 'grave-dataflow' } },
   { id: 'cm', g: { where: 'near', carrier: 'charge', told: 'program', shape: 'swarm' }, died: 1994, cause: { kind: 'sourced', fact: 'grave-cm' } },
   { id: 'itanium', g: TODAY, died: 2021, cause: { kind: 'sourced', fact: 'grave-itanium' } },
   { id: 'cell', g: { where: 'near', carrier: 'charge', told: 'program', shape: 'few' }, died: 2009, cause: { kind: 'sourced', fact: 'grave-cell' } }
@@ -373,8 +375,11 @@ export const GRAVES = [
 /* the eras a grave is judged in (calendar years, never a dial's position, #668): how fast today's computer was getting
    better (growth a year, Hennessy and Patterson's figure, facts.json perf-growth-eras) and what the era's work weighed
    (w, a share per need: the model's guess; no large model to train before the last). A special machine takes ERA_LEAD
-   years to build (a guess), and today's computer gets better meanwhile: the era's bar is (1 + growth)^ERA_LEAD */
-export const ERA_LEAD = 3, ERA_FACT = 'perf-growth-eras';
+   years to build (a guess), and today's computer gets better meanwhile: the era's bar is (1 + growth)^ERA_LEAD.
+   The years each era begins are the model's choice too, a guess placed by the facts, not read from them: 1985, the
+   RISC years (Hennessy and Patterson: from 1986 to about 2002); 2005, the first dual-core chips, when faster clocks
+   only added heat (facts.json dual-core-2005); 2026, today. ERA_GUESS names every field of an era that is a guess */
+export const ERA_LEAD = 3, ERA_FACT = 'perf-growth-eras', ERA_GUESS = ['year', 'w'];
 export const ERA = [
   { year: 1985, growth: 0.52, w: { any: 0.8, radio: 0.1, rover: 0.1 } },
   { year: 2005, growth: 0.23, w: { any: 0.6, radio: 0.2, hearing: 0.05, wildfire: 0.05, rover: 0.1 } },

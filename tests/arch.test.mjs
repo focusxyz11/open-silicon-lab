@@ -440,8 +440,12 @@ test('the graves are recipes of the space, each with a death year and a cause so
     assert.ok(Number.isInteger(k.died) && k.died >= 1950 && k.died <= 2026, k.id);
     assert.ok(['sourced', 'guess'].includes(k.cause.kind), k.id);
     if (k.cause.kind === 'sourced') { const f = factOf(k.cause.fact); assert.ok(f && f.source && f.url && f.verified && Object.hasOwn(A.EVIDENCE_OF, f.kind), k.id); }
+    /* a death year not marked about is the year its fact states */
+    if (!k.about) assert.ok(k.cause.kind === 'sourced' && (factOf(k.cause.fact).detail + factOf(k.cause.fact).value).includes(String(k.died)), k.id);
   }
-  const e = factOf(A.ERA_FACT); assert.ok(e && e.source && e.url && e.verified);
+  assert.deepEqual(A.GRAVES.filter(k => k.about).map(k => k.id), ['lisp', 'dataflow']);
+  const e = factOf(A.ERA_FACT); assert.ok(e && e.source && e.url && e.verified && factOf('dual-core-2005'));
+  assert.deepEqual(A.ERA_GUESS, ['year', 'w']);
   /* the Lisp machine and Itanium stand on today's point: level, never above */
   assert.deepEqual(A.GRAVES.filter(k => !A.novelty(k.g)).map(k => k.id), ['lisp', 'itanium']);
 });
