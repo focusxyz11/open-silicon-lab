@@ -195,7 +195,9 @@ export function createBench(o) {
     const most = Math.max(B.ins.length, B.outs.length, ...Object.values(byCol).map(a => a.length));
     /* the drawing keeps clear of the counts above it and the hint (or a cell's card) under it, as tall as they were
        measured after the last drawing (fit, in the drawing's units) */
-    const top = fit.top, span = H - top - fit.bot, gw = Math.min(84, (W - 80) / (cols + 1) * 0.5), gh = Math.min(64, span / most * 0.62), pos = {};
+    /* a bench squeezed short (a low window, a collapsed dock) measures words taller than the drawing itself: the words'
+       height never takes more than 0.4 of it each, so the gates always keep a positive size */
+    const top = Math.min(fit.top, H * 0.4), span = H - top - Math.min(fit.bot, H * 0.4), gw = Math.min(84, (W - 80) / (cols + 1) * 0.5), gh = Math.max(4, Math.min(64, span / most * 0.62)), pos = {};
     Object.entries(byCol).forEach(([col, list]) => list.forEach((i, j) => { pos[i] = [40 + (+col - 0.5) * ((W - 80 - gw) / Math.max(1, cols - 0.5)) + 10, top + span * (j + 0.5) / list.length - gh / 2]; }));
     /* the values: the pattern you set (and the flip-flops' state after your ticks) */
     const v = {}; B.ins.forEach(n => { v[n] = pin[n] | 0; });
