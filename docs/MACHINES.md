@@ -283,7 +283,7 @@ every attempt and built recipe, and the map. Since #888 it has three columns: se
 the photonic landmark, set by people) and three (living cells). **Its top right, physics-native and self-evolving, is
 mostly empty:** 96 recipes (living cells, which learn in use, and light told by learning), one built point (the
 living-neuron computer), no attempt yet. It is counted,
-never filled. No view draws the map yet.
+never filled. The map is drawn on Your stack's field since #867 (`src/v2/stack/map.js`).
 
 **Next in Invent:** the machine (a new machine and its code invented together, against the hardware lottery). Anyone can raise a claim with a source or lower it with a break; machine attempts are kept in the ledger now
 (see Moore's law for ideas), claims are next.
@@ -445,10 +445,10 @@ denser: `bspdn-a16-gains`, claim) beside Intel's measured test chip (more than 5
 reported); its heat catch (hotspots up to 14 °C hotter, an imec model: `bspdn-heat`, estimate) as a lower heat limit for
 the same cooler, run by the carry's `heat-limit` what-if without a line of its own in `src/engines/path.js`; a wafer
 that costs more, held as a guess (no source gives it); and the bond station it forces on the line (`docs/CHIP.md`).
-What waits: the carry taking an innovation as a choice of your stack (a backside-power toggle at the chip rung, #696)
-and a hotspot of its own (#695); until then the entry's changes run through `innovate` on the carry's contract and
-through the carry's what-if. Its stop (`fail.board`) does not yet name it among what people are trying: that word is
-left for the stop's words.
+Built since: the carry takes it as a choice of your stack, the toggle *How the chip is fed* at the chip rung (#748,
+`src/v2/stack/view.js`), and reads its hotspot through `hotOf` in `src/engines/path.js`; its stop (`fail.board`) now
+names it among what people are trying (#1169). The entry's changes still run through `innovate` on the carry's
+contract and through the carry's what-if.
 
 **The package's innovations and the mind's number formats** (#698, #700, 1 December 2026). The package gains entries in
 the same home: bonds at 1 µm die-to-wafer and 0.2 µm wafer-to-wafer (`hybrid-d2w`, `hybrid-w2w`, each a choice of the

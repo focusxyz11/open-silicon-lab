@@ -97,7 +97,8 @@
  "stop.fail.board.note": "Nearly all the electricity a chip uses leaves it as heat.",
  "stop.fail.board.tried": [
   "liquid cooling",
-  "chips that slow down when they get hot"
+  "chips that slow down when they get hot",
+  "feeding power from the back of the chip"
  ],
  "stop.fail.chip.q": "The design is exact. The arrival times are not. What does \"on time\" mean when every wire is a different length?",
  "stop.fail.chip.note": "If a signal arrives after the clock ticks, the chip reads the wrong value.",
