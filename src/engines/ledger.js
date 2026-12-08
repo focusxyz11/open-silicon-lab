@@ -723,6 +723,58 @@ export function forksOn(W, id) {
 }
 /* the kept forks made at a recipe (a key), of a list of attempts: what a stack standing at that recipe can be offered */
 export const forksAt = (list, key) => (Array.isArray(list) ? list : []).filter(e => e && e.facts && e.facts.fork && e.facts.fork.from === key);
+/* a season's status (#1067): open while it is the season being scored (the engine's version), closed once the next has
+   begun; a closed season's attempts are history, kept with its record, and no fork takes them (forkWhy) */
+export const seasonState = (season, W = settled()) => (season === W.version ? 'open' : 'closed');
+/* where an entry would stand on its front if it were kept now (#1065): the ledger settled without it and with it, and
+   the verdict read from the lab's own states, never worked out again. beats: on the front, and it pushes at least one
+   point off it (displaces); joins: on the front and pushes nothing off (the first point of a front joins it); behind:
+   off the front, behind the earliest point kept that is no worse on every axis (beatenBy; an equal one that came
+   earlier counts, as in settle). axes: each axis with which way is better, the entry's value and the best value
+   on the front before it (holder); leads: the axes where it is better than every other point on the front now.
+   Fronts: a piece's designs (transistors, ps), the energy puzzle (joules, seconds, snrDb), a need's machines (energy,
+   changes, exact, days), a front such as the block's (its model's two values: opts.score places a plan, opts.axes
+   names them) and the switches (swing, energy). Every other entry has no front: null. */
+const FRONT_OF = {
+  design: { axes: [['transistors', 'lower'], ['ps', 'lower']], on: s => s === 'holds' },
+  energy: { axes: [['joules', 'lower'], ['seconds', 'lower'], ['snrDb', 'higher']], on: s => s === 'front' },
+  machine: { axes: [['energy', 'lower'], ['changes', 'higher'], ['exact', 'higher'], ['days', 'lower']], on: s => s === 'front' },
+  front: { axes: [['x', 'lower'], ['y', 'lower']], on: s => s === 'front' },
+  switch: { axes: [['swing', 'lower'], ['energy', 'lower']], on: s => s === 'front' }
+};
+function frontPeers(e, W, opts) {
+  const F = (id, vals) => ({ id, state: W.byId[id].state, vals });
+  if (e.kind === 'design') { const piece = e.piece; return { name: 'design:' + piece, family: 'design', best: W.inside[piece] || null, peers: (W.pieces[piece] || []).filter(id => ['holds', 'behind'].includes(W.byId[id].state)).map(id => F(id, { transistors: W.byId[id].facts.transistors, ps: W.byId[id].facts.ps })) }; }
+  if (e.kind !== 'try') return null;
+  if (e.puzzle != null) return { name: e.puzzle, family: e.puzzle === 'energy' ? 'energy' : null, best: W.best[e.puzzle] || null, peers: (W.puzzles[e.puzzle] || []).map(id => F(id, { joules: W.byId[id].facts.joules, seconds: W.byId[id].facts.seconds, snrDb: W.byId[id].facts.snrDb })) };
+  if (e.machine != null) return { name: 'machine:' + e.machine, family: 'machine', best: (W.bestMachine || {})[e.machine] || null, peers: (W.machines[e.machine] || []).map(id => F(id, Object.fromEntries(FRONT_OF.machine.axes.map(([k]) => [k, W.byId[id].facts[k]])))) };
+  if (e.front != null && typeof opts.score === 'function') return { name: 'front:' + e.front, family: 'front', peers: frontAttemptsAt(W, e.front, opts.score).map(a => ({ id: a.id, state: a.state, vals: { x: a.x, y: a.y } })) };
+  if (e.sw != null) return { name: 'switch', family: 'switch', peers: switchAttemptsAt(W).map(a => ({ id: a.id, state: a.state, vals: { swing: a.x, energy: a.y } })) };
+  return null;
+}
+export function standingOf(e, entries = ENTRIES, opts = {}) {
+  if (!isObj(e) || typeof e.id !== 'string') return null;
+  const list = (Array.isArray(entries) ? entries : []).filter(x => !(isObj(x) && x.id === e.id)), o = isObj(opts) ? opts : {};
+  const W1 = settle(list.concat([e]), o.settle || {});
+  if (!own(W1.byId, e.id) || !W1.byId[e.id].ok || W1.refused.some(x => x.id === e.id)) return null;
+  const P1 = frontPeers(e, W1, o); if (!P1 || !P1.family) return null;
+  const W0 = settle(list, o.settle || {}), P0 = frontPeers(e, W0, o) || { peers: [] };
+  const R = FRONT_OF[P1.family], names = P1.family === 'front' && Array.isArray(o.axes) && o.axes.length === 2 ? o.axes : R.axes.map(([k]) => k);
+  const me = P1.peers.find(p => p.id === e.id); if (!me) return null;
+  const front0 = P0.peers.filter(p => R.on(p.state)), front1 = P1.peers.filter(p => R.on(p.state));
+  const better = (a, b, dir) => (dir === 'lower' ? a < b : a > b), noWorse = (a, b) => R.axes.every(([k, dir]) => !better(b.vals[k], a.vals[k], dir));
+  const on = R.on(me.state), was = new Set(front0.map(p => p.id));
+  const displaces = on ? P1.peers.filter(p => was.has(p.id) && !R.on(p.state)).map(p => p.id) : [];
+  const beatenBy = on ? null : (front1.filter(p => p.id !== e.id && noWorse(p, me)).sort((a, b) => (a.id < b.id ? -1 : 1))[0] || {}).id || null;
+  const pick = (k, dir) => front0.reduce((b, p) => (b == null || better(p.vals[k], b, dir) ? p.vals[k] : b), null);
+  const axes = R.axes.map(([k, dir], i) => ({ axis: names[i], better: dir, yours: sig(me.vals[k]), holder: front0.length ? sig(pick(k, dir)) : null }));
+  const others = front1.filter(p => p.id !== e.id);
+  const leads = on ? names.filter((n, i) => others.every(p => better(me.vals[R.axes[i][0]], p.vals[R.axes[i][0]], R.axes[i][1]))) : [];
+  const out = { front: P1.name, verdict: !on ? 'behind' : displaces.length ? 'beats' : 'joins', axes, leads, displaces, beatenBy, first: !front0.length };
+  if (P1.best !== undefined) out.newBest = P1.best === e.id;
+  if (me.state === 'guess') out.guess = true;
+  return out;
+}
 /* the proposed purposes of the current season, in the order kept, with the open need now; and the closed seasons' (#481) */
 export function purposesOf(W) { return { all: (W.purposes || []).map(id => W.byId[id]), past: (W.purposesPast || []).map(id => W.byId[id]), open: W.openPurpose || null }; }
 /* the open genome's proposals, in the order kept: each a guess until a fact backs it (state guess or backed) */
