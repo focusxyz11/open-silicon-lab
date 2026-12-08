@@ -889,14 +889,14 @@
   {
    "id": "rubin-ultra",
    "topic": "future",
-   "detail": "Follows Rubin with HBM4E memory. DatacenterDynamics and NVIDIA say 2H 2027; a secondary source (Thunder Compute, citing a July 2026 SemiAnalysis report) says the Kyber rack may slip to 2028 and the 4-die version was cancelled. NVIDIA says its roadmap is intact. The value stands as NVIDIA states it.",
+   "detail": "Follows Rubin with HBM4E memory. NVIDIA and DatacenterDynamics say 2H 2027. On 6 July 2026 SemiAnalysis (via DatacenterDynamics, The Next Web, CNBC) reported that the Kyber rack meant to house it slips to 2028 because of a hard-to-build PCB midplane; NVIDIA did not comment then and later said its roadmap is intact. The chip itself was not reported late. The value stands as NVIDIA states it.",
    "kind": "projection",
    "label": "NVIDIA Rubin Ultra",
    "source": "DatacenterDynamics",
    "status": "current",
    "url": "https://datacenterdynamics.com/en/news/nvidia-announces-vera-rubin-superchip-for-late-2026",
    "value": "Planned for 2H 2027",
-   "verified": "2026-12-07"
+   "verified": "2026-12-08"
   },
   {
    "id": "skhynix-margin",
@@ -937,14 +937,15 @@
   {
    "id": "tpu8",
    "topic": "future",
-   "detail": "8t developed with Broadcom, 8i with MediaTek.",
+   "detail": "8t developed with Broadcom, 8i with MediaTek, on TSMC 2 nm: those come from press reports (The Next Web), which also give late 2027 for availability; Google names no node or partner. Google's own post of 22 April 2026 says general availability later this year, so the date is Google's and the press date is the older reading.",
    "kind": "projection",
    "label": "Google TPU 8t and 8i",
-   "source": "Ecosistema Startup",
+   "source": "Google (blog.google)",
    "status": "current",
-   "url": "https://ecosistemastartup.com/google-tpu-ironwood-4-6-petaflops-y-nueva-arquitectura-8t-8i/",
-   "value": "Separate training and inference TPUs on TSMC 2 nm, expected around end of 2027",
-   "verified": "2026-12-07"
+   "url": "https://blog.google/innovation-and-ai/infrastructure-and-cloud/google-cloud/eighth-generation-tpu-agentic-era/",
+   "value": "Separate training (8t) and inference (8i) TPUs; Google says both will be generally available later in 2026",
+   "verified": "2026-12-08",
+   "previous": "Separate training and inference TPUs on TSMC 2 nm, expected around end of 2027 (source: Ecosistema Startup; verified 2026-12-07)"
   },
   {
    "id": "trainium3",
@@ -1390,7 +1391,7 @@
    "label": "A RISC-V chip for under 10 cents",
    "source": "Hackster.io",
    "status": "current",
-   "unchecked": "Not re-checked on 2026-11-25: the source's site blocks automated reads (a bot challenge). It needs a person with a browser, or a newer source (#378).",
+   "unchecked": "Page itself not read on 2026-12-08 (blocked). Chip price: CNX Software (22 October 2022) confirms under 10 cents in quantity, from a tweet by WCH's technical director, quantity not given; it lists the dev board at $6.76 on LCSC, Hackster's headline says $6.90. 2 KB SRAM and 16 KB flash confirmed there (#378).",
    "url": "https://www.hackster.io/news/wch-launches-a-sub-10-risc-v-microcontroller-while-a-6-90-dev-board-gets-you-started-90b1ffd7490a",
    "value": "WCH CH32V003: a 32-bit RISC-V microcontroller for less than 10 cents",
    "verified": "2026-10-31"
@@ -3940,6 +3941,18 @@
    "url": "https://arxiv.org/abs/2108.07879",
    "value": "Relaxation spread about 2 µS of a 40 µS range after three rounds (3.87 µS at worst)",
    "verified": "2026-12-04"
+  },
+  {
+   "id": "fab-build-exyte",
+   "topic": "factory",
+   "detail": "Exyte (engineering firm), as reported by Semiconductor Digest and Tom's Hardware, 19 February 2025: Taiwan 19 months (permit and design 6 to 13, build 13), US 38 months (permit and design 14 to 20, build 24), Europe 34, Singapore and Malaysia 23. Only the permit-and-design phase has a range; totals are single figures, so how far one fab strays from its region is still not published. It shows regions differing by a factor of two in 2025, wider than CSET's 1990 to 2020 averages (fab-build-region): the guessed spread in src/engines/fabworld.js (SPREAD) is kept, and is the narrow side.",
+   "kind": "reported",
+   "label": "Months to build a fab, Taiwan against the US (Exyte)",
+   "source": "Tom's Hardware, citing Exyte",
+   "status": "new",
+   "url": "https://www.tomshardware.com/tech-industry/building-a-chipmaking-fab-in-the-us-costs-twice-as-much-takes-twice-as-long-as-in-taiwan",
+   "value": "Taiwan about 19 months, US about 38 months, Europe 34, Singapore and Malaysia 23",
+   "verified": "2026-12-08"
   }
  ],
  "changes": [
