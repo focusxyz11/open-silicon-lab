@@ -93,6 +93,23 @@ export async function ask({ model = MODELS.haiku, system = '', prompt, images = 
   return textOf(res);
 }
 
+/* ask for JSON and never crash on the answer: on an unreadable one (prose, an empty answer, cut off at the token limit)
+   log what came back and ask once more with room to spare; null if still unreadable, so a job says it could not check
+   rather than failing red (the standards check failed 11 times and the batch review 3 times on 8 December this way) */
+export async function askJson(opts) {
+  for (let tryN = 1; tryN <= 2; tryN++) {
+    const o = tryN === 1 ? opts : { ...opts, maxTokens: Math.max(8000, (opts.maxTokens || 4000) * 2),
+      prompt: `${opts.prompt}\n\nYour last answer could not be read. Answer with the JSON object only, nothing before or after it, and keep each text short.` };
+    const content = [];
+    for (const im of o.images || []) content.push({ type: 'image', source: { type: 'base64', media_type: 'image/png', data: readFileSync(im.path).toString('base64') } }, { type: 'text', text: `(the picture above: ${im.label || im.path})` });
+    content.push({ type: 'text', text: o.prompt });
+    const res = await call({ model: o.model || MODELS.haiku, max_tokens: o.maxTokens || 4000, system: `${o.system || ''}\n\n${DATA_RULE}`.trim(), messages: [{ role: 'user', content }] });
+    const text = textOf(res);
+    try { return json(text); } catch { console.log(`unreadable answer (try ${tryN}, stop: ${res.stop_reason}, ${text.length} chars): ${text.slice(0, 300).replace(/\s+/g, ' ')}`); }
+  }
+  return null;
+}
+
 /* the first JSON object or array in a text */
 export function json(text) {
   const m = text.match(/```(?:json)?\s*([\s\S]*?)```/);
