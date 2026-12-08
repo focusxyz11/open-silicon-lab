@@ -346,5 +346,20 @@
  "tg.val.params": 8,
  "tg.world.yours": 11,
  "tg.world.limit": 10,
- "tg.val.nobody": 8
+ "tg.val.nobody": 8,
+ "sw.fig.x": 27,
+ "sw.fig.y": 48,
+ "sw.fig.line": 18,
+ "sw.fig.si": 24,
+ "sw.fig.you": 18,
+ "sw.fig.never": 52,
+ "sw.band.beyond": 40,
+ "sw.band.x": 22,
+ "sw.front.x": 18,
+ "sw.front.y": 22,
+ "sw.front.si": 19,
+ "sw.front.you": 8,
+ "sw.dev.sub": 38,
+ "sw.status.lab": 26,
+ "sw.g.factory": 23
 }
