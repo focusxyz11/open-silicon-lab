@@ -497,6 +497,9 @@ export default async function run() {
       if (at.told.join() !== 'shrink,walls') problems.push(tag + ': the told marks are not the two of Hold: ' + at.told.join());
       if (w > 720 ? at.shown.length !== 7 : at.shown.map(s => s.id).join() !== 'walls') problems.push(tag + ': ' + (w > 720 ? 'a desktop does not show all seven marks' : 'a phone does not fold the thread to the mark lit') + ': ' + JSON.stringify(at.shown));
       if (!at.clear || at.wide) problems.push(tag + ': the thread leaves the bar, covers Break it or scrolls the page sideways: ' + JSON.stringify(at));
+      /* on a phone its count says what it counts: a turn, of seven (#1068) */
+      if (w <= 720) await tp.waitForFunction(() => { const e = document.querySelector('#thread .thd.on s'); return !!e && e.getBoundingClientRect().width > 0 && /\d\/7/.test(e.textContent) && /[^\d\s/]/.test(e.textContent); }, null, { timeout: 15000 })
+        .catch(async () => problems.push(tag + ': on a phone the thread\'s count does not say what it counts: ' + await tp.evaluate(() => (document.querySelector('#thread .thd.on s') || {}).textContent)));
       /* the voltage let go: your machine moves to the next turn, and the bar follows */
       const moved = await tp.waitForFunction(() => { const v = window.__stack, T = window.__thread; if (!v || v.busy() || !T) return false;
         if (Math.abs(v.S.F.V - 0.5) > 1e-6) { v.letGo('V', 0.5); document.dispatchEvent(new Event('pointerup')); return false; }

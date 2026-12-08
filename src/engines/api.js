@@ -197,8 +197,8 @@ export function listLedger() {
 /* propose a design for a piece of the plan: checked by the ledger first (it must read, do the job, pass every case a
    break has added, and not be there already) */
 export function proposeDesign({ need, code, title, author, kind, ai, words, from, about }) {
-  const n = needOf(need); if (!n || !n.project || n.engine !== 'logic') return { ok: false, reason: t('api.noNeed', { need: txt(need) }) };
   const bad = whoOk(kind, ai); if (bad) return { ok: false, reason: bad };
+  const n = needOf(need); if (!n || !n.project || n.engine !== 'logic') return { ok: false, reason: t('api.noNeed', { need: txt(need) }) };
   const c = checkDesign({ job: n.project, code });
   if (!c.right) return { ok: false, reason: t('api.notRight'), check: c };
   const name = title || t('design.proj.' + n.project + '.t');

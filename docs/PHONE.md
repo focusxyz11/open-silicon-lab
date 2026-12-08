@@ -63,6 +63,7 @@ is the same as the desktop's, only narrower: the logo, Break it, the ways in as 
 beside the logo on a reading page; nothing is left out on purpose any more.
 
 The main thread (#852, `src/v2/thread.js`) folds on a phone to the mark of your turn alone, with how far along the seven
-it is (3/7); the other six, the lines between them and the turn's name are the desktop's (the name stays in the mark's
+it is, said as a turn (*Turn 3/7*, #1068); the other six, the lines between them and the turn's name are the desktop's (the name stays in the mark's
 label for a screen reader). On the first page's phone bar Hold's count of fronts moved keeps the room and the thread is
-left out on purpose: before Hold's wall your turn is always the first.
+left out on purpose: before Hold's wall your turn is always the first. That count says what it counts (*0/4* over
+*fronts moved*, #1068), and on a phone its ring of four marks is left out on purpose to give the words the room.

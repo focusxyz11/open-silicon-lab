@@ -78,6 +78,8 @@ The port and the lab answer alike: `grow_architecture` scores a history with the
 
 The tools are plain functions in `src/engines/api.js`; the server (`scripts/mcp.mjs`) only carries messages. Its words come from `src/i18n/en/`, so an agent reads the same jobs and verdicts a visitor does. `tests/mcp.test.mjs` talks to the server the way an agent does.
 
+**Who wrote it, said once (#1055).** Every tool that makes an entry (every `propose_*` and `submit_*` except `propose_arrangement` and `propose_placement`, which only read) takes the same three keys from one shared fragment (`WHO` and `entryTool` in `scripts/mcp.mjs`): `kind`, always, one of `person`, `ai`, `both`, `program` (the entry keeps it as `made`; it is required in every such tool's schema); `ai`, one sentence on how AI was used, required whenever `kind` is not `person`; and `author` (the name to carry), optionally with `github` and `about`. A call missing one is refused with a reason that names the key (`kind` or `ai`). `tests/mcp.test.mjs` walks every such tool and fails if its schema lacks them, so a new tool cannot leave them out.
+
 ## Run an agent of your own
 
 The lab runs no agent. You run yours, on your machine, under a name you choose, and it plays by the rules everyone plays by.

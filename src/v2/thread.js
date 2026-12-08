@@ -52,7 +52,7 @@ function draw(el) {
   const L = mods.T.TURNS, n = L.indexOf(me), of = L.length;
   el.innerHTML = L.map((x, i) => { const name = t('page.map.th.' + x.id), say = t('loop.threadAt', { n: i + 1, of, name }) + ' · ' + t(x.act === 'hold' ? 'loop.threadTold' : 'loop.threadPlayed') + (i === n ? ' · ' + t('loop.threadMe') : '');
     return '<a class="thd' + (x.act === 'hold' ? ' told' : '') + (i < n ? ' past' : '') + (i === n ? ' on' : '') + '" href="' + esc(turnIn(x) || '#/stack') + '" data-thread="' + esc(x.id) + '"' + (i === n ? ' aria-current="step"' : '') +
-      ' title="' + esc(say) + '" aria-label="' + esc(say) + '"><i aria-hidden="true"></i><b aria-hidden="true">' + esc(name) + '</b>' + (i === n ? '<s aria-hidden="true">' + (n + 1) + '/' + of + '</s>' : '') + '</a>'; }).join('');
+      ' title="' + esc(say) + '" aria-label="' + esc(say) + '"><i aria-hidden="true"></i><b aria-hidden="true">' + esc(name) + '</b>' + (i === n ? '<s aria-hidden="true">' + esc(t('loop.threadN', { n: n + 1, of })) + '</s>' : '') + '</a>'; }).join('');
   el.dataset.turn = me.id; el.hidden = false;
 }
 export function mountThread(el) {
