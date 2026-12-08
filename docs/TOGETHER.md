@@ -1,6 +1,6 @@
 # Parts acting together
 
-A note so the prototypes (#802, #803), the decision (#804) and later work share one frame. Status: **decided by the owner on 3 December 2026 (#804, option 1): parts acting together is the third core visual system, the *Ensemble* level of the grid; its first two levels, the block and the atom, are built (#849, 7 December 2026), the gate (#1021) and the switch (#1022) the same night; the chip's engine stands alone, its view to come (#1057), and so does the mind's (#1083).** The shared engine is `together.js` (#801).
+A note so the prototypes (#802, #803), the decision (#804) and later work share one frame. Status: **decided by the owner on 3 December 2026 (#804, option 1): parts acting together is the third core visual system, the *Ensemble* level of the grid; its first two levels, the block and the atom, are built (#849, 7 December 2026), the gate (#1021) and the switch (#1022) the same night; the chip's engine stands alone, its view to come (#1057), the mind's (#1083) and the machine's (#1082).** The shared engine is `together.js` (#801).
 
 ## The owner's framing (2 December 2026)
 
@@ -80,7 +80,7 @@ One picture language, the same at both levels (2.5D, flat on purpose; every labe
 
 The picture of the parts is the fan's first history, moment by moment (`trace` in `together.js`), and the fan is the
 engines' own, value for value (the test checks both). The block opens at nine lines, where copying wins; three lines do
-worse than none, which a visitor can find. Not yet: the other levels (the chip's view, its engine built (#1057, below); machine, mind, the world),
+worse than none, which a visitor can find. Not yet: the other levels (the chip's view, its engine built (#1057, below); the machine's view, its engine built (#1082, below); mind, the world),
 one task each; the grid's rows for the block and the atom in `src/data/levels.js`, so the level strip reaches the view;
 the view's own section in CI (its checks stand in `scripts/smoke/ways.mjs` until the owner gives the `together`
 section its line).
@@ -229,6 +229,33 @@ cascade on a hard stream (60% hard) asks the big model so often it costs 1.2 tim
 hard), twelve 3-billion models in a cascade that stands when 60% agree are right as often as the big model, at 0.59 of
 its energy a right answer and 0.88 of the field's best (three 13-billion models, unanimous). The curve is a guess, so
 these are the guess's answers: the view must say so beside the accuracy.
+
+## The machine: blocks acting as one (#1082, the engine only)
+
+`src/engines/together-machine.js` (tests `tests/together-machine.test.mjs`), on `together.js` and the machine engine
+(`machine.js`, read only); no view yet (#1062). One part of a need, its learner (the hearing aid's filter, the first
+need), is served by a team of up to three of its forms at once, each an agent, over a seeded stream of 240 sounds,
+easy or hard. An exact form (software, a liquid fabric) is never unsure and never wrong; an inexact one (in-memory
+compute, spikes, ...) answers with a confidence and is wrong with chance (1 - confidence) / 2. **The challenge comes
+first:** make the machine spend less a sound than the field's best single form, at the accuracy the need asks.
+**Scale**: the team. **Organization**: `handoff` (the cheapest form hears a sound and hands it on when less sure than
+trust) or `vote` (every form answers, the unsure abstain, the majority wins). **Information exchange**: trust.
+**Feedback**: an inexact form drifts until it sees an exact answer; a check every so many sounds gives it one.
+**Given**: the share of hard sounds, the accuracy asked (99% by default), the need and its goal. Each form's energy
+and its rules are the machine engine's own (`goalVerdict`, read: a team of one costs exactly what it says, and a form
+that breaks the grammar, the need's rules or the goal's breaks the team); four marked guesses (`GUESSES`, each where
+it is set and its range) shape only the accuracy and a waiting form's draw. The judge: `breaks`, `wrong` (the fan's
+accuracy range under the bar), `loses` (no cheaper than its best form alone at the bar), `pays`, `beats` (cheaper
+than the field's best, the cheapest single form at the bar, worked out by `field`); credited when it beats the field
+or your own best (#755). The machine engine's own verdict (`won`, the least energy a single plan can spend) is shown
+and not weighed: a team pays for its dear form's wakes and idling, so it can never spend the least a single plan can;
+the bar is the field's best at equal accuracy. In-memory compute alone is that least, and gets 94 sounds in 100 right.
+The two honest cases the test pins: a vote of in-memory compute, spikes and the fabric when every sound is easy costs
+about 1.2 times the fabric alone and gets no more right (loses; so does the opening, the two forms both answering);
+a hand-off from in-memory compute to the fabric at trust 0.8, a fifth of the sounds hard, wakes the fabric for 16% of
+them and spends a third of the field's energy a sound at 99.5% (beats). Trusting too little (0.5) is cheaper and
+falls under the bar; with no hard sounds the fabric never wakes and the cheap form drifts under it, unless a check
+every 20 sounds holds it there.
 
 ## What is open
 
