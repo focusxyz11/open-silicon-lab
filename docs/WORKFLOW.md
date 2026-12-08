@@ -98,6 +98,33 @@ Small jobs run on GitHub Actions with API credits, beside the three shifts (owne
 - **Pull requests the jobs open** (`claude/desk-*` from the front desk, `claude/facts-*`, `claude/translate-*`) are ready work. Each job starts the pull request's CI itself (the whole suite, started by hand, since GitHub's own token starts no workflow by pushing); if `test` is missing, a shift starts it (`gh workflow run ci.yml --ref <branch>`), checks the pull request against the standards, and puts a green one on a train, or closes a wrong one with a note saying why. `claude/ideas-*` (the weekly brainstorm into `docs/IDEAS.md`) is concept work for the owner: never merged, never built.
 - **Issues the jobs open.** A "[Task] …" from the batch review, the deploy check or the front desk is an ordinary task. A report (the newcomer playtest, the open port test, AI jobs vs sessions; label `to-discuss`) is for the owner: nothing is built from it.
 - **The standards check is advisory.** Before merging a train, a shift reads the check's FAIL findings on the pull requests it carries, and fixes the real ones or says why not.
+- **A broken AI job is fixed once.** Whoever first sees an AI job fail (a red run, a wrong issue, noise) opens one issue "[Task] AI job: <job>: <what>" before fixing it, and anyone else who sees the same failure fixes it there instead of starting again (on 8 December 2026 a shift and a day session fixed the same crash in two pull requests, #1151 and #1155).
+
+### Which work goes where: the shifts or the AI jobs
+
+Asked for by the owner, 8 December 2026, after the jobs' first two days (#998). Put work where it is strong, and never in both places.
+
+| | The shifts (Claude Code sessions) | The AI jobs (GitHub Actions, API credit) |
+|---|---|---|
+| **Strong at** | Building: many files, a browser to try it in, CI to watch and fix, until it is green. Judgement across the whole queue: routing, settling details, grouping, merging trains. | Being there at a moment no shift is: on an event (a merge, a deploy, a comment, a pull request) or a schedule. A second pair of eyes that did not build the change. |
+| **Shape of the work** | Long and open-ended; the next step depends on the last result. | Short and fixed: the script chooses the input and does every exact step (pick, apply, test, file); the model only judges, in one call or a few. |
+| **Cost** | The subscription; no API money. | API credit by the token: most runs cost $0.001–0.15. A run over about $0.50 is a sign the work belongs in a shift or needs redesigning. |
+| **Output** | Merged pull requests, the plan and the report. | A comment, a label, an issue, a check, or one small pull request; never a merge. The shifts take it into the line. |
+
+How to decide a new piece of work, in order:
+1. **It changes the site** (code, words, data, a view): a shift builds it. A job may open one small pull request only when the change is tiny and checked by a test (a typo, a fact's date), and a shift still merges it.
+2. **It must happen at a moment** (as a merge or deploy lands, as someone comments, between the shifts) and **ends in one or a few calls**: an AI job.
+3. **It is a check on the shifts' own work** (standards, a review, how the live site looks): an AI job, so the checker is not the builder.
+4. **It needs judgement across many issues, or merges anything**: a shift.
+5. **It is a long step-by-step search** (reading many files, many web pages): a shift, or a job redesigned so the script feeds the model one small item per request through the Batch API (half price). A job loop on the API once cost $9.06 for what now costs $0.10 (the facts check, #1053).
+
+What every job must do (learned from the first runs):
+- **Exact steps in the script, not the model.** The script picks the input, writes the files, runs the tests and files the issue; the model gives a verdict in JSON.
+- **A picture is taken only when the page has settled** (a fresh browser, the tests' quality flag, a wait), or the job files false breaks (seven on 7 December, #1054).
+- **An unreadable answer is never a red check.** Ask once more, then say "could not check" (`askJson`, `askJsonOr` in `scripts/ai/lib.mjs`).
+- **No duplicates.** A job files one issue per thing (a key in the title, open or recently closed), and one kind of work has one owner: the facts already in `facts.json` are the facts job's, new results are the evening's frontier sweep.
+- **It knows what exists.** A job that proposes (the brainstorm) is given the lab's labs, challenges and machines, so it deepens what is there rather than proposing it again (#1039).
+- **Its cost is in its log** ("Estimated API cost of this run"), and the monthly compare report weighs each job's cost against what it found.
 
 ## The frontier sweep
 
