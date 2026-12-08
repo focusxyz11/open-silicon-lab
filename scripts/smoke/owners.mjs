@@ -90,6 +90,10 @@ export const OWNERS = [
   ['scripts/smoke/seams.mjs', ['seams']],
   ['scripts/smoke/search.mjs', ['search']],
   ['scripts/smoke/ways.mjs', ['ways']],
+  /* the together view (the Ensemble, #849) and its model; engines/together.js (read by cells, vote, settle, world) and data/together.js (read by the glue) stay core, being imported beyond it: the ways section plays it until the owner adds a `together` CI group (#1094) */
+  ['src/v2/together/**', ['ways']],
+  ['src/engines/together-*.js', ['ways']],
+  ['src/styles/together.css', ['ways']],
   ['scripts/smoke/frame.mjs', ['frame']],
   ['scripts/smoke/flights.mjs', ['flights']],
   ['scripts/smoke/machines.mjs', ['machines']],
