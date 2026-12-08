@@ -4072,6 +4072,18 @@
    "url": "https://web.engr.oregonstate.edu/~mjb/cs475/GoldenAgeOfArchitecture.pdf",
    "value": "About 52%/year (RISC), 23%/year (multicore), 3%/year (end of the line)",
    "verified": "2026-12-08"
+  },
+  {
+   "id": "dark-silicon-share",
+   "topic": "architecture",
+   "detail": "Esmaeilzadeh, Blem, St. Amant, Sankaralingam and Burger, Dark Silicon and the End of Multicore Scaling, ISCA 2011 (doi 10.1145/2000064.2000108), the paper that named dark silicon. Their abstract: even at 22 nm, 21% of a fixed-size chip must be powered off, and at 8 nm more than 50%; through 2024 only a 7.9x average speedup across common parallel workloads, a nearly 24-fold gap from doubling each generation. A model's projection, peer-reviewed; read from the abstract only (the paper's own tables, page by page, were not read on the date verified). Read by src/engines/dark.js (DARK_SHARE).",
+   "kind": "projection",
+   "label": "How much of a chip must stay dark",
+   "source": "ISCA 2011 (Esmaeilzadeh et al.), via Microsoft Research",
+   "status": "new",
+   "url": "https://www.microsoft.com/en-us/research/?p=1041987",
+   "value": "21% of a fixed-size chip dark at 22 nm, more than 50% at 8 nm",
+   "verified": "2026-12-08"
   }
  ],
  "changes": [
