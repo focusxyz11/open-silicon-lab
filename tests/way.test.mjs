@@ -3,7 +3,7 @@
 import './ledger.setup.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { STAGES, STAGE_PLACE, stageOfPlace, nextPlace, whereOf, alongTo, holds, doHome, riseOf, unOn, ENSEMBLE_AT, ensembleOf, diveOfEnsemble, gridMoves, GRID_KEYS } from '../src/engines/way.js';
+import { STAGES, STAGE_PLACE, stageOfPlace, nextPlace, whereOf, alongTo, holds, doHome, riseOf, unOn, ENSEMBLE_AT, ENSEMBLE_ABOVE, ENSEMBLE_ALL, ensembleOf, diveOfEnsemble, gridMoves, GRID_KEYS } from '../src/engines/way.js';
 import { PLACES, CHALLENGES, DEPTH_ORDER, viewOfDepth, INSIDE } from '../src/v2/game.js';
 import { TWINS } from '../src/data/atlas.js';
 import { readWords } from '../scripts/words.mjs';
@@ -249,11 +249,13 @@ test('an address with a face open: #/on/<face>/<address> is the cell under it, w
 });
 
 /* parts acting together (#849, docs/TOGETHER.md): the dive's portal to the Ensemble view at the level you stopped */
-test('the dive opens parts acting together at the block, the gate, the switch and the atom, and the view leads back to the same level', async () => {
+test('the dive opens parts acting together at the chip, the block, the gate, the switch and the atom, and the view leads back to the same level', async () => {
   const { LEVEL_IDS } = await import('../src/data/together.js');
   /* the view draws the levels the moves name, in the same order (the gate joined on 7 December 2026, #1021; the switch the
-     same night, #1022) */
-  assert.deepEqual(LEVEL_IDS, ENSEMBLE_AT, 'the view draws the levels the moves name, in the same order');
+     same night, #1022; the chip, #1061, and above the dive the machine, #1062, on 8 December) */
+  assert.deepEqual(LEVEL_IDS, ENSEMBLE_ALL, 'the view draws the levels the moves name, in the same order');
+  assert.deepEqual(ENSEMBLE_ALL, [...ENSEMBLE_ABOVE, ...ENSEMBLE_AT]);
+  assert.equal(ENSEMBLE_AT[0], 'chip', 'the dive\'s order, from the top');
   for (const lv of ENSEMBLE_AT) {
     for (const h of ['#/dive/' + lv, '#/dive/' + lv + '/datacentre', '#/on/perfect/dive/' + lv]) assert.equal(ensembleOf(whereOf(h)), '#/together/' + lv, h);
     const W = whereOf('#/together/' + lv);
@@ -262,10 +264,23 @@ test('the dive opens parts acting together at the block, the gate, the switch an
     /* along from it holds the level, as from the level view: the same level as used, made and designed */
     assert.equal(alongTo(W, 'use'), '#/dive/' + lv);
   }
-  /* nowhere else: the levels it does not draw yet, the chip as made, the stack, the island */
-  for (const h of ['#/dive/chip', '#/dive/die/made', '#/stack/block', '#/studio/block', '#/chip/1/build', '#/']) assert.equal(ensembleOf(whereOf(h)), null, h);
+  /* above the dive: an address of its own, no door and no dive to go back to (the machine is a rung, not a depth; the
+     mind, #1063, and the world, #1064, above it, in the rungs' order); its focus is its rung, read back unchanged */
+  const { RUNGS, focusOf, addressOf } = await import('../src/engines/focus.js');
+  assert.deepEqual(ENSEMBLE_ABOVE, ['world', 'mind', 'machine']);
+  assert.deepEqual(ENSEMBLE_ABOVE, RUNGS.filter(r => ENSEMBLE_ABOVE.includes(r)), 'in the rungs\' order');
+  for (const lv of ENSEMBLE_ABOVE) {
+    const W = whereOf('#/together/' + lv), f = focusOf('#/together/' + lv);
+    assert.deepEqual([W.view, W.level, W.stage, W.place], ['together', lv, null, null]);
+    assert.deepEqual([f.camera.view, f.rung, f.stage], ['together', lv, null], lv + ': its rung');
+    assert.equal(addressOf(f), '#/together/' + lv);
+    assert.equal(diveOfEnsemble(W), null, lv + ' has no dive to go back to');
+    assert.ok(!ENSEMBLE_AT.includes(lv));
+  }
+  /* nowhere else: the chip as made, the stack, the island */
+  for (const h of ['#/dive/die/made', '#/stack/block', '#/studio/block', '#/chip/1/build', '#/']) assert.equal(ensembleOf(whereOf(h)), null, h);
   assert.equal(ensembleOf(null), null);
-  assert.equal(whereOf('#/together/nowhere').level, ENSEMBLE_AT[0], 'a level it does not draw is the first it does');
+  assert.equal(whereOf('#/together/nowhere').level, ENSEMBLE_ALL[0], 'a level it does not draw is the first it does');
 });
 
 /* the Level move as one of the frame's moves (#1008, docs/ONE-WORLD.md §3): way.js reads a small table the view

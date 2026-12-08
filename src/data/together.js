@@ -13,11 +13,84 @@
    challenge is the view's own (challenge, at the gate). The order is the dive's, from the top. src/engines/way.js
    ENSEMBLE_AT holds the levels the address and the dive's door know; the door (src/v2/together/portal.js) and the
    view's glue read LEVEL_IDS here too, so a level added here opens before it is added there (#1021). The switch
-   (#1022) sits between the gate and the atom, as in the dive. */
+   (#1022) sits between the gate and the atom, as in the dive. The machine (#1062) stands above the dive: a rung of
+   Your stack with no depth of the dive (way.js ENSEMBLE_ABOVE), so it comes first and its `back` is the machines'
+   view, not a depth (every other level goes back to the dive at itself), and the rungs above it go back to their own
+   rung of Your stack: the world to its field (#/stack/field, #1138), the mind to its mind (#/stack/mind).
+
+   The world (#1064) and the mind (#1063) stand above the machine, in the rungs' order (way.js ENSEMBLE_ABOVE).
+
+   The world, the mind, the chip and the machine are judged by their engines' own judge (src/engines/together-world.js,
+   together-mind.js, together-chip.js and together-machine.js judge, read through src/v2/together/model.js judgeOf):
+   challenge { at } names the setting your best is kept by (the budget of tries at the world; the share of hard
+   questions at the mind; the job's size at the chip; the share of hard sounds and the accuracy asked at the machine),
+   higher when more is better (the world's share of histories with a new kind alive; elsewhere a cost, less is better),
+   and the field's best is the engine's, worked out at that setting, never typed here. */
 
 export const DIALS = ['scale', 'organization', 'exchange', 'feedback'];
 
 export const LEVELS = {
+  /* tries shared over the kinds of computer (#1064, src/engines/together-world.js, wrapping src/engines/world.js): a
+     budget of tries (people's and agents', a team each) shared over the carriers, each tried carrier facing today's
+     computer in the world's one market for thirty years. In line: a kind still alive at the horizon. It opens at today's
+     habit, every try on today's computer, which keeps no new kind alive: the challenge is a split that keeps one alive in
+     more histories than the field's best split at your budget. The split by hand (rule 'split') is set on the carriers in
+     the picture, a step an eighth of your tries; split holds it (the engine's counts) */
+  world: {
+    engine: 'together-world',
+    dials: { scale: 'tries', organization: 'rule', exchange: 'exchange', feedback: 'rounds' },
+    grid: { tries: [8, 16, 32, 64], rule: ['all', 'spread', 'gaps', 'split'], exchange: [0, 0.5, 1], rounds: [1, 2, 3, 4] },
+    terms: {},
+    start: { tries: 32, rule: 'all', exchange: 0, rounds: 1 },
+    lab: null,
+    back: '#/stack/field',
+    challenge: { at: ['tries'], higher: true }
+  },
+  /* small models and a big one answering together (#1063, src/engines/together-mind.js): k small models and the budget's
+     70-billion-parameter model over a seeded stream of 40 questions, a share of them hard. In line: a question answered
+     right. It opens at a vote of fifteen of the largest small models, which costs more energy than the big model alone
+     and gets fewer right: the challenge is as many right as the big model alone for less energy a right answer than
+     the field's best (the routers' cascade, worked out by the engine). Judged on both, never on accuracy alone */
+  mind: {
+    engine: 'together-mind',
+    dials: { scale: 'k', organization: 'org', exchange: 'exchange', feedback: 'agree' },
+    grid: { k: [1, 3, 5, 7, 9, 12, 15], org: ['vote', 'cascade', 'alone'], exchange: [0, 0.1, 0.3, 0.6], agree: [0.5, 0.6, 0.75, 0.9, 1] },
+    terms: { small: [1e9, 3e9, 8e9, 13e9], hard: [0, 0.1, 0.3, 0.5] },
+    start: { k: 15, org: 'vote', exchange: 0, agree: 0.5, small: 13e9, hard: 0.3 },
+    lab: null,
+    back: '#/stack/mind',
+    challenge: { at: ['hard'] }
+  },
+  /* a machine's forms acting as one (#1062, src/engines/together-machine.js): the hearing aid's sound filter served by a
+     team of up to three of its forms at once (the machine engine's own forms, energies and rules, src/engines/machine.js,
+     read only), over a seeded stream of 240 sounds, easy or hard. In line: a sound answered right. It opens at the
+     team that answers every sound together (a vote of computing in memory and a fabric rewired by bits), which is right
+     but dearer than the fabric alone: the challenge is a team cheaper than the best single form at the accuracy asked.
+     A team is written as its forms joined by commas (the engine's own ids) */
+  machine: {
+    engine: 'together-machine',
+    dials: { scale: 'forms', organization: 'rule', exchange: 'trust', feedback: 'check' },
+    grid: { forms: ['matter:cim', 'liquid:fpga', 'matter:cim,liquid:fpga', 'matter:spikes,liquid:fpga', 'matter:cim,matter:spikes,liquid:fpga', 'matter:cim,matter:spikes,matter:light'],
+      rule: ['vote', 'handoff'], trust: [0.5, 0.7, 0.8, 0.9, 0.95], check: [0, 50, 20, 5] },
+    terms: { hard: [0, 0.1, 0.2, 0.4], bar: [0.95, 0.99, 0.995] },
+    start: { forms: 'matter:cim,liquid:fpga', rule: 'vote', trust: 0.8, check: 0, hard: 0.2, bar: 0.99 },
+    lab: null,
+    back: '#/machines/hearing',
+    challenge: { at: ['hard', 'bar'] }
+  },
+  /* cores sharing one job (#1061, src/engines/together-chip.js): the gate's density task over a ring of cells, split
+     across cores that must hear their neighbours' edges, judged by time x energy at the same answers as one core. In
+     line: a cell holding the one core's answer; a core in line when its whole stretch holds it. It opens at 32 cores in
+     the textbook split (an exchange and a check every round), which loses to one core: more cores mostly wait */
+  chip: {
+    engine: 'together-chip',
+    dials: { scale: 'cores', organization: 'share', exchange: 'depth', feedback: 'check' },
+    grid: { cores: [1, 2, 4, 8, 16, 32, 64], share: ['halo', 'shared', 'stale'], depth: [1, 2, 4, 8, 16], check: [1, 2, 4, 16, 32] },
+    terms: { n: [49, 149, 299, 599] },
+    start: { cores: 32, share: 'halo', depth: 1, check: 1, n: 599 },
+    lab: null,
+    challenge: { at: ['n'] }
+  },
   /* gates that vote (#802, src/engines/vote.js): a chain of noisy gates, each copied into a bundle restored by noisy
      majority voters (von Neumann 1956). In line: a line that carries the right bit */
   block: {

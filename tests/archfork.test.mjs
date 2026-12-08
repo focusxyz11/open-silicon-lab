@@ -129,3 +129,13 @@ test('the port refuses a fork it cannot write, with a reason', () => {
     assert.equal(R.ok, true, R.reason); assert.equal(JSON.parse(R.entry.file).arch.years.length, AT + 2);
   } finally { useLedger(BASE); }
 });
+
+test('the port refuses a fork of a closed season at once, in the same words the ledger gives (#1067)', () => {
+  const old = archAttempts(settled()).past[0];
+  assert.ok(old, 'a closed season\'s attempt is in the ledger');
+  const r = API.proposeFork({ on: old.id, year: 1, gene: 'shape', option: Arch.OPTIONS.shape[0], author: 'Fork agent', kind: 'ai', ai: 'A test agent forking through the open port.' });
+  assert.equal(r.ok, false);
+  assert.equal(r.reason, t('ledger.no.forkSeason'));
+  assert.equal(r.season.now, Arch.VERSION);
+  assert.ok(r.season.closed.some(s => s.season === Arch.seasonOf(old)), 'the attempt\'s season is listed closed');
+});

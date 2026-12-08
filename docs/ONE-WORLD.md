@@ -380,13 +380,65 @@ bar's log calls those moves a link).
 - *Engineering*: the line as its eight groups of tools, each with its tools and its queue, the bottleneck a wall; each
   group's capacity, how busy each is and how long its lots wait; the days a layer takes against how full the line runs,
   climbing to a wall at full, beside the 1 to 1.5 days a layer fabs report (`src/engines/fab.js`, factory physics).
-  You set the chip, how its finest layers print, how full it runs and a tool more at the bottleneck; its challenge: the
-  most wafers a day with every layer in a day and a half. *Computed* (fab). A station of your chip's line (`#/fab/<step>`)
+  You set the chip, how its finest layers print, how full it runs and its tools, a tool more at the bottleneck or
+  group by group; its challenge (since 8 December 2026, #1060): the cheapest good die with every layer in a day and a
+  half. *Computed* (fab). A station of your chip's line (`#/fab/<step>`)
   is its neighbour. What you set there also draws the die (7 December 2026, #895): the wafer's dies, those a speck
   lands on, and what a good die costs against today's line as the line fills, past where a layer takes more than a day
   and a half: the chip engine's die model as the line's Test reads it (`goodDie`, `dieCurve` in `fabloop.js`, from
   `stations.js dieAt`), the line's pace from `fab.js`, in dollars at a 5 nm wafer's price; never fed by Principle's loop.
-  You set the die's side too. A tool more is counted free (the die model has no price for tools), said beside it.
+  You set the die's side too.
+  **Tools cost something** (8 December 2026, #1060). A tool has a price (`TOOLS` in `fabloop.js`): the scanner by how
+  the finest layers print (EUV and High-NA from `litho-na-specs` and `high-na-price`, as the print route reads them; DUV
+  immersion from `duv-immersion-price`, an average from ASML's 2025 report), a deposition tool from `fab-depo-price`, and
+  the groups with no published price here (etch, clean, implant, anneal, polish, measure) priced as a deposition tool is,
+  a guess said in the words. The fab's fixed share of a wafer (the chip engine's, the tools' money paid off over their
+  life) grows with the line's tool money against today's line (`toolDie`): today's line stays ×1, a tool more raises the
+  money by its price and the pace only if it moves the wall, so past the wall it costs more than it saves (a seeded
+  test pins it). The utilisation is how full you run the line; the life stays inside the chip engine's share; tools are
+  never shown in dollars a wafer (the line is a scaled one), only as a share and a ratio. The challenge is judged by the
+  engine (`toolsPass`): every layer in a day and a half and a good die cheaper than the field's best (`toolsBar`: today's
+  tools on their best route and load, drawn as a line on the cost curve); your best is the lowest kept; the verdict names
+  the binding tool (`bindingTool`: the wall while a tool more there pays, else the group whose last tool buys least).
+  Open-ended: every chip, route and load has its own best; your best is kept for each chip.
+  **A second pattern pays its masks and its overlay** (8 December 2026, #1118). A layer finer than the route's light
+  prints in one exposure is split over k masks, each printing k times the pitch: k = ceil(single ÷ half pitch), the single
+  exposure's finest from `litho.js`'s own imaging model (`singleHalfPitch`, `exposuresFor` in `fabloop.js`), at least the
+  two `fab.js` prints; so DUV splits a 5 nm-class chip's finest wiring (a 28 nm pitch) over three masks and a 7 nm-class
+  chip's (40 nm) over two (`metal-pitch-node`). `lineOf` is `fab.js`'s line with a third exposure's visits added to the
+  groups a second pattern repeats (deposit, print, etch), so every exposure's time slows the line. Each further exposure
+  also pays, against today's line so today's line stays ×1 (`patternOf`, `toolDie`): its mask (priced as a 5 nm set over
+  its about 100 layers, `mask-set-price`, `fab-cycle-time`; paid off over 10,000 wafers a set, a guess), its steps (every
+  step costs the same, as the print route prices them, so the variable share of a wafer grows with its visits), and its
+  overlay: it is placed against the first, never exactly, and a die is lost when it lands further off than the overlay
+  lab's budget (15% of the pitch, `fabline.js VIA`), the error a normal curve whose sigma is the scanner's matched overlay
+  (`duv-overlay`, 1.3 nm), a guess (a maker's figure is three-sigma; a product lands worse than the machine; the two taken
+  to cancel). Seeded tests pin that on a 5 nm-class chip EUV beats DUV at the same output (each route given the tools it
+  needs to make today's line's wafers) and at each one's best load, across the overlay guess's range; and that at a
+  relaxed pitch DUV wins (at 7 nm-class too, where its cheaper scanners outweigh its second pattern, as the first 7 nm
+  lines were built). The 5 nm-class challenge's field's best is today's EUV line, won with EUV and tools fitted round its
+  wall, never with DUV. Shown as the chip's masks against today's line, the dies the overlay keeps, and on the wafer as
+  lost dies with no speck. Left out: a mask's price by kind (an EUV mask costs more than a DUV one; every mask is priced
+  alike).
+  **Spacers halve the pitch** (8 December 2026, #1131). A split layer can be printed by self-aligned patterning instead of
+  litho-etch (the dial *How a split layer is split*; `opts.pattern` 'sa' in `lineOf`): its every second line is printed
+  once (the mandrel), coated with a film that also lies on its sides, the film etched back to the sidewalls and the
+  mandrel pulled out, so two lines stand where one stood: p spacer passes divide the pitch by 2^p, and the mandrel needs
+  printing only at 2^p times the pitch, p = ceil(log2(single half pitch ÷ half pitch)) (`spacerPasses`: SAQP for a 5
+  nm-class chip on DUV, SADP for a 7 nm-class one and for EUV's split layers). The film places the lines, so nothing
+  overlays line to line; the lines are cut where the circuit ends them, and only the cut masks overlay. A split layer pays
+  its mandrel mask and its cut masks (`CUTS`: one, a guess; up to four sourced, `saqp-masks`), a deposit and two etches a
+  spacer pass and a print and an etch a cut (`SA_VISITS`, `saVisits`), all priced through the same tools, masks, steps and
+  overlay. Seeded tests pin that for the same pitch SAQP needs fewer masks and further exposures than three litho-etch
+  passes (160 against 220 on a 5 nm-class chip) and more deposition and etching, while SADP needs as many masks as two
+  litho-etch passes (a mandrel and a cut against two line masks) and etches more; that on DUV at a 5 nm-class pitch SAQP
+  beats three litho-etch passes at the guessed overlay and one cut, and loses with two cuts (the cut is the hinge); that
+  at a 7 nm-class pitch litho-etch beats SADP; that EUV beats both at a 5 nm-class pitch across both guesses' ranges; that
+  the binding tool on an SAQP line is etch, then deposition once the etch is fitted; and that the field's best now counts
+  spacer routes and stays where it was. Shown as the readout *The finest layers* and a row of the finest layer's lines
+  above the wafer (a colour a mask for litho-etch; one colour round dashed mandrels, with a cut, for spacers). Left out:
+  rough line edges and pitch walk (the spacer lines' spacing drifting with the mandrel's width), so a spacer route's own
+  yield is if anything priced a little high.
 - *Exact*: a real line's figures as reported, nothing computed: one layer's flow with the tools that do each step, the
   layers and days by node (`fab-cycle-time`), one EUV scanner's pace (`euv-throughput`), the figures with their sources
   and the day each was checked (`NODES`, `SCANNER`, `STEPS_REAL` in `fabloop.js`, each number read back in its fact by

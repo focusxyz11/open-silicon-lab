@@ -4,10 +4,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { D71, D94, D2011, DWALL, GEN, COST, MOMENTS, WALLS, ARR, TRIP, NEEDS, STOCK, LIGHTS, PARTS, FACT_IDS, FDIV, yearOf, yearAt, dAt, NODES, nodeAt,
+import { D71, D94, D2011, DWALL, GEN, COST, MOMENTS, WALLS, ARR, TRIP, NEED_IDS, LIGHTS, PARTS, FACT_IDS, FDIV, yearOf, yearAt, dAt, NODES, nodeAt,
   trend, upTo, SERIES, KNEE, ERAS, CHALS, CHIPS, rule, FRONTS, RETIRED, momentAt } from '../src/data/hold.js';
 import { TRANSLATED } from '../src/core/i18n.js';
 import { FIG } from '../src/data/figures.js';
+import { NEEDS as ALL_NEEDS, BLOCKS } from '../src/data/blocks.js';
+
+/* Your machine reads its three needs from the blocks when its plate first draws (src/v2/holdmachine.js, #1056) */
+const NEEDS = NEED_IDS.map(id => ALL_NEEDS.find(n => n.id === id)).filter(Boolean).map(n => ({ id: n.id, parts: n.parts.map(p => [p.id, p.block]) }));
+const STOCK = BLOCKS.filter(b => b.stock).map(b => b.id);
 
 const read = p => JSON.parse(readFileSync(new URL('../' + p, import.meta.url), 'utf8'));
 const FACTS = new Set(read('src/data/facts.json').facts.map(f => f.id));
@@ -56,6 +61,7 @@ test('every wall, arrangement, need and part has its words, and its question is 
   }
   for (const [id] of ARR) { assert.ok(EN['hd.arr.' + id + '.b'], id); assert.ok(EN['hd.trip.' + TRIP[id]], id + ': its trip'); if (id !== 'classic') assert.ok(EN['hd.bet.' + id + '.t'] || BP['bp.next.' + id + '.t'], id); }
   assert.ok(Object.values(TRIP).filter(v => !v).length >= 1, 'the arrangement challenge needs an arrangement with no trip');
+  assert.deepEqual(NEEDS.map(n => n.id), NEED_IDS);
   for (const n of NEEDS) {
     for (const k of ['t', 'd', 'why']) assert.ok(SH['machines.need.' + n.id + '.' + k], n.id + '.' + k);
     for (const [p] of n.parts) assert.ok(EN['hd.piece.' + p], p);

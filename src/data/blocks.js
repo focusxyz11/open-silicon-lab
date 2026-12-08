@@ -74,14 +74,6 @@ export const needOf = id => NEEDS.find(n => n.id === id) || null;
    NEED_CHALLENGES: those challenges for the loop (src/v2/loop.js; #674, docs/MACHINES.md), won when every goal is. Each
    is played at turn niche of the main thread (#853, src/data/turns.js: there is no best computer, only the best for a
    need) and names it, with the lens of its home question (src/data/frame.js FILED; the kernel test, #851). Its goals
-   are judged by the machines' engine (src/engines/machine.js play), against today's machine, both ways (goalVerdict). */
-export const GOALS = {
-  hearing: [{ id: 'least' }, { id: 'week', days: 7 }],
-  wildfire: [{ id: 'least' }, { id: 'week', days: 7 }],
-  rover: [{ id: 'least' }, { id: 'exact', exact: ['nav'] }],
-  radio: [{ id: 'least' }, { id: 'week', days: 7 }],
-  outbreak: [{ id: 'least' }, { id: 'week', days: 7 }]
-};
-export const NEED_CHALLENGES = [['hearing', 'divide.need', 'divide-need', 'line'], ['wildfire', 'life.block', 'life-event', 'time'], ['rover', 'fail.gate', 'fail-margin', 'vn'], ['radio', 'idea.need', 'idea-job', 'time'], ['outbreak', 'make.clean', 'make-months', 'time']]
-  .map(([m, opens, exp, lens]) => ({ id: 'machine-' + m, step: 'design', place: 'lab', kind: 'machine', machine: m, grows: 'lab-' + m, opens, exp, turn: 'niche', lens }));
-export const needWon = (n, won) => !!GOALS[n] && GOALS[n].every(g => !!won && !!won[n + '.' + g.id]);
+   are judged by the machines' engine (src/engines/machine.js play), against today's machine, both ways (goalVerdict).
+   They live in src/data/goals.js, so the first page's loop counts each need's challenge without the blocks (#1056). */
+export { GOALS, NEED_CHALLENGES, needWon } from './goals.js';

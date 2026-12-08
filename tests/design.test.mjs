@@ -4,7 +4,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { PROJECTS, build, starterOf, solutionOf, normalDesign } from '../src/engines/design.js';
+import { PROJECTS, build, starterOf, solutionOf, normalDesign, holdCases, projectOf } from '../src/engines/design.js';
+import { runCase, caseOk } from '../src/engines/ledger.js';
 import './ledger.setup.mjs';
 import { GOAL, NEEDS, AGENT } from '../src/data/build.js';
 import { allDesigns } from '../src/engines/build.js';
@@ -109,3 +110,19 @@ test('the core: your slice inside it decides whether real programs give the righ
   assert.ok(buildCore(solutionOf('alu'), START_PROGRAM, null, { select: P('select').starter }).passed < TESTS.length, 'a select that ignores en writes registers on stores and branches');
 });
 
+
+/* hold patterns (#1066): a clocked job's own rule gives them (every state reached, then an input that should leave it as
+   it is, twice); the job's working description holds every one, and a counter that counts while paused does not */
+test('hold patterns: every clocked job gets them from its rule, its working description passes them, a paused counter that counts fails', () => {
+  for (const p of PROJECTS) {
+    const H = holdCases(p), P = projectOf(p);
+    if (!P.seq) { assert.deepEqual(H, [], p + ' has no clock, so no hold patterns'); continue; }
+    assert.ok(H.length > 0, p + ' gets hold patterns');
+    H.forEach(c => { assert.ok(caseOk(p, c), p + ': a hold pattern is a case the ledger accepts'); assert.equal(runCase(p, solutionOf(p), c).first, -1, p + ': the working description holds'); });
+  }
+  assert.equal(holdCases('count').length, 8, 'the counter rests once after each of its eight states');
+  const paused = 'reg q0 = q0 ^ en;\nreg q1 = q1 ^ (q0 & en);\nreg q2 = q2 ^ (q1 & q0);';
+  const wrong = holdCases('count').map(c => runCase('count', paused, c)).filter(r => r.first >= 0);
+  assert.ok(wrong.length > 0, 'the top bit with no enable changes while paused');
+  assert.equal(build({ p: 'count', code: paused }).bad, 0, 'the lab\'s test patterns alone miss it');
+});

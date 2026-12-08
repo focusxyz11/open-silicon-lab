@@ -53,10 +53,9 @@
    "label": "AI inside the fab",
    "source": "Let's Data Science",
    "status": "current",
-   "unchecked": "Not re-checked on 2026-11-25: the source's site blocks automated reads (a bot challenge). It needs a person with a browser, or a newer source (#378).",
    "url": "https://letsdatascience.com/news/tsmc-adopts-nvidia-accelerated-computing-for-fab-automation-29d5ad01",
    "value": "TSMC adopting NVIDIA AI for lithography, inspection and fab digital twins",
-   "verified": "2026-10-27"
+   "verified": "2026-12-07"
   },
   {
    "id": "amd-mi400",
@@ -138,10 +137,9 @@
    "label": "The 2021 car-chip shortage",
    "source": "CNBC (AlixPartners)",
    "status": "current",
-   "unchecked": "Not re-checked on 2026-11-25: the source's site blocks automated reads (a bot challenge). It needs a person with a browser, or a newer source (#378).",
    "url": "https://www.cnbc.com/2021/09/23/chip-shortage-expected-to-cost-auto-industry-210-billion-in-2021.html",
    "value": "About $210 billion of lost revenue and 7.7 million vehicles not built in 2021",
-   "verified": "2026-10-29"
+   "verified": "2026-12-07"
   },
   {
    "id": "celestial-ai",
@@ -158,15 +156,14 @@
   {
    "id": "cerebras-cs4",
    "topic": "accelerators",
-   "detail": "TSMC 5 nm wafer-scale chip at about 2.8 GHz; announced August 2026.",
+   "detail": "TSMC 5 nm wafer-scale chip, same silicon as the WSE-3 run harder, at about 2.8 GHz (The Register's estimate); announced August 2026.",
    "kind": "claim",
    "label": "Cerebras CS-4 (WSE-3 Turbo)",
-   "source": "Gear Live",
+   "source": "The Register",
    "status": "current",
-   "unchecked": "Not re-checked on 2026-11-25: the source's site blocks automated reads (a bot challenge). It needs a person with a browser, or a newer source (#378).",
-   "url": "https://www.gearlive.com/news/article/cerebras-cs-4-wafer-scale-memory-wall",
+   "url": "https://www.theregister.com/systems/2026/08/19/cerebras-cs-4-rack-systems-juice-chips-for-every-last-drop-of-ai-performance/5289286",
    "value": "4 trillion transistors, 44 GB on-wafer SRAM, 43.2 PB/s memory bandwidth",
-   "verified": "2026-10-27"
+   "verified": "2026-12-07"
   },
   {
    "id": "cerebras-ipo",
@@ -308,23 +305,21 @@
    "label": "Co-packaged optics in production",
    "source": "XenoSpectrum (TrendForce)",
    "status": "current",
-   "unchecked": "Not re-checked on 2026-11-25: the source's site blocks automated reads (a bot challenge). It needs a person with a browser, or a newer source (#378).",
    "url": "https://xenospectrum.com/en/nvidia-broadcom-cpo-volume-ramp/",
    "value": "NVIDIA Spectrum-X Photonics announced in production, May 2026",
-   "verified": "2026-10-27"
+   "verified": "2026-12-07"
   },
   {
    "id": "dc-electricity",
    "topic": "datacenter",
-   "detail": "IEA, April 2026, for the year 2025 (the IEA's own headline: data centre electricity use surged in 2025); AI-focused demand rose 50% in 2025 and is projected to triple.",
+   "detail": "IEA, Key Questions on Energy and AI, April 2026, for the year 2025 (the IEA's own headline: data centre electricity use surged in 2025); AI-focused demand rose 50% in 2025 and is projected to triple. Earlier source: IEA via Enlit.",
    "kind": "projection",
    "label": "Data-center electricity use",
-   "source": "IEA via Enlit",
+   "source": "IEA",
    "status": "current",
-   "unchecked": "Not re-checked on 2026-11-25: the source's site blocks automated reads (a bot challenge). It needs a person with a browser, or a newer source (#378).",
-   "url": "https://www.enlit.world/library/ai-and-data-centre-electricity-use-continue-to-surge-iea-finds",
+   "url": "https://www.iea.org/reports/key-questions-on-energy-and-ai/executive-summary",
    "value": "About 485 TWh, rising to about 950 TWh by 2030",
-   "verified": "2026-10-27"
+   "verified": "2026-12-07"
   },
   {
    "id": "design-cost-2nm",
@@ -334,10 +329,9 @@
    "label": "Cost to design a 2 nm chip",
    "source": "CSIS",
    "status": "current",
-   "unchecked": "Not re-checked on 2026-11-25: the source's site blocks automated reads (a bot challenge). It needs a person with a browser, or a newer source (#378).",
-   "url": "https://www.csis.org/analysis/billion-dollar-chip-who-can-afford-design-future",
+   "url": "https://www.csis.org/analysis/innovation-lightbulb-billion-dollar-chip-who-can-afford-design-future",
    "value": "About $725 million",
-   "verified": "2026-10-27"
+   "verified": "2026-12-07"
   },
   {
    "id": "design-cost-older",
@@ -383,10 +377,9 @@
    "label": "EnCharge EN100 analog in-memory chip",
    "source": "DCD",
    "status": "current",
-   "unchecked": "Not re-checked on 2026-11-25: the source's site blocks automated reads (a bot challenge). It needs a person with a browser, or a newer source (#378).",
    "url": "https://www.datacenterdynamics.com/en/news/encharge-ai-launches-its-analog-in-memory-en100-ai-accelerator/",
    "value": "Over 200 TOPS in an M.2 card; up to about 20× better performance per watt than rivals",
-   "verified": "2026-10-29"
+   "verified": "2026-12-07"
   },
   {
    "id": "end-markets",
@@ -456,10 +449,9 @@
    "label": "Time to build a fab",
    "source": "New Electronics",
    "status": "current",
-   "unchecked": "Not re-checked on 2026-11-25: the source's site blocks automated reads (a bot challenge). It needs a person with a browser, or a newer source (#378).",
    "url": "https://www.newelectronics.co.uk/content/news/tsmc-looks-to-compress-arizona-fab-construction-into-just-two-years",
    "value": "TSMC aims for about two years per Arizona fab",
-   "verified": "2026-10-27"
+   "verified": "2026-12-07"
   },
   {
    "id": "fab-module-cost",
@@ -474,17 +466,88 @@
    "verified": "2026-11-25"
   },
   {
+   "id": "duv-immersion-price",
+   "topic": "litho",
+   "detail": "An average, not a list price: FourWeekMBA divides ASML's 2025 net system sales of ArF immersion (DUV) scanners, €10,311.4 million, by the 131 sold (ASML 2025 annual report). In euros; read as millions by the factory's Engineering level as the price of a DUV scanner (src/engines/fabloop.js TOOLS), beside the EUV and High-NA prices of litho-na-specs and high-na-price.",
+   "kind": "estimate",
+   "label": "Average price of an ArF immersion (DUV) scanner",
+   "source": "FourWeekMBA, from ASML's 2025 annual report",
+   "status": "new",
+   "url": "https://fourweekmba.com/asml-machine-pricing-from-5m-duv-to-724m-hyper-na-euv/",
+   "value": "About €79 million each on average (131 ArF immersion systems, €10,311.4 million, 2025)",
+   "verified": "2026-12-08"
+  },
+  {
+   "id": "fab-depo-price",
+   "topic": "economics",
+   "detail": "Typical price ranges of a deposition tool by kind, from a semiconductor reference site; no maker's list price. Read by the factory's Engineering level as the price of a deposition tool ($4–12 million, PECVD), and, for the groups with no published price here (etch, clean, implant, anneal, polish, measure), as a guess across the deposition tools' whole span ($2–12 million), marked as a guess in its words (src/engines/fabloop.js TOOLS).",
+   "kind": "estimate",
+   "label": "Price of a deposition tool",
+   "source": "Socra, Thin films",
+   "status": "new",
+   "url": "https://socra.com/semi/semiconductors/fabrication/core-manufacturing/thin-films",
+   "value": "PECVD $4–12 million a tool; ALD $2–8 million; sputtering $3–10 million; epitaxy $5–15 million",
+   "verified": "2026-12-08"
+  },
+  {
+   "id": "mask-set-price",
+   "topic": "litho",
+   "detail": "Industry estimates gathered by a semiconductor reference site, not one primary source. Read by the factory's Engineering level as the price of one mask: a 5 nm set's middle, $9 million, over its about 100 layers (fab-cycle-time), so a layer printed twice pays a second mask (src/engines/fabloop.js MASK). How many wafers one set prints before the product ends or the set is made again is a guess there (10,000, from 1,000 to 100,000: MASK_WAFERS).",
+   "kind": "estimate",
+   "label": "Price of a mask set, by node",
+   "source": "SemiconductorX, Photomasks",
+   "status": "new",
+   "url": "https://semiconductorx.com/semiconductor-photomasks.html",
+   "value": "28 nm: $0.8M to $1.5M a mask set; 7 nm: $3M to $6M (up to $15M reported); 5 nm: $6M to $12M; 3 nm: $10M to $20M or more",
+   "verified": "2026-12-08"
+  },
+  {
+   "id": "metal-pitch-node",
+   "topic": "litho",
+   "detail": "The finest wiring's pitch (the distance from one wire to the next) at the 7 nm node, printed with DUV, and at 5 nm, printed with EUV. Read by the factory's Engineering level as the pitch a second exposure must land on, a 7 nm-class chip's and a 5 nm-class chip's (src/engines/fabloop.js PITCH).",
+   "kind": "reported",
+   "label": "The finest metal pitch at 7 nm and 5 nm",
+   "source": "SemiWiki, SALELE Double Patterning for 7nm and 5nm Nodes",
+   "status": "new",
+   "url": "https://semiwiki.com/lithography/297562-salele-double-patterning-for-7nm-and-5nm-nodes/",
+   "value": "7 nm: 40 nm minimum metal pitch (DUV); 5 nm: 28 nm (EUV)",
+   "verified": "2026-12-08"
+  },
+  {
+   "id": "duv-overlay",
+   "topic": "litho",
+   "detail": "ASML's figures for its newest ArF immersion scanner: how closely a layer lands on the one before, on one machine and between matched machines (the improvement over the NXT:2050i is up to 10% and 13%). Read by the factory's Engineering level as a guess: the matched figure taken as a die's one-sigma overlay spread, the same for every scanner (a maker's figure is a three-sigma one, and a real product lands worse than the machine; the two are taken to cancel; src/engines/fabloop.js OVERLAY).",
+   "kind": "claim",
+   "label": "Overlay of a DUV immersion scanner",
+   "source": "ASML, TWINSCAN NXT:2100i",
+   "status": "new",
+   "url": "https://www.asml.com/en/products/duv-lithography-systems/twinscan-nxt2100i",
+   "value": "Single-machine overlay 0.9 nm; matched-machine overlay 1.3 nm (NXT:2100i)",
+   "verified": "2026-12-08"
+  },
+  {
+   "id": "saqp-masks",
+   "topic": "litho",
+   "detail": "An engineer's reading of SMIC's patent applications for printing metal lines below a 30 nm pitch with DUV: self-aligned quadruple patterning (SAQP) starts from one core (mandrel) mask, a spacer deposited on it and etched back, and the lines are then cut to length with block masks. Read by the factory's Engineering level as the cut masks a self-aligned line needs: a guess of one a split layer (a regular grid of lines), with this figure, four, as its sourced upper end (src/engines/fabloop.js CUTS).",
+   "kind": "estimate",
+   "label": "Masks for self-aligned quadruple patterning",
+   "source": "Frederick Chen, \"SMIC's SAQP + LELE Patterning Approach\" (Substack)",
+   "status": "new",
+   "url": "https://chentfred.substack.com/p/smics-saqp-lele-patterning-approach",
+   "value": "SAQP below a 30 nm pitch: one core (mandrel) mask, then up to four cut/block masks to complete the layout",
+   "verified": "2026-12-08"
+  },
+  {
    "id": "gpt-synopsys",
    "topic": "design",
    "detail": "Announced 30 September 2026.",
    "kind": "reported",
    "label": "GPT-Synopsys",
-   "source": "Ecosistema Startup",
+   "source": "Tom's Hardware",
    "status": "current",
-   "unchecked": "Not re-checked on 2026-11-25: the source's site blocks automated reads (a bot challenge). It needs a person with a browser, or a newer source (#378).",
-   "url": "https://ecosistemastartup.com/?p=113390",
+   "url": "https://www.tomshardware.com/tech-industry/artificial-intelligence/openai-and-synopsys-partner-to-build-gpt-synopsys-for-autonomous-chip-design-specialized-ai-model-will-operate-eda-tools-allowing-engineers-to-deliver-more-sophisticated-chips-faster",
    "value": "Multi-year OpenAI and Synopsys deal for a model that operates EDA tools",
-   "verified": "2026-10-27"
+   "verified": "2026-12-07"
   },
   {
    "id": "gpu-cost",
@@ -568,7 +631,7 @@
    "status": "current",
    "url": "https://semiengineering.com/why-fabs-worry-about-tool-parts",
    "value": "1,000 or more",
-   "verified": "2026-11-04"
+   "verified": "2026-12-07"
   },
   {
    "id": "fab-cycle-time",
@@ -626,10 +689,9 @@
    "label": "IBM Starling",
    "source": "DCD",
    "status": "current",
-   "unchecked": "Not re-checked on 2026-11-25: the source's site blocks automated reads (a bot challenge). It needs a person with a browser, or a newer source (#378).",
    "url": "https://www.datacenterdynamics.com/en/news/ibm-updates-quantum-computing-roadmap-to-deliver-starling-system-by-2029/",
    "value": "Planned for 2029: 200 logical qubits running 100 million operations",
-   "verified": "2026-10-29"
+   "verified": "2026-12-07"
   },
   {
    "id": "imec-2d",
@@ -687,10 +749,9 @@
    "label": "NVIDIA and Intel partnership",
    "source": "TweakTown",
    "status": "current",
-   "unchecked": "Not re-checked on 2026-11-25: the source's site blocks automated reads (a bot challenge). It needs a person with a browser, or a newer source (#378).",
    "url": "https://tweaktown.com/news/111546/intel-ceo-confirms-ongoing-collaboration-with-nvidia-on-new-products/index.html",
    "value": "$5B NVIDIA investment; custom x86 CPUs with NVLink and x86 PC chips with RTX chiplets",
-   "verified": "2026-10-27"
+   "verified": "2026-12-07"
   },
   {
    "id": "legacy-auto",
@@ -700,10 +761,9 @@
    "label": "Mature-process chips in cars",
    "source": "CSIS",
    "status": "current",
-   "unchecked": "Not re-checked on 2026-11-25: the source's site blocks automated reads (a bot challenge). It needs a person with a browser, or a newer source (#378).",
    "url": "https://www.csis.org/analysis/strategic-importance-legacy-chips",
    "value": "95% of the chips used in US cars are 28 nm or larger",
-   "verified": "2026-10-29"
+   "verified": "2026-12-07"
   },
   {
    "id": "lightmatter-passage",
@@ -725,10 +785,9 @@
    "label": "Microsoft Maia 200",
    "source": "DatacenterDynamics",
    "status": "current",
-   "unchecked": "Not re-checked on 2026-11-25: the source's site blocks automated reads (a bot challenge). It needs a person with a browser, or a newer source (#378).",
    "url": "https://www.datacenterdynamics.com/en/news/microsoft-unveils-maia-200-inferencing-chip",
    "value": "TSMC 3 nm, about 10 PFLOPS FP4, 216 GB HBM3E, 272 MB SRAM, 750 W",
-   "verified": "2026-10-27"
+   "verified": "2026-12-07"
   },
   {
    "id": "memory-squeeze",
@@ -781,15 +840,15 @@
   {
    "id": "nvidia-q2fy27",
    "topic": "economics",
-   "detail": "Operating income $63.7B; Q3 outlook $108B.",
+   "detail": "Data Center revenue $107.6B; Q4 outlook $130B, plus or minus 3%. Previous quarter (Q2 FY27, to July 2026): $96.2B revenue, 75.0% gross margin (quarter to July 2026); operating income $63.7B; Q3 outlook $108B.",
    "kind": "reported",
    "label": "NVIDIA quarterly results",
    "source": "NVIDIA",
    "status": "current",
-   "unchecked": "Not re-checked on 2026-11-25: the source's site blocks automated reads (a bot challenge). It needs a person with a browser, or a newer source (#378).",
-   "url": "https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-Financial-Results-for-Second-Quarter-Fiscal-2027/",
-   "value": "$96.2B revenue, 75.0% gross margin (quarter to July 2026)",
-   "verified": "2026-10-27"
+   "url": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-third-quarter-fiscal-2027",
+   "value": "$115.8B revenue, 74.8% gross margin (quarter to October 2026)",
+   "verified": "2026-12-07",
+   "previous": "$96.2B revenue, 75.0% gross margin (quarter to July 2026)"
   },
   {
    "id": "open-flow",
@@ -799,10 +858,9 @@
    "label": "The open-source chip flow",
    "source": "Chartered Semi",
    "status": "current",
-   "unchecked": "Not re-checked on 2026-11-25: the source's site blocks automated reads (a bot challenge). It needs a person with a browser, or a newer source (#378).",
    "url": "https://www.charteredsemi.com/tiny-tapeout-program-explained/",
    "value": "Yosys for synthesis; LibreLane with OpenROAD for place and route, checks and GDS export",
-   "verified": "2026-10-29"
+   "verified": "2026-12-07"
   },
   {
    "id": "prob-chips",
@@ -824,10 +882,9 @@
    "label": "Photonic processors in supercomputing centers",
    "source": "EE Times",
    "status": "current",
-   "unchecked": "Not re-checked on 2026-11-25: the source's site timed out on every try. It needs a person with a browser, or a newer source (#378).",
    "url": "https://www.eetimes.com/q-ant-hits-full-production-capacity-for-photonic-ai-processors/",
    "value": "Q.ANT thin-film lithium niobate processors installed at LRZ and Jülich; about 30 W per chip",
-   "verified": "2026-10-29"
+   "verified": "2026-12-07"
   },
   {
    "id": "quantinuum-2026",
@@ -880,15 +937,14 @@
   {
    "id": "rubin-ultra",
    "topic": "future",
-   "detail": "Follows Rubin with HBM4E memory.",
+   "detail": "Follows Rubin with HBM4E memory. NVIDIA and DatacenterDynamics say 2H 2027. On 6 July 2026 SemiAnalysis (via DatacenterDynamics, The Next Web, CNBC) reported that the Kyber rack meant to house it slips to 2028 because of a hard-to-build PCB midplane; NVIDIA did not comment then and later said its roadmap is intact. The chip itself was not reported late. The value stands as NVIDIA states it.",
    "kind": "projection",
    "label": "NVIDIA Rubin Ultra",
    "source": "DatacenterDynamics",
    "status": "current",
-   "unchecked": "Not re-checked on 2026-11-25: the source's site blocks automated reads (a bot challenge). It needs a person with a browser, or a newer source (#378).",
    "url": "https://datacenterdynamics.com/en/news/nvidia-announces-vera-rubin-superchip-for-late-2026",
    "value": "Planned for 2H 2027",
-   "verified": "2026-10-27"
+   "verified": "2026-12-08"
   },
   {
    "id": "skhynix-margin",
@@ -910,10 +966,9 @@
    "label": "Superconducting computing for AI",
    "source": "EurekAlert! (Jefferson Lab)",
    "status": "current",
-   "unchecked": "Not re-checked on 2026-11-25: the source's site blocks automated reads (a bot challenge). It needs a person with a browser, or a newer source (#378).",
    "url": "https://www.eurekalert.org/news-releases/1011158",
    "value": "Target: about 100× better energy efficiency, including cooling",
-   "verified": "2026-10-29"
+   "verified": "2026-12-07"
   },
   {
    "id": "tpu-ironwood",
@@ -923,23 +978,22 @@
    "label": "Google TPU v7 Ironwood",
    "source": "Ecosistema Startup",
    "status": "current",
-   "unchecked": "Not re-checked on 2026-11-25: the source's site blocks automated reads (a bot challenge). It needs a person with a browser, or a newer source (#378).",
    "url": "https://ecosistemastartup.com/google-tpu-ironwood-4-6-petaflops-y-nueva-arquitectura-8t-8i/",
    "value": "4.6 PFLOPS FP8, 192 GB HBM, 7.4 TB/s, about 600 W",
-   "verified": "2026-10-27"
+   "verified": "2026-12-07"
   },
   {
    "id": "tpu8",
    "topic": "future",
-   "detail": "8t developed with Broadcom, 8i with MediaTek.",
+   "detail": "8t developed with Broadcom, 8i with MediaTek, on TSMC 2 nm: those come from press reports (The Next Web), which also give late 2027 for availability; Google names no node or partner. Google's own post of 22 April 2026 says general availability later this year, so the date is Google's and the press date is the older reading.",
    "kind": "projection",
    "label": "Google TPU 8t and 8i",
-   "source": "Ecosistema Startup",
+   "source": "Google (blog.google)",
    "status": "current",
-   "unchecked": "Not re-checked on 2026-11-25: the source's site blocks automated reads (a bot challenge). It needs a person with a browser, or a newer source (#378).",
-   "url": "https://ecosistemastartup.com/google-tpu-ironwood-4-6-petaflops-y-nueva-arquitectura-8t-8i/",
-   "value": "Separate training and inference TPUs on TSMC 2 nm, expected around end of 2027",
-   "verified": "2026-10-27"
+   "url": "https://blog.google/innovation-and-ai/infrastructure-and-cloud/google-cloud/eighth-generation-tpu-agentic-era/",
+   "value": "Separate training (8t) and inference (8i) TPUs; Google says both will be generally available later in 2026",
+   "verified": "2026-12-08",
+   "previous": "Separate training and inference TPUs on TSMC 2 nm, expected around end of 2027 (source: Ecosistema Startup; verified 2026-12-07)"
   },
   {
    "id": "trainium3",
@@ -949,23 +1003,22 @@
    "label": "AWS Trainium3",
    "source": "Introl",
    "status": "current",
-   "unchecked": "Not re-checked on 2026-11-25: the source's site blocks automated reads (a bot challenge). It needs a person with a browser, or a newer source (#378).",
    "url": "https://introl.com/blog/amazon-trainium3-aws-nvidia-ai-chip-competition-2025",
    "value": "TSMC 3 nm, 2.52 PFLOPS FP8, 144 GB HBM3E, 4.9 TB/s",
-   "verified": "2026-10-27"
+   "verified": "2026-12-07"
   },
   {
    "id": "trainium4",
    "topic": "future",
-   "detail": "AWS also plans NVLink Fusion and UALink support.",
+   "detail": "AWS also plans NVLink Fusion and UALink support. Re:Invent, December 2026; the December 2025 preview said at least 6× FP4, 3× FP8 and 4× memory bandwidth, for late 2026 to early 2027.",
    "kind": "projection",
    "label": "AWS Trainium4",
-   "source": "Introl",
+   "source": "HPCwire",
    "status": "current",
-   "unchecked": "Not re-checked on 2026-11-25: the source's site blocks automated reads (a bot challenge). It needs a person with a browser, or a newer source (#378).",
-   "url": "https://introl.com/blog/amazon-trainium3-aws-nvidia-ai-chip-competition-2025",
-   "value": "Targeted for late 2026 to early 2027 with native FP4 and about 288 GB",
-   "verified": "2026-10-27"
+   "url": "https://www.hpcwire.com/2026/12/02/amazon-unveils-sram-chip-to-speed-ai-inference/",
+   "value": "Shipping in the second half of 2027: 10× the compute, 5× the memory bandwidth and 2× the memory capacity of Trainium3",
+   "verified": "2026-12-07",
+   "previous": "Targeted for late 2026 to early 2027 with native FP4 and about 288 GB"
   },
   {
    "id": "transistor-trend",
@@ -1023,10 +1076,9 @@
    "label": "TSMC profitability",
    "source": "TSMC",
    "status": "current",
-   "unchecked": "Not re-checked on 2026-11-25: the source's site blocks automated reads (a bot challenge). It needs a person with a browser, or a newer source (#378).",
    "url": "https://pr.tsmc.com/english/news/3346",
    "value": "66.4% gross margin, 58.7% operating margin in Q3 2026",
-   "verified": "2026-10-27"
+   "verified": "2026-12-07"
   },
   {
    "id": "tsmc-n2",
@@ -1086,7 +1138,7 @@
    "status": "current",
    "url": "https://www.tinytapeout.com/specs/analog",
    "value": "A two-tile analog slot is about 160 × 225 µm",
-   "verified": "2026-11-01"
+   "verified": "2026-12-07"
   },
   {
    "id": "vaire-ice-river",
@@ -1116,27 +1168,28 @@
   {
    "id": "vr-nvl72",
    "topic": "datacenter",
-   "detail": "72 GPUs and 36 CPUs; shipping in 2H 2026.",
+   "detail": "72 GPUs and 36 CPUs; shipped in the second half of 2026 (NVIDIA, November 2026). In September 2026 NVIDIA cut the rack's NVLink 6 figure from 260 to 216 TB/s (3.6 to 3 TB/s per GPU) and its HBM4 bandwidth from 1,580 to 1,400 TB/s; the 3.6 exaflops NVFP4 inference figure stands.",
    "kind": "claim",
    "label": "Vera Rubin NVL72 rack",
-   "source": "Let's Data Science",
+   "source": "NVIDIA specs via TechPowerUp; Supermicro",
    "status": "current",
-   "unchecked": "Not re-checked on 2026-11-25: the source's site blocks automated reads (a bot challenge). It needs a person with a browser, or a newer source (#378).",
-   "url": "https://letsdatascience.com/blog/nvidia-just-shipped-the-most-powerful-ai-chip-ever-made",
-   "value": "3.6 exaflops FP4, 20.7 TB HBM4, 260 TB/s NVLink",
-   "verified": "2026-10-27"
+   "url": "https://www.techpowerup.com/354133/nvidia-cuts-hbm4-speed-and-nvlink-bandwidth-targets-for-vera-rubin",
+   "value": "3.6 exaflops FP4, 20.7 TB HBM4, 216 TB/s NVLink",
+   "verified": "2026-12-07",
+   "previous": "3.6 exaflops FP4, 20.7 TB HBM4, 260 TB/s NVLink"
   },
   {
    "id": "vr-rack-power",
    "topic": "datacenter",
-   "detail": "GPUs about 1.8–2.3 kW each; NVLink 6 at 3.6 TB/s per GPU; 1.6 Tb/s network per GPU.",
+   "detail": "GPUs about 1.8–2.3 kW each; NVLink 6 at 3 TB/s per GPU (NVIDIA cut it from 3.6 in September 2026, as for vr-nvl72; the 3 TB/s is from TechPowerUp, https://www.techpowerup.com/354133/nvidia-cuts-hbm4-speed-and-nvlink-bandwidth-targets-for-vera-rubin, checked 2026-12-07, the same source as vr-nvl72; the Hashrate Index page below still gives the older 3.6 TB/s); 1.6 Tb/s network per GPU. The power and network figures are from Hashrate Index (the url, checked 2026-11-25) and were not rechecked.",
    "kind": "claim",
    "label": "Vera Rubin NVL72 rack power",
-   "source": "Hashrate Index",
+   "source": "Hashrate Index (power); NVIDIA specs via TechPowerUp (NVLink)",
    "status": "current",
    "url": "https://hashrateindex.com/blog/nvidia-vera-rubin-nvl72-specs-breakdown/",
    "value": "About 190–230 kW, fully liquid-cooled",
-   "verified": "2026-11-25"
+   "verified": "2026-11-25",
+   "previous": "GPUs about 1.8–2.3 kW each; NVLink 6 at 3.6 TB/s per GPU; 1.6 Tb/s network per GPU."
   },
   {
    "id": "wafer-space-run",
@@ -1314,10 +1367,9 @@
    "label": "Lifetime expected of car electronics",
    "source": "Monolithic Power Systems",
    "status": "new",
-   "unchecked": "Not re-checked on 2026-11-25: the source's site blocks automated reads (a bot challenge). It needs a person with a browser, or a newer source (#378).",
    "url": "https://www.monolithicpower.com/jp/learning/resources/automotive-electronics-reliability-testing-starts-and-ends-with-the-mission-profile",
    "value": "15 years or more",
-   "verified": "2026-10-30"
+   "verified": "2026-12-07"
   },
   {
    "id": "pico2-riscv",
@@ -1387,7 +1439,7 @@
    "label": "A RISC-V chip for under 10 cents",
    "source": "Hackster.io",
    "status": "current",
-   "unchecked": "Not re-checked on 2026-11-25: the source's site blocks automated reads (a bot challenge). It needs a person with a browser, or a newer source (#378).",
+   "unchecked": "Page itself not read on 2026-12-08 (blocked). Chip price: CNX Software (22 October 2022) confirms under 10 cents in quantity, from a tweet by WCH's technical director, quantity not given; it lists the dev board at $6.76 on LCSC, Hackster's headline says $6.90. 2 KB SRAM and 16 KB flash confirmed there (#378).",
    "url": "https://www.hackster.io/news/wch-launches-a-sub-10-risc-v-microcontroller-while-a-6-90-dev-board-gets-you-started-90b1ffd7490a",
    "value": "WCH CH32V003: a 32-bit RISC-V microcontroller for less than 10 cents",
    "verified": "2026-10-31"
@@ -3937,6 +3989,18 @@
    "url": "https://arxiv.org/abs/2108.07879",
    "value": "Relaxation spread about 2 µS of a 40 µS range after three rounds (3.87 µS at worst)",
    "verified": "2026-12-04"
+  },
+  {
+   "id": "fab-build-exyte",
+   "topic": "factory",
+   "detail": "Exyte (engineering firm), as reported by Semiconductor Digest and Tom's Hardware, 19 February 2025: Taiwan 19 months (permit and design 6 to 13, build 13), US 38 months (permit and design 14 to 20, build 24), Europe 34, Singapore and Malaysia 23. Only the permit-and-design phase has a range; totals are single figures, so how far one fab strays from its region is still not published. It shows regions differing by a factor of two in 2025, wider than CSET's 1990 to 2020 averages (fab-build-region): the guessed spread in src/engines/fabworld.js (SPREAD) is kept, and is the narrow side.",
+   "kind": "reported",
+   "label": "Months to build a fab, Taiwan against the US (Exyte)",
+   "source": "Tom's Hardware, citing Exyte",
+   "status": "new",
+   "url": "https://www.tomshardware.com/tech-industry/building-a-chipmaking-fab-in-the-us-costs-twice-as-much-takes-twice-as-long-as-in-taiwan",
+   "value": "Taiwan about 19 months, US about 38 months, Europe 34, Singapore and Malaysia 23",
+   "verified": "2026-12-08"
   }
  ],
  "changes": [

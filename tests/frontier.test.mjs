@@ -75,3 +75,35 @@ test('a machine kept turns its need from untried to holding (#927)', () => {
   assert.equal(E1.find(e => e.where === 'radio').state, 'holding');
   assert.ok(E1.filter(e => e.where !== 'radio').every(e => e.state === 'untried'));
 });
+
+/* the seasons (#1067): frontier and list_ledger say which season is being scored and which are closed; a closed season's
+   attempts are never fork edges (counted, so an empty list says why) and are marked in the ledger's list; propose_fork
+   refuses one at once, in the ledger's own words */
+test('frontier and list_ledger carry the season, and a closed season\'s attempts are marked, never forked (#1067)', async () => {
+  const { settled, archAttempts } = await import('../src/engines/ledger.js');
+  const { SEASONS, VERSION } = await import('../src/engines/arch.js');
+  const EN = readWords(), W = settled();
+  const F = API.frontierOf({ kind: 'fork' });
+  assert.equal(F.season.now, VERSION); assert.equal(F.season.since, SEASONS[VERSION - 1].from);
+  assert.deepEqual(F.season.closed, SEASONS.slice(0, VERSION - 1).map(s => ({ season: s.v, closedOn: SEASONS[s.v].from })));
+  assert.equal(F.season.note, EN['api.season.note']);
+  assert.equal(F.closedAttempts, W.archPast.length);
+  F.edges.forEach(e => assert.ok(W.arch.includes(e.args.on), e.id + ' is an attempt of the open season'));
+  const L = API.listLedger();
+  assert.deepEqual(L.season, F.season);
+  const past = archAttempts(W).past;
+  assert.ok(past.length > 0, 'the ledger keeps a closed season\'s attempt');
+  past.forEach(p => { const row = L.entries.find(x => x.id === p.id);
+    assert.equal(row.seasonStatus, 'closed'); assert.equal(row.forkable, false); assert.equal(row.because, EN['ledger.no.forkSeason']); });
+  L.entries.filter(x => x.kind === 'purpose' || x.arch).forEach(x => assert.equal(x.seasonStatus, x.season === VERSION ? 'open' : 'closed', x.id));
+  const no = API.proposeFork({ on: past[0].id, gene: 'carrier', option: 'light', kind: 'ai', ai: 'A test of the season.' });
+  assert.equal(no.ok, false); assert.equal(no.reason, EN['ledger.no.forkSeason']); assert.deepEqual(no.season, F.season);
+});
+
+test('a niche that holds says who holds it, never that nobody has tried it (#1067)', () => {
+  const N = API.frontierOf({ kind: 'niche' }).edges;
+  const held = N.filter(e => e.state === 'holding'), open = N.filter(e => e.state === 'untried');
+  assert.ok(held.length > 0, 'a niche has a champion');
+  held.forEach(e => { assert.ok(e.why.includes('holds it'), e.why); assert.ok(!e.why.includes('nobody has tried'), e.why); });
+  open.forEach(e => assert.ok(e.why.includes('nobody has tried'), e.why));
+});

@@ -1,7 +1,7 @@
 {
  "hd.hero.k": "Cinquante ans d’informatique, sous un seul doigt",
  "hd.btn": "Tenir",
- "hd.skip": "Aller directement à l’histoire",
+ "hd.skip": "Aller au premier moment : {name}",
  "hd.tab.walls": "Quatre murs",
  "hd.tab.arch": "Comment fonctionne un ordinateur",
  "hd.tab.machine": "Votre machine",
@@ -412,6 +412,8 @@
  "hd.ch.price": "Cultiver une architecture",
  "hd.chm.moved": "avancé",
  "hd.rail.fronts": "Fronts avancés <b>{n}</b> sur {of}",
+ "hd.rail.unit": "fronts avancés",
+ "hd.dbl": "Doublements : {n}",
  "hd.rail.allf": "Quatre fronts avancés",
  "hd.toast.front": "Front {n} sur {of} avancé",
  "hd.land.t": "Une puce, <em>quatre murs</em>",

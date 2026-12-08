@@ -78,12 +78,20 @@ test('an agent checks a design, finds its bug, sees the factory spoil a copy, an
     assert.equal(JSON.parse(yes.entry.file).piece, 'half');
     /* the ledger: an agent reads what stands and what is open, breaks a design that passed its check with a case the
        check never tried, and cannot break one that is right, or with a case that does not fail it */
-    const L = (await S.tool('list_ledger', {})).structuredContent, target = L.open.find(o => o.do === 'break' && o.insideTheComputer);
-    assert.ok(L.entries.length >= 4 && target && L.note);
-    const miss = (await S.tool('propose_break', { design: target.design, case: [{ en: 1 }, { en: 0 }], kind: 'ai', ai: 'an agent tried a case' })).structuredContent;
-    assert.equal(miss.ok, false);
-    const hit = (await S.tool('propose_break', { design: target.design, case: [{ en: 1 }, { en: 1 }, { en: 1 }, { en: 0 }, { en: 0 }], kind: 'ai', ai: 'An agent searched for a case the test never tried.' })).structuredContent;
-    assert.equal(hit.ok, true); assert.equal(hit.facts.tick, 5); assert.ok(hit.ticks[4].wrong && !hit.ticks[3].wrong);
+    const L = (await S.tool('list_ledger', {})).structuredContent, AGENT = '2026-11-12-design-studio-agent-counter';
+    assert.ok(L.entries.length >= 4 && L.note);
+    /* the agent's counter has been broken (#1080): it shows broken, and the same case cannot break it twice */
+    const counter = L.entries.find(e => e.id === AGENT);
+    assert.equal(counter.state, 'broken'); assert.ok(counter.brokenBy);
+    assert.ok(!L.open.some(o => o.do === 'break' && o.design === AGENT));
+    const again = (await S.tool('propose_break', { design: AGENT, case: [{ en: 1 }, { en: 1 }, { en: 1 }, { en: 0 }, { en: 0 }], kind: 'ai', ai: 'An agent tried the known case again.' })).structuredContent;
+    assert.equal(again.ok, false);
+    /* the lab's own counter holds: a case that does not fail it is no break */
+    const target = L.open.find(o => o.do === 'break');
+    if (target) {
+      const miss = (await S.tool('propose_break', { design: target.design, case: [{ en: 1 }, { en: 0 }], kind: 'ai', ai: 'an agent tried a case' })).structuredContent;
+      assert.equal(miss.ok, false);
+    }
     const q = (await S.tool('propose_question', { at: 'check', under: 'fail.check', question: 'If a case can break a design that passed, who decides how many cases are enough?', noticed: 'The counter passed thirteen ticks and failed on the fourteenth kind.', kind: 'ai', ai: 'asked by an agent' })).structuredContent;
     assert.equal(q.ok, true);
     assert.equal((await S.tool('propose_question', { at: 'check', question: 'Not a question', kind: 'person' })).structuredContent.ok, false);
@@ -404,4 +412,73 @@ test('the frontier lists the four machines\' needs, each held while an attempt k
     open.forEach(o => { const e = F.edges.find(x => x.where === o.machine); assert.equal(o.state, e.state); assert.equal(o.what, e.why); assert.ok(o.name);
       assert.deepEqual(o.tools, ['machine_plan', 'submit_machine']); assert.equal(o.attempts, machineAttemptsAt(W, o.machine).length); assert.equal(o.best, W.bestMachine[o.machine] || null); });
   } finally { S.stop(); }
+});
+
+test('every propose and submit tool lists the authorship keys in its schema, and a call missing one is refused by name (#1055)', async () => {
+  const S = server();
+  try {
+    const tools = (await S.call('tools/list', {})).result.tools;
+    const READ_ONLY = ['propose_arrangement', 'propose_placement']; /* they make no entry, so they say nobody's name */
+    const walked = tools.filter(x => /^(propose|submit)_/.test(x.name) && !READ_ONLY.includes(x.name));
+    assert.ok(walked.length >= 12, 'the walk found the entry tools');
+    for (const x of walked) {
+      const props = x.inputSchema.properties;
+      assert.deepEqual(props.kind.enum, ['person', 'ai', 'both', 'program'], x.name + ' lists kind and its values');
+      assert.ok(props.ai && props.ai.description && props.author, x.name + ' lists ai and author');
+      assert.ok(x.inputSchema.required.includes('kind'), x.name + ' requires kind');
+      assert.match(props.kind.description, /made/, x.name + ' says kind is kept as made');
+      assert.equal(props.kind.description, EN['api.arg.kind'], x.name + ' uses the shared fragment');
+      assert.equal(props.ai.description, EN['api.arg.ai']);
+      assert.equal((await S.tool(x.name, {})).structuredContent.reason, EN['api.kind'], x.name + ' names kind when it is missing');
+      assert.equal((await S.tool(x.name, { kind: 'ai' })).structuredContent.reason, EN['api.sayAI'], x.name + ' names ai when it is missing');
+    }
+    for (const name of ['propose_report', 'propose_question', 'submit_attempt']) {
+      const a = name === 'propose_report' ? { at: '#/line/print', say: 'confusing', words: 'unclear' } : name === 'propose_question' ? { at: 'fail', question: 'why?' } : { plan: {} };
+      assert.equal((await S.tool(name, a)).structuredContent.reason, EN['api.kind'], name + ' names kind');
+      assert.match(EN['api.kind'], /`kind`/);
+      assert.equal((await S.tool(name, { ...a, kind: 'ai' })).structuredContent.reason, EN['api.sayAI'], name + ' names ai');
+      assert.match(EN['api.sayAI'], /`ai`/);
+    }
+  } finally { S.stop(); }
+});
+
+/* a clocked design is checked beyond the lab's test patterns (#1066): the hold patterns its job's rule gives and every
+   break the ledger keeps for its job, replayed; right means all three, and the test patterns' own verdict stays */
+test('check_design: a counter that counts while paused is not right, though the test patterns pass it; the breaks are replayed (#1066)', async () => {
+  const PAUSED = 'reg q0 = q0 ^ en;\nreg q1 = q1 ^ (q0 & en);\nreg q2 = q2 ^ (q1 & q0);';
+  const S = server();
+  try {
+    const bad = (await S.tool('check_design', { job: 'count', code: PAUSED })).structuredContent;
+    assert.equal(bad.right, false); assert.equal(bad.rightOnTestSet, true); assert.equal(bad.wrong, 0); assert.equal(bad.test.faultsCaught, '100%');
+    assert.equal(bad.test.note, EN['api.test.note']);
+    assert.ok(bad.holdPatterns.cases > 0 && bad.holdPatterns.wrong > 0);
+    assert.ok(bad.holdPatterns.firstWrong.tick >= 5 && bad.holdPatterns.firstWrong.ticks.length >= bad.holdPatterns.firstWrong.tick);
+    assert.ok(bad.why.includes(EN['api.hold.bad']));
+    const good = (await S.tool('check_design', { job: 'count', code: solutionOf('count') })).structuredContent;
+    assert.equal(good.right, true); assert.equal(good.holdPatterns.wrong, 0); assert.equal(good.holdPatterns.firstWrong, null); assert.equal(good.why, undefined);
+    assert.ok(good.breaksReplayed.every(b => b.survived));
+    /* every break the ledger keeps for the job's pieces is replayed, by its id */
+    const kept = (settled().cases.timer || []).map(c => c.by);
+    assert.deepEqual(bad.breaksReplayed.map(b => b.id), kept); assert.deepEqual(good.breaksReplayed.map(b => b.id), kept);
+    const regbit = (await S.tool('check_design', { job: 'regbit', code: solutionOf('regbit') })).structuredContent;
+    assert.equal(regbit.right, true); assert.ok(regbit.holdPatterns.cases > 0);
+    const vote = (await S.tool('check_design', { job: 'vote', code: 'y = (a & b) | (b & c) | (a & c);' })).structuredContent;
+    assert.equal(vote.holdPatterns, undefined, 'a job with no clock has no hold patterns'); assert.equal(vote.breaksReplayed, undefined);
+    const no = (await S.tool('propose_design', { need: 'timer', code: PAUSED, kind: 'ai', ai: 'A test agent.' })).structuredContent;
+    assert.equal(no.ok, false); assert.equal(no.reason, EN['api.notRight']); assert.equal(no.check.right, false);
+  } finally { S.stop(); }
+  /* a break kept in the ledger is replayed: without it the paused counter still fails its hold patterns; with it, the
+     break is listed as not survived. Fixtures in memory only */
+  const BASE = collect();
+  try {
+    useLedger(BASE.filter(e => e.kind !== 'break'));
+    const none = API.checkDesign({ job: 'count', code: PAUSED });
+    assert.deepEqual(none.breaksReplayed, []); assert.equal(none.right, false);
+    const ada = draft({ kind: 'break', of: '2026-11-12-design-studio-agent-counter', by: 'Ada', made: 'person', ai: '', case: [{ en: 1 }, { en: 1 }, { en: 1 }, { en: 0 }, { en: 0 }] }, 'ada agent counter', '2026-11-20');
+    useLedger(BASE.filter(e => e.kind !== 'break').concat([ada]));
+    const one = API.checkDesign({ job: 'count', code: PAUSED });
+    assert.deepEqual(one.breaksReplayed.map(b => [b.id, b.by, b.survived]), [[ada.id, 'Ada', false]]); assert.equal(one.breaksReplayed[0].wrongAtTick, 5);
+    assert.ok(one.why.includes(EN['api.breaks.bad'].replace('{n}', '1')));
+    assert.deepEqual(API.checkDesign({ job: 'count', code: solutionOf('count') }).breaksReplayed.map(b => b.survived), [true]);
+  } finally { useLedger(BASE); }
 });

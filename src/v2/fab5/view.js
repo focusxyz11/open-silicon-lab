@@ -12,10 +12,16 @@
                rough and marked ~. You set the light and the line's width.
    Engineering the line as stations and queues, the bottleneck drawn as a wall, the time a layer takes against how full
                you run it (src/engines/fab.js line, summary, curve: factory physics), in ratios and ranges. You set the
-               chip, how it prints, how full the line runs, a tool more at the bottleneck and the die's size; its
-               challenge: the most wafers a day with every layer under a day and a half (facts.json fab-cycle-time).
+               chip, how it prints, how full the line runs, its tools group by group (each with its price, fabloop.js
+               TOOLS) and the die's size; its challenge (#1060): the cheapest good die with every layer under a day and
+               a half (facts.json fab-cycle-time), beating the field's best (today's tools on their best route and load,
+               fabloop.js toolsBar), judged by fabloop.js toolsPass; the verdict names the binding tool (bindingTool).
                What you set draws the die: the wafer's dies, those a speck hits, and the cost of a good die as the line
-               fills (src/engines/fabloop.js goodDie, dieCurve: the chip engine's die model, never Principle's loop).
+               fills, the tools' money counted (src/engines/fabloop.js toolDie, dieCurve: the chip engine's die model,
+               never Principle's loop), and a second pattern's masks, steps and overlay (#1118, fabloop.js patternOf),
+               read out as the chip's masks and the dies the overlay keeps; a split layer printed by litho-etch or by
+               spacers (#1131, the pattern dial: fabloop.js spacerPasses, CUTS), drawn as a row of its lines above the
+               wafer (splitGlyph) and read out as the finest layers. Your best is kept for each chip.
    Exact       a real line's figures as sourced (src/engines/fabloop.js NODES, SCANNER, STEPS_REAL; src/data/facts.json),
                nothing computed; it says plainly what it cannot claim (a bay's floor plan, its tools' sizes, the overhead
                track) and stays marked as waiting for the look of someone who works in a fab.
@@ -38,7 +44,8 @@ import { LOOP_STEPS } from '../../engines/fabline.js';
 import { loopOf, perStepFor, perStepOfNines, principlePasses, PRINCIPLE_START, PRINCIPLE_GOAL, STEPS_PER_LOOP, NODES, SCANNER, STEPS_REAL, nodeOf } from '../../engines/fabloop.js';
 import { litho, resistLines, THRESHOLD, sourceOf } from '../../engines/litho.js';
 import { line as fabLine, summary, curve, capacity, PRODUCTS } from '../../engines/fab.js';
-import { goodDie, dieCurve, today, DIE_SIZES, DIE_START } from '../../engines/fabloop.js';
+import { rng } from '../../engines/fabkit.js';
+import { lineOf, toolDie, dieCurve, today, DIE_SIZES, DIE_START, TOOLS, toolPrice, bindingTool, toolsBar, toolsPass, DAYS_LIMIT, PATTERNS, patternOf } from '../../engines/fabloop.js';
 import { dies as chipDies, hits as chipHits, defects as chipSpecks, SIDES, WAFER, START as CHIP0 } from '../../engines/chip.js';
 import { planOf, passes as ensPasses, REGIONS, WORLD, TARGET, SHARES, restOf, ENS_START, ENS_GOAL, LIMITS, NOW, SPREAD } from '../../engines/fabworld.js';
 
@@ -163,19 +170,41 @@ const ENG = {
    good die costs against today's line as the line fills, past where a layer takes more than a day and a half */
 ENG.set = (E) => { const cx = 190, cy = 225, R = 165, k = R / WAFER.R, ds = chipDies(E.size), hit = chipHits(E.size, CHIP0.gen);
   let g = '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" class="f5waf"/>';
-  ds.forEach((d, i) => { g += rect(cx + (d[0] - 500) * k, cy + (d[1] - 500) * k, d[2] * k, d[3] * k, hit[i] ? 'f5lost' : 'f5good'); });
+  /* the dies a second pattern's overlay loses (#1118): its share of the dies no speck hits, spread over the wafer in a
+     fixed order, drawn lost but with no speck on them */
+  const clear = ds.map((_, i) => i).filter(i => !hit[i]), lose = Math.round(clear.length * (1 - E.die.overlay));
+  const r = rng(1118), order = clear.map(i => [r(), i]).sort((a, b) => a[0] - b[0]), ovl = new Set(order.slice(0, lose).map(x => x[1]));
+  ds.forEach((d, i) => { g += rect(cx + (d[0] - 500) * k, cy + (d[1] - 500) * k, d[2] * k, d[3] * k, hit[i] || ovl.has(i) ? 'f5lost' : 'f5good'); });
   chipSpecks(CHIP0.gen).forEach(p => { g += '<circle cx="' + (cx + (p[0] - 500) * k).toFixed(1) + '" cy="' + (cy + (p[1] - 500) * k).toFixed(1) + '" r="2.2" class="f5speck"/>'; });
-  const good = hit.filter(h => !h).length;
-  g += tx(cx, cy + R + 30, t('fab.lv.en.diesGood', { g: n(good), n: n(ds.length) }), 'lvl', MID);
+  g += tx(cx, cy + R + 30, t(lose ? 'fab.lv.en.diesOverlay' : 'fab.lv.en.diesGood', { g: n(clear.length), n: n(ds.length), k: n(lose) }), 'lvl', MID);
+  g += splitGlyph(E.split);
   const x0 = 470, x1 = 770, y0 = 380, y1 = 70, Rmax = 3, X = l => x0 + (x1 - x0) * l, Y = r => y0 - (y0 - y1) * Math.min(1, r / Rmax);
   const slow = E.dcurve.find(p => !(p.daysPerLayer <= 1.5));
   if (slow) g += rect(X(slow.load), y1, X(1) - X(slow.load), y0 - y1, 'f5slow') + tx(X(slow.load) - 6, y1 + 18, W('en.slow'), 'lvl bad', END);
   g += line(x0, y0, x1, y0, 'lvink') + line(x0, y0, x0, y1, 'lvink') + line(x0, Y(1), x1, Y(1), 'lvdim') + tx(x0 + 6, Y(1) - 8, W('en.today'), 'lvl mut');
+  /* the field's best: today's tools on their best route and load, the bar the challenge asks you to beat */
+  if (Number.isFinite(E.bar)) g += line(x0, Y(E.bar), x1, Y(E.bar), 'lvgood dash') + tx(x0 + 6, Y(E.bar) + 18, t('fab.lv.en.barK', { x: sig(E.bar, 2) }), 'lvl good');
   for (const r of [0, 1, 2, 3]) g += tx(x0 - 8, Y(r) + 5, '×' + n(r), 'lvl', END);
   for (const l of [0, 0.5, 1]) g += tx(X(l), y0 + 22, n(l * 100) + '%', 'lvl', MID);
   g += '<path d="' + E.dcurve.filter(p => p.ratio <= Rmax).map((p, i) => (i ? 'L' : 'M') + X(p.load).toFixed(1) + ' ' + Y(p.ratio).toFixed(1)).join('') + '" class="lvacc thick"/>';
   g += '<circle cx="' + X(E.sum.load).toFixed(1) + '" cy="' + Y(E.die.ratio).toFixed(1) + '" r="8" class="lvdot"/>';
   return svg(g + tx(x1, y0 + 46, W('en.axLoad'), 'lvl', END) + tx(x0 - 40, y1 - 34, W('en.axCost')), W('en.dieAlt')); };
+
+/* how the chip's finest layer is split (#1118, #1131), above the wafer: a row of its lines at its pitch. Litho-etch:
+   every line printed by one of k masks, a colour each, so neighbours come from different exposures and sit only as
+   close as the overlay lets them; spacers: every line grown on the side of a mandrel (dashed, pulled out), so the
+   lines are one colour and placed by the film, and a cut (a short bar) ends a line where the circuit wants it */
+function splitGlyph(P) {
+  const x0 = 24, y0 = 12, h = 34, N = 12, dx = 10, w = 5, LE = ['f5tool', 'f5lot', 'f5mask', 'f5capw']; let g = '', label;
+  if (P.pattern === 'sa') { const per = Math.pow(2, P.passes);
+    for (let i = 0; i < N; i += per) g += rect(x0 + i * dx - 2, y0 - 3, (per - 1) * dx + w + 4, h + 6, 'f5lost', 2);
+    for (let i = 0; i < N; i++) { const x = x0 + i * dx; if (i % 5 === 2) g += rect(x, y0, w, 12, 'f5good') + rect(x - 1.5, y0 + 14, w + 3, 5, 'f5wall') + rect(x, y0 + 21, w, h - 21, 'f5good'); else g += rect(x, y0, w, h, 'f5good'); }
+    label = t('fab.lv.en.gSa', { name: W('en.sa.' + Math.min(3, P.passes)), c: n(P.cuts) });
+  } else { const k = P.more ? P.exposures : 1;
+    for (let i = 0; i < N; i++) g += rect(x0 + i * dx, y0, w, h, LE[i % k % LE.length]);
+    label = P.more ? t('fab.lv.en.gLe', { k: n(k) }) : W('en.gOne'); }
+  return g + tx(x0 + N * dx + 10, y0 + 13, W('en.gK'), 'lvl mut') + tx(x0 + N * dx + 10, y0 + 31, label, 'lvl mut');
+}
 
 /* ================= Exact: a real line's figures, as sourced ================= */
 const EXA = {
@@ -257,21 +286,26 @@ ENS.set = ENS.model;
 
 /* ================= the view ================= */
 const DRAWN = ['principle', 'intuition', 'engineering', 'exact', 'ensemble'];
-const START = { layers: PRINCIPLE_START.layers, nines: PRINCIPLE_START.nines, src: 'euv', hp: 20, product: 'phone', print: 'euv', load: 0.85, tools: {}, die: DIE_START, node: 'n7',
+const START = { layers: PRINCIPLE_START.layers, nines: PRINCIPLE_START.nines, src: 'euv', hp: 20, product: 'phone', print: 'euv', pattern: 'le', load: 0.85, tools: {}, die: DIE_START, node: 'n7',
   region: ENS_START.region, modules: ENS_START.modules, start: ENS_START.start };
 export function createFab5(el) {
   const S = Object.assign({}, START, { tools: {} });
-  let at = { level: 'principle', part: 'looks' }, best = null, bestEns = null;
+  let at = { level: 'principle', part: 'looks' }, bestEns = null;
+  const bests = {};
+  const bars = {};
   el.innerHTML = '<div class="lvv-in"><div class="lvpic"><div class="lvhost"></div><figure class="lvfig" data-lvfig></figure><p class="lvcap" data-lvcap></p></div><aside class="lvside" data-lvside></aside></div>';
   const fig = el.querySelector('[data-lvfig]'), cap = el.querySelector('[data-lvcap]'), side = el.querySelector('[data-lvside]'), host = el.querySelector('.lvhost');
   const pr = () => loopOf(S.layers, perStepOfNines(S.nines));
   const li = () => litho({ src: S.src, hp: S.hp, illum: 'dipole' });
   function eng() {
-    const L = fabLine(S.tools, { print: S.print }), layers = PRODUCTS[S.product].layers, c = capacity(L, layers), sum = summary(L, layers, S.load * c);
+    const layers = PRODUCTS[S.product].layers, L = lineOf(S.tools, { print: S.print, pattern: S.pattern }, layers), c = capacity(L, layers), sum = summary(L, layers, S.load * c);
     /* each group's own capacity, lots a day: the starts over how busy they keep it (u = starts × visits × hours ÷ tools up) */
     const caps = sum.groups.map(g => ({ id: g.id, c: g.u > 0 ? sum.starts / g.u : Infinity })).filter(g => Number.isFinite(g.c));
-    /* the die (what you set): its yield and the cost of a good one, from the chip engine's die model (fabloop.js goodDie) */
-    return { L, layers, sum, caps, curve: curve(L, layers, 48, 0.98), size: S.die, die: goodDie(sum, today(layers), S.die), dcurve: dieCurve(L, layers, S.die, 48) };
+    /* the die (what you set): its yield and the cost of a good one with the tools' money counted (fabloop.js toolDie); the
+       field's best to beat (toolsBar, the same for every die size: kept by the chip) and the tool that binds the cost */
+    if (!(layers in bars)) bars[layers] = toolsBar(layers);
+    return { L, layers, sum, caps, curve: curve(L, layers, 48, 0.98), size: S.die, die: toolDie(L, sum, today(layers), S.die), dcurve: dieCurve(L, layers, S.die, 48),
+      bar: bars[layers], binds: bindingTool(L, sum, layers, S.die), split: patternOf(sum, L.print, L.pattern) };
   }
   const ens = () => planOf({ region: S.region, modules: S.modules, start: S.start });
   function picture() {
@@ -284,28 +318,38 @@ export function createFab5(el) {
   }
   const pct = v => n(v * 100) + '%';
   const dialVal = k => k === 'layers' ? n(S.layers) : k === 'nines' ? pctOf(perStepOfNines(S.nines)) + '%' : k === 'hp' ? rough(S.hp) + ' nm' : k === 'load' ? pct(S.load) : k === 'modules' ? n(S.modules) : k === 'start' ? String(S.start) : '';
-  const DIALS = { principle: [['layers', 1, 120, 1], ['nines', 1.5, 5, 0.05]], intuition: [['src'], ['hp', 8, 80, 1]], engineering: [['product'], ['print'], ['load', 0.3, 0.98, 0.01], ['tool'], ['die']], exact: [['node']],
+  const DIALS = { principle: [['layers', 1, 120, 1], ['nines', 1.5, 5, 0.05]], intuition: [['src'], ['hp', 8, 80, 1]], engineering: [['product'], ['print'], ['pattern'], ['load', 0.3, 0.98, 0.01], ['tool'], ['die']], exact: [['node']],
     ensemble: [['region'], ['modules', LIMITS.modules[0], LIMITS.modules[1], 1], ['start', LIMITS.start[0], LIMITS.start[1], 1]] };
-  const OPTS = { src: SRC, product: Object.keys(PRODUCTS), print: ['duv', 'euv', 'highna'], node: NODES.map(x => x.id), die: DIE_SIZES, region: REGIONS.map(r => r.id) };
+  const OPTS = { src: SRC, product: Object.keys(PRODUCTS), print: ['duv', 'euv', 'highna'], pattern: PATTERNS, node: NODES.map(x => x.id), die: DIE_SIZES, region: REGIONS.map(r => r.id) };
   const optName = (k, v) => k === 'die' ? t('fab.lv.die', { mm: n(SIDES[v]) }) : W(k + '.' + v);
   const NUMERIC = ['die'];
   function dialsHtml() {
     return '<div class="lvdials">' + DIALS[at.level].map(([k, a, b, st]) => {
       const lab = '<span class="lvdk">' + esc(W('dial.' + k)) + '</span>';
-      if (k === 'tool') { const s = eng().sum;
-        return '<div class="lvdial">' + lab + '<span class="lvchips"><button type="button" class="lvc" data-f5tool>' + esc(t('fab.lv.en.addTool', { g: W('g.' + s.bottleneck) })) + '</button>' + (Object.keys(S.tools).length ? '<button type="button" class="lvc" data-f5reset>' + esc(W('en.resetTools')) + '</button>' : '') + '</span></div>'; }
+      if (k === 'tool') { const E = eng(), s = E.sum;
+        /* a tool more at the wall, as before; then every group, a tool fewer or more, its price in its title (#1060) */
+        const group = G => { const g = W('g.' + G.id), price = t(TOOLS[G.id].guess ? 'fab.lv.en.toolGuess' : 'fab.lv.en.toolPrice', { g, usd: sig(toolPrice(G.id, S.print), 2) });
+          return '<span class="lvchips"><button type="button" class="lvc" data-f5tool-g="' + G.id + '" data-f5d="-1" aria-label="' + esc(t('fab.lv.en.toolLess', { g })) + '"' + (G.tools <= 1 ? ' disabled' : '') + '>−</button>' +
+            '<button type="button" class="lvc" data-f5tool-g="' + G.id + '" data-f5d="1" title="' + esc(price) + '" aria-label="' + esc(t('fab.lv.en.toolMore', { g }) + ' · ' + price) + '">' + esc(t('fab.lv.en.toolN', { g, n: n(G.tools) })) + '</button></span>'; };
+        return '<div class="lvdial">' + lab + '<span class="lvchips"><button type="button" class="lvc" data-f5tool>' + esc(t('fab.lv.en.addTool', { g: W('g.' + s.bottleneck) })) + '</button>' + (Object.keys(S.tools).length ? '<button type="button" class="lvc" data-f5reset>' + esc(W('en.resetTools')) + '</button>' : '') + '</span>' +
+          '<span class="lvchips" role="group" aria-label="' + esc(W('dial.tool')) + '">' + E.L.map(group).join('') + '</span></div>'; }
       if (a != null) return '<label class="lvdial">' + lab + '<span class="lvdv" data-f5v="' + k + '">' + esc(dialVal(k)) + '</span><input type="range" min="' + a + '" max="' + b + '" step="' + st + '" value="' + S[k] + '" data-f5k="' + k + '"></label>';
       return '<div class="lvdial">' + lab + '<span class="lvchips" role="group" aria-label="' + esc(W('dial.' + k)) + '">' + OPTS[k].map(v => '<button type="button" class="lvc" data-f5k="' + k + '" data-f5o="' + v + '" aria-pressed="' + (v === S[k]) + '">' + esc(optName(k, v)) + '</button>').join('') + '</span></div>';
     }).join('') + '</div>';
   }
+  /* the chip's masks, and how many more or fewer than today's line prints it with (#1118) */
+  const masksVal = d => d.extraMasks ? t('fab.lv.en.masks', { n: n(d.masks), d: (d.extraMasks > 0 ? '+' : '−') + n(Math.abs(d.extraMasks)) }) : n(d.masks);
   const dd = (k, v) => '<div><dt>' + esc(W(k)) + '</dt><dd>' + esc(v) + '</dd></div>';
+  /* how the finest layers split: not at all, k masks each by litho-etch, or by spacers with their cut masks (#1131) */
+  const splitVal = P => !P.more ? W('en.splitNone') : P.pattern === 'sa' ? t('fab.lv.en.splitSa', { n: n(P.extra), name: W('en.sa.' + Math.min(3, P.passes)), c: n(P.cuts) }) : t('fab.lv.en.splitLe', { n: n(P.extra), k: n(P.exposures) });
   function readHtml() {
     if (at.level === 'principle') { const P = pr(); return '<dl class="lvread">' + dd('r.steps', n(P.steps)) + dd('r.yield', pctOf(P.yield) + '%') + dd('r.half', Number.isFinite(P.half) ? n(P.half) : '∞') + '</dl>'; }
     if (at.level === 'intuition') { const r = li(); return '<dl class="lvread">' + dd('r.light', rough(r.lam) + ' nm') + dd('r.line', rough(r.hp) + ' nm') + dd('r.prints', W('in.verdict.' + r.status)) + '</dl><p class="lvtool">' + esc(W('in.roughNote')) + '</p>'; }
     if (at.level === 'engineering') { const E = eng(), s = E.sum, ok = Number.isFinite(s.daysPerLayer);
       return '<dl class="lvread">' + dd('r.out', sig(s.outWafers, 2)) + dd('r.perLayer', ok ? t('fab.lv.en.days', { d: sig(s.daysPerLayer, 2) }) : '∞') + dd('r.xf', ok ? '×' + sig(s.xFactor, 2) : '∞') + dd('r.wall', W('g.' + s.bottleneck)) +
-        (at.part === 'set' ? dd('r.dieYield', pctOf(E.die.yield) + '%') + dd('r.goodDie', t('fab.lv.en.cost', { x: sig(E.die.ratio, 2), usd: sig(E.die.usd, 2) })) : '') +
-        '</dl><p class="lvtool">' + esc(W(at.part === 'set' ? 'en.dieModel' : 'en.model')) + '</p>'; }
+        (at.part === 'set' ? dd('r.money', '×' + sig(E.die.money, 3)) + dd('r.toolShare', pct(E.die.toolShare)) + dd('r.dieYield', pctOf(E.die.yield) + '%') + dd('r.masks', masksVal(E.die)) + dd('r.overlay', pctOf(E.die.overlay) + '%') + dd('r.split', splitVal(E.split)) +
+          dd('r.goodDie', t('fab.lv.en.cost', { x: sig(E.die.ratio, 2), usd: sig(E.die.usd, 2) })) : '') +
+        '</dl><p class="lvtool">' + esc(W(at.part === 'set' ? 'en.dieModel' : 'en.model')) + '</p>' + (at.part === 'set' ? '<p class="lvtool">' + esc(W('en.toolNote')) + '</p><p class="lvtool">' + esc(W('en.patternNote')) + '</p><p class="lvtool">' + esc(W('en.saNote')) + '</p>' : ''); }
     if (at.level === 'ensemble') { const P = ens();
       return '<dl class="lvread">' + dd('ens.r.ok', t('fab.lv.ens.inTen', { n: tenth(P.ok) })) + dd('ens.r.out', quarter(P.out[0]) + ' – ' + quarter(P.out[1])) + dd('ens.r.wpm', n(P.wpm)) +
         dd('ens.r.cost', t('fab.lv.ens.bn', { a: n(P.cost[0]), b: n(P.cost[1]) })) + dd('ens.r.budget', t('fab.lv.ens.bn', { a: n(P.budget[0]), b: n(P.budget[1]) })) + '</dl><p class="lvtool">' + esc(W('ens.model')) + '</p><p class="lvtool">' + esc(W('ens.sources')) + '</p>'; }
@@ -316,10 +360,14 @@ export function createFab5(el) {
     if (at.level === 'principle') { const P = pr(), ok = principlePasses(P.layers, P.perStep);
       return '<div class="lvch' + (ok ? ' ok' : '') + '"><p class="kicker">' + esc(W('chK')) + '</p><p class="lvcht">' + esc(W('pr.chT')) + '</p><p class="small">' +
         esc(ok ? t('fab.lv.pr.chYes', { p: pctOf(P.perStep) }) : P.layers < PRINCIPLE_GOAL.layers ? W('pr.chLayers') : t('fab.lv.pr.chNo', { y: pctOf(P.yield) })) + '</p></div>'; }
-    if (at.level === 'engineering') { const s = eng().sum, ok = Number.isFinite(s.daysPerLayer) && s.daysPerLayer <= 1.5;
-      if (ok && (best == null || s.outWafers > best + 1e-9)) best = s.outWafers;
+    /* Engineering's (#1060): the cheapest good die, the tools' money counted, every layer in a day and a half, beating the
+       field's best; judged by the engine (fabloop.js toolsPass), your best the lowest kept; the verdict names the binding tool */
+    if (at.level === 'engineering') { const E = eng(), s = E.sum, d = E.die, ok = toolsPass(s, d, E.bar), slow = !(s.daysPerLayer <= DAYS_LIMIT), g = W('g.' + E.binds);
+      if (ok && (bests[E.layers] == null || d.ratio < bests[E.layers] - 1e-9)) bests[E.layers] = d.ratio;
+      const best = bests[E.layers] ?? null;
+      const bind = t(E.binds === s.bottleneck ? 'fab.lv.en.bindWall' : 'fab.lv.en.bindLeast', { g });
       return '<div class="lvch' + (ok ? ' ok' : '') + '"><p class="kicker">' + esc(W('chK')) + '</p><p class="lvcht">' + esc(W('en.chT')) + '</p><p class="small">' +
-        esc(ok ? t('fab.lv.en.chYes', { n: sig(s.outWafers, 2) }) : W('en.chNo')) + (best != null ? ' ' + esc(t('fab.lv.en.chBest', { n: sig(best, 2) })) : '') + '</p></div>'; }
+        esc(slow ? W('en.chNo') : t(ok ? 'fab.lv.en.chYes' : 'fab.lv.en.chDear', { x: sig(d.ratio, 3), bar: sig(E.bar, 3) })) + ' ' + esc(bind) + (best != null ? ' ' + esc(t('fab.lv.en.chBest', { x: sig(best, 3) })) : '') + '</p></div>'; }
     if (at.level === 'ensemble') { const P = ens(), ok = ensPasses(P);
       if (ok && (bestEns == null || P.wpm > bestEns)) bestEns = P.wpm;
       return '<div class="lvch' + (ok ? ' ok' : '') + '"><p class="kicker">' + esc(W('chK')) + '</p><p class="lvcht">' + esc(W('ens.chT')) + '</p><p class="small">' +
@@ -349,6 +397,8 @@ export function createFab5(el) {
   side.addEventListener('click', e => {
     const b = e.target.closest('button[data-f5k]');
     if (b) { S[b.dataset.f5k] = NUMERIC.includes(b.dataset.f5k) ? +b.dataset.f5o : b.dataset.f5o; return draw(true); }
+    const tg = e.target.closest('button[data-f5tool-g]');
+    if (tg) { const id = tg.dataset.f5toolG, G = fabLine(S.tools, { print: S.print }).find(g => g.id === id); S.tools[id] = Math.max(1, G.tools + (+tg.dataset.f5d || 1)); return draw(true); }
     if (e.target.closest('[data-f5tool]')) { const s = eng().sum, L = fabLine(S.tools, { print: S.print }); S.tools[s.bottleneck] = L.find(g => g.id === s.bottleneck).tools + 1; return draw(true); }
     if (e.target.closest('[data-f5reset]')) { S.tools = {}; return draw(true); }
   });

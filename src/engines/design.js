@@ -90,6 +90,25 @@ function coreDesign(code, slice, defect, regs) {
   return out;
 }
 
+/* hold patterns for a clocked job (#1066): reach every state its rule can reach (the shortest input sequence to each,
+   breadth first from the reset state, trying every input pattern), then give an input that should leave the state as it
+   is, twice. A design must hold its answer there; the test set walks the job one way and can miss a design that
+   changes when it should rest (a counter that counts while paused). Read from the job's own rule, no knowledge of any
+   job: a new clocked job gets them free. Each case is 1 to 32 ticks, as a break's case; none for a job with no clock */
+export function holdCases(p) {
+  const proj = projectOf(p); if (!proj.seq || typeof proj.f !== 'function') return [];
+  const ins = proj.ins, all = Array.from({ length: 1 << ins.length }, (_, k) => Object.fromEntries(ins.map((n, i) => [n, (k >> (ins.length - 1 - i)) & 1])));
+  const keyOf = s => JSON.stringify(Object.entries(s || {}).filter(([, v]) => v).sort());
+  const seen = new Map([[keyOf({}), { s: {}, path: [] }]]), queue = [keyOf({})], out = [];
+  while (queue.length) {
+    const k = queue.shift(), { s, path } = seen.get(k);
+    all.forEach(v => { const nx = proj.f(v, s).next, nk = keyOf(nx);
+      if (nk === k) { if (path.length + 2 <= 32) out.push(path.concat([v, v]).map(x => Object.assign({}, x))); }
+      else if (!seen.has(nk)) { seen.set(nk, { s: nx, path: path.concat([v]) }); queue.push(nk); } });
+  }
+  return out;
+}
+
 /* the values on every wire for one input pattern (and the flip-flops' state), for drawing */
 export const simulate = (B, v, state) => TC.simCells(B.M, v, null, state);
 export const patterns = B => TC.testVectors(B.proj);

@@ -320,8 +320,8 @@ async function deeper(page, tag, viewport, scheme, at) {
   /* the flat dive in the frame: the rail follows it down, and the Turn leads to the same level as made */
   at.at = tag + ' ' + '#/dive/gate'; await page.evaluate(() => { location.hash = '#/dive/gate'; });
   await page.waitForFunction(() => { const c = document.querySelector('#diveui .rail2 [aria-current]'); return c && c.dataset.rail === 'gate'; }, null, { timeout: 15000 }).catch(() => problems.push(tag + ': the dive did not open at the gate'));
-  await page.click('#diveui .wayin:not([hidden]) .wigo[data-divego]').catch(() => problems.push(tag + ': no way deeper in the dive'));
-  await page.waitForFunction(() => { const c = document.querySelector('#diveui .rail2 [aria-current]'); return c && c.dataset.rail === 'switch'; }, null, { timeout: 15000 }).catch(() => problems.push(tag + ': going deeper in the dive did not reach the switch'));
+  await page.waitForFunction(() => { const c = document.querySelector('#diveui .rail2 [aria-current]'); if (c && c.dataset.rail === 'switch') return true;
+    const b = document.querySelector('#diveui .wayin:not([hidden]) .wigo[data-divego]'); if (b && c && c.dataset.rail === 'gate') b.click(); return false; }, null, { timeout: 15000, polling: 500 }).catch(() => problems.push(tag + ': going deeper in the dive did not reach the switch'));
   /* along from the dive with the keys: ← three times, Use → Ship → Test → Make, the switch carried past the stages
      where it is not drawn and picked up again at Make (src/engines/way.js alongStep, carryOf) */
   /* a key is pressed again once the last one has moved the address on (or, if it was lost, after 2.5 s): each press is
@@ -334,13 +334,15 @@ async function deeper(page, tag, viewport, scheme, at) {
   /* and from the layer as made, its step on the factory's line (in the card's rest: Read more, or the sheet opened) */
   await page.waitForFunction(() => { const a = document.querySelector('#chipui .dock a[href="#/line/etch"]'); if (a && a.offsetParent) return true;
     const m = document.querySelector('#chipui [data-f2open]'), w = document.querySelector('#chipui .dockwrap'); if (m && m.offsetParent) m.click(); else if (w && w.classList.contains('peek')) w.click(); return false; }, null, { timeout: 15000, polling: 500 }).catch(() => {});
-  await page.click('#chipui .dock a[href="#/line/etch"]').catch(() => problems.push(tag + ': the switch as made does not lead to its step on the line'));
-  await page.waitForFunction(() => location.hash === '#/line/etch', null, { timeout: 8000 }).catch(() => problems.push(tag + ': the layer as made did not open its factory step'));
+  await page.waitForFunction(() => { if (location.hash === '#/line/etch') return true;
+    const a = document.querySelector('#chipui .dock a[href="#/line/etch"]'); if (a && a.offsetParent) a.click(); return false; }, null, { timeout: 15000, polling: 500 }).catch(() => problems.push(tag + ': the layer as made did not open its factory step'));
   /* the line: the factory step by step, in the frame */
   await page.waitForFunction(() => { const c = document.querySelector('#diveui .steps2 [aria-current]'); return c && c.dataset.step === 'etch'; }, null, { timeout: 15000 }).catch(() => problems.push(tag + ': the line did not open at etching'));
   /* the next step along stands on the picture (the frame's way along) */
-  await page.click('#diveui .wayon:not([hidden]) .wogo[data-divego]').catch(() => problems.push(tag + ': no next step on the line'));
-  await page.waitForFunction(() => { const c = document.querySelector('#diveui .steps2 [aria-current]'); return c && c.dataset.step === 'implant'; }, null, { timeout: 20000 }).catch(() => problems.push(tag + ': the next step on the line is not implanting'));
+  /* the move is redone while the step is still etching: a click lost while the line is still drawn is tapped again */
+  await page.waitForFunction(() => { const c = document.querySelector('#diveui .steps2 [aria-current]'); if (c && c.dataset.step === 'implant') return true;
+    const b = document.querySelector('#diveui .wayon:not([hidden]) .wogo[data-divego]'); if (b && c && c.dataset.step === 'etch') b.click(); return false; }, null, { timeout: 20000, polling: 500 })
+    .catch(() => problems.push(tag + ': the next step on the line is not implanting'));
   /* the bench: a design written in the dock, checked, won */
   at.at = tag + ' ' + '#/bench/logic/half'; await page.evaluate(() => { location.hash = '#/bench/logic/half'; });
   await page.waitForSelector('#diveui .dock .player [data-write], #diveui .dock #chCode', { timeout: 15000 }).catch(() => problems.push(tag + ': the bench did not open the design'));
@@ -390,5 +392,15 @@ async function deeper(page, tag, viewport, scheme, at) {
     await follows('#/bench/gates', '.bsurf .bk-gates .bk-g:nth-of-type(4)', 'the gates do not follow the design written at describe');
     await follows('#/bench/layout', '.bsurf .bk-layout [data-bk-cell="3"]', 'the layout does not follow the design written at describe');
     await bp.close(); }
+  /* the gates card never draws a negative or missing size (#1144: a short window made the words over and under the drawing
+     measure taller than it, and the gates got a negative height): at a low window and again at a normal one */
+  { const gtag = tag + ' gates size', gp = await pageOf(browser3d, { viewport: { width: 800, height: 300 }, colorScheme: scheme, reducedMotion: 'reduce' }, at); gp.on('pageerror', e => problems.push(gtag + ': ' + e.message));
+    at.at = gtag; await gp.goto(base + 'index.html#/bench/gates');
+    const sizes = () => [...document.querySelectorAll('.bsurf svg rect')].filter(r => ['width', 'height'].some(a => { const v = r.getAttribute(a); return v != null && !(parseFloat(v) >= 0); })).length;
+    for (const [w, h] of [[800, 300], [1280, 820]]) {
+      await gp.setViewportSize({ width: w, height: h });
+      const ok = await gp.waitForFunction(([hash, f]) => { if (location.hash !== hash) location.hash = hash; return !!document.querySelector('.bsurf .bk-gates .bk-g') && new Function('return (' + f + ')()')() === 0; }, ['#/bench/gates', sizes.toString()], { timeout: 30000, polling: 1000 }).then(() => true, () => false);
+      if (!ok) problems.push(gtag + ': at ' + w + 'x' + h + ' the gates card draws a rect with a negative or missing size');
+    }
+    await gp.close(); }
 }
-

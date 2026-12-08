@@ -1,34 +1,29 @@
 name: AI · brainstorm new ideas
 
-# Weekly: proposes new ideas into docs/IDEAS.md as one pull request. Ideas are concept work: proposals only,
-# never tasks, nothing built from them (owner, 6 December 2026).
+# Weekly: proposes new ideas into docs/IDEAS.md as one PR. Proposals only, never tasks.
+# Runs scripts/ai/brainstorm.mjs, which calls Claude through the plain Messages API with ANTHROPIC_API_KEY (covered by the
+# owner's monthly API credit; the Claude Code Action is not, #998). Never merges, never edits .github/.
 on:
   schedule:
-    - cron: '11 15 * * 6'   # Saturdays, 10:11 am New York
+    - cron: '11 15 * * 6'   # Saturdays
   workflow_dispatch:
 
 permissions:
-  id-token: write
   contents: write
   pull-requests: write
 
 jobs:
-  ideas:
+  run:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 200
-      - uses: anthropics/claude-code-action@v1
+      - uses: actions/setup-node@v4
         with:
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
-          claude_args: --model claude-opus-5-5 --max-turns 25 --allowedTools "Read,Glob,Grep,Edit,WebSearch,WebFetch,Bash(git:*),Bash(gh pr create:*)"
-          prompt: |
-            Weekly brainstorm for Open Silicon Lab. Read CLAUDE.md, docs/CONCEPT.md, docs/ROADMAP.md, docs/IDEAS.md,
-            the core questions in src/data/questions.js, and `git log --since="7 days ago" --oneline`.
-            Propose at most five new ideas that fit the lab's principles (first principles, challenge-based,
-            visual-first, AI-native, self-organizing; connect, don't add; few and deep), each new against IDEAS.md:
-            one line of what, one of why it matters for the next generation of computer architecture, which core
-            question and rung it connects to, and what a visitor would do. Prefer ideas grounded in real recent research
-            (cite it). Add them under a dated heading in docs/IDEAS.md on branch claude/ideas-<date> and open one pull
-            request "Ideas, week of <date>" for the owner. Never file tasks, never merge.
+          node-version: 22
+      - name: Run
+        run: node scripts/ai/brainstorm.mjs
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GH_TOKEN: ${{ github.token }}

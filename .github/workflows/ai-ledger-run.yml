@@ -7,7 +7,6 @@ on:
     paths: ['community/ledger/**']
 
 permissions:
-  id-token: write
   contents: read
 
 jobs:

@@ -1233,3 +1233,4 @@ main.stage .page .ylog .yl-step[open] > summary .num { background: var(--ink); b
 .lat-c.mine:not(.lit) { box-shadow: inset 3px 0 0 var(--warm); }
 .lat-pyours { border-style: dashed; border-color: var(--warm); }
 @media (max-width: 900px) { .lat-yr, .lat-tried { padding: 5px 0; } .lat-tried { font-size: 12.5px; } }
+.mtogether { margin-right: 14px; }
