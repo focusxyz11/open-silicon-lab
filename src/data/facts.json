@@ -408,14 +408,14 @@
   {
    "id": "landauer-measured",
    "topic": "floor",
-   "detail": "A single colloidal particle in a laser trap served as a one-bit memory; the heat released on erasure approached kT ln 2 when the erasure was done slowly.",
+   "detail": "A single colloidal particle in a laser trap served as a one-bit memory; the heat released on erasure approached kT ln 2 when the erasure was done slowly. Nature 483, 187–189 (2012). Re-checked 2026-12-08 (#1048) through the authors' own account, arXiv:1503.06537 (2015), since nature.com refuses automated reading: a silica bead in a laser-made double well; the mean heat approaches kT ln 2 for long erasures (their fit 0.72 kT against 0.693 kT), measured from the drag force with the other terms estimated.",
    "kind": "reported",
    "label": "Landauer's limit, measured",
    "source": "Nature (Bérut et al.)",
    "status": "current",
    "url": "https://www.nature.com/articles/nature10872",
    "value": "Erasing one bit released heat close to kT ln 2, about 3 zJ at room temperature (2012)",
-   "verified": "2026-11-02"
+   "verified": "2026-12-08"
   },
   {
    "id": "euv-source",
@@ -636,7 +636,7 @@
   {
    "id": "fab-cycle-time",
    "topic": "factory",
-   "detail": "About 1 to 1.5 days per layer on average. Final assembly and test add another 4 to 8 weeks.",
+   "detail": "About 1 to 1.5 days per layer on average. Final assembly and test add another 4 to 8 weeks. The same ECIA document: at 5 nm the time in the fab \"may extend to 100 days\" without EUV (re-read 2026-12-08, #1048).",
    "kind": "estimate",
    "label": "Mask layers and time in the fab, by node",
    "source": "ECIA, Understanding Lead Times",
@@ -1143,7 +1143,7 @@
   {
    "id": "vaire-ice-river",
    "topic": "reversible",
-   "detail": "Reported September 2025; the first measured energy recovery with reversible logic in a commercial test chip.",
+   "detail": "Reported 3 September 2025; the first measured energy recovery with reversible logic in a commercial test chip. 500 MHz is the data frequency; EE Times reports Vaire aiming closer to 1 GHz for its production chip. EE Times corrected the article on 4 September 2025: the 1.41 belongs to the shift register, not an adder as first stated (re-read 2026-12-08, #1048).",
    "kind": "reported",
    "label": "Vaire Ice River test chip",
    "source": "EE Times",
