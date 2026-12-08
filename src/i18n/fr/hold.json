@@ -1,7 +1,7 @@
 {
  "hd.hero.k": "Cinquante ans d’informatique, sous un seul doigt",
  "hd.btn": "Tenir",
- "hd.skip": "Aller au premier moment : quatre transistors font une porte",
+ "hd.skip": "Aller au premier moment : {name}",
  "hd.tab.walls": "Quatre murs",
  "hd.tab.arch": "Comment fonctionne un ordinateur",
  "hd.tab.machine": "Votre machine",

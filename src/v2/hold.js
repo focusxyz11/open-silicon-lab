@@ -39,7 +39,7 @@ export function createHold(host, ctx = {}) {
   /* for a screen reader and the keyboard: the page's one heading (where "skip to the story", first in the bar, leads),
      and one polite voice that says the count and the year while you hold, a moment or the wall as it comes, and the
      block the camera settles on */
-  const h1 = h('h1', 'vh', w('hero.k')), voice = h('div', 'vh'), skip = h('button', 'hskip', w('skip')), plain = h('div'); h1.tabIndex = -1; voice.setAttribute('aria-live', 'polite'); skip.type = 'button';
+  const h1 = h('h1', 'vh', w('hero.k')), voice = h('div', 'vh'), skip = h('button', 'hskip', w('skip', { name: w('mo.' + MOMENTS[0].id + '.k') })), plain = h('div'); h1.tabIndex = -1; voice.setAttribute('aria-live', 'polite'); skip.type = 'button';
   /* it goes forward where it can be seen (#1068): the camera flies to the fifty years' first moment, which it names */
   skip.onclick = () => { h1.focus({ preventScroll: true }); goChallenge(MOMENTS[0].id); };
   const say = html => { plain.innerHTML = html; voice.textContent = plain.textContent; };
