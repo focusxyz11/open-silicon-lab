@@ -3,7 +3,7 @@ import { S } from './shared.mjs';
 
 export const about = 'the chip world at 1280 px, light: the loop, the first challenge, the worlds and their tries, every 3D level, the dives, the commons, the frame, the bench, the board; the island\'s handles and lens bar';
 
-export default async () => { await explore('explore desktop', { width: 1280, height: 800 }, 'light'); await handles(); await grain(); };
+export default async () => { await explore('explore desktop', { width: 1280, height: 800 }, 'light'); await handles(); await grain(); await cardApart(); };
 
 /* the island's handles (#371): your chip carried by the pin it stands at and let go, then a place's name tapped opens
    that place (the press on the pin once swallowed the next tap on any name); the pin tapped without moving opens its
@@ -81,4 +81,29 @@ async function grain() {
   if (hz) problems.push(tag + ': the rail draws a model horizon on the dive, where no level is computed (' + hz + ')');
   if (!(await at('gate', 0.22))) problems.push(tag + ': the gate, an idea drawn, does not wear the grain of an idea');
   await page.close();
+}
+
+/* "Start with a question" never lies under the side panel (#1101, #1102, #1104-#1107: the check after deploy once shot one
+   page reused for every address, so the card of the island showed under the panel of the page before; fixed by #1054):
+   from a challenge's page, at 1280 px, dark and light, the way back to the island leaves the card clear of the panel
+   (hidden, or apart), and an address that names no challenge opens the island with the card and no panel */
+async function cardApart() {
+  const { browser3d, base, problems } = S;
+  for (const scheme of ['dark', 'light']) {
+    const tag = 'explore desktop: the intro card and the panel ' + scheme, page = await browser3d.newPage({ viewport: { width: 1280, height: 820 }, colorScheme: scheme, reducedMotion: 'reduce' });
+    S.at = tag; page.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await page.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } });
+    await page.goto(base + 'index.html#/do/token-energy');
+    await page.waitForFunction(() => { const s = document.querySelector('#placeui'); return !!s && !s.hidden && s.getBoundingClientRect().width > 100; }, null, { timeout: 60000, polling: 500 })
+      .catch(() => problems.push(tag + ': the challenge\'s panel does not open'));
+    /* the card and the panel, whatever is on the page: never overlapping boxes while both are drawn */
+    const apart = () => { const vis = e => { const r = e && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden' && !e.hidden && e.getBoundingClientRect(); return r && r.width > 0 ? r : null; };
+      const h = vis(document.querySelector('#hero')), ps = [...document.querySelectorAll('#sheet, #placeui')].map(vis).filter(Boolean);
+      return !h || ps.every(p => h.right <= p.left + 0.5 || p.right <= h.left + 0.5 || h.bottom <= p.top + 0.5 || p.bottom <= h.top + 0.5); };
+    for (const hash of ['#/do/token-energy', '#/island', '#/do/token-energy', '#/do/no-such-challenge']) {
+      const ok = await page.waitForFunction(([hs, f]) => { if (location.hash !== hs) location.hash = hs; return location.hash === hs && new Function('return (' + f + ')()')(); }, [hash, apart.toString()], { timeout: 30000, polling: 500 }).then(() => true, () => false);
+      if (!ok) problems.push(tag + ': at ' + hash + ' the intro card lies under the panel');
+    }
+    await page.close();
+  }
 }
