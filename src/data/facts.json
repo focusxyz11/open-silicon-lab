@@ -490,6 +490,42 @@
    "verified": "2026-12-08"
   },
   {
+   "id": "mask-set-price",
+   "topic": "litho",
+   "detail": "Industry estimates gathered by a semiconductor reference site, not one primary source. Read by the factory's Engineering level as the price of one mask: a 5 nm set's middle, $9 million, over its about 100 layers (fab-cycle-time), so a layer printed twice pays a second mask (src/engines/fabloop.js MASK). How many wafers one set prints before the product ends or the set is made again is a guess there (10,000, from 1,000 to 100,000: MASK_WAFERS).",
+   "kind": "estimate",
+   "label": "Price of a mask set, by node",
+   "source": "SemiconductorX, Photomasks",
+   "status": "new",
+   "url": "https://semiconductorx.com/semiconductor-photomasks.html",
+   "value": "28 nm: $0.8M to $1.5M a mask set; 7 nm: $3M to $6M (up to $15M reported); 5 nm: $6M to $12M; 3 nm: $10M to $20M or more",
+   "verified": "2026-12-08"
+  },
+  {
+   "id": "metal-pitch-node",
+   "topic": "litho",
+   "detail": "The finest wiring's pitch (the distance from one wire to the next) at the 7 nm node, printed with DUV, and at 5 nm, printed with EUV. Read by the factory's Engineering level as the pitch a second exposure must land on, a 7 nm-class chip's and a 5 nm-class chip's (src/engines/fabloop.js PITCH).",
+   "kind": "reported",
+   "label": "The finest metal pitch at 7 nm and 5 nm",
+   "source": "SemiWiki, SALELE Double Patterning for 7nm and 5nm Nodes",
+   "status": "new",
+   "url": "https://semiwiki.com/lithography/297562-salele-double-patterning-for-7nm-and-5nm-nodes/",
+   "value": "7 nm: 40 nm minimum metal pitch (DUV); 5 nm: 28 nm (EUV)",
+   "verified": "2026-12-08"
+  },
+  {
+   "id": "duv-overlay",
+   "topic": "litho",
+   "detail": "ASML's figures for its newest ArF immersion scanner: how closely a layer lands on the one before, on one machine and between matched machines (the improvement over the NXT:2050i is up to 10% and 13%). Read by the factory's Engineering level as a guess: the matched figure taken as a die's one-sigma overlay spread, the same for every scanner (a maker's figure is a three-sigma one, and a real product lands worse than the machine; the two are taken to cancel; src/engines/fabloop.js OVERLAY).",
+   "kind": "claim",
+   "label": "Overlay of a DUV immersion scanner",
+   "source": "ASML, TWINSCAN NXT:2100i",
+   "status": "new",
+   "url": "https://www.asml.com/en/products/duv-lithography-systems/twinscan-nxt2100i",
+   "value": "Single-machine overlay 0.9 nm; matched-machine overlay 1.3 nm (NXT:2100i)",
+   "verified": "2026-12-08"
+  },
+  {
    "id": "gpt-synopsys",
    "topic": "design",
    "detail": "Announced 30 September 2026.",

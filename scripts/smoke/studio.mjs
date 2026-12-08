@@ -420,6 +420,21 @@ export default async function run() {
       const depo = v.querySelector('button[data-f5tool-g="depo"][data-f5d="1"]'); if (depo && /Deposit 4/.test(depo.textContent)) { depo.click(); return false; }
       const ch = v.querySelector('.lvch'); return !!ch && ch.classList.contains('ok') && /Your best/.test(ch.textContent) && /binds/.test(ch.textContent) && !!v.querySelector('.lvfig line.lvgood'); }, null, { timeout: 90000, polling: 1000 })
       .catch(() => problems.push(tag + ': a DUV line with a deposit tool more does not beat the field\'s best, or the win is not credited as your best'));
+    /* #1118: a second pattern pays its masks and its overlay. The same DUV line on a 5 nm-class chip pays 105 masks more
+       than today's line and loses dies to overlay, so it no longer wins; EUV with a scanner, a deposit, an etch and a
+       clean tool more, run nine tenths full, does, and is credited as your best for that chip */
+    await tp.waitForFunction(() => { const v = document.getElementById('f5v'); if (!v) return false;
+      const ai = v.querySelector('button[data-f5k="product"][data-f5o="ai"]'); if (ai && ai.getAttribute('aria-pressed') !== 'true') { ai.click(); return false; }
+      const dd = v.querySelectorAll('.lvread dd'), ch = v.querySelector('.lvch');
+      return !!ch && !ch.classList.contains('ok') && dd.length >= 10 && /\+105/.test(dd[7].textContent) && parseFloat(dd[8].textContent) < 90; }, null, { timeout: 90000, polling: 1000 })
+      .catch(() => problems.push(tag + ': on a 5 nm-class chip a DUV line does not pay its second pattern\'s masks and overlay, or still wins'));
+    await tp.waitForFunction(() => { const v = document.getElementById('f5v'); if (!v) return false;
+      const euv = v.querySelector('button[data-f5k="print"][data-f5o="euv"]'); if (euv && euv.getAttribute('aria-pressed') !== 'true') { euv.click(); return false; }
+      for (const [g, k] of [['depo', 5], ['litho', 4], ['etch', 5], ['clean', 3]]) { const b = v.querySelector('button[data-f5tool-g="' + g + '"][data-f5d="1"]'), m = b && b.textContent.match(/(\d+)/);
+        if (b && m && +m[1] < k) { b.click(); return false; } }
+      const load = v.querySelector('input[data-f5k="load"]'); if (load && Math.abs(+load.value - 0.9) > 1e-9) { load.value = '0.9'; load.dispatchEvent(new Event('input', { bubbles: true })); return false; }
+      const ch = v.querySelector('.lvch'); return !!ch && ch.classList.contains('ok') && /Your best/.test(ch.textContent); }, null, { timeout: 90000, polling: 1000 })
+      .catch(() => problems.push(tag + ': on a 5 nm-class chip an EUV line fitted round its wall does not beat the field\'s best, or the win is not credited'));
     if (await tp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) problems.push(tag + ': the factory\'s tools scroll sideways');
     await tp.close(); }
 }
