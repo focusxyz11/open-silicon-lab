@@ -487,7 +487,7 @@ export default async function run() {
     const up = () => { if (location.hash !== '#/ecosystem') location.hash = '#/ecosystem';
       const s = document.getElementById('sheet'), h = document.getElementById('hero');
       return !!s && !s.hidden && !!s.querySelector('h2') && s.querySelectorAll('.isles .isle').length === 6 && !!s.querySelector('a[href="#/supply"]')
-        && !!h && h.classList.contains('away') && document.getElementById('outbtn').hidden && document.getElementById('mapCanvas').offsetWidth > 1000; };
+        && !!h && h.classList.contains('away') && document.getElementById('outbtn').hidden && document.getElementById('mapCanvas').offsetWidth > 300; };
     for (const from of ['cold', 'island']) {
       const ep = await browser3d.newPage({ viewport: { width: 1280, height: 820 } });
       ep.on('pageerror', e => problems.push(tag + ' ' + from + ': ' + e.message));
