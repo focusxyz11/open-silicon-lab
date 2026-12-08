@@ -1,6 +1,6 @@
 # Parts acting together
 
-A note so the prototypes (#802, #803), the decision (#804) and later work share one frame. Status: **decided by the owner on 3 December 2026 (#804, option 1): parts acting together is the third core visual system, the *Ensemble* level of the grid; its first two levels, the block and the atom, are built (#849, 7 December 2026), the gate (#1021) and the switch (#1022) the same night; the chip's engine stands alone, its view to come (#1057), the mind's (#1083) and the machine's (#1082).** The shared engine is `together.js` (#801).
+A note so the prototypes (#802, #803), the decision (#804) and later work share one frame. Status: **decided by the owner on 3 December 2026 (#804, option 1): parts acting together is the third core visual system, the *Ensemble* level of the grid; its first two levels, the block and the atom, are built (#849, 7 December 2026), the gate (#1021) and the switch (#1022) the same night; the chip's engine stands alone, its view to come (#1057), the mind's (#1083), the machine's (#1082) and the world's (#1084).** The shared engine is `together.js` (#801).
 
 ## The owner's framing (2 December 2026)
 
@@ -256,6 +256,46 @@ a hand-off from in-memory compute to the fabric at trust 0.8, a fifth of the sou
 them and spends a third of the field's energy a sound at 99.5% (beats). Trusting too little (0.5) is cheaper and
 falls under the bar; with no hard sounds the fabric never wakes and the cheap form drifts under it, unless a check
 every 20 sounds holds it there.
+
+## The world: tries shared over the carriers (#1084, the engine only)
+
+`src/engines/together-world.js` (tests `tests/together-world.test.mjs`), on `together.js` and wrapping the world's
+model (`src/engines/world.js`, #731, read only: the market's rules stay there); no view yet (#1064). It asks the
+world's question, *can a new kind of computer survive long enough to get good?*, of many tries at once: a try is a
+team, a person's or an agent's, working on one carrier (`arch.js` `OPTIONS.carrier`). **The challenge comes first:**
+share out a budget of tries so that a new kind is alive at the horizon in more of the hundred histories than the
+field's best manages. **The allocation is the engine's own model on top of a one-market model**, said here and in its
+header: each carrier faces today's computer alone in `world.js` (the carriers do not fight each other), with a first
+cost that rises as the carrier is narrower and a limit drawn around one over its energy factor (`arch.js` `EFFECT`,
+measured where `inventions.js` `CARRIERS` has a measurement, which also makes it surer).
+
+- **Scale**: tries, the budget (0 to 64; 0 is the field alone). **Organization**: the split, by counts or a rule: `all`
+  on one carrier (charge at the start: today's habit), `spread` evenly over the new kinds, `gaps` (more where the
+  field has tried less). **Information exchange**: the share of each later batch that follows the niches found so far.
+  **Feedback**: rounds, the batches the tries go out in (a later start teaches its carrier less). **Given**: the field's
+  tries (`fieldOf`: the built recipes' landmarks, and the open season's ledger attempts when the entries are passed;
+  only their recipes are read).
+- **The seeded lottery**: each history draws every carrier's true limit and, try by try, whether it finds a first
+  niche (more often on a carrier whose limit is good, so a niche found is a noisy signal). A niche found teaches its
+  carrier a share of first market; a carrier's niches approach a cap and never pass it, so the hundredth try on a
+  crowded carrier is worth less than the first on an empty one. One more try only adds draws. Seven marked guesses in
+  the engine's registry (`GUESSES`, each where it is set and its range; `PARTS`): luck, a niche's share, the cap, a
+  late round's cost, a guessed and a measured limit's spread, and how narrowness raises the first cost.
+- **The judge** (never a dial's position, #668): the share of histories in which some new carrier survived
+  (`world.js`: more than 2% of the main market still takes it at the horizon), with its range; whether one also won
+  the market is counted beside it, not judged (piling gives one carrier the best chance to take the market, spreading
+  keeps more kinds alive). `loses` when no better than the field alone; `pays` when better but not better than the
+  field's best; `beats` when better than the field's best: the best, at your budget, of the field's own split, every
+  carrier alone, `spread` and `gaps`, worked out by the engine (`best`). **Credited** (#755): better than the field's
+  best or your own.
+
+The honest cases the test pins: every try on charge (today's habit) adds nothing, and all on light (measured worse
+than today's chips) never lives; at 8 tries, four each on superconducting logic and p-bits is alive in 20 of 100
+histories against 27 for all eight on superconducting logic alone (the field's best there): too thin to reach either
+carrier's threshold. At 32 tries the same two carriers in the ratio two to three are alive in 56, beating the field's best (all on
+living cells, 49, which never takes the market), and takes the market in 25 against 0. In this model's numbers,
+rounds and following the results help only a wide spread (evenly over every new kind but light at 32 tries: 27 alive in one round, 36
+in two with every later try following); a narrow split loses more to the late start than it learns.
 
 ## What is open
 
