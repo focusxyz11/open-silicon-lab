@@ -53,10 +53,9 @@
    "label": "AI inside the fab",
    "source": "Let's Data Science",
    "status": "current",
-   "unchecked": "Not re-checked on 2026-11-25: the source's site blocks automated reads (a bot challenge). It needs a person with a browser, or a newer source (#378).",
    "url": "https://letsdatascience.com/news/tsmc-adopts-nvidia-accelerated-computing-for-fab-automation-29d5ad01",
    "value": "TSMC adopting NVIDIA AI for lithography, inspection and fab digital twins",
-   "verified": "2026-10-27"
+   "verified": "2026-12-07"
   },
   {
    "id": "amd-mi400",
@@ -138,10 +137,9 @@
    "label": "The 2021 car-chip shortage",
    "source": "CNBC (AlixPartners)",
    "status": "current",
-   "unchecked": "Not re-checked on 2026-11-25: the source's site blocks automated reads (a bot challenge). It needs a person with a browser, or a newer source (#378).",
    "url": "https://www.cnbc.com/2021/09/23/chip-shortage-expected-to-cost-auto-industry-210-billion-in-2021.html",
    "value": "About $210 billion of lost revenue and 7.7 million vehicles not built in 2021",
-   "verified": "2026-10-29"
+   "verified": "2026-12-07"
   },
   {
    "id": "celestial-ai",
@@ -158,15 +156,14 @@
   {
    "id": "cerebras-cs4",
    "topic": "accelerators",
-   "detail": "TSMC 5 nm wafer-scale chip at about 2.8 GHz; announced August 2026.",
+   "detail": "TSMC 5 nm wafer-scale chip, same silicon as the WSE-3 run harder, at about 2.8 GHz (The Register's estimate); announced August 2026.",
    "kind": "claim",
    "label": "Cerebras CS-4 (WSE-3 Turbo)",
-   "source": "Gear Live",
+   "source": "The Register",
    "status": "current",
-   "unchecked": "Not re-checked on 2026-11-25: the source's site blocks automated reads (a bot challenge). It needs a person with a browser, or a newer source (#378).",
-   "url": "https://www.gearlive.com/news/article/cerebras-cs-4-wafer-scale-memory-wall",
+   "url": "https://www.theregister.com/systems/2026/08/19/cerebras-cs-4-rack-systems-juice-chips-for-every-last-drop-of-ai-performance/5289286",
    "value": "4 trillion transistors, 44 GB on-wafer SRAM, 43.2 PB/s memory bandwidth",
-   "verified": "2026-10-27"
+   "verified": "2026-12-07"
   },
   {
    "id": "cerebras-ipo",
@@ -308,23 +305,21 @@
    "label": "Co-packaged optics in production",
    "source": "XenoSpectrum (TrendForce)",
    "status": "current",
-   "unchecked": "Not re-checked on 2026-11-25: the source's site blocks automated reads (a bot challenge). It needs a person with a browser, or a newer source (#378).",
    "url": "https://xenospectrum.com/en/nvidia-broadcom-cpo-volume-ramp/",
    "value": "NVIDIA Spectrum-X Photonics announced in production, May 2026",
-   "verified": "2026-10-27"
+   "verified": "2026-12-07"
   },
   {
    "id": "dc-electricity",
    "topic": "datacenter",
-   "detail": "IEA, April 2026, for the year 2025 (the IEA's own headline: data centre electricity use surged in 2025); AI-focused demand rose 50% in 2025 and is projected to triple.",
+   "detail": "IEA, Key Questions on Energy and AI, April 2026, for the year 2025 (the IEA's own headline: data centre electricity use surged in 2025); AI-focused demand rose 50% in 2025 and is projected to triple. Earlier source: IEA via Enlit.",
    "kind": "projection",
    "label": "Data-center electricity use",
-   "source": "IEA via Enlit",
+   "source": "IEA",
    "status": "current",
-   "unchecked": "Not re-checked on 2026-11-25: the source's site blocks automated reads (a bot challenge). It needs a person with a browser, or a newer source (#378).",
-   "url": "https://www.enlit.world/library/ai-and-data-centre-electricity-use-continue-to-surge-iea-finds",
+   "url": "https://www.iea.org/reports/key-questions-on-energy-and-ai/executive-summary",
    "value": "About 485 TWh, rising to about 950 TWh by 2030",
-   "verified": "2026-10-27"
+   "verified": "2026-12-07"
   },
   {
    "id": "design-cost-2nm",
@@ -334,10 +329,9 @@
    "label": "Cost to design a 2 nm chip",
    "source": "CSIS",
    "status": "current",
-   "unchecked": "Not re-checked on 2026-11-25: the source's site blocks automated reads (a bot challenge). It needs a person with a browser, or a newer source (#378).",
-   "url": "https://www.csis.org/analysis/billion-dollar-chip-who-can-afford-design-future",
+   "url": "https://www.csis.org/analysis/innovation-lightbulb-billion-dollar-chip-who-can-afford-design-future",
    "value": "About $725 million",
-   "verified": "2026-10-27"
+   "verified": "2026-12-07"
   },
   {
    "id": "design-cost-older",
@@ -383,10 +377,9 @@
    "label": "EnCharge EN100 analog in-memory chip",
    "source": "DCD",
    "status": "current",
-   "unchecked": "Not re-checked on 2026-11-25: the source's site blocks automated reads (a bot challenge). It needs a person with a browser, or a newer source (#378).",
    "url": "https://www.datacenterdynamics.com/en/news/encharge-ai-launches-its-analog-in-memory-en100-ai-accelerator/",
    "value": "Over 200 TOPS in an M.2 card; up to about 20× better performance per watt than rivals",
-   "verified": "2026-10-29"
+   "verified": "2026-12-07"
   },
   {
    "id": "end-markets",
@@ -456,10 +449,9 @@
    "label": "Time to build a fab",
    "source": "New Electronics",
    "status": "current",
-   "unchecked": "Not re-checked on 2026-11-25: the source's site blocks automated reads (a bot challenge). It needs a person with a browser, or a newer source (#378).",
    "url": "https://www.newelectronics.co.uk/content/news/tsmc-looks-to-compress-arizona-fab-construction-into-just-two-years",
    "value": "TSMC aims for about two years per Arizona fab",
-   "verified": "2026-10-27"
+   "verified": "2026-12-07"
   },
   {
    "id": "fab-module-cost",
@@ -479,12 +471,11 @@
    "detail": "Announced 30 September 2026.",
    "kind": "reported",
    "label": "GPT-Synopsys",
-   "source": "Ecosistema Startup",
+   "source": "Tom's Hardware",
    "status": "current",
-   "unchecked": "Not re-checked on 2026-11-25: the source's site blocks automated reads (a bot challenge). It needs a person with a browser, or a newer source (#378).",
-   "url": "https://ecosistemastartup.com/?p=113390",
+   "url": "https://www.tomshardware.com/tech-industry/artificial-intelligence/openai-and-synopsys-partner-to-build-gpt-synopsys-for-autonomous-chip-design-specialized-ai-model-will-operate-eda-tools-allowing-engineers-to-deliver-more-sophisticated-chips-faster",
    "value": "Multi-year OpenAI and Synopsys deal for a model that operates EDA tools",
-   "verified": "2026-10-27"
+   "verified": "2026-12-07"
   },
   {
    "id": "gpu-cost",
@@ -568,7 +559,7 @@
    "status": "current",
    "url": "https://semiengineering.com/why-fabs-worry-about-tool-parts",
    "value": "1,000 or more",
-   "verified": "2026-11-04"
+   "verified": "2026-12-07"
   },
   {
    "id": "fab-cycle-time",
@@ -626,10 +617,9 @@
    "label": "IBM Starling",
    "source": "DCD",
    "status": "current",
-   "unchecked": "Not re-checked on 2026-11-25: the source's site blocks automated reads (a bot challenge). It needs a person with a browser, or a newer source (#378).",
    "url": "https://www.datacenterdynamics.com/en/news/ibm-updates-quantum-computing-roadmap-to-deliver-starling-system-by-2029/",
    "value": "Planned for 2029: 200 logical qubits running 100 million operations",
-   "verified": "2026-10-29"
+   "verified": "2026-12-07"
   },
   {
    "id": "imec-2d",
@@ -687,10 +677,9 @@
    "label": "NVIDIA and Intel partnership",
    "source": "TweakTown",
    "status": "current",
-   "unchecked": "Not re-checked on 2026-11-25: the source's site blocks automated reads (a bot challenge). It needs a person with a browser, or a newer source (#378).",
    "url": "https://tweaktown.com/news/111546/intel-ceo-confirms-ongoing-collaboration-with-nvidia-on-new-products/index.html",
    "value": "$5B NVIDIA investment; custom x86 CPUs with NVLink and x86 PC chips with RTX chiplets",
-   "verified": "2026-10-27"
+   "verified": "2026-12-07"
   },
   {
    "id": "legacy-auto",
@@ -700,10 +689,9 @@
    "label": "Mature-process chips in cars",
    "source": "CSIS",
    "status": "current",
-   "unchecked": "Not re-checked on 2026-11-25: the source's site blocks automated reads (a bot challenge). It needs a person with a browser, or a newer source (#378).",
    "url": "https://www.csis.org/analysis/strategic-importance-legacy-chips",
    "value": "95% of the chips used in US cars are 28 nm or larger",
-   "verified": "2026-10-29"
+   "verified": "2026-12-07"
   },
   {
    "id": "lightmatter-passage",
@@ -725,10 +713,9 @@
    "label": "Microsoft Maia 200",
    "source": "DatacenterDynamics",
    "status": "current",
-   "unchecked": "Not re-checked on 2026-11-25: the source's site blocks automated reads (a bot challenge). It needs a person with a browser, or a newer source (#378).",
    "url": "https://www.datacenterdynamics.com/en/news/microsoft-unveils-maia-200-inferencing-chip",
    "value": "TSMC 3 nm, about 10 PFLOPS FP4, 216 GB HBM3E, 272 MB SRAM, 750 W",
-   "verified": "2026-10-27"
+   "verified": "2026-12-07"
   },
   {
    "id": "memory-squeeze",
@@ -781,15 +768,15 @@
   {
    "id": "nvidia-q2fy27",
    "topic": "economics",
-   "detail": "Operating income $63.7B; Q3 outlook $108B.",
+   "detail": "Data Center revenue $107.6B; Q4 outlook $130B, plus or minus 3%. Previous quarter (Q2 FY27, to July 2026): $96.2B revenue, 75.0% gross margin (quarter to July 2026); operating income $63.7B; Q3 outlook $108B.",
    "kind": "reported",
    "label": "NVIDIA quarterly results",
    "source": "NVIDIA",
    "status": "current",
-   "unchecked": "Not re-checked on 2026-11-25: the source's site blocks automated reads (a bot challenge). It needs a person with a browser, or a newer source (#378).",
-   "url": "https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-Financial-Results-for-Second-Quarter-Fiscal-2027/",
-   "value": "$96.2B revenue, 75.0% gross margin (quarter to July 2026)",
-   "verified": "2026-10-27"
+   "url": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-third-quarter-fiscal-2027",
+   "value": "$115.8B revenue, 74.8% gross margin (quarter to October 2026)",
+   "verified": "2026-12-07",
+   "previous": "$96.2B revenue, 75.0% gross margin (quarter to July 2026)"
   },
   {
    "id": "open-flow",
@@ -799,10 +786,9 @@
    "label": "The open-source chip flow",
    "source": "Chartered Semi",
    "status": "current",
-   "unchecked": "Not re-checked on 2026-11-25: the source's site blocks automated reads (a bot challenge). It needs a person with a browser, or a newer source (#378).",
    "url": "https://www.charteredsemi.com/tiny-tapeout-program-explained/",
    "value": "Yosys for synthesis; LibreLane with OpenROAD for place and route, checks and GDS export",
-   "verified": "2026-10-29"
+   "verified": "2026-12-07"
   },
   {
    "id": "prob-chips",
@@ -824,10 +810,9 @@
    "label": "Photonic processors in supercomputing centers",
    "source": "EE Times",
    "status": "current",
-   "unchecked": "Not re-checked on 2026-11-25: the source's site timed out on every try. It needs a person with a browser, or a newer source (#378).",
    "url": "https://www.eetimes.com/q-ant-hits-full-production-capacity-for-photonic-ai-processors/",
    "value": "Q.ANT thin-film lithium niobate processors installed at LRZ and Jülich; about 30 W per chip",
-   "verified": "2026-10-29"
+   "verified": "2026-12-07"
   },
   {
    "id": "quantinuum-2026",
@@ -880,15 +865,14 @@
   {
    "id": "rubin-ultra",
    "topic": "future",
-   "detail": "Follows Rubin with HBM4E memory.",
+   "detail": "Follows Rubin with HBM4E memory. DatacenterDynamics and NVIDIA say 2H 2027; a secondary source (Thunder Compute, citing a July 2026 SemiAnalysis report) says the Kyber rack may slip to 2028 and the 4-die version was cancelled. NVIDIA says its roadmap is intact. The value stands as NVIDIA states it.",
    "kind": "projection",
    "label": "NVIDIA Rubin Ultra",
    "source": "DatacenterDynamics",
    "status": "current",
-   "unchecked": "Not re-checked on 2026-11-25: the source's site blocks automated reads (a bot challenge). It needs a person with a browser, or a newer source (#378).",
    "url": "https://datacenterdynamics.com/en/news/nvidia-announces-vera-rubin-superchip-for-late-2026",
    "value": "Planned for 2H 2027",
-   "verified": "2026-10-27"
+   "verified": "2026-12-07"
   },
   {
    "id": "skhynix-margin",
@@ -910,10 +894,9 @@
    "label": "Superconducting computing for AI",
    "source": "EurekAlert! (Jefferson Lab)",
    "status": "current",
-   "unchecked": "Not re-checked on 2026-11-25: the source's site blocks automated reads (a bot challenge). It needs a person with a browser, or a newer source (#378).",
    "url": "https://www.eurekalert.org/news-releases/1011158",
    "value": "Target: about 100× better energy efficiency, including cooling",
-   "verified": "2026-10-29"
+   "verified": "2026-12-07"
   },
   {
    "id": "tpu-ironwood",
@@ -923,10 +906,9 @@
    "label": "Google TPU v7 Ironwood",
    "source": "Ecosistema Startup",
    "status": "current",
-   "unchecked": "Not re-checked on 2026-11-25: the source's site blocks automated reads (a bot challenge). It needs a person with a browser, or a newer source (#378).",
    "url": "https://ecosistemastartup.com/google-tpu-ironwood-4-6-petaflops-y-nueva-arquitectura-8t-8i/",
    "value": "4.6 PFLOPS FP8, 192 GB HBM, 7.4 TB/s, about 600 W",
-   "verified": "2026-10-27"
+   "verified": "2026-12-07"
   },
   {
    "id": "tpu8",
@@ -936,10 +918,9 @@
    "label": "Google TPU 8t and 8i",
    "source": "Ecosistema Startup",
    "status": "current",
-   "unchecked": "Not re-checked on 2026-11-25: the source's site blocks automated reads (a bot challenge). It needs a person with a browser, or a newer source (#378).",
    "url": "https://ecosistemastartup.com/google-tpu-ironwood-4-6-petaflops-y-nueva-arquitectura-8t-8i/",
    "value": "Separate training and inference TPUs on TSMC 2 nm, expected around end of 2027",
-   "verified": "2026-10-27"
+   "verified": "2026-12-07"
   },
   {
    "id": "trainium3",
@@ -949,23 +930,22 @@
    "label": "AWS Trainium3",
    "source": "Introl",
    "status": "current",
-   "unchecked": "Not re-checked on 2026-11-25: the source's site blocks automated reads (a bot challenge). It needs a person with a browser, or a newer source (#378).",
    "url": "https://introl.com/blog/amazon-trainium3-aws-nvidia-ai-chip-competition-2025",
    "value": "TSMC 3 nm, 2.52 PFLOPS FP8, 144 GB HBM3E, 4.9 TB/s",
-   "verified": "2026-10-27"
+   "verified": "2026-12-07"
   },
   {
    "id": "trainium4",
    "topic": "future",
-   "detail": "AWS also plans NVLink Fusion and UALink support.",
+   "detail": "AWS also plans NVLink Fusion and UALink support. Re:Invent, December 2026; the December 2025 preview said at least 6× FP4, 3× FP8 and 4× memory bandwidth, for late 2026 to early 2027.",
    "kind": "projection",
    "label": "AWS Trainium4",
-   "source": "Introl",
+   "source": "HPCwire",
    "status": "current",
-   "unchecked": "Not re-checked on 2026-11-25: the source's site blocks automated reads (a bot challenge). It needs a person with a browser, or a newer source (#378).",
-   "url": "https://introl.com/blog/amazon-trainium3-aws-nvidia-ai-chip-competition-2025",
-   "value": "Targeted for late 2026 to early 2027 with native FP4 and about 288 GB",
-   "verified": "2026-10-27"
+   "url": "https://www.hpcwire.com/2026/12/02/amazon-unveils-sram-chip-to-speed-ai-inference/",
+   "value": "Shipping in the second half of 2027: 10× the compute, 5× the memory bandwidth and 2× the memory capacity of Trainium3",
+   "verified": "2026-12-07",
+   "previous": "Targeted for late 2026 to early 2027 with native FP4 and about 288 GB"
   },
   {
    "id": "transistor-trend",
@@ -1023,10 +1003,9 @@
    "label": "TSMC profitability",
    "source": "TSMC",
    "status": "current",
-   "unchecked": "Not re-checked on 2026-11-25: the source's site blocks automated reads (a bot challenge). It needs a person with a browser, or a newer source (#378).",
    "url": "https://pr.tsmc.com/english/news/3346",
    "value": "66.4% gross margin, 58.7% operating margin in Q3 2026",
-   "verified": "2026-10-27"
+   "verified": "2026-12-07"
   },
   {
    "id": "tsmc-n2",
@@ -1086,7 +1065,7 @@
    "status": "current",
    "url": "https://www.tinytapeout.com/specs/analog",
    "value": "A two-tile analog slot is about 160 × 225 µm",
-   "verified": "2026-11-01"
+   "verified": "2026-12-07"
   },
   {
    "id": "vaire-ice-river",
@@ -1116,27 +1095,28 @@
   {
    "id": "vr-nvl72",
    "topic": "datacenter",
-   "detail": "72 GPUs and 36 CPUs; shipping in 2H 2026.",
+   "detail": "72 GPUs and 36 CPUs; shipped in the second half of 2026 (NVIDIA, November 2026). In September 2026 NVIDIA cut the rack's NVLink 6 figure from 260 to 216 TB/s (3.6 to 3 TB/s per GPU) and its HBM4 bandwidth from 1,580 to 1,400 TB/s; the 3.6 exaflops NVFP4 inference figure stands.",
    "kind": "claim",
    "label": "Vera Rubin NVL72 rack",
-   "source": "Let's Data Science",
+   "source": "NVIDIA specs via TechPowerUp; Supermicro",
    "status": "current",
-   "unchecked": "Not re-checked on 2026-11-25: the source's site blocks automated reads (a bot challenge). It needs a person with a browser, or a newer source (#378).",
-   "url": "https://letsdatascience.com/blog/nvidia-just-shipped-the-most-powerful-ai-chip-ever-made",
-   "value": "3.6 exaflops FP4, 20.7 TB HBM4, 260 TB/s NVLink",
-   "verified": "2026-10-27"
+   "url": "https://www.techpowerup.com/354133/nvidia-cuts-hbm4-speed-and-nvlink-bandwidth-targets-for-vera-rubin",
+   "value": "3.6 exaflops FP4, 20.7 TB HBM4, 216 TB/s NVLink",
+   "verified": "2026-12-07",
+   "previous": "3.6 exaflops FP4, 20.7 TB HBM4, 260 TB/s NVLink"
   },
   {
    "id": "vr-rack-power",
    "topic": "datacenter",
-   "detail": "GPUs about 1.8–2.3 kW each; NVLink 6 at 3.6 TB/s per GPU; 1.6 Tb/s network per GPU.",
+   "detail": "GPUs about 1.8–2.3 kW each; NVLink 6 at 3 TB/s per GPU (NVIDIA cut it from 3.6 in September 2026, as for vr-nvl72); 1.6 Tb/s network per GPU. The power and network figures were not rechecked.",
    "kind": "claim",
    "label": "Vera Rubin NVL72 rack power",
    "source": "Hashrate Index",
    "status": "current",
    "url": "https://hashrateindex.com/blog/nvidia-vera-rubin-nvl72-specs-breakdown/",
    "value": "About 190–230 kW, fully liquid-cooled",
-   "verified": "2026-11-25"
+   "verified": "2026-11-25",
+   "previous": "GPUs about 1.8–2.3 kW each; NVLink 6 at 3.6 TB/s per GPU; 1.6 Tb/s network per GPU."
   },
   {
    "id": "wafer-space-run",
@@ -1314,10 +1294,9 @@
    "label": "Lifetime expected of car electronics",
    "source": "Monolithic Power Systems",
    "status": "new",
-   "unchecked": "Not re-checked on 2026-11-25: the source's site blocks automated reads (a bot challenge). It needs a person with a browser, or a newer source (#378).",
    "url": "https://www.monolithicpower.com/jp/learning/resources/automotive-electronics-reliability-testing-starts-and-ends-with-the-mission-profile",
    "value": "15 years or more",
-   "verified": "2026-10-30"
+   "verified": "2026-12-07"
   },
   {
    "id": "pico2-riscv",

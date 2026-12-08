@@ -78,12 +78,20 @@ test('an agent checks a design, finds its bug, sees the factory spoil a copy, an
     assert.equal(JSON.parse(yes.entry.file).piece, 'half');
     /* the ledger: an agent reads what stands and what is open, breaks a design that passed its check with a case the
        check never tried, and cannot break one that is right, or with a case that does not fail it */
-    const L = (await S.tool('list_ledger', {})).structuredContent, target = L.open.find(o => o.do === 'break' && o.insideTheComputer);
-    assert.ok(L.entries.length >= 4 && target && L.note);
-    const miss = (await S.tool('propose_break', { design: target.design, case: [{ en: 1 }, { en: 0 }], kind: 'ai', ai: 'an agent tried a case' })).structuredContent;
-    assert.equal(miss.ok, false);
-    const hit = (await S.tool('propose_break', { design: target.design, case: [{ en: 1 }, { en: 1 }, { en: 1 }, { en: 0 }, { en: 0 }], kind: 'ai', ai: 'An agent searched for a case the test never tried.' })).structuredContent;
-    assert.equal(hit.ok, true); assert.equal(hit.facts.tick, 5); assert.ok(hit.ticks[4].wrong && !hit.ticks[3].wrong);
+    const L = (await S.tool('list_ledger', {})).structuredContent, AGENT = '2026-11-12-design-studio-agent-counter';
+    assert.ok(L.entries.length >= 4 && L.note);
+    /* the agent's counter has been broken (#1080): it shows broken, and the same case cannot break it twice */
+    const counter = L.entries.find(e => e.id === AGENT);
+    assert.equal(counter.state, 'broken'); assert.ok(counter.brokenBy);
+    assert.ok(!L.open.some(o => o.do === 'break' && o.design === AGENT));
+    const again = (await S.tool('propose_break', { design: AGENT, case: [{ en: 1 }, { en: 1 }, { en: 1 }, { en: 0 }, { en: 0 }], kind: 'ai', ai: 'An agent tried the known case again.' })).structuredContent;
+    assert.equal(again.ok, false);
+    /* the lab's own counter holds: a case that does not fail it is no break */
+    const target = L.open.find(o => o.do === 'break');
+    if (target) {
+      const miss = (await S.tool('propose_break', { design: target.design, case: [{ en: 1 }, { en: 0 }], kind: 'ai', ai: 'an agent tried a case' })).structuredContent;
+      assert.equal(miss.ok, false);
+    }
     const q = (await S.tool('propose_question', { at: 'check', under: 'fail.check', question: 'If a case can break a design that passed, who decides how many cases are enough?', noticed: 'The counter passed thirteen ticks and failed on the fourteenth kind.', kind: 'ai', ai: 'asked by an agent' })).structuredContent;
     assert.equal(q.ok, true);
     assert.equal((await S.tool('propose_question', { at: 'check', question: 'Not a question', kind: 'person' })).structuredContent.ok, false);
@@ -403,5 +411,33 @@ test('the frontier lists the four machines\' needs, each held while an attempt k
     assert.deepEqual(open.map(o => o.machine), MACHINES.map(n => n.id));
     open.forEach(o => { const e = F.edges.find(x => x.where === o.machine); assert.equal(o.state, e.state); assert.equal(o.what, e.why); assert.ok(o.name);
       assert.deepEqual(o.tools, ['machine_plan', 'submit_machine']); assert.equal(o.attempts, machineAttemptsAt(W, o.machine).length); assert.equal(o.best, W.bestMachine[o.machine] || null); });
+  } finally { S.stop(); }
+});
+
+test('every propose and submit tool lists the authorship keys in its schema, and a call missing one is refused by name (#1055)', async () => {
+  const S = server();
+  try {
+    const tools = (await S.call('tools/list', {})).result.tools;
+    const READ_ONLY = ['propose_arrangement', 'propose_placement']; /* they make no entry, so they say nobody's name */
+    const walked = tools.filter(x => /^(propose|submit)_/.test(x.name) && !READ_ONLY.includes(x.name));
+    assert.ok(walked.length >= 12, 'the walk found the entry tools');
+    for (const x of walked) {
+      const props = x.inputSchema.properties;
+      assert.deepEqual(props.kind.enum, ['person', 'ai', 'both', 'program'], x.name + ' lists kind and its values');
+      assert.ok(props.ai && props.ai.description && props.author, x.name + ' lists ai and author');
+      assert.ok(x.inputSchema.required.includes('kind'), x.name + ' requires kind');
+      assert.match(props.kind.description, /made/, x.name + ' says kind is kept as made');
+      assert.equal(props.kind.description, EN['api.arg.kind'], x.name + ' uses the shared fragment');
+      assert.equal(props.ai.description, EN['api.arg.ai']);
+      assert.equal((await S.tool(x.name, {})).structuredContent.reason, EN['api.kind'], x.name + ' names kind when it is missing');
+      assert.equal((await S.tool(x.name, { kind: 'ai' })).structuredContent.reason, EN['api.sayAI'], x.name + ' names ai when it is missing');
+    }
+    for (const name of ['propose_report', 'propose_question', 'submit_attempt']) {
+      const a = name === 'propose_report' ? { at: '#/line/print', say: 'confusing', words: 'unclear' } : name === 'propose_question' ? { at: 'fail', question: 'why?' } : { plan: {} };
+      assert.equal((await S.tool(name, a)).structuredContent.reason, EN['api.kind'], name + ' names kind');
+      assert.match(EN['api.kind'], /`kind`/);
+      assert.equal((await S.tool(name, { ...a, kind: 'ai' })).structuredContent.reason, EN['api.sayAI'], name + ' names ai');
+      assert.match(EN['api.sayAI'], /`ai`/);
+    }
   } finally { S.stop(); }
 });

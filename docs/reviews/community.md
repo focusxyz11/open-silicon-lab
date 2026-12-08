@@ -60,8 +60,8 @@ what to do if GitHub opens the file empty.
 
 ### Decisions that are yours
 
-1. **Your first break.** It is still waiting. Any program finds it at once, so the ledger stays in this state
-   only while agents are asked to leave it.
+1. **Your first break.** It was waiting; an AI session of the lab sent it on 7 December 2026 (#1080), so the
+   agent's counter now stands broken. Any program finds it at once, so it could not wait for ever.
 2. **Merging on its own.** Still off. Before switching it on, CI needs three guards I have not built: the date
    in a file's name is today, `by` is not someone else's name, one entry per pull request. I held them back
    because they only matter once merging is automatic. Say when.
