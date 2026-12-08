@@ -865,7 +865,7 @@
   {
    "id": "rubin-ultra",
    "topic": "future",
-   "detail": "Follows Rubin with HBM4E memory.",
+   "detail": "Follows Rubin with HBM4E memory. DatacenterDynamics and NVIDIA say 2H 2027; a secondary source (Thunder Compute, citing a July 2026 SemiAnalysis report) says the Kyber rack may slip to 2028 and the 4-die version was cancelled. NVIDIA says its roadmap is intact. The value stands as NVIDIA states it.",
    "kind": "projection",
    "label": "NVIDIA Rubin Ultra",
    "source": "DatacenterDynamics",
@@ -1108,14 +1108,15 @@
   {
    "id": "vr-rack-power",
    "topic": "datacenter",
-   "detail": "GPUs about 1.8–2.3 kW each; NVLink 6 at 3.6 TB/s per GPU; 1.6 Tb/s network per GPU.",
+   "detail": "GPUs about 1.8–2.3 kW each; NVLink 6 at 3 TB/s per GPU (NVIDIA cut it from 3.6 in September 2026, as for vr-nvl72); 1.6 Tb/s network per GPU. The power and network figures were not rechecked.",
    "kind": "claim",
    "label": "Vera Rubin NVL72 rack power",
    "source": "Hashrate Index",
    "status": "current",
    "url": "https://hashrateindex.com/blog/nvidia-vera-rubin-nvl72-specs-breakdown/",
    "value": "About 190–230 kW, fully liquid-cooled",
-   "verified": "2026-11-25"
+   "verified": "2026-11-25",
+   "previous": "GPUs about 1.8–2.3 kW each; NVLink 6 at 3.6 TB/s per GPU; 1.6 Tb/s network per GPU."
   },
   {
    "id": "wafer-space-run",
