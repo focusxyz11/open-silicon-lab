@@ -1,6 +1,6 @@
 # Parts acting together
 
-A note so the prototypes (#802, #803), the decision (#804) and later work share one frame. Status: **decided by the owner on 3 December 2026 (#804, option 1): parts acting together is the third core visual system, the *Ensemble* level of the grid; its first two levels, the block and the atom, are built (#849, 7 December 2026), the gate (#1021) and the switch (#1022) the same night; the chip (#1057, its view #1061) and, above the dive, the machine (#1082, its view #1062) on 8 December; the mind's engine (#1083) and the world's (#1084) stand alone, their views to come.** The shared engine is `together.js` (#801).
+A note so the prototypes (#802, #803), the decision (#804) and later work share one frame. Status: **decided by the owner on 3 December 2026 (#804, option 1): parts acting together is the third core visual system, the *Ensemble* level of the grid; its first two levels, the block and the atom, are built (#849, 7 December 2026), the gate (#1021) and the switch (#1022) the same night; the chip (#1057, its view #1061) and, above the dive, the machine (#1082, its view #1062) on 8 December; above the machine, the mind (engine #1083, view #1063) and the world (engine #1084, view #1064) the same night: every rung of Your stack, and the world above it, now has its level.** The shared engine is `together.js` (#801).
 
 ## The owner's framing (2 December 2026)
 
@@ -79,10 +79,12 @@ One picture language, the same at both levels (2.5D, flat on purpose; every labe
 | Switch (`pbitnet.js`) | p-bits | how the p-bits take turns | how strongly a p-bit hears its neighbours | sweeps the network gets | each p-bit's own pull (a device's mismatch) | the biggest cut found |
 | Chip (`together-chip.js`) | cores sharing the job | how the cores share their edges | how often they exchange edges | how often they check for agreement | the cells in the job's ring | the one core's answer, for less time x energy than one core |
 | Machine (`together-machine.js`) | the forms in the team | how they share a sound | how sure a form must be to answer | how often an exact form checks | the share of hard sounds, the accuracy asked | at least the accuracy asked |
+| Mind (`together-mind.js`) | small models | how they answer together (vote, send up, big alone) | how often a model copies the answers before it | the share that must agree for an answer to stand | a small model's size, the share of hard questions | as right as the big model alone, for less energy a right answer |
+| World (`together-world.js`) | your tries | how they are shared (today's habit, evenly, where few tried, your split) | how many of a later batch follow the niches found | the batches they go out in | the field's tries (shown, not set) | a new kind alive at the horizon |
 
 The picture of the parts is the fan's first history, moment by moment (`trace` in `together.js`), and the fan is the
 engines' own, value for value (the test checks both). The block opens at nine lines, where copying wins; three lines do
-worse than none, which a visitor can find. Not yet: the mind's and the world's views (their engines built, below), one task each; the grid's rows for the block and the atom in `src/data/levels.js`, so the level strip reaches the view;
+worse than none, which a visitor can find. Every level of the view is in (the mind's and the world's views, #1063 and #1064, on 8 December). Not yet: the grid's rows for the block and the atom in `src/data/levels.js`, so the level strip reaches the view;
 the view's own section in CI (its checks stand in `scripts/smoke/ways.mjs` until the owner gives the `together`
 section its line).
 
@@ -262,6 +264,37 @@ hard), twelve 3-billion models in a cascade that stands when 60% agree are right
 its energy a right answer and 0.88 of the field's best (three 13-billion models, unanimous). The curve is a guess, so
 these are the guess's answers: the view must say so beside the accuracy.
 
+### The mind's view (#1063, 8 December 2026)
+
+`#/together/mind`, above the machine (`'mind'` in `ENSEMBLE_ABOVE`, the rungs' order: the world, the mind, the
+machine): reached from the view's levels and by its address, no door; its way back goes to Your stack's mind
+(`#/stack/mind`). **The challenge comes first**: it opens at a vote of fifteen of the largest small models (13 billion
+parameters), which the engine judges **fewer right** (3,573 of 4,000 against the big model's 3,705) at 1.9 times its
+energy a right answer: the ensemble that costs more than it earns, the obvious "more models" idea.
+
+- **The parts**: the small models in rows of five, each a circle sized by its parameters, the big one under them. At a
+  question (easy or hard), each small model that answered is filled, ink when right and warm when wrong, a dashed ring
+  when it copied the answers before it, faint when nobody asked it; the big one is lit when asked, with a line from each
+  small model that ran when a cascade sent the question up. Under them the answer, and **the energy so far and the right
+  answers so far** of the models that ran, each beside the big model alone's on the same questions (paired bars):
+  energy and accuracy together, never accuracy alone.
+- **The fan**: each stream's **energy a right answer so far, as a share of the big model alone's** on its own questions
+  (one number that fewer right or more joules both raise), on an axis from 0 to 2 times, the big model alone the dashed
+  bar at 1. A stream ends well when it is as right as the big model and cheaper a right answer (the accent).
+- **The card**: right over every question with its range, the big model alone's share right, the energy a right answer
+  against the big model's and both in joules (the energy budget's 45 nm chip: high joules, the ratios hold), and how
+  often a cascade sent a question up; then what is computed (the energy) and what is a guess (the accuracy curve). The
+  verdict is the engine's `judge` (worse, loses, pays, beats); the field's best is the engine's (`field`: the routers'
+  cascade at its best count and size, or the big model alone). Your best (joules a right answer) is kept per share of
+  hard questions (`osl-tg-mind-best`), credited as at the chip.
+
+The steps a visitor meets: sending up alone is as right and dearer (loses); the smallest models are cheaper and get
+fewer right (worse: the trade-off); with three quarters agreeing, fifteen of the smallest sending up beat the field's
+best (0.80 of the big model's energy a right answer against the field's 0.87). Six settings on the view's grid beat the
+field at 30% hard questions, among them seven 3-billion models unanimous and twelve 1-billion models at three quarters
+(0.75): worth playing again. The engine's small hook for the picture: `ask` also returns each small model's answer and
+whether it copied (`answers`, `copied`), which changes no history.
+
 ## The machine: blocks acting as one (#1082)
 
 `src/engines/together-machine.js` (tests `tests/together-machine.test.mjs`), on `together.js` and the machine engine
@@ -356,6 +389,39 @@ carrier's threshold. At 32 tries the same two carriers in the ratio two to three
 living cells, 49, which never takes the market), and takes the market in 25 against 0. In this model's numbers,
 rounds and following the results help only a wide spread (evenly over every new kind but light at 32 tries: 27 alive in one round, 36
 in two with every later try following); a narrow split loses more to the late start than it learns.
+
+### The world's view (#1064, 8 December 2026)
+
+`#/together/world`, the first of the view's levels (`'world'` leads `ENSEMBLE_ABOVE`): reached from the view's levels
+and by its address, no door; its way back goes to the field of attempts (`#/stack/field`), whose population is the
+field of others. **The challenge comes first**: it opens at today's habit, all 32 tries on today's computer, which
+keeps no new kind alive in any of the hundred histories (the engine judges it adds nothing).
+
+- **The parts**: the kinds of computer in lanes, today's first. Each lane holds the field's tries (hollow) and yours
+  (filled), those that found a first niche ringed, the kind's limit as this history drew it (its lottery, against today's
+  computer's cost), and its share of the main market over the last three years (the window `world.js` judges survival
+  by), on a square-root bar with the floor it must stay above marked; at the end whether it lived, took the market or
+  died out. **Your split is set here**: a step moves an eighth of your tries onto a kind, from today's computer first,
+  else from the kind holding most of yours; back, to today's computer. The rules (today's habit, evenly, where few
+  tried) are the organization's chips, and *your split* holds your own counts (the engine's `split`), kept in proportion
+  when the budget changes.
+- **The fan**: each history's furthest new kind, its share of the market over the last three years through thirty, on
+  a square-root axis (a kind living on a few per cent stands clear of one that died), the floor dashed. A history ends
+  well with a new kind alive (the engine's `alive`); the curve ends above the floor exactly then (the test checks). The
+  curve needs the market's own curve, which the engine's cache does not keep: `marketCurve` (a small hook) runs the same
+  `world.js` history again.
+- **The card**: how often a new kind lived with its range, how often one took the market, your tries and the field's,
+  and how often each kind lived (a bar each); then which constants are guesses. The verdict is the engine's `judge`
+  (loses, pays, beats); the field's best is the engine's (`best`: the field's own split, every kind alone, evenly and
+  where few tried, at your budget). Your best (a share of histories) is kept per budget (`osl-tg-world-best`, higher is
+  better: `challenge.higher`), credited as at the chip.
+- **The field of others**: the built recipes' landmarks, and the open season's ledger attempts once the view has read
+  `community/ledger.json` (only their recipes, replayed by `population.js`); with none, the built field stands.
+
+Twenty tries on p-bits and twelve on superconducting logic are alive in 55 of 100 against the field's best (all on
+living cells, 49); spreading evenly helps (pays) but cannot pass the field's best, which weighs spreading too. At 32
+tries 57 splits in steps of four beat the field, some only with rounds and following: worth playing again. The world has
+no lab and no level strip (no cell of the grid holds it).
 
 ## What is open
 

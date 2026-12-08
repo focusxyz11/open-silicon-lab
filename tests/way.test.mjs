@@ -264,10 +264,16 @@ test('the dive opens parts acting together at the chip, the block, the gate, the
     /* along from it holds the level, as from the level view: the same level as used, made and designed */
     assert.equal(alongTo(W, 'use'), '#/dive/' + lv);
   }
-  /* above the dive: an address of its own, no door and no dive to go back to (the machine is a rung, not a depth) */
+  /* above the dive: an address of its own, no door and no dive to go back to (the machine is a rung, not a depth; the
+     mind, #1063, and the world, #1064, above it, in the rungs' order); its focus is its rung, read back unchanged */
+  const { RUNGS, focusOf, addressOf } = await import('../src/engines/focus.js');
+  assert.deepEqual(ENSEMBLE_ABOVE, ['world', 'mind', 'machine']);
+  assert.deepEqual(ENSEMBLE_ABOVE, RUNGS.filter(r => ENSEMBLE_ABOVE.includes(r)), 'in the rungs\' order');
   for (const lv of ENSEMBLE_ABOVE) {
-    const W = whereOf('#/together/' + lv);
+    const W = whereOf('#/together/' + lv), f = focusOf('#/together/' + lv);
     assert.deepEqual([W.view, W.level, W.stage, W.place], ['together', lv, null, null]);
+    assert.deepEqual([f.camera.view, f.rung, f.stage], ['together', lv, null], lv + ': its rung');
+    assert.equal(addressOf(f), '#/together/' + lv);
     assert.equal(diveOfEnsemble(W), null, lv + ' has no dive to go back to');
     assert.ok(!ENSEMBLE_AT.includes(lv));
   }

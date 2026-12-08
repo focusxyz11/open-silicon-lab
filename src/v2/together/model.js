@@ -27,18 +27,40 @@
    core's mean time (summary ref); it ends well with the one core's answer, for less time x energy than one core on the
    same start. The split's ring is the one core's, cell for cell, unless it is stale (the engine's test checks), so an
    exact split's curve is read from the one core's ring. At the machine (#1062) a history is a stream of sounds: its
-   curve is the share answered right so far, and it ends well at the accuracy asked. */
+   curve is the share answered right so far, and it ends well at the accuracy asked. At the mind (#1063) a history is a
+   stream of questions: its curve is the energy a right answer so far against the big model alone's (accuracy and energy
+   in one number), and it ends well as right as the big model, cheaper a right answer. At the world (#1064) a history is
+   thirty years of the market: its curve is the furthest new kind's share over the last three years (square-rooted, yOf
+   sq), and it ends well with a new kind alive; worldField, useField and splitOf hold the field of others and your split
+   (judgeOf's score there is a share, higherOf). */
 import * as Vote from '../../engines/vote.js';
 import * as Settle from '../../engines/settle.js';
 import * as Cells from '../../engines/cells.js';
 import * as Pbit from '../../engines/pbitnet.js';
 import * as Chip from '../../engines/together-chip.js';
 import * as Mach from '../../engines/together-machine.js';
+import * as Mind from '../../engines/together-mind.js';
+import * as Wld from '../../engines/together-world.js';
+import { FLOOR_SHARE, LAST, PERIODS as QUARTERS } from '../../engines/world.js';
 import { needOf } from '../../data/blocks.js';
 import { run, trace, fanSeed, median, range, rng } from '../../engines/together.js';
 import { FAN, LEVELS } from '../../data/together.js';
 
+/* the world's split as the view holds it: a rule, or your own counts (rule 'split', set on the carriers in the picture);
+   'all' is today's habit, every try on today's computer (a pile on another carrier is a split by hand) */
+const worldOpts = S => Object.assign({ tries: S.tries, exchange: S.exchange, rounds: S.rounds },
+  S.rule === 'split' && S.split ? { split: S.split } : S.rule === 'spread' || S.rule === 'gaps' ? { rule: S.rule } : { rule: 'all', on: Wld.CARRIERS[0] });
+/* the field of others at the world (the built recipes' landmarks, and the open season's ledger attempts once the view
+   has them: useField, through population.js, whose replay reads only their recipes) */
+let FIELD = null;
+export const worldField = () => FIELD || (FIELD = Wld.fieldOf([]));
+export function useField(entries) { const f = Wld.fieldOf(entries), was = worldField(); FIELD = f; return Wld.CARRIERS.some(c => f[c] !== was[c]); }
+/* your tries by carrier at the world, whole numbers summing to the budget (what the picture draws and a step moves) */
+export const splitOf = S => Wld.splitOf(worldOpts(S), worldField());
+
 export function settingOf(level, S) {
+  if (level === 'world') return Wld.dialsOf(worldOpts(S));
+  if (level === 'mind') return Mind.dialsOf(S);
   if (level === 'chip') return Chip.dialsOf(S);
   if (level === 'machine') return Mach.dialsOf(S);
   if (level === 'block') return Vote.setting(S);
@@ -47,15 +69,54 @@ export function settingOf(level, S) {
   const n = Settle.dialsOf({ n: S.n }).n;
   return Settle.dialsOf(Object.assign({}, S, { hears: S.hears === 'all' ? n - 1 : Math.min(+S.hears, n - 1) }));
 }
-const modelOf = (level, s) => (level === 'machine' ? Mach.model(s) : level === 'block' ? Vote.model(s) : level === 'gate' ? Cells.model(s) : level === 'switch' ? Pbit.model(s) : Settle.model(s));
+const modelOf = (level, s) => (level === 'world' ? Wld.model(s, worldField()) : level === 'mind' ? Mind.model(s) : level === 'machine' ? Mach.model(s) : level === 'block' ? Vote.model(s) : level === 'gate' ? Cells.model(s) : level === 'switch' ? Pbit.model(s) : Settle.model(s));
 /* a history as the share of parts in line, from before the first period: the block's lines all start right; the
    gate's cells holding the start's majority; at the switch the cut each sweep as a share of the biggest */
-export const curveOf = (level, h) => (level === 'machine' ? Float64Array.from(h.curve) : level === 'switch' ? Float64Array.from(h.cut, c => c / Pbit.bestOf(h.m.length).cut) : level === 'block' ? Float64Array.from([1].concat(Array.from(h.wrong, w => 1 - w))) : level === 'gate' ? Float64Array.from(h.share) : Float64Array.from(h.m, m => (1 + m) / 2));
-export const okOf = (level, h, s) => (level === 'machine' ? h.right / h.sounds >= s.bar : level === 'switch' ? h.found : level === 'block' ? h.right : level === 'gate' ? h.agreed : h.recalled);
+export const curveOf = (level, h) => (level === 'world' || level === 'mind' || level === 'machine' ? Float64Array.from(h.curve) : level === 'switch' ? Float64Array.from(h.cut, c => c / Pbit.bestOf(h.m.length).cut) : level === 'block' ? Float64Array.from([1].concat(Array.from(h.wrong, w => 1 - w))) : level === 'gate' ? Float64Array.from(h.share) : Float64Array.from(h.m, m => (1 + m) / 2));
+export const okOf = (level, h, s) => (level === 'world' ? h.alive : level === 'mind' ? mindPays(h) : level === 'machine' ? h.right / h.sounds >= s.bar : level === 'switch' ? h.found : level === 'block' ? h.right : level === 'gate' ? h.agreed : h.recalled);
 /* the share in line a history must end at or above to count, where the level's judge reads one (a recall's overlap;
    every cell, at the gate; the biggest cut, at the switch) */
-export const barOf = (level, s) => (level === 'machine' ? (s ? s.bar : Mach.DIALS.bar.def) : level === 'atom' ? (1 + Settle.RECALLED) / 2 : level === 'gate' || level === 'switch' || level === 'chip' ? 1 : 0.5);
-export const yOf = level => (level === 'machine' ? { lo: 0.9, hi: 1 } : { lo: 0, hi: 1 });
+export const barOf = (level, s) => (level === 'world' ? Math.sqrt(FLOOR_SHARE) : level === 'mind' ? 1 : level === 'machine' ? (s ? s.bar : Mach.DIALS.bar.def) : level === 'atom' ? (1 + Settle.RECALLED) / 2 : level === 'gate' || level === 'switch' || level === 'chip' ? 1 : 0.5);
+export const yOf = level => (level === 'machine' ? { lo: 0.9, hi: 1 } : level === 'mind' ? { lo: 0, hi: 2, x: true } : level === 'world' ? { lo: 0, hi: 1, sq: true } : { lo: 0, hi: 1 });
+/* a level whose best is a share that more of is better (the world); elsewhere the best is a cost */
+export const higherOf = level => !!(LEVELS[level].challenge || {}).higher;
+
+/* ---- the mind: a stream of questions; its curve is the energy a right answer so far, as a share of the big model
+   alone's on the same questions (accuracy and energy in one number: fewer right or more joules both raise it), the big
+   model alone the bar at 1; until both have a right answer it stands at the top ---- */
+/* a history ends well when it is as right as the big model alone on its questions, for less energy a right answer */
+const mindPays = h => h.right > 0 && h.right >= h.bigRight && h.joules * h.bigRight < h.bigJoules * h.right;
+export const MIND_TOP = 2;
+function mindHistory(Md, seed, s) {
+  const eS = Mind.joulesOf(s.small, s.plan), eB = Mind.joulesOf(Mind.BIG, s.plan);
+  const tr = trace(Md, seed, st => (!st.asked ? 1 : st.right && st.bigRight ? Math.min(MIND_TOP, ((st.small * eS + st.big * eB) / st.right) / (st.asked * eB / st.bigRight)) : MIND_TOP));
+  return Object.assign({ curve: tr.frames }, tr.history);
+}
+
+/* ---- the world: each history's new kind that went furthest, its share of the main market over thirty years ---- */
+/* the share drawn on the fan and the bars is its square root, so a kind that lives on a few per cent stands clear of
+   one that died (yOf sq: the axis says shares) */
+function worldLead(h) {
+  let best = null;
+  for (const c of Wld.NEW) {
+    const k = h.by[c]; if (!k.tries) continue;
+    const m = Wld.marketCurve(c, h.seed, k); let tail = 0;
+    for (let t = QUARTERS - 12; t < QUARTERS; t++) tail += m.share[t];
+    if (!best || tail > best.tail) best = { c, tail, share: m.share };
+  }
+  return best;
+}
+/* the curve: the share over the last LAST quarters (the window world.js judges survival by), so it ends above the floor
+   exactly when the kind lived */
+export function tailOf(share) {
+  const out = new Float64Array(share.length + 1); let sum = 0;
+  for (let t = 0; t < share.length; t++) { sum += share[t] - (t >= LAST ? share[t - LAST] : 0); out[t + 1] = Math.max(0, sum / Math.min(t + 1, LAST)); }
+  return out;
+}
+function worldHistory(Md, seed) {
+  const h = run(Md, seed), L = worldLead(h), curve = L ? tailOf(L.share).map(Math.sqrt) : new Float64Array(QUARTERS + 1);
+  return Object.assign({ curve, lead: L ? L.c : null }, h);
+}
 
 /* ---- the chip: a job's ring against time ---- */
 const CHIP_ONE = n => ({ n, cores: 1, share: 'halo', depth: 1, check: 1 });
@@ -105,12 +166,16 @@ export function fanRunner(level, S) {
   const R = { level, s, k: FAN.k, curves: [], ok: [], bareOk: [], wrong: [], at: [], i: 0 };
   const chip = level === 'chip' ? chipRunner(R) : null;
   if (level === 'machine') Object.assign(R, { right: 0, sounds: 0, energy: [], uses: [], wakes: 0 });
+  if (level === 'mind') Object.assign(R, { right: 0, bigRight: 0, asked: 0, joules: 0, bigJoules: 0, small: 0, big: 0, up: 0 });
+  if (level === 'world') Object.assign(R, { won: 0, by: Object.fromEntries(Wld.NEW.map(c => [c, 0])), lead: {} });
   R.step = (n = chunkOf(level, s)) => {
     for (let j = 0; j < n && R.i < R.k; j++, R.i++) {
       const seed = fanSeed(FAN.seed, R.i);
       if (chip) { const c = chip(seed, R.i); R.curves.push(c.curve); R.ok.push(c.ok); continue; }
-      const h = level === 'machine' ? machineHistory(M, seed) : run(M, seed);
+      const h = level === 'machine' ? machineHistory(M, seed) : level === 'mind' ? mindHistory(M, seed, s) : level === 'world' ? worldHistory(M, seed) : run(M, seed);
       R.curves.push(curveOf(level, h)); R.ok.push(okOf(level, h, s));
+      if (level === 'mind') { R.right += h.right; R.bigRight += h.bigRight; R.asked += h.asked; R.joules += h.joules; R.bigJoules += h.bigJoules; R.small += h.ran.small; R.big += h.ran.big; R.up += h.up; }
+      if (level === 'world') { R.won += h.won; for (const c of Wld.NEW) R.by[c] += h.by[c].survived; if (h.lead) R.lead[h.lead] = (R.lead[h.lead] || 0) + 1; }
       if (level === 'machine') { R.right += h.right; R.sounds += h.sounds; R.energy.push(h.energy); R.uses.push(h.uses); R.wakes += h.wakes; }
       if (B) R.bareOk.push(run(B, seed).right);
       if (level === 'gate') R.wrong.push(h.wrongWay);
@@ -141,6 +206,13 @@ export function summary(level, R) {
   if (level === 'machine' && n) { const m = a => a.reduce((x, y) => x + y, 0) / a.length, uses = {};
     for (const f of R.s.forms) uses[f] = m(R.uses.map(u => u[f]));
     Object.assign(out, { right: R.right, sounds: R.sounds, accuracy: range(R.right, R.sounds), energy: m(R.energy), uses, wakes: R.wakes / R.sounds, bar: R.s.bar }); }
+  /* the mind: every question of the fan, right or not, with its range, beside the big model alone on the same questions;
+     the energy a right answer of both, and how often the big model was asked */
+  if (level === 'mind' && n) Object.assign(out, { right: R.right, bigRight: R.bigRight, asked: R.asked, joules: R.joules, bigJoules: R.bigJoules,
+    perRight: R.right ? R.joules / R.right : Infinity, bigPerRight: R.bigRight ? R.bigJoules / R.bigRight : Infinity,
+    often: range(R.right, R.asked), bigOften: range(R.bigRight, R.asked), ran: { small: R.small, big: R.big }, up: R.up });
+  /* the world: how often a new kind lived (good) and took the market, and how often each carrier lived */
+  if (level === 'world' && n) Object.assign(out, { won: R.won, by: Object.fromEntries(Wld.NEW.map(c => [c, R.by[c]])), lead: R.lead });
   return out;
 }
 
@@ -151,6 +223,10 @@ export function judgeOf(level, S, own = null) {
     return Object.assign({}, j, { score: j.product, ratio: j.product / j.one, fieldRatio: j.field.product / j.one }); }
   if (level === 'machine') { const j = Mach.judge(s, { own: o, k: FAN.k, seed: FAN.seed });
     return Object.assign({}, j, { score: j.energy }); }
+  if (level === 'mind') { const j = Mind.judge(s, { own: o, k: FAN.k, seed: FAN.seed });
+    return Object.assign({}, j, { score: j.perRight, ratio: j.perRight / j.big, fieldRatio: j.field.perRight / j.big }); }
+  if (level === 'world') { const j = Wld.judge(s, { own: o, k: FAN.k, seed: FAN.seed, field: worldField() });
+    return Object.assign({}, j, { score: j.share }); }
   return null;
 }
 export const bestAt = (level, s) => ((LEVELS[level].challenge || {}).at || []).map(k => s[k]).join('|');
@@ -166,6 +242,26 @@ export function meshOf(c) {
 export function agentsOf(level, S) {
   const s = settingOf(level, S), seed = fanSeed(FAN.seed, 0);
   let n, listens = [];
+  if (level === 'mind') {
+    /* the models: k small ones and the big one; at each question, which of them answered, right or wrong, whether one
+       copied the answers before it, and whether the big one was asked (by a cascade, or alone); the energy so far of
+       the models that ran beside the big model alone's on the same questions, and the right answers of both */
+    const eS = Mind.joulesOf(s.small), eB = Mind.joulesOf(Mind.BIG);
+    const tr = trace(Mind.model(s), seed, st => ({ t: st.asked, right: st.right, bigRight: st.bigRight, joules: st.small * eS + st.big * eB, bigJoules: st.asked * eB,
+      last: st.last ? { hard: st.last.hard, answers: st.last.answers.slice(), copied: st.last.copied.slice(), up: st.last.up, big: st.last.big, ok: st.last.answer === 0, bigOk: st.last.bigAnswer === 0 } : null }));
+    return { kind: 'models', n: s.k, s, eS, eB, frames: tr.frames, listens: [], ok: mindPays(tr.history) };
+  }
+  if (level === 'world') {
+    /* the carriers in a row, each with the field's tries and yours, the niches found, its limit as this history drew it,
+       and, quarter by quarter, its share of the main market (none for today's computer: its tries make no new kind) */
+    const plan = splitOf(S), h = run(Wld.model(s, worldField()), seed);
+    /* plan: your split; mine: the tries this history placed there (following the results moves some of a later batch) */
+    const rows = Wld.CARRIERS.map(c => { const k = h.by[c], m = c !== Wld.CARRIERS[0] && k.tries > 0 ? Wld.marketCurve(c, seed, k) : null;
+      return { c, plan: plan[c] || 0, mine: k.mine, field: k.tries - k.mine, tries: k.tries, found: k.found, edge: k.edge, survived: k.survived, won: k.won, share: m ? m.share : null }; });
+    const tails = rows.map(r => (r.share ? tailOf(r.share) : null));
+    const frames = Array.from({ length: QUARTERS + 1 }, (_, t) => Float64Array.from(tails, x => (x ? x[t] : 0)));
+    return { kind: 'carriers', n: rows.length, rows, frames, s, listens: [], ok: h.alive, step: Math.max(1, Math.round(s.tries / 8)) };
+  }
   if (level === 'chip') {
     /* the cores, each holding a stretch of the ring: a core in line when every cell of its stretch holds the one
        core's answer; cells keeps each frame's cells in line, so the picture can draw every core's stretch. The core in
