@@ -466,6 +466,30 @@
    "verified": "2026-11-25"
   },
   {
+   "id": "duv-immersion-price",
+   "topic": "litho",
+   "detail": "An average, not a list price: FourWeekMBA divides ASML's 2025 net system sales of ArF immersion (DUV) scanners, €10,311.4 million, by the 131 sold (ASML 2025 annual report). In euros; read as millions by the factory's Engineering level as the price of a DUV scanner (src/engines/fabloop.js TOOLS), beside the EUV and High-NA prices of litho-na-specs and high-na-price.",
+   "kind": "estimate",
+   "label": "Average price of an ArF immersion (DUV) scanner",
+   "source": "FourWeekMBA, from ASML's 2025 annual report",
+   "status": "new",
+   "url": "https://fourweekmba.com/asml-machine-pricing-from-5m-duv-to-724m-hyper-na-euv/",
+   "value": "About €79 million each on average (131 ArF immersion systems, €10,311.4 million, 2025)",
+   "verified": "2026-12-08"
+  },
+  {
+   "id": "fab-depo-price",
+   "topic": "economics",
+   "detail": "Typical price ranges of a deposition tool by kind, from a semiconductor reference site; no maker's list price. Read by the factory's Engineering level as the price of a deposition tool ($4–12 million, PECVD), and, for the groups with no published price here (etch, clean, implant, anneal, polish, measure), as a guess across the deposition tools' whole span ($2–12 million), marked as a guess in its words (src/engines/fabloop.js TOOLS).",
+   "kind": "estimate",
+   "label": "Price of a deposition tool",
+   "source": "Socra, Thin films",
+   "status": "new",
+   "url": "https://socra.com/semi/semiconductors/fabrication/core-manufacturing/thin-films",
+   "value": "PECVD $4–12 million a tool; ALD $2–8 million; sputtering $3–10 million; epitaxy $5–15 million",
+   "verified": "2026-12-08"
+  },
+  {
    "id": "gpt-synopsys",
    "topic": "design",
    "detail": "Announced 30 September 2026.",
@@ -1108,10 +1132,10 @@
   {
    "id": "vr-rack-power",
    "topic": "datacenter",
-   "detail": "GPUs about 1.8–2.3 kW each; NVLink 6 at 3 TB/s per GPU (NVIDIA cut it from 3.6 in September 2026, as for vr-nvl72); 1.6 Tb/s network per GPU. The power and network figures were not rechecked.",
+   "detail": "GPUs about 1.8–2.3 kW each; NVLink 6 at 3 TB/s per GPU (NVIDIA cut it from 3.6 in September 2026, as for vr-nvl72; the 3 TB/s is from TechPowerUp, https://www.techpowerup.com/354133/nvidia-cuts-hbm4-speed-and-nvlink-bandwidth-targets-for-vera-rubin, checked 2026-12-07, the same source as vr-nvl72; the Hashrate Index page below still gives the older 3.6 TB/s); 1.6 Tb/s network per GPU. The power and network figures are from Hashrate Index (the url, checked 2026-11-25) and were not rechecked.",
    "kind": "claim",
    "label": "Vera Rubin NVL72 rack power",
-   "source": "Hashrate Index",
+   "source": "Hashrate Index (power); NVIDIA specs via TechPowerUp (NVLink)",
    "status": "current",
    "url": "https://hashrateindex.com/blog/nvidia-vera-rubin-nvl72-specs-breakdown/",
    "value": "About 190–230 kW, fully liquid-cooled",

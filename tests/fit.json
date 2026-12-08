@@ -318,5 +318,20 @@
  "tg.play": 7,
  "tg.order.all": 16,
  "tg.order.turn": 15,
- "tg.order.colour": 13
+ "tg.order.colour": 13,
+ "fab.lv.g.depo": 8,
+ "fab.lv.g.litho": 8,
+ "fab.lv.g.etch": 8,
+ "fab.lv.g.clean": 8,
+ "fab.lv.g.implant": 8,
+ "fab.lv.g.anneal": 8,
+ "fab.lv.g.cmp": 8,
+ "fab.lv.g.metro": 8,
+ "tg.lv.chip": 9,
+ "tg.lv.machine": 9,
+ "tg.share.halo": 9,
+ "tg.share.shared": 18,
+ "tg.share.stale": 13,
+ "tg.mrule.vote": 13,
+ "tg.mrule.handoff": 14
 }

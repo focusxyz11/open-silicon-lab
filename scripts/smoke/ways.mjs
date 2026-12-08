@@ -371,4 +371,59 @@ export default async function run() {
       if (/^#\/together\/block/.test(location.hash)) document.dispatchEvent(new KeyboardEvent('keydown', { key: '[', bubbles: true })); return false; }, null, { timeout: 90000, polling: 1500 })
       .catch(() => problems.push(tag + ': [ on #/together/block does not go down to #/stack/block?lv=engineering.<part>'));
     await sp.close(); }
+
+  /* parts acting together at the chip (#1061): the dive's door at the chip opens cores sharing one job, a fan of 100 jobs
+     against time and where the time and energy go; it opens at 32 cores in the textbook split, which the engine judges
+     does not pay; an exchange every 4 rounds and a check every 16 beats the field's best and is credited; [ goes down to
+     Your stack's chip with the part held */
+  S.at = 'ways together chip'; { const tag = 'ways together chip', cp = await browser3d.newPage({ viewport: { width: 1280, height: 820 } });
+    cp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await cp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-tg-chip-best'); } catch (e) { /* no storage */ } });
+    await cp.goto(base + 'index.html#/dive/chip');
+    await cp.waitForFunction(() => { const d = document.querySelector('section.f2:not([hidden]) > a.tgdoor:not([hidden])'); if (d && /^#\/dive\/chip/.test(location.hash)) d.click(); return /^#\/together\/chip$/.test(location.hash); }, null, { timeout: 120000, polling: 3000 })
+      .catch(() => problems.push(tag + ': the dive at the chip shows no door to parts acting together, or it does not lead to #/together/chip'));
+    await cp.waitForFunction(() => { if (!/^#\/together\/chip/.test(location.hash)) location.hash = '#/together/chip';
+      const v = document.getElementById('tgv'), m = /^(\d+) of 100/.exec((v && v.querySelector('.tgbig') || {}).textContent || '');
+      return !!v && !v.hidden && v.dataset.level === 'chip' && v.querySelectorAll('.tgcoresvg .tgcore').length === 32 && !!v.querySelector('.tgcoresvg .tgring') && v.querySelectorAll('.tgfansvg .tgh path').length === 100 &&
+        !!v.querySelector('.tgfansvg .tgref') && !!m && +m[1] === 0 && v.querySelectorAll('.tgcostbar').length === 2 && !!v.querySelector('.tgch .tgchv.v-loses'); }, null, { timeout: 120000, polling: 1500 })
+      .catch(() => problems.push(tag + ': #/together/chip does not draw 32 cores, a fan of 100 jobs against time with one core\'s mean time, where the time and energy go, and the engine\'s verdict that the textbook split at 32 cores does not pay'));
+    await cp.waitForFunction(() => { for (const [k, o] of [['depth', '4'], ['check', '16']]) { const b = document.querySelector('#tgv button[data-tgk="' + k + '"][data-tgo="' + o + '"]'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); }
+      const v = document.getElementById('tgv'), m = /^(\d+) of 100/.exec((v.querySelector('.tgbig') || {}).textContent || '');
+      return !!m && +m[1] === 100 && !!v.querySelector('.tgch .tgchv.v-beats') && !!v.querySelector('.tgch .tgwin'); }, null, { timeout: 120000, polling: 1500 })
+      .catch(() => problems.push(tag + ': an exchange every 4 rounds and a check every 16 does not pay in all 100 jobs, beat the field\'s best, or get credited'));
+    await cp.waitForFunction(() => { if (/^#\/stack\/chip/.test(location.hash) && /lv=engineering\./.test(location.hash)) return true;
+      if (/^#\/together\/chip/.test(location.hash)) document.dispatchEvent(new KeyboardEvent('keydown', { key: '[', bubbles: true })); return false; }, null, { timeout: 90000, polling: 1500 })
+      .catch(() => problems.push(tag + ': [ on #/together/chip does not go down to #/stack/chip?lv=engineering.<part>'));
+    await cp.close(); }
+
+  /* parts acting together at the machine (#1062): above the dive, reached by its own address and the view's levels (no
+     door): the hearing aid's blocks with the team in its filter, a fan of 100 streams of sounds; it opens at the team that
+     votes on every sound, which the engine judges does not pay; handing on beats the field's best and is credited */
+  S.at = 'ways together machine'; { const tag = 'ways together machine', mp = await browser3d.newPage({ viewport: { width: 1280, height: 820 } });
+    mp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await mp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-tg-machine-best'); } catch (e) { /* no storage */ } });
+    await mp.goto(base + 'index.html#/together/block');
+    await mp.waitForFunction(() => { const a = document.querySelector('#tgv .tglevels a[href="#/together/machine"]'); if (a && location.hash !== '#/together/machine') a.click();
+      const v = document.getElementById('tgv'); return location.hash === '#/together/machine' && !!v && !v.hidden && v.dataset.level === 'machine' && v.querySelectorAll('.tgmach .tgmform').length === 2 &&
+        v.querySelectorAll('.tgfansvg .tgh path').length === 100 && !!v.querySelector('.tgch .tgchv.v-loses') && !!v.querySelector('.tgmembers'); }, null, { timeout: 120000, polling: 1500 })
+      .catch(() => problems.push(tag + ': the view\'s levels do not open #/together/machine with the team in the filter, a fan of 100 streams, and the engine\'s verdict that the opening vote does not pay'));
+    await mp.waitForFunction(() => { const b = document.querySelector('#tgv button[data-tgk="rule"][data-tgo="handoff"]'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click();
+      const v = document.getElementById('tgv'); return v.querySelectorAll('.tgfansvg .tgh path').length === 100 && !!v.querySelector('.tgch .tgchv.v-beats') && !!v.querySelector('.tgch .tgwin'); }, null, { timeout: 90000, polling: 1500 })
+      .catch(() => problems.push(tag + ': handing on does not beat the field\'s best at the machine, or is not credited'));
+    if (await mp.evaluate(() => !!document.querySelector('a.tgdoor:not([hidden])'))) problems.push(tag + ': the machine shows a door from the dive, which it has no depth of');
+    await mp.close(); }
+
+  /* the chip and the machine on a phone (docs/PHONE.md): one column, no sideways scroll, the same credited win */
+  S.at = 'ways together phone'; { const tag = 'ways together phone', pp = await browser3d.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    pp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await pp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-tg-chip-best'); localStorage.removeItem('osl-tg-machine-best'); } catch (e) { /* no storage */ } });
+    for (const [lv, moves] of [['chip', [['depth', '4'], ['check', '16']]], ['machine', [['rule', 'handoff']]]]) {
+      await pp.goto(base + 'index.html#/together/' + lv);
+      await pp.waitForFunction(([lv, moves]) => { if (location.hash !== '#/together/' + lv) location.hash = '#/together/' + lv;
+        const v = document.getElementById('tgv'); if (!v || v.hidden || v.dataset.level !== lv || v.querySelectorAll('.tgfansvg .tgh path').length !== 100) return false;
+        for (const [k, o] of moves) { const b = v.querySelector('button[data-tgk="' + k + '"][data-tgo="' + o + '"]'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); }
+        return !!v.querySelector('.tgch .tgwin') && document.documentElement.scrollWidth <= innerWidth + 1 && v.scrollWidth <= v.clientWidth + 1; }, [lv, moves], { timeout: 150000, polling: 2000 })
+        .catch(() => problems.push(tag + ': #/together/' + lv + ' on a phone scrolls sideways, or does not reach its credited win'));
+    }
+    await pp.close(); }
 }

@@ -1,6 +1,6 @@
 # Parts acting together
 
-A note so the prototypes (#802, #803), the decision (#804) and later work share one frame. Status: **decided by the owner on 3 December 2026 (#804, option 1): parts acting together is the third core visual system, the *Ensemble* level of the grid; its first two levels, the block and the atom, are built (#849, 7 December 2026), the gate (#1021) and the switch (#1022) the same night; the chip's engine stands alone, its view to come (#1057), the mind's (#1083), the machine's (#1082) and the world's (#1084).** The shared engine is `together.js` (#801).
+A note so the prototypes (#802, #803), the decision (#804) and later work share one frame. Status: **decided by the owner on 3 December 2026 (#804, option 1): parts acting together is the third core visual system, the *Ensemble* level of the grid; its first two levels, the block and the atom, are built (#849, 7 December 2026), the gate (#1021) and the switch (#1022) the same night; the chip (#1057, its view #1061) and, above the dive, the machine (#1082, its view #1062) on 8 December; the mind's engine (#1083) and the world's (#1084) stand alone, their views to come.** The shared engine is `together.js` (#801).
 
 ## The owner's framing (2 December 2026)
 
@@ -77,11 +77,12 @@ One picture language, the same at both levels (2.5D, flat on purpose; every labe
 | Atom (`settle.js`) | spins | who a spin hears | others each spin hears | how hard a spin follows | patterns stored, the cue's damage | the pattern recalled |
 | Gate (`cells.js`) | cells in the ring | how a cell reads what it sees | cells it sees on each side | rounds the ring gets | how often a cell's signal is wrong | every cell holds the start's majority |
 | Switch (`pbitnet.js`) | p-bits | how the p-bits take turns | how strongly a p-bit hears its neighbours | sweeps the network gets | each p-bit's own pull (a device's mismatch) | the biggest cut found |
+| Chip (`together-chip.js`) | cores sharing the job | how the cores share their edges | how often they exchange edges | how often they check for agreement | the cells in the job's ring | the one core's answer, for less time x energy than one core |
+| Machine (`together-machine.js`) | the forms in the team | how they share a sound | how sure a form must be to answer | how often an exact form checks | the share of hard sounds, the accuracy asked | at least the accuracy asked |
 
 The picture of the parts is the fan's first history, moment by moment (`trace` in `together.js`), and the fan is the
 engines' own, value for value (the test checks both). The block opens at nine lines, where copying wins; three lines do
-worse than none, which a visitor can find. Not yet: the other levels (the chip's view, its engine built (#1057, below); the machine's view, its engine built (#1082, below); mind, the world),
-one task each; the grid's rows for the block and the atom in `src/data/levels.js`, so the level strip reaches the view;
+worse than none, which a visitor can find. Not yet: the mind's and the world's views (their engines built, below), one task each; the grid's rows for the block and the atom in `src/data/levels.js`, so the level strip reaches the view;
 the view's own section in CI (its checks stand in `scripts/smoke/ways.mjs` until the owner gives the `together`
 section its line).
 
@@ -159,9 +160,9 @@ door at the switch opens it (`'switch'` in `ENSEMBLE_AT`, between the gate and t
 its Ensemble (the level view's copies of one switch), and `#/together/switch` is that cell's neighbour in `NEAR`. Its
 lab is *Let the noise compute* (`#/do/noise`), the same p-bits factoring a number.
 
-## The chip: cores sharing one job (#1057, the engine only)
+## The chip: cores sharing one job (#1057)
 
-`src/engines/together-chip.js` (tests `tests/together-chip.test.mjs`), on `together.js`; no view yet (the next task).
+`src/engines/together-chip.js` (tests `tests/together-chip.test.mjs`), on `together.js`; its view is below (#1061).
 The job is the gate's density task scaled to cores: a ring of n cells (49 to 599) runs the GKL rule (`cells.js`,
 `lean` at reach 3) until every cell holds one value, or 2 n rounds (then it has no answer). On one core it is a plain
 loop; on c cores (1 to 64) each holds a stretch of the ring and needs its neighbours' edge cells. **The challenge comes
@@ -195,6 +196,37 @@ with an exchange every 4 rounds and a check every 16 beat the field's best (4 co
 0.15 of one core's. The textbook at 32 cores loses (2.3 times one core's): more cores pay only once each exchange
 carries more rounds. Checking less often alone also beats the field at 4 cores (0.42 of one core's): a person may
 find either, and both together go furthest.
+
+### The chip's view (#1061, 8 December 2026)
+
+`#/together/chip`, the fifth level of the view and the first from the top of the dive (`'chip'` leads `ENSEMBLE_AT` in
+`src/engines/way.js`; the chip's *Ensemble* cell in `src/data/levels.js` is every part of it, so the level strip's `]`
+from Your stack's chip and `[` from here move between them, the part held). **The challenge comes first**: it opens at
+32 cores in the textbook split (messages, an exchange and a check every round), which the engine judges does not pay
+(2.3 times one core's time x energy at 599 cells: the obvious "more cores" idea, the cores mostly talking and waiting).
+
+- **The parts**: the cores on a square mesh, laid in a snake so neighbours round the ring sit side by side (the last
+  wire, back to the first, crosses the mesh dashed). Each core is a slab holding its stretch of the ring as columns, ink
+  where a cell holds the one core's answer, warm where not, so a core in line is solid ink and the news is seen
+  crossing the cores. The middle core is ringed with its two neighbours' wires; with one shared memory a dashed wire
+  goes to the home of the lines it asks for. It opens halfway to the first job's agreement, the news still on its way.
+- **The fan** runs against **time**, not rounds: each job's share of cells holding the answer, its rounds at the
+  setting's own pace (every cost is a count of windows and checks, so a job's time is its rate times its rounds); the
+  axis runs to twice the slower mean of the split's and one core's, with one core's mean time dotted. A split that pays
+  finishes left of the dotted line. A job ends well with the one core's answer for less time x energy than one core on
+  the same start. An exact split's ring is read from the one core's (the engine's test pins them cell for cell); a
+  stale one is run core by core, a few jobs a chunk.
+- **The card**: time x energy, time and energy against one core's, the answers that are the one core's, and **where
+  the time and the energy go** (the engine's cost parts as two bars: computing, exchanging edges, checking, waiting
+  still powered), then which costs are guesses (the engine's registry). The verdict is the engine's `judge`, run once
+  the whole fan is in; the field's best is the engine's (the textbook at its best core count, 4 at 599 cells, 0.6 times
+  one core's). Your best (a time x energy) is kept per ring size in this browser only (`osl-tg-chip-best`): with none
+  yet a split is credited when it pays; after, when it beats your best or the field's (#755); never a dial's position
+  (#668). An exchange every 4 rounds and a check every 16 at 32 cores beats the field (0.15 times one core's).
+
+The view's judged levels share one hook (`judgeOf` and `bestAt` in `src/v2/together/model.js`, one card `judgedHtml`
+in the view, words `tg.<level>.v.<verdict>` and `tg.<level>.ch.*`): the mind and the world add data, a model arm and
+words. The level has no lab (none fits); the dive's door is its only door.
 
 ## The mind: small models and a big one answering together (#1083, the engine only)
 
@@ -230,10 +262,10 @@ hard), twelve 3-billion models in a cascade that stands when 60% agree are right
 its energy a right answer and 0.88 of the field's best (three 13-billion models, unanimous). The curve is a guess, so
 these are the guess's answers: the view must say so beside the accuracy.
 
-## The machine: blocks acting as one (#1082, the engine only)
+## The machine: blocks acting as one (#1082)
 
 `src/engines/together-machine.js` (tests `tests/together-machine.test.mjs`), on `together.js` and the machine engine
-(`machine.js`, read only); no view yet (#1062). One part of a need, its learner (the hearing aid's filter, the first
+(`machine.js`, read only); its view is below (#1062). One part of a need, its learner (the hearing aid's filter, the first
 need), is served by a team of up to three of its forms at once, each an agent, over a seeded stream of 240 sounds,
 easy or hard. An exact form (software, a liquid fabric) is never unsure and never wrong; an inexact one (in-memory
 compute, spikes, ...) answers with a confidence and is wrong with chance (1 - confidence) / 2. **The challenge comes
@@ -256,6 +288,34 @@ a hand-off from in-memory compute to the fabric at trust 0.8, a fifth of the sou
 them and spends a third of the field's energy a sound at 99.5% (beats). Trusting too little (0.5) is cheaper and
 falls under the bar; with no hard sounds the fabric never wakes and the cheap form drifts under it, unless a check
 every 20 sounds holds it there.
+
+### The machine's view (#1062, 8 December 2026)
+
+`#/together/machine`, above the dive: the machine is a rung of Your stack with no depth of the dive, so it is not in
+`ENSEMBLE_AT` (no door, no dive to go back to) but in `ENSEMBLE_ABOVE`, and `ENSEMBLE_ALL` (the order of the rungs:
+the machine first) is what the address and the view's levels read. It is reached from the view's levels and by its
+address, and leads back to the machines' view of the hearing aid (`#/machines/hearing`). **The challenge comes first**:
+it opens at the team that answers every sound together, a vote of computing in memory and a fabric rewired by bits,
+which is right on every sound but spends more than the fabric alone: the engine judges it does not pay.
+
+- **The parts**: the hearing aid's blocks top to bottom along their wires (microphone, sound filter, memory, core), the
+  team's forms side by side in the filter (HTML, the forms named as the machines' view names them). At each sound: easy
+  or hard, each form lit when it computed it, how sure it was (a bar) and what it did (answered, handed on, voted, kept
+  quiet, asleep, checked), and the answer right (ink) or wrong (warm); the last sixty sounds under it, the hard ones
+  ringed.
+- **The fan**: each stream's share of sounds answered right so far, on an axis from 90% to 100% (the accuracy lives
+  near the top), the accuracy asked dashed. A stream ends well at that accuracy.
+- **The card**: every sound of the fan right or not with its range, the energy a sound (times today's machine, the
+  machine engine's figure), how often a sound woke a dearer form, and each form of the team alone, with its energy,
+  exact or not, and the machine engine's own verdict (the least any plan can spend), shown and never weighed. The
+  verdict is the engine's `judge` (breaks, wrong, loses, pays, beats); the field's best is the cheapest single form at
+  the bar (the fabric, 11.6 times today's machine). Your best (an energy a sound) is kept per mix of hard sounds and
+  accuracy asked (`osl-tg-machine-best`), credited as at the chip. Handing on from computing in memory to the fabric at
+  80% sure beats the field (3.8 times today's machine, at 99.4% or better).
+
+The teams offered are the part's own forms that keep the machine's rules (`together-view.test.mjs` checks each against
+the engine), written as their ids joined by commas: computing in memory or the fabric alone, the two together, spikes
+with the fabric, the three, and three kinds of new matter with no exact form (a vote that cannot reach the bar).
 
 ## The world: tries shared over the carriers (#1084, the engine only)
 

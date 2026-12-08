@@ -220,6 +220,7 @@ export default async function run() {
   await cardEnd();
   await frontLink();
   await namesAndMarks();
+  await copyBesideDrawing();
 }
 
 /* the address says where the camera is, and what you did is kept (#418, #419): a block and a year are written into the
@@ -742,5 +743,27 @@ async function namesAndMarks() {
     const lone = await np.waitForFunction(() => { return ![...document.querySelectorAll('#hd-root .src')].some(m => !!m.previousSibling && !m.parentElement.classList.contains('tie')); }, null, { timeout: 30000 }).then(() => true, () => false);
     if (!lone) problems.push(tag + ': a source mark is not tied to the last word before it');
     await np.close();
+  }
+}
+
+/* the first block's words stand beside its drawing, never on it (#1100, #1103: the check after deploy once shot the first page
+   while it was still flying in, a transient frame its own doing, fixed by #1054): at 1280 px, dark and light, the words
+   under the first heading ("A transistor: a switch...") and the transistor's picture are apart, as soon as the page is up
+   and again once it is still */
+async function copyBesideDrawing() {
+  const { browser3d, base, problems } = S;
+  for (const scheme of ['dark', 'light']) {
+    const tag = 'home: copy beside drawing ' + scheme, cp = await browser3d.newPage({ viewport: { width: 1280, height: 820 }, colorScheme: scheme });
+    cp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await cp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } });
+    await cp.goto(base + 'index.html#/');
+    const got = await cp.waitForFunction(() => {
+      const say = document.querySelector('#hd-root .b-hud .say'), pl = document.querySelector('#hd-root .dblk.live .plate');
+      if (!say || !pl || !say.textContent.trim()) return false;
+      const a = say.getBoundingClientRect(), b = pl.getBoundingClientRect();
+      return a.width > 0 && b.width > 0 && (a.right <= b.left + 0.5 || b.right <= a.left + 0.5 || a.bottom <= b.top + 0.5 || b.bottom <= a.top + 0.5);
+    }, null, { timeout: 60000, polling: 500 }).then(() => true, () => false);
+    if (!got) problems.push(tag + ': the first block\'s words lie on its drawing');
+    await cp.close();
   }
 }

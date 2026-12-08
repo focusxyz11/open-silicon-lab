@@ -380,13 +380,28 @@ bar's log calls those moves a link).
 - *Engineering*: the line as its eight groups of tools, each with its tools and its queue, the bottleneck a wall; each
   group's capacity, how busy each is and how long its lots wait; the days a layer takes against how full the line runs,
   climbing to a wall at full, beside the 1 to 1.5 days a layer fabs report (`src/engines/fab.js`, factory physics).
-  You set the chip, how its finest layers print, how full it runs and a tool more at the bottleneck; its challenge: the
-  most wafers a day with every layer in a day and a half. *Computed* (fab). A station of your chip's line (`#/fab/<step>`)
+  You set the chip, how its finest layers print, how full it runs and its tools, a tool more at the bottleneck or
+  group by group; its challenge (since 8 December 2026, #1060): the cheapest good die with every layer in a day and a
+  half. *Computed* (fab). A station of your chip's line (`#/fab/<step>`)
   is its neighbour. What you set there also draws the die (7 December 2026, #895): the wafer's dies, those a speck
   lands on, and what a good die costs against today's line as the line fills, past where a layer takes more than a day
   and a half: the chip engine's die model as the line's Test reads it (`goodDie`, `dieCurve` in `fabloop.js`, from
   `stations.js dieAt`), the line's pace from `fab.js`, in dollars at a 5 nm wafer's price; never fed by Principle's loop.
-  You set the die's side too. A tool more is counted free (the die model has no price for tools), said beside it.
+  You set the die's side too.
+  **Tools cost something** (8 December 2026, #1060). A tool has a price (`TOOLS` in `fabloop.js`): the scanner by how
+  the finest layers print (EUV and High-NA from `litho-na-specs` and `high-na-price`, as the print route reads them; DUV
+  immersion from `duv-immersion-price`, an average from ASML's 2025 report), a deposition tool from `fab-depo-price`, and
+  the groups with no published price here (etch, clean, implant, anneal, polish, measure) priced as a deposition tool is,
+  a guess said in the words. The fab's fixed share of a wafer (the chip engine's, the tools' money paid off over their
+  life) grows with the line's tool money against today's line (`toolDie`): today's line stays ×1, a tool more raises the
+  money by its price and the pace only if it moves the wall, so past the wall it costs more than it saves (a seeded
+  test pins it). The utilisation is how full you run the line; the life stays inside the chip engine's share; tools are
+  never shown in dollars a wafer (the line is a scaled one), only as a share and a ratio. The challenge is judged by the
+  engine (`toolsPass`): every layer in a day and a half and a good die cheaper than the field's best (`toolsBar`: today's
+  tools on their best route and load, drawn as a line on the cost curve); your best is the lowest kept; the verdict names
+  the binding tool (`bindingTool`: the wall while a tool more there pays, else the group whose last tool buys least).
+  Open-ended: every chip, route and load has its own best. What the model leaves out: a second pattern's masks and its
+  overlay loss, so a DUV line reads cheap even for the finest chips; the next step for this row.
 - *Exact*: a real line's figures as reported, nothing computed: one layer's flow with the tools that do each step, the
   layers and days by node (`fab-cycle-time`), one EUV scanner's pace (`euv-throughput`), the figures with their sources
   and the day each was checked (`NODES`, `SCANNER`, `STEPS_REAL` in `fabloop.js`, each number read back in its fact by

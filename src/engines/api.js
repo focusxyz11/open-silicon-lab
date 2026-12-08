@@ -14,7 +14,7 @@ import { STAGES, STAGE_PLACE, stageOfPlace, nextPlace, whereOf, alongTo } from '
 import { viewOfDepth, CHALLENGES, PLACES } from '../v2/game.js';
 import { NEEDS, GOAL } from '../data/build.js';
 import { plan, progress, needOf, needForProject, childrenOf } from './build.js';
-import { MAP_KINDS, settled, frontier, draft, tryEntry, fileOf, proposeUrl, runCase, caseOk, attemptsAt, choicesAt, frontAttemptsAt, archAttempts, forksOn, forksAt, purposesOf, ARCH_AGENTS, switchAttemptsAt, switchFacts, builtOn, evidenceOn, machineAttemptsAt, machinePlanOk, DEPTHS } from './ledger.js';
+import { MAP_KINDS, settled, frontier, draft, tryEntry, fileOf, proposeUrl, runCase, caseOk, attemptsAt, choicesAt, frontAttemptsAt, archAttempts, forksOn, forksAt, purposesOf, ARCH_AGENTS, switchAttemptsAt, switchFacts, builtOn, evidenceOn, machineAttemptsAt, machinePlanOk, DEPTHS, seasonState, standingOf } from './ledger.js';
 import * as SW from './switch.js';
 import * as Arch from './arch.js';
 import * as Pop from './population.js';
@@ -22,7 +22,7 @@ import { DAY_CAP } from '../data/field.js';
 import { geoEffFront } from './lens.js';
 import * as Thousand from './thousand.js';
 import { budget, where as whereEnergy, LEVELS as ENERGY_LEVELS, LEVERS, PLAN, JOB } from './budget.js';
-import { build, projectOf, PROJECTS, starterOf, patterns, solutionOf } from './design.js';
+import { build, projectOf, PROJECTS, starterOf, patterns, solutionOf, holdCases } from './design.js';
 import { proposeArrangement as arrangeProposal, floorplanOf, heatOf } from './floorplan.js';
 import * as Placer from './placer.js';
 import { TESTS, START_PROGRAM } from './core.js';
@@ -85,7 +85,7 @@ export function checkDesign({ job, code, slice, regbit, select }) {
   }
   if (!out.reads) return out;
   const r = B.rows.find(x => x.mis.length);
-  return Object.assign(out, {
+  Object.assign(out, {
     right: B.spec ? B.bad === 0 : null, wrong: B.bad, patterns: B.total,
     firstWrong: r ? { inputs: r.v, want: Object.fromEntries(r.mis.map(k => [k, r.e[k]])), got: Object.fromEntries(r.mis.map(k => [k, r.o[k]])) } : null,
     gates: { cells: B.M.cells.length, transistors: B.transistors, longestPathPs: Math.round(B.st.crit), fastestMHz: Math.round(B.st.fmax), depth: B.st.depth },
@@ -93,6 +93,22 @@ export function checkDesign({ job, code, slice, regbit, select }) {
     test: { patterns: B.vectors, faultsCaught: Math.round(B.coverage * 100) + '%' },
     masks: B.masks
   });
+  return B.seq && B.spec ? Object.assign(out, clockedChecks(p, B, out)) : out;
+}
+/* a clocked design is checked beyond the lab's test patterns (#1066): the hold patterns its job's rule gives (design.js
+   holdCases: rest after reaching each state) and every break the ledger keeps for its job's pieces, replayed tick by
+   tick. right means all three; rightOnTestSet keeps what the test patterns alone said. The test patterns and the Test
+   station's fault count are the lab's own and stay as they are */
+const caseWrong = (seq, R) => { const x = R.rows[R.first]; return { ticks: seq, tick: R.first + 1, want: Object.fromEntries(x.mis.map(k => [k, x.e[k]])), got: Object.fromEntries(x.mis.map(k => [k, x.o[k]])) }; };
+function clockedChecks(p, B, out) {
+  const runs = holdCases(p).map(seq => ({ seq, R: runCase(p, B.code, seq) })).filter(x => x.R), bad = runs.filter(x => x.R.first >= 0);
+  const W = settled(), breaks = NEEDS.filter(n => n.project === p).flatMap(n => W.cases[n.id] || []).filter(c => caseOk(p, c.case))
+    .map(c => { const R = runCase(p, B.code, c.case), x = W.byId[c.by]; return R ? Object.assign({ id: c.by, by: x.by, design: x.of, survived: R.first < 0 }, R.first >= 0 ? { wrongAtTick: R.first + 1 } : {}) : null; }).filter(Boolean);
+  const failed = breaks.filter(b => !b.survived).length, why = [bad.length ? t('api.hold.bad') : '', failed ? t('api.breaks.bad', { n: failed }) : ''].filter(Boolean);
+  return Object.assign({ right: B.bad === 0 && !bad.length && !failed, rightOnTestSet: B.bad === 0,
+    holdPatterns: { cases: runs.length, wrong: bad.length, firstWrong: bad.length ? caseWrong(bad[0].seq, bad[0].R) : null },
+    breaksReplayed: breaks, test: Object.assign({}, out.test, { note: t('api.test.note') }) },
+  why.length ? { why: why.join(' ') } : {});
 }
 
 /* make a copy at the factory: one wire left stuck. What goes wrong, and would the Test station catch it? */
@@ -132,8 +148,19 @@ const draftE = (fields, name, day) => draft(GH ? Object.assign({}, fields, { git
 function entryOut(e, extra) {
   const r = tryEntry(e);
   if (!r.ok) return Object.assign({ ok: false, reason: refusal(r) }, extra || {});
-  const f = fileOf(e);
-  return Object.assign({ ok: true, entry: { id: e.id, path: f.path, file: f.text }, link: proposeUrl(e), facts: r.facts, note: t('api.person') }, extra || {});
+  const f = fileOf(e), s = standOut(e);
+  return Object.assign({ ok: true, entry: { id: e.id, path: f.path, file: f.text }, link: proposeUrl(e), facts: r.facts, note: t('api.person') }, s ? { standing: s } : {}, extra || {});
+}
+/* where an entry would stand on its front if it were kept now (#1065, src/engines/ledger.js standingOf): beats, joins or
+   behind, on which axes, and what it would push off the front, read from the lab's own standings. Only entries with a
+   front get one (a design, an attempt at the energy puzzle, a machine, the block's front, a switch); the block's front is
+   placed by its model, as block_front places it */
+function standOut(e) {
+  const s = standingOf(e, undefined, e.front != null ? { score: frontScore(geoEffFront()), axes: ['blockJoulesPerAnswer', 'hottestPatch'] } : {});
+  if (!s) return null;
+  const says = s.guess ? t('api.stand.guess') : s.verdict === 'beats' ? t('api.stand.beats', { n: s.displaces.length }) : s.verdict === 'behind' ? t('api.stand.behind', { by: s.beatenBy || '' }) : t(s.first ? 'api.stand.first' : 'api.stand.joins');
+  const more = [s.leads.length ? t('api.stand.leads', { axes: s.leads.join(', ') }) : '', s.newBest && !s.first ? t('api.stand.newBest') : ''].filter(Boolean);
+  return Object.assign(s, { says: [says].concat(more).join(' '), note: t('api.stand.note') });
 }
 const whoOk = (kind, ai) => !KINDS.includes(kind) ? t('api.kind') : (ai != null && typeof ai !== 'string') || ((kind !== 'person') && !txt(ai).trim()) ? t('api.sayAI') : null;
 /* ---- look: the lab as a visitor sees it, for an agent. The same grid (src/engines/way.js): a place or a level, what
@@ -169,19 +196,28 @@ export function look({ at } = {}) {
     asked: askedAt(at),
     challenges: CHALLENGES.filter(c => c.at === at).map(c => ({ id: c.id, goal: t('game.ch.' + c.id + '.goal') })), note: t('api.untrusted') });
 }
+/* the seasons as the port gives them (#1067): the season being scored and since when, and the closed ones with the day
+   each closed (the next one's first day, src/engines/arch.js SEASONS). A closed season's attempts are history: they are
+   kept and listed, never forked */
+const seasonOut = W => ({ now: W.version, since: (Arch.SEASONS[W.version - 1] || {}).from || null,
+  closed: Arch.SEASONS.filter(s => s.v < W.version).map(s => ({ season: s.v, closedOn: (Arch.SEASONS[s.v] || {}).from || null })), note: t('api.season.note') });
+/* an attempt at an architecture or a purpose: its season and whether that season is open; a closed season's attempt
+   says it cannot be forked, in the ledger's own words */
+const seasonRow = (e, W) => { const s = Arch.seasonOf(e), st = seasonState(s, W);
+  return Object.assign({ season: s, seasonStatus: st }, e.kind === 'try' ? (st === 'open' ? { forkable: true } : { forkable: false, because: refusal({ reason: 'forkSeason' }) }) : {}); };
 export function listLedger() {
   const W = settled(), F = frontier(W);
   return {
-    note: t('api.untrusted'),
+    note: t('api.untrusted'), season: seasonOut(W),
     entries: W.entries.map(e => Object.assign({ id: e.id, kind: e.kind, by: e.by, made: e.made, state: e.state }, e.kind === 'design' ? { piece: e.piece, title: e.title, inside: W.inside[e.piece] === e.id, transistors: e.facts.transistors, longestPathPs: e.facts.ps, brokenBy: e.brokenBy, code: e.code }
       : e.kind === 'break' ? { of: e.of, case: e.case, wrongAtTick: e.facts.tick } : e.kind === 'try' && e.puzzle ? { puzzle: e.puzzle, plan: e.plan, ...attemptFacts(e), best: W.best[e.puzzle] === e.id }
       : e.kind === 'try' && e.chef ? { chef: e.chef, plan: e.plan, waiting: sig(e.facts.wait), joulesPerAnswer: sig(e.facts.energy), cleared: e.facts.cleared, best: (W.bestChef || {})[e.chef] === e.id }
       : e.kind === 'try' && e.front ? { front: e.front, plan: e.plan, words: e.words || '' }
       : e.kind === 'try' && e.choice ? { choice: e.choice, pick: e.pick, reason: e.words }
-      : e.kind === 'try' && e.arch ? { arch: e.arch, season: Arch.seasonOf(e), recipe: e.facts ? e.facts.g : null, wins: e.facts ? e.facts.wins : [], years: e.facts ? e.facts.years : null, firstToWin: e.firstIn || [], firstForPurposes: e.firstFor || [], marksItsSquare: !!e.marks, overTheDaysCap: !!e.over }
+      : e.kind === 'try' && e.arch ? { arch: e.arch, ...seasonRow(e, W), recipe: e.facts ? e.facts.g : null, wins: e.facts ? e.facts.wins : [], years: e.facts ? e.facts.years : null, firstToWin: e.firstIn || [], firstForPurposes: e.firstFor || [], marksItsSquare: !!e.marks, overTheDaysCap: !!e.over }
       : e.kind === 'try' && e.machine ? { machine: e.machine, plan: e.plan, ...e.facts, best: (W.bestMachine || {})[e.machine] === e.id }
       : e.kind === 'try' ? { of: e.of, casesItHeldOn: e.facts.cases }
-      : e.kind === 'purpose' ? { purpose: e.purpose, name: e.name, what: e.what, w: e.w, must: e.must || {}, season: Arch.seasonOf(e), wonBy: e.wonBy || null, words: e.words || '' }
+      : e.kind === 'purpose' ? { purpose: e.purpose, name: e.name, what: e.what, w: e.w, must: e.must || {}, ...seasonRow(e, W), wonBy: e.wonBy || null, words: e.words || '' }
       : e.kind === 'gene' ? { gene: e.gene, option: e.option, name: e.name, what: e.what, effect: e.effect, carry: e.carry, fact: e.fact || null, words: e.words || '' }
       : e.kind === 'report' ? { at: e.at, part: e.part || null, says: e.say, words: e.words, fixedBy: e.fixedBy || null } : e.kind === 'fix' ? { of: e.of, words: e.words, pullRequest: e.pr || null }
       : MAP_KINDS.includes(e.kind) ? { coreQuestion: e.q, branch: e.branch, at: e.at, words: e.words } /* the living map's marks (#757) */
@@ -200,7 +236,7 @@ export function proposeDesign({ need, code, title, author, kind, ai, words, from
   const bad = whoOk(kind, ai); if (bad) return { ok: false, reason: bad };
   const n = needOf(need); if (!n || !n.project || n.engine !== 'logic') return { ok: false, reason: t('api.noNeed', { need: txt(need) }) };
   const c = checkDesign({ job: n.project, code });
-  if (!c.right) return { ok: false, reason: t('api.notRight'), check: c };
+  if (!c.right) return Object.assign({ ok: false, reason: t('api.notRight') }, c.why ? { why: c.why } : {}, { check: c });
   const name = title || t('design.proj.' + n.project + '.t');
   return entryOut(draftE({ kind: 'design', piece: need, title: name, by: author || t('api.anon'), made: kind, ai: ai || '', words: words || '', code, from: from || null, about: about || null }, txt(author) + ' ' + txt(name)), { check: c });
 }
@@ -510,9 +546,14 @@ export function frontierOf(a = {}, W = settled()) {
      front (src/engines/ledger.js bestMachine); score a plan with machine_plan first */
   MACHINE_NEEDS.forEach(n => { const o = machineOpen(W, n); add('machine', 'machine.' + n, n, o.state, 'submit_machine', { need: n }, o.what); });
   const F = architectureField();
-  F.niches.filter(n => n.champion || n.untried > 0).forEach(n => add('niche', 'niche.' + n.need + '.' + n.genesFromToday, n.need, n.champion ? 'holding' : 'untried', 'grow_architecture', {}, t('api.edge.niche', { need: t('ar.need.' + n.need), d: n.genesFromToday, n: n.untried })));
+  /* a niche with a champion holds (the champion stands, to be beaten), and says who holds it; its untried recipes are
+     still there to try (#1067: the words and the state agree) */
+  F.niches.filter(n => n.champion || n.untried > 0).forEach(n => { const c = n.champion, w = { need: t('ar.need.' + n.need), d: n.genesFromToday, n: n.untried };
+    add('niche', 'niche.' + n.need + '.' + n.genesFromToday, n.need, c ? 'holding' : 'untried', 'grow_architecture', {}, c ? t('api.edge.niche.held', Object.assign(w, { holder: c.built ? c.name : c.by })) : t('api.edge.niche', w)); });
   F.purposes.filter(p => !p.wonBy).forEach(p => add('need', 'need.' + p.purpose, p.purpose, p.closest > 0 ? 'tried' : 'untried', 'submit_architecture', {}, t('api.edge.need', { name: p.name })));
-  /* the kept attempts of this season no fork has tried yet (#823): fork one at a year, one gene changed */
+  /* the kept attempts of this season no fork has tried yet (#823): fork one at a year, one gene changed. A closed
+     season's attempts are never listed here (no fork takes them); closedAttempts counts them, so an empty list of forks
+     says why, and list_ledger marks each (#1067) */
   (W.arch || []).filter(id => !forksOn(W, id).all.length).forEach(id => { const e = W.byId[id]; add('fork', 'fork.' + id, e.facts.g, 'untried', 'propose_fork', { on: id }, t('api.edge.fork', { by: e.by, years: e.facts.years })); });
   const all = kind ? E.filter(e => e.kind === kind) : E;
   const counts = Object.fromEntries(EDGE_KINDS.map(k => [k, Object.fromEntries(EDGE_STATES.map(s => [s, all.filter(e => e.kind === k && e.state === s).length]))]));
@@ -520,7 +561,7 @@ export function frontierOf(a = {}, W = settled()) {
      ledger's pull for the plan and the questions asked) */
   const shown = EDGE_KINDS.flatMap(k => all.filter(e => e.kind === k).sort((x, y) => EDGE_STATES.indexOf(x.state) - EDGE_STATES.indexOf(y.state)).slice(0, kind ? 40 : PER_KIND))
     .sort((x, y) => EDGE_STATES.indexOf(x.state) - EDGE_STATES.indexOf(y.state));
-  return { edges: shown, count: all.length, counts, kinds: EDGE_KINDS.slice(), how: t('api.edge.how'), note: t('api.untrusted') };
+  return { edges: shown, count: all.length, counts, kinds: EDGE_KINDS.slice(), season: seasonOut(W), closedAttempts: (W.archPast || []).length, how: t('api.edge.how'), note: t('api.untrusted') };
 }
 /* the agents' forks for the state a history reaches (after its first year, as in the lab): each one gene changed,
    worked out by the engine, with the history that takes it. They propose; whoever runs them decides */
@@ -551,6 +592,8 @@ export function proposeFork(a = {}) {
   const bad = whoOk(kind, ai); if (bad) return { ok: false, reason: bad };
   const P = typeof on === 'string' && W.byId[on];
   if (!P || !P.ok || P.kind !== 'try' || P.arch == null) return { ok: false, reason: refusal({ reason: 'forkOf' }), how: t('api.fork.how') };
+  /* a closed season's attempt is refused at once, in the ledger's own words, with the seasons (#1067) */
+  if (P.past || seasonState(Arch.seasonOf(P), W) === 'closed') return { ok: false, reason: refusal({ reason: 'forkSeason' }), season: seasonOut(W), how: t('api.fork.how') };
   const at = year == null ? P.arch.years.length : year;
   if (!Number.isInteger(at) || at < 1 || at > P.arch.years.length) return { ok: false, reason: t('api.fork.year', { n: P.arch.years.length }), how: t('api.fork.how') };
   if (!Arch.GENES.includes(gene) || !Arch.OPTIONS[gene].includes(option)) return { ok: false, reason: t('api.fork.gene'), how: t('api.fork.how') };

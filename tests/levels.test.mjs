@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { LEVELS, LEVEL_IDS, PARTS, PART_IDS, THINGS, THING_IDS, CELLS, SITUATIONS, NEAR, THING_AT, levelAddress } from '../src/data/levels.js';
 import { cellOf, moveLevel, climb, levelBySituation } from '../src/engines/levels.js';
 import { focusOf, addressOf, RUNGS, ROUTES } from '../src/engines/focus.js';
-import { whereOf, stepsOf, ENSEMBLE_AT, ensembleOf } from '../src/engines/way.js';
+import { whereOf, stepsOf, ENSEMBLE_AT, ENSEMBLE_ALL, ensembleOf } from '../src/engines/way.js';
 import { challengeOf } from '../src/v2/loop.js';
 import { WORLDS } from '../src/data/weave.js';
 import { readWords } from '../scripts/words.mjs';
@@ -65,7 +65,7 @@ test('every address in CELLS is a declared route of src/engines/focus.js, and re
     else if (v === 'fab') assert.ok(journey.includes(W.step) && !f.camera.level, a + ': no station of the line');
     else if (v === 'stack') assert.ok(RUNGS.includes(W.level), a + ': no rung');
     /* parts acting together draws its own level, many at a time: the same rung as the address says */
-    else if (v === 'together') assert.ok(ENSEMBLE_AT.includes(W.level) && a === '#/together/' + W.level && f.rung === W.level, a + ': not a level parts acting together draws');
+    else if (v === 'together') assert.ok(ENSEMBLE_ALL.includes(W.level) && a === '#/together/' + W.level && f.rung === W.level, a + ': not a level parts acting together draws');
     /* the level view draws its own cell, and only its own: the thing, the level and the part of the address */
     else if (v === 'level') { const [, thing, level, part] = a.slice(2).split('/'); assert.equal(CELLS[thing][level][part], a, a + ': drawn as another cell'); assert.equal(levelAddress(thing, level, part), a); }
     else assert.fail(a + ': a view this test does not check yet (' + v + ')');
@@ -137,8 +137,8 @@ test('by situation: what the visitor is doing opens one cell', () => {
 
 /* parts acting together is the Ensemble of the block and the atom (#1020, #849): every part, so the strip and its keys
    reach it from the dive and Your stack, and come back */
-test('the block\'s, the gate\'s and the atom\'s Ensemble is parts acting together, every part', () => {
-  assert.deepEqual(ENSEMBLE_AT.slice().sort(), ['atom', 'block', 'gate', 'switch']);
+test('the chip\'s, the block\'s, the gate\'s and the atom\'s Ensemble is parts acting together, every part', () => {
+  assert.deepEqual(ENSEMBLE_AT.slice().sort(), ['atom', 'block', 'chip', 'gate', 'switch']);
   /* the switch (#1022) is the transistor's row, whose Ensemble stays the level view's copies: p-bits are its neighbour */
   assert.equal(THING_AT.switch, 'transistor');
   assert.equal(cellOf('transistor', 'ensemble', 'looks').address, '#/level/transistor/ensemble/looks');
@@ -153,8 +153,8 @@ test('the block\'s, the gate\'s and the atom\'s Ensemble is parts acting togethe
     /* the door on the dive leads to the same cell */
     assert.equal(ensembleOf(whereOf('#/dive/' + x)), CELLS[x].ensemble.looks);
   }
-  /* the chip is not drawn many at a time yet: open, never filled with something near (the gate joined, #1021) */
-  for (const x of ['chip']) assert.ok(PART_IDS.every(p => cellOf(x, 'ensemble', p).open), x);
+  /* the chip joined (#1061): its cores sharing one job, every part */
+  assert.ok(PART_IDS.every(p => cellOf('chip', 'ensemble', p).address === '#/together/chip'));
 });
 
 test('a view near a level is real, and no cell of the grid', () => {
@@ -241,10 +241,10 @@ test('the strip on Your stack\'s rungs, and its steps over an open level to part
   assert.equal(S.keyTo('#/stack/block?lv=engineering.model', 1), '#/together/block?lv=ensemble.model');
   assert.equal(S.keyTo('#/together/atom?lv=ensemble.concept', -1), '#/stack/atom?lv=engineering.concept');
   assert.equal(S.keyTo('#/together/block?lv=ensemble.looks', 1), null, 'nothing above Ensemble');
-  /* the gate: over the open Exact to parts acting together (#1021); the chip: nothing above Your stack's rung yet,
-     nothing under the dive */
+  /* the gate: over the open Exact to parts acting together (#1021); the chip the same (#1061), and nothing under the
+     dive */
   assert.equal(S.keyTo('#/stack/gate?lv=engineering.looks', 1), '#/together/gate?lv=ensemble.looks');
-  assert.equal(S.keyTo('#/stack/chip?lv=engineering.looks', 1), null);
+  assert.equal(S.keyTo('#/stack/chip?lv=engineering.looks', 1), '#/together/chip?lv=ensemble.looks');
   assert.equal(S.keyTo('#/dive/chip?lv=intuition.looks', -1), null);
   for (const x of THING_IDS) for (const l of LEVEL_IDS) for (const p of PART_IDS) for (const d of [-1, 1]) {
     const c = S.stepTo({ thing: x, level: l, part: p }, d); if (!c) continue;
