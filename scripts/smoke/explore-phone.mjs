@@ -111,7 +111,7 @@ async function studioSteps(here) {
   await page.goto(base + 'index.html#/studio');
   const st = await page.waitForFunction(() => { if (!location.hash.startsWith('#/studio')) location.hash = '#/studio';
     const u = document.getElementById('studioui'), c = document.getElementById('studioCanvas'), d = u && u.querySelector('.dock .line');
-    return u && !u.hidden && c.dataset.level === 'chip' && d ? (d.textContent.trim() ? 'ok' : 'empty') : false; }, null, { timeout: 90000, polling: 1000 }).then(h => h.jsonValue(), () => null);
+    return u && !u.hidden && c.dataset.level === 'chip' && d ? (d.textContent.trim() ? 'ok' : 'empty') : false; }, null, { timeout: 90000, polling: 250 }).then(h => h.jsonValue(), () => null);
   if (st !== 'ok') problems.push(tag + ': ' + (st === 'empty' ? 'the studio\'s card stands empty' : 'the studio did not open on a phone'));
   if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) problems.push(tag + ': the studio scrolls sideways on a phone');
   await page.close();
@@ -131,10 +131,12 @@ async function carryByTouch(here) {
       return !!p && !!f && p.getBoundingClientRect().width > 0 && f.getBoundingClientRect().width > 0; }, null, { timeout: 60000, polling: 500 }).catch(() => {});
     return page.evaluate(() => { const r = (e, dy) => { const b = e && e.getBoundingClientRect(); return b && b.width ? { x: b.left + b.width / 2, y: b.top + b.height / 2 + dy } : null; };
       return { pin: r(document.querySelector('#mapLabels .pin3.here'), 0), fab: r(document.querySelector('#mapLabels .place3[data-place="fab"]'), 40) }; }); };
-  const drag = async (p, end) => { const pt = (x, y) => [{ x, y, id: 1 }];
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: pt(p.pin.x, p.pin.y) });
-    for (let k = 1; k <= 10; k++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: pt(p.pin.x + (p.fab.x - p.pin.x) * k / 10, p.pin.y + (p.fab.y - p.pin.y) * k / 10) });
-    await cdp.send('Input.dispatchTouchEvent', { type: end, touchPoints: [] }); };
+  /* the twelve touch events go out together (#1176), in order down the one CDP pipe; only the last is awaited */
+  const drag = async (p, end) => { const pt = (x, y) => [{ x, y, id: 1 }], send = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+    const moves = [send('touchStart', pt(p.pin.x, p.pin.y))];
+    for (let k = 1; k <= 10; k++) moves.push(send('touchMove', pt(p.pin.x + (p.fab.x - p.pin.x) * k / 10, p.pin.y + (p.fab.y - p.pin.y) * k / 10)));
+    moves.push(send(end, []));
+    await Promise.all(moves); };
   if (!(await at()).pin || await page.evaluate(() => getComputedStyle(document.querySelector('#mapLabels .pin3.here')).touchAction !== 'none')) problems.push(tag + ': the pin your chip stands at lets the browser take a touch on it');
   /* a cancelled touch over the factory: nothing is carried, nothing opens */
   { const p = await at(); if (p.pin && p.fab) await drag(p, 'touchCancel'); }
@@ -179,7 +181,7 @@ async function phoneViews(here, scheme) {
     await page.goto(base + 'index.html#/');
     for (const v of VIEWS) {
       await page.evaluate(h => { location.hash = h; }, v[0]);
-      const ok = await page.waitForFunction(look, [v[0], v[1], false], { timeout: 60000, polling: 1000 }).then(() => true, () => false);
+      const ok = await page.waitForFunction(look, [v[0], v[1], false], { timeout: 60000, polling: 250 }).then(() => true, () => false);
       if (!ok) { const why = await page.evaluate(look, [v[0], v[1], true]).catch(e => e.message); problems.push(tag + ': ' + v[0] + ' at 390 px (' + (scheme === 'light' ? 'day' : 'night') + '): ' + why); }
     }
     /* the pill out of the island is drawn over the picture: no name that shows sits under it (#1092) */
