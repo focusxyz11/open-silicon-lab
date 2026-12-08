@@ -182,6 +182,12 @@ async function phoneViews(here, scheme) {
       const ok = await page.waitForFunction(look, [v[0], v[1], false], { timeout: 60000, polling: 1000 }).then(() => true, () => false);
       if (!ok) { const why = await page.evaluate(look, [v[0], v[1], true]).catch(e => e.message); problems.push(tag + ': ' + v[0] + ' at 390 px (' + (scheme === 'light' ? 'day' : 'night') + '): ' + why); }
     }
+    /* the pill out of the island is drawn over the picture: no name that shows sits under it (#1092) */
+    await page.evaluate(() => { location.hash = '#/build'; });
+    const clear = await page.waitForFunction(() => { const h = document.querySelector('.homebtn'), ls = [...document.querySelectorAll('#mapLabels .lbl3')].filter(e => e.offsetParent && !e.classList.contains('hush') && e.style.opacity !== '0');
+      if (location.hash !== '#/build' || !h || !h.offsetParent || !ls.length) return false;
+      const a = h.getBoundingClientRect(); return !ls.some(e => { const b = e.getBoundingClientRect(); return Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2; }); }, null, { timeout: 60000, polling: 1000 }).then(() => true, () => false);
+    if (!clear) problems.push(tag + ' (' + scheme + '): a name on the island sits under the world-around pill at 390 px');
     await page.close();
   }
 }
