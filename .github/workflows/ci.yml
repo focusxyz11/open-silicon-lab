@@ -63,7 +63,7 @@ jobs:
             explore phone: explore-phone,flights,break,slow,stations
             motion: motion,joins,seams,blueprint
             labs and ways: labs,ways,machines
-            stack and cards: stack,qcard,studio
+            stack and cards: stack,qcard,studio,together
         run: |
           if [ "$EVENT" = pull_request ]; then git diff --name-only HEAD^1 HEAD; fi > changed.txt
           echo "Changed files: $(wc -l < changed.txt)"; cat changed.txt
