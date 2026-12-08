@@ -1,17 +1,19 @@
 name: AI · check facts and sources
 
-# Monthly: recheck the numbers in src/data/facts.json against their sources (web search). Proposes only.
+# Monthly: recheck the oldest numbers in src/data/facts.json against their sources, one Batch API request a fact
+# (half price). The one fact check: the frontier sweep only looks for new results. Proposes only.
 # Runs scripts/ai/facts.mjs, which calls Claude through the plain Messages API with ANTHROPIC_API_KEY (covered by the
 # owner's monthly API credit; the Claude Code Action is not, #998). Never merges, never edits .github/.
 on:
   schedule:
-    - cron: '23 14 2 * *'   # the 2nd of each month
+    - cron: '23 14 20 * *'   # the 20th of each month, before the evening's frontier sweep on the 25th
   workflow_dispatch:
 
 permissions:
   contents: write
   pull-requests: write
   issues: write
+  actions: write   # starts the CI of the pull request it opens
 
 jobs:
   run:
