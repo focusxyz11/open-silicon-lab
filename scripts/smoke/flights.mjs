@@ -185,4 +185,30 @@ export default async function run() {
       return location.hash === '#/place/datacentre' && !!document.querySelector('#sheet:not([hidden]) .player[data-ch="quantize"]'); }, null, { timeout: 150000, polling: 2000 })
       .catch(() => problems.push(tg + ': quantize, tapped in the data centre\'s panel, no longer plays in the panel'));
     await page.close(); }
+  await cardApart();
+}
+
+/* "Start with a question" never lies under the side panel (#1101, #1102, #1104-#1107: the check after deploy once shot one
+   page reused for every address, so the card of the island showed under the panel of the page before; fixed by #1054):
+   from a challenge's page, at 1280 px, dark and light, the way back to the island leaves the card clear of the panel
+   (hidden, or apart), and an address that names no challenge opens the island with the card and no panel */
+async function cardApart() {
+  const { browser3d, base, problems } = S;
+  for (const scheme of ['dark', 'light']) {
+    const tag = 'flights: the intro card and the panel ' + scheme, page = await browser3d.newPage({ viewport: { width: 1280, height: 820 }, colorScheme: scheme, reducedMotion: 'reduce' });
+    S.at = tag; page.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await page.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } });
+    await page.goto(base + 'index.html#/do/token-energy');
+    await page.waitForFunction(() => { const s = document.querySelector('#placeui'); return !!s && !s.hidden && s.getBoundingClientRect().width > 100; }, null, { timeout: 60000, polling: 500 })
+      .catch(() => problems.push(tag + ': the challenge\'s panel does not open'));
+    /* the card and the panel, whatever is on the page: never overlapping boxes while both are drawn */
+    const apart = () => { const vis = e => { const r = e && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden' && !e.hidden && e.getBoundingClientRect(); return r && r.width > 0 ? r : null; };
+      const h = vis(document.querySelector('#hero')), ps = [...document.querySelectorAll('#sheet, #placeui')].map(vis).filter(Boolean);
+      return !h || ps.every(p => h.right <= p.left + 0.5 || p.right <= h.left + 0.5 || h.bottom <= p.top + 0.5 || p.bottom <= h.top + 0.5); };
+    for (const hash of ['#/do/token-energy', '#/island', '#/do/token-energy', '#/do/no-such-challenge']) {
+      const ok = await page.waitForFunction(([hs, f]) => { if (location.hash !== hs) location.hash = hs; return location.hash === hs && new Function('return (' + f + ')()')(); }, [hash, apart.toString()], { timeout: 30000, polling: 500 }).then(() => true, () => false);
+      if (!ok) problems.push(tag + ': at ' + hash + ' the intro card lies under the panel');
+    }
+    await page.close();
+  }
 }
