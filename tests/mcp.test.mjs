@@ -441,3 +441,44 @@ test('every propose and submit tool lists the authorship keys in its schema, and
     }
   } finally { S.stop(); }
 });
+
+/* a clocked design is checked beyond the lab's test patterns (#1066): the hold patterns its job's rule gives and every
+   break the ledger keeps for its job, replayed; right means all three, and the test patterns' own verdict stays */
+test('check_design: a counter that counts while paused is not right, though the test patterns pass it; the breaks are replayed (#1066)', async () => {
+  const PAUSED = 'reg q0 = q0 ^ en;\nreg q1 = q1 ^ (q0 & en);\nreg q2 = q2 ^ (q1 & q0);';
+  const S = server();
+  try {
+    const bad = (await S.tool('check_design', { job: 'count', code: PAUSED })).structuredContent;
+    assert.equal(bad.right, false); assert.equal(bad.rightOnTestSet, true); assert.equal(bad.wrong, 0); assert.equal(bad.test.faultsCaught, '100%');
+    assert.equal(bad.test.note, EN['api.test.note']);
+    assert.ok(bad.holdPatterns.cases > 0 && bad.holdPatterns.wrong > 0);
+    assert.ok(bad.holdPatterns.firstWrong.tick >= 5 && bad.holdPatterns.firstWrong.ticks.length >= bad.holdPatterns.firstWrong.tick);
+    assert.ok(bad.why.includes(EN['api.hold.bad']));
+    const good = (await S.tool('check_design', { job: 'count', code: solutionOf('count') })).structuredContent;
+    assert.equal(good.right, true); assert.equal(good.holdPatterns.wrong, 0); assert.equal(good.holdPatterns.firstWrong, null); assert.equal(good.why, undefined);
+    assert.ok(good.breaksReplayed.every(b => b.survived));
+    /* every break the ledger keeps for the job's pieces is replayed, by its id */
+    const kept = (settled().cases.timer || []).map(c => c.by);
+    assert.deepEqual(bad.breaksReplayed.map(b => b.id), kept); assert.deepEqual(good.breaksReplayed.map(b => b.id), kept);
+    const regbit = (await S.tool('check_design', { job: 'regbit', code: solutionOf('regbit') })).structuredContent;
+    assert.equal(regbit.right, true); assert.ok(regbit.holdPatterns.cases > 0);
+    const vote = (await S.tool('check_design', { job: 'vote', code: 'y = (a & b) | (b & c) | (a & c);' })).structuredContent;
+    assert.equal(vote.holdPatterns, undefined, 'a job with no clock has no hold patterns'); assert.equal(vote.breaksReplayed, undefined);
+    const no = (await S.tool('propose_design', { need: 'timer', code: PAUSED, kind: 'ai', ai: 'A test agent.' })).structuredContent;
+    assert.equal(no.ok, false); assert.equal(no.reason, EN['api.notRight']); assert.equal(no.check.right, false);
+  } finally { S.stop(); }
+  /* a break kept in the ledger is replayed: without it the paused counter still fails its hold patterns; with it, the
+     break is listed as not survived. Fixtures in memory only */
+  const BASE = collect();
+  try {
+    useLedger(BASE.filter(e => e.kind !== 'break'));
+    const none = API.checkDesign({ job: 'count', code: PAUSED });
+    assert.deepEqual(none.breaksReplayed, []); assert.equal(none.right, false);
+    const ada = draft({ kind: 'break', of: '2026-11-12-design-studio-agent-counter', by: 'Ada', made: 'person', ai: '', case: [{ en: 1 }, { en: 1 }, { en: 1 }, { en: 0 }, { en: 0 }] }, 'ada agent counter', '2026-11-20');
+    useLedger(BASE.filter(e => e.kind !== 'break').concat([ada]));
+    const one = API.checkDesign({ job: 'count', code: PAUSED });
+    assert.deepEqual(one.breaksReplayed.map(b => [b.id, b.by, b.survived]), [[ada.id, 'Ada', false]]); assert.equal(one.breaksReplayed[0].wrongAtTick, 5);
+    assert.ok(one.why.includes(EN['api.breaks.bad'].replace('{n}', '1')));
+    assert.deepEqual(API.checkDesign({ job: 'count', code: solutionOf('count') }).breaksReplayed.map(b => b.survived), [true]);
+  } finally { useLedger(BASE); }
+});
