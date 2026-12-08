@@ -110,5 +110,6 @@
  "page.map.more": "{n} de plus ici : des défis à jouer et des questions pas encore rencontrées",
  "page.map.moreK": "encore ici",
  "page.map.sure": "Quelle certitude",
- "page.map.sureK": "Le plus que le labo fait dans chaque case :"
+ "page.map.sureK": "Le plus que le labo fait dans chaque case :",
+ "machines.ui.together": "Ses blocs peuvent-ils agir comme un seul, une équipe au service d’une prothèse auditive ?"
 }

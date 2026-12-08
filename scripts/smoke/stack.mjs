@@ -397,6 +397,7 @@ export default async function run() {
   await mapOfTheFuture();
   await callFirst();
   await levelStrip();
+  await togetherDoors();
 }
 
 /* hold means carry (#579): from the first page's last block, holding its picture carries the square into your stack with
@@ -1133,4 +1134,39 @@ async function levelStrip() {
     else if (out.bad.length) problems.push(tag + ': on the switch rung, ' + out.bad.join(', '));
     await lp.close();
   }
+}
+
+/* Your stack leads to parts acting together (#1128, #1129): the mind to #/together/mind, the field to #/together/world, each
+   followed (the door sits in the card's Read more, so it is followed by its link) and the way back lands where it came from;
+   and on the time lens the line that many chips share the work shows exactly when the machine's step is shorter than the chip's */
+async function togetherDoors() {
+  const { browser3d, base, problems } = S;
+  for (const [w, h, scheme] of [[1280, 820, 'dark'], [390, 844, 'light']]) {
+    for (const [from, to] of [['mind', 'mind'], ['field', 'world']]) {
+      const tag = 'stack door ' + from + ' ' + w, lp = await browser3d.newPage({ viewport: { width: w, height: h }, colorScheme: scheme, reducedMotion: 'reduce' });
+      lp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+      await lp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-stack'); localStorage.removeItem('osl-lang'); } catch (e) { /* no storage */ } });
+      await lp.goto(base + 'index.html#/stack/' + from);
+      await lp.waitForFunction(([to]) => { const v = window.__stack, a = document.querySelector('#stackv .skframe .dock a[data-skdoor]');
+        if (!v || v.busy() || !a || a.getAttribute('href') !== '#/together/' + to || a.textContent.trim().length < 12) return false; a.click(); return true; }, [to], { timeout: 60000, polling: 1000 })
+        .catch(() => problems.push(tag + ': #/stack/' + from + ' offers no door (a question) to #/together/' + to));
+      /* the way back: the view's own link where it goes to the stack (the mind's), else the browser's back (the world's goes to #/machines, #1064) */
+      await lp.waitForFunction(([to, from]) => { if (location.hash.startsWith('#/together/' + to)) { const b = document.querySelector('#tgv .tgways a.btn[href="#/stack/' + from + '"]'); if (b && b.offsetParent) b.click(); else if (document.querySelector('#tgv .tgways') && !window.__skBack) { window.__skBack = 1; history.back(); } return false; }
+        return location.hash.startsWith('#/stack/' + from); }, [to, from], { timeout: 60000, polling: 1000 })
+        .catch(() => problems.push(tag + ': the door does not open parts acting together at the ' + to + ', or its way back does not land on #/stack/' + from));
+      await lp.close();
+    }
+  }
+  const tag = 'stack time lens line', tp = await browser3d.newPage({ viewport: { width: 1280, height: 820 }, colorScheme: 'dark', reducedMotion: 'reduce' });
+  tp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+  await tp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-stack'); localStorage.removeItem('osl-lang'); } catch (e) { /* no storage */ } });
+  await tp.goto(base + 'index.html#/stack');
+  /* one big core: the machine steps no faster than its chip, no line; the next size up (two or more chips): the line, once, as the lens turns on */
+  for (const [ui, shows] of [[0, false], [1, true]]) {
+    await tp.waitForFunction(([ui, shows]) => { const v = window.__stack; if (!v || v.busy() || v.view.level !== 'stack') return false;
+      v.setLens(null); v.setFine('ui', ui); const P0 = v.timeShare(); v.setLens({ rung: 'mind', id: 'time' }); const P = v.paintNow(), say = document.querySelector('#stackv .sk-say').textContent;
+      return !!P && P0 === shows && (shows ? /share the work/.test(say) && P.machine.s < P.chip.s : !/share the work/.test(say) && P.machine.s >= P.chip.s); }, [ui, shows], { timeout: 60000, polling: 1000 })
+      .catch(() => problems.push(tag + ': the line that many chips share the work ' + (shows ? 'does not show' : 'shows') + ' on the time lens when the machine\'s step is ' + (shows ? 'shorter' : 'not shorter') + ' than the chip\'s'));
+  }
+  await tp.close();
 }
