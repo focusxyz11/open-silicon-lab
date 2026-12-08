@@ -20,7 +20,7 @@ const { chromium } = require('playwright');
 import { S } from './smoke/shared.mjs';
 import { localFonts } from './smoke/fonts.mjs';
 const NAMES = ['old', 'home', 'blueprint', 'stations', 'explore-desktop', 'explore-phone', 'joins', 'break', 'slow', 'motion', 'seams', 'labs', 'search',
-  'ways', 'frame', 'flights', 'machines', 'stack', 'studio', 'qcard'];
+  'ways', 'frame', 'flights', 'machines', 'stack', 'studio', 'qcard', 'together'];
 const RUN = Object.fromEntries(await Promise.all(NAMES.map(n => import('./smoke/' + n + '.mjs').then(m => [n, m]))));
 const SECTIONS = NAMES.map(n => [n, RUN[n].about]);
 const argv = process.argv.slice(2);

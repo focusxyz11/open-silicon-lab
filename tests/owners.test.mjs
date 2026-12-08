@@ -91,8 +91,8 @@ test('the words lane holds no file the site runs', () => {
   for (const f of FILES.filter(f => /\.(m?js|css|html)$/.test(f))) assert.ok(!WORDS.some(p => matches(p, f)) || f.startsWith('tests/') || f.startsWith('scripts/ai/') || TOOLS.includes(f), f + ' is in the words lane'); // scripts/ai/: the AI jobs on GitHub Actions, never loaded by a page
 });
 
-test('the together view and its engines plan the ways lane, never core (#1094)', () => {
-  const v = { lane: 'view', sections: ['ways'], why: 'only the files of ways' };
+test('the together view and its engines plan the together lane, never core (#1094; its own section since 8 December 2026)', () => {
+  const v = { lane: 'view', sections: ['together'], why: 'only the files of together' };
   assert.deepEqual(plan(['src/v2/together/view.js', 'src/v2/together/model.js', 'src/v2/together/portal.js']), v);
   assert.deepEqual(plan(['src/engines/together-machine.js', 'src/engines/together-chip.js', 'src/engines/together-world.js']), v);
   assert.deepEqual(plan(['src/styles/together.css', 'src/i18n/fr/together.json', 'tests/together-view.test.mjs']), v);
