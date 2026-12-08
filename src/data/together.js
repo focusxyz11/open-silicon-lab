@@ -15,7 +15,8 @@
    view's glue read LEVEL_IDS here too, so a level added here opens before it is added there (#1021). The switch
    (#1022) sits between the gate and the atom, as in the dive. The machine (#1062) stands above the dive: a rung of
    Your stack with no depth of the dive (way.js ENSEMBLE_ABOVE), so it comes first and its `back` is the machines'
-   view, not a depth (every other level goes back to the dive at itself).
+   view, not a depth (every other level goes back to the dive at itself), and the rungs above it go back to their own
+   rung of Your stack: the world to its field (#/stack/field, #1138), the mind to its mind (#/stack/mind).
 
    The world (#1064) and the mind (#1063) stand above the machine, in the rungs' order (way.js ENSEMBLE_ABOVE).
 
@@ -42,7 +43,7 @@ export const LEVELS = {
     terms: {},
     start: { tries: 32, rule: 'all', exchange: 0, rounds: 1 },
     lab: null,
-    back: '#/machines',
+    back: '#/stack/field',
     challenge: { at: ['tries'], higher: true }
   },
   /* small models and a big one answering together (#1063, src/engines/together-mind.js): k small models and the budget's
