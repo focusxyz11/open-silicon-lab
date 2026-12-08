@@ -426,4 +426,57 @@ export default async function run() {
         .catch(() => problems.push(tag + ': #/together/' + lv + ' on a phone scrolls sideways, or does not reach its credited win'));
     }
     await pp.close(); }
+  /* parts acting together at the mind (#1063): above the dive, reached from the view's levels: fifteen small models and the
+     big one, a fan of 100 streams of questions (the energy a right answer against the big model alone's), and the energy
+     and right answers so far together; it opens at a vote of fifteen of the largest small models, which the engine judges
+     fewer right for more energy; sending up, the smallest models and three quarters agreeing beats the field's best */
+  S.at = 'ways together mind'; { const tag = 'ways together mind', np = await browser3d.newPage({ viewport: { width: 1280, height: 820 } });
+    np.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await np.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-tg-mind-best'); } catch (e) { /* no storage */ } });
+    await np.goto(base + 'index.html#/together/block');
+    await np.waitForFunction(() => { const a = document.querySelector('#tgv .tglevels a[href="#/together/mind"]'); if (a && location.hash !== '#/together/mind') a.click();
+      const v = document.getElementById('tgv'); return location.hash === '#/together/mind' && !!v && !v.hidden && v.dataset.level === 'mind' && v.querySelectorAll('.tgmindsvg .tgmd:not(.big)').length === 15 && !!v.querySelector('.tgmindsvg .tgmd.big') &&
+        v.querySelectorAll('.tgmeters .tgmeter').length === 4 && v.querySelectorAll('.tgfansvg .tgh path').length === 100 && !!v.querySelector('.tgch .tgchv.v-worse'); }, null, { timeout: 120000, polling: 1500 })
+      .catch(() => problems.push(tag + ': the view\'s levels do not open #/together/mind with fifteen small models and the big one, the energy and right answers so far, a fan of 100, and the engine\'s verdict that the opening vote gets fewer right'));
+    await np.waitForFunction(() => { for (const [k, o] of [['org', 'cascade'], ['small', '1000000000'], ['agree', '0.75']]) { const b = document.querySelector('#tgv button[data-tgk="' + k + '"][data-tgo="' + o + '"]'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); }
+      const v = document.getElementById('tgv'); return v.querySelectorAll('.tgfansvg .tgh path').length === 100 && !!v.querySelector('.tgch .tgchv.v-beats') && !!v.querySelector('.tgch .tgwin'); }, null, { timeout: 120000, polling: 1500 })
+      .catch(() => problems.push(tag + ': sending up, the smallest models and three quarters agreeing does not beat the field\'s best at the mind, or is not credited'));
+    if (await np.evaluate(() => !!document.querySelector('a.tgdoor:not([hidden])'))) problems.push(tag + ': the mind shows a door from the dive, which it has no depth of');
+    await np.close(); }
+
+  /* parts acting together at the world (#1064): by its address, the kinds of computer in lanes with the field's tries and
+     yours, a fan of 100 histories of the furthest new kind's share of the market; it opens at today's habit, which keeps no
+     new kind alive; stepping twenty tries onto p-bits and twelve onto superconducting logic beats the field's best */
+  S.at = 'ways together world'; { const tag = 'ways together world', wp = await browser3d.newPage({ viewport: { width: 1280, height: 820 } });
+    wp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await wp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-tg-world-best'); } catch (e) { /* no storage */ } });
+    await wp.goto(base + 'index.html#/together/world');
+    await wp.waitForFunction(() => { if (location.hash !== '#/together/world') location.hash = '#/together/world';
+      const v = document.getElementById('tgv'), m = /^(\d+) of 100/.exec((v && v.querySelector('.tgbig') || {}).textContent || '');
+      return !!v && !v.hidden && v.dataset.level === 'world' && v.querySelectorAll('.tgworld .tgwl').length === 7 && v.querySelectorAll('.tgworld button[data-tgstep]').length === 12 &&
+        v.querySelectorAll('.tgfansvg .tgh path').length === 100 && !!m && +m[1] === 0 && !!v.querySelector('.tgch .tgchv.v-loses'); }, null, { timeout: 120000, polling: 1500 })
+      .catch(() => problems.push(tag + ': #/together/world does not draw seven kinds of computer with their steps, a fan of 100 histories, how often (0 of 100 for today\'s habit) and the engine\'s verdict that it adds nothing'));
+    await wp.waitForFunction(() => { const v = document.getElementById('tgv');
+      for (const [c, n] of [['pbit', 20], ['superconducting', 12]]) { const l = v.querySelector('.tgwl[data-c="' + c + '"]'); if (l && +l.dataset.plan < n) { const b = l.querySelector('button[data-tgd="1"]'); if (b) b.click(); return false; } }
+      return v.querySelectorAll('.tgfansvg .tgh path').length === 100 && !!v.querySelector('.tgwl.alive') && !!v.querySelector('.tgch .tgchv.v-beats') && !!v.querySelector('.tgch .tgwin'); }, null, { timeout: 150000, polling: 1500 })
+      .catch(() => problems.push(tag + ': twenty tries on p-bits and twelve on superconducting logic do not beat the field\'s best at the world, or are not credited'));
+    await wp.close(); }
+
+  /* the mind and the world on a phone (docs/PHONE.md): one column, no sideways scroll, the same credited win */
+  S.at = 'ways together above phone'; { const tag = 'ways together above phone', pp = await browser3d.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    pp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await pp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-tg-mind-best'); localStorage.removeItem('osl-tg-world-best'); } catch (e) { /* no storage */ } });
+    await pp.goto(base + 'index.html#/together/mind');
+    await pp.waitForFunction(() => { if (location.hash !== '#/together/mind') location.hash = '#/together/mind';
+      const v = document.getElementById('tgv'); if (!v || v.hidden || v.dataset.level !== 'mind' || v.querySelectorAll('.tgfansvg .tgh path').length !== 100) return false;
+      for (const [k, o] of [['org', 'cascade'], ['small', '1000000000'], ['agree', '0.75']]) { const b = v.querySelector('button[data-tgk="' + k + '"][data-tgo="' + o + '"]'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); }
+      return !!v.querySelector('.tgch .tgwin') && document.documentElement.scrollWidth <= innerWidth + 1 && v.scrollWidth <= v.clientWidth + 1; }, null, { timeout: 150000, polling: 2000 })
+      .catch(() => problems.push(tag + ': #/together/mind on a phone scrolls sideways, or does not reach its credited win'));
+    await pp.goto(base + 'index.html#/together/world');
+    await pp.waitForFunction(() => { if (location.hash !== '#/together/world') location.hash = '#/together/world';
+      const v = document.getElementById('tgv'); if (!v || v.hidden || v.dataset.level !== 'world' || v.querySelectorAll('.tgfansvg .tgh path').length !== 100) return false;
+      for (const [c, n] of [['pbit', 20], ['superconducting', 12]]) { const l = v.querySelector('.tgwl[data-c="' + c + '"]'); if (l && +l.dataset.plan < n) { const b = l.querySelector('button[data-tgd="1"]'); if (b) b.click(); return false; } }
+      return !!v.querySelector('.tgch .tgwin') && document.documentElement.scrollWidth <= innerWidth + 1 && v.scrollWidth <= v.clientWidth + 1; }, null, { timeout: 150000, polling: 2000 })
+      .catch(() => problems.push(tag + ': #/together/world on a phone scrolls sideways, or does not reach its credited win'));
+    await pp.close(); }
 }

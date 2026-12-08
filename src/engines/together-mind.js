@@ -140,23 +140,25 @@ const questionRng = seed => rng(Math.imul(seed, 2246822519) + 7919);
 const answerOf = (c, d, u, w) => (u < chance(c, d) ? 0 : 1 + Math.floor(w * (OPTIONS - 1)));   // 0 is the right choice
 
 /* one question, answered by the organization: { answer, small (how many small models ran), big (0 or 1), up (asked the
-   big one), bigAnswer (the big model's answer on its own coins, the bar) } */
+   big one), bigAnswer (the big model's answer on its own coins, the bar), hard (a hard question), answers and copied (each
+   small model's answer in the order asked, and whether it copied the answers before it: the view's picture, #1063) } */
 function ask(d, x, capS, capB) {
   const q = x[0] < d.hard ? EASY_TOP + x[1] * (1 - EASY_TOP) : x[1] * EASY_TOP;
   const bigAnswer = answerOf(capB, q, x[2], x[3]);
-  if (d.org === 'alone') return { answer: bigAnswer, small: 0, big: 1, up: false, bigAnswer };
+  const hard = x[0] < d.hard, answers = [], copied = [];
+  if (d.org === 'alone') return { answer: bigAnswer, small: 0, big: 1, up: false, bigAnswer, hard, answers, copied };
   const n = need(d), tally = new Array(OPTIONS).fill(0);
   let lead = -1, ran = 0;
   for (let i = 0; i < d.k; i++) {
-    const u = x[4 + 3 * i], w = x[5 + 3 * i], h = x[6 + 3 * i];
-    const a = i > 0 && h < d.exchange ? lead : answerOf(capS, q, u, w);
-    tally[a]++; ran++;
+    const u = x[4 + 3 * i], w = x[5 + 3 * i], h = x[6 + 3 * i], copy = i > 0 && h < d.exchange;
+    const a = copy ? lead : answerOf(capS, q, u, w);
+    tally[a]++; ran++; answers.push(a); copied.push(copy);
     if (lead < 0 || tally[a] > tally[lead]) lead = a;
-    if (tally[lead] >= n) return { answer: lead, small: ran, big: 0, up: false, bigAnswer };
+    if (tally[lead] >= n) return { answer: lead, small: ran, big: 0, up: false, bigAnswer, hard, answers, copied };
     if (d.org === 'cascade' && tally[lead] + (d.k - ran) < n) break;
   }
-  if (d.org === 'cascade') return { answer: bigAnswer, small: ran, big: 1, up: true, bigAnswer };
-  return { answer: lead, small: ran, big: 0, up: false, bigAnswer };
+  if (d.org === 'cascade') return { answer: bigAnswer, small: ran, big: 1, up: true, bigAnswer, hard, answers, copied };
+  return { answer: lead, small: ran, big: 0, up: false, bigAnswer, hard, answers, copied };
 }
 
 /* the history in together.js's form: a period is a question */

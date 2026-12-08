@@ -187,10 +187,11 @@ export function alongStep(where, dir) {
 /* out and up from the dive's chip, onto your stack: its machine (then its mind, docs/PATH.md) */
 export const riseOf = W => (W && W.view === 'dive' && W.level === 'chip' && W.stage === 'use' ? '#/stack/machine' : null);
 /* Parts acting together (#849, docs/TOGETHER.md): the dive's levels it draws (from the top: the chip joined, #1061), the
-   portal to it and back; ENSEMBLE_ABOVE the rungs above the dive it draws (the machine, #1062), reached from the view's
+   portal to it and back; ENSEMBLE_ABOVE the rungs above the dive it draws (the world, #1064; the mind, #1063; the
+   machine, #1062: in the rungs' order), reached from the view's
    own levels, with no door and no dive to go back to; ENSEMBLE_ALL every level it draws, in the order of the rungs */
 export const ENSEMBLE_AT = ['chip', 'block', 'gate', 'switch', 'atom'];
-export const ENSEMBLE_ABOVE = ['machine'];
+export const ENSEMBLE_ABOVE = ['world', 'mind', 'machine'];
 export const ENSEMBLE_ALL = [...ENSEMBLE_ABOVE, ...ENSEMBLE_AT];
 export const ensembleOf = W => (W && W.view === 'dive' && W.stage === 'use' && ENSEMBLE_AT.includes(W.level) ? '#/together/' + W.level : null);
 export const diveOfEnsemble = W => (W && W.view === 'together' && ENSEMBLE_AT.includes(W.level) ? '#/dive/' + W.level : null);
