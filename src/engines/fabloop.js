@@ -24,6 +24,7 @@ import { LOOP_STEPS } from './fabline.js';
 import { dieAt, NODES as WAFER_NODES } from './stations.js';
 import { defectsOf, SIDES, START as CHIP0 } from './chip.js';
 import { line as fabLine, summary, capacity } from './fab.js';
+import { ROUTES } from './litho.js';
 
 export const STEPS_PER_LOOP = LOOP_STEPS.length;
 const clamp01 = v => Math.min(1, Math.max(0, +v || 0));
@@ -55,12 +56,30 @@ export const nodeOf = id => NODES.find(n => n.id === id) || NODES[1];
    model, another fidelity). The die's side is one of the chip engine's (chip.js SIDES); the specks a cm² are today's
    line's (chip.js defectsOf at its starting generation); the line's pace is the wafers a day your line puts out
    (src/engines/fab.js summary) against today's line for the same chip (as built, EUV, PACE0_LOAD full), so a fuller
-   or wider line carries the fab's fixed costs over more wafers (a tool more is counted free: the die model has no
-   price for tools). The cost is said against today's line (×) and in dollars at a 5 nm wafer's price (stations.js
-   NODES, wafer-price), as the Test station says it.
-   goodDie(sum, sum0, size)   { side (mm), area (cm²), specks, dies, yield, pace, cost (wafers), ratio, usd }
-   dieCurve(L, layers, size, points)   the cost of a good die and the days a layer takes as the line fills: [{ load,
-                              ratio, daysPerLayer }] */
+   or wider line carries the fab's fixed costs over more wafers. The cost is said against today's line (×) and in
+   dollars at a 5 nm wafer's price (stations.js NODES, wafer-price), as the Test station says it.
+   goodDie(sum, sum0, size)   { side (mm), area (cm²), specks, dies, yield, pace, cost (wafers), ratio, usd }: the chip
+                              engine's die, where a tool more is counted free (the Test station's, kept as it is)
+
+   Tools cost something (#1060): a tool has a price (TOOLS, millions, each from its fact; read at its midpoint), and the
+   fab's fixed share of a wafer's cost (the chip engine's FIXED, the tools' money paid off over their life among it)
+   scales with the line's tool money against today's line:
+       wafer = 1 − FIXED + FIXED × (toolCost ÷ toolCost of today's line) ÷ pace
+   So today's line stays ×1 exactly; a tool more raises the money by its price and the pace only if it moves the wall,
+   and past the wall it is money for nothing. The utilisation is how full you run the line (the load dial), the life is
+   the chip engine's (inside FIXED); neither is a price per wafer, so tools are shown as a share and a ratio only.
+   TOOLS            { group: { usd: [lo, hi] (millions), facts, guess? } }; the scanner's price by how the finest layers
+                    print (litho.js ROUTES: single for EUV, high for High-NA; DUV immersion its own fact); a group with
+                    no published price is priced as a deposition tool is, a guess (guess: true, said in the words)
+   toolCost(L)      the line's tool money, millions
+   toolDie(L, sum, sum0, size)   goodDie's die with the tools' money: + { wafer, toolShare (the fixed share of a wafer's
+                    cost, which the tools' money scales), money (× today's line's tool money) }
+   bindingTool(L, sum, layers)   the group that binds the cost: the wall when a tool more there lowers the cost of a good die,
+                    else the group whose last tool buys least (the dearest past the wall)
+   toolsBar(layers) the field's best: today's tools on any route at any load, every layer in a day and a half
+   toolsPass(sum, die, bar)   the challenge's judge: every layer in a day and a half and a good die cheaper than the bar
+   dieCurve(L, layers, size, points)   the cost of a good die (tools counted) and the days a layer takes as the line
+                    fills: [{ load, ratio, daysPerLayer }] */
 export const PACE0_LOAD = 0.85;
 export const DIE_SIZES = SIDES.map((_, i) => i);
 export const DIE_START = CHIP0.size;
@@ -71,8 +90,48 @@ export function goodDie(sum, sum0, size = DIE_START) {
   const pace = sum0 && sum0.outWafers > 0 ? sum.outWafers / sum0.outWafers : 1, d = dieAt(area, SPECKS, pace), d0 = dieAt(area, SPECKS, 1);
   return { side, area, specks: SPECKS, dies: d.dies, yield: d.yield, pace, cost: d.cost, ratio: d.cost / d0.cost, usd: d.cost * WAFER_NODES[0].usd[0], fact: 'wafer-price' };
 }
+/* ---- tools cost something (#1060) ---- */
+/* the chip engine's fixed share of a wafer's cost, read back from its die model (chip.js keeps FIXED its own) */
+export const FIXED = dieAt(1, 0, 0.5).wafer - 1;
+const mid = r => (r[0] + r[1]) / 2;
+const GUESS = { usd: [2, 12], facts: ['fab-depo-price'], guess: true };
+export const TOOLS = {
+  depo: { usd: [4, 12], facts: ['fab-depo-price'] },
+  litho: { euv: { usd: ROUTES.find(r => r.id === 'single').tool.slice(), facts: ['litho-na-specs'] }, highna: { usd: ROUTES.find(r => r.id === 'high').tool.slice(), facts: ['litho-na-specs', 'high-na-price'] },
+    duv: { usd: [79, 79], facts: ['duv-immersion-price'] } },
+  etch: GUESS, clean: GUESS, implant: GUESS, anneal: GUESS, cmp: GUESS, metro: GUESS
+};
+export const toolPrice = (id, print = 'euv') => { const T = id === 'litho' ? TOOLS.litho[print] || TOOLS.litho.euv : TOOLS[id]; return T ? mid(T.usd) : 0; };
+export const toolCost = L => L.reduce((s, g) => s + g.tools * toolPrice(g.id, L.print), 0);
+export const TODAY_PRINT = 'euv';
+const COST0 = toolCost(fabLine({}, { print: TODAY_PRINT }));
+export const DAYS_LIMIT = 1.5;
+export function toolDie(L, sum, sum0, size = DIE_START) {
+  const d = goodDie(sum, sum0, size), money = toolCost(L) / COST0, fixed = FIXED * money / Math.max(d.pace, 1e-9), wafer = 1 - FIXED + fixed;
+  const d0 = dieAt(d.area, SPECKS, 1), good = d.dies * d.yield, cost = good > 0 ? wafer / good : Infinity;
+  return Object.assign({}, d, { wafer, money, toolShare: fixed / wafer, cost, ratio: cost / d0.cost, usd: cost * WAFER_NODES[0].usd[0] });
+}
+/* the line with one tool more (or fewer) at a group */
+const withTool = (L, id, k = 1) => fabLine(Object.fromEntries(L.map(g => [g.id, g.id === id ? g.tools + k : g.tools])), { print: L.print });
+export function bindingTool(L, sum, layers, size = DIE_START) {
+  const s0 = today(layers), load = sum.load, r = M => toolDie(M, summary(M, layers, load * capacity(M, layers)), s0, size).ratio, here = r(L);
+  /* the wall binds while a tool more there makes a good die cheaper */
+  if (r(withTool(L, sum.bottleneck)) < here - 1e-12) return sum.bottleneck;
+  /* else the group whose last tool buys least: taking it away saves the most */
+  let best = null;
+  for (const g of L) if (g.tools > 1) { const v = here - r(withTool(L, g.id, -1)); if (!best || v > best.v + 1e-12) best = { id: g.id, v }; }
+  return best ? best.id : sum.bottleneck;
+}
+const LOADS = Array.from({ length: 69 }, (_, i) => 0.3 + i * 0.01);
+export function toolsBar(layers, size = DIE_START) {
+  const s0 = today(layers); let bar = Infinity;
+  for (const print of ['duv', 'euv', 'highna']) { const L = fabLine({}, { print }), c = capacity(L, layers);
+    for (const load of LOADS) { const s = summary(L, layers, load * c); if (s.daysPerLayer <= DAYS_LIMIT) bar = Math.min(bar, toolDie(L, s, s0, size).ratio); } }
+  return bar;
+}
+export const toolsPass = (sum, die, bar) => Number.isFinite(sum.daysPerLayer) && sum.daysPerLayer <= DAYS_LIMIT && die.ratio < bar - 1e-9;
 export function dieCurve(L, layers, size = DIE_START, points = 40, maxLoad = 0.98) {
   const cap = capacity(L, layers), s0 = today(layers), out = [];
-  for (let i = 1; i <= points; i++) { const load = maxLoad * i / points, s = summary(L, layers, load * cap); out.push({ load, ratio: goodDie(s, s0, size).ratio, daysPerLayer: s.daysPerLayer }); }
+  for (let i = 1; i <= points; i++) { const load = maxLoad * i / points, s = summary(L, layers, load * cap); out.push({ load, ratio: toolDie(L, s, s0, size).ratio, daysPerLayer: s.daysPerLayer }); }
   return out;
 }

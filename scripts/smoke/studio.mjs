@@ -399,4 +399,27 @@ export default async function run() {
       .catch(() => problems.push(tag + ': the strip does not move from Ensemble to Engineering keeping the part'));
     if (await ep.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) problems.push(tag + ': the factory\'s Ensemble scrolls sideways');
     await ep.close(); }
+
+  /* the factory's Engineering challenge, tools cost something (#1060): a tool past the wall raises the line's tool money
+     and leaves the challenge unmet, the verdict naming the binding tool; a DUV line with a deposit tool more beats the
+     field's best (today's tools on their best route and load), credited as your best */
+  S.at = 'studio fab tools'; { const tag = 'studio fab tools', tp = await browser3d.newPage({ viewport: { width: 1280, height: 820 } });
+    tp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await tp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } });
+    await tp.goto(base + 'index.html#/level/fab/engineering/set');
+    await tp.waitForFunction(() => { const v = document.getElementById('f5v'); if (!v || v.hidden || !v.querySelector('button[data-f5tool-g="etch"]')) return false;
+      const money = () => { const d = v.querySelectorAll('.lvread dd')[4]; return d ? parseFloat(d.textContent.replace(/[^\d.]/g, '')) : NaN; };
+      if (!v.dataset.money) { v.dataset.money = String(money()); v.querySelector('button[data-f5tool-g="etch"][data-f5d="1"]').click(); return false; }
+      const ch = v.querySelector('.lvch');
+      if (!(money() > +v.dataset.money)) { const b = v.querySelector('button[data-f5tool-g="etch"][data-f5d="1"]'); if (b && !v.querySelector('[data-f5reset]')) b.click(); return false; }
+      return !!ch && !ch.classList.contains('ok') && /binds/.test(ch.textContent) && /Etch 5/.test(v.querySelector('button[data-f5tool-g="etch"][data-f5d="1"]').textContent); }, null, { timeout: 90000, polling: 1000 })
+      .catch(() => problems.push(tag + ': a tool past the wall does not raise the tools\' money, or the verdict names no binding tool'));
+    await tp.waitForFunction(() => { const v = document.getElementById('f5v'); if (!v) return false;
+      const r = v.querySelector('[data-f5reset]'); if (r && !v.dataset.reset) { v.dataset.reset = '1'; r.click(); return false; }
+      const duv = v.querySelector('button[data-f5k="print"][data-f5o="duv"]'); if (duv && duv.getAttribute('aria-pressed') !== 'true') { duv.click(); return false; }
+      const depo = v.querySelector('button[data-f5tool-g="depo"][data-f5d="1"]'); if (depo && /Deposit 4/.test(depo.textContent)) { depo.click(); return false; }
+      const ch = v.querySelector('.lvch'); return !!ch && ch.classList.contains('ok') && /Your best/.test(ch.textContent) && /binds/.test(ch.textContent) && !!v.querySelector('.lvfig line.lvgood'); }, null, { timeout: 90000, polling: 1000 })
+      .catch(() => problems.push(tag + ': a DUV line with a deposit tool more does not beat the field\'s best, or the win is not credited as your best'));
+    if (await tp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) problems.push(tag + ': the factory\'s tools scroll sideways');
+    await tp.close(); }
 }

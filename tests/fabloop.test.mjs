@@ -84,3 +84,74 @@ test('Engineering\'s good die is the chip engine\'s die model at the line\'s pac
   assert.ok(Math.abs(d0.usd - d0.cost * 16988) < 1e-6, 'in dollars at a 5 nm wafer\'s price (wafer-price)');
   assert.match(FACT[d0.fact].value, /16,988/);
 });
+
+/* Tools cost something (#1060): the fab's fixed share of a wafer scales with the line's tool money against today's line,
+   so a tool past the wall is money for nothing and the best line is a trade-off, judged by the engine, never a dial */
+const GROUP_IDS = ['depo', 'litho', 'etch', 'clean', 'implant', 'anneal', 'cmp', 'metro'];
+const at = (tools, layers = 80, print = 'euv', load = FL.PACE0_LOAD) => { const L = line(tools, { print }), s = summary(L, layers, load * capacity(L, layers)); return { L, s, d: FL.toolDie(L, s, FL.today(layers)) }; };
+const countsOf = L => Object.fromEntries(L.map(g => [g.id, g.tools]));
+
+test('tools cost something: today\'s line stays ×1, and a tool past the wall raises the cost of a good die', () => {
+  const T = at({});
+  assert.ok(Math.abs(T.d.ratio - 1) < 1e-12, 'today\'s line is the measure, tools counted');
+  assert.equal(FL.goodDie(T.s, T.s).ratio, 1, 'the chip engine\'s die is unchanged');
+  assert.ok(Math.abs(FL.FIXED - 0.6) < 1e-9, 'the chip engine\'s fixed share, read back');
+  /* seeded: today's line and the starting die; every group but the wall, one to three tools more */
+  const base = countsOf(T.L);
+  for (const id of GROUP_IDS.filter(g => g !== T.s.bottleneck)) for (const k of [1, 2, 3]) {
+    const M = at(Object.assign({}, base, { [id]: base[id] + k }));
+    assert.equal(M.s.outWafers, T.s.outWafers, id + ' +' + k + ' moved the wall');
+    assert.ok(M.d.ratio > T.d.ratio, id + ' +' + k + ' past the wall did not raise the cost of a good die');
+  }
+  /* the wall's own tool, the scanner, is dear: alone it costs more than the wafers it adds */
+  assert.equal(T.s.bottleneck, 'litho');
+  assert.ok(at({ litho: base.litho + 1 }).d.ratio > 1);
+});
+
+test('tools cost something: a real optimum, neither the fewest tools nor the most', () => {
+  const fitted = at({ litho: 4, depo: 5, clean: 3 }), full = at(Object.fromEntries(GROUP_IDS.map(g => [g, line({})[GROUP_IDS.indexOf(g)].tools + 3])));
+  assert.ok(fitted.d.ratio < 1, 'a line fitted round its wall makes a cheaper good die than today\'s: ' + fitted.d.ratio);
+  assert.ok(full.d.ratio > 1, 'every group three tools more is dearer: ' + full.d.ratio);
+  assert.ok(fitted.d.toolShare > 0 && fitted.d.toolShare < 1 && fitted.d.money > 1);
+});
+
+test('every tool price is read back in its fact\'s words, and a guess is marked', () => {
+  const prices = [];
+  for (const [id, T] of Object.entries(FL.TOOLS)) for (const P of (id === 'litho' ? Object.values(T) : [T])) prices.push([id, P]);
+  for (const [id, P] of prices) {
+    assert.ok(P.facts.length, id + ' has no fact');
+    for (const f of P.facts) assert.ok(FACT[f], id + ': no fact ' + f);
+    /* the value, or the detail where a range's other end is said (litho-na-specs: up to $235 million) */
+    const words = P.facts.map(f => FACT[f].value + ' ' + FACT[f].detail).join(' ');
+    for (const x of P.usd) assert.match(words, new RegExp('[$€~]' + x + '(?![\\d,.])|\\$\\d+–' + x + '(?![\\d,.])'), id + ': ' + x + ' is not in ' + P.facts.join(', '));
+    if (P.guess) assert.ok(/guess/.test(P.facts.map(f => FACT[f].detail).join(' ')), id + ': a guess its fact does not call one');
+  }
+  assert.equal(FL.toolPrice('litho', 'highna') > FL.toolPrice('litho', 'euv'), true);
+  assert.ok(FL.toolPrice('litho', 'euv') > FL.toolPrice('litho', 'duv'));
+  for (const f of ['duv-immersion-price', 'fab-depo-price']) assert.equal(FACT[f].kind, 'estimate');
+});
+
+test('the binding tool: the wall while a tool there pays, else the tool that buys least; deterministic', () => {
+  const T = at({});
+  /* at today's line the scanner is the wall but too dear to add: the binding tool is one whose last tool buys least */
+  const b = FL.bindingTool(T.L, T.s, 80);
+  assert.equal(b, FL.bindingTool(T.L, T.s, 80));
+  assert.ok(GROUP_IDS.includes(b));
+  /* with the scanner and deposit added, clean is the wall and a tool there pays: it binds */
+  const M = at({ litho: 4, depo: 5 });
+  assert.equal(M.s.bottleneck, 'clean');
+  assert.ok(at({ litho: 4, depo: 5, clean: 3 }).d.ratio < M.d.ratio);
+  assert.equal(FL.bindingTool(M.L, M.s, 80), 'clean');
+});
+
+test('the challenge\'s judge: every layer in a day and a half and a good die cheaper than the field\'s best, never a dial', () => {
+  const bar = FL.toolsBar(80);
+  assert.ok(bar < 1 && bar > 0.3, 'the field\'s best: today\'s tools on its best route and load: ' + bar);
+  /* today's tools never beat the field's best, wherever the load and the route */
+  for (const print of ['duv', 'euv', 'highna']) for (const load of [0.5, 0.7, 0.85, 0.9, 0.95]) { const X = at({}, 80, print, load); assert.ok(!FL.toolsPass(X.s, X.d, bar), print + ' at ' + load); }
+  /* too slow fails, however cheap the die */
+  const slow = at({}, 80, 'duv', 0.98); assert.ok(slow.s.daysPerLayer > FL.DAYS_LIMIT); assert.ok(!FL.toolsPass(slow.s, Object.assign({}, slow.d, { ratio: 0 }), bar));
+  /* tools fitted round the wall beat it */
+  const win = at({ depo: 5 }, 80, 'duv');
+  assert.ok(FL.toolsPass(win.s, win.d, bar), 'a deposit tool more on a DUV line: ' + win.d.ratio + ' against ' + bar);
+});
