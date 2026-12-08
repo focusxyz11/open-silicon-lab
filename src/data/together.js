@@ -13,11 +13,48 @@
    challenge is the view's own (challenge, at the gate). The order is the dive's, from the top. src/engines/way.js
    ENSEMBLE_AT holds the levels the address and the dive's door know; the door (src/v2/together/portal.js) and the
    view's glue read LEVEL_IDS here too, so a level added here opens before it is added there (#1021). The switch
-   (#1022) sits between the gate and the atom, as in the dive. */
+   (#1022) sits between the gate and the atom, as in the dive. The machine (#1062) stands above the dive: a rung of
+   Your stack with no depth of the dive (way.js ENSEMBLE_ABOVE), so it comes first and its `back` is the machines'
+   view, not a depth (every other level goes back to the dive at itself).
+
+   The chip and the machine are judged by their engines' own judge (src/engines/together-chip.js judge,
+   src/engines/together-machine.js judge, read through src/v2/together/model.js judgeOf): challenge { at } names the
+   setting your best is kept by (the job's size at the chip; the share of hard sounds and the accuracy asked at the
+   machine), and the field's best is the engine's, worked out at that setting, never typed here. */
 
 export const DIALS = ['scale', 'organization', 'exchange', 'feedback'];
 
 export const LEVELS = {
+  /* a machine's forms acting as one (#1062, src/engines/together-machine.js): the hearing aid's sound filter served by a
+     team of up to three of its forms at once (the machine engine's own forms, energies and rules, src/engines/machine.js,
+     read only), over a seeded stream of 240 sounds, easy or hard. In line: a sound answered right. It opens at the
+     team that answers every sound together (a vote of computing in memory and a fabric rewired by bits), which is right
+     but dearer than the fabric alone: the challenge is a team cheaper than the best single form at the accuracy asked.
+     A team is written as its forms joined by commas (the engine's own ids) */
+  machine: {
+    engine: 'together-machine',
+    dials: { scale: 'forms', organization: 'rule', exchange: 'trust', feedback: 'check' },
+    grid: { forms: ['matter:cim', 'liquid:fpga', 'matter:cim,liquid:fpga', 'matter:spikes,liquid:fpga', 'matter:cim,matter:spikes,liquid:fpga', 'matter:cim,matter:spikes,matter:light'],
+      rule: ['vote', 'handoff'], trust: [0.5, 0.7, 0.8, 0.9, 0.95], check: [0, 50, 20, 5] },
+    terms: { hard: [0, 0.1, 0.2, 0.4], bar: [0.95, 0.99, 0.995] },
+    start: { forms: 'matter:cim,liquid:fpga', rule: 'vote', trust: 0.8, check: 0, hard: 0.2, bar: 0.99 },
+    lab: null,
+    back: '#/machines/hearing',
+    challenge: { at: ['hard', 'bar'] }
+  },
+  /* cores sharing one job (#1061, src/engines/together-chip.js): the gate's density task over a ring of cells, split
+     across cores that must hear their neighbours' edges, judged by time x energy at the same answers as one core. In
+     line: a cell holding the one core's answer; a core in line when its whole stretch holds it. It opens at 32 cores in
+     the textbook split (an exchange and a check every round), which loses to one core: more cores mostly wait */
+  chip: {
+    engine: 'together-chip',
+    dials: { scale: 'cores', organization: 'share', exchange: 'depth', feedback: 'check' },
+    grid: { cores: [1, 2, 4, 8, 16, 32, 64], share: ['halo', 'shared', 'stale'], depth: [1, 2, 4, 8, 16], check: [1, 2, 4, 16, 32] },
+    terms: { n: [49, 149, 299, 599] },
+    start: { cores: 32, share: 'halo', depth: 1, check: 1, n: 599 },
+    lab: null,
+    challenge: { at: ['n'] }
+  },
   /* gates that vote (#802, src/engines/vote.js): a chain of noisy gates, each copied into a bundle restored by noisy
      majority voters (von Neumann 1956). In line: a line that carries the right bit */
   block: {

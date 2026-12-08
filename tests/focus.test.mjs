@@ -169,7 +169,7 @@ test('the Level move through Your stack and parts acting together (#1033): a str
 });
 
 test('parts acting together (#849): the dive at a level and the same level many at a time are one focus but the camera; the move changes no part', () => {
-  for (const lv of ['block', 'atom']) {
+  for (const lv of ['chip', 'block', 'gate', 'switch', 'atom']) {
     const a = focusOf('#/dive/' + lv), b = focusOf('#/together/' + lv);
     assert.deepEqual([b.camera.view, b.rung, b.stage, b.thing], ['together', lv, null, null], lv);
     assert.equal(addressOf(b), '#/together/' + lv, 'it reads back unchanged');
@@ -178,6 +178,10 @@ test('parts acting together (#849): the dive at a level and the same level many 
     assert.equal(routeFor('ensemble', a, b), 'ensemble'); assert.equal(routeFor('ensemble', b, a), 'ensemble');
   }
   assert.ok(!ROUTES.ensemble.parts.length);
+  /* above the dive (#1062): the machine many at a time is its rung, read back unchanged, with no dive to pair with */
+  const m = focusOf('#/together/machine');
+  assert.deepEqual([m.camera.view, m.rung, m.stage], ['together', 'machine', null]);
+  assert.equal(addressOf(m), '#/together/machine');
   /* another level is not the same level many at a time */
   assert.equal(routeFor('ensemble', focusOf('#/dive/block'), focusOf('#/together/atom')), null);
   assert.equal(routeFor('ensemble', focusOf('#/dive/gate'), focusOf('#/together/block')), null);
