@@ -51,7 +51,7 @@ const lv = (thing, level) => Object.fromEntries(['looks', 'concept', 'mechanism'
    lens's toy model with rough figures marked ~ and its control); Engineering is Your stack's rung (the carry's figures,
    in direction and ratio, your recipe set). The other levels draw none of it yet */
 const rung = r => ({ principle: none(), intuition: all('#/dive/' + r), engineering: all('#/stack/' + r), exact: none(), ensemble: none() });
-/* a level of the dive that parts acting together draws many at a time (#849, #1020): its Ensemble is #/together/<level>,
+/* a level of the dive that parts acting together draws many at a time (#849, #1020; the chip's cores, #1061): its Ensemble is #/together/<level>,
    every part (the parts at one moment, its looks; the question and the lead, its concept; the local rule drawn, its
    mechanism; the fan of histories and how often, its model; the four dials, what you set) */
 const together = r => Object.assign(rung(r), { ensemble: all('#/together/' + r) });
@@ -95,7 +95,7 @@ export const CELLS = {
   },
   gate: together('gate'),
   block: together('block'),
-  chip: rung('chip'),
+  chip: together('chip'),
   atom: together('atom')
 };
 /* the thing of the grid a level of the dive shows (a depth of src/data/weave.js): where a lens's rough figure finds its

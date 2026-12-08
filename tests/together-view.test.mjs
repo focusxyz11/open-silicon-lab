@@ -8,6 +8,8 @@ import * as T from '../src/engines/together.js';
 import * as Vote from '../src/engines/vote.js';
 import * as Settle from '../src/engines/settle.js';
 import * as Cells from '../src/engines/cells.js';
+import * as Chip from '../src/engines/together-chip.js';
+import * as Mach from '../src/engines/together-machine.js';
 import { readFileSync } from 'node:fs';
 import * as M from '../src/v2/together/model.js';
 
@@ -15,7 +17,7 @@ const run = (level, S) => { const R = M.fanRunner(level, S); let n = 0; while (!
 
 test('every level names the four dials of Emergence, and every value it offers is inside its engine\'s range', () => {
   assert.deepEqual(DIALS, ['scale', 'organization', 'exchange', 'feedback']);
-  assert.deepEqual(LEVEL_IDS, ['block', 'gate', 'switch', 'atom']);
+  assert.deepEqual(LEVEL_IDS, ['machine', 'chip', 'block', 'gate', 'switch', 'atom']);
   for (const l of LEVEL_IDS) {
     const L = LEVELS[l];
     assert.deepEqual(Object.keys(L.dials), DIALS, l);
@@ -47,6 +49,68 @@ test('every level names the four dials of Emergence, and every value it offers i
   assert.ok(FACT[C.classicFact].value.includes(String(Math.round(C.classic * 100))), 'the classic rule is the fact\'s');
   assert.ok(FACT[C.none] && FACT[C.clock]);
   assert.equal(GL.lab, null, 'the gate\'s challenge is the view\'s own');
+  /* the chip: inside its engine's DIALS, held as offered */
+  const CL = LEVELS.chip, CD = Chip.DIALS;
+  for (const k of ['cores', 'depth', 'check', 'n']) for (const v of CL.grid[k] || CL.terms[k]) assert.equal(Chip.dialsOf({ [k]: v })[k], v, 'chip ' + k + ' ' + v);
+  assert.deepEqual(CL.grid.share, Chip.SHARES);
+  assert.ok(CL.grid.cores.every(v => v >= CD.cores.min && v <= CD.cores.max));
+  /* the machine: every team of the part's own forms, held as offered (in order of cost), its other dials inside the engine's */
+  const ML = LEVELS.machine, MD = Mach.DIALS, U = Mach.unitsOf({});
+  for (const v of ML.grid.forms) { const f = v.split(','); assert.ok(f.length <= Mach.TEAM && f.every(x => U.forms[x] && U.forms[x].keeps), v); assert.deepEqual(Mach.dialsOf({ forms: v }).forms, f, v + ' is held in order of cost'); }
+  assert.deepEqual(ML.grid.rule.slice().sort(), Mach.RULES.slice().sort());
+  for (const [k, vals] of Object.entries({ trust: ML.grid.trust, check: ML.grid.check, hard: ML.terms.hard, bar: ML.terms.bar })) for (const v of vals) { assert.ok(v >= MD[k].min && v <= MD[k].max, k + ' ' + v); assert.equal(Mach.dialsOf({ [k]: v })[k], v); }
+  /* both are judged by their engines at the setting your best is kept by, a setting they hold */
+  for (const l of ['chip', 'machine']) { assert.equal(LEVELS[l].lab, null); for (const k of LEVELS[l].challenge.at) assert.ok(k in LEVELS[l].terms, l + ' keeps a best by ' + k); }
+  assert.equal(LEVELS.machine.back, '#/machines/hearing');
+});
+
+/* the chip (#1061): the view's costs are the engine's own job by job, its picture the first job's ring, and the judge
+   the engine's; it opens where the split does not pay, and the split an engineer finds beats the field */
+test('the chip: the costs the view reads are the engine\'s, the parts are its first job\'s ring, and the judge is the engine\'s', () => {
+  const S = { ...LEVELS.chip.start, n: 149, cores: 8 }, { R, chunks } = run('chip', S), s = M.summary('chip', R), c = Chip.cost(M.settingOf('chip', S));
+  assert.ok(chunks > 1);
+  assert.equal(s.same, c.same); assert.ok(Math.abs(s.time - c.time) <= 1e-12 * c.time); assert.ok(Math.abs(s.energy - c.energy) <= 1e-12 * c.energy);
+  for (const g of ['time', 'energy']) for (const p of Object.keys(c.parts[g])) assert.ok(Math.abs(s.parts[g][p] - c.parts[g][p]) <= 1e-9 * (c.parts[g][p] || 1), g + ' ' + p);
+  const one = Chip.cost({ n: 149, cores: 1, share: 'halo', depth: 1, check: 1 });
+  assert.ok(Math.abs(s.one - one.product) <= 1e-12 * one.product);
+  /* a curve runs from the start to every cell holding the answer, never down past the start's share, once it agrees */
+  R.curves.forEach((cv, i) => { assert.equal(cv.length, M.CURVE + 1); if (c.runs[i].answer != null) assert.ok(cv[cv.length - 1] <= 1 + 1e-12); });
+  assert.equal(M.barOf('chip'), 1);
+  const A = M.agentsOf('chip', S), h = Chip.history(M.settingOf('chip', S), T.fanSeed(FAN.seed, 0));
+  assert.equal(A.kind, 'cores'); assert.equal(A.n, 8); assert.equal(A.ok, h.same);
+  assert.equal(A.frames.length, Chip.endOf(149, 1) + 1, 'a frame before the first window and after each');
+  assert.equal(A.stretch.reduce((a, [x, y]) => a + y - x, 0), 149, 'the stretches cover the ring');
+  if (h.answer != null) assert.ok(A.frames[A.frames.length - 1].every(v => v === 1), 'agreed: every core in line at the end');
+  assert.deepEqual(A.listens.slice().sort((a, b) => a - b), [A.mid - 1, A.mid + 1], 'the middle core hears its two neighbours round the ring');
+  /* the mesh: neighbours round the ring sit side by side */
+  const G = M.meshOf(32); for (let i = 1; i < 32; i++) assert.equal(Math.abs(G.at[i][0] - G.at[i - 1][0]) + Math.abs(G.at[i][1] - G.at[i - 1][1]), 1);
+  /* the judge is the engine's: it opens where the split does not pay; an exchange every 4 rounds and a check every 16
+     beats the field's best */
+  const J0 = M.judgeOf('chip', LEVELS.chip.start), J1 = M.judgeOf('chip', { ...LEVELS.chip.start, depth: 4, check: 16 });
+  assert.equal(J0.verdict, 'loses'); assert.equal(J0.verdict, Chip.judge(M.settingOf('chip', LEVELS.chip.start)).verdict);
+  assert.equal(J1.verdict, 'beats'); assert.ok(J1.credited && J1.ratio < J1.fieldRatio);
+  assert.equal(M.judgeOf('chip', { ...LEVELS.chip.start, depth: 4, check: 16 }, J1.score).beatsOwn, false, 'the same split does not beat itself');
+  assert.equal(M.bestAt('chip', M.settingOf('chip', S)), '149');
+});
+
+/* the machine (#1062): the fan is the engine's own sound for sound, the picture its first stream, and the judge the
+   engine's; it opens where acting together loses, and the hand-off beats the field */
+test('the machine: the fan is the engine\'s own, the parts are its first stream, and the judge is the engine\'s', () => {
+  const S = { ...LEVELS.machine.start, rule: 'handoff' }, { R, chunks } = run('machine', S), s = M.summary('machine', R), c = Mach.cost(M.settingOf('machine', S));
+  assert.ok(chunks > 1);
+  assert.equal(s.right, c.right); assert.equal(s.sounds, c.sounds); assert.ok(Math.abs(s.energy - c.energy) <= 1e-12 * c.energy);
+  assert.deepEqual(s.accuracy, c.accuracy);
+  for (const f of Object.keys(c.uses)) assert.ok(Math.abs(s.uses[f] - c.uses[f]) < 1e-12, f);
+  R.curves.forEach((cv, i) => { assert.equal(cv.length, Mach.SOUNDS + 1); assert.ok(Math.abs(cv[Mach.SOUNDS] - c.runs[i].right / Mach.SOUNDS) < 1e-12); assert.equal(R.ok[i], c.runs[i].right / Mach.SOUNDS >= 0.99); });
+  assert.equal(M.barOf('machine', M.settingOf('machine', S)), 0.99); assert.deepEqual(M.yOf('machine'), { lo: 0.9, hi: 1 });
+  const A = M.agentsOf('machine', S), h = Mach.history(M.settingOf('machine', S), T.fanSeed(FAN.seed, 0));
+  assert.equal(A.kind, 'blocks'); assert.equal(A.frames.length, Mach.SOUNDS + 1); assert.equal(A.frames[Mach.SOUNDS].right, h.right);
+  assert.equal(A.part, 'filter'); assert.deepEqual(A.forms.map(x => x.form), ['matter:cim', 'liquid:fpga']);
+  assert.equal(A.frames.slice(1).filter(x => x.by[1]).length / Mach.SOUNDS, h.uses['liquid:fpga'], 'the fabric lit exactly when it computed');
+  /* the judge is the engine's: the opening vote loses, the hand-off beats the field's best */
+  const J0 = M.judgeOf('machine', LEVELS.machine.start), J1 = M.judgeOf('machine', S);
+  assert.equal(J0.verdict, 'loses'); assert.equal(J1.verdict, 'beats'); assert.ok(J1.credited && J1.score < J1.field.energy);
+  assert.equal(M.bestAt('machine', M.settingOf('machine', S)), '0.2|0.99');
 });
 
 test('the gate: the fan is the cells engine\'s own, value for value, and the parts drawn are its first history as a row', () => {

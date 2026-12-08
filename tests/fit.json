@@ -318,5 +318,12 @@
  "tg.play": 7,
  "tg.order.all": 16,
  "tg.order.turn": 15,
- "tg.order.colour": 13
+ "tg.order.colour": 13,
+ "tg.lv.chip": 9,
+ "tg.lv.machine": 9,
+ "tg.share.halo": 9,
+ "tg.share.shared": 18,
+ "tg.share.stale": 13,
+ "tg.mrule.vote": 13,
+ "tg.mrule.handoff": 14
 }

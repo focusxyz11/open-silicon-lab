@@ -175,3 +175,70 @@ section.f2.f2stage > .tgdoor { display: none; }
   .tgside { margin: 12px 10px 16px; padding: 16px 16px 20px; }
   .tgt { font-size: 22px; }
 }
+
+/* the chip (#1061): cores on a mesh, each a slab holding its stretch of the ring (ink where a cell holds the answer,
+   warm where not), the wires round the ring between them, the long wire back dashed; one core's mean time on the fan */
+.tgkey > span[hidden] { display: none; }
+.tgslab { fill: color-mix(in srgb, var(--ink) 16%, transparent); }
+.tgcorebox { fill: none; stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.tgcore.on .tgcorebox { stroke: color-mix(in srgb, var(--ink) 70%, transparent); }
+.tgcoresvg .tga { shape-rendering: crispEdges; }
+.tgwire { stroke: var(--muted); stroke-width: 1.4; opacity: .55; vector-effect: non-scaling-stroke; }
+.tgwire.far { stroke-dasharray: 4 5; opacity: .4; }
+.tglinks line.home { stroke-dasharray: 5 4; }
+.tgref { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 2 5; opacity: .8; vector-effect: non-scaling-stroke; }
+.tgsw.ref { width: 3px; height: 12px; border-radius: 0; background: repeating-linear-gradient(180deg, var(--ink) 0 2px, transparent 2px 5px); }
+.tgcost { margin: 10px 0 0; }
+.tgcostbar { display: flex; height: 12px; margin-top: 4px; border-radius: 6px; overflow: hidden; background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.tgcostbar i { display: block; height: 100%; }
+.p-compute { background: color-mix(in srgb, var(--ink) 78%, transparent); }
+.p-sync { background: var(--accent); }
+.p-check { background: color-mix(in srgb, var(--accent) 45%, var(--ink) 20%); }
+.p-idle { background: var(--warm); }
+.tgcostkey { margin-top: 6px; font-size: 12px; }
+.tgguess { display: flex; align-items: baseline; gap: 6px; margin: 10px 0 0 !important; font-size: 12px; color: var(--muted); }
+.tgguess .fid { flex: none; }
+.tgchv { font-weight: 600; }
+.tgchv.v-loses, .tgchv.v-wrong, .tgchv.v-breaks { color: var(--warm); }
+
+/* the machine (#1062): the need's blocks top to bottom, slabs (2.5D, a shadow under each) along a wire; the team's forms
+   side by side in the filter, lit (the accent) when they computed the sound, each with how sure it was; the answer ink
+   when right, warm when wrong; the last sounds as small squares under it, the hard ones ringed */
+.tgv[data-level=machine] .tgagbox { aspect-ratio: auto; }
+.tgmach { display: flex; flex-direction: column; align-items: stretch; }
+.tgmsound { margin: 0 0 6px; text-align: center; font: 500 13px/1.3 var(--mono); color: var(--muted); }
+.tgmsound b { color: var(--ink); }
+.tgmsound.hard b { color: var(--warm); }
+.tgmpart { padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; text-align: center; font-size: 13px; font-weight: 600;
+  background: color-mix(in srgb, var(--ink) 4%, var(--bg)); box-shadow: 0 3px 0 color-mix(in srgb, var(--ink) 14%, transparent); }
+.tgmwire { display: block; width: 2px; height: 14px; margin: 0 auto; background: color-mix(in srgb, var(--muted) 60%, transparent); }
+.tgmlearner { padding: 8px; }
+.tgmforms { display: flex; gap: 6px; margin-top: 6px; }
+.tgmform { flex: 1; min-width: 0; padding: 6px 7px; border: 1px solid var(--line); border-radius: 8px; text-align: left; font-weight: 400; opacity: .5; background: var(--bg); }
+.tgmform.lit { opacity: 1; border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.tgmform b { display: block; font-size: 12.5px; line-height: 1.2; overflow-wrap: anywhere; }
+.tgmconf { display: block; height: 5px; margin: 5px 0 3px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 10%, transparent); }
+.tgmconf i { display: block; height: 100%; border-radius: 3px; background: var(--accent); }
+.tgmst { display: block; font-size: 11.5px; line-height: 1.25; color: var(--muted); }
+.tgmout { margin: 6px 0 0; padding: 4px; border-radius: 8px; font: 600 12.5px/1.3 var(--sans); }
+.tgmout.in { background: color-mix(in srgb, var(--ink) 78%, transparent); color: var(--bg); }
+.tgmout.out { background: var(--warm); color: var(--bg); }
+.tgmout.none { visibility: hidden; }
+.tgmstrip { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; }
+.tgmstrip .tgz { width: 10px; height: 10px; border-radius: 2px; }
+.tgmstrip .tgz.hard { box-shadow: 0 0 0 1.5px var(--accent); }
+.tgmembers { margin: 8px 0 0; padding: 0; list-style: none; font-size: 12.5px; color: var(--muted); }
+.tgmembers li { margin: 3px 0; }
+.tgmembers b { color: var(--ink); font-weight: 600; }
+
+/* six levels in the level nav: tighter, and on a phone they may wrap */
+.tglevels a { padding: 7px 3px; font-size: 13px; }
+@media (max-width: 760px) {
+  .tglevels { flex-wrap: wrap; }
+  .tglevels a { flex: 1 0 30%; }
+}
+/* the machine has no level strip (no cell of the grid holds it): no room kept for one on a phone */
+@media (max-width: 760px) { .tgv[data-level=machine] .tgv-in { padding-top: 76px; } }
+/* the dive's chip (#1061): its way inside stands at the foot on the right, so the door stands at the top on the right,
+   under the level strip and the way up your stack */
+@media (min-width: 761px) { section.f2 > .tgdoor[href="#/together/chip"] { top: 168px; bottom: auto; } }
