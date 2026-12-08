@@ -1,6 +1,6 @@
 # Parts acting together
 
-A note so the prototypes (#802, #803), the decision (#804) and later work share one frame. Status: **decided by the owner on 3 December 2026 (#804, option 1): parts acting together is the third core visual system, the *Ensemble* level of the grid; its first two levels, the block and the atom, are built (#849, 7 December 2026), the gate (#1021) and the switch (#1022) the same night; the chip's engine stands alone, its view to come (#1057).** The shared engine is `together.js` (#801).
+A note so the prototypes (#802, #803), the decision (#804) and later work share one frame. Status: **decided by the owner on 3 December 2026 (#804, option 1): parts acting together is the third core visual system, the *Ensemble* level of the grid; its first two levels, the block and the atom, are built (#849, 7 December 2026), the gate (#1021) and the switch (#1022) the same night; the chip's engine stands alone, its view to come (#1057), and so does the mind's (#1083).** The shared engine is `together.js` (#801).
 
 ## The owner's framing (2 December 2026)
 
@@ -195,6 +195,40 @@ with an exchange every 4 rounds and a check every 16 beat the field's best (4 co
 0.15 of one core's. The textbook at 32 cores loses (2.3 times one core's): more cores pay only once each exchange
 carries more rounds. Checking less often alone also beats the field at 4 cores (0.42 of one core's): a person may
 find either, and both together go furthest.
+
+## The mind: small models and a big one answering together (#1083, the engine only)
+
+`src/engines/together-mind.js` (tests `tests/together-mind.test.mjs`), on `together.js` and built like the chip's
+engine; no view yet (#1063). A history asks 40 questions of four choices, each with a difficulty; a share of them are
+hard (what the level is given). k small models (1 to 15, of 1, 3, 8 or 13 billion parameters) and one big one (the
+budget's 70 billion) answer them. **The challenge comes first:** answer as many right as the big model alone, for
+less energy a right answer than the field's best.
+
+- **Scale**: k. **Organization**: `vote` (the small models asked one by one until enough agree, else the answer most
+  gave), `cascade` (the same, but when they cannot agree the question goes to the big model, the way routers do),
+  `alone` (the big model: the bar). **Information exchange**: the chance a small model gives the answer most before it
+  gave instead of its own (agreement comes sooner, errors copy each other). **Feedback**: the share that must agree
+  for an answer to stand.
+- **The energy is computed**: every model that ran costs one answer of `src/engines/budget.js` (500 tokens), its job
+  scaled by parameters; your plan, when given. The budget's energies are a 45 nm chip's, so absolute joules are high;
+  ratios hold. **The accuracy is a guess**: nothing in the lab measures how often a small or a big model is right, so
+  a model's capacity grows with the log of its parameters and its chance of a right answer falls as a question passes
+  it (a logistic above a guess's chance), its four constants marked in a registry in the engine (`GUESSES`, each where
+  it is set and its range; `PARTS` says the accuracy leans on them all, the energy on none). Every organization meets
+  the same questions with the same coins, so the big model's answer is the same alone or asked by a cascade.
+- **The judge** (never a dial's position, #668): `worse` when fewer are right than the big model alone on the same
+  questions; `loses` when as many are right but a right answer costs no less; `pays` when it costs less but not less
+  than the field's; `beats` when it costs less than the field's best, the cheapest of the big model alone and the
+  routers' cascade (no copying, every small model agreeing) of 1 to 5 small models of any size, worked out by the
+  engine (`field`). **Credited** (#755): as many right, and cheaper than the field's best or your own best, when given.
+
+The honest cases the test pins: a vote of fifteen 13-billion models costs 1.8 times the big model's energy and gets
+132 fewer of 4,000 right (their errors share the hard questions: no vote in the model reaches the big model's
+accuracy); on an all-easy stream the same vote is as right but costs 1.5 times a right answer; and the routers'
+cascade on a hard stream (60% hard) asks the big model so often it costs 1.2 times. On a mostly easy stream (10%
+hard), twelve 3-billion models in a cascade that stands when 60% agree are right as often as the big model, at 0.59 of
+its energy a right answer and 0.88 of the field's best (three 13-billion models, unanimous). The curve is a guess, so
+these are the guess's answers: the view must say so beside the accuracy.
 
 ## What is open
 
