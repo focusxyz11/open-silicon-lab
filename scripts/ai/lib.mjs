@@ -137,6 +137,12 @@ export async function askJson(opts) {
   }
 }
 
+/* askJson for an advisory job: null instead of an error, so the job says it could not check rather than failing red
+   (the batch review crashed 3 times on 8 December 2026; the deploy check and the front desk read the same way) */
+export async function askJsonOr(opts) {
+  try { return await askJson(opts); } catch (e) { console.log(`Not readable twice: ${e.message}`); return null; }
+}
+
 /* ---- the step-by-step loop ---- */
 const inside = p => { const a = resolve(ROOT, p); if (relative(ROOT, a).startsWith('..')) throw new Error('outside the repository'); return a; };
 const FORBIDDEN = /^(\.github\/|\.git\/|community\/ledger\/)/;
