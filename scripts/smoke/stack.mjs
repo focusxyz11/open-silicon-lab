@@ -1150,8 +1150,8 @@ async function togetherDoors() {
       await lp.waitForFunction(([to]) => { const v = window.__stack, a = document.querySelector('#stackv .skframe .dock a[data-skdoor]');
         if (!v || v.busy() || !a || a.getAttribute('href') !== '#/together/' + to || a.textContent.trim().length < 12) return false; a.click(); return true; }, [to], { timeout: 60000, polling: 1000 })
         .catch(() => problems.push(tag + ': #/stack/' + from + ' offers no door (a question) to #/together/' + to));
-      /* the way back: the view's own link where it goes to the stack (the mind's), else the browser's back (the world's goes to #/machines, #1064) */
-      await lp.waitForFunction(([to, from]) => { if (location.hash.startsWith('#/together/' + to)) { const b = document.querySelector('#tgv .tgways a.btn[href="#/stack/' + from + '"]'); if (b && b.offsetParent) b.click(); else if (document.querySelector('#tgv .tgways') && !window.__skBack) { window.__skBack = 1; history.back(); } return false; }
+      /* the way back: the view's own link to its rung of the stack (the mind's, the world's field, #1138) */
+      await lp.waitForFunction(([to, from]) => { if (location.hash.startsWith('#/together/' + to)) { const b = document.querySelector('#tgv .tgways a.btn[href="#/stack/' + from + '"]'); if (b && b.offsetParent) b.click(); return false; }
         return location.hash.startsWith('#/stack/' + from); }, [to, from], { timeout: 60000, polling: 1000 })
         .catch(() => problems.push(tag + ': the door does not open parts acting together at the ' + to + ', or its way back does not land on #/stack/' + from));
       await lp.close();

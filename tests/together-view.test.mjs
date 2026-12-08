@@ -77,6 +77,7 @@ test('every level names the four dials of Emergence, and every value it offers i
   assert.equal(M.higherOf('world'), true); assert.equal(M.higherOf('mind'), false); assert.equal(M.higherOf('chip'), false);
   for (const l of ['chip', 'machine']) { assert.equal(LEVELS[l].lab, null); for (const k of LEVELS[l].challenge.at) assert.ok(k in LEVELS[l].terms, l + ' keeps a best by ' + k); }
   assert.equal(LEVELS.machine.back, '#/machines/hearing');
+  assert.equal(LEVELS.world.back, '#/stack/field'); assert.equal(LEVELS.mind.back, '#/stack/mind');
 });
 
 /* the chip (#1061): the view's costs are the engine's own job by job, its picture the first job's ring, and the judge
