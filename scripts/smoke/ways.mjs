@@ -479,4 +479,26 @@ export default async function run() {
       return !!v.querySelector('.tgch .tgwin') && document.documentElement.scrollWidth <= innerWidth + 1 && v.scrollWidth <= v.clientWidth + 1; }, null, { timeout: 150000, polling: 2000 })
       .catch(() => problems.push(tag + ': #/together/world on a phone scrolls sideways, or does not reach its credited win'));
     await pp.close(); }
+
+  /* the ecosystem at desktop width (#1139): #/ecosystem shows the "Beyond the island" card and the world view behind it
+     (the island's welcome card away, the six isles, the way on to the world map), opened cold and arriving from #/island.
+     The card waits for the 3D island to be made, so on a slow machine it comes late: it is polled for, the move redone */
+  S.at = 'ways ecosystem'; { const tag = 'ways ecosystem';
+    const up = () => { if (location.hash !== '#/ecosystem') location.hash = '#/ecosystem';
+      const s = document.getElementById('sheet'), h = document.getElementById('hero');
+      return !!s && !s.hidden && !!s.querySelector('h2') && s.querySelectorAll('.isles .isle').length === 6 && !!s.querySelector('a[href="#/supply"]')
+        && !!h && h.classList.contains('away') && document.getElementById('outbtn').hidden && document.getElementById('mapCanvas').offsetWidth > 1000; };
+    for (const from of ['cold', 'island']) {
+      const ep = await browser3d.newPage({ viewport: { width: 1280, height: 820 } });
+      ep.on('pageerror', e => problems.push(tag + ' ' + from + ': ' + e.message));
+      await ep.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } });
+      if (from === 'island') {
+        await ep.goto(base + 'index.html#/island');
+        await ep.waitForFunction(() => { const h = document.getElementById('hero'); return !!h && !h.hidden && !!document.getElementById('mapCanvas') && !document.getElementById('mapCanvas').hidden; }, null, { timeout: 90000, polling: 1000 }).catch(() => {});
+        await ep.evaluate(() => { location.hash = '#/ecosystem'; });
+      } else await ep.goto(base + 'index.html#/ecosystem');
+      await ep.waitForFunction(up, null, { timeout: 150000, polling: 1000 })
+        .catch(() => problems.push(tag + ': #/ecosystem at 1280 (' + from + ') does not show its "Beyond the island" card with the six isles over the world view'));
+      await ep.close(); }
+  }
 }
