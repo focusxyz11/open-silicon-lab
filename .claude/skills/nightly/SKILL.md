@@ -22,9 +22,9 @@ If `main`'s latest CI run failed, fix the root cause in a PR of your own first, 
 
 ## Phase 0b: the AI jobs' work
 Before Phase 1, read what the jobs left (`docs/WORKFLOW.md`, "The AI jobs and the shifts"):
-- On a `claude/*` PR, read the comments headed "Fixed between shifts by the sweep" and do not redo those fixes.
-- Open PRs from `claude/desk-*`, `claude/facts-*` and `claude/translate-*` are ready work: their CI may not have started, so add `ci:full`, check them against the standards, and put a green one on a train, or close a wrong one with a note. `claude/ideas-*` PRs are for the owner: never merge or build them.
-- Issues the jobs open: "[Task] …" ones are ordinary tasks; reports (`to-discuss`) are for the owner.
+- Open PRs from `claude/facts-*` (the monthly facts check) are ready work: the job starts their CI itself (add `ci:full` only if `test` is missing); check them against the standards, and put a green one on a train, or close a wrong one with a note. `claude/ideas-*` PRs are for the owner: never merge or build them.
+- Issues the jobs open: "[Task] …" ones are ordinary tasks (the front desk labels a visitor's tiny fix `task` and `size:small`); reports (`to-discuss`) are for the owner.
+- A translation the owner asks for (the label `stable` on an issue naming a page) is a shift task: the jobs no longer translate (#1158).
 
 ## Phase 1: the groups
 - An issue **waits for** the issue numbers on its `Waits for:` line (or under its `### Waits for` heading, as the Task form writes it). Read them from the issue's body.
