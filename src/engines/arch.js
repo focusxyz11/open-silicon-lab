@@ -349,6 +349,57 @@ export function pointEvidence(landmarks, factOf) {
   const L = landmarks || []; if (!L.length) return null;
   return EVIDENCE[Math.min(...L.map(k => EVIDENCE.indexOf(landmarkEvidence(k, factOf) || 'claim')))];
 }
+
+/* ---- the graveyard of machines (#1162): lost machines as recipes of the same space ----
+   Each grave is a machine that was built, sold or shown, and died: its recipe (g, mapped by the nearest of the four
+   genes, the mapping itself the model's guess), the year it died, and its cause: 'sourced' (a facts.json id, checked by
+   tests/arch.test.mjs) or 'guess' (marked, drawn dotted). Never in LANDMARKS or KNOWN: a grave makes no recipe built, so
+   no score and no season moves with it, and none of this is among tables().
+   The genome is coarse, the honest limit: the Lisp machine and Itanium make today's computer's four choices (far,
+   charge, program, few). Their grave is level with today's computer, never above it, and what killed them is outside
+   the four genes (cost, the general machines' pace, compilers). That is the finding, not a bug.
+     lisp       one language in hardware, on a general machine's four choices
+     dataflow   the Manchester and MIT tagged-token machines: values flowing through a graph of instructions, few units
+     cm         the Connection Machine: tens of thousands of one-bit processors, each with its memory beside it
+     itanium    EPIC, a VLIW: one core, the parallelism found by the compiler
+     cell       one core and eight small ones, each with a local memory beside it, programmed by hand */
+export const GRAVES = [
+  { id: 'lisp', g: TODAY, died: 1990, cause: { kind: 'sourced', fact: 'grave-lisp' } },
+  { id: 'dataflow', g: { where: 'flow', carrier: 'charge', told: 'graph', shape: 'few' }, died: 1994, cause: { kind: 'sourced', fact: 'grave-dataflow' } },
+  { id: 'cm', g: { where: 'near', carrier: 'charge', told: 'program', shape: 'swarm' }, died: 1994, cause: { kind: 'sourced', fact: 'grave-cm' } },
+  { id: 'itanium', g: TODAY, died: 2021, cause: { kind: 'sourced', fact: 'grave-itanium' } },
+  { id: 'cell', g: { where: 'near', carrier: 'charge', told: 'program', shape: 'few' }, died: 2009, cause: { kind: 'sourced', fact: 'grave-cell' } }
+];
+/* the eras a grave is judged in (calendar years, never a dial's position, #668): how fast today's computer was getting
+   better (growth a year, Hennessy and Patterson's figure, facts.json perf-growth-eras) and what the era's work weighed
+   (w, a share per need: the model's guess; no large model to train before the last). A special machine takes ERA_LEAD
+   years to build (a guess), and today's computer gets better meanwhile: the era's bar is (1 + growth)^ERA_LEAD */
+export const ERA_LEAD = 3, ERA_FACT = 'perf-growth-eras';
+export const ERA = [
+  { year: 1985, growth: 0.52, w: { any: 0.8, radio: 0.1, rover: 0.1 } },
+  { year: 2005, growth: 0.23, w: { any: 0.6, radio: 0.2, hearing: 0.05, wildfire: 0.05, rover: 0.1 } },
+  { year: 2026, growth: 0.03, w: { any: 0.3, model: 0.4, hearing: 0.075, wildfire: 0.075, rover: 0.075, radio: 0.075 } }
+];
+/* the era a calendar year falls in: the last that began by then (the first, before any) */
+export const eraOf = year => ERA.reduce((e, x) => (x.year <= year ? x : e), ERA[0]);
+export const eraBar = era => Math.pow(1 + era.growth, ERA_LEAD);
+/* how polished a grave's recipe was: built as a product (BUILT_BOOST), its changed genes' directions behind today's */
+function graveStart(g) {
+  const s = Object.fromEntries(DIRS.map(d => [d, 1])), boost = novelty(g) ? BUILT_BOOST.product : 1;
+  for (const k of GENES) if (g[k] !== TODAY[k]) { s[LINK[k][0]] *= START_MAIN; s[LINK[k][1]] *= START_SIDE; }
+  if (g.carrier === 'living') s.making *= GROWN;
+  for (const d of DIRS) s[d] = Math.min(1, s[d] * boost);
+  return s;
+}
+/* a grave judged in a calendar year, by the engine's own potentialOf and needMaturity against the era's bar: { id, era,
+   bar, dead (it had died by then), level (today's recipe: level with today's computer, never above), now (each need the
+   era weighs: against today's computer, 1 level), climbs (the needs it beats today's computer at, now >= 1) }. A pure
+   function of the grave and the year: nothing random, nothing read from a dial */
+export function graveAt(grave, year) {
+  const era = eraOf(year), bar = eraBar(era), g = normal(grave.g), level = !novelty(g), mat = graveStart(g), now = {};
+  for (const n of NEEDS) if (era.w[n] > 0) now[n] = level ? 1 : potentialOf(g, n) * needMaturity(mat, n) / bar;
+  return { id: grave.id, era: era.year, bar, dead: year >= grave.died, level, now, climbs: level ? [] : Object.keys(now).filter(n => now[n] >= 1) };
+}
 /* the tables the scores read, by name: changing any of them changes the print. Of the landmarks the scores read which
    recipes count as built and how far along, each named by its first counting landmark: a landmark joining a recipe
    already built, its fact, its evidence or a landmark waiting for the next season moves no season; of Machines' needs,

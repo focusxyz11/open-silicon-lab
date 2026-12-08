@@ -427,3 +427,55 @@ test('a need added to Machines moves no season: the tables list only the archite
   MACHINE_NEEDS.push({ id: 'no-such-need', activity: 'rare', parts: [], wires: [] });
   try { assert.equal(A.tablesPrint(), was); } finally { MACHINE_NEEDS.pop(); }
 });
+
+/* the graveyard of machines (#1162): lost machines as recipes of the same space, judged by the engine against an era's
+   bar and work. The genome is coarse, the honest limit: the Lisp machine and Itanium make today's computer's four
+   choices, so their grave is level with today's computer and never climbs; what killed them is outside the four genes */
+test('the graves are recipes of the space, each with a death year and a cause sourced in facts.json or marked a guess', () => {
+  const keys = new Set(A.allRecipes().map(A.keyOf));
+  assert.ok(A.GRAVES.length >= 5);
+  assert.equal(new Set(A.GRAVES.map(k => k.id)).size, A.GRAVES.length);
+  for (const k of A.GRAVES) {
+    assert.ok(keys.has(A.keyOf(k.g)), k.id);
+    assert.ok(Number.isInteger(k.died) && k.died >= 1950 && k.died <= 2026, k.id);
+    assert.ok(['sourced', 'guess'].includes(k.cause.kind), k.id);
+    if (k.cause.kind === 'sourced') { const f = factOf(k.cause.fact); assert.ok(f && f.source && f.url && f.verified && Object.hasOwn(A.EVIDENCE_OF, f.kind), k.id); }
+  }
+  const e = factOf(A.ERA_FACT); assert.ok(e && e.source && e.url && e.verified);
+  /* the Lisp machine and Itanium stand on today's point: level, never above */
+  assert.deepEqual(A.GRAVES.filter(k => !A.novelty(k.g)).map(k => k.id), ['lisp', 'itanium']);
+});
+
+test('no grave joins the landmarks or the built recipes, and the engine\'s tables and season stay as they were', () => {
+  const ids = A.GRAVES.map(k => k.id);
+  assert.ok(!A.LANDMARKS.some(k => ids.includes(k.id)) && !A.KNOWN.some(k => ids.includes(k.id)));
+  const T = A.tables();
+  for (const k of ['GRAVES', 'ERA', 'ERA_LEAD']) assert.ok(!Object.hasOwn(T, k));
+  assert.equal(A.tablesPrint(), PRINTS[PRINTS.length - 1]);
+  assert.equal(A.VERSION, PRINTS.length);
+});
+
+test('a grave is judged in a calendar year by the engine: the same input the same verdict, and what climbs changes with the era', () => {
+  const climbs = y => A.GRAVES.filter(k => A.graveAt(k, y).climbs.length).map(k => k.id);
+  for (const k of A.GRAVES) for (const y of [1990, 2008, 2026]) assert.deepEqual(A.graveAt(k, y), A.graveAt(k, y));
+  /* while today's computer got half again faster each year, no lost machine could catch it; at about 3% a year, two do */
+  assert.deepEqual(climbs(1990), []);
+  assert.deepEqual(climbs(2026), ['dataflow', 'cm']);
+  assert.notDeepEqual(climbs(1990), climbs(2026));
+  assert.deepEqual(A.graveAt(A.GRAVES.find(k => k.id === 'cm'), 2026).climbs, ['rover']);
+  assert.deepEqual(A.graveAt(A.GRAVES.find(k => k.id === 'dataflow'), 2026).climbs, ['wildfire']);
+  /* the eras: a year falls in the last era begun by then, and the bar falls as today's computer slows */
+  assert.equal(A.graveAt(A.GRAVES[0], 1990).era, 1985);
+  assert.equal(A.graveAt(A.GRAVES[0], 2008).era, 2005);
+  assert.ok(A.ERA.every((e, i) => !i || A.eraBar(e) < A.eraBar(A.ERA[i - 1])));
+  /* only the needs an era weighs are judged; a large model only in the last */
+  assert.ok(!('model' in A.graveAt(A.GRAVES[2], 1990).now) && 'model' in A.graveAt(A.GRAVES[2], 2026).now);
+  /* today's recipe is level with today's computer in every era, never above: killed by something outside the genes */
+  for (const id of ['lisp', 'itanium']) for (const y of [1990, 2026]) {
+    const r = A.graveAt(A.GRAVES.find(k => k.id === id), y);
+    assert.ok(r.level && !r.climbs.length && Object.values(r.now).every(v => v === 1), id);
+  }
+  /* dead: from its year on */
+  const it = A.GRAVES.find(k => k.id === 'itanium');
+  assert.ok(!A.graveAt(it, 2008).dead && A.graveAt(it, 2026).dead);
+});
