@@ -643,7 +643,7 @@
    "status": "current",
    "url": "https://ecianow.org/assets/docs/Stats/LeadTimes/Understanding%20Lead%20Times.pdf",
    "value": "28 nm: 40–50 layers, about 40 days; 7 nm: 80–85 layers, 80–85 days; 5 nm: about 100 layers",
-   "verified": "2026-11-04"
+   "verified": "2026-12-08"
   },
   {
    "id": "fab-build-region",
@@ -1148,10 +1148,9 @@
    "label": "Vaire Ice River test chip",
    "source": "EE Times",
    "status": "current",
-   "unchecked": "Not re-checked on 2026-11-25: the source's site timed out on every try. It needs a person with a browser, or a newer source (#378).",
    "url": "https://www.eetimes.com/vaire-demos-energy-recovery-with-reversible-computing-test-chip/",
    "value": "22 nm, 500 MHz: energy recovered by a factor of 1.77 in a capacitor array, 1.41 in a shift register",
-   "verified": "2026-10-29"
+   "verified": "2026-12-08"
   },
   {
    "id": "vaire-thirty",
