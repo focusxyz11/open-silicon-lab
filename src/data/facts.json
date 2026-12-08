@@ -636,7 +636,7 @@
   {
    "id": "fab-cycle-time",
    "topic": "factory",
-   "detail": "About 1 to 1.5 days per layer on average. Final assembly and test add another 4 to 8 weeks. At 5 nm the time in the fab may reach about 100 days without EUV (re-read 2026-12-08, #1048).",
+   "detail": "About 1 to 1.5 days per layer on average. Final assembly and test add another 4 to 8 weeks. The same ECIA document: at 5 nm the time in the fab \"may extend to 100 days\" without EUV (re-read 2026-12-08, #1048).",
    "kind": "estimate",
    "label": "Mask layers and time in the fab, by node",
    "source": "ECIA, Understanding Lead Times",
@@ -1143,7 +1143,7 @@
   {
    "id": "vaire-ice-river",
    "topic": "reversible",
-   "detail": "Reported 3 September 2025; the first measured energy recovery with reversible logic in a commercial test chip. 500 MHz is the data frequency (Vaire aims near 1 GHz for its production chip). EE Times corrected the article on 4 September 2025: the 1.41 belongs to the shift register, not an adder as first stated (re-read 2026-12-08, #1048).",
+   "detail": "Reported 3 September 2025; the first measured energy recovery with reversible logic in a commercial test chip. 500 MHz is the data frequency; EE Times reports Vaire aiming closer to 1 GHz for its production chip. EE Times corrected the article on 4 September 2025: the 1.41 belongs to the shift register, not an adder as first stated (re-read 2026-12-08, #1048).",
    "kind": "reported",
    "label": "Vaire Ice River test chip",
    "source": "EE Times",
