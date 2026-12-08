@@ -8,7 +8,7 @@
 
 /* the browser smoke test's sections, as scripts/smoke.mjs names them (NAMES) */
 export const SECTIONS = ['old', 'home', 'blueprint', 'stations', 'explore-desktop', 'explore-phone', 'joins', 'break', 'slow',
-  'motion', 'seams', 'labs', 'search', 'ways', 'frame', 'flights', 'machines', 'stack', 'studio', 'qcard'];
+  'motion', 'seams', 'labs', 'search', 'ways', 'frame', 'flights', 'machines', 'stack', 'studio', 'qcard', 'together'];
 /* sections not yet in any of CI's groups, each with the issue that brings it in; their files are core meanwhile
    (empty: the stack and the question cards joined CI's fifth group on 29 November 2026, #623, and the studio on
    30 November, once its masks check was steadied against the web fonts, #631) */
@@ -55,8 +55,8 @@ const LAB_ENGINES = { analog: ['analog'], corearch: ['corearch'], dies: ['dies']
   rvpuzzles: ['rv'], search: ['search'], strands: ['bridge'], trigger: ['trigger'],
   latch: ['latch'], sensor: ['sensor'] };
 /* gates that vote (#802) and spins that remember (#803) left the labs' own engines on 7 December 2026: the Ensemble
-   view draws them too (src/v2/together/, #849), so they are core, as the redundancy engine is, until the owner's
-   `together` section owns that view and these two engines with the labs (#849's note for the owner) */
+   view draws them too (src/v2/together/, #849), so they are core, as the redundancy engine is: the `together`
+   section (8 December 2026) plays the view, but the labs read these two engines too */
 const labSections = labs => ['labs', ...new Set(labs.flatMap(l => LAB_ALSO[l] || []))];
 
 /* a view's or a lab's files → the sections that open them */
@@ -90,10 +90,11 @@ export const OWNERS = [
   ['scripts/smoke/seams.mjs', ['seams']],
   ['scripts/smoke/search.mjs', ['search']],
   ['scripts/smoke/ways.mjs', ['ways']],
-  /* the together view (the Ensemble, #849) and its model; engines/together.js (read by cells, vote, settle, world) and data/together.js (read by the glue) stay core, being imported beyond it: the ways section plays it until the owner adds a `together` CI group (#1094) */
-  ['src/v2/together/**', ['ways']],
-  ['src/engines/together-*.js', ['ways']],
-  ['src/styles/together.css', ['ways']],
+  /* the together view (the Ensemble, #849) and its model; engines/together.js (read by cells, vote, settle, world) and data/together.js (read by the glue) stay core, being imported beyond it: the together section plays the view (its own CI group since 8 December 2026; #1094 mapped it to ways until then) */
+  ['scripts/smoke/together.mjs', ['together']],
+  ['src/v2/together/**', ['together']],
+  ['src/engines/together-*.js', ['together']],
+  ['src/styles/together.css', ['together']],
   ['scripts/smoke/frame.mjs', ['frame']],
   ['scripts/smoke/flights.mjs', ['flights']],
   ['scripts/smoke/machines.mjs', ['machines']],
