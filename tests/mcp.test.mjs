@@ -78,12 +78,20 @@ test('an agent checks a design, finds its bug, sees the factory spoil a copy, an
     assert.equal(JSON.parse(yes.entry.file).piece, 'half');
     /* the ledger: an agent reads what stands and what is open, breaks a design that passed its check with a case the
        check never tried, and cannot break one that is right, or with a case that does not fail it */
-    const L = (await S.tool('list_ledger', {})).structuredContent, target = L.open.find(o => o.do === 'break' && o.insideTheComputer);
-    assert.ok(L.entries.length >= 4 && target && L.note);
-    const miss = (await S.tool('propose_break', { design: target.design, case: [{ en: 1 }, { en: 0 }], kind: 'ai', ai: 'an agent tried a case' })).structuredContent;
-    assert.equal(miss.ok, false);
-    const hit = (await S.tool('propose_break', { design: target.design, case: [{ en: 1 }, { en: 1 }, { en: 1 }, { en: 0 }, { en: 0 }], kind: 'ai', ai: 'An agent searched for a case the test never tried.' })).structuredContent;
-    assert.equal(hit.ok, true); assert.equal(hit.facts.tick, 5); assert.ok(hit.ticks[4].wrong && !hit.ticks[3].wrong);
+    const L = (await S.tool('list_ledger', {})).structuredContent, AGENT = '2026-11-12-design-studio-agent-counter';
+    assert.ok(L.entries.length >= 4 && L.note);
+    /* the agent's counter has been broken (#1080): it shows broken, and the same case cannot break it twice */
+    const counter = L.entries.find(e => e.id === AGENT);
+    assert.equal(counter.state, 'broken'); assert.ok(counter.brokenBy);
+    assert.ok(!L.open.some(o => o.do === 'break' && o.design === AGENT));
+    const again = (await S.tool('propose_break', { design: AGENT, case: [{ en: 1 }, { en: 1 }, { en: 1 }, { en: 0 }, { en: 0 }], kind: 'ai', ai: 'An agent tried the known case again.' })).structuredContent;
+    assert.equal(again.ok, false);
+    /* the lab's own counter holds: a case that does not fail it is no break */
+    const target = L.open.find(o => o.do === 'break');
+    if (target) {
+      const miss = (await S.tool('propose_break', { design: target.design, case: [{ en: 1 }, { en: 0 }], kind: 'ai', ai: 'an agent tried a case' })).structuredContent;
+      assert.equal(miss.ok, false);
+    }
     const q = (await S.tool('propose_question', { at: 'check', under: 'fail.check', question: 'If a case can break a design that passed, who decides how many cases are enough?', noticed: 'The counter passed thirteen ticks and failed on the fourteenth kind.', kind: 'ai', ai: 'asked by an agent' })).structuredContent;
     assert.equal(q.ok, true);
     assert.equal((await S.tool('propose_question', { at: 'check', question: 'Not a question', kind: 'person' })).structuredContent.ok, false);
