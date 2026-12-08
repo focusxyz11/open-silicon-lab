@@ -107,5 +107,6 @@
  "page.map.more": "这里还有 {n} 个：要玩的挑战和还没遇到的问题",
  "page.map.moreK": "这里还有",
  "page.map.sure": "有多确定",
- "page.map.sureK": "实验室在每个格子里做到的最多程度："
+ "page.map.sureK": "实验室在每个格子里做到的最多程度：",
+ "machines.ui.together": "它的各个模块能作为一个整体行动，共同服务一台助听器吗？"
 }

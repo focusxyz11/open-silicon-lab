@@ -711,3 +711,10 @@
 .stackv .sk-call.ph .sk-clead, .stackv .sk-call.ph .sk-csay { font-size: 11.5px; }
 .stackv .sk-call.ph .sk-cname small { display: none; }
 .stackv .sk-call.ph .sk-crow.shown .sk-cname { grid-row: auto; }
+
+/* the doors to parts acting together (#1128, #1129): a link of the card, a small grid for the many acting as one */
+.sk-door { display: inline-flex; align-items: center; gap: 8px; margin: 6px 0 10px; font-size: 13px; font-weight: 600; color: var(--accent); text-decoration: none; }
+.sk-door:hover, .sk-door:focus-visible { text-decoration: underline; }
+.sk-doori { display: inline-grid; grid-template-columns: repeat(3, 4px); gap: 2px; flex: none; }
+.sk-doori i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: .75; }
+.sk-tmach { margin: 8px 0 0; }
