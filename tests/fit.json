@@ -333,5 +333,18 @@
  "tg.share.shared": 18,
  "tg.share.stale": 13,
  "tg.mrule.vote": 13,
- "tg.mrule.handoff": 14
+ "tg.mrule.handoff": 14,
+ "tg.lv.world": 9,
+ "tg.lv.mind": 9,
+ "tg.morg.vote": 4,
+ "tg.morg.cascade": 12,
+ "tg.morg.alone": 11,
+ "tg.wrule.all": 24,
+ "tg.wrule.spread": 9,
+ "tg.wrule.gaps": 20,
+ "tg.wrule.split": 11,
+ "tg.val.params": 8,
+ "tg.world.yours": 11,
+ "tg.world.limit": 10,
+ "tg.val.nobody": 8
 }

@@ -400,8 +400,26 @@ bar's log calls those moves a link).
   engine (`toolsPass`): every layer in a day and a half and a good die cheaper than the field's best (`toolsBar`: today's
   tools on their best route and load, drawn as a line on the cost curve); your best is the lowest kept; the verdict names
   the binding tool (`bindingTool`: the wall while a tool more there pays, else the group whose last tool buys least).
-  Open-ended: every chip, route and load has its own best. What the model leaves out: a second pattern's masks and its
-  overlay loss, so a DUV line reads cheap even for the finest chips; the next step for this row.
+  Open-ended: every chip, route and load has its own best; your best is kept for each chip.
+  **A second pattern pays its masks and its overlay** (8 December 2026, #1118). A layer finer than the route's light
+  prints in one exposure is split over k masks, each printing k times the pitch: k = ceil(single ÷ half pitch), the single
+  exposure's finest from `litho.js`'s own imaging model (`singleHalfPitch`, `exposuresFor` in `fabloop.js`), at least the
+  two `fab.js` prints; so DUV splits a 5 nm-class chip's finest wiring (a 28 nm pitch) over three masks and a 7 nm-class
+  chip's (40 nm) over two (`metal-pitch-node`). `lineOf` is `fab.js`'s line with a third exposure's visits added to the
+  groups a second pattern repeats (deposit, print, etch), so every exposure's time slows the line. Each further exposure
+  also pays, against today's line so today's line stays ×1 (`patternOf`, `toolDie`): its mask (priced as a 5 nm set over
+  its about 100 layers, `mask-set-price`, `fab-cycle-time`; paid off over 10,000 wafers a set, a guess), its steps (every
+  step costs the same, as the print route prices them, so the variable share of a wafer grows with its visits), and its
+  overlay: it is placed against the first, never exactly, and a die is lost when it lands further off than the overlay
+  lab's budget (15% of the pitch, `fabline.js VIA`), the error a normal curve whose sigma is the scanner's matched overlay
+  (`duv-overlay`, 1.3 nm), a guess (a maker's figure is three-sigma; a product lands worse than the machine; the two taken
+  to cancel). Seeded tests pin that on a 5 nm-class chip EUV beats DUV at the same output (each route given the tools it
+  needs to make today's line's wafers) and at each one's best load, across the overlay guess's range; and that at a
+  relaxed pitch DUV wins (at 7 nm-class too, where its cheaper scanners outweigh its second pattern, as the first 7 nm
+  lines were built). The 5 nm-class challenge's field's best is today's EUV line, won with EUV and tools fitted round its
+  wall, never with DUV. Shown as the chip's masks against today's line, the dies the overlay keeps, and on the wafer as
+  lost dies with no speck. Left out: a mask's price by kind (an EUV mask costs more than a DUV one; every mask is priced
+  alike) and self-aligned patterning (spacers in place of masks).
 - *Exact*: a real line's figures as reported, nothing computed: one layer's flow with the tools that do each step, the
   layers and days by node (`fab-cycle-time`), one EUV scanner's pace (`euv-throughput`), the figures with their sources
   and the day each was checked (`NODES`, `SCANNER`, `STEPS_REAL` in `fabloop.js`, each number read back in its fact by

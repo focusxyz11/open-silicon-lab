@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as FL from '../src/engines/fabloop.js';
-import { LOOP_STEPS } from '../src/engines/fabline.js';
+import { LOOP_STEPS, VIA } from '../src/engines/fabline.js';
 import { CELLS, NEAR, PART_IDS } from '../src/data/levels.js';
 import { cellOf } from '../src/engines/levels.js';
 import { GRID } from '../src/data/fidelity.js';
@@ -154,4 +154,85 @@ test('the challenge\'s judge: every layer in a day and a half and a good die che
   /* tools fitted round the wall beat it */
   const win = at({ depo: 5 }, 80, 'duv');
   assert.ok(FL.toolsPass(win.s, win.d, bar), 'a deposit tool more on a DUV line: ' + win.d.ratio + ' against ' + bar);
+});
+
+/* A second pattern pays its masks, its steps and its overlay (#1118): a route that prints a fine layer twice pays a mask
+   and the steps for it and loses dies to overlay, so DUV wins only where its pitch allows; today's line stays ×1 */
+const atP = (tools, layers = 80, print = 'euv', load = FL.PACE0_LOAD) => { const L = FL.lineOf(tools, { print }, layers), s = summary(L, layers, load * capacity(L, layers)); return { L, s, d: FL.toolDie(L, s, FL.today(layers)) }; };
+const best = (tools, layers, print) => { const L = FL.lineOf(tools, { print }, layers), c = capacity(L, layers), s0 = FL.today(layers); let b = Infinity;
+  for (let i = 0; i <= 68; i++) { const s = summary(L, layers, (0.3 + i * 0.01) * c); if (s.daysPerLayer <= FL.DAYS_LIMIT) b = Math.min(b, FL.toolDie(L, s, s0).ratio); } return b; };
+
+test('a second pattern: today\'s line stays ×1; its masks, steps and overlay are counted against it', () => {
+  for (const layers of [45, 80, 100]) { const T = atP({}, layers); assert.ok(Math.abs(T.d.ratio - 1) < 1e-12, layers + ' layers'); assert.equal(T.d.extraMasks, 0); assert.ok(T.d.maskShare === 0); }
+  const P = FL.patternOf(atP({}, 100, 'duv').s, 'duv'), E = FL.patternOf(atP({}, 100).s, 'euv'), H = FL.patternOf(atP({}, 100, 'highna').s, 'highna');
+  /* every exposure is a mask; the line's split layers are its scanner visits past one a layer, each split over as many
+     masks as the light needs (litho.js's imaging model): DUV's single exposure stops near 37 nm half pitch, so a 28 nm
+     pitch (14 nm half pitch) takes three, a 40 nm pitch two; EUV's split layers take the line's two */
+  assert.ok(FL.singleHalfPitch('duv') > 28 && FL.singleHalfPitch('duv') < 42 && FL.singleHalfPitch('euv') < 14);
+  assert.deepEqual([FL.exposuresFor('duv', 28), FL.exposuresFor('duv', 40), FL.exposuresFor('euv', 28)], [3, 2, 2]);
+  assert.deepEqual([P.masks, P.extra, P.exposures, P.more, E.masks, E.extra, E.more, H.masks, H.extra], [220, 60, 3, 120, 115, 15, 15, 100, 0]);
+  /* a third exposure's visits (deposit, print and etch again) are the line's: its time slows the line too */
+  const plain = summary(line({}, { print: 'duv' }), 100, 0.1), third = atP({}, 100, 'duv').s;
+  for (const g of ['depo', 'litho', 'etch']) assert.equal(third.groups.find(x => x.id === g).n, plain.groups.find(x => x.id === g).n + 60, g);
+  assert.ok(capacity(FL.lineOf({}, { print: 'duv' }, 100), 100) < capacity(line({}, { print: 'duv' }), 100));
+  for (const [layers, print] of [[80, 'duv'], [100, 'euv'], [100, 'highna'], [45, 'duv']]) assert.equal(capacity(FL.lineOf({}, { print }, layers), layers), capacity(line({}, { print }), layers), 'two exposures or fewer: the line is fab.js\'s');
+  assert.equal(P.steps, third.groups.reduce((a, g) => a + g.n, 0));
+  assert.ok(P.lost > 0 && P.lost < 0.02 && Math.abs(P.lost - E.lost) < 1e-15, 'one spread for every scanner');
+  assert.ok(P.overlay < E.overlay && E.overlay < H.overlay && H.overlay === 1, 'more second exposures, fewer dies kept');
+  /* a relaxed pitch hardly loses a die to overlay; a chip whose every layer prints once loses none */
+  const phone = FL.patternOf(atP({}, 80, 'duv').s, 'duv');
+  assert.equal(phone.pitch, 40); assert.ok(phone.overlay > 0.99 && phone.lost < P.lost / 10, 'a 7 nm-class pitch: ' + phone.overlay);
+  assert.equal(FL.patternOf(atP({}, 45, 'duv').s, 'duv').overlay, 1);
+  /* High-NA prints the 5 nm-class chip with fewer masks than today's line, and keeps more dies */
+  const h = atP({}, 100, 'highna'); assert.equal(h.d.extraMasks, -15); assert.ok(h.d.overlay > atP({}, 100).d.overlay);
+  /* the die's yield is the specks' and the overlay's together */
+  const d = atP({}, 100, 'duv').d; assert.ok(Math.abs(d.yield - Math.exp(-FL.SPECKS * d.area) * P.overlay) < 1e-12);
+});
+
+test('a second pattern: at a 5 nm-class pitch EUV beats DUV on a good die; at a relaxed pitch DUV wins', () => {
+  /* seeded: the same wafers out a day (today's line's for the chip), each route given the tools it needs to make them at
+     most 85% full (a tool more at its wall, one at a time) */
+  const fitTo = (layers, print) => { const out = FL.today(layers).starts; let T = {};
+    for (let i = 0; i < 40; i++) { const L = FL.lineOf(T, { print }, layers);
+      if (out / capacity(L, layers) <= FL.PACE0_LOAD) { const s = summary(L, layers, out); return { s, d: FL.toolDie(L, s, FL.today(layers)) }; }
+      T = Object.fromEntries(L.map(g => [g.id, g.tools])); T[summary(L, layers, 0).bottleneck]++; } };
+  const ai = { duv: fitTo(100, 'duv'), euv: fitTo(100, 'euv'), highna: fitTo(100, 'highna') }, mat = { duv: fitTo(45, 'duv'), euv: fitTo(45, 'euv') };
+  assert.ok(Math.abs(ai.duv.s.outWafers - ai.euv.s.outWafers) < 1e-9 && Math.abs(mat.duv.s.outWafers - mat.euv.s.outWafers) < 1e-9, 'the same output');
+  assert.ok(ai.euv.d.ratio < ai.duv.d.ratio && ai.euv.d.ratio < ai.highna.d.ratio, '5 nm-class: EUV ' + ai.euv.d.ratio + ', DUV ' + ai.duv.d.ratio + ', High-NA ' + ai.highna.d.ratio);
+  assert.ok(ai.duv.s.daysPerLayer <= FL.DAYS_LIMIT && ai.euv.s.daysPerLayer <= FL.DAYS_LIMIT);
+  assert.ok(mat.duv.d.ratio < mat.euv.d.ratio, 'a relaxed pitch: DUV ' + mat.duv.d.ratio + ' against EUV ' + mat.euv.d.ratio);
+  /* and each at its best load, every layer in a day and a half */
+  assert.ok(best({}, 100, 'euv') < best({}, 100, 'duv') && best({}, 100, 'euv') < best({}, 100, 'highna'));
+  assert.ok(best({}, 45, 'duv') < best({}, 45, 'euv'));
+  /* a 7 nm-class chip (a 40 nm pitch) is where DUV's cheaper scanners still outweigh its second pattern */
+  assert.ok(best({}, 80, 'duv') < best({}, 80, 'euv'));
+  /* the verdicts hold across the overlay guess's range */
+  const sigma = FL.OVERLAY.sigma;
+  try { for (const g of FL.OVERLAY.range) { FL.OVERLAY.sigma = g;
+    assert.ok(best({}, 100, 'euv') < best({}, 100, 'duv'), 'σ ' + g + ': 5 nm-class'); assert.ok(best({}, 80, 'duv') < best({}, 80, 'euv'), 'σ ' + g + ': 7 nm-class'); } }
+  finally { FL.OVERLAY.sigma = sigma; }
+});
+
+test('a second pattern: the 5 nm-class challenge is won with EUV and fitted tools, never with DUV', () => {
+  const bar = FL.toolsBar(100);
+  assert.ok(Math.abs(bar - best({}, 100, 'euv')) < 1e-12, 'the field\'s best is today\'s EUV line');
+  /* DUV with tools fitted round its wall: a deposit tool, then more, never under the bar */
+  for (const tools of [{ depo: 5 }, { depo: 6, etch: 5 }, { depo: 6, etch: 5, clean: 3, cmp: 4 }]) assert.ok(best(tools, 100, 'duv') > bar, JSON.stringify(tools));
+  /* EUV with a scanner, a deposit, an etch and a clean tool more, run nine tenths full: credited */
+  const L = FL.lineOf({ depo: 5, litho: 4, etch: 5, clean: 3 }, { print: 'euv' }, 100), s = summary(L, 100, 0.9 * capacity(L, 100)), d = FL.toolDie(L, s, FL.today(100));
+  assert.ok(FL.toolsPass(s, d, bar), 'EUV fitted: ' + d.ratio + ' against ' + bar);
+});
+
+test('a second pattern\'s figures are read back in their facts\' words, and its guesses are marked', () => {
+  assert.match(FACT['mask-set-price'].value, new RegExp('5 nm: \\$' + FL.MASK.set[0] + 'M to \\$' + FL.MASK.set[1] + 'M'));
+  assert.match(FACT['fab-cycle-time'].value, new RegExp('about ' + FL.MASK.layers + ' layers'));
+  assert.equal(FL.MASK_USD, 90000);
+  assert.match(FACT['metal-pitch-node'].value, new RegExp('7 nm: ' + FL.PITCH.phone.nm + ' nm.*5 nm: ' + FL.PITCH.ai.nm + ' nm'));
+  assert.match(FACT['duv-overlay'].value, /matched-machine overlay 1\.3 nm/);
+  assert.ok(FL.OVERLAY.sigma === 1.3 && FL.OVERLAY.sigma >= FL.OVERLAY.range[0] && FL.OVERLAY.sigma <= FL.OVERLAY.range[1]);
+  assert.ok(FL.MASK_WAFERS.wafers >= FL.MASK_WAFERS.range[0] && FL.MASK_WAFERS.wafers <= FL.MASK_WAFERS.range[1]);
+  for (const G of [FL.MASK_WAFERS, FL.OVERLAY]) { assert.equal(G.guess, true); assert.ok(/guess/.test(G.facts.map(f => FACT[f].detail).join(' '))); }
+  /* the budget is the overlay lab's: a via may miss by 4.2 nm on a 28 nm pitch */
+  assert.equal(FL.EDGE, VIA.limitNm / VIA.pitchNm);
+  for (const f of ['mask-set-price', 'metal-pitch-node', 'duv-overlay']) assert.ok(FACT[f] && FACT[f].status === 'new');
 });

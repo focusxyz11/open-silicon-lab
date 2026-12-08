@@ -53,6 +53,7 @@
      splitOf(o, field)          your tries by carrier, whole numbers summing to the budget
      model(o)                   the history in together.js's form { periods: rounds, start, step, end }
      history(o, seed)           one history { seed, alive, won, by: { carrier: { tries, mine, found, niche, edge, survived, won } } }
+     marketCurve(c, seed, row)  a tried carrier's market in that history, as world.js gives it (its share curve too)
      outcome(o, { k, seed })    a fan { runs, alive, won (counts), share, wonShare, range, by: { carrier: share survived } }
      best(tries, { k, seed })   the field's best at a budget { share, won, split } (cached)
      judge(o, { own, k, seed }) { verdict, credited, beatsOwn, beatsField, share, won, none, field, range, by, dials, split }
@@ -246,6 +247,13 @@ export function model(o = {}, f = null) {
   };
 }
 export const history = (o = {}, seed = 1, f = null) => run(model(o, f), seed);
+
+/* a carrier's market in one history, curve and all: the same world.js run the history's end judged (marketOf keeps only
+   survived and won); for the view's fan and picture (#1064). row: the history's by[c] */
+export function marketCurve(c, seed, row) {
+  const w = carrierOf(c);
+  return World.history({ niche: row.niche, edge: row.edge, gap: w.gap }, worldSeed(seed, CARRIERS.indexOf(c)));
+}
 
 export function outcome(o = {}, { k = HISTORIES, seed = 1, field = null } = {}) {
   const runs = fan(model(o, field), k, seed), alive = runs.filter(h => h.alive).length, won = runs.filter(h => h.won).length;

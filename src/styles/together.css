@@ -242,3 +242,71 @@ section.f2.f2stage > .tgdoor { display: none; }
 /* the dive's chip (#1061): its way inside stands at the foot on the right, so the door stands at the top on the right,
    under the level strip and the way up your stack */
 @media (min-width: 761px) { section.f2 > .tgdoor[href="#/together/chip"] { top: 168px; bottom: auto; } }
+
+/* the mind (#1063): the small models in rows, each a circle by its size, filled ink when right, warm when wrong, a dashed
+   ring when it copied, faint when not asked; the big one under them, lit when asked, with a line from each small model
+   that ran when the question went up; the energy so far and the right answers so far, together, as paired bars */
+.tgv[data-level=mind] .tgagbox, .tgv[data-level=world] .tgagbox { aspect-ratio: auto; }
+.tgmind { display: flex; flex-direction: column; align-items: stretch; }
+.tgmindsvg { height: auto; max-height: 250px; }
+.tgmd { stroke-width: 2; vector-effect: non-scaling-stroke; }
+.tgmd.in { fill: color-mix(in srgb, var(--ink) 78%, transparent); stroke: color-mix(in srgb, var(--ink) 78%, transparent); }
+.tgmd.out { fill: var(--warm); stroke: var(--warm); }
+.tgmd.idle { fill: none; stroke: var(--line); }
+.tgmd.copy { stroke: var(--accent); stroke-dasharray: 3 3; stroke-width: 2.5; }
+.tgmd.big.in, .tgmd.big.out { stroke: var(--accent); stroke-width: 3; }
+.tgmindsvg .tglinks line { stroke-width: 1.4; opacity: .6; }
+.tgmwho { margin: 2px 0; text-align: center; font-size: 12.5px; color: var(--muted); }
+.tgmeters { display: grid; gap: 2px; margin-top: 8px; }
+.tgmeters .tgk { margin-top: 6px; }
+.tgmeter { display: block; height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--ink) 8%, transparent); overflow: hidden; }
+.tgmeter i { display: block; height: 100%; border-radius: 4px; }
+.tgmeter i.team { background: var(--accent); }
+.tgmeter i.big { background: color-mix(in srgb, var(--ink) 55%, transparent); }
+.tgmlab { margin: 1px 0 3px; font: 500 12px/1.3 var(--mono); color: var(--muted); }
+.tgchv.v-worse { color: var(--warm); }
+
+/* the world (#1064): the kinds of computer in a row of lanes; the field's tries hollow, yours filled, a niche found
+   ringed in the accent; each kind's share of the market on a square-root bar, the floor it must stay above marked; a
+   kind alive at the end edged in the accent; your split set with the steps on each lane */
+.tgv[data-level=world] .tgag > .tgkey { display: none; }
+.tgworld { display: grid; gap: 5px; }
+.tgwl { display: grid; grid-template-columns: 7.6em minmax(0, 1fr) 6.2em auto; align-items: center; gap: 2px 10px; padding: 5px 8px;
+  border: 1px solid var(--line); border-radius: 10px; background: color-mix(in srgb, var(--ink) 3%, var(--bg)); }
+.tgwl.alive { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.tgwh { display: grid; margin: 0; font-size: 13px; line-height: 1.2; }
+.tgwh b { font-weight: 700; overflow-wrap: anywhere; }
+.tgwlim { font: 500 11px/1.25 var(--mono); color: var(--muted); }
+.tgwmid { min-width: 0; }
+.tgwn { display: grid; margin: 0; text-align: right; line-height: 1.2; }
+.tgwn b { font: 600 12px/1.2 var(--mono); }
+.tgwstep { display: inline-flex; gap: 3px; min-width: 61px; }
+.tgwstep .tgc { min-width: 29px; padding: 3px 8px; font-size: 14px; line-height: 1; }
+.tgwstep .tgc:disabled { opacity: .35; cursor: default; }
+.tgwdots { display: flex; flex-wrap: wrap; gap: 2px; margin: 0 0 4px; min-height: 7px; }
+.tgwd { display: block; width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.tgwd.field { border: 1.5px solid var(--muted); box-sizing: border-box; }
+.tgwd.mine { background: color-mix(in srgb, var(--ink) 78%, transparent); }
+.tgwd.found { box-shadow: 0 0 0 1.5px var(--accent); }
+.tgwbar { position: relative; height: 7px; border-radius: 4px; background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.tgwbar i { display: block; height: 100%; border-radius: 4px; background: var(--accent); }
+.tgwbar b { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--good); }
+.tgwst { font-size: 11px; color: var(--muted); }
+.tgwl.alive .tgwst { color: var(--ink); font-weight: 600; }
+/* the world's lanes take more of the picture than a square of parts */
+@media (min-width: 1100px) { .tgv[data-level=world] .tgpic { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); } }
+.tgwkey { text-align: left; }
+.tgwby { margin: 4px 0 0; padding: 0; list-style: none; display: grid; gap: 3px; }
+.tgwby li { display: grid; grid-template-columns: 9.5em 1fr auto; align-items: center; gap: 8px; font-size: 12.5px; }
+.tgwby li i { display: block; height: 7px; border-radius: 4px; background: var(--accent); max-width: 100%; }
+.tgwby li b { font: 600 12px/1.2 var(--mono); }
+
+/* eight levels in the level nav: two rows of four */
+.tglevels { flex-wrap: wrap; }
+.tglevels a { flex: 1 0 22%; }
+@media (max-width: 760px) {
+  .tglevels a { flex: 1 0 22%; }
+  /* the world and the mind have no level strip (no cell of the grid holds them): no room kept for one */
+  .tgv[data-level=world] .tgv-in, .tgv[data-level=mind] .tgv-in { padding-top: 76px; }
+  .tgv[data-level=world] .tgagbox, .tgv[data-level=mind] .tgagbox { max-width: none; }
+}

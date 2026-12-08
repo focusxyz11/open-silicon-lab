@@ -17,14 +17,49 @@
    Your stack with no depth of the dive (way.js ENSEMBLE_ABOVE), so it comes first and its `back` is the machines'
    view, not a depth (every other level goes back to the dive at itself).
 
-   The chip and the machine are judged by their engines' own judge (src/engines/together-chip.js judge,
-   src/engines/together-machine.js judge, read through src/v2/together/model.js judgeOf): challenge { at } names the
-   setting your best is kept by (the job's size at the chip; the share of hard sounds and the accuracy asked at the
-   machine), and the field's best is the engine's, worked out at that setting, never typed here. */
+   The world (#1064) and the mind (#1063) stand above the machine, in the rungs' order (way.js ENSEMBLE_ABOVE).
+
+   The world, the mind, the chip and the machine are judged by their engines' own judge (src/engines/together-world.js,
+   together-mind.js, together-chip.js and together-machine.js judge, read through src/v2/together/model.js judgeOf):
+   challenge { at } names the setting your best is kept by (the budget of tries at the world; the share of hard
+   questions at the mind; the job's size at the chip; the share of hard sounds and the accuracy asked at the machine),
+   higher when more is better (the world's share of histories with a new kind alive; elsewhere a cost, less is better),
+   and the field's best is the engine's, worked out at that setting, never typed here. */
 
 export const DIALS = ['scale', 'organization', 'exchange', 'feedback'];
 
 export const LEVELS = {
+  /* tries shared over the kinds of computer (#1064, src/engines/together-world.js, wrapping src/engines/world.js): a
+     budget of tries (people's and agents', a team each) shared over the carriers, each tried carrier facing today's
+     computer in the world's one market for thirty years. In line: a kind still alive at the horizon. It opens at today's
+     habit, every try on today's computer, which keeps no new kind alive: the challenge is a split that keeps one alive in
+     more histories than the field's best split at your budget. The split by hand (rule 'split') is set on the carriers in
+     the picture, a step an eighth of your tries; split holds it (the engine's counts) */
+  world: {
+    engine: 'together-world',
+    dials: { scale: 'tries', organization: 'rule', exchange: 'exchange', feedback: 'rounds' },
+    grid: { tries: [8, 16, 32, 64], rule: ['all', 'spread', 'gaps', 'split'], exchange: [0, 0.5, 1], rounds: [1, 2, 3, 4] },
+    terms: {},
+    start: { tries: 32, rule: 'all', exchange: 0, rounds: 1 },
+    lab: null,
+    back: '#/machines',
+    challenge: { at: ['tries'], higher: true }
+  },
+  /* small models and a big one answering together (#1063, src/engines/together-mind.js): k small models and the budget's
+     70-billion-parameter model over a seeded stream of 40 questions, a share of them hard. In line: a question answered
+     right. It opens at a vote of fifteen of the largest small models, which costs more energy than the big model alone
+     and gets fewer right: the challenge is as many right as the big model alone for less energy a right answer than
+     the field's best (the routers' cascade, worked out by the engine). Judged on both, never on accuracy alone */
+  mind: {
+    engine: 'together-mind',
+    dials: { scale: 'k', organization: 'org', exchange: 'exchange', feedback: 'agree' },
+    grid: { k: [1, 3, 5, 7, 9, 12, 15], org: ['vote', 'cascade', 'alone'], exchange: [0, 0.1, 0.3, 0.6], agree: [0.5, 0.6, 0.75, 0.9, 1] },
+    terms: { small: [1e9, 3e9, 8e9, 13e9], hard: [0, 0.1, 0.3, 0.5] },
+    start: { k: 15, org: 'vote', exchange: 0, agree: 0.5, small: 13e9, hard: 0.3 },
+    lab: null,
+    back: '#/stack/mind',
+    challenge: { at: ['hard'] }
+  },
   /* a machine's forms acting as one (#1062, src/engines/together-machine.js): the hearing aid's sound filter served by a
      team of up to three of its forms at once (the machine engine's own forms, energies and rules, src/engines/machine.js,
      read only), over a seeded stream of 240 sounds, easy or hard. In line: a sound answered right. It opens at the
