@@ -1112,4 +1112,25 @@ async function levelStrip() {
     }
     await lp.close();
   }
+
+  /* the switch rung's words stand clear of each other (#1108 at 1280, #1109 at 390): the drawn labels, the beat's words and the
+     horizon's words never overlap, and no word stands under the head (the face switch, the rung select) */
+  for (const [w, h, scheme] of [[1280, 820, 'dark'], [390, 844, 'light']]) {
+    const tag = 'stack words ' + w, lp = await browser3d.newPage({ viewport: { width: w, height: h }, colorScheme: scheme, reducedMotion: 'reduce' });
+    await lp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-stack'); localStorage.removeItem('osl-stack-seen'); localStorage.removeItem('osl-lang'); } catch (e) { /* no storage */ } });
+    await lp.goto(base + 'index.html#/stack/switch');
+    const out = await lp.waitForFunction(() => { const v = window.__stack; if (!v || v.busy() || v.view.level !== 'rung' || v.plates().length !== 7) return null;
+      const L = v.labelBoxes().filter(q => q.x1 - q.x0 > 6), D = [...document.querySelectorAll('#stackv .sk-beat, #stackv .sk-horiz')].filter(e => !e.hidden && e.offsetWidth).map(e => { const r = e.getBoundingClientRect(); return { x0: r.left, y0: r.top, x1: r.right, y1: r.bottom, n: e.className }; });
+      if (!L.length) return null;
+      const hit = (a, b, m) => a.x0 < b.x1 - m && a.x1 > b.x0 + m && a.y0 < b.y1 - m && a.y1 > b.y0 + m, bad = [];
+      for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) if (hit(L[i], L[j], 1.5)) bad.push('two drawn words');
+      for (const d of D) { for (const q of L) if (hit(d, q, 1.5)) bad.push(d.n + ' over a drawn word'); }
+      if (D.length === 2 && hit(D[0], D[1], 1)) bad.push('beat over horizon');
+      const hd = document.querySelector('#stackv .sk-head').getBoundingClientRect(), top = Math.min(...L.map(q => q.y0));
+      if (top < hd.bottom - 2 && innerWidth < 760) bad.push('a word under the head');
+      return { bad: [...new Set(bad)], n: L.length }; }, null, { timeout: 60000, polling: 1000 }).then(r => r.jsonValue(), () => null);
+    if (!out) problems.push(tag + ': #/stack/switch does not settle with its words drawn');
+    else if (out.bad.length) problems.push(tag + ': on the switch rung, ' + out.bad.join(', '));
+    await lp.close();
+  }
 }
