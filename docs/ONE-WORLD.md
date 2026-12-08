@@ -419,7 +419,26 @@ bar's log calls those moves a link).
   lines were built). The 5 nm-class challenge's field's best is today's EUV line, won with EUV and tools fitted round its
   wall, never with DUV. Shown as the chip's masks against today's line, the dies the overlay keeps, and on the wafer as
   lost dies with no speck. Left out: a mask's price by kind (an EUV mask costs more than a DUV one; every mask is priced
-  alike) and self-aligned patterning (spacers in place of masks).
+  alike).
+  **Spacers halve the pitch** (8 December 2026, #1131). A split layer can be printed by self-aligned patterning instead of
+  litho-etch (the dial *How a split layer is split*; `opts.pattern` 'sa' in `lineOf`): its every second line is printed
+  once (the mandrel), coated with a film that also lies on its sides, the film etched back to the sidewalls and the
+  mandrel pulled out, so two lines stand where one stood: p spacer passes divide the pitch by 2^p, and the mandrel needs
+  printing only at 2^p times the pitch, p = ceil(log2(single half pitch ÷ half pitch)) (`spacerPasses`: SAQP for a 5
+  nm-class chip on DUV, SADP for a 7 nm-class one and for EUV's split layers). The film places the lines, so nothing
+  overlays line to line; the lines are cut where the circuit ends them, and only the cut masks overlay. A split layer pays
+  its mandrel mask and its cut masks (`CUTS`: one, a guess; up to four sourced, `saqp-masks`), a deposit and two etches a
+  spacer pass and a print and an etch a cut (`SA_VISITS`, `saVisits`), all priced through the same tools, masks, steps and
+  overlay. Seeded tests pin that for the same pitch SAQP needs fewer masks and further exposures than three litho-etch
+  passes (160 against 220 on a 5 nm-class chip) and more deposition and etching, while SADP needs as many masks as two
+  litho-etch passes (a mandrel and a cut against two line masks) and etches more; that on DUV at a 5 nm-class pitch SAQP
+  beats three litho-etch passes at the guessed overlay and one cut, and loses with two cuts (the cut is the hinge); that
+  at a 7 nm-class pitch litho-etch beats SADP; that EUV beats both at a 5 nm-class pitch across both guesses' ranges; that
+  the binding tool on an SAQP line is etch, then deposition once the etch is fitted; and that the field's best now counts
+  spacer routes and stays where it was. Shown as the readout *The finest layers* and a row of the finest layer's lines
+  above the wafer (a colour a mask for litho-etch; one colour round dashed mandrels, with a cut, for spacers). Left out:
+  rough line edges and pitch walk (the spacer lines' spacing drifting with the mandrel's width), so a spacer route's own
+  yield is if anything priced a little high.
 - *Exact*: a real line's figures as reported, nothing computed: one layer's flow with the tools that do each step, the
   layers and days by node (`fab-cycle-time`), one EUV scanner's pace (`euv-throughput`), the figures with their sources
   and the day each was checked (`NODES`, `SCANNER`, `STEPS_REAL` in `fabloop.js`, each number read back in its fact by

@@ -19,7 +19,9 @@
                What you set draws the die: the wafer's dies, those a speck hits, and the cost of a good die as the line
                fills, the tools' money counted (src/engines/fabloop.js toolDie, dieCurve: the chip engine's die model,
                never Principle's loop), and a second pattern's masks, steps and overlay (#1118, fabloop.js patternOf),
-               read out as the chip's masks and the dies the overlay keeps. Your best is kept for each chip.
+               read out as the chip's masks and the dies the overlay keeps; a split layer printed by litho-etch or by
+               spacers (#1131, the pattern dial: fabloop.js spacerPasses, CUTS), drawn as a row of its lines above the
+               wafer (splitGlyph) and read out as the finest layers. Your best is kept for each chip.
    Exact       a real line's figures as sourced (src/engines/fabloop.js NODES, SCANNER, STEPS_REAL; src/data/facts.json),
                nothing computed; it says plainly what it cannot claim (a bay's floor plan, its tools' sizes, the overhead
                track) and stays marked as waiting for the look of someone who works in a fab.
@@ -43,7 +45,7 @@ import { loopOf, perStepFor, perStepOfNines, principlePasses, PRINCIPLE_START, P
 import { litho, resistLines, THRESHOLD, sourceOf } from '../../engines/litho.js';
 import { line as fabLine, summary, curve, capacity, PRODUCTS } from '../../engines/fab.js';
 import { rng } from '../../engines/fabkit.js';
-import { lineOf, toolDie, dieCurve, today, DIE_SIZES, DIE_START, TOOLS, toolPrice, bindingTool, toolsBar, toolsPass, DAYS_LIMIT } from '../../engines/fabloop.js';
+import { lineOf, toolDie, dieCurve, today, DIE_SIZES, DIE_START, TOOLS, toolPrice, bindingTool, toolsBar, toolsPass, DAYS_LIMIT, PATTERNS, patternOf } from '../../engines/fabloop.js';
 import { dies as chipDies, hits as chipHits, defects as chipSpecks, SIDES, WAFER, START as CHIP0 } from '../../engines/chip.js';
 import { planOf, passes as ensPasses, REGIONS, WORLD, TARGET, SHARES, restOf, ENS_START, ENS_GOAL, LIMITS, NOW, SPREAD } from '../../engines/fabworld.js';
 
@@ -175,6 +177,7 @@ ENG.set = (E) => { const cx = 190, cy = 225, R = 165, k = R / WAFER.R, ds = chip
   ds.forEach((d, i) => { g += rect(cx + (d[0] - 500) * k, cy + (d[1] - 500) * k, d[2] * k, d[3] * k, hit[i] || ovl.has(i) ? 'f5lost' : 'f5good'); });
   chipSpecks(CHIP0.gen).forEach(p => { g += '<circle cx="' + (cx + (p[0] - 500) * k).toFixed(1) + '" cy="' + (cy + (p[1] - 500) * k).toFixed(1) + '" r="2.2" class="f5speck"/>'; });
   g += tx(cx, cy + R + 30, t(lose ? 'fab.lv.en.diesOverlay' : 'fab.lv.en.diesGood', { g: n(clear.length), n: n(ds.length), k: n(lose) }), 'lvl', MID);
+  g += splitGlyph(E.split);
   const x0 = 470, x1 = 770, y0 = 380, y1 = 70, Rmax = 3, X = l => x0 + (x1 - x0) * l, Y = r => y0 - (y0 - y1) * Math.min(1, r / Rmax);
   const slow = E.dcurve.find(p => !(p.daysPerLayer <= 1.5));
   if (slow) g += rect(X(slow.load), y1, X(1) - X(slow.load), y0 - y1, 'f5slow') + tx(X(slow.load) - 6, y1 + 18, W('en.slow'), 'lvl bad', END);
@@ -186,6 +189,22 @@ ENG.set = (E) => { const cx = 190, cy = 225, R = 165, k = R / WAFER.R, ds = chip
   g += '<path d="' + E.dcurve.filter(p => p.ratio <= Rmax).map((p, i) => (i ? 'L' : 'M') + X(p.load).toFixed(1) + ' ' + Y(p.ratio).toFixed(1)).join('') + '" class="lvacc thick"/>';
   g += '<circle cx="' + X(E.sum.load).toFixed(1) + '" cy="' + Y(E.die.ratio).toFixed(1) + '" r="8" class="lvdot"/>';
   return svg(g + tx(x1, y0 + 46, W('en.axLoad'), 'lvl', END) + tx(x0 - 40, y1 - 34, W('en.axCost')), W('en.dieAlt')); };
+
+/* how the chip's finest layer is split (#1118, #1131), above the wafer: a row of its lines at its pitch. Litho-etch:
+   every line printed by one of k masks, a colour each, so neighbours come from different exposures and sit only as
+   close as the overlay lets them; spacers: every line grown on the side of a mandrel (dashed, pulled out), so the
+   lines are one colour and placed by the film, and a cut (a short bar) ends a line where the circuit wants it */
+function splitGlyph(P) {
+  const x0 = 24, y0 = 12, h = 34, N = 12, dx = 10, w = 5, LE = ['f5tool', 'f5lot', 'f5mask', 'f5capw']; let g = '', label;
+  if (P.pattern === 'sa') { const per = Math.pow(2, P.passes);
+    for (let i = 0; i < N; i += per) g += rect(x0 + i * dx - 2, y0 - 3, (per - 1) * dx + w + 4, h + 6, 'f5lost', 2);
+    for (let i = 0; i < N; i++) { const x = x0 + i * dx; if (i % 5 === 2) g += rect(x, y0, w, 12, 'f5good') + rect(x - 1.5, y0 + 14, w + 3, 5, 'f5wall') + rect(x, y0 + 21, w, h - 21, 'f5good'); else g += rect(x, y0, w, h, 'f5good'); }
+    label = t('fab.lv.en.gSa', { name: W('en.sa.' + Math.min(3, P.passes)), c: n(P.cuts) });
+  } else { const k = P.more ? P.exposures : 1;
+    for (let i = 0; i < N; i++) g += rect(x0 + i * dx, y0, w, h, LE[i % k % LE.length]);
+    label = P.more ? t('fab.lv.en.gLe', { k: n(k) }) : W('en.gOne'); }
+  return g + tx(x0 + N * dx + 10, y0 + 13, W('en.gK'), 'lvl mut') + tx(x0 + N * dx + 10, y0 + 31, label, 'lvl mut');
+}
 
 /* ================= Exact: a real line's figures, as sourced ================= */
 const EXA = {
@@ -267,7 +286,7 @@ ENS.set = ENS.model;
 
 /* ================= the view ================= */
 const DRAWN = ['principle', 'intuition', 'engineering', 'exact', 'ensemble'];
-const START = { layers: PRINCIPLE_START.layers, nines: PRINCIPLE_START.nines, src: 'euv', hp: 20, product: 'phone', print: 'euv', load: 0.85, tools: {}, die: DIE_START, node: 'n7',
+const START = { layers: PRINCIPLE_START.layers, nines: PRINCIPLE_START.nines, src: 'euv', hp: 20, product: 'phone', print: 'euv', pattern: 'le', load: 0.85, tools: {}, die: DIE_START, node: 'n7',
   region: ENS_START.region, modules: ENS_START.modules, start: ENS_START.start };
 export function createFab5(el) {
   const S = Object.assign({}, START, { tools: {} });
@@ -279,14 +298,14 @@ export function createFab5(el) {
   const pr = () => loopOf(S.layers, perStepOfNines(S.nines));
   const li = () => litho({ src: S.src, hp: S.hp, illum: 'dipole' });
   function eng() {
-    const layers = PRODUCTS[S.product].layers, L = lineOf(S.tools, { print: S.print }, layers), c = capacity(L, layers), sum = summary(L, layers, S.load * c);
+    const layers = PRODUCTS[S.product].layers, L = lineOf(S.tools, { print: S.print, pattern: S.pattern }, layers), c = capacity(L, layers), sum = summary(L, layers, S.load * c);
     /* each group's own capacity, lots a day: the starts over how busy they keep it (u = starts × visits × hours ÷ tools up) */
     const caps = sum.groups.map(g => ({ id: g.id, c: g.u > 0 ? sum.starts / g.u : Infinity })).filter(g => Number.isFinite(g.c));
     /* the die (what you set): its yield and the cost of a good one with the tools' money counted (fabloop.js toolDie); the
        field's best to beat (toolsBar, the same for every die size: kept by the chip) and the tool that binds the cost */
     if (!(layers in bars)) bars[layers] = toolsBar(layers);
     return { L, layers, sum, caps, curve: curve(L, layers, 48, 0.98), size: S.die, die: toolDie(L, sum, today(layers), S.die), dcurve: dieCurve(L, layers, S.die, 48),
-      bar: bars[layers], binds: bindingTool(L, sum, layers, S.die) };
+      bar: bars[layers], binds: bindingTool(L, sum, layers, S.die), split: patternOf(sum, L.print, L.pattern) };
   }
   const ens = () => planOf({ region: S.region, modules: S.modules, start: S.start });
   function picture() {
@@ -299,9 +318,9 @@ export function createFab5(el) {
   }
   const pct = v => n(v * 100) + '%';
   const dialVal = k => k === 'layers' ? n(S.layers) : k === 'nines' ? pctOf(perStepOfNines(S.nines)) + '%' : k === 'hp' ? rough(S.hp) + ' nm' : k === 'load' ? pct(S.load) : k === 'modules' ? n(S.modules) : k === 'start' ? String(S.start) : '';
-  const DIALS = { principle: [['layers', 1, 120, 1], ['nines', 1.5, 5, 0.05]], intuition: [['src'], ['hp', 8, 80, 1]], engineering: [['product'], ['print'], ['load', 0.3, 0.98, 0.01], ['tool'], ['die']], exact: [['node']],
+  const DIALS = { principle: [['layers', 1, 120, 1], ['nines', 1.5, 5, 0.05]], intuition: [['src'], ['hp', 8, 80, 1]], engineering: [['product'], ['print'], ['pattern'], ['load', 0.3, 0.98, 0.01], ['tool'], ['die']], exact: [['node']],
     ensemble: [['region'], ['modules', LIMITS.modules[0], LIMITS.modules[1], 1], ['start', LIMITS.start[0], LIMITS.start[1], 1]] };
-  const OPTS = { src: SRC, product: Object.keys(PRODUCTS), print: ['duv', 'euv', 'highna'], node: NODES.map(x => x.id), die: DIE_SIZES, region: REGIONS.map(r => r.id) };
+  const OPTS = { src: SRC, product: Object.keys(PRODUCTS), print: ['duv', 'euv', 'highna'], pattern: PATTERNS, node: NODES.map(x => x.id), die: DIE_SIZES, region: REGIONS.map(r => r.id) };
   const optName = (k, v) => k === 'die' ? t('fab.lv.die', { mm: n(SIDES[v]) }) : W(k + '.' + v);
   const NUMERIC = ['die'];
   function dialsHtml() {
@@ -321,14 +340,16 @@ export function createFab5(el) {
   /* the chip's masks, and how many more or fewer than today's line prints it with (#1118) */
   const masksVal = d => d.extraMasks ? t('fab.lv.en.masks', { n: n(d.masks), d: (d.extraMasks > 0 ? '+' : '−') + n(Math.abs(d.extraMasks)) }) : n(d.masks);
   const dd = (k, v) => '<div><dt>' + esc(W(k)) + '</dt><dd>' + esc(v) + '</dd></div>';
+  /* how the finest layers split: not at all, k masks each by litho-etch, or by spacers with their cut masks (#1131) */
+  const splitVal = P => !P.more ? W('en.splitNone') : P.pattern === 'sa' ? t('fab.lv.en.splitSa', { n: n(P.extra), name: W('en.sa.' + Math.min(3, P.passes)), c: n(P.cuts) }) : t('fab.lv.en.splitLe', { n: n(P.extra), k: n(P.exposures) });
   function readHtml() {
     if (at.level === 'principle') { const P = pr(); return '<dl class="lvread">' + dd('r.steps', n(P.steps)) + dd('r.yield', pctOf(P.yield) + '%') + dd('r.half', Number.isFinite(P.half) ? n(P.half) : '∞') + '</dl>'; }
     if (at.level === 'intuition') { const r = li(); return '<dl class="lvread">' + dd('r.light', rough(r.lam) + ' nm') + dd('r.line', rough(r.hp) + ' nm') + dd('r.prints', W('in.verdict.' + r.status)) + '</dl><p class="lvtool">' + esc(W('in.roughNote')) + '</p>'; }
     if (at.level === 'engineering') { const E = eng(), s = E.sum, ok = Number.isFinite(s.daysPerLayer);
       return '<dl class="lvread">' + dd('r.out', sig(s.outWafers, 2)) + dd('r.perLayer', ok ? t('fab.lv.en.days', { d: sig(s.daysPerLayer, 2) }) : '∞') + dd('r.xf', ok ? '×' + sig(s.xFactor, 2) : '∞') + dd('r.wall', W('g.' + s.bottleneck)) +
-        (at.part === 'set' ? dd('r.money', '×' + sig(E.die.money, 3)) + dd('r.toolShare', pct(E.die.toolShare)) + dd('r.dieYield', pctOf(E.die.yield) + '%') + dd('r.masks', masksVal(E.die)) + dd('r.overlay', pctOf(E.die.overlay) + '%') +
+        (at.part === 'set' ? dd('r.money', '×' + sig(E.die.money, 3)) + dd('r.toolShare', pct(E.die.toolShare)) + dd('r.dieYield', pctOf(E.die.yield) + '%') + dd('r.masks', masksVal(E.die)) + dd('r.overlay', pctOf(E.die.overlay) + '%') + dd('r.split', splitVal(E.split)) +
           dd('r.goodDie', t('fab.lv.en.cost', { x: sig(E.die.ratio, 2), usd: sig(E.die.usd, 2) })) : '') +
-        '</dl><p class="lvtool">' + esc(W(at.part === 'set' ? 'en.dieModel' : 'en.model')) + '</p>' + (at.part === 'set' ? '<p class="lvtool">' + esc(W('en.toolNote')) + '</p><p class="lvtool">' + esc(W('en.patternNote')) + '</p>' : ''); }
+        '</dl><p class="lvtool">' + esc(W(at.part === 'set' ? 'en.dieModel' : 'en.model')) + '</p>' + (at.part === 'set' ? '<p class="lvtool">' + esc(W('en.toolNote')) + '</p><p class="lvtool">' + esc(W('en.patternNote')) + '</p><p class="lvtool">' + esc(W('en.saNote')) + '</p>' : ''); }
     if (at.level === 'ensemble') { const P = ens();
       return '<dl class="lvread">' + dd('ens.r.ok', t('fab.lv.ens.inTen', { n: tenth(P.ok) })) + dd('ens.r.out', quarter(P.out[0]) + ' – ' + quarter(P.out[1])) + dd('ens.r.wpm', n(P.wpm)) +
         dd('ens.r.cost', t('fab.lv.ens.bn', { a: n(P.cost[0]), b: n(P.cost[1]) })) + dd('ens.r.budget', t('fab.lv.ens.bn', { a: n(P.budget[0]), b: n(P.budget[1]) })) + '</dl><p class="lvtool">' + esc(W('ens.model')) + '</p><p class="lvtool">' + esc(W('ens.sources')) + '</p>'; }
