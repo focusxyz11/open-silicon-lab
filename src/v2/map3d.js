@@ -879,7 +879,9 @@ export function createMap(canvas, host, on = {}) {
   const declutter = () => {
     const els = [...Object.values(toolNames), ...Object.values(names), ...Object.values(pins), ...poiLabels].map(lb => lb.el).filter(e => e && e.isConnected && e.offsetParent && e.style.opacity !== '0');
     const rank = e => (e.classList.contains('sel') ? 0 : e.classList.contains('on') ? 1 : e.classList.contains('tool3') ? 2 : e.classList.contains('place3') ? 4 : 3);
-    els.sort((a, b) => rank(a) - rank(b)); const kept = [];
+    els.sort((a, b) => rank(a) - rank(b));
+    /* the pill that leads out of the island is chrome, drawn over the picture: a name never sits under it */
+    const kept = [...document.querySelectorAll('.homebtn')].filter(e => e.offsetParent).map(e => e.getBoundingClientRect());
     for (const e of els) { const r = e.getBoundingClientRect(); if (!r.width) continue;
       const hit = kept.some(k => Math.min(k.right, r.right) - Math.max(k.left, r.left) > 2 && Math.min(k.bottom, r.bottom) - Math.max(k.top, r.top) > 2);
       e.classList.toggle('hush', hit); if (!hit) kept.push(r); } };
