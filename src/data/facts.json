@@ -1108,14 +1108,14 @@
   {
    "id": "vr-rack-power",
    "topic": "datacenter",
-   "detail": "GPUs about 1.8–2.3 kW each; NVLink 6 at 3 TB/s per GPU (NVIDIA cut it from 3.6 in September 2026, as for vr-nvl72; the 3 TB/s is from TechPowerUp, the same source as vr-nvl72); 1.6 Tb/s network per GPU. The power and network figures are from Hashrate Index (https://hashrateindex.com/blog/nvidia-vera-rubin-nvl72-specs-breakdown/), whose NVLink figure of 3.6 TB/s is the older one; they were not rechecked.",
+   "detail": "GPUs about 1.8–2.3 kW each; NVLink 6 at 3 TB/s per GPU (NVIDIA cut it from 3.6 in September 2026, as for vr-nvl72; the 3 TB/s is from TechPowerUp, https://www.techpowerup.com/354133/nvidia-cuts-hbm4-speed-and-nvlink-bandwidth-targets-for-vera-rubin, checked 2026-12-07, the same source as vr-nvl72; the Hashrate Index page below still gives the older 3.6 TB/s); 1.6 Tb/s network per GPU. The power and network figures are from Hashrate Index (the url, checked 2026-11-25) and were not rechecked.",
    "kind": "claim",
    "label": "Vera Rubin NVL72 rack power",
-   "source": "NVIDIA specs via TechPowerUp; Hashrate Index",
+   "source": "Hashrate Index (power); NVIDIA specs via TechPowerUp (NVLink)",
    "status": "current",
-   "url": "https://www.techpowerup.com/354133/nvidia-cuts-hbm4-speed-and-nvlink-bandwidth-targets-for-vera-rubin",
+   "url": "https://hashrateindex.com/blog/nvidia-vera-rubin-nvl72-specs-breakdown/",
    "value": "About 190–230 kW, fully liquid-cooled",
-   "verified": "2026-12-07",
+   "verified": "2026-11-25",
    "previous": "GPUs about 1.8–2.3 kW each; NVLink 6 at 3.6 TB/s per GPU; 1.6 Tb/s network per GPU."
   },
   {
