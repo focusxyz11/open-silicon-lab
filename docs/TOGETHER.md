@@ -84,9 +84,8 @@ One picture language, the same at both levels (2.5D, flat on purpose; every labe
 
 The picture of the parts is the fan's first history, moment by moment (`trace` in `together.js`), and the fan is the
 engines' own, value for value (the test checks both). The block opens at nine lines, where copying wins; three lines do
-worse than none, which a visitor can find. Every level of the view is in (the mind's and the world's views, #1063 and #1064, on 8 December). Not yet: the grid's rows for the block and the atom in `src/data/levels.js`, so the level strip reaches the view;
-the view's own section in CI (its checks stand in `scripts/smoke/ways.mjs` until the owner gives the `together`
-section its line).
+worse than none, which a visitor can find. Every level of the view is in (the mind's and the world's views, #1063 and #1064, on 8 December). The view has its own smoke section since 8 December 2026: `scripts/smoke/together.mjs`, in CI's group *stack and
+cards* (its checks waited in `scripts/smoke/ways.mjs` before).
 
 ## The gate: cells with local rules (#1021)
 
