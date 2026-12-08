@@ -14,6 +14,8 @@ Each night clear as many open task issues as possible: group them, build every g
 - The AI jobs on GitHub Actions run beside the shifts (`docs/WORKFLOW.md`, "The AI jobs and the shifts"). Do not edit `.github/workflows/` or change an AI job; one that misbehaves goes under *For the owner*.
 - A shell command in the foreground stops after 10 minutes. Run anything longer (several smoke sections, the whole smoke test) in the background with its output in a log, and poll the log.
 - If a PR's check runs come back empty, read the workflow runs for its branch instead (`actions_list`, `list_workflow_runs` filtered by branch) and match the run's `head_sha` to the PR's head.
+- With `gh api` (REST), a PR cannot be opened with a label in the same call. To start a train's single full run: open the PR as a draft (`-F draft=true`), add `ci:full`, then mark it ready (`POST repos/{owner}/{repo}/pulls/{n}/ccr/ready_for_review`). The draft's cancelled runs do not block the merge once the full run's `test` passes (8 December 2026).
+- Starting helpers blocks the lead until every helper of that wave has answered, so a train that turns green meanwhile waits unmerged (40 minutes on 8 December 2026). Send a **train watcher** with each wave whose previous train is still testing: one more helper in the same batch (Sonnet), whose only task is to wait for that train's `test`, squash-merge it when green, close each PR it carried with a comment linking the train, and report; if it is red, it merges nothing and reports which check failed (halving stays with the lead). Start the wave's worktrees from the testing train's branch, and have each helper `git merge origin/main` before opening its PR once the train is on `main`.
 
 ## Phase 0: main is green
 If `main`'s latest CI run failed, fix the root cause in a PR of your own first, and merge it when green. Never skip or weaken a check. The failing part of CI names its sections (`browser (<group>)`); rerun those locally with `npm run test:browser -- --only <sections>`.
@@ -44,6 +46,7 @@ Per group, a worktree from `origin/main` and one background helper (Agent tool) 
 - the principles of `CLAUDE.md`;
 - build every issue as one coherent design; say in the PR what is left, with no `Closes` for it;
 - **test light** before pushing: `npm test`, `node --check` on every changed `.js`/`.mjs` file, and at most the one smoke section of the view it changed (`npm run test:browser -- --only <section>`; `-- --list` shows them; for a lab, `labs`), or none for words and documents. The machine has 2 CPUs shared by up to eight helpers: CI's lane runs the rest, and is the judge. A local timeout that an untouched `origin/main` shows too is load. A new smoke check goes in the section of its view, uses only variables of its own block, polls with `waitForFunction` redoing the move, never fixed waits;
+- settle every detail with the recommended option and post the note on **its issue** ("Settled with the recommended option (<date>), which can be changed: …"), not only in the PR body; the lead checks the notes are there before the report;
 - check every change with Playwright: chromium args `['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']`; localStorage `osl-quality` = `keep`, `osl-theme`, `osl-hints-v1` = `{"seen":{},"off":true}`; wait 10 to 15 s after moves;
 - screenshots at 1280 x 820 dark and 390 x 844 light, looked at and fixed;
 - do not edit `docs/STATUS.md`;
@@ -64,6 +67,8 @@ The night's green PRs go into `main` together, tested once with the whole suite,
 
 ## Phase 3b: more waves
 After each train merges, read the issues again: merging closed some, so others are ready now (an issue held back from an earlier wave as not independent is ready again too). Do Phase 1 on them, build the newly ready groups as Phase 2 and merge them on the next train as Phase 3: at most 5 groups a wave, independent as in Phase 1, `priority` groups first, then lowest issue numbers first, each wave on its own train. Up to 4 waves a night, counting wave 1; stop early when nothing is ready; if the queue runs out before that, refill it from the open list (the evening's queue check keeps about 10 ready night tasks, at least 5 `priority`) and go on.
+
+**Read the open issues again at 6:30 AM** (and before closing the night): the AI jobs file issues during the night (the check after deploy files one after each train's deploy). A ready one found then extends the night, as the times allow. An issue from the check after deploy is checked first on current `main` with the page settled (the 3D island can take 20 s on a slow machine); a false alarm is pinned by a smoke check and closed by its PR, never by hand.
 
 ## Phase 4: close the night
 - One small PR updating `docs/STATUS.md`, merged when green.

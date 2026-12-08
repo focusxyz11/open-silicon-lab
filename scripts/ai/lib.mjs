@@ -93,28 +93,54 @@ export async function ask({ model = MODELS.haiku, system = '', prompt, images = 
   return textOf(res);
 }
 
-/* ask for JSON and never crash on the answer: on an unreadable one (prose, an empty answer, cut off at the token limit)
-   log what came back and ask once more with room to spare; null if still unreadable, so a job says it could not check
-   rather than failing red (the standards check failed 11 times and the batch review 3 times on 8 December this way) */
-export async function askJson(opts) {
-  for (let tryN = 1; tryN <= 2; tryN++) {
-    const o = tryN === 1 ? opts : { ...opts, maxTokens: Math.max(8000, (opts.maxTokens || 4000) * 2),
-      prompt: `${opts.prompt}\n\nYour last answer could not be read. Answer with the JSON object only, nothing before or after it, and keep each text short.` };
-    const content = [];
-    for (const im of o.images || []) content.push({ type: 'image', source: { type: 'base64', media_type: 'image/png', data: readFileSync(im.path).toString('base64') } }, { type: 'text', text: `(the picture above: ${im.label || im.path})` });
-    content.push({ type: 'text', text: o.prompt });
-    const res = await call({ model: o.model || MODELS.haiku, max_tokens: o.maxTokens || 4000, system: `${o.system || ''}\n\n${DATA_RULE}`.trim(), messages: [{ role: 'user', content }] });
-    const text = textOf(res);
-    try { return json(text); } catch { console.log(`unreadable answer (try ${tryN}, stop: ${res.stop_reason}, ${text.length} chars): ${text.slice(0, 300).replace(/\s+/g, ' ')}`); }
+/* the first JSON object or array in a text. A fenced block wins; otherwise every '{' or '[' is tried in turn, cut at
+   its balanced close (strings respected), so prose before the JSON, a placeholder like {n} in that prose, or words after
+   it do not break the read. An answer with no complete JSON (cut off at the token limit, or prose only) throws an error
+   that quotes the answer's start, never a bare "Unexpected end of JSON input" (#998, the standards check, 8 December 2026). */
+export function json(text) {
+  text = String(text ?? '');
+  const tries = [];
+  for (const m of text.matchAll(/```(?:json)?\s*([\s\S]*?)```/g)) tries.push(m[1]);
+  tries.push(text);
+  for (const t of tries) {
+    for (let i = 0; i < t.length; i++) {
+      if (t[i] !== '{' && t[i] !== '[') continue;
+      const end = closeOf(t, i);
+      if (end < 0) continue;
+      try { return JSON.parse(t.slice(i, end + 1)); } catch { /* not JSON from here: try the next opening */ }
+    }
   }
-  return null;
+  throw new Error(`no complete JSON in the answer (${text.length} characters): ${JSON.stringify(text.slice(0, 300))}`);
+}
+/* the index of the bracket that closes the one at i, or -1 if the text ends first */
+function closeOf(t, i) {
+  let depth = 0, str = false, esc = false;
+  for (let k = i; k < t.length; k++) {
+    const c = t[k];
+    if (str) { if (esc) esc = false; else if (c === '\\') esc = true; else if (c === '"') str = false; continue; }
+    if (c === '"') str = true;
+    else if (c === '{' || c === '[') depth++;
+    else if (c === '}' || c === ']') { depth--; if (depth === 0) return k; }
+  }
+  return -1;
 }
 
-/* the first JSON object or array in a text */
-export function json(text) {
-  const m = text.match(/```(?:json)?\s*([\s\S]*?)```/);
-  const s = m ? m[1] : text.slice(Math.min(...['{', '['].map(c => { const i = text.indexOf(c); return i < 0 ? Infinity : i; })));
-  try { return JSON.parse(s); } catch { return JSON.parse(s.slice(0, Math.max(s.lastIndexOf('}'), s.lastIndexOf(']')) + 1)); }
+/* one question whose answer must be JSON: read it; if it cannot be read, log what came back and ask once more, firmly.
+   Returns the parsed value, or throws with the answer quoted. */
+export async function askJson(opts) {
+  const first = await ask(opts);
+  try { return json(first); } catch (e) {
+    console.log(`The answer was not readable JSON; asking once more.\n${e.message}`);
+    const again = await ask({ ...opts, maxTokens: Math.max(opts.maxTokens || 4000, 4000),
+      prompt: `${opts.prompt}\n\nIMPORTANT: answer with one compact JSON object only: no prose, no code fence, nothing before or after it.` });
+    return json(again);
+  }
+}
+
+/* askJson for an advisory job: null instead of an error, so the job says it could not check rather than failing red
+   (the batch review crashed 3 times on 8 December 2026; the deploy check and the front desk read the same way) */
+export async function askJsonOr(opts) {
+  try { return await askJson(opts); } catch (e) { console.log(`Not readable twice: ${e.message}`); return null; }
 }
 
 /* ---- the step-by-step loop ---- */

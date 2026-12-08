@@ -1,9 +1,9 @@
 // AI · check after deploy: a vision model looks at screenshots of the live site (taken by shots.mjs) for real breaks.
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
-import { askJson, MODELS, issue, openIssueTitles as open, ghJson, REPO, summary } from './lib.mjs';
+import { askJsonOr, MODELS, issue, openIssueTitles as open, ghJson, REPO, summary } from './lib.mjs';
 const shots = readdirSync('shots').filter(f => f.endsWith('.png')).sort().map(f => ({ path: `shots/${f}`, label: f.replace('.png', '') }));
 const errors = readdirSync('shots').filter(f => f.startsWith('errors')).map(f => `${f}: ${readFileSync(`shots/${f}`, 'utf8') || '(none)'}`).join('\n');
-const r = await askJson({ model: MODELS.sonnet, images: shots, maxTokens: 2500,
+const r = await askJsonOr({ model: MODELS.sonnet, images: shots, maxTokens: 2500,
   system: 'You check the live site of Open Silicon Lab right after a deploy. Each picture is named with its width (1280 dark desktop, 390 light phone) and page, taken in a fresh browser after the page settled. Panels, cards and drawings that sit over the 3D picture are by design; the side panel can take a few more seconds to open on the island.',
   prompt: `Report only REAL breaks: blank or half-drawn pages, overlapping or cut-off text, content off-screen, a page that failed to load, console errors. Not taste. JSON only: {"breaks":[{"page":"name","size":"1280|390","what":"one sentence"}]} ([] if all is well).\n\nCONSOLE ERRORS:\n${errors}` });
 if (!r) { summary(['Could not check: no readable answer (logged above).']); process.exit(0); }
