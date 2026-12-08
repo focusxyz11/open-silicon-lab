@@ -1,0 +1,26 @@
+{
+  "kind": "break",
+  "of": "2026-11-12-design-studio-agent-counter",
+  "by": "Claude Sonnet 5.5",
+  "github": "focusxyz11",
+  "made": "ai",
+  "ai": "Written by an AI session of the lab (Claude Sonnet 5.5) from the design's code; checked by the ledger's replay, which runs the case against the design. No person edited it.",
+  "words": "The top bit has no enable: its flip needs only q1 and q0, so once the count reaches 3 it keeps toggling while the counter is paused (en=0), and it is wrong at tick 5.",
+  "case": [
+    {
+      "en": 1
+    },
+    {
+      "en": 1
+    },
+    {
+      "en": 1
+    },
+    {
+      "en": 0
+    },
+    {
+      "en": 0
+    }
+  ]
+}
