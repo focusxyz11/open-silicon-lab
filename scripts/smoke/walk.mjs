@@ -392,5 +392,15 @@ async function deeper(page, tag, viewport, scheme, at) {
     await follows('#/bench/gates', '.bsurf .bk-gates .bk-g:nth-of-type(4)', 'the gates do not follow the design written at describe');
     await follows('#/bench/layout', '.bsurf .bk-layout [data-bk-cell="3"]', 'the layout does not follow the design written at describe');
     await bp.close(); }
+  /* the gates card never draws a negative or missing size (#1144: a short window made the words over and under the drawing
+     measure taller than it, and the gates got a negative height): at a low window and again at a normal one */
+  { const gtag = tag + ' gates size', gp = await pageOf(browser3d, { viewport: { width: 800, height: 300 }, colorScheme: scheme, reducedMotion: 'reduce' }, at); gp.on('pageerror', e => problems.push(gtag + ': ' + e.message));
+    at.at = gtag; await gp.goto(base + 'index.html#/bench/gates');
+    const sizes = () => [...document.querySelectorAll('.bsurf svg rect')].filter(r => ['width', 'height'].some(a => { const v = r.getAttribute(a); return v != null && !(parseFloat(v) >= 0); })).length;
+    for (const [w, h] of [[800, 300], [1280, 820]]) {
+      await gp.setViewportSize({ width: w, height: h });
+      const ok = await gp.waitForFunction(([hash, f]) => { if (location.hash !== hash) location.hash = hash; return !!document.querySelector('.bsurf .bk-gates .bk-g') && new Function('return (' + f + ')()')() === 0; }, ['#/bench/gates', sizes.toString()], { timeout: 30000, polling: 1000 }).then(() => true, () => false);
+      if (!ok) problems.push(gtag + ': at ' + w + 'x' + h + ' the gates card draws a rect with a negative or missing size');
+    }
+    await gp.close(); }
 }
-
