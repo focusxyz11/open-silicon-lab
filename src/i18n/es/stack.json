@@ -697,5 +697,9 @@
  "sk.pair.short.self.none": "—",
  "sk.pair.measure.self": "qué fijó su estructura",
  "sk.here.timeSlow": "Tu pila tarda más de un segundo en cada respuesta. El mundo no la espera: una voz, una mano que se tiende, un coche en la carretera se mueven cada uno a su ritmo, y una respuesta que llega cuando el momento ya pasó no responde a nada. ¿A cuáles de los ritmos del mundo puede seguir tu pila?",
- "sk.here.selfLearns": "Tu pila aprende: nadie dibujó lo que hace, lo fijó lo que se le mostró y se conservó cuando puntuaba mejor. Los agentes de código ahora reescriben su propio código del mismo modo y conservan las versiones que pasan más pruebas. Si una máquina se mejora por su puntuación, ¿qué asegura que la puntuación siga midiendo lo que querías?"
+ "sk.here.selfLearns": "Tu pila aprende: nadie dibujó lo que hace, lo fijó lo que se le mostró y se conservó cuando puntuaba mejor. Los agentes de código ahora reescriben su propio código del mismo modo y conservan las versiones que pasan más pruebas. Si una máquina se mejora por su puntuación, ¿qué asegura que la puntuación siga midiendo lo que querías?",
+ "sk.door.mind": "¿Pueden unos modelos pequeños y uno grande responder como uno solo?",
+ "sk.door.world": "¿Pueden compartirse tus intentos entre los tipos de computador?",
+ "sk.door.machine": "¿Pueden sus chips actuar como uno solo?",
+ "sk.card.timeMach": "La máquina da pasos más rápidos que un chip porque sus chips se reparten el trabajo."
 }

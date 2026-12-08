@@ -526,6 +526,18 @@
    "verified": "2026-12-08"
   },
   {
+   "id": "saqp-masks",
+   "topic": "litho",
+   "detail": "An engineer's reading of SMIC's patent applications for printing metal lines below a 30 nm pitch with DUV: self-aligned quadruple patterning (SAQP) starts from one core (mandrel) mask, a spacer deposited on it and etched back, and the lines are then cut to length with block masks. Read by the factory's Engineering level as the cut masks a self-aligned line needs: a guess of one a split layer (a regular grid of lines), with this figure, four, as its sourced upper end (src/engines/fabloop.js CUTS).",
+   "kind": "estimate",
+   "label": "Masks for self-aligned quadruple patterning",
+   "source": "Frederick Chen, \"SMIC's SAQP + LELE Patterning Approach\" (Substack)",
+   "status": "new",
+   "url": "https://chentfred.substack.com/p/smics-saqp-lele-patterning-approach",
+   "value": "SAQP below a 30 nm pitch: one core (mandrel) mask, then up to four cut/block masks to complete the layout",
+   "verified": "2026-12-08"
+  },
+  {
    "id": "gpt-synopsys",
    "topic": "design",
    "detail": "Announced 30 September 2026.",

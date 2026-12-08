@@ -76,7 +76,8 @@ export const nodeOf = id => NODES.find(n => n.id === id) || NODES[1];
                     cost, which the tools' money scales), money (× today's line's tool money) }
    bindingTool(L, sum, layers)   the group that binds the cost: the wall when a tool more there lowers the cost of a good die,
                     else the group whose last tool buys least (the dearest past the wall)
-   toolsBar(layers) the field's best: today's tools on any route at any load, every layer in a day and a half
+   toolsBar(layers) the field's best: today's tools on any route (a scanner, and since #1131 litho-etch or spacers for
+                    its split layers) at any load, every layer in a day and a half
    toolsPass(sum, die, bar)   the challenge's judge: every layer in a day and a half and a good die cheaper than the bar
    dieCurve(L, layers, size, points)   the cost of a good die (tools counted) and the days a layer takes as the line
                     fills: [{ load, ratio, daysPerLayer }]
@@ -100,10 +101,12 @@ export const nodeOf = id => NODES.find(n => n.id === id) || NODES[1];
      exposures). The pitch is the chip's finest wiring (PITCH: facts.json metal-pitch-node).
    So a fine pitch printed twice loses dies quickly (a 5 nm-class chip on DUV), a relaxed one hardly at all (a 7 nm-class
    chip), and a chip whose every layer prints once loses nothing: DUV wins where its pitch allows, EUV where it does not.
-   lineOf(tools, opts, layers)   fab.js's line with every exposure a split layer takes (the Engineering level's line)
-   patternOf(sum, print)   of a lineOf line's summary: { layers, masks, extra (layers split), exposures (k for each),
-                    more (further exposures), steps (visits), pitch (nm or null), budget (nm), lost (a die's chance per
-                    further exposure), overlay (the share of dies the overlay keeps) }
+   lineOf(tools, opts, layers)   fab.js's line with every exposure a split layer takes (the Engineering level's line);
+                    opts.pattern 'sa' prints its split layers with spacers instead (#1131, below lineOf)
+   patternOf(sum, print, pattern)   of a lineOf line's summary: { layers, masks, extra (layers split), exposures (k for
+                    each; 1 on a spacer line), more (further exposures: litho-etch's masks past the first, a spacer
+                    line's cut masks), steps (visits), pitch (nm or null), budget (nm), lost (a die's chance per further
+                    exposure), overlay (the share of dies the overlay keeps), pattern, passes (spacer passes), cuts }
    toolDie adds: masks, extraMasks (against today's line), maskShare (of a wafer), overlay; its yield is the specks' and
    the overlay's together, and its ratio is against today's line with its own masks and overlay */
 export const PACE0_LOAD = 0.85;
@@ -163,32 +166,59 @@ export const exposuresFor = (print, pitch) => pitch ? Math.max(2, Math.ceil(sing
 const nOf = (sum, id) => { const g = sum.groups.find(x => x.id === id); return g ? g.n : 0; };
 /* The line, with every exposure a split layer takes: fab.js prints a split layer twice (deposit, print and etch again);
    where the light needs a third (exposuresFor), its visits are added to the groups a second pattern repeats, through
-   their share of the layers, so its time slows the line as the second's does */
+   their share of the layers, so its time slows the line as the second's does. A self-aligned line (opts.pattern 'sa',
+   #1131) prints each split layer's mandrel once and adds, for every spacer pass and every cut mask, the visits SA_VISITS
+   names, in place of litho-etch's further exposures */
 const REPEAT = ['depo', 'litho', 'etch'];   /* what a second pattern repeats, as fab.js's REPEAT */
 export function lineOf(tools = {}, opts = {}, layers = 0) {
-  const L = fabLine(tools, opts); if (!(layers > 0)) return L;
+  const L = fabLine(tools, opts); L.pattern = opts.pattern === 'sa' ? 'sa' : 'le'; if (!(layers > 0)) return L;
   const s = summary(L, layers, 0), extra = Math.max(0, nOf(s, 'litho') - nOf(s, 'clean')), P = PITCH[kindOfLayers(layers)];
-  const k = extra ? exposuresFor(L.print, P && P.nm) : 1;
-  if (k > 2) for (const g of L) if (REPEAT.includes(g.id)) g.share = 1 + extra * (k - 2) / layers;
+  if (!extra) return L;
+  /* the visits a split layer makes to each repeated group past the one every layer makes (fab.js counts one more) */
+  const k = exposuresFor(L.print, P && P.nm), add = L.pattern === 'sa' ? saVisits(spacerPasses(L.print, P && P.nm)) : { depo: k - 1, litho: k - 1, etch: k - 1 };
+  for (const g of L) if (REPEAT.includes(g.id) && add[g.id] !== 1) g.share = 1 + extra * (add[g.id] - 1) / layers;
   return L;
 }
-/* the summary of a line built by lineOf: every scanner visit past one a layer is a further exposure */
-export function patternOf(sum, print = 'euv') {
+/* ---- self-aligned patterning (#1131): a spacer halves the pitch ----
+   A line printed once (the mandrel) is coated with a thin film that lies on its sides as well as on top (the spacer,
+   deposited atom layer by atom layer), etched back so only the sidewalls stay, and the mandrel is pulled out: two spacer
+   lines stand where one line stood, at half the pitch. Done again on those (SAQP), the pitch is quartered. So p passes
+   divide the pitch by 2^p, and the mandrel needs printing only at 2^p times the chip's pitch: p = ceil(log2(single half
+   pitch ÷ half pitch)), at least one (the line's split layers are split). The lines are placed by the film's thickness,
+   never by a second exposure, so nothing overlays line to line; but a spacer makes every line a closed loop round its
+   mandrel, and the lines must be cut where the circuit wants them to end: a cut mask, printed and placed against the
+   lines, so the cut masks overlay. Each costs, every split layer:
+   - a spacer pass: one deposition (the spacer film) and two etches (back to the sidewalls; the mandrel pulled out);
+   - a cut mask: one print and one etch (CUTS: one a split layer, a guess; up to four, sourced: facts.json saqp-masks).
+   Line-edge roughness and pitch walk (the spacer lines' spacing drifts with the mandrel's width) are not counted: the
+   model counts only what the overlay loses, so a spacer route's yield is if anything counted a little high.
+   PATTERNS          the ways a split layer is printed: le (litho-etch, a mask an exposure, today's line) and sa
+   spacerPasses(print, pitch)   the spacer passes a route's light needs for a pitch (1: SADP, 2: SAQP)
+   saVisits(p, cuts) the visits past one a split layer makes to deposit, print and etch */
+export const PATTERNS = ['le', 'sa'];
+export const CUTS = { masks: 1, range: [1, 4], guess: true, facts: ['saqp-masks'] };
+export const SA_VISITS = { pass: { depo: 1, etch: 2 }, cut: { litho: 1, etch: 1 } };
+export const spacerPasses = (print, pitch) => pitch ? Math.max(1, Math.ceil(Math.log2(singleHalfPitch(print) / (pitch / 2)) - 1e-9)) : 1;
+export const saVisits = (p, cuts = CUTS.masks) => ({ depo: p * SA_VISITS.pass.depo, litho: cuts * SA_VISITS.cut.litho, etch: p * SA_VISITS.pass.etch + cuts * SA_VISITS.cut.etch });
+/* the summary of a line built by lineOf: every scanner visit past one a layer is a further exposure (litho-etch's
+   further masks; a self-aligned line's cut masks), each placed against the first */
+export function patternOf(sum, print = 'euv', pattern = 'le') {
   const layers = nOf(sum, 'clean'), masks = nOf(sum, 'litho'), more = Math.max(0, masks - layers), P = PITCH[kindOfLayers(layers)];
-  const k = more ? exposuresFor(print, P && P.nm) : 1, steps = sum.groups.reduce((s, g) => s + g.n, 0);
+  const sa = pattern === 'sa' && more > 0, k = more ? (sa ? 1 : exposuresFor(print, P && P.nm)) : 1, steps = sum.groups.reduce((s, g) => s + g.n, 0);
   const budget = P ? EDGE * P.nm : Infinity, lost = P ? erfc(budget / (OVERLAY.sigma * Math.SQRT2)) : 0;
-  return { layers, masks, extra: more / Math.max(1, k - 1), exposures: k, more, steps, pitch: P ? P.nm : null, budget, lost, overlay: Math.pow(1 - lost, more) };
+  return { layers, masks, extra: sa ? more / CUTS.masks : more / Math.max(1, k - 1), exposures: k, more, steps, pitch: P ? P.nm : null, budget, lost, overlay: Math.pow(1 - lost, more),
+    pattern: sa ? 'sa' : 'le', passes: sa ? spacerPasses(print, P && P.nm) : 0, cuts: sa ? CUTS.masks : 0 };
 }
 export function toolDie(L, sum, sum0, size = DIE_START) {
   const d = goodDie(sum, sum0, size), money = toolCost(L) / COST0, fixed = FIXED * money / Math.max(d.pace, 1e-9);
-  const P = patternOf(sum, L.print), P0 = patternOf(sum0 || sum, TODAY_PRINT), usd0 = WAFER_NODES[0].usd[0];
+  const P = patternOf(sum, L.print, L.pattern), P0 = patternOf(sum0 || sum, TODAY_PRINT), usd0 = WAFER_NODES[0].usd[0];
   const masks = (P.masks - P0.masks) * MASK_USD / (MASK_WAFERS.wafers * usd0), wafer = (1 - FIXED) * P.steps / P0.steps + fixed + masks;
   const d0 = dieAt(d.area, SPECKS, 1), y = d.yield * P.overlay, good = d.dies * y, cost = good > 0 ? wafer / good : Infinity, cost0 = d0.cost / P0.overlay;
   return Object.assign({}, d, { wafer, money, toolShare: fixed / wafer, masks: P.masks, extraMasks: P.masks - P0.masks, maskShare: masks / wafer, overlay: P.overlay,
     yield: y, cost, ratio: cost / cost0, usd: cost * usd0 });
 }
 /* the line with one tool more (or fewer) at a group */
-const withTool = (L, layers, id, k = 1) => lineOf(Object.fromEntries(L.map(g => [g.id, g.id === id ? g.tools + k : g.tools])), { print: L.print }, layers);
+const withTool = (L, layers, id, k = 1) => lineOf(Object.fromEntries(L.map(g => [g.id, g.id === id ? g.tools + k : g.tools])), { print: L.print, pattern: L.pattern }, layers);
 export function bindingTool(L, sum, layers, size = DIE_START) {
   const s0 = today(layers), load = sum.load, r = M => toolDie(M, summary(M, layers, load * capacity(M, layers)), s0, size).ratio, here = r(L);
   /* the wall binds while a tool more there makes a good die cheaper */
@@ -201,7 +231,8 @@ export function bindingTool(L, sum, layers, size = DIE_START) {
 const LOADS = Array.from({ length: 69 }, (_, i) => 0.3 + i * 0.01);
 export function toolsBar(layers, size = DIE_START) {
   const s0 = today(layers); let bar = Infinity;
-  for (const print of ['duv', 'euv', 'highna']) { const L = lineOf({}, { print }, layers), c = capacity(L, layers);
+  /* every route the field prints with: each scanner, its split layers by litho-etch or by spacers (#1131) */
+  for (const print of ['duv', 'euv', 'highna']) for (const pattern of PATTERNS) { const L = lineOf({}, { print, pattern }, layers), c = capacity(L, layers);
     for (const load of LOADS) { const s = summary(L, layers, load * c); if (s.daysPerLayer <= DAYS_LIMIT) bar = Math.min(bar, toolDie(L, s, s0, size).ratio); } }
   return bar;
 }

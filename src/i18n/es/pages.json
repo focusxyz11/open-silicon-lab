@@ -110,5 +110,6 @@
  "page.map.more": "{n} más aquí: retos por jugar y preguntas aún no encontradas",
  "page.map.moreK": "más aquí",
  "page.map.sure": "Qué tan seguro",
- "page.map.sureK": "Lo más que hace el laboratorio en cada casilla:"
+ "page.map.sureK": "Lo más que hace el laboratorio en cada casilla:",
+ "machines.ui.together": "¿Pueden sus bloques actuar como uno solo, un equipo al servicio de un audífono?"
 }

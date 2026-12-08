@@ -22,6 +22,7 @@ import { askOf } from '../read.js';
 import { RUNG_LENS } from '../../data/frame.js';
 import { RUNGS, rungName, todayOf } from './model.js';
 import { unOn } from '../../engines/way.js';
+import { paint as paintLens } from '../../engines/stacklens.js';
 import { stackOf } from '../../engines/path.js';
 import { designNow, SKEY } from '../studio/now.js';
 import { madeOf, madeHtml, modelHtml } from './source.js';
@@ -71,6 +72,15 @@ export function wear(V, host, view, o = {}) {
   /* a level of the lab where the rung's questions live, for what the frame already knows there */
   const labLevel = k => (isRung(k) ? RUNG_LENS[k][0] : null);
 
+  /* the door to parts acting together (#1128, #1129): the challenge as a question, a link in the card's own look (the
+     dive's Ensemble door, src/v2/together/portal.js, is the same kind: a door to the same thing, many acting together) */
+  const door = (href, word) => '<a class="sk-door" data-skdoor href="' + href + '"><span class="sk-doori" aria-hidden="true">' + '<i></i>'.repeat(9) + '</span><span>' + esc(t(word)) + '</span></a>';
+  /* the time lens's own line (#1129): the machine's step shorter than the chip's, so many chips share the work; only then */
+  const timeLine = () => {
+    let P = null; try { P = paintLens(view.shown().Y.R, 'time'); } catch (e) { P = null; }
+    return P && P.machine && P.chip && P.machine.s > 0 && P.machine.s < P.chip.s ? '<p class="sk-here sk-tmach" data-sktmach>' + esc(t('sk.card.timeMach')) + '</p>' + door('#/together/machine', 'sk.door.machine') : '';
+  };
+
   /* Look: the caption. What you are looking at in one sentence, the question it opens (its reading page), Read more and
      Do; under Read more the rest (the figures, how true, the rungs) */
   function look() {
@@ -78,12 +88,13 @@ export function wear(V, host, view, o = {}) {
     let h = '<p class="kicker">' + esc(nameOf(k) + (k === 'field' ? '' : asFace(view))) + '</p>';
     if (!isRung(k)) {
       h += '<p class="line">' + esc(view.rest() + (k === 'stack' ? ' ' + t('sk.card.stack') : '')) + '</p>' + R;
+      if (k === 'field') h += door('#/together/world', 'sk.door.world');
       if (k === 'stack' && ladder) h += '<button type="button" class="chipb sk-whole" data-skwhole>' + esc(t('sk.dock.today')) + ' →</button>';
       if (k === 'stack' && sh) h += '<p class="kicker">' + esc(t('sk.card.rungs')) + '</p><div class="sk-rungs">' + RUNGS.map((r, i) => ({ r, i })).reverse().map(({ r, i }) => '<button type="button" class="chipb" data-rung="' + i + '"><b>' + esc(rungName(r)) + '</b> <span>' + esc(seenOf(view, sh, r).way || t('sk.tag.cannot')) + '</span></button>').join('') + '</div>';
     } else {
       const S0 = seenOf(view, sh, k), figs = S0.figs, dead = S0.dead, f = S0.fid;
       const line = dead ? t('sk.card.dead') : S0.why ? S0.why : t(k === 'mind' ? 'sk.card.mind' : 'sk.card.rung', { way: S0.way || rungName(k), up: k === 'mind' ? '' : rungName(RUNGS[RUNGS.indexOf(k) + 1]).toLowerCase(), figs: figs.slice(0, 2).map(x => (x[1] ? x[1] + ' ' : '') + x[0]).join(', ') });
-      h += '<p class="line">' + esc(line) + '</p>' + R;
+      h += '<p class="line">' + esc(line) + '</p>' + R + (k === 'mind' ? door('#/together/mind', 'sk.door.mind') : '');
       /* a rung below Computed shows its ratio to today's computer, today's own value once beside it, rough (#896) */
       if (figs.length) h += '<dl class="sk-figs">' + figs.map(x => '<dt>' + esc(x[0]) + '</dt><dd' + (x[2] ? ' class="bad"' : '') + '>' + esc(x[1]) + (x.today ? ' <small class="sk-today">' + esc(todayOf(x)) + '</small>' : '') + '</dd>').join('') + '</dl>';
       /* where its numbers come from (#751, src/v2/stack/source.js): the parts they are read off, by id, and the model
@@ -114,6 +125,7 @@ export function wear(V, host, view, o = {}) {
     const d = fr.dock;
     d.innerHTML = '<div class="player sk-do"><p class="kicker">' + esc(t('frame.doAt', { level: rungName(key) })) + '</p><h3>' + esc(faceOf(view) === 'use' ? t('sk.do.' + key) : (s0 => (s0.why ? t('sk.face.' + faceOf(view)) + ': ' + s0.way : t('sk.face.do.' + faceOf(view))))(view.seen(key))) + '</h3></div>';
     d.firstChild.appendChild(view.ctl);
+    if (key === 'mind') d.firstChild.insertAdjacentHTML('beforeend', door('#/together/mind', 'sk.door.mind'));
     d.firstChild.insertAdjacentHTML('beforeend', '<div class="nav"><button type="button" class="btn ghost" data-mode="look">' + esc(t('frame.backToLook')) + '</button></div>');
     return true;
   }
@@ -122,7 +134,7 @@ export function wear(V, host, view, o = {}) {
      level of the lab it lives at */
   function lensCard(q, k) {
     const m = markOf(q, k), lv = m ? m.level : labLevel(rungOf(q, k)) || 'chip';
-    return (m && m.here ? '<p class="sk-here"><b>' + esc(t('sk.card.here', { rung: rungName(m.rung) })) + '</b> ' + esc(m.here) + '</p>' : '') + V.lensCard(q, lv);
+    return (m && m.here ? '<p class="sk-here"><b>' + esc(t('sk.card.here', { rung: rungName(m.rung) })) + '</b> ' + esc(m.here) + '</p>' : '') + V.lensCard(q, lv) + (q === 'time' ? timeLine() : '');
   }
 
   fr = V.frameOf(el, Object.assign(opts, {

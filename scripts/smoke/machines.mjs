@@ -248,4 +248,16 @@ export default async function run() {
     if (side > 1) problems.push(tag + ': the page scrolls sideways by ' + side + ' px');
     await fp.close();
   }
+  /* the hearing aid's need leads to its blocks acting as one (#1121): a link, a question, to #/together/machine, whose way back lands here */
+  for (const [w, h] of [[1280, 800], [390, 844]]) {
+    const tag = 'machines together door ' + w, fp = await browser.newPage({ viewport: { width: w, height: h } });
+    fp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await fp.addInitScript(() => { localStorage.setItem('osl-quality', 'flat'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); });
+    await fp.goto(base + 'index.html#/machines/hearing');
+    await fp.waitForFunction(() => { const a = document.querySelector('.mach a[data-mtogether]'); if (!a || a.getAttribute('href') !== '#/together/machine' || a.textContent.trim().length < 12) return false; a.click(); return true; }, null, { timeout: 60000, polling: 500 })
+      .catch(() => problems.push(tag + ': #/machines/hearing offers no door to #/together/machine'));
+    await fp.waitForFunction(() => { if (location.hash.startsWith('#/together/machine')) { const b = document.querySelector('#tgv .tgways a.btn[href="#/machines/hearing"]'); if (b && b.offsetParent) b.click(); return false; } return location.hash === '#/machines/hearing' && !!document.querySelector('.mach a[data-mtogether]'); }, null, { timeout: 60000, polling: 1000 })
+      .catch(() => problems.push(tag + ': the way back from parts acting together at the machine does not land on #/machines/hearing'));
+    await fp.close();
+  }
 }

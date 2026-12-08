@@ -437,4 +437,27 @@ export default async function run() {
       .catch(() => problems.push(tag + ': on a 5 nm-class chip an EUV line fitted round its wall does not beat the field\'s best, or the win is not credited'));
     if (await tp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) problems.push(tag + ': the factory\'s tools scroll sideways');
     await tp.close(); }
+
+  /* #1131: spacers halve the pitch. On a 5 nm-class chip printed with DUV, spacers split the finest layers by SAQP: 160
+     masks (+45, against litho-etch's +105), the finest layer drawn as lines round a mandrel, and etch binds; with four
+     etch tools more the wall moves to deposition, which then binds */
+  S.at = 'studio fab spacers'; { const tag = 'studio fab spacers', sp = await browser3d.newPage({ viewport: { width: 1280, height: 820 } });
+    sp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await sp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } });
+    await sp.goto(base + 'index.html#/level/fab/engineering/set');
+    await sp.waitForFunction(() => { const v = document.getElementById('f5v'); if (!v || v.hidden) return false;
+      for (const [k, o] of [['product', 'ai'], ['print', 'duv'], ['pattern', 'sa']]) { const b = v.querySelector('button[data-f5k="' + k + '"][data-f5o="' + o + '"]'); if (!b) return false; if (b.getAttribute('aria-pressed') !== 'true') { b.click(); return false; } }
+      const dd = v.querySelectorAll('.lvread dd'), ch = v.querySelector('.lvch'), fig = v.querySelector('.lvfig');
+      return dd.length >= 11 && /\+45/.test(dd[7].textContent) && /SAQP/.test(dd[9].textContent) && !!fig && /SAQP/.test(fig.textContent) && !!ch && /Etch binds/.test(ch.textContent); }, null, { timeout: 90000, polling: 1000 })
+      .catch(() => problems.push(tag + ': spacers on a 5 nm-class DUV chip do not split by SAQP with 45 masks more, or etch does not bind'));
+    await sp.waitForFunction(() => { const v = document.getElementById('f5v'); if (!v) return false;
+      const b = v.querySelector('button[data-f5tool-g="etch"][data-f5d="1"]'), m = b && b.textContent.match(/(\d+)/); if (b && m && +m[1] < 8) { b.click(); return false; }
+      const ch = v.querySelector('.lvch'), dd = v.querySelectorAll('.lvread dd'); return !!ch && /Deposit binds/.test(ch.textContent) && dd.length >= 4 && /Deposit/.test(dd[3].textContent); }, null, { timeout: 90000, polling: 1000 })
+      .catch(() => problems.push(tag + ': with the etch fitted, the wall does not move to deposition on an SAQP line'));
+    await sp.waitForFunction(() => { const v = document.getElementById('f5v'); if (!v) return false;
+      const b = v.querySelector('button[data-f5k="pattern"][data-f5o="le"]'); if (b && b.getAttribute('aria-pressed') !== 'true') { b.click(); return false; }
+      const dd = v.querySelectorAll('.lvread dd'); return dd.length >= 11 && /\+105/.test(dd[7].textContent) && /3/.test(dd[9].textContent); }, null, { timeout: 90000, polling: 1000 })
+      .catch(() => problems.push(tag + ': back on litho-etch, the 5 nm-class DUV chip does not pay three masks a split layer again'));
+    if (await sp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) problems.push(tag + ': the factory\'s spacers scroll sideways');
+    await sp.close(); }
 }

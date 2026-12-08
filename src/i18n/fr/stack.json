@@ -697,5 +697,9 @@
  "sk.pair.short.self.none": "—",
  "sk.pair.measure.self": "ce qui a fixé sa structure",
  "sk.here.timeSlow": "Votre pile met plus d’une seconde à chaque réponse. Le monde ne l’attend pas : une voix, une main qui se tend, une voiture sur la route avancent chacune à leur rythme, et une réponse qui arrive quand le moment est passé ne répond à rien. Quels rythmes du monde votre pile peut-elle encore suivre ?",
- "sk.here.selfLearns": "Votre pile apprend : personne n’a dessiné ce qu’elle fait, cela a été fixé par ce qu’on lui a montré et gardé quand elle faisait mieux. Les agents de code réécrivent aujourd’hui leur propre code de la même façon et gardent les versions qui passent plus de tests. Si une machine s’améliore d’après son score, qu’est-ce qui garantit que le score mesure encore ce que vous vouliez ?"
+ "sk.here.selfLearns": "Votre pile apprend : personne n’a dessiné ce qu’elle fait, cela a été fixé par ce qu’on lui a montré et gardé quand elle faisait mieux. Les agents de code réécrivent aujourd’hui leur propre code de la même façon et gardent les versions qui passent plus de tests. Si une machine s’améliore d’après son score, qu’est-ce qui garantit que le score mesure encore ce que vous vouliez ?",
+ "sk.door.mind": "De petits modèles et un grand peuvent-ils répondre comme un seul ?",
+ "sk.door.world": "Vos essais peuvent-ils être partagés entre les sortes d’ordinateur ?",
+ "sk.door.machine": "Ses puces peuvent-elles agir comme une seule ?",
+ "sk.card.timeMach": "La machine avance plus vite qu’une puce, car ses puces se partagent le travail."
 }
