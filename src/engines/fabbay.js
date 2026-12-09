@@ -53,6 +53,7 @@ export const MARKED = {
   pod: { m: [0.36, 0.06, 0.36], why: 'rapidus-transport' },    /* one wafer's carrier: no carrier published */
   shuttle: { m: [0.08, 0.05, 0.08], why: 'minimal-fab-tool' }, /* the minimal shuttle: its size not given */
   line: { n: 12, why: 'minimal-fab-tool' },                    /* Minimal Fab tools in a row: no count given */
+  filter: { m: 1.2, why: 'fab-cleanroom-class' },             /* the ceiling's filter units: thousands a floor, their size not given */
   person: { m: [0.5, 1.75, 0.3], why: null }                   /* for scale: no fact of the lab gives a person's height */
 };
 

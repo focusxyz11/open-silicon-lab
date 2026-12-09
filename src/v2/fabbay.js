@@ -101,9 +101,9 @@ function exactBay(IN, { P, night, real: B }) {
   box(IN, halfL * 2, H * 4, 0.25, levelM, 0, -2 * H, -halfW - 0.13, 0, { cast: false });
   box(IN, 0.25, H * 4, halfW * 2, levelM, halfL + 0.13, -2 * H, 0, 0, { cast: false });
   [-2, -1, 0, 1, 2].forEach(k => box(IN, halfL * 2 + 0.5, 0.18, 0.5, slabM, 0, k * H - 0.09, -halfW - 0.1, 0, { cast: false }));
-  /* the ceiling of filters, clean air falling from it (a grid, not sized: their size is in no source), and the fan
+  /* the ceiling of filters, clean air falling from it (a grid marked ~: their size is in no source), and the fan
      deck over it, an outline */
-  const grid = [], gx = Math.round(halfL * 2 / 1.2), gz = Math.round(halfW * 2 / 1.2);
+  const grid = [], gx = Math.round(halfL * 2 / MARKED.filter.m), gz = Math.round(halfW * 2 / MARKED.filter.m);
   /* (over the far half only: the near half cut away, so the bay is seen) */
   for (let i = 0; i <= gx; i++) { const x = -halfL + i * halfL * 2 / gx; grid.push(x, H, -halfW, x, H, 0); }
   for (let j = 0; j <= gz / 2; j++) { const z = -halfW + j * halfW * 2 / gz; grid.push(-halfL, H, z, halfL, H, z); }
