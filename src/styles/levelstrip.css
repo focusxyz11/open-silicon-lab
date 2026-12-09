@@ -210,3 +210,16 @@ section.f2.f2stage .lvstrip :is(a, .lvopen) { padding: 7px 9px; font-size: 13px;
 /* a phone: the long source lines under Ensemble's pictures would run past the picture at the phone's larger type; the
    sources stay in the card under it (docs/PHONE.md) */
 @media (max-width: 760px) { .lvl.f5foot { display: none; } }
+
+/* ---- the flagship's machines at their levels (#1201, #/level/<core|snn|cim>/<level>/<part>, src/v2/levels/machines.js):
+   the level view's language, and these few marks of its own: yours lit, today's core and the others quiet ---- */
+.lvm-on { fill: var(--accent); }
+.lvm-off { fill: color-mix(in srgb, var(--ink) 22%, transparent); }
+.lvm-today { fill: color-mix(in srgb, var(--ink) 42%, transparent); }
+.lvm-io { fill: color-mix(in srgb, var(--warm) 55%, transparent); }
+.lvm-dot { fill: var(--muted); }
+.lvm-work { fill: color-mix(in srgb, var(--ink) 16%, transparent); }
+.lvm-okdot { fill: var(--good); stroke: var(--bg); stroke-width: 1.5; }
+.lvm-baddot { fill: var(--bad); stroke: var(--bg); stroke-width: 1.5; }
+.lvm-front { color: var(--muted); border-bottom: 1px dashed var(--line); cursor: help; }
+.lvclimb li span.lvm-front { flex: 1 1 auto; border: 0; font: 400 13.5px/1.45 var(--sans); color: var(--muted); }

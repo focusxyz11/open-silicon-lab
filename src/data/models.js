@@ -127,5 +127,7 @@ export const NOT_YET = [
   /* spins that remember (#803) */
   'settle',
   /* machines that build machines (#908) */
-  'generations'
+  'generations',
+  /* the event spec's harness (#667, #1200) and its machines' closed forms at their levels (#1201) */
+  'spec', 'speclevels'
 ];
