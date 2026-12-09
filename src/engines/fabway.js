@@ -95,7 +95,7 @@ export function judged(w) {
    as, and tests/fabway.test.mjs checks the two agree once the fact is in) */
 export const FIELD = [
   { id: 'substrate', kind: 'light', way: { product: 'ai', print: 'xray' }, fact: 'xray-litho', expects: 'claim' },
-  { id: 'canon', kind: 'light', way: { product: 'ai', print: 'stamp' }, fact: 'canon-nil', expects: 'product' },
+  { id: 'canon', kind: 'light', way: { product: 'ai', print: 'stamp' }, fact: 'canon-nil', expects: 'claim' },
   { id: 'rapidus', kind: 'flow', way: { product: 'ai', lot: 1 }, fact: 'rapidus-single-wafer', expects: 'claim' }
 ];
 
