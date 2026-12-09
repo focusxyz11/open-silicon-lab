@@ -720,8 +720,31 @@ Dec 8–9; the prototype `docs/prototypes/fab-next/`). No new page: the factory 
   tries under the days a layer, and its challenge says the tries a year a line buys; the challenge stays for today's
   tools (a new way's price is a guess, so it is judged by the climb, never credited there). *Ensemble*'s ramp climbs a
   try at a time (`learnAt`: specks a cm² falling from `LEARN.start` by `LEARN.keep` a try to today's line's), marked an
-  idea drawn. *Intuition* (#1221), *Exact* (#1219) and *Ensemble*'s field (#1222) draw the way at their levels next; the
-  wafer's size and the cleanroom (Minimal Fab) wait for a die model of other wafers.
+  idea drawn. *Exact*'s bay (#1219) draws the way at its level next.
+- **The wafer and the run** (#1210): the way also holds its wafer (`WAFERS` in `src/engines/fab.js`: 300 mm, 200 mm, or
+  Minimal Fab's half-inch wafer sealed in its own shuttle, no cleanroom, one wafer at a time) and the run, the good chips
+  you need (100 to 100 million, or none set: a mask set's life). A wafer of another size holds the dies counted on it
+  (`diesOn` in `src/engines/chip.js`, where the usual formula says none fit on a half-inch wafer), costs its share of a
+  300 mm wafer and, with no cleanroom, carries its own specks; a beam writes the wafer's area, so its hours scale with
+  it. The run pays the masks over the wafers it takes, for your line and today's alike: a first run of a hundred chips
+  favours a beam with no masks, a hundred million favours cheap wafers, and with no run every number is as before.
+  *Principle* also checks the die against the wafer; *Exact* has no source for a 200 mm line making these chips, and the
+  half-inch line's finest gate is 1 µm (`minimal-fab-gate`). Minimal Fab is a starting point beside the others (a
+  claim, dashed). Its guesses are in `FAB_WAY_GUESSES`; the address says them where they are not today's
+  (`?way=<chip>.<print>.<lot>.<wafer>.<run>`).
+- ***Intuition*'s looks** (#1221): the way you chose, larger than life: how one layer is printed (a mask and a lens,
+  mirrors, X-rays through a mask held close, a stamp pressed and lifted, a beam drawing with no mask; a split layer as
+  every line by one of k prints) and how the wafers travel (a lot waiting for itself at every tool, one wafer at a time,
+  or a half-inch wafer in a sealed shuttle), today's line small beside it (`seenOf` in `src/engines/fabway.js`). Rough,
+  and it feeds no number: `tests/fabway.test.mjs` pins that the way's verdicts and run are the same whatever
+  *Intuition*'s own dials say.
+- ***Ensemble*'s looks: the field** (#1222, `fieldMap` in `src/engines/fabworld.js`): every fab placed by the finest
+  line it prints (a way's light: its half pitch in one exposure; a real small line: its finest gate, from its fact; read
+  in decades, never in nanometres) against its tries a year, by the one turnaround model; the field's ways
+  and wafer.space's shuttle as landmarks drawn by their facts' kinds (a claim dashed and hollow, never like a
+  measurement, #706; Minimal Fab and wafer.space at their own lines from their facts), Terafab's claim a direction only
+  (an arrow toward the corner, no figure for its loop), xLight and Fab2 as claims that move no point, the corner of fine
+  and fast still empty, and your way among them. The world's advanced capacity stands beside it.
 
 ## 4b. How true: one mark for how far a picture goes
 

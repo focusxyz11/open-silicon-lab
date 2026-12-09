@@ -10,6 +10,7 @@ import { readFileSync } from 'node:fs';
 import * as F from '../src/engines/fab.js';
 import * as FL from '../src/engines/fabloop.js';
 import * as WY from '../src/engines/fabway.js';
+import * as C from '../src/engines/chip.js';
 import { FABS, GIANT_DAYS, fabOf, YEAR } from '../src/data/fabs.js';
 import { daysOf } from '../src/engines/machine.js';
 import * as FID from '../src/data/fidelity.js';
@@ -122,7 +123,7 @@ test('Principle checks the physics: the light\'s finest single print against the
 
 test('the field\'s ways: at least one light and one flow, each on its fact\'s evidence, starting points not answers', () => {
   const kinds = new Set(WY.FIELD.map(f => f.kind));
-  assert.ok(kinds.has('light') && kinds.has('flow'));
+  assert.ok(kinds.has('light') && kinds.has('flow') && kinds.has('size'));
   for (const f of WY.FIELD) {
     /* a fact still to come (#1214) stands by the evidence said here; once in, the two agree */
     if (FACT[f.fact]) assert.equal(FACT[f.fact].kind, f.expects, f.id + ': filed as the kind it expects');
@@ -146,9 +147,55 @@ test('Ensemble\'s learning curve: good dies climb try by try to today\'s line\'s
 test('the way in the address: chip, print and lot, read back; empty for today\'s choices', () => {
   assert.equal(WY.wayParam({}), '');
   assert.equal(WY.wayParam({ product: 'ai', print: 'xray', lot: 1, load: 0.6 }), 'ai.xray.1');
-  assert.deepEqual(WY.wayFrom('ai.xray.1'), { product: 'ai', print: 'xray', lot: 1 });
+  assert.deepEqual(WY.wayFrom('ai.xray.1'), { product: 'ai', print: 'xray', lot: 1, wafer: 'w300', run: null });
   assert.equal(WY.wayFrom('ai.laser.1'), null); assert.equal(WY.wayFrom(''), null);
   assert.equal(WY.wayFrom('phone.euv.40').lot, 25);
+  /* the wafer and the run, said only where they are not today's; a half-inch wafer travels alone */
+  assert.equal(WY.wayParam({ product: 'ai', wafer: 'w200' }), 'ai.euv.25.w200');
+  assert.equal(WY.wayParam({ product: 'phone', run: 100 }), 'phone.euv.25.w300.100');
+  assert.deepEqual(WY.wayFrom('mature.write.25.half.100'), { product: 'mature', print: 'write', lot: 1, wafer: 'half', run: 100 });
+  assert.equal(WY.wayFrom('ai.euv.25.moon'), null); assert.equal(WY.wayFrom('ai.euv.25.w300.7').run, null);
+  for (const w of [{ product: 'ai', print: 'xray', lot: 3, wafer: 'w200', run: 1e4 }, { product: 'mature', print: 'write', wafer: 'half', run: 1e8 }]) {
+    const o = WY.wayOf(w), back = WY.wayFrom(WY.wayParam(w));
+    for (const k of ['product', 'print', 'lot', 'wafer', 'run']) assert.equal(back[k], o[k], k);
+  }
+});
+
+test('the wafer: its dies counted on it, its cost and its specks; Principle says no where the die does not fit', () => {
+  /* the count agrees with the usual formula on a 300 mm wafer, and holds where the formula fails */
+  for (const side of [6, 10, 15, 20, 26]) { const n = C.diesOn(side, 300), f = C.dieOf(side * side / 100, 0, 1).dies; assert.ok(Math.abs(n / f - 1) < 0.13, side + ': ' + n + ' against ' + f); }
+  const formula = (A, d) => Math.PI * d * d / 4 / A - Math.PI * d / Math.sqrt(2 * A);
+  assert.ok(formula(0.36, 1.25) < 0, 'the formula says none fit on a half-inch wafer…');
+  assert.equal(C.diesOn(6, 12.5), 1, '…where one does');
+  assert.equal(C.diesOn(10, 12.5), 0);
+  /* a die larger than the wafer holds: physics says no */
+  const big = WY.judged({ product: 'ai', wafer: 'half' });
+  assert.equal(big.v.principle, false); assert.equal(big.why.principle.key, 'fit'); assert.equal(big.c.at, 'principle');
+  /* a 200 mm wafer holds fewer dies on the same line: dearer, and no source for such a line here */
+  const W2 = WY.judged({ product: 'ai', wafer: 'w200' });
+  assert.ok(W2.run.die.dies < W2.today.die.dies); assert.ok(W2.run.die.ratio > 1);
+  /* Minimal Fab's way: a try in days, so many more tries a year; never at Exact, since its finest gate is far coarser */
+  const M = WY.judged(WY.FIELD.find(f => f.id === 'minimal').way);
+  assert.equal(M.run.L.lot, 1); assert.equal(M.run.turn.test, F.WAFERS.half.test); assert.equal(M.run.turn.mask, 0);
+  assert.ok(M.run.turn.tries > 10 * M.today.turn.tries); assert.ok(M.run.die.yield < M.today.die.yield, 'no cleanroom: more specks');
+  assert.deepEqual(M.why.exact.none, ['write', 'half']); assert.match(FACT[WY.HALF_FINEST.fact].value, /1 µm/);
+  assert.equal(WY.wayOf({ wafer: 'half', lot: 25 }).lot, 1, 'a half-inch wafer travels alone');
+  /* a beam writes the wafer's area: its hours scale with it */
+  const lithoH = w => F.line({}, { print: 'write', wafer: w }).find(g => g.id === 'litho').hours;
+  assert.ok(Math.abs(lithoH('half') / lithoH('w300') - Math.pow(12.5 / 300, 2)) < 1e-12);
+  assert.equal(F.line({}, { wafer: 'moon' }).wafer, 'w300');
+});
+
+test('the run: masks paid over the wafers the run takes, today\'s line ×1 at any run', () => {
+  for (const run of FL.RUNS) assert.ok(Math.abs(WY.runOf({ product: 'ai', run }).die.ratio - 1) < 1e-9, run + ': today\'s line stays the bar');
+  /* no run is a mask set's life: every number as before */
+  assert.equal(WY.runOf({ product: 'ai', print: 'duv' }).die.ratio, WY.runOf({ product: 'ai', print: 'duv', run: null }).die.ratio);
+  /* a first run of a hundred chips favours the way with no masks; a hundred million favours cheap wafers */
+  const M = WY.FIELD.find(f => f.id === 'minimal').way, at = run => WY.runOf(Object.assign({}, M, { run })).die.ratio;
+  assert.ok(at(100) < 0.05 && at(1e8) > 1, at(100) + ' ' + at(1e8));
+  assert.equal(WY.judged(Object.assign({}, M, { run: 100 })).why.engineering.key, 'beats');
+  assert.equal(WY.wayOf({ run: 5 }).run, null);
+  for (const run of FL.RUNS) assert.ok(WY.runOf({ product: 'mature', print: 'write', wafer: 'half', die: 0, run }).die.cost > 0);
 });
 
 test('the new ways of printing are read by the engines, and today\'s routes are unchanged', () => {
@@ -163,4 +210,22 @@ test('the new ways of printing are read by the engines, and today\'s routes are 
   /* the field's best stays today's tools on today's routes */
   assert.ok(Math.abs(FL.toolsBar(80) - FL.toolsBar(80)) < 1e-12);
   assert.equal(F.line({}, { print: 'nonsense' }).print, 'euv');
+});
+
+test('Intuition\'s looks feeds no number: the way\'s verdicts and run are the same whatever Intuition\'s dials say', () => {
+  /* Intuition's own dials (the light, the line's width) and its picture's reading (seenOf) never reach a result */
+  for (const w of [{ product: 'ai', print: 'xray' }, { product: 'phone', print: 'duv', lot: 1 }, WY.FIELD.find(f => f.id === 'minimal').way]) {
+    const J = WY.judged(w), K = WY.judged(Object.assign({ src: 'arf-imm', hp: 80, nines: 5, layers: 7 }, w));
+    assert.deepEqual(K.v, J.v); assert.equal(K.run.turn.days, J.run.turn.days); assert.equal(K.run.die.ratio, J.run.die.ratio);
+  }
+  /* seenOf gives back only what to draw: words to pick, no figure but the prints a layer and the wafers together, both
+     the way's own */
+  const V = WY.seenOf({ product: 'ai', print: 'duv' });
+  assert.deepEqual(Object.keys(V).sort(), ['lot', 'mask', 'optic', 'print', 'prints', 'travel', 'wafer']);
+  assert.equal(V.prints, WY.physicsOf({ product: 'ai', print: 'duv' }).prints); assert.equal(V.optic, 'lens'); assert.equal(V.travel, 'lot');
+  assert.equal(WY.seenOf({ print: 'euv' }).optic, 'mirrors'); assert.equal(WY.seenOf({ print: 'xray' }).mask, 'close');
+  assert.equal(WY.seenOf({ print: 'stamp' }).mask, 'stamp'); assert.equal(WY.seenOf({ print: 'write' }).mask, 'none');
+  assert.equal(WY.seenOf({ lot: 1 }).travel, 'one'); assert.equal(WY.seenOf({ wafer: 'half' }).travel, 'shuttle');
+  /* no engine of another level reads Intuition's picture */
+  for (const f of ['fab.js', 'fabloop.js', 'fabworld.js', 'levels.js']) assert.ok(!/seenOf/.test(readFileSync(new URL('../src/engines/' + f, import.meta.url), 'utf8')), f + ' reads seenOf');
 });

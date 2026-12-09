@@ -24,7 +24,8 @@
    part: the masks are made, the wafers go round the line (summary's days), and the parts are tested. Its days give the
    tries a year, the pace at which a fab learns; the factory row (src/v2/fab5/view.js) and Machines' fab kinds
    (src/data/fabs.js, the giant fab's days a try) read the same number.
-     turnaround(sum, print)  { mask, make, test, days, tries }: the days of each part of a try and the tries a year
+     turnaround(sum, print, wafer)  { mask, make, test, days, tries }: the days of each part of a try and the tries a
+                             year (a half-inch line tests in its own days, WAFERS.half.test)
      MASK_DAYS               days to make a set of masks (a stamp's template; none for a beam that writes), guesses
      TEST                    final assembly and test, 4 to 8 weeks (fab-cycle-time), read at its middle
    And how wafers travel (#1210, a way of making): a lot of 25 waits at every tool until all its wafers are done; a
@@ -37,6 +38,27 @@
                              FAB_WAY_GUESSES. */
 
 export const LOT = 25;   /* wafers per lot (one FOUP) */
+/* The wafer (#1210, a way of making): its size, and a cleanroom or none. Today's line runs 300 mm wafers in a cleanroom;
+   an older line 200 mm; Minimal Fab (AIST, facts.json minimal-fab, a claim) half-inch (12.5 mm) wafers, each sealed in
+   its own shuttle, so no cleanroom and one wafer at a time. Each reads:
+     mm      the diameter, so the dies that fit (src/engines/chip.js diesOn) and a writing beam's hours (a beam writes the
+             wafer's area: WRITE_HOURS scales with it, computed)
+     cost    what a wafer costs against a 300 mm one, its tools' share and its steps alike (a guess: older lines' wafers
+             are cheaper; Minimal Fab claims a hundredth to a thousandth of a fab's cost)
+     keep    the share of a full lot's days a layer the line takes (a half-inch line's tools are small and quick, a
+             wafer at a time: a guess, against Minimal Fab's claimed few days); lot: the wafers that travel together
+     test    days to test a part (a half-inch line probes its few dies at once: a guess, in place of TEST's 4 to 8 weeks)
+     specks  specks a cm² on a line with no cleanroom, the shuttle keeping most dust out (a guess)
+   Every guess with its range in src/data/fidelity.js FAB_WAY_GUESSES. */
+export const WAFERS = {
+  w300: { mm: 300 },
+  w200: { mm: 200, cost: 0.55 },
+  half: { mm: 12.5, cost: 0.004, keep: 0.07, lot: 1, test: 3, specks: 0.3, open: true }
+};
+export const WAFER0 = 'w300';
+export const waferOf = id => (WAFERS[id] ? id : WAFER0);
+/* a beam writes the wafer's area: its hours against a 300 mm wafer's */
+export const areaOf = id => Math.pow(WAFERS[waferOf(id)].mm / WAFERS[WAFER0].mm, 2);
 /* how full today's line runs: the factory row's starting load, and the load the giant fab's try is counted at */
 export const TODAY_LOAD = 0.85;
 export const FLOW_KEEP = 0.42, FLOW_PACE = 0.8;
@@ -100,8 +122,8 @@ export const PRINTS = Object.keys(PRINT);
 export const MASK_DAYS = { duv: 21, euv: 21, highna: 21, xray: 30, stamp: 40, write: 0 };
 export const TEST = { days: [28, 56], fact: 'fab-cycle-time' };
 export const YEAR_DAYS = 365;
-export function turnaround(sum, print = 'euv') {
-  const mask = MASK_DAYS[print] ?? MASK_DAYS.euv, make = sum ? sum.days : Infinity, test = (TEST.days[0] + TEST.days[1]) / 2, days = mask + make + test;
+export function turnaround(sum, print = 'euv', wafer = WAFER0) {
+  const mask = MASK_DAYS[print] ?? MASK_DAYS.euv, make = sum ? sum.days : Infinity, test = WAFERS[waferOf(wafer)].test ?? (TEST.days[0] + TEST.days[1]) / 2, days = mask + make + test;
   return { mask, make, test, days, tries: Number.isFinite(days) && days > 0 ? YEAR_DAYS / days : 0 };
 }
 const kindOf = layers => layers >= 95 ? 'ai' : layers >= 70 ? 'phone' : 'mature';
@@ -112,11 +134,12 @@ const REPEAT = ['depo', 'litho', 'etch'];   /* what a second pattern repeats */
    waiting for a measurement result. */
 const MOVE = 1.0;
 
-/* A line: its tool groups, how it prints (opts.print: duv, euv or highna) and whether AI runs it. */
+/* A line: its tool groups, how it prints (opts.print: duv, euv or highna), whether AI runs it, the wafers that travel
+   together (opts.lot) and the wafer (opts.wafer, WAFERS: a half-inch line moves one wafer, at its own pace). */
 export function line(tools = {}, opts = {}) {
-  const print = PRINT[opts.print] ? opts.print : 'euv';
-  const L = GROUPS.map(g => Object.assign({}, g, { tools: Math.max(1, tools[g.id] ?? g.tools) }, g.id === 'litho' ? { hours: PRINT[print].hours } : {}));
-  L.print = print; L.ai = !!opts.ai; L.lot = lotOf(opts.lot); L.flow = flowOf(L.lot);
+  const print = PRINT[opts.print] ? opts.print : 'euv', wafer = waferOf(opts.wafer), W = WAFERS[wafer];
+  const L = GROUPS.map(g => Object.assign({}, g, { tools: Math.max(1, tools[g.id] ?? g.tools) }, g.id === 'litho' ? { hours: PRINT[print].hours * (print === 'write' ? areaOf(wafer) : 1) } : {}));
+  L.print = print; L.ai = !!opts.ai; L.wafer = wafer; L.lot = W.lot || lotOf(opts.lot); L.flow = W.keep ? { days: W.keep, pace: FLOW_PACE } : flowOf(L.lot);
   return L;
 }
 /* the share of a lot line's wafers a day this line's flow keeps (1 for a lot of 25) */
