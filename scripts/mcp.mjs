@@ -41,6 +41,10 @@ const FRONT_ARG = { type: 'object', description: EN['api.arg.front'], properties
    the engine checks the forms and the ledger the plan's form (#927) */
 const MACHINE_NEED = { type: 'string', enum: API.MACHINE_NEEDS.slice(), description: EN['api.arg.machineNeed'] };
 const MACHINE_PLAN = { type: 'object', description: EN['api.arg.machinePlan'], properties: { fab: { type: 'string', enum: MACHINE_FABS.map(F => F.id) }, sw: { type: 'string', maxLength: 40 } }, additionalProperties: { type: 'string', maxLength: 40 } };
+/* a climb's row and setting (#1252, src/engines/ledger.js CLIMBS and climbPlanOk): the ledger checks the setting's form,
+   the row's engine its values (climb_plan lists them) */
+const CLIMB_ROW = { type: 'string', enum: API.CLIMB_ROWS.slice(), description: EN['api.arg.climbRow'] };
+const CLIMB_PLAN = { type: 'object', description: EN['api.arg.climbPlan'], maxProperties: 12, additionalProperties: { type: ['number', 'string', 'null', 'object'] } };
 /* a history of Grow an architecture (src/engines/arch.js histOf): the recipe it starts from, its stones, each year's focus
    and the changes between years; the engine checks every value */
 const DIR = { type: 'string', enum: ['device', 'memory', 'tools', 'errors', 'making', 'people'] };
@@ -74,6 +78,8 @@ const TOOLS = [
   { name: 'submit_front', fn: a => API.submitFront(a), description: EN['api.tool.submitFront'], inputSchema: entryTool({ plan: FRONT_ARG, words: str(EN['api.arg.words'])}, ['plan']) },
   { name: 'machine_plan', fn: a => API.machinePlan(a || {}), description: EN['api.tool.machinePlan'], inputSchema: { type: 'object', properties: { need: MACHINE_NEED, plan: MACHINE_PLAN, guesses: { type: 'boolean', description: EN['api.arg.guesses'] } }, required: ['need'] } },
   { name: 'submit_machine', fn: a => API.submitMachine(a || {}), description: EN['api.tool.machine'], inputSchema: entryTool({ need: MACHINE_NEED, plan: MACHINE_PLAN, words: str(EN['api.arg.words'])}, ['need', 'plan']) },
+  { name: 'climb_plan', fn: a => API.climbPlan(a || {}), description: EN['api.tool.climbPlan'], inputSchema: { type: 'object', properties: { row: CLIMB_ROW, plan: CLIMB_PLAN }, required: ['row'] } },
+  { name: 'submit_climb', fn: a => API.submitClimb(a || {}), description: EN['api.tool.submitClimb'], inputSchema: entryTool({ row: CLIMB_ROW, plan: CLIMB_PLAN, words: str(EN['api.arg.words'])}, ['row', 'plan']) },
   { name: 'try_switch', fn: a => API.trySwitch(a || {}), description: EN['api.tool.trySwitch'], inputSchema: { type: 'object', properties: { sw: str(EN['api.arg.sw']), mat: { type: 'string', enum: ['si', 'ge', 'ingaas', 'gan', 'mos2', 'cnt', 'graphene', 'own'], description: EN['api.arg.swMat'] },
     shape: { type: 'string', enum: ['planar', 'fin', 'gaa', 'sheet', 'cfet'], description: EN['api.arg.swShape'] }, mech: { type: 'string', enum: ['therm', 'tunnel', 'nc'], description: EN['api.arg.swMech'] },
     own: { type: 'object', description: EN['api.arg.swOwn'], properties: { eg: { type: 'number', minimum: 0, maximum: 3.4 }, me: { type: 'number', minimum: 10, maximum: 100000 }, mh: { type: 'number', minimum: 1, maximum: 100000 }, dit: { type: 'number', minimum: 1e10, maximum: 1e13 } } }, words: str(EN['api.arg.words']), ...WHO } } },

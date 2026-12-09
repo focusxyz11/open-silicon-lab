@@ -42,6 +42,14 @@ import { partsOf } from './chiprecord.js';
 import { designParts, partById, lineageOf, usersOf, isPart } from './lineage.js';
 import { machine, assemble, goalVerdict, formsOf, costOf, reshapeOf, daysOf, matterIn, liquidIn, changes as formChanges, exact as formExact, FABS as MACHINE_FABS } from './machine.js';
 import { NEEDS as MACHINES, GOALS as MACHINE_GOALS, needOf as machineNeedOf, blockOf } from '../data/blocks.js';
+import { CLIMBS, CLIMB_CREDIT, climbsAt, climbWould, climbPlanOk } from './ledger.js';
+import { climbOf as wayClimb, judged as wayJudged, WAY0, PRINTS, PRODUCT_IDS, WAFER_IDS, RUNS as WAY_RUNS, REAL as REAL_PRINT, REAL_WAFER, REAL_LOT, FIELD as WAY_FIELD, wayOf } from './fabway.js';
+import { PATTERNS, DIE_SIZES } from './fabloop.js';
+import { LOT } from './fab.js';
+import { GROUPS_AT } from './chip.js';
+import * as SL from './speclevels.js';
+import { LEVELS as GRID_LEVELS, LEVEL_IDS } from '../data/levels.js';
+import { cellOf } from './levels.js';
 
 const KINDS = ['person', 'ai', 'both', 'program'];
 /* where a question can be asked: the ledger's own list (every level of the lab and every rung of the stack, #675); the
@@ -217,6 +225,7 @@ export function listLedger() {
       : e.kind === 'try' && e.front ? { front: e.front, plan: e.plan, words: e.words || '' }
       : e.kind === 'try' && e.choice ? { choice: e.choice, pick: e.pick, reason: e.words }
       : e.kind === 'try' && e.arch ? { arch: e.arch, ...seasonRow(e, W), recipe: e.facts ? e.facts.g : null, wins: e.facts ? e.facts.wins : [], years: e.facts ? e.facts.years : null, firstToWin: e.firstIn || [], firstForPurposes: e.firstFor || [], marksItsSquare: !!e.marks, overTheDaysCap: !!e.over }
+      : e.kind === 'try' && e.climb ? { climb: e.climb, plan: e.plan, words: e.words || '', judgedBy: 'climb_plan' } /* a climb (#1236): how high it climbs is its row's engine's, read with climb_plan */
       : e.kind === 'try' && e.machine ? { machine: e.machine, plan: e.plan, ...e.facts, best: (W.bestMachine || {})[e.machine] === e.id }
       : e.kind === 'try' ? { of: e.of, casesItHeldOn: e.facts.cases }
       : e.kind === 'purpose' ? { purpose: e.purpose, name: e.name, what: e.what, w: e.w, must: e.must || {}, ...seasonRow(e, W), wonBy: e.wonBy || null, words: e.words || '' }
@@ -419,6 +428,99 @@ export function submitMachine({ need, plan, words, author, kind, ai, about } = {
   return out.ok ? out : Object.assign(out, { how: t('api.machine.how') });
 }
 
+/* ---- The flagship's climbs (#1236, #1252, docs/MCP.md): a row of the grid that keeps climbs (src/engines/ledger.js
+   CLIMBS: the factory row's way of making, fab, and the flagship's three machines, core, snn and cim) and a setting of
+   it, held up the row's five judges in order by the row's own engine (src/engines/fabway.js and speclevels.js climbOf,
+   src/engines/levels.js climb), today's thing the bar at every step; where it would stand among the climbs kept
+   (climbWould) and the field's best (climbsAt), read from the entries alone. A machine's judges run its harness (about
+   4 s the first time), so only for the row asked. The port computes; whether a climb is worth keeping is a person's
+   judgment: each machine's challenge has a trade no single setting wins (#1237). climbPlan is read-only; submitClimb
+   drafts the try entry, and the ledger alone decides ---- */
+/* the rows that keep climbs, as the port lists them to agents (scripts/mcp.mjs) */
+export const CLIMB_ROWS = Object.freeze(CLIMBS.slice());
+const climbRow = r => (typeof r === 'string' && CLIMBS.includes(r) ? r : null);
+const climbJudge = (row, W) => (row === 'fab' ? wayClimb : p => SL.climbOf(row, p, W));
+const judgeSafe = (judge, p) => { try { return judge(p); } catch (e) { return null; } };
+const gridLevel = l => GRID_LEVELS.find(L => L.id === l);
+const levelName = l => t(gridLevel(l).name);
+/* the measures each row's Engineering weighs, in the order of its judge's axes: the fab's against today's line (1), a
+   machine's the challenge's energy and delay; today's thing's own, the bar */
+const MEASURES = { fab: ['triesAYear', 'goodDieCost'], machine: ['energyNj', 'delayTicks'] };
+const barOf = row => (row === 'fab' ? [1, 1] : (B => [B.energy, B.delay])(SL.challengeBar()));
+const measuresOf = (row, j, bar) => j.axes.map(([v, better], k) => ({ measure: MEASURES[row === 'fab' ? 'fab' : 'machine'][k], value: sig(v), better, today: sig(bar[k]) }));
+/* what the row's engine reads: the fab's choices (fabway.js wayOf; the load and the lot as wayOf holds them), a
+   machine's challenge grid (speclevels.js challengeKeys and challengeValues) */
+const TOOL_GROUPS = [...new Set(Object.values(GROUPS_AT).flat())];
+function climbSettings(row) {
+  if (row === 'fab') return [{ setting: 'product', values: PRODUCT_IDS.slice() }, { setting: 'print', values: PRINTS.slice(), realLine: PRINTS.filter(p => REAL_PRINT[p]) }, { setting: 'pattern', values: PATTERNS.slice() },
+    { setting: 'lot', min: 1, max: LOT, whole: true, realLineFrom: REAL_LOT }, { setting: 'load', min: wayOf({ load: 0.01 }).load, max: wayOf({ load: 1 }).load }, { setting: 'die', values: DIE_SIZES.slice() },
+    { setting: 'wafer', values: WAFER_IDS.slice(), realLine: WAFER_IDS.filter(w => REAL_WAFER[w]) }, { setting: 'run', values: [null].concat(WAY_RUNS) }, { setting: 'tools', groups: TOOL_GROUPS, min: 1, max: 99 }];
+  return SL.challengeKeys(row).map(k => ({ setting: k, name: t('fid.grid.m.ch.dial.' + row + '.' + k), values: SL.challengeValues(row, k).slice() }));
+}
+/* a machine's challenge on a setting, in the words the lab shows a person */
+function challengeOut(row, p) {
+  const c = SL.challengeOf(row, p), e3 = x => +x.toPrecision(3);
+  const says = c.passes ? t('fid.grid.m.ch.yes', { e: e3(c.energy), d: +c.delay.toFixed(1) })
+    : c.why === 'miss' ? t('fid.grid.m.ch.miss', { a: Math.round(c.A.recall * 100), b: Math.round(c.B.recall * 100) })
+    : c.why === 'alarm' ? t('fid.grid.m.ch.alarm', { a: c.A.f1.toFixed(2), b: c.B.f1.toFixed(2), f: SL.BAR_F1.toFixed(1) })
+    : t('fid.grid.m.ch.dear', { e: e3(c.energy), c: e3(c.bar.energy) });
+  return { passes: c.passes, caught: c.caught, cheaper: c.cheaper, why: c.why, says };
+}
+/* a setting's climb, level by level: passed, no (the judge said no), open (no judge yet: the frontier) or notReached */
+function climbOut(row, plan, j, bar) {
+  const passed = LEVEL_IDS.slice(0, j.height);
+  const levels = LEVEL_IDS.map(l => ({ level: l, name: levelName(l), judge: t(gridLevel(l).judge),
+    verdict: passed.includes(l) ? 'passed' : j.verdict === 'no' && l === j.at ? 'no' : l === j.next ? 'open' : 'notReached', see: cellOf(row, l, 'model').address }));
+  const out = { plan, height: j.height, at: j.at, verdict: j.verdict, next: j.next || null, today: !!j.today, levels, measures: measuresOf(row, j, bar),
+    says: t('fid.grid.v.climb.' + j.verdict, { level: j.at ? levelName(j.at) : '', next: j.next ? levelName(j.next) : '' }) };
+  if (row === 'fab') { const x = wayJudged(plan).why.exact; if (x && x.key === 'frontier') out.noRealLine = x.none.slice(); }
+  else out.challenge = challengeOut(row, plan);
+  return out;
+}
+/* where a setting would stand kept now (src/engines/ledger.js climbWould), in the words the row's view says it */
+function climbStanding(row, w) {
+  const who = x => (x ? { id: x.id, by: x.by, made: x.made } : null);
+  const says = w.state === 'same' ? t('fid.grid.climb.there', { by: w.same ? w.same.by : '' }) : w.state === 'bar' ? t('fid.grid.climb.bar')
+    : !w.j || w.j.height < CLIMB_CREDIT ? t(row === 'fab' ? 'fid.grid.climb.below.fab' : 'fid.grid.climb.below.m')
+    : w.credited ? t('fid.grid.climb.would.yes') : t('fid.grid.climb.would.no', { by: w.beatenBy ? w.beatenBy.by : '' });
+  return { state: w.state, credited: !!w.credited, beatenBy: who(w.beatenBy), same: who(w.same), says };
+}
+const keptClimbOut = (row, bar) => a => ({ id: a.id, by: a.by, made: a.made, words: a.words, plan: a.plan, state: a.state, credited: !!a.credited,
+  height: a.j ? a.j.height : null, at: a.j ? a.j.at : null, measures: a.j && Array.isArray(a.j.axes) ? measuresOf(row, a.j, bar) : [] });
+const climbHow = () => t('api.climb.how', { level: levelName(LEVEL_IDS[CLIMB_CREDIT - 1]) });
+export function climbPlan({ row, plan } = {}) {
+  const r = climbRow(row); if (!r) return { ok: false, reason: refusal({ reason: 'climb' }), rows: CLIMBS.slice() };
+  const W = settled(), judge = climbJudge(r, W), bar = barOf(r), C = climbsAt(W, r, judge), kept = keptClimbOut(r, bar);
+  const start = r === 'fab' ? Object.assign({}, WAY0, { tools: {} }) : SL.challengeStart(r);
+  const base = { row: r, name: t('fid.grid.thing.' + r), judges: LEVEL_IDS.map(l => ({ level: l, name: levelName(l), judge: t(gridLevel(l).judge) })), creditFrom: LEVEL_IDS[CLIMB_CREDIT - 1],
+    settings: climbSettings(r), start,
+    ...(r === 'fab' ? { landmarks: WAY_FIELD.map(F => ({ id: F.id, name: t('fab.lv.field.' + F.id), what: t('fab.lv.field.' + F.id + '.d'), way: Object.assign({}, F.way), fact: F.fact })) } : { challenge: t('fid.grid.m.ch.t') }),
+    field: { climbs: C.all.map(kept), onFront: C.front.length, best: C.best ? kept(C.best) : null }, how: climbHow(), note: t('api.untrusted') };
+  const P = plan == null ? start : plan;
+  /* a setting not in the ledger's form never reaches the engine (ledger.no.climbPlan); one the engine does not read as
+     written (a choice it would change, a value off the grid) is said so, with the settings it reads */
+  if (!climbPlanOk(P)) return Object.assign({ ok: false, reason: refusal({ reason: 'climbPlan' }) }, base);
+  const j = judgeSafe(judge, P); if (!j) return Object.assign({ ok: false, reason: t('api.climb.unread') }, base);
+  return Object.assign({ ok: true }, base, { yours: climbOut(r, P, j, bar), standing: climbStanding(r, climbWould(W, r, judge, P)) });
+}
+/* submit a climb: a row and a setting, drafted as the try entry with climb and plan the ledger checks (a row that keeps
+   climbs, a setting in its form, new among the row's climbs: its refusals climb, climbPlan and same). As the row's view
+   keeps one, only a setting the engine reads, from Engineering up and not today's thing itself; the reason is the
+   view's own words. Comes back as the entry's file and the link, with the climb and where it would stand */
+export function submitClimb({ row, plan, words, author, kind, ai, about } = {}) {
+  const bad = whoOk(kind, ai); if (bad) return { ok: false, reason: bad };
+  const r = climbRow(row); if (!r) return { ok: false, reason: refusal({ reason: 'climb' }), rows: CLIMBS.slice(), how: climbHow() };
+  if (!climbPlanOk(plan)) return { ok: false, reason: refusal({ reason: 'climbPlan' }), how: climbHow() };
+  const W = settled(), judge = climbJudge(r, W), j = judgeSafe(judge, plan);
+  if (!j) return { ok: false, reason: t('api.climb.unread'), settings: climbSettings(r), how: climbHow() };
+  const yours = climbOut(r, plan, j, barOf(r));
+  if (j.today) return { ok: false, reason: t('fid.grid.climb.bar'), yours, how: climbHow() };
+  if (j.height < CLIMB_CREDIT) return { ok: false, reason: t(r === 'fab' ? 'fid.grid.climb.below.fab' : 'fid.grid.climb.below.m'), yours, how: climbHow() };
+  const out = entryOut(draftE({ kind: 'try', climb: r, plan, by: author || t('api.anon'), made: kind, ai: ai || '', words: words || '', about: about || null }, txt(author) + ' climb ' + r),
+    { yours, standing: climbStanding(r, climbWould(W, r, judge, plan)) });
+  return out.ok ? out : Object.assign(out, { how: climbHow() });
+}
+
 /* ---- Invent a transistor (#612, src/engines/switch.js): a switch tried as the lab tries it (its short word, or its
    material, shape and way of switching, an invented material's dials), the engine's answer against today's silicon
    fin and the 60 mV line, the lab's four goals, and every attempt the ledger keeps (switchAttemptsAt: points on the
@@ -520,12 +622,13 @@ export function architectureField() {
 /* ---- frontier (#730; the port's purpose, decided 1 December 2026, #687: where people and agents work on what nobody
    has answered yet). Every open edge of the lab in one call, so an agent starts at the edges, not at a visitor's tour:
    the plan's pieces and the designs no break has tried, the questions asked and the stops nobody has asked under, the
-   puzzles, the switch front and the block's front, the architecture field's niches and open needs, and the reports not
+   puzzles, the switch front and the block's front, the machines' needs, the flagship's climbs' open steps (#1252), the
+   architecture field's niches and open needs, and the reports not
    yet fixed. Each edge says its state (untried: no attempt yet; tried: attempts and none standing; holding: an attempt
    or a design stands, to be beaten or broken; broken: what stood was broken, or something does not work) and the tool
    that works on it. Read from the entries alone, like everything here; a few per kind, with the counts, so an agent's
    context is not flooded ---- */
-export const EDGE_KINDS = Object.freeze(['plan', 'question', 'puzzle', 'switch', 'front', 'machine', 'niche', 'need', 'fork', 'report']);
+export const EDGE_KINDS = Object.freeze(['plan', 'question', 'puzzle', 'switch', 'front', 'machine', 'climb', 'niche', 'need', 'fork', 'report']);
 const EDGE_STATES = ['untried', 'broken', 'tried', 'holding'], PER_KIND = 5;
 export function frontierOf(a = {}, W = settled()) {
   const kind = a && typeof a === 'object' ? a.kind : undefined;
@@ -549,6 +652,18 @@ export function frontierOf(a = {}, W = settled()) {
   /* the machines' needs (#927): a machine from shared blocks for each, held while an attempt kept stands on the ledger's
      front (src/engines/ledger.js bestMachine); score a plan with machine_plan first */
   MACHINE_NEEDS.forEach(n => { const o = machineOpen(W, n); add('machine', 'machine.' + n, n, o.state, 'submit_machine', { need: n }, o.what); });
+  /* the flagship's climbs (#1252): each row's step where a climb past Engineering meets no judge yet, the frontier drawn
+     honestly: a machine's Exact with no real tool (the core's while no real tool has checked its ALU on the ledger, and
+     said no while one differs), the fab's Exact for the choices no real line runs, and Ensemble, which judges no climb
+     yet. Tried once a climb is kept on the row; the machines' harness never runs here (climb_plan reads the standings) */
+  CLIMBS.forEach(r => { const st = ((W.climbs || {})[r] || []).length ? 'tried' : 'untried', name = t('fid.grid.thing.' + r), args = { row: r };
+    const ens = () => add('climb', 'climb.' + r + '.ensemble', r, st, 'climb_plan', args, t('api.edge.climb.ensemble', { name }));
+    if (r === 'fab') { add('climb', 'climb.fab.exact', r, st, 'climb_plan', args, t('api.edge.climb.fab', { name, prints: PRINTS.filter(p => !REAL_PRINT[p]).join(', '), wafers: WAFER_IDS.filter(w => !REAL_WAFER[w]).join(', '), lot: REAL_LOT })); ens(); return; }
+    const X = r === SL.TODAY ? SL.coreExact(W) : null;
+    if (X && X.state === 'checked') ens();
+    else if (X && X.state === 'differs') add('climb', 'climb.' + r + '.exact', r, 'broken', 'climb_plan', args, t('api.edge.climb.differs', { name }));
+    else add('climb', 'climb.' + r + '.exact', r, st, 'climb_plan', args, t('api.edge.climb.exact', { name }));
+  });
   const F = architectureField();
   /* a niche with a champion holds (the champion stands, to be beaten), and says who holds it; its untried recipes are
      still there to try (#1067: the words and the state agree) */
