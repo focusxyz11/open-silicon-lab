@@ -51,7 +51,9 @@ export default async function run() {
     /* it opens quietly, on the square, the count and the hold button: Moore's law waits under the window (on a phone its
        place says how to move), and the readouts wait for the first press */
     await play('the first page does not open on the square alone, without the curve', () => { const b = document.querySelector('#hd-root .b-band'), r = b.getBoundingClientRect(), s = b.querySelector('.b-start'), st = document.querySelector('#hd-root .b-hud .stats');
-      return b.classList.contains('wait') && (innerWidth > 1099 ? r.top >= innerHeight - 2 && +getComputedStyle(st).opacity < .05 : !!s && s.getBoundingClientRect().height > 10 && s.textContent.length > 20); });
+      return b.classList.contains('wait') && (innerWidth > 1099 ? r.top >= innerHeight - 2 && +getComputedStyle(st).opacity < .05
+        : innerHeight > innerWidth ? /100%/.test(b.style.clipPath) && Math.abs(document.querySelector('#hd-root .d-ycard').getBoundingClientRect().top - document.querySelector('#hd-root .b-stage').getBoundingClientRect().bottom - 10) < 4
+        : !!s && s.getBoundingClientRect().height > 10 && s.textContent.length > 20); });
     /* the transistor reads 0, and 1 while it is held */
     if (!(await hp.evaluate(() => /0\s*$/.test(window.__p('years').querySelector('.pl-fr span:last-child').textContent)))) problems.push(tag + ': the transistor does not read 0 at rest');
     const press = () => { const b = document.querySelector('#hd-root .b-hold .holdbtn'); if (!window.__hold.state().holding) b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' })); };
@@ -64,7 +66,8 @@ export default async function run() {
     await play('scrolling does not move the fifty years', () => { const e = document.getElementById('home'); if (e.scrollTop < 900) e.scrollTop = 1000; return window.__hold.state().d > 3; });
     /* once the count has begun to double, Moore's law rises along the bottom, drawn */
     await play('Moore\'s law does not rise once the count has begun to double', () => { if (window.__hold.state().d < 5) window.__hold.set(5); const b = document.querySelector('#hd-root .b-band'), r = b.getBoundingClientRect(), c = b.querySelector('.chart canvas');
-      return !b.classList.contains('wait') && r.top < innerHeight - 40 && c.width > 100 && c.getBoundingClientRect().height > 20; });
+      const y = document.querySelector('#hd-root .d-ycard'), q = document.querySelector('#hd-root .b-stage').getBoundingClientRect();
+      return !b.classList.contains('wait') && r.top < innerHeight - 40 && c.width > 100 && c.getBoundingClientRect().height > 20 && (innerHeight <= innerWidth || innerWidth > 1099 || (!b.style.clipPath && !!y && y.getBoundingClientRect().top >= q.bottom && r.bottom <= q.bottom + 1)); });
     await hp.evaluate(() => window.__hold.set(0));
     await play('holding does not double the count', `(${press})(), window.__hold.state().d > 1`, null, 20000);
     await release();
