@@ -61,3 +61,20 @@ export function wireBar(mapBtn, hereAddr, partsOf) {
   if (typeof MutationObserver === 'function') { mo = new MutationObserver(check); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-preload'] }); }
   setTimeout(check);   /* the shell is still starting: the router's helpers are not all made yet */
 }
+
+/* the world stays under the layer above (the game standard, #1267; #1269): a thing's levels, Your stack and parts
+   acting together are drawn over the island, the camera flown to the thing's place, never a cut to an empty stage.
+   Only the world shows (no names, welcome card or lens bar: those are the island's own layer); it moves while the
+   camera arrives, then stands still under the glass (body.underworld, src/styles/base.css). On a phone the view
+   stays whole on its own, by design (docs/PHONE.md) */
+let underT = 0;
+V.underWorld = place => {
+  const body = document.body; body.classList.remove('underworld');
+  if (innerWidth <= 720 || !place || !V.ensureMap) return Promise.resolve(null);
+  const n = V.routeN, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return V.ensureMap().then(m => { if (n !== V.routeN || !m) return null;
+    $('mapCanvas').hidden = false; body.classList.add('underworld');
+    m.focus(place); m.resume(); clearTimeout(underT);
+    underT = setTimeout(() => { if (n === V.routeN && body.classList.contains('underworld')) m.pause(); }, calm ? 0 : 1800);
+    return m; });
+};

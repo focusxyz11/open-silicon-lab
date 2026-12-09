@@ -16,7 +16,7 @@ export function create() {
     const c = cellOf('fab', level, part || 'looks');
     if (!c || !c.address) { location.replace('#/'); return; }
     if (!c.address.startsWith('#/level/fab/')) { location.replace(c.address + (c.address.includes('?') ? '&' : '?') + 'lv=' + c.level + '.' + c.part); return; }
-    V.hideAll(); V.loading(false);
+    V.hideAll(); V.loading(false); V.underWorld('fab');
     const lv = document.getElementById('lvv'); if (lv) lv.hidden = true;
     if (!el) { el = document.createElement('section'); el.className = 'lvv f5v'; el.id = 'f5v'; $('stage').appendChild(el); }
     if (!view) view = m.createFab5(el, { S: V.S, save: V.save });
