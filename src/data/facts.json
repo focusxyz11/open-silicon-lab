@@ -4004,7 +4004,7 @@
   {
    "id": "grave-lisp",
    "topic": "architecture",
-   "detail": "Lisp machines were built to run one language, Lisp, in hardware. With the onset of an AI winter and the early microcomputer revolution, cheaper desktop computers soon ran Lisp programs faster than Lisp machines, with no special-purpose hardware; with their high-margin hardware business gone, most Lisp machine makers were out of business by the early 1990s. Its recipe is today's computer's in the lab's four genes: what killed it is outside them (cost and the general machines' pace).",
+   "detail": "Lisp machines were built to run one language, Lisp, in hardware. With the onset of an AI winter and the early microcomputer revolution, cheaper desktop computers soon ran Lisp programs faster than Lisp machines, with no special-purpose hardware; with their high-margin hardware business gone, most Lisp machine makers were out of business by the early 1990s.",
    "kind": "reported",
    "label": "Why the Lisp machines died",
    "source": "Wikipedia, Lisp machine",
