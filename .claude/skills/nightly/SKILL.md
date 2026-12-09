@@ -22,8 +22,8 @@ If `main`'s latest CI run failed, fix the root cause in a PR of your own first, 
 
 ## Phase 0b: the AI jobs' work
 Before Phase 1, read what the jobs left (`docs/WORKFLOW.md`, "The AI jobs and the shifts"):
-- Open PRs from `claude/facts-*` (the monthly facts check) are ready work: the job starts their CI itself (add `ci:full` only if `test` is missing); check them against the standards, and put a green one on a train, or close a wrong one with a note. `claude/ideas-*` PRs are for the owner: never merge or build them.
-- Issues the jobs open: "[Task] …" ones are ordinary tasks (the front desk labels a visitor's tiny fix `task` and `size:small`); reports (`to-discuss`) are for the owner.
+- Open PRs from `claude/exact-*` (real tool verdicts: one ledger entry each, from Yosys) are ready work: the job starts their CI itself (add `ci:full` only if `test` is missing); put a green one on a train.
+- Issues the jobs open: "[Task] …" ones are ordinary tasks (the deploy check, live speed, "AI alone: …" when an AI won a challenge with no person, and a visitor's tiny fix the front desk labelled `task` and `size:small`); reports (`to-discuss`: playtests, the port test, the AI-alone report) are for the owner.
 - A translation the owner asks for (the label `stable` on an issue naming a page) is a shift task: the jobs no longer translate (#1158).
 
 ## Phase 1: the groups

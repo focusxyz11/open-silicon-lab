@@ -80,7 +80,8 @@ test('the plan: words alone, one lab, the shell, a file nobody owns, and ci:full
   assert.equal(plan(['.github/pull_request_template.md']).lane, 'words');
   assert.equal(plan(['.github/workflows/ai-standards.yml']).lane, 'words');
   assert.equal(plan(['.github/workflows/ci.yml']).lane, 'core');
-  assert.equal(plan(['scripts/ai/lib.mjs', '.github/workflows/ai-weekly-post.yml']).lane, 'words');
+  assert.equal(plan(['scripts/ai/lib.mjs', '.github/workflows/ai-playtest.yml']).lane, 'words');
+  assert.equal(plan(['.github/workflows/live-speed.yml', '.github/workflows/exact-verdict.yml']).lane, 'words');
   assert.equal(plan(['.github/workflows/other.yml']).lane, 'core');
   assert.equal(plan(['docs/STATUS.md'], { full: true }).lane, 'core');
   assert.equal(plan([]).lane, 'core');
