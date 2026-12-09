@@ -1,0 +1,16 @@
+{
+  "kind": "reality",
+  "on": "p-ddee736917d5",
+  "part": "vote",
+  "code": "y = (a & b) | (b & c) | (a & c);",
+  "tool": "yosys",
+  "version": "0.71",
+  "agrees": true,
+  "lab": 5,
+  "outside": 4,
+  "delta": 0.8,
+  "by": "Reality Port",
+  "made": "program",
+  "ai": "Run by scripts/reality.mjs on Yosys (@yowasp/yosys 0.71.1284), started by GitHub Actions (exact-verdict.yml). The numbers are what Yosys printed; no language model judged them.",
+  "words": "Checks the design entry 2026-11-12-design-majority-voter. Yosys proved the design gives the truth table on every input, as the lab says. Cells after synthesis: Yosys 4, the lab 5."
+}
