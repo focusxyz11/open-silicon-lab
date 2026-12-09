@@ -716,3 +716,25 @@ the levels was rewritten for that reason.
 - **#807 closes: the chip's life is its three faces.** As designed, as made, as used (the axis along); the main thread
   is the order on the bar (#852). The levels are a different axis, so the two do not collide. #1187's point 8,
   innovation as feedback loops over time rather than stages, belongs to *Ensemble* (many over time) and stays open there.
+
+## Dec 8–9, 2026: the next fab, at the factory row's levels
+
+In chat with the owner, after looking at Terafab (Tesla, SpaceX, xAI) and the other projects trying to make the next
+fab (Rapidus, Substrate, xLight, Canon's stamp, Minimal Fab, Fab2, wafer.space). The owner found the fab not presented
+well yet and asked for both its design and its freedom to evolve for the next generation.
+
+- **The fab is judged by how fast it learns, not only by its cheapest good die** (#1209, the default taken): one
+  turnaround model for the factory row and Machines' fab kinds; tries a year at *Principle* and *Engineering*, the
+  climb of a new process as a learning curve at *Ensemble*. Reason: every next-fab project competes on the loop.
+- **Invent a way of making** (#1210, the default taken): a way of making (the light, the lot, the wafer, the run)
+  climbs the five judges with today's line the bar, as Invent a transistor does (#876). It is the factory row's own
+  level strip, not a new page. Bond and stack (#1211) and the fab that builds fabs (#1212) stay to discuss.
+- **Not another system: every design and prototype sits at the levels** (owner, 9 December 2026: "We should not build
+  another system. Every design and prototype should be at different levels of visualization and simulation. We should
+  have levels from pure concept to how the real fab looks."). A first prototype round drew three alternative pictures
+  (ring, year, map); it was reworked the same night into one way of making held at the five levels, the level strip
+  being the climb (`docs/prototypes/fab-next/`, #1216). Reason: the grid already holds the levels; a picture that is not
+  a level's is a second system.
+- **What real fabs look like is the next design work** (owner, 9 December 2026), at *Exact*: the real bay, its tools
+  and the way wafers ride between them, from sources, in the island's 3D fab, waiting for the look of someone who works
+  in a fab. The tasks and further design live in the open issues.
