@@ -55,7 +55,7 @@ export const ENGINES = {
   time: 'src/engines/time.js',
   mesh: 'src/engines/mesh.js', settle: 'src/engines/settle.js',
   generations: 'src/engines/generations.js',
-  fabloop: 'src/engines/fabloop.js', fab: 'src/engines/fab.js',
+  fabloop: 'src/engines/fabloop.js', fab: 'src/engines/fab.js', fabway: 'src/engines/fabway.js',
   dark: 'src/engines/dark.js',
   spec: 'src/engines/spec.js', speclevels: 'src/engines/speclevels.js'
 };
@@ -263,6 +263,47 @@ export const FAB_GUESSES = {
   /* the supply a chip made on a desk runs at (fabs.js DESK_VOLTS, 5 V): no source gives the garage chip's. From 3 V to
      15 V, about what the 10 µm logic of the early 1970s ran at */
   'fab-desk-volts': GUESS('machine', 'DESK_VOLTS', [3, 15])
+};
+
+/* a way of making's guesses (#1209, #1210): the figures the factory row's turnaround and its new ways of printing lean on
+   that no fact backs, each by the engine that sets it, the constant (at: an export of that engine, a dotted path into it)
+   and its range. Beside GUESSES, not in it: not a parameter of the carry. tests/fabway.test.mjs checks each value lies in
+   its range, and the giant fab's days a try, which lean on the mask days, inside silicon-turnaround's */
+export const FAB_WAY_GUESSES = {
+  /* the share of a full lot's days a layer a lone wafer keeps (fab.js FLOW_KEEP, 0.42): to be set against
+     Rapidus's claimed single-wafer line once its fact is filed (#1214); from a quarter to most of it */
+  'fab-flow-keep': GUESS('fab', 'FLOW_KEEP', [0.25, 0.8]),
+  /* a one-wafer line's wafers a day against a lot line's (fab.js FLOW_PACE, 0.8): every wafer handled on its own */
+  'fab-flow-pace': GUESS('fab', 'FLOW_PACE', [0.6, 1]),
+  /* days to make a set of masks for a scanner (fab.js MASK_DAYS.euv, 21): from a week and a half to five weeks */
+  'fab-mask-days': GUESS('fab', 'MASK_DAYS.euv', [10, 35]),
+  /* an X-ray mask, full size and held close (MASK_DAYS.xray, 30), and a stamp's template (MASK_DAYS.stamp, 40) */
+  'fab-xray-mask-days': GUESS('fab', 'MASK_DAYS.xray', [15, 60]),
+  'fab-stamp-days': GUESS('fab', 'MASK_DAYS.stamp', [20, 80]),
+  /* hours a beam takes to write one wafer's layer with no mask (fab.js WRITE_HOURS, 72): from half a day to two weeks */
+  'fab-write-hours': GUESS('fab', 'WRITE_HOURS', [12, 336]),
+  /* the finest half pitch in one print, nm: a stamp (fabloop.js NEW_SINGLE.stamp, 14) and a writing beam (5); X-rays'
+     12 is Substrate's claim (facts.json xray-litho), not a guess */
+  'fab-stamp-single': GUESS('fabloop', 'NEW_SINGLE.stamp', [10, 20]),
+  'fab-write-single': GUESS('fabloop', 'NEW_SINGLE.write', [2, 10]),
+  /* the price of a printing tool no line runs yet, millions (fabloop.js NEW_TOOLS, read at the middle of each) */
+  'fab-xray-price': GUESS('fabloop', 'NEW_TOOLS.xray.usd', [5, 180]),
+  'fab-stamp-price': GUESS('fabloop', 'NEW_TOOLS.stamp.usd', [10, 180]),
+  'fab-write-price': GUESS('fabloop', 'NEW_TOOLS.write.usd', [10, 180]),
+  /* the specks a cm² a stamp's contact adds (fabloop.js STAMP_SPECKS, 0.1): from a fifth of today's line's to five times */
+  'fab-stamp-specks': GUESS('fabloop', 'STAMP_SPECKS', [0.02, 0.5]),
+  /* Ensemble's learning curve (fabway.js LEARN): a new process's specks a cm² at its first try (0.5) and the share left
+     after each try (0.6), falling to today's line's */
+  'fab-learn-start': GUESS('fabway', 'LEARN.start', [0.2, 2]),
+  'fab-learn-keep': GUESS('fabway', 'LEARN.keep', [0.4, 0.85]),
+  /* the judges' own choices (fabway.js): the least a ratio must move to beat today's line (EDGE, a twentieth: from a
+     hundredth to a fifth), and the most prints a layer splits over before physics says no (MAX_SPLIT, 4, as SAQP
+     quarters the pitch: from 2 to 8) */
+  'fab-way-edge': GUESS('fabway', 'EDGE', [0.01, 0.2]),
+  'fab-max-split': GUESS('fabway', 'MAX_SPLIT', [2, 8]),
+  /* the fewest wafers a real line moves together (fabway.js REAL_LOT, 5): fewer runs only on a pilot line so far; from
+     two to half a lot */
+  'fab-real-lot': GUESS('fabway', 'REAL_LOT', [2, 13])
 };
 
 /* the vote engine's own guess (src/engines/vote.js voterCost): what a majority voter costs, in gate uses, grows with the

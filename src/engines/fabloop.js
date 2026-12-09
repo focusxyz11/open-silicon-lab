@@ -23,7 +23,7 @@
 import { LOOP_STEPS, erfc, VIA } from './fabline.js';
 import { dieAt, NODES as WAFER_NODES } from './stations.js';
 import { defectsOf, SIDES, START as CHIP0 } from './chip.js';
-import { line as fabLine, summary, capacity } from './fab.js';
+import { line as fabLine, summary, capacity, TODAY_LOAD } from './fab.js';
 import { ROUTES, litho, sourceOf, naOf } from './litho.js';
 
 export const STEPS_PER_LOOP = LOOP_STEPS.length;
@@ -109,7 +109,7 @@ export const nodeOf = id => NODES.find(n => n.id === id) || NODES[1];
                     exposure), overlay (the share of dies the overlay keeps), pattern, passes (spacer passes), cuts }
    toolDie adds: masks, extraMasks (against today's line), maskShare (of a wafer), overlay; its yield is the specks' and
    the overlay's together, and its ratio is against today's line with its own masks and overlay */
-export const PACE0_LOAD = 0.85;
+export const PACE0_LOAD = TODAY_LOAD;
 export const DIE_SIZES = SIDES.map((_, i) => i);
 export const DIE_START = CHIP0.size;
 export const SPECKS = defectsOf(CHIP0.gen);
@@ -130,7 +130,11 @@ export const TOOLS = {
     duv: { usd: [79, 79], facts: ['duv-immersion-price'] } },
   etch: GUESS, clean: GUESS, implant: GUESS, anneal: GUESS, cmp: GUESS, metro: GUESS
 };
-export const toolPrice = (id, print = 'euv') => { const T = id === 'litho' ? TOOLS.litho[print] || TOOLS.litho.euv : TOOLS[id]; return T ? mid(T.usd) : 0; };
+/* the printing tools no line runs yet (#1210, a way of making): no published price, so each a guess (millions, its range
+   in src/data/fidelity.js FAB_WAY_GUESSES): an X-ray tool fed by an accelerator (Substrate claims a tenth of EUV's cost:
+   a claim, facts.json xray-litho), a stamp (nanoimprint), a beam that writes with no mask */
+export const NEW_TOOLS = { xray: { usd: [15, 40], guess: true, facts: ['xray-litho'] }, stamp: { usd: [30, 60], guess: true }, write: { usd: [20, 60], guess: true } };
+export const toolPrice = (id, print = 'euv') => { const T = id === 'litho' ? TOOLS.litho[print] || NEW_TOOLS[print] || TOOLS.litho.euv : TOOLS[id]; return T ? mid(T.usd) : 0; };
 export const toolCost = L => L.reduce((s, g) => s + g.tools * toolPrice(g.id, L.print), 0);
 export const TODAY_PRINT = 'euv';
 const COST0 = toolCost(fabLine({}, { print: TODAY_PRINT }));
@@ -156,7 +160,11 @@ export const OVERLAY = { sigma: 1.3, range: [1, 1.6], guess: true, facts: ['duv-
    best lighting, dipole), nm; a layer finer than it is split over k masks, each printing k times the pitch:
    k = ceil(single ÷ half pitch), at least the two the line prints (fab.js) */
 const SRC = { duv: 'arf-imm', euv: 'euv', highna: 'high-na' }, singleCache = {};
+/* the ways of printing litho.js does not image (#1210), their finest half pitch in one print, nm: X-rays 12 (Substrate's
+   claimed features, facts.json xray-litho, a claim), a stamp 14 and a writing beam 5 (guesses, FAB_WAY_GUESSES) */
+export const NEW_SINGLE = { xray: 12, stamp: 14, write: 5 };
 export function singleHalfPitch(print) {
+  if (NEW_SINGLE[print]) return NEW_SINGLE[print];
   if (singleCache[print]) return singleCache[print];
   const src = SRC[print] || SRC.euv, NA = naOf(sourceOf(src), 9); let best = Infinity;
   for (let hp = 60; hp >= 4; hp -= 0.25) if (litho({ src, na: NA, hp, dose: 0.86, illum: 'dipole', dp: false }).status !== 'bad') best = hp;
@@ -209,16 +217,21 @@ export function patternOf(sum, print = 'euv', pattern = 'le') {
   return { layers, masks, extra: sa ? more / CUTS.masks : more / Math.max(1, k - 1), exposures: k, more, steps, pitch: P ? P.nm : null, budget, lost, overlay: Math.pow(1 - lost, more),
     pattern: sa ? 'sa' : 'le', passes: sa ? spacerPasses(print, P && P.nm) : 0, cuts: sa ? CUTS.masks : 0 };
 }
+/* a stamp touches the wafer: the specks a cm² its contact adds to the line's (a guess, FAB_WAY_GUESSES); a beam that
+   writes needs no mask (#1210) */
+export const STAMP_SPECKS = 0.1;
+const masksOf = (P, print) => (print === 'write' ? 0 : P.masks);
 export function toolDie(L, sum, sum0, size = DIE_START) {
   const d = goodDie(sum, sum0, size), money = toolCost(L) / COST0, fixed = FIXED * money / Math.max(d.pace, 1e-9);
-  const P = patternOf(sum, L.print, L.pattern), P0 = patternOf(sum0 || sum, TODAY_PRINT), usd0 = WAFER_NODES[0].usd[0];
-  const masks = (P.masks - P0.masks) * MASK_USD / (MASK_WAFERS.wafers * usd0), wafer = (1 - FIXED) * P.steps / P0.steps + fixed + masks;
-  const d0 = dieAt(d.area, SPECKS, 1), y = d.yield * P.overlay, good = d.dies * y, cost = good > 0 ? wafer / good : Infinity, cost0 = d0.cost / P0.overlay;
-  return Object.assign({}, d, { wafer, money, toolShare: fixed / wafer, masks: P.masks, extraMasks: P.masks - P0.masks, maskShare: masks / wafer, overlay: P.overlay,
+  const P = patternOf(sum, L.print, L.pattern), P0 = patternOf(sum0 || sum, TODAY_PRINT), usd0 = WAFER_NODES[0].usd[0], mk = masksOf(P, L.print);
+  const masks = (mk - P0.masks) * MASK_USD / (MASK_WAFERS.wafers * usd0), wafer = (1 - FIXED) * P.steps / P0.steps + fixed + masks;
+  const stamp = L.print === 'stamp' ? Math.exp(-STAMP_SPECKS * d.area) : 1;
+  const d0 = dieAt(d.area, SPECKS, 1), y = d.yield * P.overlay * stamp, good = d.dies * y, cost = good > 0 ? wafer / good : Infinity, cost0 = d0.cost / P0.overlay;
+  return Object.assign({}, d, { wafer, money, toolShare: fixed / wafer, masks: mk, extraMasks: mk - P0.masks, maskShare: masks / wafer, overlay: P.overlay,
     yield: y, cost, ratio: cost / cost0, usd: cost * usd0 });
 }
 /* the line with one tool more (or fewer) at a group */
-const withTool = (L, layers, id, k = 1) => lineOf(Object.fromEntries(L.map(g => [g.id, g.id === id ? g.tools + k : g.tools])), { print: L.print, pattern: L.pattern }, layers);
+const withTool = (L, layers, id, k = 1) => lineOf(Object.fromEntries(L.map(g => [g.id, g.id === id ? g.tools + k : g.tools])), { print: L.print, pattern: L.pattern, lot: L.lot }, layers);
 export function bindingTool(L, sum, layers, size = DIE_START) {
   const s0 = today(layers), load = sum.load, r = M => toolDie(M, summary(M, layers, load * capacity(M, layers)), s0, size).ratio, here = r(L);
   /* the wall binds while a tool more there makes a good die cheaper */

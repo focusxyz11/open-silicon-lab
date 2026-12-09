@@ -209,7 +209,7 @@ section.f2.f2stage .lvstrip :is(a, .lvopen) { padding: 7px 9px; font-size: 13px;
 .f5over { fill: none; stroke: var(--bad); stroke-width: 1.5; }
 /* a phone: the long source lines under Ensemble's pictures would run past the picture at the phone's larger type; the
    sources stay in the card under it (docs/PHONE.md) */
-@media (max-width: 760px) { .lvl.f5foot { display: none; } }
+@media (max-width: 760px) { .lvl.f5foot, g.f5foot { display: none; } }
 
 /* ---- the flagship's machines at their levels (#1201, #/level/<core|snn|cim>/<level>/<part>, src/v2/levels/machines.js):
    the level view's language, and these few marks of its own: yours lit, today's core and the others quiet ---- */
@@ -223,3 +223,37 @@ section.f2.f2stage .lvstrip :is(a, .lvopen) { padding: 7px 9px; font-size: 13px;
 .lvm-baddot { fill: var(--bad); stroke: var(--bg); stroke-width: 1.5; }
 .lvm-front { color: var(--muted); border-bottom: 1px dashed var(--line); cursor: help; }
 .lvclimb li span.lvm-front { flex: 1 1 auto; border: 0; font: 400 13.5px/1.45 var(--sans); color: var(--muted); }
+
+/* a way of making held across the factory row's levels (#1209, #1210): its row of choices, the field's ways (a claim
+   dashed, never drawn like a measurement, #706), the judges it climbs and the strip marked by them; a try as a ring and a
+   year of tries (the masks warm, the line ink or accent for yours, the test muted); Ensemble's learning, dashed */
+.f5way { margin: 6px 0 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+.f5way > p { margin: 0 0 6px; }
+.f5way .lvdials { margin-bottom: 8px; }
+.lvc.f5field { border-style: solid; }
+.lvc.f5field:is(.ev-claim, .ev-unsourced) { border-style: dashed; }
+.lvc .f5ev { font-weight: 400; color: var(--muted); }
+.lvclimb li.off { border-left-color: transparent; opacity: .55; }
+.f5why { margin: 6px 0 4px; }
+.lvstrip a.f5yes:not(.lvon) .lvn { border-color: var(--good); color: var(--good); }
+.lvstrip a.f5no:not(.lvon) .lvn { border-color: var(--bad); color: var(--bad); }
+.lvstrip a.f5open:not(.lvon) .lvn { border-style: dashed; }
+.lvstrip a.f5off:not(.lvon) { opacity: .6; }
+.f5tmask, .f5tmake, .f5ttest { fill: none; stroke-width: 12; stroke-linecap: round; }
+.f5tmask { stroke: var(--warm); }
+.f5tmake { stroke: var(--ink); }
+.f5tmake.mine { stroke: var(--accent); opacity: 1; stroke-width: 16; }
+.f5ttest { stroke: var(--muted); stroke-dasharray: 1 9; }
+.f5tmask.mine, .f5ttest.mine { stroke-width: 16; }
+.f5ttest.mine { stroke-dasharray: 1 11; }
+line.f5key.f5ttest { stroke-dasharray: 1 7; }
+.f5key { stroke-width: 8; }
+.lvl.f5today { font-weight: 600; }
+.lvl.f5mid { font-size: 40px; }
+rect.f5y.f5y { stroke: none; }
+rect.f5y.f5tmask { fill: var(--warm); }
+rect.f5y.f5tmake { fill: var(--ink); }
+rect.f5y.f5tmake.mine { fill: var(--accent); }
+rect.f5y.f5ttest { fill: color-mix(in srgb, var(--muted) 45%, transparent); }
+rect.f5y.f5fade { opacity: .35; }
+.f5learn { stroke: var(--accent); stroke-width: 2; }

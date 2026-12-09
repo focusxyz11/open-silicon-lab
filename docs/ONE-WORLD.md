@@ -468,6 +468,36 @@ is mounted (`src/v2/glue/together.js`), and the Level move's route now names You
   ten (waiting saves budget and costs time; the best so far is three modules from 2028 in Japan, Korea or Taiwan).
 The line as it was before is kept on `claude/before-line-2026-12`.
 
+**A way of making, and how fast a fab learns** (#1209, #1210, 9 December 2026; the owner's defaults, `docs/DECISIONS.md`
+Dec 8–9; the prototype `docs/prototypes/fab-next/`). No new page: the factory row's own level strip.
+- **One turnaround model** (`turnaround` in `src/engines/fab.js`): a try is the masks (`MASK_DAYS`, a guess), the
+  line's days (factory physics), then assembly and test (the middle of `fab-cycle-time`'s 4 to 8 weeks); its days give
+  the tries a year. Machines' giant fab reads the same number (`GIANT_DAYS` in `src/data/fabs.js`, now *Computed*): today's
+  line making a 7 nm-class and a 5 nm-class chip, 150 and 176 days, inside Pragmatic's 18 to 26 weeks
+  (`silicon-turnaround`, pinned in `tests/fabway.test.mjs`).
+- **A way of making** (`src/engines/fabway.js`): the chip, how its layers print (DUV, EUV, High-NA, and now X-rays,
+  a stamp, a beam with no mask, each read by `fab.js PRINT` and `fabloop.js singleHalfPitch`, `NEW_TOOLS`), how many
+  wafers travel together (`flowOf`: a lone wafer keeps `FLOW_KEEP` of a lot's days, a guess to be set against Rapidus's
+  claimed single-wafer line once its fact is filed), and the line Engineering sets. Held in the view's state at every level; its chip, print and lot in
+  the address (`?way=<chip>.<print>.<lot>`). Every guess it leans on is in `FAB_WAY_GUESSES` (`src/data/fidelity.js`)
+  with its range.
+- **The climb** (`judged`, read by `src/engines/levels.js climb`), today's line the bar: *Principle* (does physics
+  allow it: the light's finest single print against the chip's half pitch, at most four prints a layer, and a try that
+  ends); *Intuition* (every way has its mechanism said); *Engineering* (more tries a year or a cheaper good die than
+  today's line, by a twentieth at least; a gain with a loss is named a niche); *Exact* (a real line runs every choice;
+  X-rays, the stamp, the beam and fewer than five wafers together have none, so the way stands at *Engineering*: the
+  frontier); *Ensemble* not judged yet. Listed beside every level (`Your way climbs`, each judge a link to its level's
+  concept) and marked on the strip. The field's ways are starting points with their evidence, never the answer:
+  Substrate (X-rays, `xray-litho`, a claim, drawn dashed), Canon's stamp and Rapidus (one wafer at a time), whose facts
+  come with #1214 (until then each says no source is filed yet). How high a way climbed is not yet credited on the ledger: it needs a ledger entry kind of its own.
+- **At the levels:** *Principle*'s what you set draws the second loop, a try as a ring (masks, the line, test), today's
+  line outside and yours inside, with the tries a year and the physics checked. *Engineering*'s model draws a year of
+  tries under the days a layer, and its challenge says the tries a year a line buys; the challenge stays for today's
+  tools (a new way's price is a guess, so it is judged by the climb, never credited there). *Ensemble*'s ramp climbs a
+  try at a time (`learnAt`: specks a cm² falling from `LEARN.start` by `LEARN.keep` a try to today's line's), marked an
+  idea drawn. *Intuition* (#1221), *Exact* (#1219) and *Ensemble*'s field (#1222) draw the way at their levels next; the
+  wafer's size and the cleanroom (Minimal Fab) wait for a die model of other wafers.
+
 **Still open:** whether *Ensemble* is a level or a switch every level has (spread and wear can be shown at *Intuition*
 as well as at *Exact*); re-assigning the channels the styles collide with (material is the life stage, grain is how
 sure); the names.
