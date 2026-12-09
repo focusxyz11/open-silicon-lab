@@ -1,7 +1,7 @@
 // AI · comments and issues: anyone's new issue, comment or discussion: classify and label, answer simple questions,
-// make tiny fixes as a pull request. Never merges. The workflow skips the owner, bots and runs past the daily cap.
+// and turn a tiny fix into a small task for the evening (it changes no file: building is the shifts', #1158). Never merges. The workflow skips the owner, bots and runs past the daily cap.
 import { readFileSync } from 'node:fs';
-import { agent, json, askJsonOr, MODELS, gh, gql, pullRequest, summary, REPO } from './lib.mjs';
+import { askJsonOr, MODELS, gh, gql, summary, REPO } from './lib.mjs';
 const ev = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8'));
 const item = ev.issue || ev.discussion; const comment = ev.comment;
 const number = item.number, isDiscussion = !!ev.discussion && !ev.issue;
@@ -20,11 +20,9 @@ if (r.reply) {
   else gh('issue', 'comment', String(number), '-R', REPO, '--body', body);
   done.push('replied');
 }
-if (r.tiny_fix && !isDiscussion) {
-  await agent({ model: MODELS.sonnet, maxTurns: 15, tools: ['read_file', 'search', 'list_files', 'write_file', 'run'], allow: ['npm test', 'node --check'],
-    system: 'You make one tiny, clear fix in Open Silicon Lab. Words live in src/i18n/en/ (never write visible English in code). Change as little as possible.',
-    task: `Make this tiny fix, then run npm test. If it is not tiny or not clear, change nothing.\nFIX: ${r.tiny_fix}\n\nFROM:\n${text}` });
-  const url = pullRequest({ branch: `claude/desk-${number}`, title: `Desk: ${r.tiny_fix.slice(0, 70)}`, body: `Fixes #${number}: ${r.tiny_fix}` });
-  if (url) done.push(url);
+if (r.tiny_fix && !isDiscussion) { // the evening builds it, like any small task
+  gh('issue', 'edit', String(number), '-R', REPO, '--add-label', 'task', '--add-label', 'size:small');
+  gh('issue', 'comment', String(number), '-R', REPO, '--body', `**Suggested tiny fix (front desk):** ${r.tiny_fix}\n\n_Labelled \`task\` and \`size:small\` for the evening session to build._`);
+  done.push('tiny fix filed for the evening');
 }
 summary([`#${number}: ${done.join('; ') || 'nothing to do'}`]);

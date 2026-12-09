@@ -20,6 +20,8 @@ anywhere else, and does it help them think better about where chips are going?
 | The community chip | Groundwork built (`#community`, November 2026). Next: a maintainer decision on submitting it, and on which of the open shuttles (several since Efabless closed: [ROADMAP.md](ROADMAP.md), *Long term*); whether it could become a machine of chiplets is an open question. |
 | Evolve a circuit | Built (`#evolve`, November 2026): blind evolution against the human design, opened in the studio. Built: a timing budget in gate delays, with a fast full adder to find (#1168, December 2026). Next: against an AI agent's design, through the ledger. |
 | From need to chip | Later, on top of open engines (idea 8). |
+| The graveyard of machines | Picked 8 December 2026 from the weekly brainstorm (#1039): task #1159, idea 25. |
+| The dark silicon budget | Picked 8 December 2026 from the weekly brainstorm (#1039): task #1160, idea 26. |
 | A fab you run | Built (November 2026): the `factory` topic, a 3D fab on the tested model `src/engines/fabline.js`, with the inventions that changed it and the ecosystem around it, at four depths. Next: yield and What if? shocks feeding the same line. |
 
 ## The ideas
@@ -187,6 +189,20 @@ anywhere else, and does it help them think better about where chips are going?
 - **Builds on:** `src/engines/ledger.js` (`frontier`, `society`), `scripts/agent.mjs`, the Lab's inside as the record of the build.
 - **Open questions:** whether running Rook in a visitor's browser fits "the lab runs no AI"; weighting what changed the record over volume; the record is a replay, not live. *(22 Nov 2026.)*
 
+### 25. The graveyard of machines (picked)
+- **First principle:** an architecture wins or loses on the conditions of its time (software, compilers, memory, cost), and conditions change, so a lost idea can win later.
+- **What a learner does:** walks the front of *Grow an architecture*, where lost machines (Lisp machines, dataflow, the Connection Machine, VLIW/Itanium, Cell) are graves below today's computer, each with its sourced cause of death; moves a year dial to 2026 and sees which climb.
+- **Why it matters:** "dead then, alive now?" is the honest test for every new proposal, and the next architecture will likely bring some of these back.
+- **Builds on:** `src/engines/arch.js` (each grave is a recipe it already judges), the machine rung, the ledger.
+- **Picked 8 December 2026:** task #1159, from the weekly AI brainstorm (#1039, idea 2; source: Hennessy and Patterson, *CACM* 2019).
+
+### 26. The dark silicon budget (picked)
+- **First principle:** a die holds more transistors than its power can switch at once, so part of it must stay dark.
+- **What a learner does:** places blocks on a die and lights them; past the power limit the hottest region turns red and the clock steps down; three needs judge one generalist against several mostly-dark specialists.
+- **Why it matters:** it is the physical reason chips became collections of specialised blocks, the root of *Machines from shared blocks*.
+- **Builds on:** the heat and energy engines, the chip and machine rungs, the Pedram et al. figures in `facts.json`.
+- **Picked 8 December 2026:** task #1160, from the weekly AI brainstorm (#1039, idea 3; source: Esmaeilzadeh et al., ISCA 2011, the origin of the idea).
+
 ## Problems to solve (22 November 2026)
 
 Found in the review of 22 November; each needs a decision or a plan, not only a task.
@@ -205,3 +221,4 @@ Found in the review of 22 November; each needs a decision or a plan, not only a 
 - **Now a rule for every lab, not an idea:** predict, then reveal; game feel (puzzles and real challenges, never a textbook). Both are in the contributors' checklist on the roadmap.
 - **Merged into a bigger idea:** the hardware lottery (3), chiplets (4), rewrite history and scored forecasts (5), the planet ledger and role-play campaigns (6), an AI that operates the lab (7), from need to chip (8), the clearer map, zoom navigation and the front door (9).
 - **Dropped as too ordinary to set the lab apart:** a skills portfolio, classroom mode, a timeline of your own design's history, a metastability mini-game. Any of them can come back if a contributor makes it special.
+- **From the weekly AI brainstorm of 7 December 2026 (#1039), not picked:** *follow one token* deepens the challenge `token-energy` (the token falling through your stack as a lit packet) rather than standing alone; *copy your mind* already exists as the challenge `mortal`; *the machine that designs its successor* not taken for now (large, and its main source is publicly disputed).
