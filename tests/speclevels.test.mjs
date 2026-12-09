@@ -176,6 +176,8 @@ test('Ensemble over years: the copies as made at year 0, their parts straying fu
   assert.ok(W0.at[W0.at.length - 1].ok < W0.at[0].ok, 'the array loses copies as its cells drift');
   assert.ok(W0.fails.some(y => y !== null && y > 0));
   assert.equal(SL.ensembleOf('core', { years: SL.ENSEMBLE_YEARS }).ok, SL.CHIPS);
+  const slack = SL.coreSlack();
+  assert.ok(slack.used > 0 && slack.used < slack.of, 'the core has cycles to spare: ' + slack.used + ' of ' + slack.of);
   /* the verdict is taken ten years on, at the guesses' own spread, whatever you set (#668) */
   for (const m of SL.MACHINES) {
     const v = SL.verdictsOf(m, W).ensemble;

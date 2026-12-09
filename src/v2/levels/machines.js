@@ -267,7 +267,7 @@ export function createMachines(el, o = {}) {
       return '<dl class="lvread">' + row('fid.grid.m.ex.rA', esc(t(e.agrees ? 'fid.grid.m.ex.yes' : 'fid.grid.m.ex.no'))) + row('fid.grid.m.ex.rC', n(e.outside) + ' · ' + n(e.lab)) + '</dl><p class="lvtool">' + esc(t('fid.grid.m.ex.toolv', { tool: t('fid.tool.' + e.tool), version: e.version, entry: e.id })) + '</p>'; }
     const E = SL.ensembleOf(m, S), T = SL.ensembleOf(m, { spread: 1, years: SL.ENSEMBLE_YEARS });
     return '<dl class="lvread">' + row('fid.grid.m.ens.rK', n(E.share * 100) + '%') + row('fid.grid.m.ens.rW', n(E.worst, 2)) + row('fid.grid.m.ens.rY', esc(t('fid.grid.m.ens.rYv', { ok: T.ok, of: T.chips.length }))) + '</dl>' +
-      '<p class="lvtool">' + esc(t('fid.grid.m.ens.which.' + m)) + ' ' + esc(t('fid.grid.m.ens.wears.' + m)) + '</p>';
+      '<p class="lvtool">' + esc(t('fid.grid.m.ens.which.' + m)) + ' ' + esc(t('fid.grid.m.ens.wears.' + m, m === SL.TODAY ? SL.coreSlack() : {})) + '</p>';
   }
   /* Engineering's challenge comes first (#1237): one setting for both streams, judged by the harness; your best kept as
      the front of your passing tries, energy against delay (speclevels.js frontOf), the newest credited one said so */

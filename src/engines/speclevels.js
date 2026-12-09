@@ -37,8 +37,9 @@
      ensembleOf(m, o)     also over years (o.years, YEARS): each copy's parts stray further as they age, as the square
                           root of the years (a random walk), by the wear guesses of WEAR (SPEC_GUESSES, each with its
                           range): the array's cells drift off their weights, the neurons' gains and every comparator's
-                          offset wander, the core's converter's offset too. The core's program does not wear: its logic
-                          slows as it ages, but it uses at most 17 of its 64 cycles a tick. Year 0 is the copies as made.
+                          offset wander, the core's converter's offset too. The core's program has nothing analog to
+                          drift; how far its logic slows with age is not modelled (its slack, coreSlack: it uses at
+                          most 17 of its 64 cycles a tick). Year 0 is the copies as made.
                           Ensemble's verdict is at ENSEMBLE_YEARS (ten), at the guesses' own spread */
 import { SPECS, compare, measure, runCore, runSnn, runCim, deltaEncode, cimWeights, CORE_STEPS, E_OP, E_SAMPLE, E_CELL } from './spec.js';
 import { rng, gauss, K_B } from './paradigms.js';
@@ -212,6 +213,8 @@ export function ensembleOf(m, o = {}) {
   cache.set(key, res);
   return res;
 }
+/* the core's slack: the most cycles it used in any tick of the harness's runs, of the budget a tick */
+export const coreSlack = () => { const r = engineering().core; return { used: Math.max(r.A.metrics.worstCycles.v, r.B.before.metrics.worstCycles.v, r.B.after.metrics.worstCycles.v), of: spec.core.cyclesPerTick }; };
 /* the copies over the years of YEARS: each year's ensemble, and each copy's first year under the bar (null: never) */
 export function wearOf(m, o = {}) {
   const at = YEARS.map(years => ensembleOf(m, Object.assign({}, o, { years })));

@@ -253,8 +253,9 @@ today's computer, the core, as the bar:
   each copy's wear drawn from a stream of its own, so year 0 is the copies as made), by the wear guesses of
   `SPEC_GUESSES` (`speclevels.js WEAR`): a memory cell's weight 1% a year (`spec-cell-drift`), a neuron's gain 1%
   (`spec-neuron-drift`), a comparator's offset a quarter step (`spec-cmp-drift`: the neurons' encoder, the array's
-  readout, the core's converter), each with its range; the spread dial multiplies them too. The core's program does
-  not wear (its logic slows with age, but it uses at most 17 of its 64 cycles a tick), and its converter's drifting offset
+  readout, the core's converter), each with its range; the spread dial multiplies them too. The core's program has
+  nothing analog to drift (how far its logic slows with age is not modelled; it uses at most 17 of its 64 cycles a
+  tick, `coreSlack`), and its converter's drifting offset
   cancels in its two averages: all 24 copies keep the bar at twenty years. The verdict is taken at ten years: the
   array keeps 22 of 24 and passes; the spiking neurons keep 20 of 24 and fall under the bar, at these guesses (they
   stood at 23 as made). You pick the year (as made, 1, 2, 5, 10, 20); *Mechanism* draws each copy's F1 year by year,
