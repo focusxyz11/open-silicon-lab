@@ -4,10 +4,6 @@
 
 An open-source lab for chips: one explorable world of computing, from silicon atoms to thinking machines. See it, change it, watch what breaks, and fix it. The lab gives no answers. It gives you something true to notice, the questions people are stuck on, and what they are trying.
 
-**Try it: <https://opensilicon.cc/>**
-
-<p align="center"><img src="docs/concept/grid.svg" alt="The lab as one grid: a chip's life across, scale down" width="900"></p>
-
 It is for people new to chips who know a little about hardware, and for engineers. Every term is explained the first time it appears. It covers every kind of chip, not only AI chips, and gives extra weight to RISC-V (an open instruction set), open hardware and how AI is changing chip design. It is not a course, a wiki or a game: innovation is at the center, so the lab is visual first and built on challenges.
 
 ## What you find there
