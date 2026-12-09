@@ -1,12 +1,17 @@
-name: AI · newcomer playtest
+name: AI · playtest
 
-# Monthly: a scripted visit of opensilicon.cc, judged by a vision model as a newcomer (the 90-second test).
+# Weekly: a scripted visit of opensilicon.cc, judged by a vision model as one kind of visitor, a different one each week
+# (newcomer, student, engineer, teacher, phone, researcher).
 # Runs scripts/ai/playtest.mjs, which calls Claude through the plain Messages API with ANTHROPIC_API_KEY (covered by the
 # owner's monthly API credit; the Claude Code Action is not, #998). Never merges, never edits .github/.
 on:
   schedule:
-    - cron: '37 16 5 * *'   # the 5th of each month
+    - cron: '37 16 * * 1'   # Mondays: a different kind of visitor each week
   workflow_dispatch:
+    inputs:
+      persona:
+        description: 'newcomer, student, engineer, teacher, phone or researcher; empty = the week''s turn'
+        required: false
 
 permissions:
   contents: read
@@ -25,5 +30,6 @@ jobs:
       - name: Run
         run: node scripts/ai/playtest.mjs
         env:
+          PERSONA: ${{ inputs.persona }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           GH_TOKEN: ${{ github.token }}

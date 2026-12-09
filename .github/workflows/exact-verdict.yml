@@ -1,0 +1,56 @@
+name: Exact · real tool verdicts for the ledger
+
+# The Exact level asks "does a real tool agree?" (CLAUDE.md, levels). The Reality Port (scripts/reality.mjs) answers it
+# with Yosys, but a design sent to the ledger waited for a person to run it (two had waited since 12 November 2026).
+# This job, with no AI and no API cost, runs it whenever the ledger changes on main and once a day: it writes the verdict
+# of the first design waiting as one ledger entry (one entry per pull request, scripts/ledger-guard.mjs), opens a pull
+# request and starts its CI; a shift merges it on a train. Owner, 8 December 2026 (#998, docs/WORKFLOW.md).
+on:
+  push:
+    branches: [main]
+    paths: ['community/ledger/**']
+  schedule:
+    - cron: '23 13 * * *'   # daily, between the shifts
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: exact-verdict
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Yosys (pinned, as in ci.yml)
+        run: npm install --no-save @yowasp/yosys@0.71.1284 || { sleep 20; npm install --no-save @yowasp/yosys@0.71.1284; }
+      - name: Verdict of the first design waiting
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node scripts/reality.mjs --ledger --write --ran "GitHub Actions (exact-verdict.yml)" > "$RUNNER_TEMP/verdicts.json"
+          new=$(git status --porcelain -- community/ledger | awk '{print $2}' | head -1)
+          if [ -z "$new" ]; then echo "No design waits for a verdict." >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          name=$(basename "$new" .json)
+          branch="claude/exact-${name:11}"   # without the date, so a verdict still waiting to merge is not written again the next day
+          if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then echo "$branch already open." >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add "$new"
+          git commit -m "Exact: Yosys verdict, $name"
+          git push origin "$branch"
+          verdict=$(node -e "const r=require(process.argv[1]); const v=Array.isArray(r)?r[0]:r; console.log(v.entry+': '+(v.agrees?'agrees':'does not agree')+', cells Yosys '+v.outside+' / lab '+v.lab)" "$RUNNER_TEMP/verdicts.json")
+          gh pr create --head "$branch" --title "Exact: real tool verdict, $name" --body "The Reality Port (Yosys, no AI) checked a design waiting on the ledger: **$verdict**.
+
+          One ledger entry, written by \`scripts/reality.mjs --ledger --write\` from \`.github/workflows/exact-verdict.yml\`; the replay never runs Yosys again. A shift merges it on a train. Other designs waiting get theirs on the next run."
+          gh workflow run ci.yml --ref "$branch" || echo "could not start CI"
+          echo "Opened a pull request for $name ($verdict)." >> "$GITHUB_STEP_SUMMARY"

@@ -91,11 +91,18 @@ Set by the owner on 2 December 2026: work is shared by kind of task, so each shi
 
 ## The AI jobs and the shifts
 
-Small jobs run on GitHub Actions with API credits, beside the three shifts (owner, 6 December 2026, #996, #1000). Each is a file `.github/workflows/ai-*.yml`, named "AI · …" in the Actions tab: **comments and issues** (`ai-triage.yml`, the front desk), **standards check** (`ai-standards.yml`), **review each batch** (`ai-review-batch.yml`), **check after deploy** (`ai-after-deploy.yml`), **check facts and sources** (`ai-facts.yml`), **brainstorm new ideas** (`ai-brainstorm.yml`), **this week in the lab** (`ai-weekly-post.yml`), the monthly reports (`ai-playtest.yml`, `ai-port-test.yml`, `ai-compare.yml`) and the ledger verdict (`ai-ledger-run.yml`, `ai-ledger-explain.yml`). A session that reads only the shifts' files must know how they meet:
+Small jobs run on GitHub Actions beside the three shifts (owner, 6 December 2026, #996, #1000; reshaped 8 December 2026, #998, so that each does something the shifts cannot, *Which work goes where*, below). Each is a file in `.github/workflows/`:
+- **On the live site, after each deploy:** **check after deploy** (`ai-after-deploy.yml`: settled screenshots judged by a vision model; the shifts cannot reach the live site) and **speed on a slow phone** (`live-speed.yml`: the first page over slow 4G with a slowed processor, against the lab's budgets; no AI).
+- **Fresh eyes:** the **playtest** (`ai-playtest.yml`, weekly: a different kind of visitor each week, from a newcomer to a researcher, on the live site), the **open port test** (`ai-port-test.yml`, monthly: an outside AI that only has the port) and the **AI-alone test** (`ai-alone.yml`, weekly: an AI with only the port tries one judged edge of the frontier with no person; won easily, it is a trick and becomes a task; not won, its best is the bar a person must beat).
+- **Checking work they did not build:** the **standards check** (`ai-standards.yml`, on pull requests) and **review each batch** (`ai-review-batch.yml`, after a train merges).
+- **Real tools (the Exact level):** **real tool verdicts** (`exact-verdict.yml`: whenever the ledger changes and daily, Yosys checks the first design waiting and its verdict comes as one ledger entry in a pull request; no AI).
+- **Outside events:** **comments and issues** (`ai-triage.yml`, the front desk: labels and answers visitors) and the **ledger verdict** (`ai-ledger-run.yml`, `ai-ledger-explain.yml`: the Reality Port's result explained on a pull request that adds a ledger entry).
+
+A session that reads only the shifts' files must know how they meet:
 
 - **Who they are.** They act as `claude[bot]` or `github-actions[bot]`, never as the owner, and never merge. A shift never edits `.github/workflows/` or changes an AI job. One that misbehaves goes in the report under *For the owner*.
-- **Pull requests the jobs open** are only the monthly facts check's (`claude/facts-*`): ready work. The job starts its CI itself (the whole suite, started by hand, since GitHub's own token starts no workflow by pushing); if `test` is missing, a shift starts it (`gh workflow run ci.yml --ref <branch>`), checks it against the standards and puts a green one on a train, or closes a wrong one with a note saying why. `claude/ideas-*` (the weekly brainstorm) is concept work for the owner: never merged as it is, never built (see *Ideas*, below).
-- **Issues the jobs open.** A "[Task] …" from the batch review or the deploy check is an ordinary task, and so is a visitor's issue the front desk labelled `task` and `size:small` with a suggested tiny fix. A report (the newcomer playtest, the open port test, AI jobs vs sessions; label `to-discuss`) is for the owner: nothing is built from it.
+- **Pull requests the jobs open** are only the real tool verdicts (`claude/exact-*`): one ledger entry each, written by `scripts/reality.mjs`. The job starts its CI itself (the whole suite, started by hand, since GitHub's own token starts no workflow by pushing); if `test` is missing, a shift starts it (`gh workflow run ci.yml --ref <branch>`), and puts a green one on a train like any helper's pull request.
+- **Issues the jobs open.** A "[Task] …" from the batch review or the deploy check is an ordinary task, and so is a visitor's issue the front desk labelled `task` and `size:small` with a suggested tiny fix. So are an AI-alone test's "[Task] AI alone: …" (a challenge an AI won with no person: give it a real trade-off) and a live speed issue. A report (the playtest, the open port test, the month's AI-alone report; label `to-discuss`) is for the owner: nothing is built from it, unless it carries out something the owner already decided.
 - **The standards check is advisory.** Before merging a train, a shift reads the check's FAIL findings on the pull requests it carries, and fixes the real ones or says why not.
 - **A broken AI job is fixed once.** Whoever first sees an AI job fail (a red run, a wrong issue, noise) opens one issue "[Task] AI job: <job>: <what>" before fixing it, and anyone else who sees the same failure fixes it there instead of starting again (on 8 December 2026 a shift and a day session fixed the same crash in two pull requests, #1151 and #1155).
 
@@ -121,26 +128,28 @@ What every job must do (learned from the first runs):
 - **Exact steps in the script, not the model.** The script picks the input, writes the files, runs the tests and files the issue; the model gives a verdict in JSON.
 - **A picture is taken only when the page has settled** (a fresh browser, the tests' quality flag, a wait), or the job files false breaks (seven on 7 December, #1054).
 - **An unreadable answer is never a red check.** Ask once more, then say "could not check" (`askJson`, `askJsonOr` in `scripts/ai/lib.mjs`).
-- **No duplicates.** A job files one issue per thing (a key in the title, open or recently closed), and one kind of work has one owner: the facts already in `facts.json` are the facts job's, new results are the evening's frontier sweep.
-- **It knows what exists.** A job that proposes (the brainstorm) is given the lab's labs, challenges and machines, so it deepens what is there rather than proposing it again (#1039).
+- **No duplicates.** A job files one issue per thing (a key in the title, open or recently closed), and one kind of work has one owner.
 - **Its cost is in its log** ("Estimated API cost of this run"), and the monthly compare report weighs each job's cost against what it found.
 
 **Taken out of the jobs by this rule (8 December 2026; the earlier versions are on `claude/before-ai-trim-2026-12`):**
 - **Sweep red checks** (fixed red pull requests between the shifts): fixing until green is building, and it needs the browser suite a job cannot run. A red pull request waits a few hours for the next shift, which fixes its own.
 - **Translate a stable page:** a translation changes the site (many words in three languages) and costs the shifts nothing. The owner still asks with the label `stable` on an issue naming the page; the evening builds it as a task.
 - **The front desk's tiny fixes** as pull requests: the desk still labels and answers, and now files a tiny fix as a `task`, `size:small` for the evening, changing no file.
+- **Check facts and sources, brainstorm new ideas, this week in the lab, compare Actions with sessions** (the owner, 8 December 2026): none needs the live site, fresh eyes, an outside event or a check of someone else's work, and a session does each as well at no API cost. The facts already in `facts.json` are re-checked by the evening's frontier sweep again; ideas come from the owner's day sessions (below).
+
+**Added for what only a job can do (8 December 2026):** the AI-alone test, the weekly playtest by a different visitor each time, real tool verdicts for the ledger, and the live speed check (all above).
 
 ### Ideas: how the bank keeps evolving
 
-`docs/IDEAS.md` is curated (its first lines). The weekly brainstorm proposes; the owner picks; the bank records each outcome, so it grows without repeating itself:
-1. **Proposed:** the brainstorm opens `claude/ideas-<date>` with up to five ideas, checked against what exists. It is never merged as it is.
+`docs/IDEAS.md` is curated (its first lines). Someone proposes; the owner picks; the bank records each outcome, so it grows without repeating itself:
+1. **Proposed:** in a day session with the owner, in an issue, or from a report (a playtest, the AI-alone test), each checked against what the lab already has (its labs, challenges and machines). A proposal is never merged as it is.
 2. **Picked:** an idea the owner wants becomes an entry under *The ideas* marked *(picked)*, a row in *Picked* naming its task, and a task issue in the night's format (`task`, `priority` when it moves the next architecture). The day session or the next shift that reads the owner's answer does this.
-3. **Not picked:** one line under *Removed, and where each went*: deepens an existing lab or challenge (named), already exists (named), or not taken (why). The brainstorm reads these lines and does not propose them again.
-4. The ideas pull request is then closed with a note naming the commit that recorded it.
+3. **Not picked:** one line under *Removed, and where each went*: deepens an existing lab or challenge (named), already exists (named), or not taken (why). Whoever proposes next reads these lines and does not propose them again.
+4. A proposal's issue or pull request is then closed with a note naming the commit that recorded it.
 
 ## The frontier sweep
 
-Once a month the evening session runs a **frontier sweep** (decided 1 December 2026, #702; `.claude/skills/frontier-sweep/SKILL.md`): on or after the date in `src/data/facts.json`'s `nextCheck` (first on 25 December 2026) it searches the seven areas of `docs/reviews/frontier-2026-12.md` and opens **one draft pull request** of new facts and proposed innovation entries, on a lighter model (Sonnet). It does not re-check the facts already there: the AI job **check facts and sources** does that on the 20th, the oldest first, each against its source, at half price through the Batch API (owner, 7 December 2026, #998). Nothing from it merges without the owner's look; merging it moves `lastCheck` and `nextCheck` on by a month. The evening scheduled task's prompt needs one line for this ("on or after `facts.json` `nextCheck`, run `/frontier-sweep`"), which only the owner can add.
+Once a month the evening session runs a **frontier sweep** (decided 1 December 2026, #702; `.claude/skills/frontier-sweep/SKILL.md`): on or after the date in `src/data/facts.json`'s `nextCheck` (first on 25 December 2026) it re-checks the facts past their date, searches the seven areas of `docs/reviews/frontier-2026-12.md` and opens **one draft pull request** of fact updates, new facts and proposed innovation entries, on a lighter model (Sonnet). It also re-checks the facts past their date (the monthly AI job that did this for December was taken out on 8 December 2026, #998). Nothing from it merges without the owner's look; merging it moves `lastCheck` and `nextCheck` on by a month. The evening scheduled task's prompt needs one line for this ("on or after `facts.json` `nextCheck`, run `/frontier-sweep`"), which only the owner can add.
 
 ## Conventions
 
