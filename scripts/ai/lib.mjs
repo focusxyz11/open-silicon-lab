@@ -84,13 +84,23 @@ export async function batch(requests, { maxHours = 5 } = {}) {
 
 export const textOf = res => (res.content || []).filter(b => b.type === 'text').map(b => b.text).join('\n').trim();
 
-/* one question, one answer; images: [{path}] are sent as pictures */
+/* one question, one answer; images: [{path}] are sent as pictures. An answer stopped by the token limit is asked once
+   more with twice the room (at most MAX_ROOM); if it is still cut, it ends with a marked line instead of stopping
+   mid-table without a word (#1188: the compare report ended after two of its jobs, 9 December 2026). */
+const MAX_ROOM = 16000;
+export const CUT_NOTE = '\n\n> _Cut off: this answer reached its token limit, so the rest is missing._';
 export async function ask({ model = MODELS.haiku, system = '', prompt, images = [], maxTokens = 4000 }) {
   const content = [];
   for (const im of images) content.push({ type: 'image', source: { type: 'base64', media_type: 'image/png', data: readFileSync(im.path).toString('base64') } }, { type: 'text', text: `(the picture above: ${im.label || im.path})` });
   content.push({ type: 'text', text: prompt });
-  const res = await call({ model, max_tokens: maxTokens, system: `${system}\n\n${DATA_RULE}`.trim(), messages: [{ role: 'user', content }] });
-  return textOf(res);
+  const once = room => call({ model, max_tokens: room, system: `${system}\n\n${DATA_RULE}`.trim(), messages: [{ role: 'user', content }] });
+  let res = await once(maxTokens);
+  if (res.stop_reason === 'max_tokens' && maxTokens < MAX_ROOM) {
+    console.log(`Answer cut at ${maxTokens} tokens - asking again with ${Math.min(maxTokens * 2, MAX_ROOM)}`);
+    res = await once(Math.min(maxTokens * 2, MAX_ROOM));
+  }
+  const text = textOf(res);
+  return res.stop_reason === 'max_tokens' ? text + CUT_NOTE : text;
 }
 
 /* the first JSON object or array in a text. A fenced block wins; otherwise every '{' or '[' is tried in turn, cut at
