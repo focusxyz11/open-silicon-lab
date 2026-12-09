@@ -45,6 +45,19 @@ export const EVENT = {
     readoutLeak: 0.5,
     dead: 30,          /* ticks the readout rests after a detection, as a real neuron does after it fires */
     grid: { delta: [8, 12, 16, 24], leak: [0.05, 0.1, 0.2, 0.35, 0.5], k: [1, 2, 3, 4] }
+  },
+  /* compute in memory (#1200): a delay line of held samples and one column of cells that weighs them, +1 on the newest
+     n and -1 on the n that came g ticks before them; two comparators read the column's current. chip: the seed of the
+     lab's own chip, each cell's offset from its weight drawn from it once */
+  cim: {
+    chip: 1,
+    grid: { n: [1, 2, 4, 8], g: [0, 2, 4, 8], th: [16, 24, 32, 40, 48] }
+  },
+  /* p-bits (#1200, the prototype): n p-bits each hear the difference of two held samples lag ticks apart, flip at random
+     leaning by beta toward 1 when it passes the threshold; the readout fires when k of them are 1 in the same tick */
+  pbit: {
+    n: 8, seed: 11, dead: 30,
+    grid: { lag: [1, 2, 4, 8], th: [16, 24, 32, 48], beta: [0.1, 0.3, 1], k: [2, 4, 6] }
   }
 };
 
