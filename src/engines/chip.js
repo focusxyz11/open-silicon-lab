@@ -127,6 +127,25 @@ export function dieOf(area, defects, pace = 1) {
   return { area: A, defects, dies, yield: Y, wafer, cost: dies * Y > 0 ? wafer / (dies * Y) : Infinity };
 }
 
+/* The dies of a side (mm) wholly on a wafer of any size (mm across), counted (#1210, a way of making): a grid of squares,
+   centred on the wafer or on a corner in each direction, the one that holds most. dieOf's usual count (area less the
+   round edge's loss) is for a wafer many dies across; on a half-inch wafer it says none fit where one or two do, so a
+   wafer of another size is counted here, and its dies taken against a 300 mm wafer's count (by the factory row's
+   Engineering die). diesGrid returns the squares, [x, y, side] in mm from the wafer's centre; diesOn their number. */
+const gridCache = {};
+export function diesGrid(side, mm) {
+  const k = side + '/' + mm; if (gridCache[k]) return gridCache[k];
+  const R = mm / 2, n = Math.ceil(R / side) + 1; let best = [];
+  for (const ox of [0, 0.5]) for (const oy of [0, 0.5]) { const out = [];
+    for (let j = -n; j <= n; j++) for (let i = -n; i <= n; i++) {
+      const x = (i - 0.5 + ox) * side, y = (j - 0.5 + oy) * side;
+      if (Math.max(Math.hypot(x, y), Math.hypot(x + side, y), Math.hypot(x, y + side), Math.hypot(x + side, y + side)) <= R) out.push([x, y, side]);
+    }
+    if (out.length > best.length) best = out; }
+  return (gridCache[k] = best);
+}
+export const diesOn = (side, mm) => diesGrid(side, mm).length;
+
 export function model(c) {
   const { clock, gen, size, load: li, reuse: ri, mem: mi } = normal(c);
   const side = SIDES[size], areaChip = (side / SIDES[START.size]) * (side / SIDES[START.size]);

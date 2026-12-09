@@ -24,13 +24,16 @@
    learnAt(n, area) Ensemble's learning curve (#1209): the share of good dies after n tries, the specks a cm² falling
                     from LEARN.start by LEARN.keep a try to today's line's (fabloop.js SPECKS). An idea drawn: how much a
                     try teaches is a guess (src/data/fidelity.js FAB_WAY_GUESSES) */
-import { PRODUCTS, PRINT, LOT, lotOf, summary, capacity, turnaround, TODAY_LOAD } from './fab.js';
-import { lineOf, today, toolDie, PITCH, kindOfLayers, singleHalfPitch, DIE_START, DIE_SIZES, PATTERNS, SPECKS } from './fabloop.js';
+import { PRODUCTS, PRINT, LOT, lotOf, summary, capacity, turnaround, TODAY_LOAD, WAFERS, WAFER0 } from './fab.js';
+import { lineOf, today, toolDie, PITCH, kindOfLayers, singleHalfPitch, DIE_START, DIE_SIZES, PATTERNS, SPECKS, RUNS, runNeed } from './fabloop.js';
+import { SIDES, diesOn } from './chip.js';
 import { climb } from './levels.js';
 
 export const PRINTS = Object.keys(PRINT);
 export const PRODUCT_IDS = Object.keys(PRODUCTS);
-export const WAY0 = { product: 'phone', print: 'euv', pattern: 'le', lot: LOT, load: TODAY_LOAD, tools: {}, die: DIE_START };
+export const WAFER_IDS = Object.keys(WAFERS);
+export { RUNS };
+export const WAY0 = { product: 'phone', print: 'euv', pattern: 'le', lot: LOT, load: TODAY_LOAD, tools: {}, die: DIE_START, wafer: WAFER0, run: null };
 /* the most prints a layer can be split over (MAX_SPLIT, 4: SAQP's quartered pitch) and the least a ratio must move to
    count as beating today's line (EDGE, a twentieth): choices of the judges, guesses with their ranges in
    src/data/fidelity.js FAB_WAY_GUESSES */
@@ -41,27 +44,36 @@ export const EDGE = 0.05;
 export const REAL_LOT = 5;
 /* the ways of printing a real line runs, each with the fact it rests on; the others have no line making chips yet */
 export const REAL = { duv: 'duv-immersion-price', euv: 'euv-throughput', highna: 'litho-na-specs' };
+/* the wafers a real line runs for these chips: 300 mm (today's line); a 200 mm line making them has no source filed here,
+   and the half-inch line's finest gate is 1 µm (facts.json minimal-fab-gate), far coarser than any chip here */
+export const REAL_WAFER = { w300: 'fab-cycle-time' };
+export const HALF_FINEST = { nm: 1000, fact: 'minimal-fab-gate' };
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 export function wayOf(w) {
   const o = Object.assign({}, WAY0, w || {});
+  const wafer = WAFERS[o.wafer] ? o.wafer : WAY0.wafer;
   return { product: PRODUCTS[o.product] ? o.product : WAY0.product, print: PRINT[o.print] ? o.print : WAY0.print, pattern: PATTERNS.includes(o.pattern) ? o.pattern : WAY0.pattern,
-    lot: lotOf(o.lot), load: clamp(+o.load || WAY0.load, 0.3, 0.98), tools: Object.assign({}, o.tools || {}), die: DIE_SIZES.includes(+o.die) ? +o.die : WAY0.die };
+    lot: WAFERS[wafer].lot || lotOf(o.lot), load: clamp(+o.load || WAY0.load, 0.3, 0.98), tools: Object.assign({}, o.tools || {}), die: DIE_SIZES.includes(+o.die) ? +o.die : WAY0.die,
+    wafer, run: runNeed(o.run) };
 }
-export const isToday = w => { const o = wayOf(w); return o.print === WAY0.print && o.lot === LOT && o.pattern === WAY0.pattern && Math.abs(o.load - WAY0.load) < 1e-9 && !Object.keys(o.tools).length; };
+/* today's line, whatever the run: the run is what you need, not how the line is made */
+export const isToday = w => { const o = wayOf(w); return o.print === WAY0.print && o.lot === LOT && o.wafer === WAFER0 && o.pattern === WAY0.pattern && Math.abs(o.load - WAY0.load) < 1e-9 && !Object.keys(o.tools).length; };
 
 export function runOf(w) {
-  const o = wayOf(w), layers = PRODUCTS[o.product].layers, L = lineOf(o.tools, { print: o.print, pattern: o.pattern, lot: o.lot }, layers);
+  const o = wayOf(w), layers = PRODUCTS[o.product].layers, L = lineOf(o.tools, { print: o.print, pattern: o.pattern, lot: o.lot, wafer: o.wafer }, layers);
   const sum = summary(L, layers, o.load * capacity(L, layers));
-  return { way: o, layers, L, sum, die: toolDie(L, sum, today(layers), o.die), turn: turnaround(sum, o.print) };
+  return { way: o, layers, L, sum, die: toolDie(L, sum, today(layers), o.die, o.run), turn: turnaround(sum, o.print, o.wafer) };
 }
-/* today's line for the way's chip and die: the bar */
-export const todayOf = w => runOf({ product: wayOf(w).product, die: wayOf(w).die });
+/* today's line for the way's chip, die and run: the bar */
+export const todayOf = w => { const o = wayOf(w); return runOf({ product: o.product, die: o.die, run: o.run }); };
 
+/* Principle's check: the light against the chip's half pitch, and the die against the wafer (the dies that fit on it,
+   counted: chip.js diesOn) */
 export function physicsOf(w) {
   const o = wayOf(w), P = PITCH[kindOfLayers(PRODUCTS[o.product].layers)], single = singleHalfPitch(o.print), half = P ? P.nm / 2 : null;
-  const prints = half ? Math.max(1, Math.ceil(single / half - 1e-9)) : 1;
-  return { half, single, prints, ok: prints <= MAX_SPLIT };
+  const prints = half ? Math.max(1, Math.ceil(single / half - 1e-9)) : 1, side = SIDES[o.die], dies = diesOn(side, WAFERS[o.wafer].mm);
+  return { half, single, prints, side, mm: WAFERS[o.wafer].mm, dies, ok: prints <= MAX_SPLIT && dies >= 1 };
 }
 
 export function verdictsOf(w) { return judged(w).v; }
@@ -69,7 +81,7 @@ export function judged(w) {
   const o = wayOf(w), ph = physicsOf(o), v = {}, why = {};
   const r = runOf(o), r0 = todayOf(o), ends = Number.isFinite(r.turn.days);
   v.principle = ph.ok && ends;
-  why.principle = !ph.ok ? { key: 'light', single: ph.single, half: ph.half, prints: ph.prints } : !ends ? { key: 'full' } : { key: 'ok', single: ph.single, half: ph.half, prints: ph.prints };
+  why.principle = ph.dies < 1 ? { key: 'fit', side: ph.side, mm: ph.mm } : !ph.ok ? { key: 'light', single: ph.single, half: ph.half, prints: ph.prints } : !ends ? { key: 'full' } : { key: 'ok', single: ph.single, half: ph.half, prints: ph.prints };
   if (v.principle) { v.intuition = true; why.intuition = { key: o.print }; }
   if (v.intuition) {
     const tries = r.turn.tries / r0.turn.tries, cost = r.die.ratio, today = isToday(o);
@@ -82,7 +94,8 @@ export function judged(w) {
   if (v.engineering) {
     const none = [];
     if (!REAL[o.print]) none.push(o.print);
-    if (o.lot < REAL_LOT) none.push('lot');
+    if (!REAL_WAFER[o.wafer]) none.push(o.wafer);
+    if (o.lot < REAL_LOT && !WAFERS[o.wafer].lot) none.push('lot');
     if (!none.length) v.exact = true;
     why.exact = { key: none.length ? 'frontier' : isToday(o) ? 'bar' : 'real', none };
   }
@@ -96,7 +109,10 @@ export function judged(w) {
 export const FIELD = [
   { id: 'substrate', kind: 'light', way: { product: 'ai', print: 'xray' }, fact: 'xray-litho', expects: 'claim' },
   { id: 'canon', kind: 'light', way: { product: 'ai', print: 'stamp' }, fact: 'canon-nil', expects: 'claim' },
-  { id: 'rapidus', kind: 'flow', way: { product: 'ai', lot: 1 }, fact: 'rapidus-single-wafer', expects: 'claim' }
+  { id: 'rapidus', kind: 'flow', way: { product: 'ai', lot: 1 }, fact: 'rapidus-single-wafer', expects: 'claim' },
+  /* Minimal Fab: half-inch wafers in sealed shuttles, no cleanroom, written by a beam with no mask (minimal-fab-gate); a
+     28 nm-class chip on the smallest die, the only one a half-inch wafer holds */
+  { id: 'minimal', kind: 'size', way: { product: 'mature', print: 'write', wafer: 'half', die: 0 }, fact: 'minimal-fab', expects: 'claim' }
 ];
 
 /* Ensemble's learning curve: specks a cm² on a new process, start, the share left after each try, falling to today's
@@ -105,13 +121,32 @@ export const LEARN = { start: 0.5, keep: 0.6 };
 export const specksAt = n => Math.max(SPECKS, LEARN.start * Math.pow(LEARN.keep, Math.max(0, n)));
 export const learnAt = (n, area) => Math.exp(-specksAt(n) * area);
 
-/* the way in the address (?way=<chip>.<print>.<lot>): the choices that make it a way of making; the line Engineering
-   sets (pattern, load, tools, die) stays in the view's state. Empty for today's choices */
+/* the way in the address (?way=<chip>.<print>.<lot>[.<wafer>[.<run>]]): the choices that make it a way of making, the
+   wafer and the run said only where they are not today's (300 mm, a mask set's life); the line Engineering sets
+   (pattern, load, tools, die) stays in the view's state. Empty for today's choices */
 export function wayParam(w) {
-  const o = wayOf(w);
-  return o.product === WAY0.product && o.print === WAY0.print && o.lot === WAY0.lot ? '' : [o.product, o.print, o.lot].join('.');
+  const o = wayOf(w), tail = o.run ? [o.wafer, o.run] : o.wafer !== WAY0.wafer ? [o.wafer] : [];
+  return o.product === WAY0.product && o.print === WAY0.print && o.lot === WAY0.lot && !tail.length ? '' : [o.product, o.print, o.lot].concat(tail).join('.');
 }
 export function wayFrom(s) {
-  const m = /^([a-z]+)\.([a-z]+)\.(\d+)$/.exec(String(s || ''));
-  return m && PRODUCTS[m[1]] && PRINT[m[2]] ? { product: m[1], print: m[2], lot: lotOf(+m[3]) } : null;
+  const m = /^([a-z]+)\.([a-z]+)\.(\d+)(?:\.([a-z0-9]+))?(?:\.(\d+))?$/.exec(String(s || ''));
+  if (!m || !PRODUCTS[m[1]] || !PRINT[m[2]] || (m[4] && !WAFERS[m[4]])) return null;
+  const wafer = m[4] || WAY0.wafer;
+  return { product: m[1], print: m[2], lot: WAFERS[wafer].lot || lotOf(+m[3]), wafer, run: runNeed(m[5]) };
+}
+
+/* Intuition's picture of a way (#1221): how one layer is printed and how wafers travel, as the view draws them, rough and
+   larger than life. It reads the way's choices and the prints a layer takes (physicsOf) and gives back only what to
+   draw: no figure of it reaches another level's result (tests/fabway.test.mjs).
+     optic   lens (deep UV through a lens), mirrors (EUV and High-NA: no lens lets the light through), none
+     mask    far (a scanner's mask, its pattern shrunk four times), close (an X-ray mask held near the wafer, full size),
+             stamp (a template pressed in), none (a beam writes)
+     prints  the prints a layer takes (a split layer: every k-th line a print)
+     travel  lot (wafers waiting for each other at every tool), one (a wafer at a time), shuttle (a half-inch wafer
+             sealed in its own shuttle, no cleanroom); lot: the wafers together */
+const OPTIC = { duv: 'lens', euv: 'mirrors', highna: 'mirrors', xray: 'none', stamp: 'none', write: 'none' };
+const MASK = { duv: 'far', euv: 'far', highna: 'far', xray: 'close', stamp: 'stamp', write: 'none' };
+export function seenOf(w) {
+  const o = wayOf(w), ph = physicsOf(o);
+  return { print: o.print, optic: OPTIC[o.print], mask: MASK[o.print], prints: Math.min(MAX_SPLIT, ph.prints), travel: WAFERS[o.wafer].open ? 'shuttle' : o.lot === 1 ? 'one' : 'lot', lot: o.lot, wafer: o.wafer };
 }

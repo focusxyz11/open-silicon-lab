@@ -39,7 +39,12 @@
    answer. One turnaround model (src/engines/fab.js turnaround): Principle's what you set draws the second loop, a try
    as a ring (masks, the line, test), yours inside today's, and the physics it checks; Engineering's model draws a year
    of tries and its challenge says the tries a year a line buys; Ensemble's ramp climbs try by try (fabway.js learnAt,
-   an idea drawn). Intuition and Exact still show today's line; their cells of the way are their own tasks.
+   an idea drawn). The way holds its wafer (300 mm, 200 mm, Minimal Fab's half-inch with no cleanroom) and the run (the
+   good chips you need); Engineering's die draws a wafer of another size with the dies counted on it. Intuition's looks
+   (#1221) draws the way you chose, how one layer prints and how its wafers travel, today's line small beside it
+   (fabway.js seenOf), rough and feeding no number; Ensemble's looks (#1222) is the field, every fab by the finest half
+   pitch its light prints against its tries a year (fabworld.js fieldMap), each landmark by its fact's kind, your way
+   among them, the world's advanced capacity beside it. Exact still shows today's line; its bay is its own task (#1219).
    Engines compute, this draws; words fab.lv.* (place) and fid.grid.* (atlas). createFab5(el) -> { show(level, part),
    hide() }. */
 import { esc } from '../../core/esc.js';
@@ -52,12 +57,12 @@ import { stripHtml } from '../levelstrip.js';
 import { LOOP_STEPS } from '../../engines/fabline.js';
 import { loopOf, perStepFor, perStepOfNines, principlePasses, PRINCIPLE_START, PRINCIPLE_GOAL, STEPS_PER_LOOP, NODES, SCANNER, STEPS_REAL, nodeOf } from '../../engines/fabloop.js';
 import { litho, resistLines, THRESHOLD, sourceOf } from '../../engines/litho.js';
-import { line as fabLine, summary, curve, capacity, PRODUCTS, LOT, turnaround } from '../../engines/fab.js';
-import { judged, wayOf, WAY0, FIELD, PRINTS, REAL, REAL_LOT, wayParam, wayFrom, learnAt } from '../../engines/fabway.js';
+import { line as fabLine, summary, curve, capacity, PRODUCTS, LOT, turnaround, WAFERS } from '../../engines/fab.js';
+import { judged, wayOf, WAY0, FIELD, PRINTS, REAL, REAL_LOT, wayParam, wayFrom, learnAt, WAFER_IDS, RUNS, HALF_FINEST, seenOf, isToday } from '../../engines/fabway.js';
 import { rng } from '../../engines/fabkit.js';
 import { lineOf, toolDie, dieCurve, today, DIE_SIZES, DIE_START, TOOLS, toolPrice, bindingTool, toolsBar, toolsPass, DAYS_LIMIT, PATTERNS, patternOf } from '../../engines/fabloop.js';
-import { dies as chipDies, hits as chipHits, defects as chipSpecks, SIDES, WAFER, START as CHIP0 } from '../../engines/chip.js';
-import { planOf, passes as ensPasses, REGIONS, WORLD, TARGET, SHARES, restOf, ENS_START, ENS_GOAL, LIMITS, NOW, SPREAD } from '../../engines/fabworld.js';
+import { dies as chipDies, hits as chipHits, defects as chipSpecks, SIDES, WAFER, START as CHIP0, diesGrid } from '../../engines/chip.js';
+import { planOf, passes as ensPasses, REGIONS, WORLD, TARGET, SHARES, restOf, ENS_START, ENS_GOAL, LIMITS, NOW, SPREAD, fieldMap } from '../../engines/fabworld.js';
 
 const VW = 800, VH = 460;
 const svg = (body, label) => '<svg class="lvsvg" viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="' + esc(label) + '">' + body + '</svg>';
@@ -141,13 +146,6 @@ const SRC = ['arf-imm', 'euv', 'high-na'];
 /* the light across four lines of the grating, and the resist that stays where it stays dark */
 function across(r, x0, x1) { const X = x => x0 + (x1 - x0) * (x + 2 * r.p) / (4 * r.p); return { X, kept: resistLines(r) }; }
 const INT = {
-  looks: (r, S) => { const mx = 400, bars = 7; let g = rect(330, 30, 140, 34, 'f5src', 8) + tx(480, 52, t('fab.lv.in.light', { v: rough(sourceOf(S.src).lam) }), 'lvl mut');
-    /* the rays: from the source, through the mask's gaps, bent by the lens onto the wafer */
-    for (let i = 0; i < bars; i++) { const x = 250 + i * 50; g += line(mx + (x - mx) * 0.3, 64, x + 18, 120, 'f5ray') + line(x + 18, 140, mx + (x + 18 - mx) * 0.55, 230, 'f5ray') + line(mx + (x + 18 - mx) * 0.55, 254, mx + (x + 18 - mx) * 0.25, 360, 'f5ray'); }
-    for (let i = 0; i <= bars; i++) g += rect(232 + i * 50, 120, 36, 20, 'f5mask');
-    g += '<ellipse cx="400" cy="242" rx="200" ry="16" class="f5lens"/>' + rect(190, 360, 420, 14, 'f5resist') + rect(190, 374, 420, 30, 'f5film') + rect(190, 404, 420, 20, 'f5wafer');
-    return svg(g + tx(620, 134, W('in.mask'), 'lvl') + tx(620, 248, W('in.lens'), 'lvl') + tx(620, 371, W('in.resist'), 'lvl') + tx(620, 394, W('in.film'), 'lvl mut') + tx(620, 420, W('in.wafer'), 'lvl mut') +
-      tx(24, 446, W('in.larger'), 'lvl mut'), W('in.alt')); },
   /* the mask's pattern, four times larger than what lands: the lens shrinks it onto the resist */
   concept: (r, S) => { let g = ''; const m = 5;
     for (let i = 0; i < m; i++) { const a = 120 + i * 120, b = 340 + i * 30; g += rect(a, 70, 60, 40, 'f5mask') + rect(b, 330, 15, 26, 'f5resistd') + line(a, 110, b, 330, 'lvdim') + line(a + 60, 110, b + 15, 330, 'lvdim'); }
@@ -166,6 +164,85 @@ const INT = {
       tx((x0 + x1) / 2, 430, t('fab.lv.in.verdict.' + r.status), 'lvl big ' + (r.status === 'ok' ? 'good' : r.status === 'bad' ? 'bad' : ''), MID), W('in.alt')); }
 };
 INT.model = INT.mechanism; INT.set = INT.mechanism;
+/* Intuition's looks (#1221): the way you chose, larger than life (fabway.js seenOf): how one layer is printed, on the left,
+   and how wafers travel, on the right; today's line small beside them where yours differs. Rough, marked ~, and it
+   feeds no number. Each glyph is drawn in its own box, with no words, so today's can be drawn small */
+const LE_CLS = ['f5tool', 'f5lot', 'f5mask', 'f5capw'];
+function printGlyph(V) {
+  let g = '';
+  const film = rect(40, 300, 360, 12, 'f5resist') + rect(40, 312, 360, 22, 'f5film') + rect(40, 334, 360, 16, 'f5wafer');
+  const poly = (pts, cls) => '<path d="' + pts.map((q, i) => (i ? 'L' : 'M') + q[0] + ' ' + q[1]).join('') + '" class="' + cls + '"/>';
+  if (V.optic === 'lens') {
+    g += rect(150, 8, 140, 30, 'f5src', 8);
+    for (let i = 0; i < 6; i++) { const x = 95 + i * 50; g += line(220 + (x - 220) * 0.3, 38, x + 15, 90, 'f5ray') + line(x + 15, 106, 220 + (x + 15 - 220) * 0.55, 192, 'f5ray') + line(220 + (x + 15 - 220) * 0.55, 204, 220 + (x + 15 - 220) * 0.25, 300, 'f5ray'); }
+    for (let i = 0; i <= 6; i++) g += rect(78 + i * 50, 90, 34, 16, 'f5mask');
+    g += '<ellipse cx="220" cy="198" rx="170" ry="12" class="f5lens"/>';
+  } else if (V.optic === 'mirrors') {
+    /* light bounced: the source, a mirror, the mask (it reflects), two more mirrors, the wafer; High-NA's mirrors wider */
+    const w = V.print === 'highna' ? 1.5 : 1, arcM = (x, y, r, a) => '<path d="M' + (x - r * w * Math.cos(a)) + ' ' + (y - r * w * Math.sin(a)) + ' Q' + x + ' ' + y + ' ' + (x + r * w * Math.cos(a)) + ' ' + (y + r * w * Math.sin(a)) + '" class="f5mirror"/>';
+    g += '<circle cx="40" cy="70" r="18" class="f5src"/>';
+    for (const d of [-8, 0, 8]) g += poly([[40, 70 + d], [120, 40 + d], [220 + d, 22], [340, 120 + d], [120 + d, 210], [220 + d * 2, 300]], 'f5ray f5rayp');
+    g += rect(170, 8, 100, 10, 'f5mask') + arcM(120, 40, 26, 2.3) + arcM(340, 120, 30, 1.2) + arcM(120, 210, 34, 1.9);
+  } else if (V.mask === 'close') {
+    /* X-rays from an accelerator's ring, straight down through a mask held just above the resist */
+    g += '<circle cx="70" cy="56" r="34" class="f5src"/>' + line(104, 56, 220, 56, 'f5ray thick');
+    for (let i = 0; i < 9; i++) { const x = 70 + i * 37; g += line(x + 18, 70, x + 18, 290, 'f5ray'); }
+    for (let i = 0; i <= 9; i++) g += rect(56 + i * 37, 280, 18, 8, 'f5mask');
+  } else if (V.mask === 'stamp') {
+    /* a stamp pressed into liquid resist, then lifted */
+    g += rect(90, 170, 260, 44, 'f5mask', 4);
+    for (let i = 0; i < 7; i++) g += rect(100 + i * 36, 214, 18, 40, 'f5mask');
+    g += '<path d="M60 150 V250 M50 236 L60 252 L70 236" class="f5arrow"/><path d="M380 250 V150 M370 164 L380 148 L390 164" class="f5arrow"/>';
+  } else {
+    /* a beam drawing line by line, no mask: lines written, lines still to write */
+    g += rect(196, 8, 48, 80, 'f5src', 6) + '<path d="M204 88 L236 88 L254 298 L250 298 Z" class="f5beam"/>';
+    for (let i = 0; i < 12; i++) { const x = 52 + i * 29; g += x < 250 ? rect(x, 290, 12, 10, 'f5resistd') : rect(x, 290, 12, 10, 'f5lost'); }
+  }
+  g += film;
+  /* a split layer: every k-th line printed by one of k prints, a colour each */
+  if (V.prints > 1) for (let i = 0; i < 16; i++) g += rect(56 + i * 21, 362, 8, 22, LE_CLS[i % V.prints % LE_CLS.length]);
+  return g;
+}
+function travelGlyph(V) {
+  let g = rect(160, 70, 90, 74, 'f5station', 8);
+  for (let k = 0; k < 4; k++) g += rect(170 + k * 19, 82, 13, 13, 'f5tool', 2);
+  if (V.travel === 'lot') {
+    /* the lot's box: its wafers stacked, each waiting for the others */
+    const k = Math.min(25, V.lot), h = Math.max(2.2, 60 / k);
+    g += rect(16, 70, 100, 74, 'f5station', 6);
+    for (let i = 0; i < k; i++) g += line(26, 78 + i * h, 106, 78 + i * h, 'f5slice');
+    g += '<path d="M122 107 H152 M144 100 L154 107 L144 114" class="f5arrow"/>';
+  } else if (V.travel === 'one') {
+    for (let i = 0; i < 3; i++) g += '<ellipse cx="' + (30 + i * 46) + '" cy="120" rx="18" ry="6" class="f5disc' + (i === 2 ? ' on' : '') + '"/>';
+    g += '<path d="M128 107 H152 M144 100 L154 107 L144 114" class="f5arrow"/>';
+  } else {
+    /* a half-inch wafer sealed in its shuttle; the dust outside, no cleanroom */
+    g += rect(58, 94, 56, 30, 'f5shuttle', 14) + '<ellipse cx="86" cy="109" rx="12" ry="4" class="f5disc on"/>';
+    for (let i = 0; i < 14; i++) g += '<circle cx="' + (12 + (i * 53) % 240) + '" cy="' + (40 + (i * 37) % 130) + '" r="2" class="f5speck"/>';
+    g += '<path d="M120 109 H152 M144 102 L154 109 L144 116" class="f5arrow"/>';
+  }
+  return g;
+}
+INT.looks = (r, S, V, V0) => {
+  const same = V.print === V0.print && V.travel === V0.travel && V.lot === V0.lot && V.prints === V0.prints;
+  let g = tx(20, 26, W('in.w.print'), 'lvl big') + tx(500, 26, W('in.w.travel'), 'lvl big');
+  const GY = 64, GS = 0.9, Ly = y => GY + GS * y;
+  g += '<g transform="translate(10 ' + GY + ') scale(' + GS + ')">' + printGlyph(V) + '</g>';
+  /* the parts named beside the picture: the light, the mask, the lens or mirrors, and the layers it lands on */
+  const lam = { duv: 'arf-imm', euv: 'euv', highna: 'high-na' }[V.print], lx = 400;
+  if (lam) g += tx(lx, Ly(30), t('fab.lv.in.light', { v: rough(sourceOf(lam).lam) }), 'lvl mut f5foot');
+  if (V.mask === 'far') g += tx(lx, Ly(V.optic === 'lens' ? 104 : 4), W('in.mask'), 'lvl f5foot');
+  if (V.optic === 'lens') g += tx(lx, Ly(204), W('in.lens'), 'lvl f5foot'); else if (V.optic === 'mirrors') g += tx(lx, Ly(130), W('in.w.mirrors'), 'lvl f5foot');
+  g += tx(lx, Ly(311), W('in.resist'), 'lvl f5foot') + tx(lx, Ly(330), W('in.film'), 'lvl mut f5foot') + tx(lx, Ly(348), W('in.wafer'), 'lvl mut f5foot');
+  g += tx(20, 50, W('in.w.p.' + V.print), 'lvl acc') + (V.prints > 1 ? tx(20, Ly(404), t('fab.lv.in.w.split', { k: rough(V.prints) }), 'lvl mut') : '');
+  g += '<g transform="translate(500 40)">' + travelGlyph(V) + '</g>';
+  g += tx(500, 50, W('in.w.t.' + V.travel), 'lvl acc') + tx(500, 230, V.travel === 'lot' ? t('fab.lv.in.w.lotN', { n: n(V.lot) }) : W('in.w.tk.' + V.travel), 'lvl mut f5foot');
+  /* today's line, small, beside yours */
+  g += rect(496, 290, 296, 150, 'f5todaybox', 10) + tx(508, 312, W(same ? 'in.w.isToday' : 'in.w.today'), 'lvl f5today');
+  if (!same) g += '<g class="f5ghost" transform="translate(506 322) scale(0.27)">' + printGlyph(V0) + '</g><g class="f5ghost" transform="translate(640 300) scale(0.5)">' + travelGlyph(V0) + '</g>' +
+    tx(508, 432, t('fab.lv.in.w.todayK', { p: W('print.' + V0.print), l: n(V0.lot) }), 'lvl mut f5foot');
+  return svg(g + tx(20, 456, W('in.larger'), 'lvl mut f5foot'), t('fab.lv.in.w.alt', { p: W('in.w.p.' + V.print), t: W('in.w.t.' + V.travel) }));
+};
 
 /* ================= Engineering: the line as stations and queues ================= */
 const GROUPS = ['depo', 'litho', 'etch', 'clean', 'implant', 'anneal', 'cmp', 'metro'];
@@ -217,7 +294,16 @@ function yearOf(E) {
 }
 /* what you set: the die. The wafer's dies, those a speck lands on (the chip engine's own wafer and specks), and what a
    good die costs against today's line as the line fills, past where a layer takes more than a day and a half */
+/* a wafer of another size (#1210): its dies counted on it (chip.js diesGrid), drawn at the same size as 300 mm's, with
+   how many fit and what share no speck is counted to hit (its yield, as the die model reads it) */
+function waferOf(E, cx, cy, R) {
+  const mm = WAFERS[E.wafer].mm, k = R / (mm / 2), ds = diesGrid(SIDES[E.size], mm);
+  let g = '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" class="f5waf' + (WAFERS[E.wafer].open ? ' open' : '') + '"/>';
+  ds.forEach(d => { g += rect(cx + d[0] * k, cy + d[1] * k, d[2] * k, d[2] * k, 'f5good'); });
+  return g + tx(cx, cy + R + 30, t(ds.length ? 'fab.lv.en.diesOn' : 'fab.lv.en.diesNone', { n: n(ds.length), w: W('wafern.' + E.wafer), y: pctOf(E.die.yield) }), 'lvl', MID);
+}
 ENG.set = (E) => { const cx = 190, cy = 225, R = 165, k = R / WAFER.R, ds = chipDies(E.size), hit = chipHits(E.size, CHIP0.gen);
+  if (E.wafer !== WAY0.wafer) return svg(waferOf(E, cx, cy, R) + splitGlyph(E.split) + dieCostOf(E), W('en.dieAlt'));
   let g = '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" class="f5waf"/>';
   /* the dies a second pattern's overlay loses (#1118): its share of the dies no speck hits, spread over the wafer in a
      fixed order, drawn lost but with no speck on them */
@@ -227,6 +313,9 @@ ENG.set = (E) => { const cx = 190, cy = 225, R = 165, k = R / WAFER.R, ds = chip
   chipSpecks(CHIP0.gen).forEach(p => { g += '<circle cx="' + (cx + (p[0] - 500) * k).toFixed(1) + '" cy="' + (cy + (p[1] - 500) * k).toFixed(1) + '" r="2.2" class="f5speck"/>'; });
   g += tx(cx, cy + R + 30, t(lose ? 'fab.lv.en.diesOverlay' : 'fab.lv.en.diesGood', { g: n(clear.length), n: n(ds.length), k: n(lose) }), 'lvl', MID);
   g += splitGlyph(E.split);
+  return svg(g + dieCostOf(E), W('en.dieAlt')); };
+/* what a good die costs against today's line as the line fills (fabloop.js dieCurve), the field's best a bar */
+function dieCostOf(E) { let g = '';
   const x0 = 470, x1 = 770, y0 = 380, y1 = 70, Rmax = 3, X = l => x0 + (x1 - x0) * l, Y = r => y0 - (y0 - y1) * Math.min(1, r / Rmax);
   const slow = E.dcurve.find(p => !(p.daysPerLayer <= 1.5));
   if (slow) g += rect(X(slow.load), y1, X(1) - X(slow.load), y0 - y1, 'f5slow') + tx(X(slow.load) - 6, y1 + 18, W('en.slow'), 'lvl bad', END);
@@ -237,7 +326,10 @@ ENG.set = (E) => { const cx = 190, cy = 225, R = 165, k = R / WAFER.R, ds = chip
   for (const l of [0, 0.5, 1]) g += tx(X(l), y0 + 22, n(l * 100) + '%', 'lvl', MID);
   g += '<path d="' + E.dcurve.filter(p => p.ratio <= Rmax).map((p, i) => (i ? 'L' : 'M') + X(p.load).toFixed(1) + ' ' + Y(p.ratio).toFixed(1)).join('') + '" class="lvacc thick"/>';
   g += '<circle cx="' + X(E.sum.load).toFixed(1) + '" cy="' + Y(E.die.ratio).toFixed(1) + '" r="8" class="lvdot"/>';
-  return svg(g + tx(x1, y0 + 46, W('en.axLoad'), 'lvl', END) + tx(x0 - 40, y1 - 34, W('en.axCost')), W('en.dieAlt')); };
+  /* a die dearer than the picture's top: said in words above the dot */
+  if (!(E.die.ratio <= Rmax)) g += tx(Math.min(x1 - 60, X(E.sum.load)), y1 - 12, t('fab.lv.en.offTop', { x: Number.isFinite(E.die.ratio) ? sig(E.die.ratio, 2) : '∞' }), 'lvl bad', MID);
+  return g + tx(x1, y0 + 46, W('en.axLoad'), 'lvl', END) + tx(x0 - 40, y1 - 34, W('en.axCost'));
+}
 
 /* how the chip's finest layer is split (#1118, #1131), above the wafer: a row of its lines at its pitch. Litho-etch:
    every line printed by one of k masks, a colour each, so neighbours come from different exposures and sit only as
@@ -288,13 +380,41 @@ const quarter = y => { const Y = Math.floor(y + 1e-9); return t('fab.lv.ens.q', 
 const tenth = v => fmtNum(Math.round(v * 100) / 10, { maximumFractionDigits: 1 });
 const yearAx = (X, y0, a, b) => { let g = ''; for (let y = a; y <= b; y++) g += line(X(y), y0, X(y), y0 + 6, 'lvink') + tx(X(y), y0 + 24, String(y), 'lvl', MID); return g; };
 const ENS = {
-  /* the world's advanced capacity (16/14 nm and below): a hundred squares in 2024 and as projected for 2027 */
-  looks: () => { let g = ''; const cell = 25;
-    SHARES.years.forEach((yr, j) => { const x0 = 70 + j * 360, y0 = 70, tw = SHARES.tw[j], us = SHARES.us[j];
-      for (let i = 0; i < 100; i++) g += rect(x0 + (i % 10) * cell, y0 + Math.floor(i / 10) * cell, cell - 4, cell - 4, i < tw ? 'f5tw' : i < tw + us ? 'f5us' : 'f5rest', 3);
-      g += tx(x0, y0 - 18, t(j ? 'fab.lv.ens.proj' : 'fab.lv.ens.year', { y: String(yr) }), 'lvl big'); });
-    const key = (y, cls, k, i) => rect(70, y - 13, 16, 16, cls, 3) + tx(96, y, t('fab.lv.ens.' + k, { a: n(i === 2 ? restOf(0) : SHARES[k][0]), b: n(i === 2 ? restOf(1) : SHARES[k][1]) }));
-    return svg(g + key(352, 'f5tw', 'tw', 0) + key(378, 'f5us', 'us', 1) + key(404, 'f5rest', 'rest', 2) + tx(70, 440, W('ens.src.shares'), 'lvl mut f5foot'), W('ens.alt')); },
+  /* the field (#1222): every fab by the finest half pitch its light prints in one exposure (up: finer) against its
+     tries a year (right: faster), by the one turnaround model (fabworld.js fieldMap); each landmark drawn by its fact's
+     kind (a claim dashed, #706), Terafab an arrow, never a point; the empty corner of fine and fast; your way among them.
+     Beside it, the world's advanced capacity (16/14 nm and below) in 2024 and as projected for 2027 */
+  looks: (P, J) => { const M = fieldMap(J.run.way), x0 = 86, x1 = 540, y0 = 380, y1 = 44, T = [0.5, 100], N = [4, 1500];
+    const X = v => x0 + (x1 - x0) * (Math.log10(Math.min(T[1], Math.max(T[0], v))) - Math.log10(T[0])) / (Math.log10(T[1]) - Math.log10(T[0]));
+    const Y = v => y1 + (y0 - y1) * (Math.log10(Math.min(N[1], Math.max(N[0], v))) - Math.log10(N[0])) / (Math.log10(N[1]) - Math.log10(N[0]));
+    let g = rect(X(M.corner.tries), y1, x1 - X(M.corner.tries), Y(M.corner.nm) - y1, 'f5corner') + tx(x1 - 8, y1 + 20, W('ens.f.corner'), 'lvl good', END);
+    g += line(x0, y0, x1, y0, 'lvink') + line(x0, y0, x0, y1, 'lvink');
+    for (const v of [1, 2, 5, 10, 20, 50, 100]) g += line(X(v), y0, X(v), y0 + 5, 'lvink') + tx(X(v), y0 + 22, n(v), 'lvl', MID);
+    for (const v of [5, 10, 20, 50, 100, 200, 500, 1000]) g += line(x0 - 5, Y(v), x0, Y(v), 'lvink') + tx(x0 - 9, Y(v) + 5, n(v), 'lvl', END);
+    g += tx(x1, y0 + 44, W('ens.f.axTries'), 'lvl', END) + tx(x0 - 60, y1 - 18, W('ens.f.axNm'), 'lvl');
+    const F = factsNow() || {}, ev = id => { const f = id && F[id]; return (f && f.kind) || (id ? 'unsourced' : 'today'); }, at = id => M.points.find(p => p.id === id);
+    /* each place, its label placed to read clear of its neighbours (left of today's, right of the others) */
+    const SIDE = { today: [-12, 18, END], substrate: [-12, -10, END], canon: [-12, 22, END], rapidus: [12, -10, ''], minimal: [-12, -12, END], waferspace: [12, 5, ''], you: [12, 20, ''] };
+    for (const p of M.points) { const x = X(p.tries), y = Y(p.nm), k = p.mine ? 'you' : p.today ? 'today' : ev(p.fact), [dx, dy, a] = SIDE[p.id] || [12, 5, ''];
+      g += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (p.mine ? 8 : 6) + '" class="f5pt ev-' + k + '" data-f5pt="' + p.id + '"/>' +
+        tx(x + dx, y + dy, p.mine ? W('ens.f.you') : p.today ? W('ens.f.today') : W('field.' + p.id), 'lvl' + (p.mine ? ' acc' : p.today ? ' f5today' : ' mut'), a); }
+    /* Terafab: a direction only, from today's line towards the empty corner */
+    const a0 = at('today'), ax = X(a0.tries), ay = Y(a0.nm), bx = X(M.corner.tries * 1.6), by = Y(M.corner.nm * 0.4), cx = ax + 30, cy = y1 + 4;
+    g += '<path d="M' + ax.toFixed(1) + ' ' + (ay - 18).toFixed(1) + ' Q' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ' ' + bx.toFixed(1) + ' ' + by.toFixed(1) + '" class="f5dir ev-' + ev('terafab') + '"/>' +
+      '<path d="M' + (bx - 11).toFixed(1) + ' ' + (by - 6).toFixed(1) + ' L' + bx.toFixed(1) + ' ' + by.toFixed(1) + ' L' + (bx - 10).toFixed(1) + ' ' + (by + 7).toFixed(1) + '" class="f5dir"/>' +
+      tx(x1, Y(M.corner.nm) + 22, W('ens.f.terafab'), 'lvl mut f5foot', END);
+    /* claims that move no point: xLight at today's line, Fab2 by Minimal Fab */
+    for (const N2 of M.notes) { const p = at(N2.at); g += '<circle cx="' + X(p.tries).toFixed(1) + '" cy="' + Y(p.nm).toFixed(1) + '" r="13" class="f5note ev-' + ev(N2.fact) + '"/>'; }
+    g += tx(x0 + 14, Y(60), W('ens.f.xlight'), 'lvl mut f5foot') + tx(x0 + 14, Y(60) + 20, W('ens.f.fab2'), 'lvl mut f5foot');
+    /* the world's advanced capacity, two bars of a hundred */
+    const bx0 = 600, bw = 50, bh = 260, by0 = 70; g += '<g class="f5foot"><title>' + esc(W('ens.src.shares')) + '</title>';
+    SHARES.years.forEach((yr, j) => { const x = bx0 + j * 96; let y = by0;
+      [['f5tw', 'tw', SHARES.tw[j]], ['f5us', 'us', SHARES.us[j]], ['f5rest', 'rest', restOf(j)]].forEach(([cls, k, v], i) => { const h = bh * v / 100;
+        g += '<g><title>' + esc(t('fab.lv.ens.' + k, { a: n(i === 2 ? restOf(0) : SHARES[k][0]), b: n(i === 2 ? restOf(1) : SHARES[k][1]) })) + '</title>' + rect(x, y, bw, h, cls, 3) + (h > 18 ? tx(x + bw / 2, y + h / 2 + 5, n(v), 'lvl mono f5in', MID) : '') + '</g>'; y += h; });
+      g += tx(x + bw / 2, by0 - 10, t(j ? 'fab.lv.ens.proj' : 'fab.lv.ens.year', { y: String(yr) }), 'lvl mut', MID); });
+    const key = (y, cls, k) => rect(592, y - 11, 13, 13, cls, 3) + tx(612, y, W('ens.f.' + k), 'lvl mut');
+    g += tx(592, 36, W('ens.f.capK'), 'lvl') + key(362, 'f5tw', 'tw') + key(384, 'f5us', 'us') + key(406, 'f5rest', 'rest') + '</g>';
+    return svg(g, W('ens.f.alt')); },
   /* the days a fab takes from its first digging to its first production, region by region: averages of many fabs */
   concept: (P) => { const x0 = 230, x1 = 700, Dmax = 1000, X = d => x0 + (x1 - x0) * d / Dmax; let g = '';
     REGIONS.forEach((R, i) => { const y = 46 + i * 46, on = R.id === P.region;
@@ -341,7 +461,7 @@ ENS.set = ENS.model;
 
 /* ================= the view ================= */
 const DRAWN = ['principle', 'intuition', 'engineering', 'exact', 'ensemble'];
-const START = { layers: PRINCIPLE_START.layers, nines: PRINCIPLE_START.nines, src: 'euv', hp: 20, product: WAY0.product, print: WAY0.print, pattern: WAY0.pattern, load: WAY0.load, tools: {}, die: WAY0.die, lot: WAY0.lot, node: 'n7',
+const START = { layers: PRINCIPLE_START.layers, nines: PRINCIPLE_START.nines, src: 'euv', hp: 20, product: WAY0.product, print: WAY0.print, pattern: WAY0.pattern, load: WAY0.load, tools: {}, die: WAY0.die, lot: WAY0.lot, wafer: WAY0.wafer, run: WAY0.run, node: 'n7',
   region: ENS_START.region, modules: ENS_START.modules, start: ENS_START.start };
 /* the way of making in the address: ?way=<chip>.<print>.<lot> (fabway.js wayParam), on the factory row's own cells */
 const wayInHash = h => { const m = /[?&]way=([^&]+)/.exec(String(h || '')); return m ? wayFrom(decodeURIComponent(m[1])) : null; };
@@ -355,38 +475,40 @@ export function createFab5(el) {
   const fig = el.querySelector('[data-lvfig]'), cap = el.querySelector('[data-lvcap]'), side = el.querySelector('[data-lvside]'), host = el.querySelector('.lvhost');
   const pr = () => loopOf(S.layers, perStepOfNines(S.nines));
   /* the way of making held across the levels (fabway.js): one object, judged once a change */
-  const way = () => wayOf({ product: S.product, print: S.print, pattern: S.pattern, lot: S.lot, load: S.load, tools: S.tools, die: S.die });
+  const way = () => wayOf({ product: S.product, print: S.print, pattern: S.pattern, lot: S.lot, load: S.load, tools: S.tools, die: S.die, wafer: S.wafer, run: S.run });
   let judgedKey = '', judgedVal = null;
   const judge = () => { const w = way(), k = JSON.stringify(w); if (k !== judgedKey) { judgedKey = k; judgedVal = judged(w); } return judgedVal; };
   const li = () => litho({ src: S.src, hp: S.hp, illum: 'dipole' });
   function eng() {
-    const layers = PRODUCTS[S.product].layers, L = lineOf(S.tools, { print: S.print, pattern: S.pattern, lot: S.lot }, layers), c = capacity(L, layers), sum = summary(L, layers, S.load * c);
+    const o = way(), layers = PRODUCTS[S.product].layers, L = lineOf(S.tools, { print: S.print, pattern: S.pattern, lot: o.lot, wafer: o.wafer }, layers), c = capacity(L, layers), sum = summary(L, layers, S.load * c);
     /* each group's own capacity, lots a day: the starts over how busy they keep it (u = starts × visits × hours ÷ tools up) */
     const caps = sum.groups.map(g => ({ id: g.id, c: g.u > 0 ? sum.starts / g.u : Infinity })).filter(g => Number.isFinite(g.c));
     /* the die (what you set): its yield and the cost of a good one with the tools' money counted (fabloop.js toolDie); the
        field's best to beat (toolsBar, the same for every die size: kept by the chip) and the tool that binds the cost */
-    if (!(layers in bars)) bars[layers] = toolsBar(layers);
-    return { L, layers, sum, caps, curve: curve(L, layers, 48, 0.98), size: S.die, die: toolDie(L, sum, today(layers), S.die), dcurve: dieCurve(L, layers, S.die, 48),
-      bar: bars[layers], binds: bindingTool(L, sum, layers, S.die), split: patternOf(sum, L.print, L.pattern), turn: turnaround(sum, S.print), turn0: turnaround(today(layers), 'euv') };
+    const bk = layers + '/' + o.run; if (!(bk in bars)) bars[bk] = toolsBar(layers, DIE_START, o.run);
+    return { L, layers, sum, caps, curve: curve(L, layers, 48, 0.98), size: S.die, wafer: o.wafer, die: toolDie(L, sum, today(layers), S.die, o.run), dcurve: dieCurve(L, layers, S.die, 48, 0.98, o.run),
+      bar: bars[bk], binds: bindingTool(L, sum, layers, S.die, o.run), split: patternOf(sum, L.print, L.pattern), turn: turnaround(sum, S.print, o.wafer), turn0: turnaround(today(layers), 'euv') };
   }
   const ens = () => planOf({ region: S.region, modules: S.modules, start: S.start });
   function picture() {
     const L = at.level, p = at.part;
     if (L === 'principle') return PR[p](pr(), judge());
-    if (L === 'intuition') return INT[p](li(), S);
+    if (L === 'intuition') return INT[p](li(), S, seenOf(way()), seenOf({ product: S.product }));
     if (L === 'engineering') return ENG[p](eng());
     if (L === 'ensemble') return ENS[p](ens(), judge());
     return EXA[p](nodeOf(S.node));
   }
   const pct = v => n(v * 100) + '%';
-  const dialVal = k => k === 'layers' ? n(S.layers) : k === 'nines' ? pctOf(perStepOfNines(S.nines)) + '%' : k === 'hp' ? rough(S.hp) + ' nm' : k === 'load' ? pct(S.load) : k === 'modules' ? n(S.modules) : k === 'start' ? String(S.start) : k === 'lot' ? t(S.lot === 1 ? 'fab.lv.way.lot1' : 'fab.lv.way.lotN', { n: n(S.lot) }) : '';
+  const dialVal = k => k === 'layers' ? n(S.layers) : k === 'nines' ? pctOf(perStepOfNines(S.nines)) + '%' : k === 'hp' ? rough(S.hp) + ' nm' : k === 'load' ? pct(S.load) : k === 'modules' ? n(S.modules) : k === 'start' ? String(S.start) : k === 'lot' ? t(way().lot === 1 ? 'fab.lv.way.lot1' : 'fab.lv.way.lotN', { n: n(way().lot) }) : '';
   const DIALS = { principle: [['layers', 1, 120, 1], ['nines', 1.5, 5, 0.05]], intuition: [['src'], ['hp', 8, 80, 1]], engineering: [['pattern'], ['load', 0.3, 0.98, 0.01], ['tool'], ['die']], exact: [['node']],
     ensemble: [['region'], ['modules', LIMITS.modules[0], LIMITS.modules[1], 1], ['start', LIMITS.start[0], LIMITS.start[1], 1]] };
   /* the way of making, the same row at every level (#1210): the chip, how it prints, the wafers that travel together */
-  const WAY_DIALS = [['product'], ['print'], ['lot', 1, LOT, 1]];
-  const OPTS = { src: SRC, product: Object.keys(PRODUCTS), print: PRINTS, pattern: PATTERNS, node: NODES.map(x => x.id), die: DIE_SIZES, region: REGIONS.map(r => r.id) };
+  /* and the wafer (its size, a cleanroom or none) and the run, the good chips you need (none set: a mask set's life) */
+  const WAY_DIALS = [['product'], ['print'], ['lot', 1, LOT, 1], ['wafer'], ['run']];
+  const OPTS = { src: SRC, product: Object.keys(PRODUCTS), print: PRINTS, pattern: PATTERNS, node: NODES.map(x => x.id), die: DIE_SIZES, region: REGIONS.map(r => r.id), wafer: WAFER_IDS, run: ['life'].concat(RUNS.map(String)) };
   const optName = (k, v) => k === 'die' ? t('fab.lv.die', { mm: n(SIDES[v]) }) : W(k + '.' + v);
-  const NUMERIC = ['die'];
+  const NUMERIC = ['die', 'run'];
+  const pressed = (k, v) => (k === 'run' ? String(S.run ?? 'life') === String(v) : String(v) === String(S[k]));
   function dialsHtml(list = DIALS[at.level]) {
     return '<div class="lvdials">' + list.map(([k, a, b, st]) => {
       const lab = '<span class="lvdk">' + esc(W('dial.' + k)) + '</span>';
@@ -397,8 +519,9 @@ export function createFab5(el) {
             '<button type="button" class="lvc" data-f5tool-g="' + G.id + '" data-f5d="1" title="' + esc(price) + '" aria-label="' + esc(t('fab.lv.en.toolMore', { g }) + ' · ' + price) + '">' + esc(t('fab.lv.en.toolN', { g, n: n(G.tools) })) + '</button></span>'; };
         return '<div class="lvdial">' + lab + '<span class="lvchips"><button type="button" class="lvc" data-f5tool>' + esc(t('fab.lv.en.addTool', { g: W('g.' + s.bottleneck) })) + '</button>' + (Object.keys(S.tools).length ? '<button type="button" class="lvc" data-f5reset>' + esc(W('en.resetTools')) + '</button>' : '') + '</span>' +
           '<span class="lvchips" role="group" aria-label="' + esc(W('dial.tool')) + '">' + E.L.map(group).join('') + '</span></div>'; }
-      if (a != null) return '<label class="lvdial">' + lab + '<span class="lvdv" data-f5v="' + k + '">' + esc(dialVal(k)) + '</span><input type="range" min="' + a + '" max="' + b + '" step="' + st + '" value="' + S[k] + '" data-f5k="' + k + '"></label>';
-      return '<div class="lvdial">' + lab + '<span class="lvchips" role="group" aria-label="' + esc(W('dial.' + k)) + '">' + OPTS[k].map(v => '<button type="button" class="lvc" data-f5k="' + k + '" data-f5o="' + v + '" aria-pressed="' + (v === S[k]) + '">' + esc(optName(k, v)) + '</button>').join('') + '</span></div>';
+      /* a half-inch wafer travels alone in its shuttle: the lot is held at one */
+      if (a != null) return '<label class="lvdial">' + lab + '<span class="lvdv" data-f5v="' + k + '">' + esc(dialVal(k)) + '</span><input type="range" min="' + a + '" max="' + b + '" step="' + st + '" value="' + S[k] + '" data-f5k="' + k + '"' + (k === 'lot' && WAFERS[S.wafer].lot ? ' disabled' : '') + '></label>';
+      return '<div class="lvdial">' + lab + '<span class="lvchips" role="group" aria-label="' + esc(W('dial.' + k)) + '">' + OPTS[k].map(v => '<button type="button" class="lvc" data-f5k="' + k + '" data-f5o="' + v + '" aria-pressed="' + pressed(k, v) + '">' + esc(optName(k, v)) + '</button>').join('') + '</span></div>';
     }).join('') + '</div>';
   }
   /* the chip's masks, and how many more or fewer than today's line prints it with (#1118) */
@@ -412,7 +535,7 @@ export function createFab5(el) {
     if (at.level === 'engineering') { const E = eng(), s = E.sum, ok = Number.isFinite(s.daysPerLayer);
       return '<dl class="lvread">' + dd('r.out', sig(s.outWafers, 2)) + dd('r.perLayer', ok ? t('fab.lv.en.days', { d: sig(s.daysPerLayer, 2) }) : '∞') + dd('r.xf', ok ? '×' + sig(s.xFactor, 2) : '∞') + dd('r.wall', W('g.' + s.bottleneck)) +
         (at.part === 'set' ? dd('r.money', '×' + sig(E.die.money, 3)) + dd('r.toolShare', pct(E.die.toolShare)) + dd('r.dieYield', pctOf(E.die.yield) + '%') + dd('r.masks', masksVal(E.die)) + dd('r.overlay', pctOf(E.die.overlay) + '%') + dd('r.split', splitVal(E.split)) +
-          dd('r.goodDie', t('fab.lv.en.cost', { x: sig(E.die.ratio, 2), usd: sig(E.die.usd, 2) })) : '') +
+          dd('r.goodDie', t('fab.lv.en.cost', { x: sig(E.die.ratio, 2), usd: sig(E.die.usd, 2) })) + (E.die.wafers ? dd('r.runWafers', sig(E.die.wafers, 2)) : '') : '') +
         '</dl><p class="lvtool f5turn">' + esc(t('fab.lv.en.turn', { m: n(E.turn.mask), f: fDays(E.turn.make), t: n(E.turn.test), d: fDays(E.turn.days), n: fTries(E.turn.tries), n0: fTries(E.turn0.tries) })) + '</p>' +
         '<p class="lvtool">' + esc(W(at.part === 'set' ? 'en.dieModel' : 'en.model')) + '</p>' + (at.part === 'set' ? '<p class="lvtool">' + esc(W('en.toolNote')) + '</p><p class="lvtool">' + esc(W('en.patternNote')) + '</p><p class="lvtool">' + esc(W('en.saNote')) + '</p>' : ''); }
     if (at.level === 'ensemble') { const P = ens();
@@ -429,8 +552,8 @@ export function createFab5(el) {
        field's best; judged by the engine (fabloop.js toolsPass), your best the lowest kept; the verdict names the binding tool */
     /* the challenge is for today's tools: a way of printing no line runs yet (its price a guess) is judged by the climb,
        never credited here */
-    if (at.level === 'engineering' && !REAL[S.print]) { const E = eng();
-      return '<div class="lvch"><p class="kicker">' + esc(W('chK')) + '</p><p class="lvcht">' + esc(W('en.chT')) + '</p><p class="small">' + esc(t('fab.lv.en.chNew', { p: W('print.' + S.print) })) +
+    if (at.level === 'engineering' && (!REAL[S.print] || S.wafer !== WAY0.wafer)) { const E = eng();
+      return '<div class="lvch"><p class="kicker">' + esc(W('chK')) + '</p><p class="lvcht">' + esc(W('en.chT')) + '</p><p class="small">' + esc(REAL[S.print] ? t('fab.lv.en.chWafer', { w: W('wafern.' + S.wafer) }) : t('fab.lv.en.chNew', { p: W('print.' + S.print) })) +
         ' ' + esc(t('fab.lv.en.chTries', { n: fTries(E.turn.tries), n0: fTries(E.turn0.tries) })) + '</p></div>'; }
     if (at.level === 'engineering') { const E = eng(), s = E.sum, d = E.die, ok = toolsPass(s, d, E.bar), slow = !(s.daysPerLayer <= DAYS_LIMIT), g = W('g.' + E.binds);
       if (ok && (bests[E.layers] == null || d.ratio < bests[E.layers] - 1e-9)) bests[E.layers] = d.ratio;
@@ -462,11 +585,11 @@ export function createFab5(el) {
   function whyHtml(J) {
     const w = J.why[at.level], o = J.run.way, R = J.run, ratio = v => sig(v, 2);
     if (!w) return W(at.level === 'ensemble' && J.v.exact ? 'way.ens' : 'way.off');
-    if (at.level === 'principle') return t('fab.lv.way.pr.' + (w.key === 'ok' && !w.half ? 'any' : w.key), { s: rough(w.single), h: n(w.half || 0), k: n(w.prints) });
+    if (at.level === 'principle') return t('fab.lv.way.pr.' + (w.key === 'ok' && !w.half ? 'any' : w.key), { s: w.key === 'fit' ? n(w.side) : rough(w.single), h: n(w.half || 0), k: n(w.prints), mm: n(w.mm, 1) });
     if (at.level === 'intuition') return W('way.in.' + o.print);
     if (at.level === 'engineering') { const said = x => t('fab.lv.way.en.' + x, { x: ratio(x.startsWith('tries') ? w.tries : w.cost) });
       return t('fab.lv.way.en.' + (w.key === 'no' && !w.loses.length ? 'same' : w.key), { wins: w.wins.map(said).join(W('way.and')), loses: w.loses.map(said).join(W('way.and')), d: fDays(R.turn.days), d0: fDays(J.today.turn.days) }); }
-    if (at.level === 'exact') return w.key === 'frontier' ? t('fab.lv.way.ex.frontier', { none: w.none.map(x => t('fab.lv.way.none.' + x, { k: n(REAL_LOT) })).join('; ') }) : W('way.ex.' + w.key);
+    if (at.level === 'exact') return w.key === 'frontier' ? t('fab.lv.way.ex.frontier', { none: w.none.map(x => t('fab.lv.way.none.' + x, { k: n(REAL_LOT), g: n(HALF_FINEST.nm / 1000) })).join('; ') }) : W('way.ex.' + w.key);
     return W('way.ens');
   }
   function climbHtml() {
@@ -511,7 +634,7 @@ export function createFab5(el) {
   side.addEventListener('input', e => { const i = e.target.closest('input[data-f5k]'); if (!i) return; S[i.dataset.f5k] = +i.value; draw(false); });
   side.addEventListener('click', e => {
     const b = e.target.closest('button[data-f5k]');
-    if (b) { S[b.dataset.f5k] = NUMERIC.includes(b.dataset.f5k) ? +b.dataset.f5o : b.dataset.f5o; return draw(true); }
+    if (b) { const k = b.dataset.f5k, v = b.dataset.f5o; S[k] = k === 'run' ? (v === 'life' ? null : +v) : NUMERIC.includes(k) ? +v : v; return draw(true); }
     const tg = e.target.closest('button[data-f5tool-g]');
     if (tg) { const id = tg.dataset.f5toolG, G = fabLine(S.tools, { print: S.print }).find(g => g.id === id); S.tools[id] = Math.max(1, G.tools + (+tg.dataset.f5d || 1)); return draw(true); }
     if (e.target.closest('[data-f5tool]')) { const s = eng().sum, L = fabLine(S.tools, { print: S.print }); S.tools[s.bottleneck] = L.find(g => g.id === s.bottleneck).tools + 1; return draw(true); }
@@ -519,7 +642,8 @@ export function createFab5(el) {
     /* a starting point: today's line, or one of the field's ways on today's line (its chip, its print, its lot) */
     const fd = e.target.closest('[data-f5field], [data-f5today]');   /* i18n-ok: a selector */
     if (fd) { const F = FIELD.find(x => x.id === fd.dataset.f5field), w = Object.assign({}, WAY0, { product: S.product, die: S.die }, F ? F.way : {});
-      Object.assign(S, { product: w.product, print: w.print, pattern: w.pattern, lot: w.lot, load: w.load, tools: {}, die: w.die }); return draw(true); }
+      /* the run is what you need, kept; the way starts again from the field's */
+      Object.assign(S, { product: w.product, print: w.print, pattern: w.pattern, lot: w.lot, load: w.load, tools: {}, die: w.die, wafer: w.wafer }); return draw(true); }
   });
   return {
     show(level, part) {

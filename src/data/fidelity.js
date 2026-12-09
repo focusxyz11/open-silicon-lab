@@ -303,7 +303,16 @@ export const FAB_WAY_GUESSES = {
   'fab-max-split': GUESS('fabway', 'MAX_SPLIT', [2, 8]),
   /* the fewest wafers a real line moves together (fabway.js REAL_LOT, 5): fewer runs only on a pilot line so far; from
      two to half a lot */
-  'fab-real-lot': GUESS('fabway', 'REAL_LOT', [2, 13])
+  'fab-real-lot': GUESS('fabway', 'REAL_LOT', [2, 13]),
+  /* the wafer (#1210, fab.js WAFERS): what a 200 mm wafer costs against a 300 mm one (0.55: from 0.4 to 0.8), and a
+     half-inch one (0.004: Minimal Fab claims a hundredth to a thousandth of a fab's cost, facts.json minimal-fab); a
+     half-inch line's share of a full lot's days a layer (0.07), its days of test (3), and its specks a cm² with no
+     cleanroom (0.3: today's line's three times, from about today's to ten times) */
+  'fab-w200-cost': GUESS('fab', 'WAFERS.w200.cost', [0.4, 0.8]),
+  'fab-half-cost': GUESS('fab', 'WAFERS.half.cost', [0.001, 0.02]),
+  'fab-half-keep': GUESS('fab', 'WAFERS.half.keep', [0.02, 0.3]),
+  'fab-half-test': GUESS('fab', 'WAFERS.half.test', [1, 14]),
+  'fab-half-specks': GUESS('fab', 'WAFERS.half.specks', [0.1, 1])
 };
 
 /* the vote engine's own guess (src/engines/vote.js voterCost): what a majority voter costs, in gate uses, grows with the
