@@ -97,10 +97,9 @@ function refusedOf(Ra, Rb) {
    a claim that moved nothing (counted only when the claims are), standing beside as what the maker claims */
 function memOf(Ra, Rb) {
   const m = memSet(Ra, Rb) ? memAt(Rb) : null; if (!m) return null;
-  const word = t('sk.mem.' + m.choice);
-  if (m.refused) return { rung: 'machine', field: 'refused', refused: true, still: false, tag: t('sk.diff.refusedTag'), b: t('sk.diff.refused'), word, sub: t('sk.mem.refused') };
+  if (m.refused) return { rung: 'machine', field: 'refused', refused: true, still: false, tag: t('sk.diff.refusedTag'), b: t('sk.diff.refused'), word: t('sk.mem.' + m.choice), sub: t('sk.mem.refused') };
   const c = m.beside[0];
-  return c ? { rung: 'machine', field: 'beside', still: true, better: null, bar: 0, b: t('sk.mem.claim', { x: fmtNum(Math.round(10 / c.value) / 10) }), word, tag: t('sk.mem.notCounted'), sub: '' } : null;
+  return c ? { rung: 'machine', field: 'beside', still: true, better: null, bar: 0, b: c.value < 1 ? t('sk.diff.fall', { p: Math.round((1 - c.value) * 100) }) : t('sk.diff.times', { x: fmtX(c.value) }), word: t('sk.mem.claim'), tag: t('sk.mem.notCounted'), sub: '' } : null;
 }
 /* the two carries compared: the items to show, each { rung, field, b, word, tag, sub, still, better, bar, refused, ev } */
 export function diffsOf(Ra, Rb) {
