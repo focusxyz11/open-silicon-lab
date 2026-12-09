@@ -406,7 +406,7 @@ export function start() {
     /* the island is fetched while its styles load (src/core/styles.js); it shows once they are in, before it is made */
     const n = V.routeN, shown = needStyles('frame', 'island').then(() => { if (n !== V.routeN) return;
       $('mapCanvas').hidden = $('mapLabels').hidden = false; $('hero').hidden = false; $('outbtn').hidden = false; lensbar.hidden = false; showStage(true);
-      loading(!V.map); });
+      loading(!V.map && !(innerWidth <= 720 && location.hash === '#/ecosystem')); }); /* on a phone the ecosystem's card stands where the spinner would (#1174) */
     return Promise.all([ensureMap(), glue('island'), shown]).then(([m]) => { if (n !== V.routeN) { if (viewNow !== 'map') m.pause(); return null; } if (from && V.lastPlace) { const met = m.from(V.lastPlace, part, pose); if (!part && !met) m.focus(V.lastPlace); } m.resume(); return m; });
   }
 
@@ -489,7 +489,7 @@ export function start() {
     if (k === 'machines') V.showMachines(parts[1], parts[2]);
     /* a reading page stands on its own: the island waits behind it, paused (src/v2/frame2.js, Read), its welcome card away (above) */
     if (reads) return showMap(from).then(m => { if (m && frame2Reading()) m.pause(); });
-    return showMap(from).then(m => { const at = V.landAt; V.landAt = null; if (!m) return; if (k === 'ecosystem') V.showEcosystem(); else if (k === 'island' && V.cur && !sheet.hidden) { closeSheet(); V.map && V.map.overview(); }
+    if (k === 'ecosystem') V.showEcosystem(); /* its card at once (plain HTML, the pages glue), the world arriving behind it, then the camera flying out (#1174) */ return showMap(from).then(m => { const at = V.landAt; V.landAt = null; if (!m) return; if (k === 'ecosystem') { m.ecosystem(); $('outbtn').hidden = true; } else if (k === 'island' && V.cur && !sheet.hidden) { closeSheet(); V.map && V.map.overview(); }
       /* arriving from the first page: the camera comes down from its plan, and the welcome rises after it */
       if (k === 'island' && from === 'home' && at && m.land(at)) $('hero').classList.add('intro'); });
   }
