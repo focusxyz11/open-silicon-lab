@@ -116,7 +116,7 @@ const LIGHTS = {
   duv:   { name: 'Deep UV', sub: 'through a mask', single: 40, mask: 21, maskU: 300, cost: 1, mat: 'product', how: 'deep-UV light through a mask, shrunk by a lens onto the resist' },
   euv:   { name: 'EUV', sub: '13.5 nm light', single: 11.5, mask: 21, maskU: 1270, cost: 3.5, mat: 'product', how: '13.5 nm light bounced off mirrors onto the resist' },
   hna:   { name: 'High-NA EUV', sub: 'wider mirrors', single: 6.9, mask: 21, maskU: 1800, cost: 6, mat: 'product', how: 'the same light through wider mirrors, so finer lines in one print' },
-  xray:  { name: 'X-ray', sub: 'from an accelerator', single: 6, mask: 30, maskU: 1000, cost: .35, mat: 'claim', how: 'X-rays from a particle accelerator, a wave a thousand times shorter than deep UV' },
+  xray:  { name: 'X-ray', sub: 'from an accelerator', single: 6, mask: 30, maskU: 1000, cost: .35, mat: 'claim', how: 'X-rays from a particle accelerator, a far shorter wave than deep UV' },
   stamp: { name: 'Stamp', sub: 'nanoimprint', single: 14, mask: 40, maskU: 1500, cost: .6, mat: 'lab', defect: .3, how: 'a patterned stamp pressed into liquid resist, with no lens at all' },
   write: { name: 'Direct write', sub: 'no mask', single: 5, mask: 1, maskU: 0, cost: 40, mat: 'lab', write: true, how: 'a beam drawing the pattern straight onto the wafer, with no mask' }
 };
@@ -416,7 +416,7 @@ function map(W, H, R) {
 function partsOf(R) {
   const { m, t } = R, ok = m.ok, mm = R.isToday ? t : m;
   const P = [
-    ['A fab is a loop: design, mask, make, test, learn. Two laws: good chips = (a step\'s yield)^steps, and what a fab learns in a year grows with its tries a year.',
+    ['A fab is a loop: design, mask, make, test, learn. One law: good chips = (a step\'s yield)^steps. One assumption of this model: what a fab learns in a year grows with its tries a year.',
      'No factory, no chip shape: one lap of the ring is one try; yours runs inside today\'s.',
      ok ? `~${fx(mm.tries)} tries a year against today's ~${fx(t.tries)}: computed from the days a try, which rest partly on guesses (mask days and more, listed in the README).` : 'No lap: this way cannot make this chip.'],
     ['A layer is printed by light through a mask, by a stamp, or by a beam; wafers travel in lots and wait for each other.',

@@ -15,7 +15,7 @@ also the climb: each level is the judge the way meets there, with today's line t
 
 | Level | Picture | Judge | Fidelity |
 | --- | --- | --- | --- |
-| **Principle** · pure concept | the loop as a ring, one lap a try, yours inside today's; the two laws; the physics checked (the light's finest print against the pitch, the die against the wafer) | does physics allow it? | computed, no chip shape |
+| **Principle** · pure concept | the loop as a ring, one lap a try, yours inside today's; the law of yield and the model's assumption about learning; the physics checked (the light's finest print against the pitch, the die against the wafer) | does physics allow it? | computed, no chip shape |
 | **Intuition** · rough, inside | one layer printed (light through a mask and lens or mirrors, X-rays near the mask, a stamp pressed, a beam drawing) and how wafers travel (a lot of 25 waiting at each tool, or one) | can you see how? | rough, marked ~; feeds no number |
 | **Engineering** · the line, in ratio | a year of tries end to end, each try's height its share of good dies, so learning reads as a staircase; cost against today's | does it beat today? | computed, direction and ratio |
 | **Exact** · a real fab | a bay of a real line (tool groups along an overhead track, sealed boxes of 25 or single wafers; Minimal Fab's row of small tools without a cleanroom), and days a try as reported (ranges, not computed) | does a real tool agree? | real figures only; the bay is a drawing from public descriptions that waits for someone who works in a fab |
