@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The next fab</title>
+<meta name="claude:search" content="A prototype from Open Silicon Lab: compose a way of making chips (the light, the lot size, the wafer) and watch it climb five judges against today's fab line. Three ways to draw the same model: a ring of tries, a year of tries laid end to end, and a map of fabs by fineness and tries a year. Dark, technical, interactive simulation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Besley:wght@600;700&family=Martian+Mono:wght@400;600&display=swap">
+<style>
+/* VOICE: the lab's own: a quiet night instrument, the challenge first, words as captions.
+   IDEA: a fab is a loop that learns; the line is a clock you can speed up, and a ladder of five judges.
+   PICTURE: one large drawing of the loop (ring, year or map), today's line always drawn beside yours.
+   COLOUR and TYPE: the lab's palette (night ground, accent blue = yours, ink = today, warm = masks); Atkinson, Besley for the title, Martian Mono for numbers.
+   LAYOUT: title and challenge, the picture, the climb under it, the choices at the bottom; desktop first. */
+:root{--bg:#0b1120;--panel:#111a2b;--line:rgba(160,180,210,.18);--ink:#eef2f8;--muted:#9aa8bd;--accent:#5aa9ff;--warm:#ffb347;--good:#45d08a;--bad:#ff6b62;--today:#c9d3e2;
+--sans:"Atkinson Hyperlegible Next",system-ui,sans-serif;--serif:"Besley",Georgia,serif;--mono:"Martian Mono",ui-monospace,monospace;color-scheme:dark}
+:root[data-theme=light]{--bg:#dfe8f2;--panel:#fff;--line:rgba(40,60,90,.16);--ink:#16202e;--muted:#5b6a80;--accent:#2f7de1;--today:#3a4658;--warm:#d9821a;color-scheme:light}
+@media (prefers-color-scheme:light){:root:not([data-theme]){--bg:#dfe8f2;--panel:#fff;--line:rgba(40,60,90,.16);--ink:#16202e;--muted:#5b6a80;--accent:#2f7de1;--today:#3a4658;--warm:#d9821a;color-scheme:light}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;gap:24px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;padding:28px max(4vw,16px) 8px;max-width:1320px;margin:0 auto}
+h1{font:700 clamp(30px,3.4vw,46px)/1.05 var(--serif);margin:0;text-wrap:balance}
+.ask{margin:10px 0 0;color:var(--muted);max-width:62ch}
+.ask b{color:var(--ink);font-weight:600}
+.opt:focus-visible,.step:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+<header class="top">
+  <div>
+    <h1>How fast can a fab learn?</h1>
+    <p class="ask"><b>The challenge:</b> beat today's line. Make a fab that gets more tries a year, or cheaper good chips, and see how high your idea climbs. One way of making, held at five levels: from the pure concept to how a real fab looks. Today's line is always drawn beside yours.</p>
+  </div>
+</header>
+
+<style>
+.stage{max-width:1320px;margin:0 auto;padding:0 max(4vw,16px)}
+.fig{position:relative;height:clamp(360px,54vh,580px);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font-family:var(--sans);fill:var(--muted);font-size:13px}
+.fig .big{font:700 52px var(--mono);fill:var(--ink)}
+.fig .mid{font:600 15px var(--sans);fill:var(--ink)}
+.fig .yo{fill:var(--accent)}
+.fig .td{fill:var(--today)}
+</style>
+<main class="stage">
+
+<style>
+.climb{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:16px 0 14px}
+.parts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:14px;font-size:15px}
+.parts b{display:block;font:600 13px var(--sans);color:var(--muted)}
+@media (max-width:700px){.parts{grid-template-columns:1fr;gap:8px}}
+.step{position:relative;text-align:left;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:12px;padding:10px 12px 12px;cursor:pointer;min-height:66px}
+.step .k{display:block;font:600 13px var(--sans);color:var(--muted)}
+.step .k i{font-style:normal;font-weight:400}
+.step .q{display:block;font:600 15px/1.25 var(--sans);margin-top:2px}
+.step::after{content:'';position:absolute;left:12px;right:12px;bottom:6px;height:3px;border-radius:2px;background:var(--line)}
+.step.pass::after{background:var(--good)} .step.fail::after{background:var(--bad)} .step.bar::after{background:var(--today)}
+.step.off{opacity:.45}
+.step[aria-current=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.why{margin:12px 0 0;min-height:3em;max-width:90ch;font-size:16px}
+.why .v{font-weight:700}
+.best{margin:4px 0 0;color:var(--muted);font-size:14px}
+</style>
+  <div class="climb" id="climb" role="tablist" aria-label="Five levels, five judges"></div>
+  <div class="fig" id="fig"><svg id="svg" role="img" aria-label="Your way of making beside today's line, at the chosen level"></svg></div>
+  <div class="parts" id="parts"></div>
+  <p class="why" id="why" aria-live="polite"></p>
+  <p class="best" id="best"></p>
+
+<style>
+.set{display:grid;grid-template-columns:1.1fr 1.6fr 1fr 1fr;gap:18px 28px;margin:22px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+.grp h2{font:600 14px var(--sans);color:var(--muted);margin:0 0 8px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;padding:8px 12px;min-height:44px;cursor:pointer;font:600 14px var(--sans)}
+.opt[aria-pressed=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.opt small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.rng{display:flex;align-items:center;gap:12px}
+.rng input{flex:1;accent-color:var(--accent);height:44px}
+.rng output{min-width:7.5em;text-align:right;white-space:nowrap}
+.field{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 18px}
+.field span{color:var(--muted);font-size:14px;margin-right:4px}
+.foot{color:var(--muted);font-size:13px;margin:0 0 36px;max-width:110ch}
+@media (max-width:900px){.set{grid-template-columns:1fr 1fr}.climb{grid-template-columns:repeat(5,minmax(110px,1fr));overflow-x:auto}}
+@media (max-width:600px){.set{grid-template-columns:1fr}.fig .big{font-size:36px}}
+</style>
+  <section class="set" aria-label="Your way of making">
+    <div class="grp"><h2>The chip you make</h2><div class="opts" id="o-chip"></div></div>
+    <div class="grp"><h2>How the pattern is printed</h2><div class="opts" id="o-light"></div></div>
+    <div class="grp"><h2>Wafers that travel together</h2>
+      <div class="rng"><input type="range" id="lot" min="1" max="25" step="1" value="25" aria-label="Wafers per lot"><output id="lotv" class="num"></output></div>
+      <h2 style="margin-top:12px">Wafer</h2><div class="opts" id="o-wafer"></div></div>
+    <div class="grp"><h2>Good chips you need</h2>
+      <div class="rng"><input type="range" id="run" min="2" max="8" step="0.25" value="6" aria-label="Good chips needed"><output id="runv" class="num"></output></div>
+      <p class="best" style="margin-top:10px">A first run favours a fast loop; millions favour cheap wafers.</p></div>
+  </section>
+  <div class="field" id="field"><span>Start from the field:</span></div>
+  <p class="foot">A prototype for #1213 (the design of #1209 and #1210), one way of making at the factory row's five levels (Principle, Intuition, Engineering, Exact, Ensemble); each level keeps its own fidelity, and an Intuition picture never feeds a number. Sourced (facts in the lab): 1 to 1.5 days a layer, 40 to 100 layers by node, 4 to 8 weeks of test (ECIA, fab-cycle-time); a giant fab's 18 to 26 weeks a try (Pragmatic, silicon-turnaround); a one-wafer line's 50 against 120 days (Rapidus, a claim, #1214). Every other number is a guess, marked ~ where shown and listed with its value in this prototype's README: how much a try teaches, mask-making days, the costs of new ways of printing, a half-inch fab's defects and more. Ways that are only claims (X-ray printing) are judged on their claim and stop before Exact.</p>
+</main>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const CHIPS = {
+  ai:     { name: 'AI chip', sub: '5 nm-class', half: 14, layers: 100, die: 400 },
+  phone:  { name: 'Phone chip', sub: '7 nm-class', half: 20, layers: 85, die: 100 },
+  car:    { name: 'Car chip', sub: '28 nm-class', half: 45, layers: 45, die: 60 },
+  sensor: { name: 'Sensor', sub: '1 µm-class', half: 500, layers: 15, die: 20 }
+};
+const LIGHTS = {
+  duv:   { name: 'Deep UV', sub: 'through a mask', single: 40, mask: 21, maskU: 300, cost: 1, mat: 'product', how: 'deep-UV light through a mask, shrunk by a lens onto the resist' },
+  euv:   { name: 'EUV', sub: '13.5 nm light', single: 11.5, mask: 21, maskU: 1270, cost: 3.5, mat: 'product', how: '13.5 nm light bounced off mirrors onto the resist' },
+  hna:   { name: 'High-NA EUV', sub: 'wider mirrors', single: 6.9, mask: 21, maskU: 1800, cost: 6, mat: 'product', how: 'the same light through wider mirrors, so finer lines in one print' },
+  xray:  { name: 'X-ray', sub: 'from an accelerator', single: 6, mask: 30, maskU: 1000, cost: .35, mat: 'claim', how: 'X-rays from a particle accelerator, a far shorter wave than deep UV' },
+  stamp: { name: 'Stamp', sub: 'nanoimprint', single: 14, mask: 40, maskU: 1500, cost: .6, mat: 'lab', defect: .3, how: 'a patterned stamp pressed into liquid resist, with no lens at all' },
+  write: { name: 'Direct write', sub: 'no mask', single: 5, mask: 1, maskU: 0, cost: 40, mat: 'lab', write: true, how: 'a beam drawing the pattern straight onto the wafer, with no mask' }
+};
+const WAFERS = {
+  300:  { name: '300 mm', sub: 'today', area: 70686, costF: 1, D0: .5, floor: .08 },
+  200:  { name: '200 mm', sub: 'older lines', area: 31416, costF: .55, D0: .5, floor: .1 },
+  12.5: { name: 'Half-inch', sub: 'no cleanroom', area: 123, costF: .004, D0: 1, floor: .3, dpl: .08, test: 3, finest: 500 }
+};
+const TODAY = { ai: { light: 'euv', lot: 25, wafer: 300 }, phone: { light: 'euv', lot: 25, wafer: 300 }, car: { light: 'duv', lot: 25, wafer: 300 }, sensor: { light: 'duv', lot: 25, wafer: 200 } };
+const FIELD = [
+  { id: 'today', name: "Today's line", way: null },
+  { id: 'rapidus', name: 'Rapidus', mark: 'claim', way: { chip: 'ai', light: 'euv', lot: 1, wafer: 300 } },
+  { id: 'substrate', name: 'Substrate', mark: 'claim', way: { chip: 'ai', light: 'xray', lot: 25, wafer: 300 } },
+  { id: 'canon', name: 'Canon stamp', mark: 'lab', way: { chip: 'ai', light: 'stamp', lot: 25, wafer: 300 } },
+  { id: 'minimal', name: 'Minimal Fab', mark: 'product', way: { chip: 'sensor', light: 'write', lot: 1, wafer: 12.5 } }
+];
+const YEAR = 365, STEP_NAMES = ['Principle', 'Intuition', 'Engineering', 'Exact', 'Ensemble'];
+const STEP_Q = ['Does physics allow it?', 'Can you see how?', 'Does it beat today?', 'Does a real tool agree?', 'Does it last, many fabs, years?'];
+
+const state = { chip: 'ai', light: 'euv', lot: 25, wafer: 300, run: 1e6, lvl: 2 };
+const LEVELS = ['principle', 'intuition', 'engineering', 'exact', 'ensemble'];
+let best = null;
+
+function model(w) {
+  const c = CHIPS[w.chip], L = LIGHTS[w.light], W = WAFERS[w.wafer], small = !!W.dpl;
+  const k = Math.max(1, Math.ceil(L.single / c.half - 1e-9));
+  const dies = Math.floor(W.area * .85 / c.die);
+  const r = { c, L, W, k, dies, ok: true };
+  if (dies < 1) { r.ok = false; r.why = 'fit'; return r; }
+  if (k > 4) { r.ok = false; r.why = 'light'; return r; }
+  const lot = small ? 1 : w.lot, pl = Math.round(c.layers * .4);
+  const dpl = small ? W.dpl : .42 + .58 * (lot - 1) / 24;
+  const make = c.layers * dpl + pl * (k - 1) * dpl * .6;
+  const write = L.write ? pl * k * (small ? .01 : w.wafer == 200 ? 2 : 3) * lot : 0;
+  const mask = L.mask, test = W.test || 42;
+  const T = mask + make + write + test, tries = YEAR / T;
+  const learn = small ? .7 : .6 - .1 * (25 - lot) / 24;
+  const D0 = W.D0 + (L.defect || 0), floor = W.floor + (L.defect || 0) * .3;
+  const Dat = n => Math.max(floor, D0 * Math.pow(learn, n));
+  const yAt = n => Math.exp(-Dat(n) * c.die / 100);
+  const Y = yAt(Math.floor(tries));
+  const flowF = small ? 1 : 1 + .3 * (25 - lot) / 24;
+  const pc = L.write ? (small ? .5 : 40) : L.cost;
+  const wafer = W.costF * flowF * (c.layers + pl * k * pc);
+  const masks = L.maskU ? pl * k : 0, maskCost = masks * L.maskU * (small ? .05 : 1);
+  const cost = (w.run / (dies * Y) * wafer + maskCost) / w.run;
+  const block = [];
+  if (L.mat !== 'product' && !(L.write && small)) block.push(L.mat === 'claim' ? `${L.name} printing for chips is a claim (Substrate); no such tool runs a chip line yet` : `${L.name} has no tool making whole logic chips in volume yet`);
+  if (!small && lot < 5) block.push('a line moving one wafer at a time through every step runs only as a pilot (Rapidus)');
+  if (small && c.half < W.finest) block.push('no real half-inch line prints this fine (finest reported: a 1 µm gate, minimal-fab-gate)');
+  return Object.assign(r, { lot, pl, dpl, parts: [mask, make + write, test], T, tries, yAt, Y, cost, masks, block });
+}
+
+function todayOf(w) { return Object.assign({}, w, TODAY[w.chip]); }
+function same(a, b) { return a.chip === b.chip && a.light === b.light && a.wafer == b.wafer && (WAFERS[a.wafer].dpl || a.lot === b.lot); }
+const cap = s => s[0].toUpperCase() + s.slice(1);
+const low = s => /^[A-Z]{2}/.test(s) ? s : s[0].toLowerCase() + s.slice(1);
+const fx = x => x >= 10 ? x.toFixed(0) : x >= 1 ? x.toFixed(1) : x.toFixed(2);
+const ratio = x => '×' + (x >= 10 ? x.toFixed(0) : x.toFixed(1));
+
+function climb(w) {
+  const m = model(w), t = model(todayOf(w)), isToday = same(w, todayOf(w));
+  const s = [];
+  if (!m.ok) {
+    s.push({ st: 'fail', t: m.why === 'fit'
+      ? `<span class="v">Stops at Principle.</span> The ${low(m.c.name)} (${m.c.die} mm²) is larger than what a ${low(m.W.name)} wafer holds. What chip could this fab make instead?`
+      : `<span class="v">Stops at Principle.</span> ${m.L.name}'s finest single print is ~${m.L.single} nm; even split over four masks it cannot reach the ${m.c.half} nm this chip needs.` });
+    return { m, t, isToday, s: s.concat([0, 0, 0, 0].map(() => ({ st: 'off', t: '' }))) };
+  }
+  s.push({ st: 'pass', t: `Physics allows it: ${m.L.name} reaches a ${m.c.half} nm half pitch in ${m.k} print${m.k > 1 ? 's' : ''} a layer, and ${m.dies.toLocaleString('en')} dies fit on a ${low(m.W.name)} wafer.` });
+  s.push({ st: 'pass', t: `You can see how: ${m.L.how}. A try is mask, ${m.c.layers} layers, then test; the smaller the batch, the less each wafer waits.` });
+  const tr = m.tries / t.tries, cr = m.cost / t.cost;
+  if (isToday) s.push({ st: 'bar', t: `This is today's line, the bar at every judge: ~${fx(t.tries)} tries a year. Change one choice and see what it buys and what it costs.` });
+  else {
+    const wins = [], loses = [];
+    (tr > 1.05 ? wins : tr < .95 ? loses : []).push(`~${ratio(tr > 1 ? tr : 1 / tr)} ${tr > 1 ? 'more' : 'fewer'} tries a year`);
+    (cr < .95 ? wins : cr > 1.05 ? loses : []).push(`good chips ~${ratio(cr < 1 ? 1 / cr : cr)} ${cr < 1 ? 'cheaper' : 'dearer'} at your run`);
+    const pass = wins.length > 0;
+    s.push({ st: pass ? 'pass' : 'fail', t: pass
+      ? `<span class="v">Beats today</span> on ${wins.join(' and ')}${loses.length ? `, but ${loses.join(' and ')}: a niche, not a winner` : ''}.`
+      : `<span class="v">Stops at Engineering.</span> ${loses.length ? 'It gives ' + loses.join(' and ') : 'It is no better than today'}. Which choice holds it back?` });
+  }
+  const eng = s[2].st !== 'fail';
+  if (!eng) s.push({ st: 'off', t: '' });
+  else if (isToday) s.push({ st: 'bar', t: "Today's tools agree, by definition: it runs in giant fabs now." });
+  else s.push({ st: m.block.length ? 'fail' : 'pass', t: m.block.length
+    ? `<span class="v">Stops at Exact: the frontier.</span> ${cap(m.block.join('; '))}. The engines say it could beat today; no real tool can check it yet.`
+    : 'A real tool agrees: every choice exists as a tool or a line today.' });
+  s.push({ st: 'off', t: 'Does it survive many fabs over years? Not judged in this prototype: that is the learning curve of #1209, at Ensemble.' });
+  return { m, t, isToday, s, tr, cr };
+}
+
+/* ---------- the three pictures ---------- */
+const svg = $('#svg');
+const NS = 'http://www.w3.org/2000/svg';
+let anim = null;
+function draw() {
+  if (anim) cancelAnimationFrame(anim), anim = null;
+  const W = svg.clientWidth, H = svg.clientHeight, R = climb(state);
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  [ring, intuition, year, exact, map][state.lvl](W, H, R);
+}
+const C = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+function arcPath(cx, cy, r, a0, a1) {
+  const p = a => [cx + r * Math.sin(a), cy - r * Math.cos(a)];
+  const [x0, y0] = p(a0), [x1, y1] = p(a1);
+  return `M${x0} ${y0}A${r} ${r} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${x1} ${y1}`;
+}
+function ringOf(cx, cy, r, m, col, w) {
+  if (!m.ok) return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${C('--bad')}" stroke-width="2" stroke-dasharray="4 8" opacity=".7"/>`;
+  const cols = [C('--warm'), col, C('--muted')]; let a = 0, out = '';
+  m.parts.forEach((d, i) => { const b = a + 2 * Math.PI * d / m.T; out += `<path d="${arcPath(cx, cy, r, a + .012, b - .012)}" fill="none" stroke="${cols[i]}" stroke-width="${w}" stroke-linecap="round" opacity="${i === 1 ? 1 : .8}"/>`; a = b; });
+  return out;
+}
+function ring(W, H, R) {
+  const { m, t } = R, cx = W * .38, cy = H / 2, r1 = Math.min(H * .42, W * .3), r2 = r1 - 38;
+  const rt = R.isToday ? null : m;
+  let h = ringOf(cx, cy, r1, t, C('--today'), 10) + (rt ? ringOf(cx, cy, r2, rt, C('--accent'), 14) : '');
+  const tr = rt && rt.ok ? rt.tries / t.tries : 1;
+  h += `<text x="${cx}" y="${cy - 6}" text-anchor="middle" class="big">${rt && !rt.ok ? '—' : '~' + (R.isToday ? fx(t.tries) : ratio(tr))}</text>`;
+  h += `<text x="${cx}" y="${cy + 24}" text-anchor="middle" class="mid">${R.isToday ? 'tries a year' : rt.ok ? 'tries a year, against today' : 'cannot be made'}</text>`;
+  h += `<text x="${cx}" y="${cy + 46}" text-anchor="middle" id="cnt"></text>`;
+  h += `<circle id="d1" r="7" fill="${C('--today')}"/>` + (rt && rt.ok ? `<circle id="d2" r="9" fill="${C('--accent')}"/>` : '');
+  const lx = cx + r1 + 48;
+  const row = (y, col, label, mm) => `<text x="${lx}" y="${y}" class="mid" fill="${col}" style="fill:${col}">${label}</text>` + (mm && mm.ok
+    ? `<text x="${lx}" y="${y + 22}"><tspan class="num" style="fill:var(--ink)">~${fx(mm.tries)}</tspan> tries a year · <tspan class="num" style="fill:var(--ink)">~${Math.round(mm.T)}</tspan> days a try</text>
+       <text x="${lx}" y="${y + 42}">mask <tspan class="num">~${Math.round(mm.parts[0])}</tspan> · make <tspan class="num">${Math.round(mm.parts[1])}</tspan> · test <tspan class="num">${Math.round(mm.parts[2])}</tspan> days</text>`
+    + (mm !== t ? `<text x="${lx}" y="${y + 62}">a good chip costs <tspan class="num" style="fill:var(--ink)">~${ratio(mm.cost / t.cost)}</tspan> today's, at your run</text>` : '')
+    : '');
+  if (lx + 200 < W) {
+    h += row(cy - 70, C('--today'), "Today's line (outer)", t);
+    if (rt) h += row(cy + 10, C('--accent'), 'Yours (inner)', rt);
+    h += `<text x="${lx}" y="${cy + 100}"><tspan style="fill:${C('--warm')}">━</tspan> masks  <tspan style="fill:${C('--accent')}">━</tspan> making  <tspan style="fill:${C('--muted')}">━</tspan> test</text>`;
+    const mm = R.m;
+    h += `<text x="${lx}" y="${cy + 138}" class="mid">The physics it checks</text>`
+      + `<text x="${lx}" y="${cy + 160}">one print reaches ~${mm.L.single} nm; the chip needs ${mm.c.half} nm${mm.k > 4 ? ': too far even over four masks' : mm.k > 1 ? ` → ${mm.k} prints a layer` : ' → one print a layer'}</text>`
+      + `<text x="${lx}" y="${cy + 180}">${mm.dies >= 1 ? `${mm.dies.toLocaleString('en')} dies of ${mm.c.die} mm² fit on a ${low(mm.W.name)} wafer` : `a ${mm.c.die} mm² die does not fit on a ${low(mm.W.name)} wafer`}</text>`;
+  }
+  svg.innerHTML = h;
+  const d1 = svg.querySelector('#d1'), d2 = svg.querySelector('#d2'), cnt = svg.querySelector('#cnt');
+  const yearMs = 12000, t0 = performance.now(), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const place = (el, r, T, now) => { const day = ((now - t0) % yearMs) / yearMs * YEAR, a = 2 * Math.PI * ((day % T) / T); el.setAttribute('cx', cx + r * Math.sin(a)); el.setAttribute('cy', cy - r * Math.cos(a)); return Math.floor(day / T); };
+  const tick = now => {
+    const n1 = place(d1, r1, t.T, now); let n2 = 0;
+    if (d2) n2 = place(d2, r2, rt.T, now);
+    const day = Math.floor(((now - t0) % yearMs) / yearMs * YEAR);
+    cnt.textContent = `day ${day} · today ${n1} done${d2 ? ` · yours ${n2}` : ''}`;
+    if (!still) anim = requestAnimationFrame(tick);
+  };
+  tick(t0 + (still ? yearMs * .99 : 0));
+}
+
+function year(W, H, R) {
+  const { m, t } = R, x0 = 150, x1 = W - 170, sx = (x1 - x0) / YEAR;
+  const rows = [{ m: t, name: "Today's line", col: C('--today') }].concat(R.isToday ? [] : [{ m, name: 'Yours', col: C('--accent') }]);
+  const rh = Math.min(150, (H - 70) / 2), top = 30;
+  let h = '';
+  for (let mo = 0; mo <= 12; mo++) { const x = x0 + mo * YEAR / 12 * sx; h += `<line x1="${x}" x2="${x}" y1="${top - 6}" y2="${H - 26}" stroke="${C('--line')}"/>` + (mo < 12 ? `<text x="${x + 4}" y="${H - 10}">${'JFMAMJJASOND'[mo]}</text>` : ''); }
+  rows.forEach((row, i) => {
+    const yb = top + (i + 1) * rh + i * 20, mm = row.m;
+    h += `<text x="${x0 - 14}" y="${yb - rh / 2}" text-anchor="end" class="mid" style="fill:${row.col}">${row.name}</text>`;
+    if (!mm.ok) { h += `<text x="${x0}" y="${yb - rh / 2}" style="fill:${C('--bad')}">cannot be made: see Principle below</text>`; return; }
+    let x = 0, n = 0;
+    while (x < YEAR && n < 400) {
+      const y = mm.yAt(n), hh = Math.max(6, y * (rh - 10)), cols = [C('--warm'), row.col, C('--muted')];
+      let a = x;
+      mm.parts.forEach((d, j) => { const w = Math.min(d, YEAR - a); if (w > 0) h += `<rect x="${x0 + a * sx}" y="${yb - hh}" width="${Math.max(.6, w * sx - (j === 2 ? 1.5 : 0))}" height="${hh}" fill="${cols[j]}" opacity="${x + mm.T > YEAR ? .35 : j === 1 ? .9 : .7}"/>`; a += d; });
+      x += mm.T; n++;
+    }
+    const done = Math.floor(mm.tries);
+    h += `<text x="${x1 + 14}" y="${yb - rh / 2 - 8}" class="mid num">~${done} ${done === 1 ? 'try' : 'tries'}</text><text x="${x1 + 14}" y="${yb - rh / 2 + 14}">good dies ~${Math.round(mm.Y * 100)}%</text>`;
+    h += `<line x1="${x0}" x2="${x1}" y1="${yb}" y2="${yb}" stroke="${C('--line')}"/>`;
+  });
+  h += `<text x="${x0}" y="${top - 12}">Each block is one try, height = the share of good dies it yields (learning: a guess, ~). Faded: not finished by year's end.</text>`;
+  svg.innerHTML = h;
+}
+
+
+/* Intuition: inside the printing, larger than life, and how wafers travel. Rough, marked ~; feeds no number */
+function intuition(W, H, R) {
+  const m = R.m, L = m.L, small = !!m.W.dpl, lot = small ? 1 : state.lot;
+  const x0 = 40, x1 = W * .56, mid = (x0 + x1) / 2, ry = H - 120;
+  const SRC = { duv: 'deep-UV laser, 193 nm', euv: 'tin plasma, 13.5 nm', hna: 'tin plasma, 13.5 nm', xray: 'particle accelerator, X-rays', stamp: 'no light: a stamp', write: 'a beam, no mask' };
+  let h = `<text x="${x0}" y="22">How one layer is printed ~ (not to scale)</text>`;
+  h += `<rect x="${mid - 110}" y="36" width="220" height="34" rx="8" fill="none" stroke="${C('--warm')}"/><text x="${mid}" y="58" text-anchor="middle" class="mid">${SRC[state.light]}</text>`;
+  const lines = n => { let o = ''; const w = (x1 - x0 - 40) / (2 * n); for (let i = 0; i < n; i++) o += `<rect x="${x0 + 20 + i * 2 * w + w / 2}" y="${ry}" width="${w}" height="16" fill="${C('--accent')}" opacity="${i % m.k === 0 ? .95 : .6}"/>`; return o; };
+  h += `<rect x="${x0}" y="${ry}" width="${x1 - x0}" height="16" fill="${C('--muted')}" opacity=".35"/><rect x="${x0}" y="${ry + 16}" width="${x1 - x0}" height="26" fill="${C('--today')}" opacity=".25"/>`;
+  h += `<text x="${x1 + 10}" y="${ry + 12}">resist</text><text x="${x1 + 10}" y="${ry + 34}">wafer</text>`;
+  if (state.light === 'stamp') {
+    let teeth = ''; const tw = (x1 - x0 - 40) / 18; for (let i = 0; i < 9; i++) teeth += `<rect x="${x0 + 20 + i * 2 * tw + tw / 2}" y="${ry - 26}" width="${tw}" height="22" fill="${C('--today')}" opacity=".7"/>`;
+    h += `<rect x="${x0 + 20}" y="${ry - 70}" width="${x1 - x0 - 40}" height="44" rx="4" fill="${C('--today')}" opacity=".5"/>${teeth}<path d="M${mid} 74 V${ry - 78}" stroke="${C('--warm')}" stroke-width="2" marker-end="url(#ah2)"/>`;
+    h += `<text x="${mid + 12}" y="${(74 + ry) / 2 - 20}">pressed into liquid resist, then lifted</text>` + lines(9);
+  } else if (state.light === 'write') {
+    h += `<path d="M${mid - 8} 72 L${mid + 40} ${ry} L${mid + 48} ${ry} L${mid + 8} 72Z" fill="${C('--accent')}" opacity=".35"/>`;
+    const n = 9, w = (x1 - x0 - 40) / (2 * n);
+    for (let i = 0; i < n; i++) { const x = x0 + 20 + i * 2 * w + w / 2; h += i < 5 ? `<rect x="${x}" y="${ry}" width="${w}" height="16" fill="${C('--accent')}"/>` : `<rect x="${x}" y="${ry}" width="${w}" height="16" fill="none" stroke="${C('--accent')}" stroke-dasharray="3 3"/>`; }
+    h += `<text x="${mid + 56}" y="${(72 + ry) / 2}">drawn line by line: no mask, but slow</text>`;
+  } else {
+    const my = 120, near = state.light === 'xray';
+    let gaps = ''; for (let i = 0; i < 9; i++) gaps += `<rect x="${x0 + 30 + i * (x1 - x0 - 60) / 9}" y="${(near ? ry - 30 : my)}" width="${(x1 - x0 - 60) / 18}" height="8" fill="${C('--bg')}"/>`;
+    h += `<rect x="${x0 + 20}" y="${near ? ry - 30 : my}" width="${x1 - x0 - 40}" height="8" fill="${C('--today')}" opacity=".8"/>${gaps}<text x="${x1 + 10}" y="${(near ? ry - 30 : my) + 8}">mask</text>`;
+    for (let i = 0; i < 7; i++) { const x = mid - 90 + i * 30; h += `<line x1="${mid}" y1="70" x2="${x}" y2="${near ? ry - 30 : my}" stroke="${C('--warm')}" opacity=".45"/>`; }
+    if (!near) {
+      if (state.light === 'duv') h += `<ellipse cx="${mid}" cy="${(my + ry) / 2}" rx="${(x1 - x0) / 2.6}" ry="14" fill="none" stroke="${C('--today')}"/><text x="${x1 + 10}" y="${(my + ry) / 2 + 4}">lens shrinks it</text>`;
+      else h += `<path d="M${mid - 120} ${(my + ry) / 2 - 10} Q${mid} ${(my + ry) / 2 + 14} ${mid + 120} ${(my + ry) / 2 - 10}" fill="none" stroke="${C('--today')}" stroke-width="3"/><text x="${x1 + 10}" y="${(my + ry) / 2 + 4}">mirrors (${state.light === 'hna' ? 'wider' : 'no lens works'})</text>`;
+      for (let i = 0; i < 7; i++) { const x = mid - 90 + i * 30, xe = mid - 60 + i * 20; h += `<line x1="${x}" y1="${my + 8}" x2="${xe}" y2="${ry}" stroke="${C('--warm')}" opacity=".35"/>`; }
+    } else h += `<text x="${x1 + 10}" y="${ry - 40}">mask held close: no lens</text>`;
+    h += lines(9);
+  }
+  h += `<text x="${x0}" y="${ry + 64}">${m.k > 1 ? `split over ${m.k} masks: each prints every ${m.k === 2 ? 'second' : m.k + 'th'} line` : 'one print a layer'}${m.ok ? '' : ' · cannot reach this chip: see Principle'}</text>`;
+  /* the lot */
+  const lx = W * .64, lw = W - lx - 30, cy = H / 2 + 10;
+  h += `<text x="${lx}" y="22">How wafers travel ~</text>`;
+  h += `<rect x="${lx + lw - 90}" y="${cy - 50}" width="90" height="100" rx="8" fill="none" stroke="${C('--today')}"/><text x="${lx + lw - 45}" y="${cy + 4}" text-anchor="middle">a tool</text>`;
+  const n = Math.min(lot, 25);
+  for (let i = 0; i < n; i++) h += `<ellipse cx="${lx + 60}" cy="${cy + 60 - i * 5}" rx="${small ? 14 : 44}" ry="${small ? 4 : 9}" fill="${C('--bg')}" stroke="${C('--accent')}" opacity="${.5 + .5 * (i === n - 1)}"/>`;
+  h += `<path d="M${lx + 112} ${cy} H${lx + lw - 98}" stroke="${C('--muted')}" stroke-dasharray="5 5" marker-end="url(#ah2)"/>`;
+  h += `<text x="${lx}" y="${cy + 98}" class="mid">${small ? 'a half-inch wafer in a sealed shuttle' : n === 1 ? 'one wafer at a time' : `${n} wafers travel together`}</text>`;
+  h += `<text x="${lx}" y="${cy + 120}">${small ? 'no cleanroom: the shuttle keeps the dust out' : n === 1 ? 'no wafer waits for others; each one tells you something' : `each waits for the other ${n - 1} at every tool`}</text>`;
+  svg.innerHTML = `<defs><marker id="ah2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="${C('--muted')}" stroke-width="1.6"/></marker></defs>` + h;
+}
+
+/* Exact: how a real fab looks, and its figures as reported: nothing computed here */
+function exact(W, H, R) {
+  const m = R.m, small = !!m.W.dpl, lot = small ? 1 : state.lot;
+  const x0 = 40, x1 = W - 40, by = 34, bh = H * .5;
+  let h = `<text x="${x0}" y="22">A bay of a real line ~ a drawing from public descriptions, not a floor plan: it waits for the look of someone who works in a fab</text>`;
+  if (small) {
+    h += `<line x1="${x0}" y1="${by + bh - 20}" x2="${x1}" y2="${by + bh - 20}" stroke="${C('--line')}"/>`;
+    const n = 12, w = (x1 - x0) / n;
+    for (let i = 0; i < n; i++) h += `<rect x="${x0 + i * w + 6}" y="${by + bh - 92}" width="${w - 12}" height="72" rx="6" fill="none" stroke="${C('--today')}"/>`;
+    h += `<text x="${x0}" y="${by + 40}" class="mid">Minimal Fab: a row of small tools, half-inch wafers in sealed shuttles, no cleanroom (Yokogawa)</text>`;
+  } else {
+    const G = ['deposit', 'print', 'etch', 'clean', 'implant', 'anneal', 'polish', 'measure'], w = (x1 - x0) / G.length;
+    h += `<rect x="${x0}" y="${by + 10}" width="${x1 - x0}" height="${bh}" rx="10" fill="none" stroke="${C('--line')}"/>`;
+    G.forEach((g, i) => { h += `<rect x="${x0 + i * w + 8}" y="${by + 22}" width="${w - 16}" height="${bh * .3}" rx="6" fill="none" stroke="${g === 'print' ? C('--warm') : C('--today')}"/><text x="${x0 + i * w + w / 2}" y="${by + 22 + bh * .15 + 4}" text-anchor="middle">${g}</text>`;
+      h += `<rect x="${x0 + i * w + 8}" y="${by + bh - bh * .3}" width="${w - 16}" height="${bh * .3 - 2}" rx="6" fill="none" stroke="${C('--today')}" opacity=".5"/>`; });
+    const ty = by + bh / 2 + 10;
+    h += `<line x1="${x0 + 10}" y1="${ty}" x2="${x1 - 10}" y2="${ty}" stroke="${C('--muted')}" stroke-width="2"/>`;
+    const carriers = lot >= 5 ? 5 : 16;
+    for (let i = 0; i < carriers; i++) { const cx = x0 + 40 + i * (x1 - x0 - 80) / (carriers - 1); h += lot >= 5 ? `<rect x="${cx - 14}" y="${ty - 12}" width="28" height="24" rx="4" fill="${C('--bg')}" stroke="${C('--accent')}"/><text x="${cx}" y="${ty + 4}" text-anchor="middle" class="num" style="font-size:11px">${lot}</text>` : `<circle cx="${cx}" cy="${ty}" r="6" fill="${C('--accent')}"/>`; }
+    h += `<text x="${x0 + 14}" y="${ty - 18}">${lot >= 5 ? `overhead track: sealed boxes of ${lot} wafers ride between tools` : 'one wafer at a time: the carriers are single wafers (Rapidus runs a ceiling grid, a claim)'}</text>`;
+  }
+  /* the figures, as reported */
+  const fy = by + bh + 44, ax0 = x0 + 150, ax1 = x1 - 30, maxd = 260, sx = (ax1 - ax0) / maxd;
+  h += `<text x="${x0}" y="${fy - 18}">Days a try, as reported (ranges, not computed): in the fab = layers × 1 to 1.5 days; then 4 to 8 weeks of assembly and test; masks not in a source</text>`;
+  for (let d = 0; d <= maxd; d += 50) h += `<line x1="${ax0 + d * sx}" x2="${ax0 + d * sx}" y1="${fy - 6}" y2="${fy + 74}" stroke="${C('--line')}"/><text x="${ax0 + d * sx}" y="${fy + 90}" text-anchor="middle" class="num">${d}</text>`;
+  const bar = (y, layers, col, name) => { const a = layers, b = layers * 1.5;
+    return `<text x="${x0}" y="${y + 14}" class="mid" style="fill:${col}">${name}</text>`
+      + `<rect x="${ax0}" y="${y}" width="${a * sx}" height="18" fill="${col}" opacity=".8"/><rect x="${ax0 + a * sx}" y="${y}" width="${(b - a) * sx}" height="18" fill="${col}" opacity=".3"/>`
+      + `<rect x="${ax0 + b * sx + 3}" y="${y}" width="${28 * sx}" height="18" fill="${C('--muted')}" opacity=".7"/><rect x="${ax0 + (b + 28) * sx + 3}" y="${y}" width="${28 * sx}" height="18" fill="${C('--muted')}" opacity=".3"/>`
+      + `<text x="${ax0 + (b + 56) * sx + 10}" y="${y + 14}" class="num">${a + 28}–${Math.round(b + 56)} days</text>`; };
+  h += bar(fy, m.c.layers, C('--today'), "Today's line");
+  if (!R.isToday) {
+    const ok = m.ok && !m.block.length && !small;
+    h += ok ? bar(fy + 36, m.c.layers, C('--accent'), 'Yours')
+      : `<text x="${x0}" y="${fy + 50}" class="mid yo">Yours</text><text x="${ax0}" y="${fy + 50}">${!m.ok ? 'cannot be made: see Principle' : small ? 'Minimal Fab: real tools, but its days a try are in no source we found' : 'no real figures yet: ' + m.block[0]}</text>`;
+  }
+  svg.innerHTML = h;
+}
+
+function map(W, H, R) {
+  const x0 = 70, x1 = W - 40, y0 = 30, y1 = H - 46;
+  const lx = v => x0 + (Math.log10(v) - 0) / (Math.log10(400) - 0) * (x1 - x0);
+  const ly = nm => y0 + (Math.log10(nm) - Math.log10(3)) / (Math.log10(1000) - Math.log10(3)) * (y1 - y0);
+  let h = `<rect x="${lx(25)}" y="${y0}" width="${x1 - lx(25)}" height="${ly(30) - y0}" fill="${C('--accent')}" opacity=".07"/>`;
+  h += `<text x="${x1 - 8}" y="${y0 + 18}" text-anchor="end" style="fill:${C('--accent')}">the empty corner: fine and fast</text>`;
+  [1, 3, 10, 30, 100, 300].forEach(v => h += `<line x1="${lx(v)}" x2="${lx(v)}" y1="${y0}" y2="${y1}" stroke="${C('--line')}"/><text x="${lx(v)}" y="${y1 + 18}" text-anchor="middle" class="num">${v}</text>`);
+  [5, 14, 45, 150, 500].forEach(v => h += `<line x1="${x0}" x2="${x1}" y1="${ly(v)}" y2="${ly(v)}" stroke="${C('--line')}"/><text x="${x0 - 8}" y="${ly(v) + 4}" text-anchor="end" class="num">${v < 1000 ? v + ' nm' : ''}</text>`);
+  h += `<text x="${(x0 + x1) / 2}" y="${H - 8}" text-anchor="middle">tries a year (log) →</text><text x="${x0}" y="${y0 - 10}">↑ finer (half pitch)</text>`;
+  const pts = [];
+  ['ai', 'car', 'sensor'].forEach(ch => { const w = Object.assign({ run: state.run, chip: ch }, TODAY[ch]); const mm = model(w); pts.push({ x: mm.tries, y: CHIPS[ch].half, name: `Today, ${low(CHIPS[ch].name)}`, kind: 'product', today: true }); });
+  FIELD.slice(1).forEach(f => { const mm = model(Object.assign({ run: state.run }, f.way)); if (mm.ok) pts.push({ x: mm.tries, y: CHIPS[f.way.chip].half, name: f.name, kind: f.mark }); });
+  const tAI = pts[0];
+  h += `<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="${C('--warm')}" stroke-width="1.6"/></marker></defs>`;
+  h += `<line x1="${lx(tAI.x) + 10}" y1="${ly(tAI.y) - 14}" x2="${lx(25) - 6}" y2="${ly(tAI.y) - 14}" stroke="${C('--warm')}" stroke-width="1.5" stroke-dasharray="6 5" marker-end="url(#ah)"/><text x="${lx(25) + 8}" y="${ly(tAI.y) - 10}" style="fill:${C('--warm')}">Terafab's claim: as fine, a far faster loop (a direction only: no figure published)</text>`;
+  const boxes = [], P = pts.map(p => ({ X: lx(p.x), Y: ly(p.y) }));
+  const hit = (x, y, w, self) => boxes.some(b => x < b.x + b.w + 6 && x + w > b.x - 6 && Math.abs(y - b.y) < 16)
+    || P.some((q, i) => i !== self && q.X > x - 8 && q.X < x + w + 8 && Math.abs(q.Y - (y - 4)) < 13) || x + w > x1;
+  pts.map((p, i) => [p, i]).sort((a, b) => b[0].x - a[0].x).forEach(([p, i]) => { const { X, Y } = P[i], dash = p.kind === 'claim' ? 'stroke-dasharray="3 3"' : '';
+    const label = p.name + (p.kind !== 'product' ? ' (' + p.kind + ')' : ''), w = label.length * 6.6;
+    let tx = X + 11, ty = Y + 4;
+    if (hit(tx, ty, w, i)) { tx = X - 4; ty = Y + 22; while (hit(tx, ty, w, i) && ty < Y + 90) ty += 16; }
+    boxes.push({ x: tx, y: ty, w });
+    h += `<circle cx="${X}" cy="${Y}" r="6" fill="${p.kind === 'product' ? C('--today') : 'none'}" stroke="${C('--today')}" stroke-width="1.5" ${dash}/>`
+      + (ty > Y + 30 ? `<line x1="${X}" y1="${Y + 7}" x2="${X}" y2="${ty - 11}" stroke="${C('--line')}"/>` : '')
+      + `<text x="${tx}" y="${ty}">${label}</text>`; });
+  const m = R.m;
+  if (m.ok && !R.isToday) { const X = lx(Math.min(400, Math.max(1, m.tries))), Y = ly(m.c.half);
+    h += `<circle cx="${X}" cy="${Y}" r="16" fill="${C('--accent')}" opacity=".18"/><circle cx="${X}" cy="${Y}" r="8" fill="${C('--accent')}"/><text x="${X + 14}" y="${Y - 10}" class="mid yo">Yours: ~${fx(m.tries)} tries a year</text>`; }
+  else if (!m.ok) h += `<text x="${x1 - 8}" y="${y1 - 10}" text-anchor="end" style="fill:${C('--bad')}">Yours cannot be made: see Principle below</text>`;
+  svg.innerHTML = h;
+}
+
+
+function partsOf(R) {
+  const { m, t } = R, ok = m.ok, mm = R.isToday ? t : m;
+  const P = [
+    ['A fab is a loop: design, mask, make, test, learn. One law: good chips = (a step\'s yield)^steps. One assumption of this model: what a fab learns in a year grows with its tries a year.',
+     'No factory, no chip shape: one lap of the ring is one try; yours runs inside today\'s.',
+     ok ? `~${fx(mm.tries)} tries a year against today's ~${fx(t.tries)}: computed from the days a try, which rest partly on guesses (mask days and more, listed in the README).` : 'No lap: this way cannot make this chip.'],
+    ['A layer is printed by light through a mask, by a stamp, or by a beam; wafers travel in lots and wait for each other.',
+     `${m.L.how}.`, 'Rough and marked ~: this picture shows how, and feeds no number.'],
+    ['A try takes days; each try teaches something, so the share of good chips climbs try by try.',
+     'The line as days a layer, masks and test; a smaller lot waits less at each tool.',
+     ok ? `Computed on sourced days a layer and guesses (~): ~${Math.round(mm.T)} days a try; good chips ~${Math.round(mm.Y * 100)}% after a year; a good chip costs ~${ratio(mm.cost / t.cost)} today's at your run.` : 'No try: this way cannot make this chip.'],
+    ['A real line: its tools, the way wafers ride between them, and its figures as fabs report them.',
+     'Bays of tool groups along an overhead track; the figures are ranges from sources, never computed here.',
+     `Today's line: ${t.c.layers} layers, ${t.c.layers + 28}–${Math.round(t.c.layers * 1.5 + 56)} days a try (ECIA).`],
+    ['Many fabs over years: who is fine, who is fast, and the empty corner of both.',
+     'Each fab a point: its finest half pitch and its tries a year; claims drawn dashed.',
+     'The field placed by the same model; how fabs fare over years is #1209\'s learning curve, not built yet.']
+  ][state.lvl];
+  return `<div><b>Concept</b>${P[0]}</div><div><b>Mechanism</b>${P[1]}</div><div><b>Model</b>${P[2]}</div>`;
+}
+
+/* ---------- the climb and the choices ---------- */
+function render() {
+  const R = climb(state);
+  const stop = R.s.findIndex(x => x.st === 'fail');
+  const sel = state.lvl;
+  $('#climb').innerHTML = R.s.map((x, i) => `<button class="step ${x.st}" role="tab" data-i="${i}" aria-selected="${i === sel}" aria-current="${i === sel}"><span class="k">${STEP_NAMES[i]} <i>· ${['pure concept', 'rough, inside', 'the line, in ratio', 'a real fab', 'many fabs, years'][i]}</i></span><span class="q">${STEP_Q[i]}</span></button>`).join('');
+  $('#why').innerHTML = (R.s[sel].t || (stop >= 0 ? `This judge is not reached: the way stopped at ${STEP_NAMES[stop]}. The view still shows this level.` : '')) + (stop >= 0 && stop !== sel ? ` <span class="muted">Stopped at ${STEP_NAMES[stop]}.</span>` : '');
+  $('#parts').innerHTML = partsOf(R);
+  if (!R.isToday && R.s[2].st === 'pass') {
+    const h = R.s.map(x => x.st).lastIndexOf('pass');
+    if (!best || h > best.h || (h === best.h && R.tr > best.tr)) best = { h, tr: R.tr, txt: `${LIGHTS[state.light].name}, ${WAFERS[state.wafer].name}, lots of ${R.m.lot}` };
+  }
+  $('#best').textContent = best ? `Your best so far: ${best.txt}, climbed to ${STEP_NAMES[best.h]} (~${ratio(best.tr)} tries a year).` : '';
+  for (const [id, set, key] of [['#o-chip', CHIPS, 'chip'], ['#o-light', LIGHTS, 'light'], ['#o-wafer', WAFERS, 'wafer']])
+    $(id).innerHTML = Object.entries(set).sort((a, b) => key === 'wafer' ? b[0] - a[0] : 0).map(([k, v]) => `<button class="opt" data-k="${key}" data-v="${k}" aria-pressed="${String(state[key]) === k}">${v.name}<small>${v.sub}</small></button>`).join('');
+  $('#lot').value = state.lot; $('#lot').disabled = !!WAFERS[state.wafer].dpl;
+  $('#lotv').textContent = WAFERS[state.wafer].dpl ? 'one at a time' : state.lot === 1 ? 'one wafer' : `${state.lot} wafers`;
+  $('#run').value = Math.log10(state.run);
+  $('#runv').textContent = state.run >= 1e6 ? fx(state.run / 1e6) + ' million' : state.run >= 1e3 ? fx(state.run / 1e3) + ' thousand' : Math.round(state.run);
+  draw();
+}
+$('#field').insertAdjacentHTML('beforeend', FIELD.map(f => `<button class="opt" data-f="${f.id}">${f.name}${f.mark && f.mark !== 'product' ? `<small>a ${f.mark}</small>` : ''}</button>`).join(''));
+document.addEventListener('click', e => {
+  const o = e.target.closest('[data-k]'), f = e.target.closest('[data-f]'), s = e.target.closest('.step');
+  if (o) { state[o.dataset.k] = o.dataset.k === 'wafer' ? +o.dataset.v : o.dataset.v; render(); }
+  else if (f) { const F = FIELD.find(x => x.id === f.dataset.f); Object.assign(state, F.way || TODAY[state.chip]); render(); }
+  else if (s) setLvl(+s.dataset.i);
+});
+$('#lot').addEventListener('input', e => { state.lot = +e.target.value; render(); });
+$('#run').addEventListener('input', e => { state.run = Math.round(Math.pow(10, +e.target.value)); render(); });
+function setLvl(i) { state.lvl = Math.max(0, Math.min(4, i | 0)); if (location.hash.slice(1) !== LEVELS[state.lvl]) history.replaceState(null, '', '#' + LEVELS[state.lvl]); render(); }
+addEventListener('hashchange', () => { const i = LEVELS.indexOf(location.hash.slice(1)); if (i >= 0 && i !== state.lvl) setLvl(i); });
+addEventListener('keydown', e => { if (e.target.closest('input')) return; if (e.key >= '1' && e.key <= '5') setLvl(+e.key - 1); });
+const ro = new ResizeObserver(draw); ro.observe(svg);
+state.lvl = Math.max(0, LEVELS.indexOf(location.hash.slice(1))); if (state.lvl === 0 && location.hash.slice(1) !== 'principle') state.lvl = 2;
+render();
+}
+</script>
+</body>
+</html>
