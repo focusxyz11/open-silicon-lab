@@ -127,5 +127,7 @@ export const NOT_YET = [
   /* spins that remember (#803) */
   'settle',
   /* machines that build machines (#908) */
-  'generations'
+  'generations',
+  /* the dark silicon budget (#1160) */
+  'dark'
 ];

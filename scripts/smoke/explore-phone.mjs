@@ -93,7 +93,8 @@ async function readable(here) {
     ['#/do/thousand', INST, INST], ['#/do/search', INST, INST], ['#/do/halt', INST, INST], ['#/do/ear', INST, INST],
     ['#/do/corearch', INST, INST], ['#/do/spikes', INST, INST], ['#/do/bridge', INST, INST],
     ['#/do/dnawta', INST, INST], ['#/do/tiers', INST, INST], ['#/do/trigger', INST, INST], ['#/do/latch', INST, INST],
-    ['#/do/sensor', INST, INST]]) {
+    ['#/do/sensor', INST, INST],
+    ['#/do/dark-budget', INST, INST]]) {
     here.at = tag + ' ' + c[0];
     await page.goto(base + 'index.html' + c[0]);
     const ok = await page.waitForFunction(look, c, { timeout: 60000, polling: 250 }).then(() => true, () => false);

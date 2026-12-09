@@ -2165,5 +2165,6 @@
  "fid.grid.tr.in.chSlow": "It turns off, but at {s} it is not twice as fast yet.",
  "fid.grid.tr.in.chBest": "Your best: {e} the energy.",
  "fid.grid.tr.in.set.alt": "The transistor in cross-section, larger than life, with the hill along its channel, off and on",
- "fid.grid.tr.in.model.alt": "Current against gate voltage on a scale of powers of ten: yours and where you began"
+ "fid.grid.tr.in.model.alt": "Current against gate voltage on a scale of powers of ten: yours and where you began",
+ "fid.by.dark": "the dark silicon engine, which runs each job on the blocks that suit it under the heat limit"
 }
