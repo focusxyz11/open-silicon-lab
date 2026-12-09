@@ -72,7 +72,7 @@ export function createHold(host, ctx = {}) {
   const holdOn = () => { touch(); setHolding(true); }, holdOff = () => setHolding(false);
   for (const e of [hud, ycard]) e.addEventListener('click', ev => { if (ev.target.closest('.d-yrs')) { ev.preventDefault(); goPlate('years', 0, false, true); } });
   bindHold(hb, holdOn, holdOff); bindHold(plates.years.el, holdOn, holdOff);
-  let CX = 0, lands = 0, pushed = 0, cur = 'years', vh = 800, VW = 1280, S1 = 500, Sy = 500, u = 1, WW = 1, WH = 1, F = {}, O = null, KF = [], p0 = 0, flying = 0, C = null, yrs = true, fr = 0, top1 = 0, topY = 0, sized = false, BH = 150, rv = 0, yct = 0, BEATS = [], anim = null, goIn = null;
+  let CX = 0, lands = 0, pushed = 0, cur = 'years', vh = 800, VW = 1280, S1 = 500, Sy = 500, u = 1, WW = 1, WH = 1, F = {}, O = null, KF = [], p0 = 0, flying = 0, C = null, yrs = true, fr = 0, top1 = 0, topY = 0, sized = false, BH = 150, rv = 0, yct = 0, BP = 0, SHc = 0, BAR = 0, BEATS = [], anim = null, goIn = null;
 
   /* ---- scroll and time: a doubling is a length of page, three times longer inside a moment ---- */
   const BR = [0]; MOMENTS.forEach(m => BR.push(m.at, m.at + m.span)); BR.push(DWALL);
@@ -112,7 +112,10 @@ export function createHold(host, ctx = {}) {
   const DLAND = DWALL, wallY = () => secs.years.offsetTop + yOfD(DWALL);
   /* landed (#/), the page is as quiet as the fifty years' start, until the visitor moves in time */
   const rvWant = () => (lands ? 0 : S.cq.maxD >= RISE || host.scrollTop > secs.years.offsetTop + yOfD(RISE) ? 1 : 0);
-  function layYears() { const ph = PHONE(), Sx = lerp(S1, Sy, rv), tx = lerp(top1, topY, rv), yc = ph ? yct : tx;
+  /* a phone's picture stands alone until Moore's law rises: the strip opens by rv and the cards ease down with it */
+  function stageY() { const A = Math.max(44 + S1 + BP * rv + 12, SHc), R = root.style; yct = BAR + A + 10; R.setProperty('--stageA', A + 'px'); R.setProperty('--ctop', yct + 'px'); ycard.style.setProperty('--ctop', yct + 'px');
+    band.style.clipPath = BP && rv < 1 ? 'inset(0 0 ' + (1 - rv) * 100 + '% 0)' : ''; }
+  function layYears() { if (BP) stageY(); const ph = PHONE(), Sx = lerp(S1, Sy, rv), tx = lerp(top1, topY, rv), yc = ph ? yct : tx;
     F.years = { x: POS.years[0] + S1 / 2, y: POS.years[1] + S1 / 2, k: Sx / S1, sx: CX, sy: tx + Sx / 2 };
     for (const e of [hud, band, secs.years]) { e.style.setProperty('--S', Sx + 'px'); e.style.setProperty('--top', tx + 'px'); }
     secs.years.style.setProperty('--ctop', yc + 'px');
@@ -126,7 +129,7 @@ export function createHold(host, ctx = {}) {
     const keep = sized && !flying ? here.a : null, same = !stale();
     u = fitU(); vh = host.clientHeight; VW = host.clientWidth; const W = VW, R = root.style, ph = PHONE(), land = ph && LAND(), small = W <= 760 || land;
     /* the bar: on a wide screen its small chip and squares grow a little with the page (a phone's bar, and one on its side, is lower) */
-    const ub = ph || u <= 1 ? 1 : Math.min(1.3, 1 + (u - 1) * .5), barH = small ? 62 : Math.round(42 + 30 * ub); let rw = 0, bandH, cxs, SH, SHc = 0;
+    const ub = ph || u <= 1 ? 1 : Math.min(1.3, 1 + (u - 1) * .5), barH = small ? 62 : Math.round(42 + 30 * ub); let rw = 0, bandH, cxs, SH; SHc = 0; BAR = barH; BP = 0;
     top.style.setProperty('--u', ub + 'px'); R.setProperty('--barH', barH + 'px');
     /* the phone's layout: the picture above and the story under it, the cards as wide as a phone or, on a tablet held
        upright, a readable column under a square sized from the window; on a phone on its side, the picture at the left
@@ -134,9 +137,9 @@ export function createHold(host, ctx = {}) {
        fifty years' cards stand) */
     if (ph) { let cw, cl; bandH = land || vh < 720 ? 64 : 84;
       if (land) { S1 = Sy = vh - barH - 30; top1 = topY = 22; SH = vh - barH; cl = S1 + 28; cxs = cl / 2; cw = W - cl - 14; yct = barH + 4 + 34 + bandH + 8; R.setProperty('--stageW', cl + 'px'); }
-      else { /* a phone's picture is sized from the window's height too, so the words under it keep their room */ S1 = Sy = Math.min(W - 28, Math.round(vh * (W <= 760 ? .45 : .48))); top1 = topY = 66; SH = 44 + S1 + bandH + 12; cxs = W / 2; cw = W <= 760 ? W - 28 : Math.min(W - 28, Math.max(S1, 600)); cl = (W - cw) / 2; SHc = top1 + S1 + 12; yct = barH + Math.max(SH, SHc) + 10; }
-      R.setProperty('--stageH', SH + 'px'); R.setProperty('--stageH2', (SHc || SH) + 'px'); R.setProperty('--ctop', (land ? barH + 8 : yct) + 'px'); R.setProperty('--cw', cw + 'px'); R.setProperty('--cl', cl + 'px'); R.setProperty('--ov', '0px');
-      CMAX = vh - yct - 10; /* a moment's card ends in the window (#636) */
+      else { /* a phone's picture is sized from the window's height too, so the words under it keep their room */ S1 = Sy = Math.min(W - 28, Math.round(vh * (W <= 760 ? .45 : .48))); top1 = topY = 66; SH = 44 + S1 + bandH + 12; cxs = W / 2; cw = W <= 760 ? W - 28 : Math.min(W - 28, Math.max(S1, 600)); cl = (W - cw) / 2; SHc = top1 + S1 + 12; BP = bandH; yct = barH + Math.max(44 + S1 + bandH * rv + 12, SHc) + 10; }
+      R.setProperty('--stageH', SH + 'px'); R.setProperty('--stageH2', (SHc || SH) + 'px'); R.setProperty('--stageA', (BP ? Math.max(44 + S1 + bandH * rv + 12, SHc) : SH) + 'px'); if (!BP) band.style.clipPath = ''; R.setProperty('--ctop', (land ? barH + 8 : yct) + 'px'); R.setProperty('--cw', cw + 'px'); R.setProperty('--cl', cl + 'px'); R.setProperty('--ov', '0px');
+      CMAX = vh - (BP ? BAR + Math.max(44 + S1 + BP + 12, SHc) + 10 : yct) - 10; /* a moment's card ends in the window (#636), the strip open */
       /* the narration ends above the hold button where the button would lie over it, or, where the room under the picture
          is short, stands at its left */
       { const over = !land && cl + cw > W - 96, tight = over && vh - yct < 330; ycard.style.setProperty('--ctop', yct + 'px'); ycard.style.setProperty('--yw', (tight ? cw - 84 : cw) + 'px'); ycard.style.setProperty('--yb', (over && !tight ? 92 : 8) + 'px'); }
@@ -352,7 +355,7 @@ export function createHold(host, ctx = {}) {
     else Yr.wallPush *= Math.pow(.02, dt);
     S.press += ((S.holding && S.d < .6 ? 1 : 0) - S.press) * Math.min(1, dt * 12);
     /* Moore's law rises, and the square eases back to make room */
-    { const to = rvWant(); if (rv !== to) { rv = reduce() || Math.abs(to - rv) < .004 ? to : rv + (to - rv) * Math.min(1, dt * 4.5); layYears(); onScroll(); } }
+    { const to = rvWant(); if (rv !== to) { stage.style.transition = BP ? 'none' : ''; rv = reduce() || Math.abs(to - rv) < .004 ? to : rv + (to - rv) * Math.min(1, dt * 4.5); layYears(); onScroll(); if (rv === to) stage.style.transition = ''; } }
     /* the hold button's ring: how far through the fifty years the hold has come */
     if (yrs) holdBox.style.setProperty('--pr', (S.d / DWALL).toFixed(4));
     root.classList.toggle('at0', yrs && ((S.d < .5 && S.press < .5) || !!lands)); root.classList.toggle('fresh', S.cq.maxD < .9 && !lands);

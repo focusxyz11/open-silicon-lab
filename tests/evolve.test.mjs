@@ -101,3 +101,33 @@ test('NAND only: a half adder from NAND gates alone, within 1000 generations for
   ROW(w.job, w.r.code); console.log('nand: seed ' + w.seed + ', ' + w.gen + ' generations, ' + w.r.gates + ' gates');
   assert.equal(EV.step(EV.start('half', { seed: 1, gates: 'all' }), 0).challenges.nand, false);
 });
+
+/* the timing budget: the depth of a circuit, and evolution under a budget of gate delays */
+test('depth counts the longest chain of used gates, one delay each (NOT too); unused gates do not count', () => {
+  const T = target(P('half'));
+  /* sum = a ^ b (1), carry = a & b (1); a long unused chain beside them */
+  const flat = { nodes: [{ t: 'XOR', a: 0, b: 1 }, { t: 'AND', a: 0, b: 1 }, { t: 'NOT', a: 2, b: 0 }, { t: 'NOT', a: 4, b: 0 }, { t: 'NOT', a: 5, b: 0 }], outs: [2, 3] };
+  assert.equal(EV.depth(T, flat), 1);
+  /* sum through two NOTs: 3 delays; carry = NOT(NAND(a, b)): 2 */
+  const deep = { nodes: [{ t: 'XOR', a: 0, b: 1 }, { t: 'NOT', a: 2, b: 2 }, { t: 'NOT', a: 3, b: 3 }, { t: 'NAND', a: 0, b: 1 }, { t: 'NOT', a: 5, b: 0 }], outs: [4, 6] };
+  assert.equal(EV.depth(T, deep), 3);
+  /* an output wired straight to an input has no delay */
+  assert.equal(EV.depth(T, { nodes: [{ t: 'AND', a: 0, b: 1 }], outs: [0, 1] }), 0);
+  const f = fitness(T, deep), fb = fitness(T, deep, 2);
+  assert.equal(f.depth, 3); assert.equal(f.score, f.correct * 1000 - f.size, 'without a budget, the order is as before');
+  assert.equal(fb.over, 1); assert.ok(fitness(T, flat, 2).score > fb.score, 'within the budget ranks above over it');
+});
+
+test('the timing budget is off or 2 to 8, and a seeded full adder under 3 delays meets the fast check', () => {
+  assert.equal(EV.start('full').depth, null);
+  assert.equal(EV.start('full', { depth: 1 }).depth, 2); assert.equal(EV.start('full', { depth: 99 }).depth, 8);
+  assert.equal(EV.step(EV.start('vote'), 0).budget, null);
+  const s = EV.start('full', { seed: 9, depth: 3 }); let r = EV.step(s, 0);
+  while (!r.challenges.fast && r.gen < 2000) r = EV.step(s, 100);
+  assert.ok(r.challenges.fast, 'fast within 2000 generations (got depth ' + r.depth + ', solved ' + r.solved + ')');
+  assert.ok(r.solved && r.depth <= 3 && r.budget === 3);
+  ROW(EV.jobOf('full'), r.code);
+  /* the check reads the circuit, never the dial: the same circuit counts with the budget off */
+  assert.ok(EV.CHALLENGES.fast.check({ ...r, budget: null }));
+  assert.ok(!EV.CHALLENGES.fast.check({ ...r, depth: 4 }));
+});

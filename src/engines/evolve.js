@@ -12,9 +12,16 @@
    least as good (a "1 + 4" strategy). Every signal is evaluated for all input patterns at once, one bit per pattern.
    Fitness: first the number of correct output bits, then fewer gates.
 
+   The timing budget (optional, 2 to 8 gate delays): a circuit's depth is the longest chain of gates its outputs use,
+   from an input to an output, each gate one delay (NOT too: a simple model where every gate costs the same, so the
+   count is the one a person can do by eye). With a budget, fitness is correct bits first, then the levels over the
+   budget (fewer is better), then fewer gates; without one, nothing changes. Speed and size pull apart: a fast
+   circuit often needs more gates side by side.
+
    The player: s = start('vote', { seed, gates: 'all', room: 30 }); r = step(s, 500) gives the generation, the best
    circuit as tiny-chip code, the correct answers out of the total, the gates used and a check for each challenge
-   ('beat': a majority voter with fewer cells than the person's; 'nand': a half adder from NAND gates alone, counted). */
+   ('beat': a majority voter with fewer cells than the person's; 'nand': a half adder from NAND gates alone, counted;
+   'fast': a full adder within 3 gate delays). start(job, { depth: 3 }) evolves under a timing budget. */
 import TC from './tinychip.js';
 
 export const GATES = ['AND', 'OR', 'XOR', 'NAND', 'NOR', 'NOT'];
@@ -56,11 +63,22 @@ export function run(T, G) {
 }
 const pop = x => { x = x - ((x >>> 1) & 0x55555555); x = (x & 0x33333333) + ((x >>> 2) & 0x33333333); return (((x + (x >>> 4)) & 0x0f0f0f0f) * 0x01010101) >>> 24; };
 
-export function fitness(T, G) {
+/* The depth: the longest chain of gates from an input to an output, among the gates the outputs use (one delay each). */
+export function depth(T, G) {
+  const I = T.ins.length, on = active(T, G), lv = new Int32Array(I + G.nodes.length);
+  G.nodes.forEach((nd, k) => { if (on[k]) lv[I + k] = 1 + (nd.t === 'NOT' ? lv[nd.a] : Math.max(lv[nd.a], lv[nd.b])); });
+  return G.outs.reduce((m, o) => Math.max(m, lv[o]), 0);
+}
+
+/* budget: null (none) or a number of gate delays; over it, each extra level ranks below one more correct bit and
+   above any number of gates. */
+export function fitness(T, G, budget = null) {
   const got = run(T, G); let correct = 0;
   got.forEach((x, k) => { correct += pop((~(x ^ T.want[k])) & T.mask); });
-  const size = active(T, G).reduce((s, x) => s + x, 0);
-  return { correct, size, solved: correct === T.bits, score: correct * 1000 - size };
+  const size = active(T, G).reduce((s, x) => s + x, 0), d = depth(T, G);
+  if (budget == null) return { correct, size, depth: d, solved: correct === T.bits, score: correct * 1000 - size };
+  const over = Math.max(0, d - budget);
+  return { correct, size, depth: d, over, solved: correct === T.bits, score: correct * 100000 - over * 1000 - size };
 }
 
 export function mutate(T, G, r, { rate = 0.06, gates = GATES } = {}) {
@@ -77,17 +95,17 @@ export function mutate(T, G, r, { rate = 0.06, gates = GATES } = {}) {
 }
 
 /* An evolution you can step: evo.step(generations) advances it; evo.best and evo.history show progress. */
-export function evolution(proj, { seed = 1, nodes = 24, gates = GATES, rate = 0.06, lambda = 4 } = {}) {
+export function evolution(proj, { seed = 1, nodes = 24, gates = GATES, rate = 0.06, lambda = 4, depth: budget = null } = {}) {
   const T = target(proj); if (!T) return null;
   const r = rng(seed);
-  let best = randomGenome(T, { nodes, gates }, r), bf = fitness(T, best), gen = 0, solvedAt = null;
+  let best = randomGenome(T, { nodes, gates }, r), bf = fitness(T, best, budget), gen = 0, solvedAt = null;
   const history = [[0, bf.correct, bf.size]];
   return {
     T, get best() { return best; }, get fit() { return bf; }, get gen() { return gen; }, get solvedAt() { return solvedAt; }, history,
     step(n = 1) {
       for (let s = 0; s < n; s++) {
         gen++; let cb = null, cf = null;
-        for (let k = 0; k < lambda; k++) { const c = mutate(T, best, r, { rate, gates }), f = fitness(T, c); if (!cf || f.score >= cf.score) { cb = c; cf = f; } }
+        for (let k = 0; k < lambda; k++) { const c = mutate(T, best, r, { rate, gates }), f = fitness(T, c, budget); if (!cf || f.score >= cf.score) { cb = c; cf = f; } }
         if (cf.score >= bf.score) { best = cb; bf = cf; }
         if (bf.solved && solvedAt === null) solvedAt = gen;
         if (gen % 50 === 0 || (bf.solved && solvedAt === gen)) history.push([gen, bf.correct, bf.size]);
@@ -143,17 +161,22 @@ export const ROOM = { min: 8, max: 60, default: 30 };
    gates only, and reports how many it needed. */
 export const CHALLENGES = {
   beat: { job: 'vote', gates: 'all', check: r => r.solved && r.cells !== null && r.cells < jobOf('vote').human },
-  nand: { job: 'half', gates: 'nand', check: r => r.solved && r.gates > 0 }
+  nand: { job: 'half', gates: 'nand', check: r => r.solved && r.gates > 0 },
+  fast: { job: 'full', gates: 'all', check: r => r.solved && r.depth != null && r.depth <= 3 }
 };
 
+/* The timing budget: off (null) or 2 to 8 gate delays. */
+export const DEPTH = { min: 2, max: 8 };
+export const budgetOf = d => (d == null || d === '' || !Number.isFinite(+d) ? null : Math.max(DEPTH.min, Math.min(DEPTH.max, Math.round(+d))));
 
-/* Begin a seeded evolution. job: an id of JOBS (or a job); options: seed, gates (a key of GATE_SETS), room. */
-export function start(job, { seed = 1, gates = 'all', room = ROOM.default } = {}) {
+
+/* Begin a seeded evolution. job: an id of JOBS (or a job); options: seed, gates (a key of GATE_SETS), room, depth (a timing budget). */
+export function start(job, { seed = 1, gates = 'all', room = ROOM.default, depth: budget = null } = {}) {
   const J = typeof job === 'string' ? jobOf(job) : job;
   if (!J) return null;
   const kit = GATE_SETS[gates] || GATE_SETS.all, nodes = Math.max(ROOM.min, Math.min(ROOM.max, room | 0));
-  const E = evolution(J.proj, { seed, nodes, gates: kit });
-  return { job: J.id, gates: GATE_SETS[gates] ? gates : 'all', room: nodes, seed, E, cache: null };
+  const b = budgetOf(budget), E = evolution(J.proj, { seed, nodes, gates: kit, depth: b });
+  return { job: J.id, gates: GATE_SETS[gates] ? gates : 'all', room: nodes, seed, depth: b, E, cache: null };
 }
 
 /* Advance n generations (n = 0 just reads). Reports what a player shows. cells: the synthesized size, once solved. */
@@ -165,7 +188,7 @@ export function step(state, n = 1) {
     if (!state.cache || state.cache.code !== code) state.cache = { code, cells: measure(J.proj, code)?.cells ?? null };
     cells = state.cache.cells;
   }
-  const r = { gen: E.gen, code, correct: f.correct, total: E.T.bits, gates: f.size, solved: f.solved, solvedAt: E.solvedAt, cells, human: J.human, challenges: {} };
+  const r = { gen: E.gen, code, correct: f.correct, total: E.T.bits, gates: f.size, solved: f.solved, solvedAt: E.solvedAt, cells, human: J.human, depth: f.depth, budget: state.depth ?? null, challenges: {} };
   for (const [id, c] of Object.entries(CHALLENGES)) r.challenges[id] = c.job === state.job && c.gates === state.gates && c.check(r);
   return r;
 }

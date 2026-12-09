@@ -1,9 +1,14 @@
 /* The lab evolve's own styles (src/data/labs/evolve.js, css: true), loaded when one of its challenges is played (src/core/styles.js). */
 /* ---- Evolve a circuit (src/v2/play.js evolve) ---- */
-.evread { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 10px 0 6px; }
-.evread > span { display: grid; gap: 1px; padding: 6px 8px; border-radius: 10px; border: 1px solid var(--line); }
+.evread { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 10px 0 6px; }
+.evread > span { display: grid; gap: 1px; padding: 6px 8px; border-radius: 10px; border: 1px solid var(--line); min-width: 0; align-content: start; }
 .evread b { font-size: 15px; }
  .evread b.good { color: var(--good); }
+ .evread b.over { color: var(--warm); }
+.evdepth .chipb { min-width: 34px; justify-content: center; }
+/* on the stage, the five numbers in one row; on a phone, two rows */
+main.stage .f2stage .evread.evread[data-f2="goal"] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (max-width: 480px) { .evread { grid-template-columns: repeat(3, 1fr); } }
 .evbar { margin: 0 0 4px; }
  .evbar > span { background: var(--good); transition: width .2s; }
 .imread > span { display: grid; gap: 1px; padding: 6px 8px; border-radius: 10px; border: 1px solid var(--line); align-content: start; min-width: 0; }
