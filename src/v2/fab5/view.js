@@ -237,10 +237,9 @@ INT.looks = (r, S, V, V0) => {
   g += tx(20, 50, W('in.w.p.' + V.print), 'lvl acc') + (V.prints > 1 ? tx(20, Ly(404), t('fab.lv.in.w.split', { k: rough(V.prints) }), 'lvl mut') : '');
   g += '<g transform="translate(500 40)">' + travelGlyph(V) + '</g>';
   g += tx(500, 50, W('in.w.t.' + V.travel), 'lvl acc') + tx(500, 230, V.travel === 'lot' ? t('fab.lv.in.w.lotN', { n: n(V.lot) }) : W('in.w.tk.' + V.travel), 'lvl mut f5foot');
-  /* today's line, small, beside yours */
-  g += rect(496, 290, 296, 150, 'f5todaybox', 10) + tx(508, 312, W(same ? 'in.w.isToday' : 'in.w.today'), 'lvl f5today');
-  if (!same) g += '<g class="f5ghost" transform="translate(506 322) scale(0.27)">' + printGlyph(V0) + '</g><g class="f5ghost" transform="translate(640 300) scale(0.5)">' + travelGlyph(V0) + '</g>' +
-    tx(508, 432, t('fab.lv.in.w.todayK', { p: W('print.' + V0.print), l: n(V0.lot) }), 'lvl mut f5foot');
+  /* today's line, small and faded, beside yours: part of the picture, its name its one label (its choices in its title) */
+  g += tx(500, 312, W(same ? 'in.w.isToday' : 'in.w.today'), 'lvl f5today');
+  if (!same) g += '<g class="f5ghost"><title>' + esc(t('fab.lv.in.w.todayK', { p: W('print.' + V0.print), l: n(V0.lot) })) + '</title><g transform="translate(496 322) scale(0.27)">' + printGlyph(V0) + '</g><g transform="translate(630 300) scale(0.5)">' + travelGlyph(V0) + '</g></g>';
   return svg(g + tx(20, 456, W('in.larger'), 'lvl mut f5foot'), t('fab.lv.in.w.alt', { p: W('in.w.p.' + V.print), t: W('in.w.t.' + V.travel) }));
 };
 
@@ -296,11 +295,13 @@ function yearOf(E) {
    good die costs against today's line as the line fills, past where a layer takes more than a day and a half */
 /* a wafer of another size (#1210): its dies counted on it (chip.js diesGrid), drawn at the same size as 300 mm's, with
    how many fit and what share no speck is counted to hit (its yield, as the die model reads it) */
+/* a wafer's name in a sentence: the button's, but the half-inch one without its cleanroom */
+const waferWord = id => W(id === 'half' ? 'wafern.half' : 'wafer.' + id);
 function waferOf(E, cx, cy, R) {
   const mm = WAFERS[E.wafer].mm, k = R / (mm / 2), ds = diesGrid(SIDES[E.size], mm);
   let g = '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" class="f5waf' + (WAFERS[E.wafer].open ? ' open' : '') + '"/>';
   ds.forEach(d => { g += rect(cx + d[0] * k, cy + d[1] * k, d[2] * k, d[2] * k, 'f5good'); });
-  return g + tx(cx, cy + R + 30, t(ds.length > 1 ? 'fab.lv.en.diesOn' : ds.length ? 'fab.lv.en.diesOn1' : 'fab.lv.en.diesNone', { n: n(ds.length), w: W('wafern.' + E.wafer), y: pctOf(E.die.yield) }), 'lvl', MID);
+  return g + tx(cx, cy + R + 30, t(ds.length > 1 ? 'fab.lv.en.diesOn' : ds.length ? 'fab.lv.en.diesOn1' : 'fab.lv.en.diesNone', { n: n(ds.length), w: waferWord(E.wafer), y: pctOf(E.die.yield) }), 'lvl', MID);
 }
 ENG.set = (E) => { const cx = 190, cy = 225, R = 165, k = R / WAFER.R, ds = chipDies(E.size), hit = chipHits(E.size, CHIP0.gen);
   if (E.wafer !== WAY0.wafer) return svg(waferOf(E, cx, cy, R) + splitGlyph(E.split) + dieCostOf(E), W('en.dieAlt'));
@@ -553,7 +554,7 @@ export function createFab5(el) {
     /* the challenge is for today's tools: a way of printing no line runs yet (its price a guess) is judged by the climb,
        never credited here */
     if (at.level === 'engineering' && (!REAL[S.print] || S.wafer !== WAY0.wafer)) { const E = eng();
-      return '<div class="lvch"><p class="kicker">' + esc(W('chK')) + '</p><p class="lvcht">' + esc(W('en.chT')) + '</p><p class="small">' + esc(REAL[S.print] ? t('fab.lv.en.chWafer', { w: W('wafern.' + S.wafer) }) : t('fab.lv.en.chNew', { p: W('print.' + S.print) })) +
+      return '<div class="lvch"><p class="kicker">' + esc(W('chK')) + '</p><p class="lvcht">' + esc(W('en.chT')) + '</p><p class="small">' + esc(REAL[S.print] ? t('fab.lv.en.chWafer', { w: waferWord(S.wafer) }) : t('fab.lv.en.chNew', { p: W('print.' + S.print) })) +
         ' ' + esc(t('fab.lv.en.chTries', { n: fTries(E.turn.tries), n0: fTries(E.turn0.tries) })) + '</p></div>'; }
     if (at.level === 'engineering') { const E = eng(), s = E.sum, d = E.die, ok = toolsPass(s, d, E.bar), slow = !(s.daysPerLayer <= DAYS_LIMIT), g = W('g.' + E.binds);
       if (ok && (bests[E.layers] == null || d.ratio < bests[E.layers] - 1e-9)) bests[E.layers] = d.ratio;

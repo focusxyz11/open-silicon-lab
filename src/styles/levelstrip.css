@@ -266,7 +266,6 @@ rect.f5y.f5fade { opacity: .35; }
 .f5disc { fill: color-mix(in srgb, var(--ink) 20%, transparent); stroke: var(--ink); stroke-width: 1.2; }
 .f5disc.on { fill: var(--accent); stroke: var(--accent); }
 .f5shuttle { fill: color-mix(in srgb, var(--panel-solid) 85%, transparent); stroke: var(--accent); stroke-width: 2; }
-.f5todaybox { fill: none; stroke: var(--line); stroke-width: 1; stroke-dasharray: 4 4; }
 .f5ghost { opacity: .55; }
 /* the field at Ensemble (#1222): each place by its evidence, a claim dashed and hollow, never like a measurement (#706) */
 .f5corner { fill: color-mix(in srgb, var(--good) 10%, transparent); stroke: var(--good); stroke-width: 1; stroke-dasharray: 4 4; }
