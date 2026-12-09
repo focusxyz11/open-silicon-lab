@@ -422,7 +422,8 @@ export function submitMachine({ need, plan, words, author, kind, ai, about } = {
 /* ---- Invent a transistor (#612, src/engines/switch.js): a switch tried as the lab tries it (its short word, or its
    material, shape and way of switching, an invented material's dials), the engine's answer against today's silicon
    fin and the 60 mV line, the lab's four goals, and every attempt the ledger keeps (switchAttemptsAt: points on the
-   60 mV front, people's and agents' told apart, never ranked by anyone). With kind given, the attempt also comes back as
+   60 mV front, weighed on the engine's four counts, SW.FRONT_AXES, #1194; people's and agents' told apart, never ranked
+   by anyone). With kind given, the attempt also comes back as
    a try entry for a person to send, like every proposal ---- */
 const swDial = o => (o && typeof o === 'object' && !Array.isArray(o) ? Object.fromEntries(['eg', 'me', 'mh', 'dit'].filter(k => typeof o[k] === 'number').map(k => [k, o[k]])) : undefined);
 export function trySwitch(a = {}) {
@@ -430,7 +431,8 @@ export function trySwitch(a = {}) {
   if (typeof x.sw === 'string' && SW.specKey(spec) !== x.sw) return { ok: false, reason: t('ledger.no.sw'), materials: SW.MATERIAL_IDS.concat(['own']), shapes: SW.SHAPE_IDS, ways: SW.MECH_IDS };
   const key = SW.specKey(spec), r = SW.switchOf(spec), L = switchAttemptsAt(settled());
   const out = { sw: key, switch: switchFacts(r), clean: r.clean, goals: Object.fromEntries(SW.GOALS.map(k => [k, r.goals[k]])), line60: sig(SW.swingLimit()), silicon: switchFacts(SW.SILICON),
-    attempts: L.map(e => ({ id: e.id, by: e.by, made: e.made, agent: e.agent, words: e.words, sw: e.sw, swing: e.x, energy: e.y, guess: e.guess, state: e.state })), how: t('api.switch.how'), note: t('api.untrusted') };
+    front: { axes: SW.FRONT_AXES.map(([axis, better]) => ({ axis, better })), ready: SW.READY, yours: SW.pointOf(switchFacts(r)) },
+    attempts: L.map(e => ({ id: e.id, by: e.by, made: e.made, agent: e.agent, words: e.words, sw: e.sw, swing: e.x, energy: e.y, speed: e.speed, ready: e.ready, guess: e.guess, state: e.state })), how: t('api.switch.how'), note: t('api.untrusted') };
   if (x.kind == null) return out;
   const bad = whoOk(x.kind, x.ai); if (bad) return Object.assign(out, { ok: false, reason: bad });
   return entryOut(draftE({ kind: 'try', sw: key, by: x.author || t('api.anon'), made: x.kind, ai: x.ai || '', words: x.words || '', about: x.about || null }, txt(x.author) + ' switch'), out);

@@ -738,3 +738,12 @@ well yet and asked for both its design and its freedom to evolve for the next ge
 - **What real fabs look like is the next design work** (owner, 9 December 2026), at *Exact*: the real bay, its tools
   and the way wafers ride between them, from sources, in the island's 3D fab, waiting for the look of someone who works
   in a fab. The tasks and further design live in the open issues.
+
+## Dec 9, 2026: the switch front weighs a trade-off
+
+- **The switch front weighs a trade-off, four counts** (#1194, from the weekly AI-alone test; settled with the
+  recommended option, 9 December 2026, which can be changed): an AI with only the port beat the two-count front (swing
+  and energy) by switching to tunnelling, at under 1% of silicon's speed. A switch is now judged on its swing, energy,
+  speed and how sure it is to be made (`FRONT_AXES` in `src/engines/switch.js`), and is on the front while no other is as
+  good on all four and better on one. No switch the engine knows wins on all four, so which point to build on is a
+  person's judgment. The attempts kept before replay with the states they had.

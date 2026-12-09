@@ -228,6 +228,24 @@ export function won(seen) {
   return GOALS.every(k => got[k]);
 }
 
+/* ---- the front: which switch is better is a trade-off the engine judges, never one number (#612, #1194) ----
+   Switches are compared on four counts: the swing (lower is better), the energy against silicon (lower), the speed
+   against silicon (higher), and how sure it is that it can be made (READY, higher: in products 2, shown in a lab 1, a
+   material of your own nobody has made 0). One beats another when it is no worse on all four and better on one.
+   Tunnelling buys a steep swing and little energy with speed (si/gaa/tunnel: under 1% of silicon's); a ferroelectric
+   gate keeps the speed for a smaller gain (si/gaa/nc); a material of your own buys speed with certainty. No switch the
+   engine knows wins on all four, so which point of the front to build on is a person's judgment, for a need the
+   engine does not weigh (an AI alone beat the earlier two-count front by switching the way to tunnel, #1194). Counted
+   on a switch (switchOf) or on what a ledger entry keeps of it (switchFacts in src/engines/ledger.js): both carry
+   swing, energy, speed, own and status. */
+export const READY = { product: 2, lab: 1, guess: 0 };
+export const FRONT_AXES = [['swing', 'lower'], ['energy', 'lower'], ['speed', 'higher'], ['ready', 'higher']];
+export const pointOf = r => ({ swing: r.swing, energy: r.energy, speed: r.speed, ready: r.own ? READY.guess : READY[r.status] ?? READY.guess });
+const ahead = (d, a, b) => (d === 'lower' ? a < b : a > b);
+/* a beats b: no worse on every count and better on one (a and b points, pointOf) */
+export const beats = (a, b) => FRONT_AXES.every(([k, d]) => !ahead(d, b[k], a[k])) && FRONT_AXES.some(([k, d]) => ahead(d, a[k], b[k]));
+export const samePoint = (a, b) => FRONT_AXES.every(([k]) => a[k] === b[k]);
+
 /* ---- the switching curve: log10 of the current (amps per micrometre of width) against the gate's voltage ----
    A silicon fin carries about 1 mA per micrometre when on; a switch's on-current is that times its own against
    silicon's. The nominal copy's threshold sits at vt; shift moves it (in mV) to draw the spread of the copies. */
