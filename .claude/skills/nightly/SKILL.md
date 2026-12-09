@@ -71,7 +71,7 @@ After each train merges, read the issues again: merging closed some, so others a
 **Read the open issues again at 6:30 AM** (and before closing the night): the AI jobs file issues during the night (the check after deploy files one after each train's deploy). A ready one found then extends the night, as the times allow. An issue from the check after deploy is checked first on current `main` with the page settled (the 3D island can take 20 s on a slow machine); a false alarm is pinned by a smoke check and closed by its PR, never by hand.
 
 ## Phase 4: close the night
-- One small PR updating `docs/STATUS.md`, merged when green.
+- One small PR updating `docs/STATUS.md`, merged when green. STATUS says only where things stand and what is still open: the night's own story (trains, issues closed, what it filed) goes to `docs/FINISHED.md` (*The nights*, one subsection a night), *For the owner* keeps only what still waits for the owner, and an item answered, built or settled leaves it the same night. Keep STATUS under 35 KB (the owner, 8 December 2026: avoid complexity and conflict).
 - Check `main` is green (else Phase 0).
 - Remove the worktrees.
 

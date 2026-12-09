@@ -19,7 +19,7 @@ the design state, the scale and the question whenever it can.
 The code shows the same thing. *Where you are* is said five ways, each added when its view was built: the loop's stages
 in the bar, places on the island, faces on the stack, steps in the studio and on the line, and years on Hold.
 `docs/WAYS-IN.md` measures the cost: the same *Design* button lands on five kinds of place, depending on where you stand.
-The documents also name three spines: the loop (`WORLD.md`), the path (`PATH.md`) and the core questions (thirteen until 28 November, fifteen until 30 November, sixteen since).
+The documents also name three spines: the loop (`WORLD.md`), the path (`PATH.md`) and the core questions (thirteen until 28 November, fifteen until 30 November, sixteen until 3 December, seventeen since).
 
 Most parts of a system already exist: one record of your chip (`CHIP.md`), *along keeps the level*, the four marks of
 how true (`SYSTEM.md` §4b), the lenses (`QUESTIONS.md`), the carry and its conditions (`PATH.md`, `RISES`). What was
@@ -191,7 +191,7 @@ understanding gives up precision, a precise simulation cannot also be the cleare
 many things in one view. The fab and the island are the example: a fab view that tries to be a real factory, an
 explanation of how chips are made and a calculation of yield at once fails every goal; people who work in a fab would
 call it bad design, and a newcomer still cannot see the principle. The answer took four rounds of prototype
-(`docs/prototypes/876/`, `docs/reviews/thread-audit-2026-12.md`, *Levels*). What it came to:
+(`docs/prototypes/876/` on the branch `claude/proto-876`, `docs/reviews/thread-audit-2026-12.md`, *Levels*). What it came to:
 
 **What a level is for** (the owner, 3 December 2026, night: "it depends on the situation, but in most cases" the
 second). Mostly, **a level is a judge an idea climbs**, in order: *Principle* (does physics allow it?), *Intuition*
@@ -202,7 +202,7 @@ subject but **the bar** at every step, already cleared. A new idea with no real 
 the empty step is where the frontier is: an open job, never a hole to fill. **By situation, a level is a view of a
 known thing:** when the visitor wants to understand rather than make (show me how it works, why it must be so), and
 when a step stops an idea (failed at *Principle*: here is why the hill cannot be steeper). The views below serve both;
-the order is challenge first, explanation when you need it. The transistor prototype (`docs/prototypes/876/grid/`)
+the order is challenge first, explanation when you need it. The transistor prototype (`docs/prototypes/876/grid/` on the branch `claude/proto-876`)
 built the second reading; its next round makes your switch climb, with the transistor as the bar.
 
 **Every level is complete.** Each level holds the same five **parts** of the thing it shows:
@@ -524,8 +524,8 @@ judgment no test settles, while AI computes and tests. The first two are told (t
 becoming a path: **your turn is read from your machine** (`turnOf`, written as `RISES` writes conditions, #850), and
 **every turn opens on a working default**, so anyone can start at any turn, as Nand to Tetris's built-in chips let a
 learner skip a project. The thread is drawn as a line on the bar where the chip-life steps were (prototype first, #852,
-after #806); the loop's stages stay as the chip's faces, as designed, as made, as used, reached by *along* (the proposed
-answer to #807). The Map marks your turn (#854). The structure checked against it: `docs/reviews/thread-audit-2026-12.md`.
+after #806); the loop's stages stay as the chip's faces, as designed, as made, as used, reached by *along* (the owner's
+answer to #807, which closed on 8 December 2026). The Map marks your turn (#854). The structure checked against it: `docs/reviews/thread-audit-2026-12.md`.
 **The kernel test** (#851): every lab and challenge names the turn it plays, the rung of your stack its level stands on,
 or a lens that rises on your stack; one that names none is a perspective (`src/data/perspectives.js`, a list that may
 only shrink; `docs/LABS.md`, `tests/kernel.test.mjs`). Machines' needs are challenges at `niche` (#853).
@@ -569,7 +569,7 @@ your trail and *more here* on cells you have not finished, like a ship's log in 
 proposal's compass in the bar, which would have been a small window again (Fable's review).
 Built (#578): `src/v2/glue/pages.js` and `src/styles/pages.css`; the bar's *Map* opens it at `#/log/from/<address>`, and
 the bar's stages named where *along* lands (`previewOf` in `src/engines/focus.js`) until the six steps left the bar on
-3 December 2026 (#806); `previewOf` stays, its words waiting in `src/data/waiting-words.json` for the loop's new form (#807).
+3 December 2026 (#806); `previewOf` stays, its words waiting in `src/data/waiting-words.json` (#807 closed on 8 December 2026: the loop is the chip's three faces, so `previewOf`'s words wait for a face to need them).
 **Your turn on the Map** (#854): your machine stands on the Map as Hold's square, in the cell of the turn `turnOf` reads
 from your machine (your stack as kept, its grown architecture as `{ grown }`, the ledger's attempts; before Hold's wall,
 no stack: a stack kept, a wall tried or moved, or your stack visited says you are past it). The square sits where that
@@ -634,7 +634,7 @@ it: open `docs/prototypes/one-world/index.html` with `?words=0`.
 `main` after that night's builds (#615, #616, #632, #634, #635, #636). That is what the live site shows after its next
 deploy. The live site did not have those builds yet. The real page has no `?words=0` (only the prototype does), so the
 hints were turned off and, for one pass, every word was made transparent. Walked at 1280 px by night and by day and at
-390 px by day and by night, with the real web fonts. The screenshots are in `docs/shots/617/`.
+390 px by day and by night, with the real web fonts. The screenshots were in `docs/shots/617/` (on the branch `claude/archive-2026-12`, `docs/ARCHIVE.md`).
 
 1. **Lands** (`#/`, `first-minute-1280-night-01`). The square, the count at 336 billion, the hold button. No words are
    needed to see what to press.

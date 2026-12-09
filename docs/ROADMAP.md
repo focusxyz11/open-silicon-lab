@@ -8,41 +8,33 @@ A new form, not a format: not a course, a wiki or a game. Innovation is the cent
 
 ## First: the next generation of computer architecture
 
-The thread through the one world (1 December 2026, #689): **can a new kind of computer be born?** Invent it (your stack), make and check it (the fab, the Reality Port), and see whether it survives (the world, #731), with many people and agents exploring it together (the open port, #730).
+The highest priority (labelled `priority`). The thread through the one world: **can a new kind of computer be born?**
+Invent it (your stack), make and check it (the fab, the Reality Port), and see whether it survives (the world, #731),
+with many people and agents exploring it together (the open port). Its homes are *Machines from shared blocks*
+([MACHINES.md](MACHINES.md)) and *Your stack* ([PATH.md](PATH.md)).
 
-The highest priority. Its home is *Machines from shared blocks* ([MACHINES.md](MACHINES.md)): no standard computer, a machine of shared blocks for each need, each block software, a circuit, liquid hardware or new matter, an agent that assembles and a person who decides. Tasks, labelled `priority`:
+**The first flagship: One task, many machines** (the owner, 8 December 2026, answering #1187; [SPECS.md](SPECS.md)).
+Three machines climb one ladder on the event spec (#667), today's computer the bar at every step: does physics allow
+it (Principle), can you see how (Intuition), does it beat today (Engineering, the head-to-head, one benchmark for all),
+does a real tool agree (Exact), does it survive many over years (Ensemble). One machine runs on its own mechanism, not
+on multipliers of today's computer. A machine with no real tool yet stops at Engineering, and that empty step is drawn
+as the frontier.
+- the third machine, compute in memory or p-bits, picked by evidence (#1200);
+- the three machines as rows of the grid (#1201);
+- each link of the carry states its unit and the range it holds in (#1199).
 
-- Machines becomes a place: the machine drawn as a live block diagram, its trade-offs as a front, a challenge per need (#320);
-- from gates to a computer: your programs run on the core made of your own slice, with its datapath drawn (#321);
-- the four new ways to compute still waiting, as labs and as matter for machines: spiking neurons and light (#322), reversible logic and dataflow (#323);
-- invent a transistor: a switch of your own against silicon and the 60 mV per tenfold line, carried up into machines (#329).
-- grow an architecture that does not exist yet: one recipe of 400, worse than today's computer at first, grown through attempts in many directions until it wins one need, then three (`src/engines/arch.js`); next, its attempts in the ledger and the open port, and the lattice of matter and layers as one map of many.
+**Also building now:** memory beside and on the chip as choices of your stack, with the placement curve and the link
+ladder (#1164 to #1167); the graveyard of machines and the dark silicon budget on existing views (#1159, #1160); your
+switch climbing the five judges in *Invent a transistor* (#876, decided 6 December).
 
-Parts acting together at every level (the owner, 2 December 2026; a proposal, open as #804): [TOGETHER.md](TOGETHER.md).
+**The rule while it is built:** nothing outside the grid. New work enters as a cell (a level × a part) of an existing
+row; a new row only for the flagship's machines. Which views fit no cell, and could move out, is the audit #1202.
 
-## With it: the path, the lab's spine
+## Next: the later flagships
 
-Decided on 26 November 2026 ([PATH.md](PATH.md)): build a thinking machine from physics up, and invent your own along the way. *Your stack* is the second core visual system after the dive, on seven rungs shared with the dive and the lattice (atom, switch, gate, block, chip, machine, mind); a recipe of *Grow an architecture* is a set of forks in it, so the next generation of architecture is the path seen from above. The prototype is `docs/prototypes/stack/`; the port, in small steps, is PATH.md's "Building it", as task issues.
-
-## Polishing the core
-
-One finished slice, so there is one great room to invite people into: is it true (an audit of every claim at the block and in Machines, #324), how true is each thing (one mark for an idea drawn, real numbers, computed, checked against real chips, #325), and the block level taken to the lab's standard, with the bar written down (#326).
-
-## Now: the core questions as the lab's spine
-
-The owner decided on 20 November that the whole site is restructured on the thirteen core questions ([QUESTIONS.md](QUESTIONS.md)): everything filed under them, met on the picture where it lives, one question at a time. The plan is [reviews/spine.md](reviews/spine.md), tasks #302 to #309:
-
-- every question filed under the core questions, with the questions from the field leading (#302);
-- marks on the picture open a lens, and the row of question names under Ask goes (#303);
-- lenses repaint the picture, starting with the block level's six (#304);
-- the eleven worlds become reading pages, opened from a lens, no longer a structure a visitor meets (#305);
-- labs for the thinnest questions: design it or search for it, the program nobody can judge, let the noise compute, a thousand that pass (#306 to #309).
-
-Before them, the foundation pass (#298 to #301), because the spine's tasks touch the files it splits: the first page loads no 3D, the shell is split by view, the words are split by area, and the documents say what is true.
-
-## Next: the core visual systems
-
-A few worlds drawn as strongly as the dive: each core question with a picture of its own that you move through and change, fed by the lenses' visual languages (the block level's six first, then the other seven, [reviews/spine.md](reviews/spine.md), "The design").
+From #1187 (still open there): **Matter to machine** (carry one real device result up the stack with its
+uncertainty), **Machine to new machine** (an unexpected result leads to a new hypothesis and a changed design), and
+innovation as feedback loops over time, which belongs to the *Ensemble* level. Each waits for the first flagship.
 
 ## Then: the community's open goal
 
@@ -73,4 +65,6 @@ The earlier site showed some things the chip world does not yet; their words wai
 - **The chip world** (November 2026): the island as a game round a chip's life, every place with Look, Do and Ask, the data centre, the phone and the car flown through, inside a chip layer by layer; the earlier site retired (branch `claude/before-retire-2026-11`).
 - **The structure** ([reviews/structure.md](reviews/structure.md), history): one grid, a chip's life across and scale down, two moves, one card; then the map as the first page (branch `claude/before-map-2026-11`).
 - **The framework of 15 November** ([framework/](framework/README.md), history): the lab as experiments sharing layers; its experiments and every-world-as-a-document are built (`#/read`, `#/w/<id>`; the worlds' own index went in #305, each world now a reading page opened from a lens).
-- **The lenses and the new frame** (from 20 November): the thirteen core questions as lenses under Ask (branch `claude/before-lenses-2026-11`), and one frame worn in three modes, Look, Do and Read (#271; branch `claude/before-frame2-2026-11`).
+- **The lenses and the new frame** (from 20 November): the thirteen core questions as lenses under Ask (branch `claude/before-lenses-2026-11`), and one frame worn in three modes, Look, Do and Read (#271; branch `claude/before-frame2-2026-11`); the questions as the spine (#302 to #309; the plan archived, [ARCHIVE.md](ARCHIVE.md)), seventeen since 3 December.
+- **The path and one world** (26 to 28 November): *Your stack* as the spine on seven rungs ([PATH.md](PATH.md)), one shared `focus` and one design system ([ONE-WORLD.md](ONE-WORLD.md)).
+- **Levels and the thread** (3 to 8 December): the levels × parts grid, a level as a judge an idea climbs (ONE-WORLD §4), the main thread of seven turns on the bar (§5), parts acting together as the *Ensemble* level ([TOGETHER.md](TOGETHER.md)), and the chip's life as its three faces (#807 closed).

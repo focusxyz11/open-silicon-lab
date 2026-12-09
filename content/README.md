@@ -1,7 +1,7 @@
 # The lab, written from first principles
 
 > **Written under the earlier eleven questions.** This folder was written as eleven worlds, each with its own visual system. The lab is being refiled under the seventeen core
-> questions ([docs/QUESTIONS.md](../docs/QUESTIONS.md), the plan in [docs/reviews/spine.md](../docs/reviews/spine.md)):
+> questions ([docs/QUESTIONS.md](../docs/QUESTIONS.md), the plan in `docs/reviews/spine.md`, archived: [docs/ARCHIVE.md](../docs/ARCHIVE.md)):
 > every question here is filed under the core questions (#302), and the eleven worlds become reading pages opened from a
 > lens, no longer a structure a visitor meets (#305). The documents are kept as they were written, as the source the lab draws on.
 

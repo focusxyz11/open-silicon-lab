@@ -39,7 +39,7 @@ anywhere else, and does it help them think better about where chips are going?
 - **Why it matters:** explains from the bottom why silicon has been so hard to replace, and what a replacement must beat.
 - **Builds on:** `physics`, `transistor`, the zoom's transistor level, the physics floor.
 - **Open questions:** a simple but honest device model; sourced material values. *(2 Nov 2026.)*
-- **Picked 22 November:** task #329, at the switch level, with the 60 mV per tenfold line as its open front and your switch going up into Machines. Prototype: `docs/reviews/ideas/transistor.html`.
+- **Picked 22 November:** task #329, at the switch level, with the 60 mV per tenfold line as its open front and your switch going up into Machines. Prototype: `docs/reviews/ideas/transistor.html` (on the branch `claude/archive-2026-12`, `docs/ARCHIVE.md`).
 
 ### 3. Invent the next machine
 - **First principle:** an idea wins when it fits the hardware of its time (the "hardware lottery": neural networks waited decades for GPUs), and moving data costs more than computing.
@@ -168,7 +168,7 @@ anywhere else, and does it help them think better about where chips are going?
 
 ### 21. Where two meet (picked)
 - **First principle:** the deepest questions sit where two concerns pull against each other.
-- **What a learner does:** holds two lenses at once and sees where they meet, drawn as a front, a fork or a chain. Prototype: `docs/reviews/spine/seams.html`. Picked 22 November: task #315.
+- **What a learner does:** holds two lenses at once and sees where they meet, drawn as a front, a fork or a chain. Prototype: `docs/reviews/spine/seams.html` (on the branch `claude/archive-2026-12`, `docs/ARCHIVE.md`). Picked 22 November: task #315.
 - **Builds on:** the lenses (#304), the pairs of core questions in `src/data/frame.js`. *(22 Nov 2026.)*
 
 ### 22. A chip that lives in your time
@@ -180,12 +180,12 @@ anywhere else, and does it help them think better about where chips are going?
 
 ### 23. Hear the hidden world (picked)
 - **First principle:** a sense is a mapping a person learns to use without thinking.
-- **What a learner does:** listens to a level slowed until it can be heard, and trains their ear in a test that hides the picture. Prototype: `docs/reviews/senses/hear.html`. Picked 22 November: task #316 (behind `?listen=1`), then #317.
+- **What a learner does:** listens to a level slowed until it can be heard, and trains their ear in a test that hides the picture. Prototype: `docs/reviews/senses/hear.html` (on the branch `claude/archive-2026-12`, `docs/ARCHIVE.md`). Picked 22 November: task #316 (behind `?listen=1`), then #317.
 - **Builds on:** `src/engines/bits.js`, `budget.js`, `errors.js`, `clockpower.js`. *(22 Nov 2026.)*
 
 ### 24. Agents you can watch
 - **First principle:** a self-organizing system is believed when its activity can be seen.
-- **What a learner does:** watches the community ledger replayed on the island, every maker a moving mark (examples, programs, AI, people), sees where the record is thinnest glow, and can run a search agent (Rook) in the browser and send what it found. Prototype: `docs/reviews/ideas/agents.html`, built on the 21 real entries; a real run of Rook on 22 November broke *The agent's counter*, a break nobody has sent.
+- **What a learner does:** watches the community ledger replayed on the island, every maker a moving mark (examples, programs, AI, people), sees where the record is thinnest glow, and can run a search agent (Rook) in the browser and send what it found. Prototype: `docs/reviews/ideas/agents.html` (on the branch `claude/archive-2026-12`, `docs/ARCHIVE.md`), built on the 21 real entries; a real run of Rook on 22 November broke *The agent's counter*, a break nobody has sent.
 - **Builds on:** `src/engines/ledger.js` (`frontier`, `society`), `scripts/agent.mjs`, the Lab's inside as the record of the build.
 - **Open questions:** whether running Rook in a visitor's browser fits "the lab runs no AI"; weighting what changed the record over volume; the record is a replay, not live. *(22 Nov 2026.)*
 

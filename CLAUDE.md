@@ -1,6 +1,6 @@
 # Open Silicon Lab — notes for Claude
 
-An open-source lab for chips. The site is one grid (`docs/SYSTEM.md`): across it a chip's life, the loop (Open → Design → Make → Test → Ship → Use, and back to what is open); down it scale, from a place through its levels to the atom. Static site: plain ES modules, one folder of words split by area, no framework, no build step for development.
+An open-source lab for chips. The site is one grid (`docs/SYSTEM.md`): across it a chip's life, its three faces (as designed, as made, as used; on the island, the loop road's places: Open → Design → Make → Test → Ship → Use); down it scale, from a place through its levels to the atom. The order of exploring is the main thread (below), never the loop (#807, 8 December 2026). Static site: plain ES modules, one folder of words split by area, no framework, no build step for development.
 
 This file is the short guide; each area's full description lives in its doc (moved there on 29 November 2026, #620). When you change an area, change its doc, not this file, unless a rule changes.
 
