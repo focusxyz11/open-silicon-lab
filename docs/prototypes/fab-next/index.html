@@ -189,7 +189,7 @@ function climb(w) {
   s.push({ st: 'pass', t: `Physics allows it: ${m.L.name} reaches a ${m.c.half} nm half pitch in ${m.k} print${m.k > 1 ? 's' : ''} a layer, and ${m.dies.toLocaleString('en')} dies fit on a ${low(m.W.name)} wafer.` });
   s.push({ st: 'pass', t: `You can see how: ${m.L.how}. A try is mask, ${m.c.layers} layers, then test; the smaller the batch, the less each wafer waits.` });
   const tr = m.tries / t.tries, cr = m.cost / t.cost;
-  if (isToday) s.push({ st: 'bar', t: `This is today's line, the bar at every judge: ${fx(t.tries)} tries a year. Change one choice and see what it buys and what it costs.` });
+  if (isToday) s.push({ st: 'bar', t: `This is today's line, the bar at every judge: ~${fx(t.tries)} tries a year. Change one choice and see what it buys and what it costs.` });
   else {
     const wins = [], loses = [];
     (tr > 1.05 ? wins : tr < .95 ? loses : []).push(`~${ratio(tr > 1 ? tr : 1 / tr)} ${tr > 1 ? 'more' : 'fewer'} tries a year`);
@@ -237,15 +237,15 @@ function ring(W, H, R) {
   const rt = R.isToday ? null : m;
   let h = ringOf(cx, cy, r1, t, C('--today'), 10) + (rt ? ringOf(cx, cy, r2, rt, C('--accent'), 14) : '');
   const tr = rt && rt.ok ? rt.tries / t.tries : 1;
-  h += `<text x="${cx}" y="${cy - 6}" text-anchor="middle" class="big">${rt && !rt.ok ? '—' : R.isToday ? fx(t.tries) : ratio(tr)}</text>`;
+  h += `<text x="${cx}" y="${cy - 6}" text-anchor="middle" class="big">${rt && !rt.ok ? '—' : '~' + (R.isToday ? fx(t.tries) : ratio(tr))}</text>`;
   h += `<text x="${cx}" y="${cy + 24}" text-anchor="middle" class="mid">${R.isToday ? 'tries a year' : rt.ok ? 'tries a year, against today' : 'cannot be made'}</text>`;
   h += `<text x="${cx}" y="${cy + 46}" text-anchor="middle" id="cnt"></text>`;
   h += `<circle id="d1" r="7" fill="${C('--today')}"/>` + (rt && rt.ok ? `<circle id="d2" r="9" fill="${C('--accent')}"/>` : '');
   const lx = cx + r1 + 48;
   const row = (y, col, label, mm) => `<text x="${lx}" y="${y}" class="mid" fill="${col}" style="fill:${col}">${label}</text>` + (mm && mm.ok
-    ? `<text x="${lx}" y="${y + 22}"><tspan class="num" style="fill:var(--ink)">${fx(mm.tries)}</tspan> tries a year · <tspan class="num" style="fill:var(--ink)">${Math.round(mm.T)}</tspan> days a try</text>
-       <text x="${lx}" y="${y + 42}">mask <tspan class="num">${Math.round(mm.parts[0])}</tspan> · make <tspan class="num">${Math.round(mm.parts[1])}</tspan> · test <tspan class="num">${Math.round(mm.parts[2])}</tspan> days</text>`
-    + (mm !== t ? `<text x="${lx}" y="${y + 62}">a good chip costs <tspan class="num" style="fill:var(--ink)">${ratio(mm.cost / t.cost)}</tspan> today's, at your run ~</text>` : '')
+    ? `<text x="${lx}" y="${y + 22}"><tspan class="num" style="fill:var(--ink)">~${fx(mm.tries)}</tspan> tries a year · <tspan class="num" style="fill:var(--ink)">~${Math.round(mm.T)}</tspan> days a try</text>
+       <text x="${lx}" y="${y + 42}">mask <tspan class="num">~${Math.round(mm.parts[0])}</tspan> · make <tspan class="num">${Math.round(mm.parts[1])}</tspan> · test <tspan class="num">${Math.round(mm.parts[2])}</tspan> days</text>`
+    + (mm !== t ? `<text x="${lx}" y="${y + 62}">a good chip costs <tspan class="num" style="fill:var(--ink)">~${ratio(mm.cost / t.cost)}</tspan> today's, at your run</text>` : '')
     : '');
   if (lx + 200 < W) {
     h += row(cy - 70, C('--today'), "Today's line (outer)", t);
@@ -288,7 +288,7 @@ function year(W, H, R) {
       x += mm.T; n++;
     }
     const done = Math.floor(mm.tries);
-    h += `<text x="${x1 + 14}" y="${yb - rh / 2 - 8}" class="mid num">${done} ${done === 1 ? 'try' : 'tries'}</text><text x="${x1 + 14}" y="${yb - rh / 2 + 14}">good dies ${Math.round(mm.Y * 100)}% ~</text>`;
+    h += `<text x="${x1 + 14}" y="${yb - rh / 2 - 8}" class="mid num">~${done} ${done === 1 ? 'try' : 'tries'}</text><text x="${x1 + 14}" y="${yb - rh / 2 + 14}">good dies ~${Math.round(mm.Y * 100)}%</text>`;
     h += `<line x1="${x0}" x2="${x1}" y1="${yb}" y2="${yb}" stroke="${C('--line')}"/>`;
   });
   h += `<text x="${x0}" y="${top - 12}">Each block is one try, height = the share of good dies it yields (learning: a guess, ~). Faded: not finished by year's end.</text>`;
@@ -407,7 +407,7 @@ function map(W, H, R) {
       + `<text x="${tx}" y="${ty}">${label}</text>`; });
   const m = R.m;
   if (m.ok && !R.isToday) { const X = lx(Math.min(400, Math.max(1, m.tries))), Y = ly(m.c.half);
-    h += `<circle cx="${X}" cy="${Y}" r="16" fill="${C('--accent')}" opacity=".18"/><circle cx="${X}" cy="${Y}" r="8" fill="${C('--accent')}"/><text x="${X + 14}" y="${Y - 10}" class="mid yo">Yours: ${fx(m.tries)} tries a year</text>`; }
+    h += `<circle cx="${X}" cy="${Y}" r="16" fill="${C('--accent')}" opacity=".18"/><circle cx="${X}" cy="${Y}" r="8" fill="${C('--accent')}"/><text x="${X + 14}" y="${Y - 10}" class="mid yo">Yours: ~${fx(m.tries)} tries a year</text>`; }
   else if (!m.ok) h += `<text x="${x1 - 8}" y="${y1 - 10}" text-anchor="end" style="fill:${C('--bad')}">Yours cannot be made: see Principle below</text>`;
   svg.innerHTML = h;
 }
@@ -418,12 +418,12 @@ function partsOf(R) {
   const P = [
     ['A fab is a loop: design, mask, make, test, learn. Two laws: good chips = (a step\'s yield)^steps, and what a fab learns in a year grows with its tries a year.',
      'No factory, no chip shape: one lap of the ring is one try; yours runs inside today\'s.',
-     ok ? `${fx(mm.tries)} tries a year against today's ${fx(t.tries)}: computed from the days a try.` : 'No lap: this way cannot make this chip.'],
+     ok ? `~${fx(mm.tries)} tries a year against today's ~${fx(t.tries)}: computed from the days a try, which rest partly on guesses (mask days and more, listed in the README).` : 'No lap: this way cannot make this chip.'],
     ['A layer is printed by light through a mask, by a stamp, or by a beam; wafers travel in lots and wait for each other.',
      `${m.L.how}.`, 'Rough and marked ~: this picture shows how, and feeds no number.'],
     ['A try takes days; each try teaches something, so the share of good chips climbs try by try.',
      'The line as days a layer, masks and test; a smaller lot waits less at each tool.',
-     ok ? `Computed: ${Math.round(mm.T)} days a try; good chips ${Math.round(mm.Y * 100)}% ~ after a year; a good chip costs ${ratio(mm.cost / t.cost)} today's at your run.` : 'No try: this way cannot make this chip.'],
+     ok ? `Computed on sourced days a layer and guesses (~): ~${Math.round(mm.T)} days a try; good chips ~${Math.round(mm.Y * 100)}% after a year; a good chip costs ~${ratio(mm.cost / t.cost)} today's at your run.` : 'No try: this way cannot make this chip.'],
     ['A real line: its tools, the way wafers ride between them, and its figures as fabs report them.',
      'Bays of tool groups along an overhead track; the figures are ranges from sources, never computed here.',
      `Today's line: ${t.c.layers} layers, ${t.c.layers + 28}–${Math.round(t.c.layers * 1.5 + 56)} days a try (ECIA).`],
