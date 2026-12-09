@@ -42,6 +42,7 @@ to 100 layers by node, 4 to 8 weeks of test (`fab-cycle-time`); a giant fab's 18
 | starting and floor defects | 0.5 and 0.08 a cm² (half-inch: 1 and 0.3) | yield = e^(−defects × area) |
 | days a layer, one wafer at a time | 0.42 of a full lot's | Rapidus's 50 against 120 days, a claim, applied to every layer |
 | half-inch line's days a layer, test days | 0.08, 3 | Minimal Fab's "a few days", a claim |
+| test days on a full-size line | 42 | the middle of ECIA's 4 to 8 weeks of assembly and test (`fab-cycle-time`): sourced, the middle chosen |
 | mask-making days | 21 (X-ray 30, stamp template 40, direct write 1) | |
 | the share of layers that are printed | 0.4 | |
 | a further print's extra time | 0.6 of a layer | |

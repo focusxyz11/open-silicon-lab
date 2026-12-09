@@ -164,9 +164,9 @@ function model(w) {
   const masks = L.maskU ? pl * k : 0, maskCost = masks * L.maskU * (small ? .05 : 1);
   const cost = (w.run / (dies * Y) * wafer + maskCost) / w.run;
   const block = [];
-  if (L.mat !== 'product' && !(L.write && small)) block.push(L.mat === 'claim' ? `${L.name} printing is a claim; no tool has printed a chip line yet` : `${L.name} has no tool making whole logic chips in volume yet`);
+  if (L.mat !== 'product' && !(L.write && small)) block.push(L.mat === 'claim' ? `${L.name} printing for chips is a claim (Substrate); no such tool runs a chip line yet` : `${L.name} has no tool making whole logic chips in volume yet`);
   if (!small && lot < 5) block.push('a line moving one wafer at a time through every step runs only as a pilot (Rapidus)');
-  if (small && c.half < W.finest) block.push('no real half-inch line prints this fine (finest reported: a 1 µm gate)');
+  if (small && c.half < W.finest) block.push('no real half-inch line prints this fine (finest reported: a 1 µm gate, minimal-fab-gate)');
   return Object.assign(r, { lot, pl, dpl, parts: [mask, make + write, test], T, tries, yAt, Y, cost, masks, block });
 }
 
@@ -349,7 +349,7 @@ function exact(W, H, R) {
     h += `<line x1="${x0}" y1="${by + bh - 20}" x2="${x1}" y2="${by + bh - 20}" stroke="${C('--line')}"/>`;
     const n = 12, w = (x1 - x0) / n;
     for (let i = 0; i < n; i++) h += `<rect x="${x0 + i * w + 6}" y="${by + bh - 92}" width="${w - 12}" height="72" rx="6" fill="none" stroke="${C('--today')}"/>`;
-    h += `<text x="${x0}" y="${by + 40}" class="mid">Minimal Fab: tools the size of a vending machine in a row, an ordinary room, no cleanroom</text>`;
+    h += `<text x="${x0}" y="${by + 40}" class="mid">Minimal Fab: a row of small tools, half-inch wafers in sealed shuttles, no cleanroom (Yokogawa)</text>`;
   } else {
     const G = ['deposit', 'print', 'etch', 'clean', 'implant', 'anneal', 'polish', 'measure'], w = (x1 - x0) / G.length;
     h += `<rect x="${x0}" y="${by + 10}" width="${x1 - x0}" height="${bh}" rx="10" fill="none" stroke="${C('--line')}"/>`;
