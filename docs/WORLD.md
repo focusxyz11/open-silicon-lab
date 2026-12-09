@@ -113,8 +113,9 @@ and reports in the Lab's card and in *Break it*.
 
 **The world stays under the layer.** A thing's levels (`#/level/...`), Your stack and parts acting together are
 drawn over the island on a wide screen, the camera flown to the thing's place (the factory for the fab's levels,
-the data centre for the rest), seen through the glass of the view (`V.underWorld` in `src/v2/app.js`,
-`body.underworld` in `src/styles/base.css`). On a phone they stay whole on their own (`docs/PHONE.md`). Still to do
+the data centre for the rest), seen through the glass of the view (`V.underWorld` in `src/v2/shell.js`,
+`body.underworld` in `src/styles/base.css`). It is the world you came from: a link opened cold to a level does not
+build the island just to stand behind it. On a phone they stay whole on their own (`docs/PHONE.md`). Still to do
 (the audit, #1268): the dive, the studio, the line and the flights are their own scenes, reached by a zoom of the
 page rather than the island's camera.
 

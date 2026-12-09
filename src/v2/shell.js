@@ -70,10 +70,12 @@ export function wireBar(mapBtn, hereAddr, partsOf) {
 let underT = 0;
 V.underWorld = place => {
   const body = document.body; body.classList.remove('underworld');
-  if (innerWidth <= 720 || !place || !V.ensureMap) return Promise.resolve(null);
+  /* the world you came from stays: only an island already made is kept under the layer (a link opened cold to a level
+     does not build the whole island just to stand behind it; the island comes when you go there) */
+  if (innerWidth <= 720 || !place || !V.ensureMap || !V.map) return Promise.resolve(null);
   const n = V.routeN, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   return V.ensureMap().then(m => { if (n !== V.routeN || !m) return null;
-    $('mapCanvas').hidden = false; body.classList.add('underworld');
+    $('mapCanvas').hidden = false; showStage(true); body.classList.add('underworld');
     m.focus(place); m.resume(); clearTimeout(underT);
     underT = setTimeout(() => { if (n === V.routeN && body.classList.contains('underworld')) m.pause(); }, calm ? 0 : 1800);
     return m; });
