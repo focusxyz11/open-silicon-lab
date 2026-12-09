@@ -67,9 +67,9 @@ import { loopOf, perStepFor, perStepOfNines, principlePasses, PRINCIPLE_START, P
 import { litho, resistLines, THRESHOLD, sourceOf } from '../../engines/litho.js';
 import { line as fabLine, summary, curve, capacity, PRODUCTS, LOT, turnaround, WAFERS } from '../../engines/fab.js';
 import { judged, wayOf, WAY0, FIELD, PRINTS, REAL, REAL_LOT, wayParam, wayFrom, learnAt, WAFER_IDS, RUNS, HALF_FINEST, seenOf, isToday, climbOf as wayClimb } from '../../engines/fabway.js';
-import { ledger, useLedger, climbsAt, climbWould, CLIMB_CREDIT } from '../../engines/ledger.js';
-import { world } from '../game.js';
-import { signHtml, signOf, keep, refusal, slipHtml, slipClick } from '../commons.js';
+import { ledger, useLedger } from '../../engines/ledger.js';
+import { signOf } from '../commons.js';
+import { climbKeepHtml, climbKeepClick } from '../climbkeep.js';
 import { rng } from '../../engines/fabkit.js';
 import { lineOf, toolDie, dieCurve, today, DIE_SIZES, DIE_START, TOOLS, toolPrice, bindingTool, toolsBar, toolsPass, DAYS_LIMIT, PATTERNS, patternOf } from '../../engines/fabloop.js';
 import { dies as chipDies, hits as chipHits, defects as chipSpecks, SIDES, WAFER, START as CHIP0, diesGrid } from '../../engines/chip.js';
@@ -627,16 +627,7 @@ export function createFab5(el, o = {}) {
   const fabM = j => t('fid.grid.climb.fabM', { x: sig(j.axes[0][0], 2), c: Number.isFinite(j.axes[1][0]) ? sig(j.axes[1][0], 2) : '∞' });
   function keepHtml() {
     if (!o.S || !lw) return '';
-    const Wd = world(o.S), F = climbsAt(Wd, 'fab', climbOf), B = F.best, me = climbWould(Wd, 'fab', climbOf, way());
-    let h = '<div class="lvkeep f5keep" data-lvfield="fab"><p class="kicker">' + esc(t('fid.grid.climb.k')) + '</p><p class="small">' +
-      esc(B ? t('fid.grid.climb.best', { by: B.by, level: t(LEVELS.find(L => L.id === B.j.at).name), m: fabM(B.j) }) : t('fid.grid.climb.none')) + (F.all.length ? ' ' + esc(t('fid.grid.climb.n', { n: n(F.all.length), f: n(F.front.length) })) : '') + '</p>';
-    const kept = me.same, mine = kept && kept.draft;
-    if (mine) return h + '<p class="small' + (kept.credited ? ' good' : '') + '" data-lvkept="' + (kept.credited ? 'yes' : 'no') + '">' + esc(t(kept.credited ? 'fid.grid.climb.yes' : 'fid.grid.climb.no')) + '</p>' + slipHtml(o.S, kept.id) + '</div>';
-    if (kept) return h + '<p class="small muted">' + esc(t('fid.grid.climb.there', { by: kept.by })) + '</p></div>';
-    if (me.state === 'bar') return h + '<p class="small muted">' + esc(t('fid.grid.climb.bar')) + '</p></div>';
-    if (!me.j || me.j.height < CLIMB_CREDIT) return h + '<p class="small muted">' + esc(t('fid.grid.climb.below.fab')) + '</p></div>';
-    return h + '<p class="small" data-lvwould="' + (me.credited ? 'yes' : 'no') + '">' + esc(me.credited ? t('fid.grid.climb.would.yes') : t('fid.grid.climb.would.no', { by: me.beatenBy ? me.beatenBy.by : '' })) + '</p>' +
-      '<div class="keep">' + signHtml(o.S) + (keepNo ? '<p class="small bad">' + esc(keepNo) + '</p>' : '') + '<button type="button" class="btn primary" data-lvkeep>' + esc(t('fid.grid.climb.keep')) + '</button></div></div>';
+    return climbKeepHtml({ S: o.S, row: 'fab', judge: climbOf, plan: way(), measure: fabM, bar: 'fid.grid.climb.bar', below: 'fid.grid.climb.below.fab', no: keepNo, cls: 'f5keep' });
   }
   /* a dial moved: the field's line again, what you had typed to sign it kept */
   function keepAgain() {
@@ -708,10 +699,7 @@ export function createFab5(el, o = {}) {
   side.addEventListener('input', e => { const i = e.target.closest('input[data-f5k]'); if (!i) return; S[i.dataset.f5k] = +i.value; draw(false); });
   side.addEventListener('click', e => {
     /* the climb kept (#1236): your way as it stands, signed; the slip's own buttons after */
-    const kb = e.target.closest('[data-lvkeep]');
-    if (kb && o.S) { const r = keep(o.S, { kind: 'try', climb: 'fab', plan: way(), words: '' }, 'climb fab', signOf(kb.closest('.lvkeep')));
-      keepNo = r.ok ? null : refusal(r.r); if (r.ok && o.save) o.save(); return draw(true); }
-    if (o.S && e.target.closest('.lvkeep') && slipClick(e, o.S, () => { if (o.save) o.save(); draw(true); })) return;
+    if (climbKeepClick(e, { S: o.S, row: 'fab', plan: way(), save: o.save, no: v => { keepNo = v; }, redraw: () => draw(true) })) return;
     const b = e.target.closest('button[data-f5k]');
     if (b) { const k = b.dataset.f5k, v = b.dataset.f5o; S[k] = k === 'run' ? (v === 'life' ? null : +v) : NUMERIC.includes(k) ? +v : v; keepNo = null; return draw(true); }
     const tg = e.target.closest('button[data-f5tool-g]');
