@@ -261,3 +261,8 @@ svg.fidg, .fid > svg.fidg { display: inline-block; width: 16px; height: 14px; ma
 /* the datapath on the stage */
 :is(.dpfig, .cafig) .dphead .dpfid { margin-left: auto; align-self: center; }
 /* ==== end of How true (its machines part: src/styles/pages.css) ==== */
+/* the layer above the world (#1269, #1267): on a wide screen the island stays under a thing's levels, Your stack and
+   parts acting together, at the thing's place, seen through the glass; the view rises over it, never replaces it */
+body.underworld :is(.lvv, .stackv, .tgv) { background: color-mix(in srgb, var(--bg) 80%, transparent); -webkit-backdrop-filter: blur(14px) saturate(.85); backdrop-filter: blur(14px) saturate(.85); }
+@media (prefers-reduced-motion: no-preference) { body.underworld :is(.lvv, .stackv, .tgv):not([hidden]) { animation: uw-rise .5s ease-out both; } }
+@keyframes uw-rise { from { opacity: 0; transform: translateY(10px); } }

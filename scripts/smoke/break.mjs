@@ -40,11 +40,13 @@ export default async function run() {
     await page.waitForFunction(() => { const p = document.getElementById('breakp'); if (!p.hidden && location.hash !== '#/line/crystal') location.hash = '#/line/crystal'; return p.hidden; }, null, { timeout: 10000 })
       .catch(() => problems.push(tag + ': moving to another address leaves the panel open'));
     await page.evaluate(() => { location.hash = '#/line/print'; });
-    /* the report stands on the island, at the factory where printing is, until a fix names it; tapping it goes back there */
+    /* the report is the layer above, never an object in the world (docs/WORLD.md, "The world, and the layer above it", #1269):
+       nothing stands for it on the island, and Break it, opened where it was seen, lists it */
     if (w > 700) { await page.evaluate(() => { location.hash = '#/island'; });
-      await page.waitForSelector('#mapLabels .poi3.report[data-poi="report:#/line/print"]', { state: 'attached', timeout: 30000 }).catch(() => problems.push(tag + ': a kept report does not stand on the island'));
-      await page.evaluate(() => { const b = document.querySelector('#mapLabels .poi3.report'); if (b) b.click(); });
-      await page.waitForFunction(() => location.hash === '#/line/print' && !document.getElementById('breakp').hidden, null, { timeout: 15000 }).catch(() => problems.push(tag + ': a report on the island does not lead back to where it was seen')); }
+      await page.waitForSelector('#mapCanvas:not([hidden])', { timeout: 30000 }).catch(() => {});
+      if (await page.evaluate(() => !!document.querySelector('#mapLabels .poi3.report'))) problems.push(tag + ': a report stands in the island\'s world');
+      await page.evaluate(() => { location.hash = '#/line/print'; });
+      await page.waitForFunction(() => { const p = document.getElementById('breakp'); if (p.hidden) document.getElementById('breakbtn').click(); return !p.hidden && !!p.querySelector('.reports li'); }, null, { timeout: 20000 }).catch(() => problems.push(tag + ': Break it where the report was seen does not list it')); }
     await page.close();
   }
   /* a report from an encoded address is filed at that address, read plainly; Escape on a button in the panel closes the
