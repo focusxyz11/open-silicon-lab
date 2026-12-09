@@ -297,5 +297,20 @@ export default async function run() {
       await ep.waitForFunction(up, null, { timeout: 150000, polling: 1000 })
         .catch(() => problems.push(tag + ': #/ecosystem at 1280 (' + from + ') does not show its "Beyond the island" card with the six isles over the world view'));
       await ep.close(); }
+    /* the card comes before the island is made (#1174): with map3d.js held back, the card and its six isles show at once;
+       let go, the world view arrives behind it */
+    { const ep = await browser3d.newPage({ viewport: { width: 1280, height: 820 } });
+      ep.on('pageerror', e => problems.push(tag + ' held: ' + e.message));
+      await ep.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } });
+      let letGo; const held = new Promise(r => { letGo = r; });
+      await ep.route('**/map3d.js', async route => { await held; await route.continue(); });
+      await ep.goto(base + 'index.html#/ecosystem');
+      await ep.waitForFunction(() => { if (location.hash !== '#/ecosystem') location.hash = '#/ecosystem';
+        const s = document.getElementById('sheet'); return !!s && !s.hidden && s.querySelectorAll('.isles .isle').length === 6 && !!s.querySelector('a[href="#/supply"]'); }, null, { timeout: 90000, polling: 1000 })
+        .catch(() => problems.push(tag + ': #/ecosystem does not show its card while the 3D island (map3d.js) is held back'));
+      letGo();
+      await ep.waitForFunction(up, null, { timeout: 150000, polling: 1000 })
+        .catch(() => problems.push(tag + ': #/ecosystem, map3d.js let go, does not bring the world view behind its card'));
+      await ep.close(); }
   }
 }

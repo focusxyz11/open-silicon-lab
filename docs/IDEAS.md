@@ -18,7 +18,7 @@ anywhere else, and does it help them think better about where chips are going?
 | --- | --- |
 | The physics floor | Built: `#floor` and your chip's distance from physics in the passport (November 2026). Next: the same yardstick on other topics. |
 | The community chip | Groundwork built (`#community`, November 2026). Next: a maintainer decision on submitting it, and on which of the open shuttles (several since Efabless closed: [ROADMAP.md](ROADMAP.md), *Long term*); whether it could become a machine of chiplets is an open question. |
-| Evolve a circuit | Built (`#evolve`, November 2026): blind evolution against the human design, opened in the studio. Next: evolve under a transistor or timing budget, and against an AI agent's design. |
+| Evolve a circuit | Built (`#evolve`, November 2026): blind evolution against the human design, opened in the studio. Built: a timing budget in gate delays, with a fast full adder to find (#1168, December 2026). Next: against an AI agent's design, through the ledger. |
 | From need to chip | Later, on top of open engines (idea 8). |
 | The graveyard of machines | Picked 8 December 2026 from the weekly brainstorm (#1039): task #1159, idea 25. |
 | The dark silicon budget | Picked 8 December 2026 from the weekly brainstorm (#1039): task #1160, idea 26. |

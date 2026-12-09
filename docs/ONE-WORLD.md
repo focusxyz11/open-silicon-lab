@@ -363,9 +363,9 @@ Hold, the line and a station are ways in with ways of their own. The stack rewri
 (`history.replaceState`): the `?lv=<level>.<part>` tail stays while the rung does, and the stack tells the strip of
 each rewrite (`ADDRESS` in `src/v2/levelstrip.js`), so it follows a rung moved inside the stack.
 
-Left for later: by situation opened from a challenge or a "why?" mark, the strip on parts acting together's own view, and the Level move's route between the dive and Your stack (`ROUTES.level` in
-`src/engines/focus.js` names the level view, the dive and a challenge, not Your stack or parts acting together, so the
-bar's log calls those moves a link).
+Left for later: by situation opened from a challenge or a "why?" mark. The strip on parts acting together's own view
+is mounted (`src/v2/glue/together.js`), and the Level move's route now names Your stack and parts acting together
+(`ROUTES.level` in `src/engines/focus.js` lists `level`, `dive`, `do`, `stack` and `together`).
 
 **The factory at its levels, built** (#895, 7 December 2026): `#/level/fab/<level>/<part>` (`src/v2/fab5/view.js`,
 `glue/fab5.js`), the level view's language and strip, one level at a time, each with its five parts.

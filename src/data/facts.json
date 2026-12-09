@@ -4000,6 +4000,90 @@
    "url": "https://www.tomshardware.com/tech-industry/building-a-chipmaking-fab-in-the-us-costs-twice-as-much-takes-twice-as-long-as-in-taiwan",
    "value": "Taiwan about 19 months, US about 38 months, Europe 34, Singapore and Malaysia 23",
    "verified": "2026-12-08"
+  },
+  {
+   "id": "grave-lisp",
+   "topic": "architecture",
+   "detail": "Lisp machines were built to run one language, Lisp, in hardware. With the onset of an AI winter and the early microcomputer revolution, cheaper desktop computers soon ran Lisp programs faster than Lisp machines, with no special-purpose hardware; with their high-margin hardware business gone, most Lisp machine makers were out of business by the early 1990s.",
+   "kind": "reported",
+   "label": "Why the Lisp machines died",
+   "source": "Wikipedia, Lisp machine",
+   "status": "new",
+   "url": "https://en.wikipedia.org/wiki/Lisp_machine",
+   "value": "Cheaper desktop computers ran Lisp faster; most makers gone by the early 1990s",
+   "verified": "2026-12-08"
+  },
+  {
+   "id": "grave-dataflow",
+   "topic": "architecture",
+   "detail": "Lee and Hurson, Dataflow Architectures and Multithreading, IEEE Computer 27(8), August 1994: a direct implementation of the dataflow model (the Manchester and MIT tagged-token machines among them) proved an arduous task; the overhead of detecting enabled instructions and matching tokens gives poor performance where a program has little parallelism, and token storage can be overcommitted and deadlock. The field was turning to hybrids of dataflow and von Neumann execution (multithreading). There is no single date of death: 1994 is the year of this verdict.",
+   "kind": "peer",
+   "label": "Why the pure dataflow machines gave way",
+   "source": "Lee and Hurson, IEEE Computer, August 1994",
+   "status": "new",
+   "url": "https://pages.cs.wisc.edu/~markhill/restricted/757/ieeecomputer94_dataflow.pdf",
+   "value": "Token-matching overhead, poor on code with little parallelism; hybrids instead (1994)",
+   "verified": "2026-12-08"
+  },
+  {
+   "id": "grave-cm",
+   "topic": "architecture",
+   "detail": "Thinking Machines, maker of the Connection Machine (tens of thousands of one-bit processors working in step), filed for Chapter 11 bankruptcy in August 1994. In 1991 DARPA and the US Department of Energy cut their purchases amid criticism that they favoured it; tightening export laws kept the most powerful machines from being exported, and by 1992 the company was losing money.",
+   "kind": "reported",
+   "label": "Why the Connection Machine died",
+   "source": "Wikipedia, Thinking Machines Corporation",
+   "status": "new",
+   "url": "https://en.wikipedia.org/wiki/Thinking_Machines_Corporation",
+   "value": "Chapter 11, August 1994, after government buyers pulled back (1991)",
+   "verified": "2026-12-08"
+  },
+  {
+   "id": "grave-itanium",
+   "topic": "architecture",
+   "detail": "Hennessy and Patterson, A New Golden Age for Computer Architecture, Communications of the ACM 62(2), February 2019: Itanium (EPIC, a VLIW: the compiler finds the parallel instructions) struggled on integer programs with less predictable cache misses and branches; the wished-for compilers were, in Knuth's words, basically impossible to write, and the market ran out of patience and took a 64-bit x86 instead. Intel shipped its last Itanium processors on 29 July 2021 (Tom's Hardware, 31 July 2021).",
+   "kind": "peer",
+   "label": "Why Itanium died",
+   "source": "Hennessy and Patterson, CACM 2019; Tom's Hardware, 2021",
+   "status": "new",
+   "url": "https://web.engr.oregonstate.edu/~mjb/cs475/GoldenAgeOfArchitecture.pdf",
+   "value": "Compilers could not find the parallelism; last shipments July 2021",
+   "verified": "2026-12-08"
+  },
+  {
+   "id": "grave-cell",
+   "topic": "architecture",
+   "detail": "The Cell processor (one general core and eight small cores, each with its own local memory moved by hand) was really complicated and difficult to program for, almost too advanced for its time, as an analyst told IEEE Spectrum (31 December 2012), as Sony looked set to leave it behind in the PS4. IBM had already said its PowerXCell 8i would be the last of the line (InternetNews, 25 November 2009).",
+   "kind": "reported",
+   "label": "Why the Cell processor died",
+   "source": "IEEE Spectrum, 2012; InternetNews, 2009",
+   "status": "new",
+   "url": "https://spectrum.ieee.org/the-sony-ps4-less-dazzle-more-social",
+   "value": "Too hard to program; IBM ended the line in 2009",
+   "verified": "2026-12-08"
+  },
+  {
+   "id": "perf-growth-eras",
+   "topic": "architecture",
+   "detail": "Hennessy and Patterson, A New Golden Age for Computer Architecture, Communications of the ACM 62(2), February 2019, Figure 6: one processor's performance grew about 52% a year in the RISC years (from 1986 to about 2002), 23% a year once Dennard scaling ended and chips went multicore, then 12% (Amdahl's law) and about 3% a year at the end of the line. A special machine that took years to build had to outrun that: the bar of the graveyard's eras (src/engines/arch.js ERA).",
+   "kind": "peer",
+   "label": "How fast one processor got faster, era by era",
+   "source": "Hennessy and Patterson, CACM 2019",
+   "status": "new",
+   "url": "https://web.engr.oregonstate.edu/~mjb/cs475/GoldenAgeOfArchitecture.pdf",
+   "value": "About 52%/year (RISC), 23%/year (multicore), 3%/year (end of the line)",
+   "verified": "2026-12-08"
+  },
+  {
+   "id": "dark-silicon-share",
+   "topic": "architecture",
+   "detail": "Esmaeilzadeh, Blem, St. Amant, Sankaralingam and Burger, Dark Silicon and the End of Multicore Scaling, ISCA 2011 (doi 10.1145/2000064.2000108), the paper that named dark silicon. Their abstract: even at 22 nm, 21% of a fixed-size chip must be powered off, and at 8 nm more than 50%; through 2024 only a 7.9x average speedup across common parallel workloads, a nearly 24-fold gap from doubling each generation. A model's projection, peer-reviewed; read from the abstract only (the paper's own tables, page by page, were not read on the date verified). Read by src/engines/dark.js (DARK_SHARE).",
+   "kind": "projection",
+   "label": "How much of a chip must stay dark",
+   "source": "ISCA 2011 (Esmaeilzadeh et al.), via Microsoft Research",
+   "status": "new",
+   "url": "https://www.microsoft.com/en-us/research/?p=1041987",
+   "value": "21% of a fixed-size chip dark at 22 nm, more than 50% at 8 nm",
+   "verified": "2026-12-08"
   }
  ],
  "changes": [
