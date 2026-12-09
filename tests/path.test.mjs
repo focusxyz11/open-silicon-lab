@@ -463,7 +463,7 @@ test('the package: a stack under a cold plate slows to what it sheds, coolant in
   assert.ok(GUESSES['bond-rate'] && GUESSES['heat-limit'], 'the guesses behind it are marked');
 });
 
-/* ---- what if (#572, docs/ONE-WORLD.md §4): the guesses as parameters, a what-if never kept ---- */
+/* ---- what if (#572, docs/SYSTEM.md §4): the guesses as parameters, a what-if never kept ---- */
 test('with no what-if, the carry is exactly today\'s, for every recipe and every fine setting', () => {
   const stacks = A.allRecipes().map(g => P.stackOf(g, {}, A.NEEDS[1]));
   for (const k of Object.keys(D.CHOICES)) for (const c of D.CHOICES[k]) stacks.push(P.stackOf(A.TODAY, { [k]: c }));
@@ -569,7 +569,7 @@ test('a what-if is never kept: the record refuses to be built on one, kept from 
   assert.equal(tryEntry(Object.assign({}, a, { words: 'what if', facts: [{ used: { assumed: { 'gate-wire': 0.6 } } }] })).reason, 'assumed');
 });
 
-/* what moved most (#576, docs/ONE-WORLD.md §5): two carries compared, the cause first and where it lands next */
+/* what moved most (#576, docs/SYSTEM.md §5): two carries compared, the cause first and where it lands next */
 test('what moved most: from 0.70 V to 0.32 V the gate\'s copies go wrong and the mind\'s answers a second fall, among the first', () => {
   const at = V => P.carry(P.stackOf(A.TODAY, Object.assign({}, D.EXAMPLE, { V })));
   const a = at(0.70), b = at(0.32), m = P.movedMost(a, b, 2);

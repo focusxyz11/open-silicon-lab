@@ -1,4 +1,4 @@
-/* The stage is a material (docs/ONE-WORLD.md §4, #573): one helper for every view that draws a thing at a stage of its
+/* The stage is a material (docs/SYSTEM.md §4, #573): one helper for every view that draws a thing at a stage of its
    life, so the same gate is drawn the same way in the studio, on the line and in your stack. As designed a thing is a
    drawn line, as made it is solid matter, in use it is lit and flowing; open is a ghost, tested is probed, shipped is
    sealed. A stage is a value on one axis (0 designed, 1 made, 2 in use), so a value easing between two stages is the

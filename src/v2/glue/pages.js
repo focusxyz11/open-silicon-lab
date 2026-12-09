@@ -80,12 +80,12 @@ export function create() {
     if (mb && mb.classList.contains('lat-to')) { const c = V.page.querySelector('.lat-c.lit[data-m="' + latMatter + '"]'); if (c) c.scrollIntoView({ block: 'center' }); }
   });
   addEventListener('resize', () => { if (latOn && !V.page.hidden) drawWires(V.page); });
-  /* the Map is the world pulled back (#578, docs/ONE-WORLD.md §5): the grid of how close and the stage, every view of
+  /* the Map is the world pulled back (#578, docs/SYSTEM.md §5): the grid of how close and the stage, every view of
      the lab placed in it by its focus (src/engines/focus.js). Across, a chip's life round the loop; down, how close,
      from the island's places through your stack's rungs to the atom, the four every chip shares at the foot. Pulled
      back from a view, you are lit where you were, with the way back in; your trail runs through the cells you have
      been to, in the order you went; a cell that still holds a challenge to play or a question not met says so (more
-     here); and the grid can be tinted by how sure the lab is in each cell (docs/ONE-WORLD.md §4) */
+     here); and the grid can be tinted by how sure the lab is in each cell (docs/SYSTEM.md §4) */
   const ROWS = Focus.RUNGS, SHARED_ROWS = Game.SHARED;
   const rowName = r => t(r === 'world' ? 'page.map.isle' : r === 'machine' ? 'page.map.machine' : 'depth.' + r + '.name');
   const cellKey = (r, st) => r + '.' + st;
@@ -184,7 +184,7 @@ export function create() {
     if (pts.length < 2) { svg.innerHTML = tie; return; }
     svg.innerHTML = tie + '<polyline points="' + pts.map(p => p.map(v => v.toFixed(1)).join(',')).join(' ') + '"/>' + pts.slice(0, -1).map(p => '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3"/>').join('');
   }
-  /* your machine on the main thread (#854, docs/ONE-WORLD.md §5): the turn turnOf reads from your stack as kept (its
+  /* your machine on the main thread (#854, docs/SYSTEM.md §5): the turn turnOf reads from your stack as kept (its
      grown architecture, src/v2/stack/keep.js), the ledger's attempts and whether you are past Hold's wall, drawn as
      Hold's square in the cell of that turn's way in (its working default), the thread's seven beads beside it with
      yours lit, and a dashed line from the end of your trail to it. Read, never followed: nothing ticked, nothing locked.

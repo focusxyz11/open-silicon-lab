@@ -1,4 +1,4 @@
-/* Focus: where you are, as one object, always in the address (docs/ONE-WORLD.md §1 to §3). Pure logic, no DOM; tests in
+/* Focus: where you are, as one object, always in the address (docs/SYSTEM.md §1 to §3). Pure logic, no DOM; tests in
    tests/focus.test.mjs.
 
    Every screen is a view of one state. Its parts:
@@ -20,7 +20,7 @@
    lab's own path addresses). The Map (#/log) is the world pulled back: its address carries the address it was pulled
    back from (#/log/from/<that address>), and its focus is that one's.
 
-   The level view (#/level/<thing>/<level>/<part>, docs/ONE-WORLD.md §4, #876) holds a thing of the grid of levels
+   The level view (#/level/<thing>/<level>/<part>, docs/SYSTEM.md §4, #876) holds a thing of the grid of levels
    (src/data/levels.js): its thing is that thing, its rung the thing's (the transistor is the switch), and it stands
    outside the chip's life (no stage). The level and the part held are the camera's: any view that shows a cell of the
    grid says them after the path as ?lv=<level>.<part> (a camera's tail, never a part), so the Level move keeps the
@@ -212,7 +212,7 @@ export function routeFor(move, a, b) {
 }
 
 /* along from an address: where alongTo lands (way.js), with the question you hold carried there (the continuity
-   contract, docs/ONE-WORLD.md §3: your record and the question you hold come with you). A lens held on a level stays a
+   contract, docs/SYSTEM.md §3: your record and the question you hold come with you). A lens held on a level stays a
    face of the card (#/on/<lens>/...), any other question goes in the tail (?q=). Null where you are already at that stage */
 export function alongFrom(address, stage, carry) {
   const W = whereOf(address); if (carry && W.view === 'island') W.carry = carry;

@@ -1,4 +1,4 @@
-/* The Level move, and the judge an idea climbs (docs/ONE-WORLD.md §4, #980). Pure logic, no DOM; the grid itself is
+/* The Level move, and the judge an idea climbs (docs/SYSTEM.md §4, #980). Pure logic, no DOM; the grid itself is
    src/data/levels.js, tests in tests/levels.test.mjs.
 
    cellOf(thing, level, part)       the cell { thing, level, part, address }: address is where it is shown today, null

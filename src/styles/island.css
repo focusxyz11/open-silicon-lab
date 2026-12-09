@@ -117,7 +117,7 @@ button.node:hover { border-color: var(--accent); }
 @media (max-width: 720px) { .hero .herofoot { margin-top: 10px; } .hero .herofoot .row { margin: 0; width: 100%; }
 }
 
-/* one world, one camera (docs/INTERACTION.md): the names of the factory's tools over them, and the card's quiet
+/* one world, one camera (docs/SYSTEM.md §3, "The rules of moving"): the names of the factory's tools over them, and the card's quiet
    reminder of how to go closer */
 .tool3 { pointer-events: auto; cursor: pointer; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); background: color-mix(in srgb, var(--panel-solid) 82%, transparent); font: 600 12px var(--sans); color: var(--ink); box-shadow: 0 2px 8px rgba(0, 0, 0, .18); transition: opacity .3s; }
 .tool3:hover, .tool3.on { background: var(--ink); color: var(--bg); }

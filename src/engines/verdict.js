@@ -1,4 +1,4 @@
-/* Tried or verified (#668, docs/ONE-WORLD.md §4, Lever): after a change, whether the limit you are up against moved and
+/* Tried or verified (#668, docs/SYSTEM.md §4, Lever): after a change, whether the limit you are up against moved and
    what it cost. A dial's position never counts as a success; only this verdict does. Pure: two carries of the path
    engine (src/engines/path.js carry) in, ids and numbers out; no DOM, no words. Written by Claude Opus 5.5 in the
    nightly build of 1 December 2026.

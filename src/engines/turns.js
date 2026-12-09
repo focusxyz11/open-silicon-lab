@@ -1,4 +1,4 @@
-/* Your turn on the main thread (#850, docs/ONE-WORLD.md §5): the furthest of the seven turns (TURNS, src/data/turns.js)
+/* Your turn on the main thread (#850, docs/SYSTEM.md §5): the furthest of the seven turns (TURNS, src/data/turns.js)
    that the state of your machine reaches. Read, never followed: no path, no lock, nothing kept. Pure: no DOM, no words.
    Written by Claude Opus 5.5 in the evening build of 3 December 2026.
 

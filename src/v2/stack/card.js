@@ -1,4 +1,4 @@
-/* The card of Your stack (#447, docs/PATH.md "The frame and the card", docs/SYSTEM.md "One frame, three modes"): the
+/* The card of Your stack (#447, docs/PATH.md, "Marks and the card through the frame", docs/SYSTEM.md "One frame, three modes"): the
    stack wears the lab's one frame and card (src/v2/frame.js, worn by src/v2/frame2.js) the same way every view does, in
    the same homes (#433): Look is the stack, its caption at the bottom left (on a phone the sheet at the foot); Do is a
    rung's challenge played on its plate, the rung's controls (.sk-ctl, kept by the view) the card's Do face in the side

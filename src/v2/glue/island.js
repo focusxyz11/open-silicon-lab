@@ -60,7 +60,7 @@ export function create() {
   V.lensbar.addEventListener('click', e => { const b = e.target.closest('[data-lens]'); if (!b || !V.map) return; const k = V.map.lens() === b.dataset.lens ? 'look' : b.dataset.lens; V.map.setLens(k); V.foldHero(); });
   const lensQ = id => { const k = V.map && V.map.lens(), w = k && LENS_WORLD[k]; if (!w) return null; const P = V.cur && V.cur.part && V.PARTS[id], L = P ? P.qs(V.cur.part) : (Game.ASK[id] || []); return L.find(q => q.startsWith(w + '.')) || null; };
   V.lensbar.addEventListener('click', () => { if (V.cur && V.sheet.classList.contains('cap')) drawPlace(); });
-  /* ---- change it where it is decided (docs/INTERACTION.md, "Change it in place"): your chip's settings are dials
+  /* ---- change it where it is decided (docs/WORLD.md, "Change it in place"): your chip's settings are dials
      at the places that decide them, and what a change does is seen arriving where it shows: a light travels to those
      places, the lens that shows it comes on, and the numbers that moved are said in one line (src/engines/chip.js) ---- */
   const DIALS = { studio: ['clock', 'size'], fab: ['gen', 'load'], datacentre: ['mem', 'reuse'] };
@@ -156,7 +156,7 @@ export function create() {
         '<div class="zoomhint"><button type="button" class="igo" data-deeper><span class="wia" aria-hidden="true">↓</span><span class="wit"><span class="wik">' + esc(t('frame.in.k')) + '</span><b>' + esc(PP2.name(P)) + '</b></span></button><span class="small muted">' + esc(t('zoom.tool.' + id)) + '</span></div>' + qs.slice(0, 1).map(V.askLink).join('') +
         '<ol class="lvchips steps" aria-label="' + esc(t('zoom.tools')) + '">' + PP2.list.map((s2, i) => '<li><button type="button" data-part="' + s2 + '"' + (s2 === P ? ' aria-current="true"' : '') + '>' + esc(PP2.name(s2)) + '</button></li>').join('') + '</ol>';
     } else if (V.cur.tab === 'look') {
-      /* one line; the way in is zooming in (docs/INTERACTION.md), the card only says so; the levels as small steps */
+      /* one line; the way in is zooming in (docs/SYSTEM.md §3, "The rules of moving"), the card only says so; the levels as small steps */
       const enter = V.enterOf(id);
       const nx = Way.stageOfPlace(id) ? Way.nextPlace(id) : null;
       /* a level carried here along the loop (no gate at the Lab): the next in a chip's life is that level at the next stage */

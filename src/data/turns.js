@@ -1,11 +1,11 @@
-/* The main thread's seven turns (#850, docs/ONE-WORLD.md §5): one higher concept each, in the three acts, decided by the
+/* The main thread's seven turns (#850, docs/SYSTEM.md §5): one higher concept each, in the three acts, decided by the
    owner on 3 December 2026. Data only, no words (a view gives them later); written by Claude Opus 5.5 in the evening
    build of 3 December 2026. Your turn is read from the state of your machine, never followed: like RISES
    (src/data/frame.js) it is computed, not a path or a lock, and every turn opens on a working default.
 
    TURNS, in the thread's order. Each is
      id     its name
-     act    the act of docs/ONE-WORLD.md §5 it belongs to: hold, stack, field
+     act    the act of docs/SYSTEM.md §5 it belongs to: hold, stack, field
      kind   story (told: watched, not played), ends (the story's last turn, where your machine starts) or challenge
      by     what plays it, by ids the lab already has: hold, a part of the first page (src/data/hold.js PARTS); fronts,
             its walls (src/data/hold.js FRONTS); challenges, ids of LAB_CHALLENGES (src/data/labs/index.js); engines,

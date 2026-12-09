@@ -79,9 +79,8 @@ A static site: plain ES modules, one stylesheet per view, and one folder of word
 | Read | When you want |
 | --- | --- |
 | [docs/STATUS.md](docs/STATUS.md) | Where things stand, and the tasks ready to build |
-| [docs/ONE-WORLD.md](docs/ONE-WORLD.md) | One world: the shared state, the six moves, how a picture explains |
+| [docs/SYSTEM.md](docs/SYSTEM.md) | The one rulebook: the shared state, the moves, how a picture explains, the main thread, how every view shows content (read before adding anything) |
 | [docs/PATH.md](docs/PATH.md) | The spine: your stack, from matter to mind |
-| [docs/SYSTEM.md](docs/SYSTEM.md) | How every view shows content and how you move (read before adding anything) |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Where the lab is heading |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Every decision, dated, with its reason |
 | [docs/README.md](docs/README.md) | Every other document, and what each is for |

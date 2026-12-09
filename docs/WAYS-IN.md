@@ -147,6 +147,6 @@ is required: none of the five depends on the first page (every address above is 
   runs hot). *Break it* (⚑) reports a break in the lab, not in a chip.
 - *Physical phenomenon* is entered by level, not by phenomenon: there is no way in by naming one (heat, tunnelling,
   noise), only the levels where it happens.
-- *Along* keeps your stack's rung (`docs/ONE-WORLD.md`), so the stack leads the journey; the ghost run (`thread`) adds a
+- *Along* keeps your stack's rung (`docs/SYSTEM.md` §3), so the stack leads the journey; the ghost run (`thread`) adds a
   suggested next link. Neither is required, but both are the default path of the first page's last block: watch that the
   five kinds stay the doors and the stack stays the room, not the corridor.
