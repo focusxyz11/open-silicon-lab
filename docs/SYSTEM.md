@@ -12,8 +12,8 @@ Your stack in `docs/PATH.md`, your chip in `docs/CHIP.md`, the labs in `docs/LAB
 `docs/PHONE.md`, the code in `docs/ARCHITECTURE.md`. Where one of them seems to say otherwise, it is out of date: bring
 it in line with this one, or change the rule here. Until 9 December 2026 the how was written in five documents
 (SYSTEM, ONE-WORLD, INTERACTION, FRAME and the rules in WORLD); they were made one here (#1203), the earlier texts are
-kept on the branch `claude/before-shape-docs-2026-12-09`, and `docs/ONE-WORLD.md`, `docs/INTERACTION.md` and
-`docs/FRAME.md` are now pointers to the sections below.
+kept on the branch `claude/before-shape-docs-2026-12-09`, and the three old names, kept a day as pointers, left `main`
+once no code cited them (#1246, [ARCHIVE.md](ARCHIVE.md)).
 
 The problem it solves: views built one by one each invent their own way to show content and to move, so the same
 things (the chip, a gate, printing) end up told several times in several ways, and words pile up in a column beside
@@ -677,8 +677,20 @@ is mounted (`src/v2/glue/together.js`), and the Level move's route now names You
 - *Exact*: a real line's figures as reported, nothing computed: one layer's flow with the tools that do each step, the
   layers and days by node (`fab-cycle-time`), one EUV scanner's pace (`euv-throughput`), the figures with their sources
   and the day each was checked (`NODES`, `SCANNER`, `STEPS_REAL` in `fabloop.js`, each number read back in its fact by
-  the test). It says plainly what it cannot claim (a bay's floor plan, its tools' sizes, the overhead track) and stays
-  waiting for the look of someone who works in a fab. *Real numbers*.
+  the test). It says plainly what it cannot claim and stays waiting for the look of someone who works in a fab. *Real
+  numbers*. **Its looks is a real bay** (9 December 2026, #1219): the island's factory at real proportions, in metres,
+  one scene with it (`src/v2/fabbay.js` builds both, from the one layout in `src/engines/fabbay.js`, a test checks it):
+  the loop's tools in two rows facing an aisle, the scanner the largest, joined to its track, in a bay lit yellow; the
+  overhead track looping over the load ports with sealed carriers of 25 wafers at their datasheet size (`foup`); the
+  filters in the ceiling (`fab-cleanroom-class`) and the building's four levels, about 70 feet in all (`fab-levels`).
+  What no source sizes (the scanner, only "a school bus", the other tools, the bay's width and length, the track's
+  height, each level's own height, a person for scale) is a plain block with dashed edges, its name marked `~`
+  (`MARKED`, each naming the fact that leaves it out), never a detailed guess. Your way of making changes the bay where a
+  real line runs it: one wafer at a time, Rapidus's free ceiling grid drawn dashed as a claim (`rapidus-transport`);
+  Minimal Fab's row of tools at their size, with no clean room, in front of today's bay (`minimal-fab-tool`); a way no
+  line runs shows today's bay and says which choice has none (`fabway.js unrealOf`). Drawn by the one renderer into the
+  figure's canvas (`kit3d.js snap`); the names are HTML. What you set there is the node: one layer's real flow times its
+  layers.
 - *Ensemble*: fabs around the world and a new fab over years, counted over many cases, never one history
   (`src/engines/fabworld.js`). The world's advanced capacity by region, 2024 and as projected for 2027 (`adv-capacity`);
   the days a fab takes to build, the average of the fabs each region built from 1990 to 2020 (`fab-build-region`, CSET,

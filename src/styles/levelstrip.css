@@ -210,6 +210,16 @@ section.f2.f2stage .lvstrip :is(a, .lvopen) { padding: 7px 9px; font-size: 13px;
 /* a phone: the long source lines under Ensemble's pictures would run past the picture at the phone's larger type; the
    sources stay in the card under it (docs/PHONE.md) */
 @media (max-width: 760px) { .lvl.f5foot, g.f5foot { display: none; } }
+/* Exact's bay (#1219, src/v2/fab5/bay3d.js): the 3D picture fills the figure, its names over it (kit3d.js labels; a
+   name marked ~ is a plain block), the note under it; a phone gets one still picture of a fixed height */
+.lvfig.f5bayfig { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 6px; }
+.f5bay { position: relative; flex: 1; min-height: 260px; border-radius: var(--r); overflow: hidden; border: 1px solid var(--line); }
+.f5bay-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; }
+.f5bay .lbl3.part3.f5bayn { font-size: 12px; padding: 3px 8px; }
+.f5bay-note { flex: none; margin: 0; max-width: 92ch; align-self: center; text-align: center; }
+.f5bay-note .muted { color: var(--muted); }
+.lvtool.f5baysrc { margin-top: -4px; }
+@media (max-width: 760px) { .f5bay { flex: none; height: 340px; min-height: 0; } .f5bay-cv { cursor: default; } .f5bay .lbl3.part3.f5bayn { font-size: 11px; } }
 
 /* ---- the flagship's machines at their levels (#1201, #/level/<core|snn|cim>/<level>/<part>, src/v2/levels/machines.js):
    the level view's language, and these few marks of its own: yours lit, today's core and the others quiet ---- */

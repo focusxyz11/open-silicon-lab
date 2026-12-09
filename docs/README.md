@@ -31,7 +31,6 @@ The map of the lab's documents: one line each on what it is for, so you know whe
 | [HOLD.md](HOLD.md) | The first page: how it looks, moves and is built |
 | [WAYS-IN.md](WAYS-IN.md) | Every way into the lab and where it lands (a test reads its addresses) |
 | [PHONE.md](PHONE.md) | What the phone gets, view by view: what it keeps, drops or folds, and whether that is built |
-| [ONE-WORLD.md](ONE-WORLD.md), [INTERACTION.md](INTERACTION.md), [FRAME.md](FRAME.md) | Pointers only (9 December 2026, #1203): their sections now live in SYSTEM, WORLD and ARCHITECTURE; kept while code comments cite them, then archived |
 | [framework/](framework/README.md) | *History* (15 November 2026): the lab as experiments and their shared layers; still read by tests and published at `/framework` |
 | [../content/](../content/README.md) | The lab written from first principles under the earlier eleven questions, filed under the core questions; and the puzzles |
 

@@ -2,9 +2,9 @@
    docs/<file>.md, docs/<file>.md §<n> (or "4b", "§1 to §3", "§3 and §5"), docs/<file>.md#<anchor> or
    docs/<file>.md, "<a heading>" points at something a reader can find. A section number is a heading that starts
    with it (## 4b. How true…); a quoted name is found in the document's words (a heading, a bold lead such as
-   **Lenses.**, or a phrase), ignoring case, emphasis and line breaks. When a document moves, its old name stays a
-   pointer with the same headings (docs/ONE-WORLD.md, docs/INTERACTION.md, docs/FRAME.md), so a citation never
-   dangles. Read from src/, tests/ and scripts/. */
+   **Lenses.**, or a phrase), ignoring case, emphasis and line breaks. When a document moves, every citation moves to
+   its new home in the same change (the three shape documents merged by #1203 left main once none was cited, #1246),
+   so a citation never dangles. Read from src/, tests/ and scripts/. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
@@ -45,7 +45,7 @@ test('the code cites documents, sections and anchors that exist', () => {
 });
 
 test('no shape document says another one wins or is newer: one rulebook (docs/SYSTEM.md)', () => {
-  for (const d of ['SYSTEM.md', 'ONE-WORLD.md', 'INTERACTION.md', 'FRAME.md', 'WORLD.md', 'README.md', 'CONCEPT.md']) {
+  for (const d of ['SYSTEM.md', 'WORLD.md', 'README.md', 'CONCEPT.md']) {
     const s = docOf(d);
     assert.ok(s, d);
     assert.doesNotMatch(s, /(is the newer|newer than SYSTEM|which wins|wins where (they|it and))/i, d);

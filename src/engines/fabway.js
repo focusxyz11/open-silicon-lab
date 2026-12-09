@@ -1,4 +1,4 @@
-/* A way of making, held across the factory row's levels, and the judges it climbs (#1209, #1210; docs/ONE-WORLD.md §4,
+/* A way of making, held across the factory row's levels, and the judges it climbs (#1209, #1210; docs/SYSTEM.md §4,
    "The fab, at every level"). Pure, no DOM; tests in tests/fabway.test.mjs; drawn by src/v2/fab5/view.js.
 
    A way of making is an idea made only of choices the engines already read, so nothing is judged that no engine
@@ -80,6 +80,14 @@ export function physicsOf(w) {
   return { half, single, prints, side, mm: WAFERS[o.wafer].mm, dies, ok: prints <= MAX_SPLIT && dies >= 1 };
 }
 
+/* the choices of a way no real line runs yet (Exact's frontier; also what its bay says, src/engines/fabbay.js) */
+export function unrealOf(w) {
+  const o = wayOf(w), none = [];
+  if (!REAL[o.print]) none.push(o.print);
+  if (!REAL_WAFER[o.wafer]) none.push(o.wafer);
+  if (o.lot < REAL_LOT && !WAFERS[o.wafer].lot) none.push('lot');
+  return none;
+}
 export function verdictsOf(w) { return judged(w).v; }
 export function judged(w) {
   const o = wayOf(w), ph = physicsOf(o), v = {}, why = {};
@@ -96,10 +104,7 @@ export function judged(w) {
     why.engineering = { key: today ? 'bar' : wins.length ? (loses.length ? 'niche' : 'beats') : 'no', tries, cost, wins, loses, days: r.turn.days, days0: r0.turn.days };
   }
   if (v.engineering) {
-    const none = [];
-    if (!REAL[o.print]) none.push(o.print);
-    if (!REAL_WAFER[o.wafer]) none.push(o.wafer);
-    if (o.lot < REAL_LOT && !WAFERS[o.wafer].lot) none.push('lot');
+    const none = unrealOf(o);
     if (!none.length) v.exact = true;
     why.exact = { key: none.length ? 'frontier' : isToday(o) ? 'bar' : 'real', none };
   }

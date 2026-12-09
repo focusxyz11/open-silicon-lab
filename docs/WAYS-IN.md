@@ -1,6 +1,6 @@
 # The ways in
 
-> **28 November 2026:** `docs/ONE-WORLD.md` answers #524 with a rule rather than a menu: *along* changes the stage and keeps the thing in hand and its rung, where it lands is shown before you take it, and the Map becomes the world pulled back.
+> **28 November 2026:** one world (now `docs/SYSTEM.md` §3) answers #524 with a rule rather than a menu: *along* changes the stage and keeps the thing in hand and its rung, where it lands is shown before you take it, and the Map becomes the world pulled back.
 
 > **29 November 2026:** built in #571 and #578. Every address below reads into one `focus` and writes back unchanged (`src/engines/focus.js`, `tests/focus.test.mjs`); each stage of the bar names where *along* lands (`previewOf`); *along* keeps the question you hold (`alongFrom`); and the bar's *Map* pulls back from any view to the grid with you lit (`#/log/from/<address>`).
 

@@ -1,4 +1,4 @@
-/* The flagship's machines at their levels (#1201, #/level/<machine>/<level>/<part>, docs/ONE-WORLD.md §4,
+/* The flagship's machines at their levels (#1201, #/level/<machine>/<level>/<part>, docs/SYSTEM.md §4,
    docs/SPECS.md "The three machines at their levels"): the three machines of the event spec (the RISC-V core, the
    spiking neurons, compute in memory), each a row of the grid, climbing the same five judges on the same task with
    today's computer, the core, as the bar. The level view's language (src/styles/levelstrip.css): the picture in the

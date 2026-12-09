@@ -85,6 +85,20 @@ export function stage(canvas) {
     warm(scene, camera) { const c = o.renderer.compileAsync; return c ? c.call(o.renderer, scene, camera).catch(() => { /* compiled on first draw instead */ }) : Promise.resolve(); }
   };
 }
+/* a 3D picture inside a page (a cell's figure, #1219: Exact's bay), drawn by the one renderer and copied into the
+   page's own 2D canvas as soon as it is drawn: the GL canvas stays where it is, hidden or not, and no second context
+   is made. Its environment light is the stage's (env()) */
+export const env = () => one().env;
+export function snap(canvas, scene, camera) {
+  const o = one(), r = o.renderer, w = canvas.clientWidth, h = canvas.clientHeight;
+  if (!w || !h) return false;
+  r.getSize(SZ); if (SZ.x !== w || SZ.y !== h) r.setSize(w, h, false);
+  r.render(scene, camera);
+  const W = Math.round(w * r.getPixelRatio()), H = Math.round(h * r.getPixelRatio());
+  if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+  canvas.getContext('2d').drawImage(o.cv, 0, 0, W, H);
+  return true;
+}
 /* the fade's image: linear light in half floats (tone mapping and the screen's colours are applied as it is laid over,
    as they are for a scene drawn straight), smoothed edges; laid over with its colours scaled by alpha, since the image
    holds them already multiplied by its own coverage at the edges */

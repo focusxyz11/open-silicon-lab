@@ -271,7 +271,7 @@ The rule, plainly:
 
 ### Your design at Exact: a verdict through the ledger (4 December 2026, #879)
 
-A design reaches *Exact* (a real tool agrees, `docs/ONE-WORLD.md` §4) through the ledger, so the site stays static and
+A design reaches *Exact* (a real tool agrees, `docs/SYSTEM.md` §4) through the ledger, so the site stays static and
 never runs a tool. Built with the default after its deadline (option 1, which the owner can change):
 
 1. **You send it** from the studio (*Exact · a real tool*, under the card's ways): the studio makes the entry of your

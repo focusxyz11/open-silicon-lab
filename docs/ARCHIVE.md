@@ -35,11 +35,11 @@ data model). What was history left `main` and is kept, with every document as it
 | `docs/INTERACTION.md` | Its opening (the owner's review of November 2026) and *The plan* | Built |
 | `docs/FRAME.md` | *What visitors see* (the earlier site), *History*, *Open* (four ideas of November: where each step happens, now the supply map; more ways down; more questions; the question behind the core question) | The earlier site is retired; new ideas go to [IDEAS.md](IDEAS.md) |
 | `docs/SYSTEM.md`, `docs/ONE-WORLD.md`, `docs/INTERACTION.md` | The lines saying one document is newer than or wins over another | One rulebook |
+| `docs/ONE-WORLD.md`, `docs/INTERACTION.md`, `docs/FRAME.md` (the pointers) | The three one-line pointers #1203 left with the old headings; they left `main` whole on 9 December 2026 (#1246); the full texts are on `claude/before-shape-docs-2026-12-09` (above), the pointers in `main`'s history | No code comment cites them any more: each cites its new home (`SYSTEM.md §N`, `WORLD.md`, `ARCHITECTURE.md`), checked by `tests/docs-cites.test.mjs` |
 
 ## History kept in place
 
 These are history but something live still reads them, so they stay, marked *history* in [README.md](README.md):
 `docs/framework/` (tests and the deployed `/framework` page read it: whether it stays published is an owner step, in
-`ci.yml`), `docs/ONE-WORLD.md`, `docs/FRAME.md` and `docs/INTERACTION.md` (one-line pointers since #1203, kept while
-code comments cite them), `docs/reviews/structure.md`, `models.md`, `art-direction.md`, `transitions.md` (cited by
+`ci.yml`), `docs/reviews/structure.md`, `models.md`, `art-direction.md`, `transitions.md` (cited by
 code), and [FINISHED.md](FINISHED.md) (the nights' history).
