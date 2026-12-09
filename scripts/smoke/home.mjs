@@ -671,15 +671,17 @@ async function earned() {
 
 /* a front moves only when the engines say a result of yours beats the field's or your own (#755): a switch you kept as
    a draft that nothing in the ledger beats moves the leak's front (said on its card, counted in the bar, kept in this
-   browser); one the field beats on both counts moves nothing. Read after the idle preload, never with the page */
+   browser); one the field beats on the switch engine's counts (swing, energy, speed and how sure, #1194) moves nothing.
+   Read after the idle preload, never with the page */
 async function moved() {
   const { browser3d, base, problems } = S, tag = 'home: a front moved';
   const SW = await import('../../src/engines/switch.js'), L = await import('../../src/engines/ledger.js'), { collect } = await import('../ledger.mjs');
   const all = L.switchAttemptsAt(L.settle(collect())), A = all.filter(a => !a.guess), taken = new Set(all.map(a => a.sw)), fair = [];
-  for (const mat of SW.MATERIAL_IDS) for (const shape of SW.shapesFor(SW.materialOf(mat))) for (const mech of SW.MECH_IDS) { const r = SW.switchOf({ mat, shape, mech }), sw = SW.specKey(r.spec); if (r.clean && r.fair && !taken.has(sw)) fair.push({ sw, x: r.swing, y: r.energy }); }
-  const top = fair.filter(f => !A.some(a => a.x <= f.x && a.y <= f.y)).sort((a, b) => a.x - b.x)[0], low = fair.find(f => A.some(a => a.x < f.x && a.y < f.y));
+  for (const mat of SW.MATERIAL_IDS) for (const shape of SW.shapesFor(SW.materialOf(mat))) for (const mech of SW.MECH_IDS) { const r = SW.switchOf({ mat, shape, mech }), sw = SW.specKey(r.spec); if (r.clean && r.fair && !taken.has(sw)) fair.push({ sw, x: r.swing, p: SW.pointOf(L.switchFacts(r)) }); }
+  const pt = a => ({ swing: a.x, energy: a.y, speed: a.speed, ready: a.ready });
+  const top = fair.filter(f => !A.some(a => SW.beats(pt(a), f.p) || SW.samePoint(pt(a), f.p))).sort((a, b) => a.x - b.x)[0], low = fair.find(f => A.some(a => SW.beats(pt(a), f.p)));
   const entry = sw => { const e = L.draft({ kind: 'try', sw, by: 'Smoke', made: 'person', ai: '', words: '' }, 'smoke ' + sw.replace(/[^a-z0-9]+/g, ' ')); Object.keys(e).forEach(k => { if (e[k] == null) delete e[k]; }); return e; };
-  for (const [what, f, want] of [['a switch nothing in the ledger beats', top, true], ['a switch the field beats on both counts', low, false]]) {
+  for (const [what, f, want] of [['a switch nothing in the ledger beats', top, true], ['a switch the field beats on every count', low, false]]) {
     if (!f) continue;
     const mp = await browser3d.newPage({ viewport: { width: 1280, height: 800 }, colorScheme: 'dark', reducedMotion: 'reduce' });
     mp.on('pageerror', e => problems.push(tag + ': ' + e.message));

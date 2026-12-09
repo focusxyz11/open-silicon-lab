@@ -42,4 +42,14 @@ export default async ({ fp, adr, inDo, playLab, problems, tag }) => {
   await fp.waitForFunction(() => { const h = document.querySelector('section.f2:not([hidden]) > .lvhost:not([hidden])'), i = h && h.querySelector('a[data-lv="intuition"]');
     return !!document.querySelector('.player[data-ch="transistor"]') && !!h && !!h.querySelector('.lvon[data-lv="engineering"]') && !h.querySelector('.lvopen') && !!i && i.getAttribute('href') === '#/level/transistor/intuition/model'; }, null, { timeout: 60000, polling: 1000 })
     .catch(() => problems.push(tag + ': the lab on its frame shows no strip with Engineering lit, every level a link and Intuition\'s model one step down'));
+  /* the front weighs a trade-off (#1194): swing, energy, speed (a point's size) and how sure it is to be made; silicon
+     tunnelling, steeper and cheaper but far slower than the ferroelectric example, would join the front, not beat it */
+  {
+    await fp.goto(adr('#/do/transistor'));
+    await fp.waitForFunction(() => { const P = '.player[data-ch="transistor"] ', pick = (k, v) => { const b = document.querySelector(P + '[data-sw-' + k + '="' + v + '"]'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); };
+      pick('mat', 'si'); pick('shape', 'gaa'); pick('mech', 'tunnel');
+      const f = document.querySelector(P + '.tswfront'), w = f && f.querySelector('[data-swwould]');
+      return !!w && w.dataset.swwould === 'joins' && !!f.querySelector('.tswkey .k.sz') && !f.querySelector('.tswqfig path.fr'); }, null, { timeout: 60000, polling: 1000 })
+      .catch(() => problems.push(tag + ': the switch front does not say that silicon tunnelling would join it as a trade-off (#1194)'));
+  }
 };

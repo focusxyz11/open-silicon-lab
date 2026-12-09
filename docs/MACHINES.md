@@ -181,8 +181,15 @@ to a machine, whatever its band: its gain counts only if the guesses hold.
 *Make it your chip's switch* (#611) also makes it the switch your stack is built from: its switch rung and every rung
 above take their voltage, energy and speed from it (`keepSwitch` in `src/v2/stack/keep.js`, `docs/CHIP.md`). Below the
 curve, *The 60 mV front* (#612) shows every switch attempt the ledger keeps as a point by its swing and its energy
-against silicon: a `try` entry with `sw` (the same short word), checked by the switch engine, on the front while no other
-is both steeper and spends less, a guess drawn dotted and beating nothing (`switchAttemptsAt` in `src/engines/ledger.js`).
+against silicon, its size its speed: a `try` entry with `sw` (the same short word), checked by the switch engine, a guess
+drawn dotted and beating nothing (`switchAttemptsAt` in `src/engines/ledger.js`). The front weighs four counts since
+9 December 2026 (#1194, `FRONT_AXES` in `src/engines/switch.js`): a steeper swing, less energy, more speed, and how sure
+it is to be made (`READY`: in products, shown in a lab, a material of your own nobody has made). A switch is on it while
+no other is as good on all four and better on one. Before, it weighed swing and energy alone, and an AI with only the
+port beat it by switching silicon's gate-all-around switch to tunnelling, at under 1% of silicon's speed: now that switch
+joins the front beside the ferroelectric one and pushes nothing off. No switch the engine knows wins on all four, so
+which point to build on is a person's judgment; the lab says where yours would stand (behind, beside or ahead) before
+you keep it. The attempts kept before replay with the states they had (`tests/switchledger.test.mjs`).
 *Keep this switch on the front* adds yours, signed; agents try and keep switches through the open port (`try_switch`).
 
 **The architecture (the third scale).** *Grow an architecture that does not exist yet* (`#/do/archniche`, then

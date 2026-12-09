@@ -281,7 +281,7 @@
  "sw.up.stack": "Verlo subir por su pila",
  "sw.up.go": "Ver una máquina hecha de él",
  "sw.front.kicker": "El frente de los 60 mV",
- "sw.front.lead": "Los interruptores de todos como puntos: a lo ancho, cuán bruscamente se enciende cada uno; a lo alto, su energía frente a la aleta de silicio de hoy. A la izquierda de la línea solo puede ir una nueva manera de conmutar. Un interruptor está en el frente mientras ningún otro sea a la vez más brusco y gaste menos.",
+ "sw.front.lead": "Los interruptores de todos como puntos: a lo ancho, cuán bruscamente se enciende cada uno; a lo alto, su energía frente a la aleta de silicio de hoy; su velocidad, en el tamaño del punto. El frente pesa cuatro cosas: una pendiente más brusca, menos energía, más velocidad y cuán seguro es que se pueda fabricar (en productos, luego mostrado en un laboratorio, luego un material propio que nadie ha hecho). Un interruptor sigue en él mientras ningún otro sea igual de bueno en las cuatro y mejor en una. A la izquierda de la línea solo puede ir una nueva manera de conmutar, y se paga en velocidad: ningún interruptor gana en las cuatro, así que sobre cuál construir lo juzgas tú.",
  "sw.front.aria": "Los interruptores guardados en el registro: {n}, de los cuales {f} en el frente, frente a la línea de 60 mV",
  "sw.front.x": "mV por factor diez",
  "sw.front.y": "energía (silicio = 1)",
@@ -290,7 +290,7 @@
  "sw.front.key.people": "personas",
  "sw.front.key.agents": "agentes",
  "sw.front.key.guess": "una conjetura",
- "sw.front.key.front": "el frente",
+ "sw.front.key.front": "en el frente",
  "sw.front.n": {
   "one": "{n} interruptor guardado en el registro, {f} en el frente. Nadie vota: el motor coloca cada punto.",
   "other": "{n} interruptores guardados en el registro, {f} en el frente. Nadie vota: el motor coloca cada punto."
@@ -495,5 +495,13 @@
  "lgt.mesh.msg.below": "La tabla {n} no es exacta con este ruido ({v} de los pasos), ni tampoco el tamaño anterior. Busque el tamaño donde se detiene: el anterior aún exacto.",
  "lgt.mesh.hint": "Deje 4 entradas y suba el ruido un paso cada vez hasta que el siguiente la rompa. Luego deje ese ruido y agrande la malla, o deje el tamaño y suba el ruido un paso más para ver aguantar la malla menor.",
  "lgt.mesh.done": "Cada tamaño tiene su propio límite: unos {a} de deriva con 2 entradas, {b} con 4 y {c} con 8. La luz cruza más interferómetros en una malla mayor y cada uno suma su error, así que una tabla mayor necesita una fase más tranquila. El primer chip que ejecutó una red neuronal así (2017) tenía 56 interferómetros; acertó las vocales que oyó menos veces que su simulación, en parte por esto.",
- "lgt.mesh.note": "Un modelo para aprender: una malla rectangular de los interferómetros del laboratorio, sin pérdidas, fijada exactamente para una tabla de cada tamaño que no pierde luz, con un ruido de fase sorteado de nuevo para cada fase en cada paso. Se deja fuera: la luz perdida por las guías, los divisores que no parten exactamente por la mitad, el ruido de los detectores y las tablas con pérdidas, que necesitan dos mallas y una fila de atenuadores entre ellas."
+ "lgt.mesh.note": "Un modelo para aprender: una malla rectangular de los interferómetros del laboratorio, sin pérdidas, fijada exactamente para una tabla de cada tamaño que no pierde luz, con un ruido de fase sorteado de nuevo para cada fase en cada paso. Se deja fuera: la luz perdida por las guías, los divisores que no parten exactamente por la mitad, el ruido de los detectores y las tablas con pérdidas, que necesitan dos mallas y una fila de atenuadores entre ellas.",
+ "sw.front.key.speed": "más grande: más rápido",
+ "sw.front.would.beats": {
+  "one": "Si lo guardas, el tuyo sacaría {n} interruptor del frente: igual de bueno en las cuatro cosas, y mejor en una.",
+  "other": "Si lo guardas, el tuyo sacaría {n} interruptores del frente: igual de bueno en las cuatro cosas, y mejor en una."
+ },
+ "sw.front.would.joins": "Si lo guardas, el tuyo se uniría al frente junto a los demás: mejor en una cosa, peor en otra. Si ese compromiso es sobre el que construir lo sopesas tú.",
+ "sw.front.would.behind": "Si lo guardas, el tuyo quedaría detrás de {sw}: no es peor en ninguna de las cuatro cosas, y es mejor en una.",
+ "sw.front.would.first": "Si lo guardas, el tuyo sería el primero en el frente."
 }

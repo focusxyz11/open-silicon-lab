@@ -1406,7 +1406,7 @@
  "sw.up.stack": "See it climb your stack",
  "sw.up.go": "See a machine made of it",
  "sw.front.kicker": "The 60 mV front",
- "sw.front.lead": "Everyone's switches as points: how steeply each turns on across, its energy against today's silicon fin up. Left of the line only a new way to switch can go. A switch is on the front while no other is both steeper and spends less.",
+ "sw.front.lead": "Everyone's switches as points: how steeply each turns on across, its energy against today's silicon fin up, its speed as the point's size. The front weighs four counts: a steeper swing, less energy, more speed, and how sure it is to be made (in products, then shown in a lab, then a material of your own nobody has made). A switch is on it while no other is as good on all four and better on one. Left of the line only a new way to switch can go, and it pays in speed: no switch wins on all four, so which one to build on is your judgment.",
  "sw.front.aria": "The switches kept in the ledger: {n}, of which {f} on the front, against the 60 mV line",
  "sw.front.x": "mV per tenfold",
  "sw.front.y": "energy (silicon = 1)",
@@ -1415,7 +1415,7 @@
  "sw.front.key.people": "people",
  "sw.front.key.agents": "agents",
  "sw.front.key.guess": "a guess",
- "sw.front.key.front": "the front",
+ "sw.front.key.front": "on the front",
  "sw.front.n": {
   "one": "{n} switch kept in the ledger, {f} on the front. Nobody votes: the engine places every point.",
   "other": "{n} switches kept in the ledger, {f} on the front. Nobody votes: the engine places every point."
@@ -3498,5 +3498,13 @@
  "tier.place.youBeside": "Yours: the memory beside the chip, {mm} mm away across the channel, {pj} pJ a bit, and no heat added to the logic.",
  "tier.place.tier": "A tier on the logic: the memory array alone, {pj} pJ a bit, but in the logic's heat path its hotspots run {v}% hotter",
  "tier.place.custom": "Marvell's custom channel, {mm} mm: {pj} pJ a bit on the line",
- "tier.place.std": "A standard channel, {mm} mm: {pj} pJ a bit"
+ "tier.place.std": "A standard channel, {mm} mm: {pj} pJ a bit",
+ "sw.front.key.speed": "bigger: faster",
+ "sw.front.would.first": "Kept, yours would be the first on the front.",
+ "sw.front.would.beats": {
+  "one": "Kept, yours would push {n} switch off the front: as good on all four counts, and better on one.",
+  "other": "Kept, yours would push {n} switches off the front: as good on all four counts, and better on one."
+ },
+ "sw.front.would.joins": "Kept, yours would join the front beside the others: better on one count, worse on another. Whether its trade-off is the one to build on is yours to weigh.",
+ "sw.front.would.behind": "Kept, yours would be behind {sw}: no worse on any of the four counts, and better on one."
 }

@@ -14,6 +14,8 @@ import { collect } from './ledger.mjs';
 import { readWords } from './words.mjs';
 import { GUESSES } from '../src/data/fidelity.js';
 import * as MB from '../src/engines/bits.js';
+import * as TZ from '../src/engines/tiers.js';
+import { CHOICES } from '../src/data/path.js';
 import TC from '../src/engines/tinychip.js';
 import { FABS as MACHINE_FABS } from '../src/data/fabs.js';
 
@@ -103,7 +105,11 @@ const TOOLS = [
   { name: 'get_verilog', fn: a => API.getVerilog(a || {}), description: EN['api.tool.verilog'], inputSchema: { type: 'object', properties: DESIGN_ARGS, required: ['job', 'code'] } },
   { name: 'moving_bits', fn: a => API.movingBits(a || {}), description: EN['api.tool.bits'], inputSchema: { type: 'object', properties: { level: { type: 'string', enum: MB.LEVEL_IDS.slice(), description: EN['api.arg.chefLevel'] },
     plan: { type: 'object', description: EN['api.arg.chefPlan'], properties: Object.fromEntries(MB.LEVERS.map(l => [l.id, { enum: l.values.slice() }])) },
-    trip: { type: 'string', enum: MB.TRIP_IDS.slice(), description: EN['api.arg.trip'] }, ghz: { type: 'number', minimum: 0.1, maximum: 10, description: EN['api.arg.ghz'] } } } }
+    trip: { type: 'string', enum: MB.TRIP_IDS.slice(), description: EN['api.arg.trip'] }, ghz: { type: 'number', minimum: 0.1, maximum: 10, description: EN['api.arg.ghz'] } } } },
+  { name: 'package_tiers', fn: a => API.packageOf(a || {}), description: EN['api.tool.package'], inputSchema: { type: 'object', properties: { tiers: { type: 'integer', enum: TZ.TIERS.slice(), description: EN['api.arg.tiers'] },
+    memOn: { type: 'boolean', description: EN['api.arg.memOn'] }, cool: { type: 'boolean', description: EN['api.arg.cool'] }, chiplets: { type: 'integer', enum: TZ.CHIPLETS.slice(), description: EN['api.arg.chiplets'] },
+    link: { type: 'string', enum: TZ.LINK_LADDER.slice(), description: EN['api.arg.link'] }, pitch: { type: 'number', enum: TZ.PITCHES.slice(), description: EN['api.arg.pitch'] }, sink: { type: 'string', enum: TZ.SINKS.slice(), description: EN['api.arg.sink'] },
+    cell: { type: 'string', enum: CHOICES.cell.slice(), description: EN['api.arg.cell'] }, route: { type: 'string', enum: TZ.ROUTES.slice(), description: EN['api.arg.route'] }, mm: { type: 'number', minimum: 0, maximum: 13, description: EN['api.arg.mm'] } } } }
 ];
 
 const send = m => process.stdout.write(JSON.stringify(m) + '\n');

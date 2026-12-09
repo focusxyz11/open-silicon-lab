@@ -689,15 +689,20 @@ export function frontAttemptsAt(W, key, score) {
   return A;
 }
 /* the attempts at a switch (#612), in the order kept, each a point against the 60 mV line: x its swing (mV per tenfold,
-   the line at SW.swingLimit()), y its energy against today's silicon fin. An attempt is on the ledger's front while no
-   other beats it on both (a steeper swing and less energy, or one equal and the other better; an equal one that came
-   later is behind). A guess (an invented material outside the band) is drawn, beats nothing and is never on the front.
-   people and agents are never mixed (made: ai or program is an agent's). Read from the entries alone: nobody votes */
+   the line at SW.swingLimit()), y its energy against today's silicon fin, speed its speed against it, ready how sure it
+   is to be made (SW.READY). An attempt is on the ledger's front while no other beats it on the four counts of the
+   switch engine's front (SW.FRONT_AXES, SW.beats: no worse on all four and better on one, #1194; an equal one that came
+   later is behind). Before 9 December 2026 the front weighed swing and energy alone; every attempt kept before then
+   replays with the state it had (tests/switchledger.test.mjs), since none was behind on those two and ahead on speed.
+   A guess (an invented material outside the band) is drawn, beats nothing and is never on the front. People and
+   agents are never mixed (made: ai or program is an agent's). Read from the entries alone: nobody votes */
+/* an attempt as a point of the switch engine's front */
+const swPoint = a => ({ swing: a.x, energy: a.y, speed: a.speed, ready: a.ready });
 export function switchAttemptsAt(W) {
   const A = ((W && W.switches) || []).map(id => W.byId[id]).map((e, i) => ({ n: i + 1, id: e.id, by: e.by, made: e.made, words: e.words || '', sw: e.sw, draft: !!e.draft,
-    x: e.facts.swing, y: e.facts.energy, guess: !!e.facts.guess, steep: !!e.facts.steep, agent: ARCH_AGENTS.includes(e.made), facts: e.facts }));
-  const fair = A.filter(a => !a.guess), better = (o, a) => o.x <= a.x && o.y <= a.y && (o.x < a.x || o.y < a.y);
-  A.forEach((a, i) => { a.state = a.guess ? 'guess' : fair.some(o => o !== a && (better(o, a) || (o.n < a.n && o.x === a.x && o.y === a.y))) ? 'beaten' : 'front'; });
+    x: e.facts.swing, y: e.facts.energy, speed: e.facts.speed, ready: SW.pointOf(e.facts).ready, guess: !!e.facts.guess, steep: !!e.facts.steep, agent: ARCH_AGENTS.includes(e.made), facts: e.facts }));
+  const fair = A.filter(a => !a.guess), P = swPoint;
+  A.forEach(a => { a.state = a.guess ? 'guess' : fair.some(o => o !== a && (SW.beats(P(o), P(a)) || (o.n < a.n && SW.samePoint(P(o), P(a))))) ? 'beaten' : 'front'; });
   return A;
 }
 /* the choices kept for a need of A thousand that pass, as two groups that are never mixed: people's and AI agents',
@@ -734,13 +739,13 @@ export const seasonState = (season, W = settled()) => (season === W.version ? 'o
    on the front before it (holder); leads: the axes where it is better than every other point on the front now.
    Fronts: a piece's designs (transistors, ps), the energy puzzle (joules, seconds, snrDb), a need's machines (energy,
    changes, exact, days), a front such as the block's (its model's two values: opts.score places a plan, opts.axes
-   names them) and the switches (swing, energy). Every other entry has no front: null. */
+   names them) and the switches (swing, energy, speed and ready: src/engines/switch.js FRONT_AXES). Every other entry has no front: null. */
 const FRONT_OF = {
   design: { axes: [['transistors', 'lower'], ['ps', 'lower']], on: s => s === 'holds' },
   energy: { axes: [['joules', 'lower'], ['seconds', 'lower'], ['snrDb', 'higher']], on: s => s === 'front' },
   machine: { axes: [['energy', 'lower'], ['changes', 'higher'], ['exact', 'higher'], ['days', 'lower']], on: s => s === 'front' },
   front: { axes: [['x', 'lower'], ['y', 'lower']], on: s => s === 'front' },
-  switch: { axes: [['swing', 'lower'], ['energy', 'lower']], on: s => s === 'front' }
+  switch: { axes: SW.FRONT_AXES, on: s => s === 'front' }
 };
 function frontPeers(e, W, opts) {
   const F = (id, vals) => ({ id, state: W.byId[id].state, vals });
@@ -749,7 +754,7 @@ function frontPeers(e, W, opts) {
   if (e.puzzle != null) return { name: e.puzzle, family: e.puzzle === 'energy' ? 'energy' : null, best: W.best[e.puzzle] || null, peers: (W.puzzles[e.puzzle] || []).map(id => F(id, { joules: W.byId[id].facts.joules, seconds: W.byId[id].facts.seconds, snrDb: W.byId[id].facts.snrDb })) };
   if (e.machine != null) return { name: 'machine:' + e.machine, family: 'machine', best: (W.bestMachine || {})[e.machine] || null, peers: (W.machines[e.machine] || []).map(id => F(id, Object.fromEntries(FRONT_OF.machine.axes.map(([k]) => [k, W.byId[id].facts[k]])))) };
   if (e.front != null && typeof opts.score === 'function') return { name: 'front:' + e.front, family: 'front', peers: frontAttemptsAt(W, e.front, opts.score).map(a => ({ id: a.id, state: a.state, vals: { x: a.x, y: a.y } })) };
-  if (e.sw != null) return { name: 'switch', family: 'switch', peers: switchAttemptsAt(W).map(a => ({ id: a.id, state: a.state, vals: { swing: a.x, energy: a.y } })) };
+  if (e.sw != null) return { name: 'switch', family: 'switch', peers: switchAttemptsAt(W).map(a => ({ id: a.id, state: a.state, vals: swPoint(a) })) };
   return null;
 }
 export function standingOf(e, entries = ENTRIES, opts = {}) {
