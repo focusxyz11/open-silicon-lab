@@ -18,6 +18,8 @@ import { furnisher, lump } from './furnish.js';
 import { CORNERS, HOUSE } from '../data/studio.js';
 import { PLACES, partName, ISLE_COAST, ISLE_ROAD, ISLE_YAW, LINE_EYE } from '../data/views3d.js';
 import { LABS } from '../data/labs/index.js';
+import { buildBay } from './fabbay.js';
+import { TOOLS as BAY_TOOLS } from '../engines/fabbay.js';
 
 /* what each lab grows, and each need's machine (src/v2/growers/machines.js, #674), from its own file (src/v2/growers/<lab>.js): { <growth>: { at, grow } }, fetched beside the island;
    a lab's growth won before they are in is built the moment they are */
@@ -305,8 +307,9 @@ export function createMap(canvas, host, on = {}) {
      between them. Every tool can be picked; its name stands over it once the factory is open. */
   const FAB = opening('fab', { lidUp: 20, oht: null, carriers: [] });
   const FAB_W = 26, FAB_D = 16, FAB_H = 6.4, FAB_T = 0.4;
-  /* the six steps of the loop, in the order a wafer meets them: along the far row, then back along the near one */
-  const FAB_TOOLS = [['clean', -8, -1], ['deposit', 0, -1], ['print', 8, -1], ['etch', 8, 1], ['implant', 0, 1], ['wires', -8, 1]];
+  /* the six steps of the loop, in the order a wafer meets them: along the far row, then back along the near one (the bay's
+     one layout, src/engines/fabbay.js TOOLS) */
+  const FAB_TOOLS = BAY_TOOLS;
   { const g = place('fab');
     /* the cleanroom floor, and the shell: the far walls stay, the near ones fade, the roof lifts */
     box(g, FAB_W - 0.6, 0.12, FAB_D - 0.6, mat(night ? 0x2b323d : 0xc6cbcf, { roughness: 0.45 }), 0, 0, 0, 0.02, { cast: false });
@@ -326,63 +329,11 @@ export function createMap(canvas, host, on = {}) {
     [-21.5, -18.5, -15.5].forEach(x => cyl(g, 1.2, 1.2, 6, metal(P.metal), x, 0, -4));
     [[-22, 8], [-15, 8]].forEach(([x, z]) => { cyl(g, 0.45, 0.6, 12, mat(P.wall), x, 0, z, 16); cyl(g, 0.48, 0.48, 0.8, mat(A.trim), x, 12, z, 16); });
 
-    /* ---- inside ---- */
+    /* ---- inside: the bay, one scene with the factory row's Exact level (src/v2/fabbay.js, #1219) ---- */
     const IN = FAB.inside = group(g, 0, 0, 0); IN.visible = false;
-    const shell = mat(night ? 0xc3cad4 : 0xf4f4f1, { roughness: 0.45 }), panel = mat(night ? 0x8d97a5 : 0xd9dbd8, { roughness: 0.55 }), dark = glass(P.dark, { opacity: 0.8 });
-    const steel = metal(night ? 0x8a929e : 0xb9c0c8), run = glow(P.good, 0.9);
-    box(IN, FAB_W - 3, 0.02, 2.4, mat(night ? 0x232a33 : 0xb3b9bf, { roughness: 0.4 }), 0, 0.12, 0, 0.01, { cast: false });
-    const tool = (id, x, side) => {
-      const tg = group(IN, x, 0.12, side * 4.3, side < 0 ? 0 : Math.PI);
-      /* the front of every tool faces the aisle: a load port where carriers set down, and a light that says it runs */
-      box(tg, 1.6, 0.9, 0.7, panel, -1.9, 0, 2.3, 0.06); box(tg, 0.5, 0.06, 0.5, steel, -1.9, 0.9, 2.3, 0.02, { cast: false });
-      pulses.push(box(tg, 1.2, 0.08, 0.05, run, -1.9, 0.6, 2.67, 0.01, { cast: false }));
-      if (id === 'clean') {
-        /* a wet bench: a long cabinet under a glass hood, three wafers spinning in their bowls */
-        box(tg, 6.2, 2.1, 2.4, shell, 0.4, 0, 0, 0.1); box(tg, 6, 0.8, 2.2, glass(P.glass, { opacity: 0.3 }), 0.4, 2.1, 0, 0.05);
-        [-1.6, 0.4, 2.4].forEach(bx => { cyl(tg, 0.62, 0.62, 0.14, steel, bx, 2.1, 0.1, 24); spinning.push(cyl(tg, 0.5, 0.5, 0.05, glow(0x8cc8ff, night ? 0.8 : 0.35), bx, 2.25, 0.1, 24)); });
-        box(tg, 6.2, 0.35, 0.08, dark, 0.4, 1.2, 1.22, 0.02, { cast: false });
-      } else if (id === 'deposit' || id === 'etch') {
-        /* a cluster tool: a robot in a six-sided hub hands each wafer to the chambers around it; deposition glows
-           warm with heat, etch violet with plasma */
-        const c = id === 'etch' ? 0xb48cff : 0xffab5c;
-        cyl(tg, 1.35, 1.35, 1.5, shell, 0, 0, 0, 6); cyl(tg, 1.4, 1.4, 0.12, panel, 0, 1.5, 0, 6);
-        [[-2.2, -0.4], [0, -2.3], [2.2, -0.4]].forEach(([cx, cz], i) => { cyl(tg, 0.95, 0.95, 2, shell, cx, 0, cz, 20); pulses.push(cyl(tg, 0.5, 0.5, 0.06, glow(c, night ? 1.4 : 0.8), cx, 2, cz, 20)); box(tg, 0.4, 0.5, 0.4, panel, cx * 0.55, 0.5, cz * 0.55, 0.04); });
-        box(tg, 2, 1.7, 1, shell, 0, 0, 1.7, 0.08);
-      } else if (id === 'print') {
-        /* lithography: the scanner, the largest tool in the room, joined to its coating track; the bay is lit
-           yellow, because the coating it prints into is changed by ordinary light */
-        flat(IN, [[x - 4.6, side * 4.3 - 2.6], [x + 4.6, side * 4.3 - 2.6], [x + 4.6, side * 4.3 + 2.8], [x - 4.6, side * 4.3 + 2.8]], mat(night ? 0x4a4126 : 0xeee0a8, { roughness: 0.5, emissive: night ? 0x3a3014 : 0, emissiveIntensity: 0.6 }), 0.15);
-        box(tg, 4.6, 3.3, 3.2, shell, 1.2, 0, -0.2, 0.15); box(tg, 4.62, 0.5, 3.22, panel, 1.2, 2.5, -0.2, 0.05, { cast: false });
-        box(tg, 0.08, 1.5, 2, dark, 3.52, 0.8, -0.2, 0.02, { cast: false });
-        box(tg, 2.4, 2.2, 3, panel, -2.5, 0, -0.2, 0.1); box(tg, 2.2, 0.3, 0.06, dark, -2.5, 1.5, 1.32, 0.02, { cast: false });
-        pulses.push(box(tg, 8, 0.12, 0.3, glow(0xffd25a, night ? 1.3 : 0.7), 0, 5.6, 0, 0.02, { cast: false }));
-      } else if (id === 'implant') {
-        /* an ion implanter: a source, a magnet that bends the beam to pick one kind of atom, a long beamline, and the
-           end station where the wafer waits */
-        box(tg, 1.8, 2.4, 2, shell, -2.6, 0, -0.2, 0.1);
-        const bl = cyl(tg, 0.32, 0.32, 3.8, steel, 0, 1.2, -0.2, 16); bl.rotation.z = Math.PI / 2; bl.position.set(0.1, 1.55, -0.2);
-        box(tg, 1.1, 1.6, 1.6, mat(night ? 0x5d6878 : 0x7f8a99, { roughness: 0.4 }), -0.9, 0.7, -0.2, 0.08);
-        const beam = box(tg, 3.6, 0.06, 0.06, glow(0x7fc4ff, night ? 1.6 : 1), 0.1, 1.52, 0.18, 0.01, { cast: false }); pulses.push(beam);
-        box(tg, 2, 2.6, 2.2, shell, 2.6, 0, -0.2, 0.1); box(tg, 0.06, 1.2, 1.6, dark, 3.62, 0.8, -0.2, 0.02, { cast: false });
-      } else if (id === 'wires') {
-        /* copper: plating tanks fill the trenches, then a polisher grinds the wafer flat on a turning platen */
-        box(tg, 3.4, 1.3, 2.8, shell, -1.4, 0, -0.2, 0.1);
-        spinning.push(cyl(tg, 1.15, 1.15, 0.12, metal(night ? 0x77808c : 0xa7aeb6, { roughness: 0.25 }), -1.4, 1.3, -0.2, 32));
-        const arm = box(tg, 0.2, 0.2, 1.6, steel, -0.3, 1.9, -0.2, 0.04); arm.rotation.y = 0.5; cyl(tg, 0.12, 0.12, 0.5, steel, 0.2, 1.4, -0.2, 8);
-        [1.6, 2.9].forEach(bx => { box(tg, 1.1, 1.6, 2.2, shell, bx, 0, -0.2, 0.08); box(tg, 0.9, 0.06, 1.9, metal(0xb87333, { roughness: 0.3 }), bx, 1.6, -0.2, 0.02, { cast: false }); });
-      }
-      tagParts(FAB, id, tg);
-    };
-    FAB_TOOLS.forEach(([id, x, side]) => tool(id, x, side));
-    /* the overhead rail: one loop over the aisle, past every tool's load port, and the carriers riding it */
-    const railPts = [[-11, -2.0], [11, -2.0], [12.2, 0], [11, 2.0], [-11, 2.0], [-12.2, 0]].map(([x, z]) => new THREE.Vector3(x, 5.6, z));
-    const rail = FAB.oht = new THREE.CatmullRomCurve3(railPts, true, 'catmullrom', 0.2);
-    const railM = new THREE.Mesh(new THREE.TubeGeometry(rail, 120, 0.08, 6, true), steel); IN.add(railM);
-    for (let i = 0; i < 8; i++) { const p = rail.getPointAt(i / 8); box(IN, 0.08, 0.8, 0.08, steel, p.x, 5.6, p.z, 0.01, { cast: false }); }
-    for (let i = 0; i < 7; i++) {
-      const c = new THREE.Group(); box(c, 0.8, 0.45, 0.6, shell, 0, -0.5, 0, 0.06); box(c, 0.05, 0.4, 0.05, steel, 0, -0.1, 0, 0.01, { cast: false });
-      box(c, 0.6, 0.55, 0.5, glass(night ? 0x7fa6d6 : 0x9ab7cf, { opacity: 0.75 }), 0, -1.1, 0, 0.08); IN.add(c); c.position.copy(rail.getPointAt(i / 7)); FAB.carriers.push({ obj: c, u: i / 7 });
-    }
+    const bay = buildBay(IN, { P, night, pulses, spinning });
+    Object.entries(bay.tools).forEach(([id, tg]) => tagParts(FAB, id, tg));
+    FAB.oht = bay.rail; FAB.carriers = bay.carriers;
   }
   /* 3 test: the hall where every chip is probed before it is cut and packed */
   { const g = place('test'), O = opening('test', { lidUp: 12 });

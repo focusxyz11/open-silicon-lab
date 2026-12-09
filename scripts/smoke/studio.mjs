@@ -536,4 +536,30 @@ export default async function run() {
       const n = k.querySelector('input[data-sign]'), b = k.querySelector('button[data-lvkeep]'); if (n && b) { n.value = 'Smoke Tester'; b.click(); } return false; }, null, { timeout: 60000, polling: 1000 })
       .catch(() => problems.push(tag + ': Keep this climb does not keep the way as a credited climb with its slip'));
     await kp.close(); }
+  /* Exact's real bay (#1219): today's bay in 3D with its names (the scanner marked ~, the sealed carrier at its size); your
+     way changes it where a real line runs it (Rapidus's grid, a claim; Minimal Fab's row with no clean room), the figures
+     still under it; on a phone one still picture, no sideways scroll */
+  S.at = 'studio factory real bay'; for (const [w, h, scheme] of [[1280, 820, 'dark'], [390, 844, 'light']]) { const tag = 'studio factory real bay ' + w, bp = await browser3d.newPage({ viewport: { width: w, height: h }, colorScheme: scheme });
+    bp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await bp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } });
+    await bp.goto(base + 'index.html#/level/fab/exact/looks');
+    await bp.waitForFunction(() => { const v = document.getElementById('f5v'), c = v && v.querySelector('.f5bay canvas.f5bay-cv'); if (!c || v.hidden || !c.width) return false;
+      const name = k => v.querySelector('.f5bayn[data-f5bay="' + k + '"]');
+      return !!name('scanner') && /~/.test(name('scanner').textContent) && !!name('carrier') && /426/.test(name('carrier').textContent) && !!v.querySelector('.f5bay-note') && !!v.querySelector('.f5cannot'); }, null, { timeout: 90000, polling: 1000 })
+      .catch(() => problems.push(tag + ': Exact does not draw today\'s bay with its names (the scanner marked ~, the carrier at its sourced size) and its note'));
+    if (w > 760) {
+      await bp.waitForFunction(() => { const v = document.getElementById('f5v'); if (!v) return false;
+        const b = v.querySelector('button[data-f5field="rapidus"]'); if (b && !/way=ai\.euv\.1(&|$)/.test(location.hash)) { b.click(); return false; }
+        return /way=ai\.euv\.1$/.test(location.hash) && !!v.querySelector('.f5bayn[data-f5bay="grid"]') && /Rapidus/.test(v.querySelector('.f5bay-note').textContent); }, null, { timeout: 60000, polling: 1000 })
+        .catch(() => problems.push(tag + ': one wafer at a time does not change the bay to Rapidus\'s grid, drawn as a claim'));
+      await bp.waitForFunction(() => { const v = document.getElementById('f5v'); if (!v) return false;
+        const b = v.querySelector('button[data-f5field="minimal"]'); if (b && !/\.half/.test(location.hash)) { b.click(); return false; }
+        return /\.half/.test(location.hash) && !!v.querySelector('.f5bayn[data-f5bay="minimal"]') && !v.querySelector('.f5bayn[data-f5bay="grid"]'); }, null, { timeout: 60000, polling: 1000 })
+        .catch(() => problems.push(tag + ': Minimal Fab\'s way does not stand its row of small tools beside today\'s bay'));
+      await bp.evaluate(() => { location.hash = '#/level/fab/exact/set'; });
+      await bp.waitForFunction(() => { const v = document.getElementById('f5v'); return !!v && /\/exact\/set/.test(location.hash) && !v.querySelector('.f5bay') && !!v.querySelector('.lvfig svg'); }, null, { timeout: 60000, polling: 1000 })
+        .catch(() => problems.push(tag + ': leaving the bay for what you set does not draw the flow in its place'));
+    }
+    if (await bp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) problems.push(tag + ': the bay scrolls sideways');
+    await bp.close(); }
 }

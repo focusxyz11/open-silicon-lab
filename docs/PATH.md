@@ -464,7 +464,7 @@ said under the row, and nothing is counted twice.
 
 **The guesses as dotted dials** (#825, 3 December 2026): the machine rung as used holds two guesses the carry leans on,
 the heat a cold plate takes off a chip and the bits a second one bond carries, as dotted dials (`src/v2/stack/guess.js`,
-`docs/ONE-WORLD.md`, "Pins, dials and guesses"). Held, the stack is a what-if (the verdict says so); let go, it springs
+`docs/SYSTEM.md`, "Pins, dials and guesses"). Held, the stack is a what-if (the verdict says so); let go, it springs
 back. They are not fine settings: `setFine`, the address and the saved state never see them.
 
 **The print route and the resist** (#824, 3 December 2026): two dials at the gate as made, where the four print entries
@@ -502,7 +502,7 @@ nearly every die is whole, so a die in a thousand is seen.
 
 **What a readout shows** (#896, 4 December 2026; built with the default the night took after the decision's deadline,
 which can be changed). Your stack is the lab's *Engineering* view of the machine: right in direction and ratio
-(`docs/ONE-WORLD.md` §4). So a readout on a rung whose mark is below *Computed* (an idea drawn, or a guess: the gate,
+(`docs/SYSTEM.md` §4). So a readout on a rung whose mark is below *Computed* (an idea drawn, or a guess: the gate,
 the block, the chip, the machine and the mind, and any rung a fork replaces) shows its ratio to today's computer (the
 lab's example, `X0`), rounded to two figures (×0.81), and today's own value once, rounded to one significant figure and
 marked rough (*today about 700 MHz*), beside the ratio in the rung's card and in the keyboard mirror, never on the plates.
@@ -516,7 +516,7 @@ over time); *Your stack* keeps the instrument, the verdict and what moved most.
 
 **The verdict** (#796, 2 December 2026; the owner's pick from the prototype #668, which stays on the named branch
 `claude/proto-668`). A dial's position never counts as a success; only the engine's verdict does
-(`verdictOf(before, after, aim)` in `src/engines/verdict.js`, `docs/ONE-WORLD.md` §4). After a dial is let go, Your stack
+(`verdictOf(before, after, aim)` in `src/engines/verdict.js`, `docs/SYSTEM.md` §4). After a dial is let go, Your stack
 draws the verdict both ways together, from `src/v2/stack/verdict.js`, in HTML and an SVG over the canvas (no words in the
 scene), and it stands until the stack changes again (another dial, a gene, a recipe): a verdict is not a passing toast.
 One line at the top of the picture says the verdict (*aim met*, *the limit moved*, *moved, but the limit did not*, *no

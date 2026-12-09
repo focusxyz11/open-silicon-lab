@@ -1,4 +1,4 @@
-/* The factory at its levels (#895, #/level/fab/<level>/<part>, docs/ONE-WORLD.md §4, "The fab, at every level"): one
+/* The factory at its levels (#895, #/level/fab/<level>/<part>, docs/SYSTEM.md §4, "The fab, at every level"): one
    level is one view, one goal, one judge, each with the same five parts (looks, concept, mechanism, model, what you
    set). Drawn here: all five. Today's line (#/line/<step>, a lit 3D bay that mixes goals) and its
    stations (#/fab/<step>) stay as they were, near Intuition and Engineering (NEAR in src/data/levels.js); the line
@@ -22,9 +22,12 @@
                read out as the chip's masks and the dies the overlay keeps; a split layer printed by litho-etch or by
                spacers (#1131, the pattern dial: fabloop.js spacerPasses, CUTS), drawn as a row of its lines above the
                wafer (splitGlyph) and read out as the finest layers. Your best is kept for each chip.
-   Exact       a real line's figures as sourced (src/engines/fabloop.js NODES, SCANNER, STEPS_REAL; src/data/facts.json),
-               nothing computed; it says plainly what it cannot claim (a bay's floor plan, its tools' sizes, the overhead
-               track) and stays marked as waiting for the look of someone who works in a fab.
+   Exact       a real bay as built, at real proportions (#1219): the island's factory in metres, one scene with it
+               (src/v2/fabbay.js from src/engines/fabbay.js bayOf, drawn in 3D by ./bay3d.js), every size from a fact
+               or a plain block marked ~, your way's bay where a real line runs it; under it a real line's figures as
+               sourced (src/engines/fabloop.js NODES, SCANNER, STEPS_REAL; src/data/facts.json), nothing computed. It
+               says plainly what it cannot claim (what is marked ~) and stays marked as waiting for the look of someone
+               who works in a fab. You set the node: one layer's real flow times its layers.
    Ensemble    fabs around the world and a new fab over years, counted over many cases, never one history
                (src/engines/fabworld.js planOf: every case made of sourced figures at both ends of their ranges): the
                advanced capacity by region, the days a fab takes to build by region, the ramp of your plan (building,
@@ -44,7 +47,9 @@
    (#1221) draws the way you chose, how one layer prints and how its wafers travel, today's line small beside it
    (fabway.js seenOf), rough and feeding no number; Ensemble's looks (#1222) is the field, every fab by the finest line
    it prints against its tries a year (fabworld.js fieldMap), each landmark by its fact's kind, your way
-   among them, the world's advanced capacity beside it. Exact still shows today's line; its bay is its own task (#1219).
+   among them, the world's advanced capacity beside it. Exact's bay (#1219) draws your way where a real line runs it
+   (Rapidus's one wafer at a time on a free grid, a claim; Minimal Fab's small tools with no clean room), else today's bay
+   and the choices no line runs yet.
    A way that clears Engineering can be kept on the ledger as a climb (#1236, src/engines/ledger.js climbsAt, judged
    again by fabway.js climbOf): under the climb, the field's best climb, whether yours would be credited (it beats the
    field), and Keep this climb, signed, then its slip (src/v2/commons.js).
@@ -68,6 +73,7 @@ import { signHtml, signOf, keep, refusal, slipHtml, slipClick } from '../commons
 import { rng } from '../../engines/fabkit.js';
 import { lineOf, toolDie, dieCurve, today, DIE_SIZES, DIE_START, TOOLS, toolPrice, bindingTool, toolsBar, toolsPass, DAYS_LIMIT, PATTERNS, patternOf } from '../../engines/fabloop.js';
 import { dies as chipDies, hits as chipHits, defects as chipSpecks, SIDES, WAFER, START as CHIP0, diesGrid } from '../../engines/chip.js';
+import { bayOf, SOURCED } from '../../engines/fabbay.js';
 import { planOf, passes as ensPasses, REGIONS, WORLD, TARGET, SHARES, restOf, ENS_START, ENS_GOAL, LIMITS, NOW, SPREAD, fieldMap } from '../../engines/fabworld.js';
 
 const VW = 800, VH = 460;
@@ -356,8 +362,11 @@ function splitGlyph(P) {
 
 /* ================= Exact: a real line's figures, as sourced ================= */
 const EXA = {
-  /* one layer's flow, step by step, each with the kind of tool that does it; a chip goes round it once a layer */
-  looks: (N) => { let g = '<rect width="' + VW + '" height="' + VH + '" class="lvcanvas"/>';
+  /* the looks is a real bay in 3D (#1219, ./bay3d.js), drawn beside this table of pictures: see draw() */
+  looks: () => '',
+  /* what you set: pick a node, and one layer's real flow, step by step, each with the kind of tool that does it, times
+     the node's layers (a chip goes round it once a layer; Exact's looks until #1219) */
+  set: (N) => { let g = '<rect width="' + VW + '" height="' + VH + '" class="lvcanvas"/>';
     LOOP_STEPS.forEach((s, i) => { const y = 40 + i * 36; g += tx(30, y, String(i + 1).padStart(2, '0'), 'lvl mono') + tx(70, y, t('fab.loop.' + s + '.t'), 'lvl mono big') + tx(250, y, t('fab.loop.' + s + '.gear'), 'lvl mono f5gear'); });
     return svg(g + tx(30, 418, t(N.layers[0] === N.layers[1] ? 'fab.lv.ex.times1' : 'fab.lv.ex.times', { a: n(N.layers[0]), b: n(N.layers[1]), node: W('ex.node.' + N.id), steps: n(STEPS_REAL.steps) }), 'lvl mono') + tx(30, 444, W('ex.src.flow'), 'lvl mut'), W('ex.alt')); },
   /* what a node asks: the layers and the days in the fab, by node, as reported */
@@ -378,7 +387,6 @@ EXA.model = N => { const F = factsNow() || {}; let g = '<rect width="' + VW + '"
   [['fab-cycle-time', 'ex.f.cycle'], ['fab-steps', 'ex.f.steps'], ['euv-throughput', 'ex.f.scanner'], ['fab-build-time', 'ex.f.build']].forEach(([id, k], i) => { const f = F[id], y = 50 + i * 96;
     g += tx(30, y, W(k), 'lvl mono big') + tx(30, y + 26, f ? f.value : '…', 'lvl mono') + tx(30, y + 50, f ? t('fab.lv.ex.source', { s: f.source, d: fmtDate(f.verified) }) : '', 'lvl mut'); });
   return svg(g, W('ex.alt')); };
-EXA.set = EXA.concept;
 
 /* ================= Ensemble: fabs around the world, a new fab over years, how often ================= */
 /* a year as its quarter: Q3 2029 (a year is a name here, never grouped by thousands) */
@@ -548,7 +556,10 @@ export function createFab5(el, o = {}) {
     if (at.level === 'ensemble') { const P = ens();
       return '<dl class="lvread">' + dd('ens.r.ok', t('fab.lv.ens.inTen', { n: tenth(P.ok) })) + dd('ens.r.out', quarter(P.out[0]) + ' – ' + quarter(P.out[1])) + dd('ens.r.wpm', n(P.wpm)) +
         dd('ens.r.cost', t('fab.lv.ens.bn', { a: n(P.cost[0]), b: n(P.cost[1]) })) + dd('ens.r.budget', t('fab.lv.ens.bn', { a: n(P.budget[0]), b: n(P.budget[1]) })) + '</dl><p class="lvtool">' + esc(W('ens.model')) + '</p><p class="lvtool">' + esc(W('ens.sources')) + '</p>'; }
-    return '<div class="f5cannot"><p class="kicker">' + esc(W('ex.cannotK')) + '</p><p class="small">' + esc(W('ex.cannot')) + '</p></div>';
+    /* Exact's bay names the sources its sizes come from (each fact's source, as filed) */
+    const F = factsNow() || {}, srcs = [...new Set(Object.values(SOURCED).map(x => F[x.fact] && F[x.fact].source).filter(Boolean))];
+    return '<div class="f5cannot"><p class="kicker">' + esc(W('ex.cannotK')) + '</p><p class="small">' + esc(W('ex.cannot')) + '</p></div>' +
+      (at.part === 'looks' && srcs.length ? '<p class="lvtool f5baysrc">' + esc(t('fab.lv.ex.bay.src', { list: srcs.join(' · ') })) + '</p>' : '');
   }
   /* the challenge comes first where the level has one, judged by the level's own model; your best kept */
   function challengeHtml() {
@@ -658,8 +669,33 @@ export function createFab5(el, o = {}) {
       '<p class="lvwords">' + esc(W(at.level + '.' + at.part)) + (at.level === 'engineering' && at.part === 'set' ? ' ' + esc(W('en.setDie')) : '') + '</p>' + readHtml() + dialsHtml() + wayHtml() + climbHtml() + keepHtml() +
       (near.length ? '<p class="lvnear small">' + esc(t('fid.grid.v.near')) + ' ' + near.map(a => '<a href="' + esc(a) + '">' + esc(W('near.' + a.replace(/[^a-z]+/g, ''))) + '</a>').join(' · ') + '</p>' : '');
   }
+  /* Exact's looks: the bay in 3D (#1219), loaded with the cell; its names and the note under it in words */
+  let bay = null, bayP = null;
+  const bayWord = (k, B) => {
+    const S2 = SOURCED, nm = (x, v) => t('fab.lv.ex.bay.n.' + x, v);
+    if (k === 'scanner') return nm('scanner.' + B.scanner, { t: n(S2.euv.t), kg: n(S2.highna.kg) });
+    if (k === 'carrier') return B.carrier.from === '~' ? nm('pod') : nm('foup', { n: n(B.wafers), a: n(S2.foup.mm[0]), b: n(S2.foup.mm[1]), c: n(S2.foup.mm[2]) });
+    if (k === 'rail') return nm('rail', { n: n(S2.vehicles.n) });
+    if (k === 'minimal') return nm('minimal', { a: n(S2.minimal.mm[0]), b: n(S2.minimal.mm[1]), c: n(S2.minimal.mm[2]) });
+    if (k === 'height') return nm('height', { n: n(S2.levels.n), ft: n(S2.levels.ft) });
+    if (k === 'level.clean') return nm('level.clean', { b: n(S2.air.bay), l: n(S2.air.litho) });
+    if (k.startsWith('tool.')) return nm('tool', { name: t('depth.' + k.slice(5) + '.name') });
+    return nm(k);
+  };
+  const bayNote = B => esc(B.way === 'single' ? W('ex.bay.single') : B.way === 'minimal' ? W('ex.bay.minimal') : B.none.length ? t('fab.lv.ex.bay.frontier', { none: B.none.map(x => t('fab.lv.way.none.' + x, { k: n(REAL_LOT), g: n(HALF_FINEST.nm / 1000) })).join('; ') }) : W('ex.bay.today'));
+  function showBay() {
+    const B = bayOf(way());
+    if (!bayP) bayP = import('./bay3d.js').then(m => { bay = m.createBay3d(fig, bayWord); return bay; });
+    bayP.then(b => { if (at.level !== 'exact' || at.part !== 'looks' || el.hidden) return; if (fig.firstChild !== b.el) fig.prepend(b.el); b.set(B); });
+    let p = fig.querySelector('.f5bay-note'); if (!p) { p = document.createElement('p'); p.className = 'f5bay-note small'; fig.appendChild(p); }
+    p.innerHTML = '<span>' + bayNote(B) + '</span> <span class="muted">' + esc(t('fab.lv.ex.bay.key', { n: n(SOURCED.tools.n) })) + '</span>';
+  }
+  function hideBay() { if (bay) { bay.stop(); bay.el.remove(); } }
+  const bayHere = () => at.level === 'exact' && at.part === 'looks';
   function draw(all) {
-    fig.innerHTML = picture();
+    fig.classList.toggle('f5bayfig', bayHere());
+    if (bayHere()) { if (all || !fig.querySelector('.f5bay-note')) { hideBay(); fig.innerHTML = ''; } showBay(); }
+    else { hideBay(); fig.innerHTML = picture(); }
     cap.textContent = W(at.level + '.cap');
     if (all) { side.innerHTML = sideHtml(); host.innerHTML = stripHtml({ thing: 'fab', level: at.level, part: at.part }); markStrip(); syncAddress(); return; }
     /* a dial moved: the picture, the readouts, the challenge and the dial's own value; the dial keeps its hand */
@@ -699,7 +735,7 @@ export function createFab5(el, o = {}) {
       /* the ledger, for the field's climbs: drawn again once it is read */
       if (!lw && o.S) ledgerP().then(() => { if (!el.hidden && lw) draw(true); });
     },
-    hide() { el.hidden = true; }
+    hide() { el.hidden = true; hideBay(); }
   };
 }
 export const FAB5_DRAWN = DRAWN;
