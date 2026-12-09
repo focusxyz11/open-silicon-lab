@@ -30,8 +30,8 @@ export default function lab(L) {
   /* the chip from the side: the cold plate on top, the tiers under it (the memory tier at the bottom), every tier as hot
      as the engine says, coolant between tiers when it is pumped, and chiplets side by side as columns */
   function figure(B, beside) {
-    const W = 320, H = 210, X0 = 40, X1 = 250, top = 30, base = 178, m = B.T.length, k = B.s.chiplets, gap = k > 1 ? 6 : 0;
-    /* the footprint shrinks as the tiers rise: the stack is drawn as wide as one tier is, against the flat chip's width */
+    const W = 340, H = 210, X0 = 24, X1 = 234, top = 30, base = 178, m = B.T.length, k = B.s.chiplets, gap = k > 1 ? 6 : 0;
+    /* the labels sit right of the widest slab (X1), in the room W leaves them; the footprint shrinks as the tiers rise: the stack is drawn as wide as one tier is, against the flat chip's width */
     const flatW = X1 - X0, w = flatW * Math.sqrt(B.footprint / Z.build(Z.START).footprint), cx = (X0 + X1) / 2, x0 = cx - w / 2;
     const th = Math.min(22, (base - top - 16) / m - (B.s.cool ? 4 : 2)), step = th + (B.s.cool ? 4 : 2);
     const heatOf = T => Math.max(0, Math.min(1, (T - Z.T_COOL) / (Z.T_MAX - Z.T_COOL)));
