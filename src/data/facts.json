@@ -1433,7 +1433,7 @@
   {
    "id": "ch32v003",
    "topic": "bench",
-   "detail": "WCH's CH32V003 has 2 KB of SRAM and 16 KB of flash; a development board was offered for $6.90 on Tindie at launch in 2022. The price is from WCH's technical director, quantity not given. Page read on 2026-12-08 (#1157).",
+   "detail": "WCH's CH32V003 has 2 KB of SRAM and 16 KB of flash; a development board was offered for $6.90 at launch in 2022. Hackster's page, read through a web fetch on 2026-12-08 (#1157; the cloud shell is still blocked), gives under 10 cents per unit from WCH technical director Patrick Yang (quantity not given), 2 kB SRAM, 16 kB flash and the board at $6.90 on Tindie. The board's price depends on the shop: CNX Software (22 October 2022) lists it at $6.76 on LCSC (#378).",
    "kind": "reported",
    "label": "A RISC-V chip for under 10 cents",
    "source": "Hackster.io",
