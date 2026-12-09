@@ -429,5 +429,19 @@
  "ar.grave.cm.short": 9,
  "ar.grave.itanium.short": 9,
  "ar.grave.cell.short": 9,
- "ar.grave.alive": 9
+ "ar.grave.alive": 9,
+ "dk.b.core": 8,
+ "dk.b.vector": 8,
+ "dk.b.matrix": 8,
+ "dk.b.codec": 8,
+ "dk.b.sensor": 8,
+ "dk.b.cache": 8,
+ "dk.fig.limit": 7,
+ "dk.r.hot": 16,
+ "dk.r.clock": 14,
+ "dk.r.dark": 10,
+ "dk.r.power": 12,
+ "dk.need.camera": 12,
+ "dk.need.language": 16,
+ "dk.need.sensor": 12
 }

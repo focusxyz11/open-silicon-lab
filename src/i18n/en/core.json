@@ -1325,5 +1325,8 @@
  "game.ch.chain.why": "A computer keeps its parts apart and needs every gate exact. Von Neumann asked in 1956 whether parts acting together could give a whole more reliable than any of them. They can, but only while each part is good enough: past a threshold, more copies do not help.",
  "game.ch.settle.t": "Spins that remember",
  "game.ch.settle.goal": "Store at least 0.1 patterns per spin and still recall in 90 of 100 histories. Then try neighbours only.",
- "game.ch.settle.why": "A memory chip keeps each bit apart and spends energy keeping it exact. Coupled spins do the opposite: they pull on one another until they settle, and what they settle into can be a memory. The same physics makes a magnet. It is where AI-native and physics-native meet: a network that remembers by settling, as a material would."
+ "game.ch.settle.why": "A memory chip keeps each bit apart and spends energy keeping it exact. Coupled spins do the opposite: they pull on one another until they settle, and what they settle into can be a memory. The same physics makes a magnet. It is where AI-native and physics-native meet: a network that remembers by settling, as a material would.",
+ "game.ch.dark-budget.t": "The dark silicon budget",
+ "game.ch.dark-budget.goal": "Place blocks on a die of 1 cm² and light them under a cold plate's limit. Beat today's die, four general cores, on two of three jobs: a camera, a language model and a sensor.",
+ "game.ch.dark-budget.why": "A die now holds more transistors than its power can switch at once, so part of it must stay dark. That is why chips became sets of blocks, each made for one kind of work and dark the rest of the time, rather than more copies of one core."
 }

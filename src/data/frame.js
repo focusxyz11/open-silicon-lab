@@ -248,6 +248,8 @@ export const FILED = {
      machines (#863) joins, the structure that holds the memory set by the spins settling, not drawn by anyone (at the
      atom, which holds six: it lives there only if the owner lets it in) */
   'settle': ['physics', 'emerge', 'self'],
+  /* the dark silicon budget (#1160): a die that cannot light all its blocks at once, so specialists, mostly dark, win */
+  'dark-budget': ['eff', 'geo'],
   }
 };
 

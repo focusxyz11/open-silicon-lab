@@ -55,7 +55,8 @@ export const ENGINES = {
   time: 'src/engines/time.js',
   mesh: 'src/engines/mesh.js', settle: 'src/engines/settle.js',
   generations: 'src/engines/generations.js',
-  fabloop: 'src/engines/fabloop.js', fab: 'src/engines/fab.js'
+  fabloop: 'src/engines/fabloop.js', fab: 'src/engines/fab.js',
+  dark: 'src/engines/dark.js'
 };
 
 const C = by => ({ f: 'computed', by });
@@ -114,7 +115,9 @@ export const LABS = {
   diode: C('dope'),
   /* each need's machine (#674): its goals' least energy is the machine engine's, over every plan (src/engines/machine.js) */
   'machine-hearing': C('machine'), 'machine-wildfire': C('machine'), 'machine-rover': C('machine'), 'machine-radio': C('machine'),
-  'machine-outbreak': C('machine')
+  'machine-outbreak': C('machine'),
+  /* the dark silicon budget (#1160): the dark engine's blocks are guesses, its limit the cold plate's, its clock the power curve's */
+  'dark-budget': C('dark')
 };
 /* the challenges the ledger makes: a design someone kept, to be broken */
 export const KINDS = { break: C('design'), design: C('design') };
