@@ -1,4 +1,4 @@
-/* The lab's ghost run, played (#615, docs/ONE-WORLD.md §5): the next link of the lab's own chain (THREAD,
+/* The lab's ghost run, played (#615, docs/SYSTEM.md §5): the next link of the lab's own chain (THREAD,
    src/data/thread.js) computed from where your stack is, never scripted. Pure: no DOM, no words. Written by Claude Opus
    5.5 in the nightly build of 30 November 2026; the conditions were tests/thread.test.mjs's own (#577), moved here so the
    stack (src/v2/stack/view.js) and the tests read one rule.

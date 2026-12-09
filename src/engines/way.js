@@ -195,7 +195,7 @@ export const ENSEMBLE_ABOVE = ['world', 'mind', 'machine'];
 export const ENSEMBLE_ALL = [...ENSEMBLE_ABOVE, ...ENSEMBLE_AT];
 export const ensembleOf = W => (W && W.view === 'dive' && W.stage === 'use' && ENSEMBLE_AT.includes(W.level) ? '#/together/' + W.level : null);
 export const diveOfEnsemble = W => (W && W.view === 'together' && ENSEMBLE_AT.includes(W.level) ? '#/dive/' + W.level : null);
-/* The Level move (#1008, docs/ONE-WORLD.md §4): the cell one fidelity down and up with the part held, from the row
+/* The Level move (#1008, docs/SYSTEM.md §4): the cell one fidelity down and up with the part held, from the row
    the view passes in (the grid is not imported: the first page loads this file); keys [ and ] */
 export const GRID_KEYS = { '[': -1, ']': 1 };
 export function gridMoves(held, row, order) {

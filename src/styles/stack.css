@@ -566,7 +566,7 @@
 .stackv .sk-vd-tag[data-off=down] b::before { content: '↓ '; }
 .stackv .sk-vd-cost.short span, .stackv .sk-vd-cost.short small { display: none; }
 
-/* the guesses as dotted dials (#825, src/v2/stack/guess.js; docs/ONE-WORLD.md, "Pins, dials and guesses"): a dotted track
+/* the guesses as dotted dials (#825, src/v2/stack/guess.js; docs/SYSTEM.md §4, "Pins, dials and guesses"): a dotted track
    and a dotted thumb, the guess's own line, the engine's value a tick; held, it is a what-if, let go, it springs back */
 .sk-glead { margin: 10px 0 2px; }
 .sk-guess .sk-lbl { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }

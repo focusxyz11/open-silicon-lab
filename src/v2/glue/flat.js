@@ -209,7 +209,7 @@ export function create() {
     const a = l3Active(), p = a ? a.obj.portal() : undefined;   /* undefined: the level has no door of its own */
     V.diveFrame.inwardAt(p === undefined ? V.dive.portal : p);
   }
-  /* how sure, as grain on the dive's levels (#574, #618; docs/ONE-WORLD.md §4), as the stack's plates wear it: the level
+  /* how sure, as grain on the dive's levels (#574, #618; docs/SYSTEM.md §4), as the stack's plates wear it: the level
      at rest, flat or in 3D, is grained as strongly as its mark says (src/data/fidelity.js LEVELS, src/v2/fid.js grainOf):
      an idea drawn grainy, a level an engine computes faint, real numbers clean. The grain lies over the plan of the level
      in view (lensWhere), cut to its four corners; a level with no plan (a 3D model drawn whole) wears it over the square

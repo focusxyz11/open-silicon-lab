@@ -31,7 +31,7 @@ export const followW = key => { const [th, d] = key.split('.'); return THREADS.s
 export const been = h0 => { const h = String(h0 || '').split('?')[0].replace(/^#\/log\/from\/.*/, '#/log'); try { const B = JSON.parse(localStorage.getItem('osl-been') || '{}'), add = x => { delete B[x]; B[x] = 1; }, pl = /^#\/place\/[a-z]+(?=\/)/.exec(h);
   if (pl) add(pl[0]); add(h); const K = Object.keys(B); K.slice(0, Math.max(0, K.length - 400)).forEach(x => { delete B[x]; }); localStorage.setItem('osl-been', JSON.stringify(B)); } catch (e) { /* no storage */ } };
 
-/* ---- focus (src/engines/focus.js, docs/ONE-WORLD.md §1, #571): where you are as one object, read from the address.
+/* ---- focus (src/engines/focus.js, docs/SYSTEM.md §1, #571): where you are as one object, read from the address.
    Fetched with the first route past the first page, or once the first page has painted (it fetches no engine but way.js):
    F.m is the module once it is in ---- */
 export const F = { m: null, p: null };

@@ -10,7 +10,7 @@ export default async function run() {
   await page.addInitScript(() => { window.GL = 0; const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, ...a) { if (/webgl/.test(k) && !this.__gl) { this.__gl = 1; window.GL++; } return g.call(this, k, ...a); };
     window.MOVES = []; const o = document.startViewTransition && document.startViewTransition.bind(document); if (!o) return;
     document.startViewTransition = f => { const tr = o(f); window.MOVES.push(document.documentElement.dataset.move); tr.ready.catch(e => window.MOVES.push('failed: ' + e.message)); return tr; }; });
-  /* the factory opens where it stands (docs/INTERACTION.md): its six tools are named in the scene, a tool is selected
+  /* the factory opens where it stands (docs/SYSTEM.md §3, "The rules of moving"): its six tools are named in the scene, a tool is selected
      in place, and going closer from it reaches the line */
   await page.goto(base + 'index.html#/place/fab');
   await page.waitForFunction(() => document.querySelectorAll('#mapLabels .tool3[data-place="fab"]').length === 6, null, { timeout: 15000 }).catch(() => problems.push(tag + ': the open factory does not name its tools'));
@@ -54,7 +54,7 @@ export default async function run() {
   await page.evaluate(() => { const b = document.querySelector('#sheet [data-dial="clock"][data-d="1"]'); if (b) b.click(); });
   await page.waitForFunction(() => !!document.querySelector('#sheet .dread') && !!document.querySelector('.lensbar [data-lens="fail"][aria-pressed="true"]'), null, { timeout: 10000 }).catch(() => problems.push(tag + ': turning a dial does not show what it changed'));
   await page.evaluate(() => { const b = document.querySelector('#sheet [data-dial="clock"][data-d="-1"]'); if (b) b.click(); const l = document.querySelector('.lensbar [data-lens="look"]'); if (l) l.click(); const x = document.querySelector('#sheet [data-close]'); if (x) x.click(); });
-  /* what calls stands in the world (docs/INTERACTION.md): by the test house, a square with a board of its questions and
+  /* what calls stands in the world (docs/WORLD.md, "What calls"): by the test house, a square with a board of its questions and
      a bench for each challenge played there; the board opens what is asked there, a bench plays its challenge */
   await page.evaluate(() => { location.hash = '#/place/test'; });
   await page.waitForFunction(() => !!document.querySelector('#mapLabels .poi3.qs[data-poi="ask:test"]') && document.querySelectorAll('#mapLabels .poi3.ch').length >= 2, null, { timeout: 15000 }).catch(() => problems.push(tag + ': the test house has no square of what calls there'));

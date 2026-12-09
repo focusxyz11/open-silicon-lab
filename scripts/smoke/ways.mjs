@@ -201,7 +201,7 @@ export default async function run() {
       .catch(() => problems.push(tag + ': the island opened from its address no longer shows its welcome card'));
     await ip.close(); }
 
-  /* the Level move (#876, docs/ONE-WORLD.md §4): the level strip on the thing at every level of the transistor, the part
+  /* the Level move (#876, docs/SYSTEM.md §4): the level strip on the thing at every level of the transistor, the part
      you hold kept as you change level, through the views that already draw a level (the dive's switch, Invent a
      transistor) and the level view that draws the rest; Ensemble's challenge judged by its model */
   S.at = 'ways level'; { const tag = 'ways level', lp = await browser3d.newPage({ viewport: { width: 1280, height: 820 } });

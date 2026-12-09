@@ -19,7 +19,7 @@ export function glyph(f) {
   return '<svg class="fidg" viewBox="0 0 16 14" aria-hidden="true">' + [0, 1, 2, 3].map(i => { const h = 4.5 + i * 2.8, x = 0.8 + i * 3.8;
     return '<rect x="' + x.toFixed(1) + '" y="' + (13.2 - h).toFixed(1) + '" width="2.6" height="' + h.toFixed(1) + '" rx=".9"' + (i < n ? '' : ' class="o"') + '/>'; }).join('') + '</svg>';
 }
-/* how sure, as grain on every element (docs/ONE-WORLD.md §4, #574): an idea drawn is grainy, a computed figure faint,
+/* how sure, as grain on every element (docs/SYSTEM.md §4, #574): an idea drawn is grainy, a computed figure faint,
    real numbers and a checked one clean. The strength of the grain (the texture's opacity) for a record { f, status? };
    a guess is as grainy as an idea. The texture itself is src/v2/material.js grainTile, for canvas and for three.js */
 export const GRAIN = { idea: 0.22, figures: 0, computed: 0.07, checked: 0 };

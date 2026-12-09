@@ -1,4 +1,4 @@
-/* The transistor at the levels the level view draws (#876, #1009, docs/ONE-WORLD.md §4): pure functions, no DOM, each
+/* The transistor at the levels the level view draws (#876, #1009, docs/SYSTEM.md §4): pure functions, no DOM, each
    at its level's fidelity, so the open port could ask them too. Drawn by src/v2/levels/view.js; Intuition's looks,
    concept and mechanism stay at the dive's switch, Engineering in Invent a transistor (the switch engine). Tests:
    tests/levels.test.mjs (Principle, Exact, Ensemble, the climb), tests/levelmodel.test.mjs (Intuition's toy).

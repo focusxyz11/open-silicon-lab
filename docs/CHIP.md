@@ -286,7 +286,7 @@ The studio writes `version` (`<recipe>@<switch>`, as the stack does: `docs/PATH.
 
 ## Your design at Exact (4 December 2026, #879)
 
-*Exact* is the level where a real tool agrees (`docs/ONE-WORLD.md` §4): a narrow, visible port to reality that checks what
+*Exact* is the level where a real tool agrees (`docs/SYSTEM.md` §4): a narrow, visible port to reality that checks what
 you invent. The lab is a static site, so it never runs the tool in the page; your design gets there through the ledger
 (option 1 of #879, built as the default after its deadline, 4 December 2026; it can be changed):
 
@@ -314,7 +314,7 @@ you invent. The lab is a static site, so it never runs the tool in the page; you
 
 ## Your calls ride in the record (7 December 2026, #852)
 
-Predict, then reveal on Your stack (`src/v2/stack/call.js`, `docs/ONE-WORLD.md` §5): what you said a change would do to
+Predict, then reveal on Your stack (`src/v2/stack/call.js`, `docs/SYSTEM.md` §5): what you said a change would do to
 the energy of each rung before the engine showed it, beside what it found, is kept with your stack (`osl-stack`, its
 `calls`) and rides in the record as an optional field: `recordOf(stack, design, care, { calls })` keeps them
 (`normalCalls` in `src/engines/calls.js`: numbers and ids only, the newest twenty), `keepOf` keeps them and `fromKept`

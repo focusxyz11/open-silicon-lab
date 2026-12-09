@@ -1,4 +1,4 @@
-/* Levels × parts: the grid (docs/ONE-WORLD.md §4, #980). Data only: the five levels, the five parts every level holds,
+/* Levels × parts: the grid (docs/SYSTEM.md §4, #980). Data only: the five levels, the five parts every level holds,
    and for the transistor, the fab and the flagship's three machines where each cell is already shown today. The Level move and the judge an idea
    climbs are src/engines/levels.js; tests/levels.test.mjs checks the grid is whole and every address is real.
 
@@ -138,7 +138,7 @@ export const NEAR = {
 /* the view that draws the cells no other view draws yet: #/level/<thing>/<level>/<part> (src/v2/glue/levels.js) */
 export const levelAddress = (thing, level, part) => '#/level/' + thing + '/' + level + '/' + part;
 
-/* what the visitor is doing opens one cell (docs/ONE-WORLD.md §4, "By situation"); 'stopped' opens the concept of the
+/* what the visitor is doing opens one cell (docs/SYSTEM.md §4, "By situation"); 'stopped' opens the concept of the
    level whose judge said no (src/engines/levels.js levelBySituation) */
 export const SITUATIONS = {
   challenge: { level: 'engineering', part: 'model' },

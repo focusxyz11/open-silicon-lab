@@ -1,4 +1,4 @@
-/* What if, through the open port (#572, docs/ONE-WORLD.md §4; src/engines/api.js whatIf, the MCP tool what_if): an agent
+/* What if, through the open port (#572, docs/SYSTEM.md §4; src/engines/api.js whatIf, the MCP tool what_if): an agent
    may ask what a guess would change, read-only. Nothing it gets back can be kept or submitted. */
 import './ledger.setup.mjs';
 import { test } from 'node:test';

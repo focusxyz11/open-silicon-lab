@@ -595,7 +595,7 @@ function person(b, x, d) {
 function standIn(b, plant, first) { bay(b, plant, first); b.box(-120, 60, 0, 240, 200, 160, b.M.body); return {}; }
 
 /* one machine of the line, alone (no floor, wall or track), as a group in metres: the island's factory stands the
-   same machines in its bays, so the picture you dive into is the picture you came from (docs/INTERACTION.md).
+   same machines in its bays, so the picture you dive into is the picture you came from (docs/SYSTEM.md §3, "The rules of moving").
    col: { lit, dark, warm, cool, grn, red }. */
 export function machineModel(id, col) {
   if (!BUILD[id]) return null;
@@ -770,7 +770,7 @@ export function createJourney3D(host, before, shared) {
     cam.k = lerp(cam.k || 0, closeK, 1 - Math.exp(-dt * 3)); M.rail.opacity = 1 - 0.85 * cam.k; M.rail.depthWrite = cam.k < 0.2;
     P.sub(base); T.sub(base);
     if (!cam.init) { cam.p.copy(P); cam.t.copy(T); cam.init = true; }
-    /* arriving from the island (docs/INTERACTION.md): the camera starts where the island's left it, over the same
+    /* arriving from the island (docs/SYSTEM.md §3, "The rules of moving"): the camera starts where the island's left it, over the same
        machine (o.arrive: its eye and the point it looked at in this station's metres, and its field of view), and
        settles onto the line: one camera, no cut. Without a pose (the island could not fly there) it starts high above
        the machine and comes down */

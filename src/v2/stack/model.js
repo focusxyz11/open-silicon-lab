@@ -81,7 +81,7 @@ export const todayOf = row => (row && row.today ? t('sk.today', { v: row.today }
 /* assume: guesses held as a what-if (#825, src/v2/stack/guess.js), never kept */
 export const carry = (F, g, aim, assume) => P.carry(P.stackOf(g, F, aim), assume ? { assume } : undefined);
 export const X0 = P.X0;
-/* the mind's heartbeat (docs/ONE-WORLD.md §5, #575), from the carry alone: answers a second set its pace (a picture of
+/* the mind's heartbeat (docs/SYSTEM.md §5, #575), from the carry alone: answers a second set its pace (a picture of
    them, not a clock: from 30 beats a minute at a thousand answers a second to 90 at a million), how often it is right
    its shape (clean at the lab's example, 0 at one in ten, a guess); under one answer in five right it is a wreck and
    beats no more. Its pitch is the chip's clock. Today's computer beats beside it, a ghost: beatOf(X0) */
