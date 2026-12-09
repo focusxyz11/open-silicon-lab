@@ -21,7 +21,7 @@
    live: #/on/<id>+<other>/<address>); the levels you have been to are marked quietly (the Map's own record); and what
    you did on a card (the design kept on Only humans, the line drawn on The next Moore's law) is kept for your log.
 
-   One card language (#686, docs/ONE-WORLD.md §8; the owner's choice from #661's prototype): the card's head is six
+   One card language (#686, docs/SYSTEM.md §8; the owner's choice from #661's prototype): the card's head is six
    parts, kind, the ask, why it matters, Try, Source and Ways in, styled in src/styles/qcard.css (with the tokens every
    card is to share); above 1080 px the picture first, the card a glass over its left edge and the picture drawn INSET px in, below
    it the reading first. Rebuilt by Claude Opus 5.5 in the nightly build of 1 December 2026.
@@ -262,7 +262,7 @@ function inHtml(id) {
     (nX ? go('exp') + '<b>' + fmtNum(nX) + '</b> ' + esc(t('qc.ui.exp', { n: nX })) + '</button>' : '');
 }
 /* the card's words and structure (the picture is drawn into .qc-pic once it is in the page), in the one card language
-   (#686, docs/ONE-WORLD.md "One card language"): 1 Kind (a question, which one), 2 the ask, 3 why it matters in one
+   (#686, docs/SYSTEM.md §8, "One card language"): 1 Kind (a question, which one), 2 the ask, 3 why it matters in one
    sentence, 4 Try (the picture and its controls), 5 Source, 6 Ways in; then the reading (why it matters in three parts,
    True, Still open) and the lab (where it lives, it meets, it also asks) under the fold */
 export function cardHtml(id, { levelHref = () => '#/', show = 'lens', been = new Set(), done = {} } = {}) {

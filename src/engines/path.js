@@ -101,7 +101,7 @@
      (delay); the memory tier's device (cell) is judged for where it is made, its wear and its heat (tiers.js deviceOf).
      Every one of them reads its numbers from its innovation (src/data/inventions.js, by choice).
 
-   - What if (#572, docs/ONE-WORLD.md §4): a guess the model leans on (src/data/fidelity.js GUESSES: the gate's wire,
+   - What if (#572, docs/SYSTEM.md §4): a guess the model leans on (src/data/fidelity.js GUESSES: the gate's wire,
      gate-wire; the block's trip, block-trip; the heat limit, heat-limit; the bits a second one bond carries between
      stacked tiers, bond-rate, #618) is a parameter of the carry, never a setting:
      carry(stack, { assume }) and carryWith(stack, made, { assume }) take any of them by its id, held to its range
@@ -125,7 +125,7 @@ import { innovate, factorOf } from './machine.js';
 import { innovationFor } from '../data/inventions.js';
 import { RUNGS, HANDS, BY, FID, FORK_BY, GENE_RUNGS, FINE_OF, CHOICES, V_RANGE, EXAMPLE, AIM, FACES, FACE_OF, FACE_STAGE, CARE, DENSITY, LAYER, FORMATS, ANSWER_WH } from '../data/path.js';
 import { PLACED } from '../data/lattice.js';
-import { GUESSES } from '../data/fidelity.js';
+import { GUESSES, LINKS } from '../data/fidelity.js';
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
@@ -267,6 +267,27 @@ function testAt(area, line) {
 }
 
 /* ---- the carry ---- */
+/* the links (#1199, src/data/fidelity.js LINKS): every figure a rung hands up holds in a range, where the model that
+   computes it was built to hold. outsideOf(R) lists those carried outside it, from the atom up, each { rung, field,
+   value, range }: still carried, never clamped, the model's extrapolation rather than its answer. A yes or no, a rung
+   with nothing to hand (passed, broken above the break) and a field with none (null: a material with no holes) are not
+   read; a figure that is no number is outside, except at the rung that broke (a switch that never runs clean has no
+   lowest clean voltage). The carry keeps the list as R.outside, only when it holds one, so a carry inside every range
+   is exactly today's */
+export function outsideOf(R) {
+  const out = [];
+  for (const r of RUNGS) {
+    const h = R && R.rungs && R.rungs[r] && R.rungs[r].hands;
+    if (!h) continue;
+    for (const [k] of HANDS[r]) {
+      const L = LINKS[r + '.' + k], v = h[k];
+      if (!L || !L.range || typeof v !== 'number' || (!Number.isFinite(v) && R.broken === r)) continue;
+      if (!(v >= L.range[0] && v <= L.range[1])) out.push({ rung: r, field: k, value: v, range: L.range.slice() });
+    }
+  }
+  return out;
+}
+const flagged = R => { const o = outsideOf(R); if (o.length) R.outside = o; return R; };
 /* a forked rung's contract: today's example rung, its energy divided by factor, its time multiplied by slow, failing
    never (a fork's inexactness counts at the mind, through the recipe's exact trait) */
 function forkHands(rung, factor, slow, ref) {
@@ -291,6 +312,12 @@ function carryOf(g, F, aim, ref, made, Gs = GUESSED) {
   /* the device it holds (#697, tiers.js deviceOf): one made where the tier cannot be, or that wears out as working memory,
      or loses its data below the chip's limit, is refused the same way (why 'stage', 'wear', 'unknown' or 'hot') */
   const TR = F.tier && F.tier !== 'none' ? memTierOf(F.tier, F.route, F.cell) : null, memOn = !!(TR && TR.ok), place = memOn && g.where === 'far' ? 'near' : g.where;
+  /* the memory beside the chip (#1164, the machine's fine setting mem): HBM that does sums inside the memory (hbm-pim, read
+     on its measured side, one workload: so the machine and the mind are marked a guess) or memory bonded on the
+     accelerator (zhbm, a maker's claim: counted only when the claims are, Gs.claims; otherwise it stands beside, in more).
+     Only while the memory stands beside the chip: with a tier made on the logic, or computing near or in the memory, the
+     memory already sits on the logic, so the choice is refused (why 'placed') and nothing is counted twice */
+  const ME = F.mem && F.mem !== 'hbm' ? innovationFor('mem', F.mem) : null, meBy = ME && (memOn || g.where !== 'far') ? 'placed' : null;
   if (TR && !TR.ok) R.refused = Object.assign({ rung: 'block', part: 'memory', mat: TR.mat, route: TR.route, why: TR.why, make: TR.make, limit: TR.limit },
     TR.cell !== 'gain' ? { cell: TR.cell, cycles: TR.device.cycles, need: TR.device.need, life: TR.device.life } : {});
   let guessed = false;
@@ -315,7 +342,7 @@ function carryOf(g, F, aim, ref, made, Gs = GUESSED) {
     const S = put('switch', { vmin, vt: sw.vt, swing: sw.swing, sigma, ion: sw.ion, pair: sw.pair, survives: sw.survives, moving: 0, heat: 0 },
       { spec: SW.specKey(spec), clean: sw.clean, status: sw.status, designed: { sigma: sw.sigma, vmin: sw.vmin }, care: line.care }, { fid: sw.own ? { f: 'idea', by: 'switch', status: 'guess' } : { f: 'computed', by: 'switch' } });
     if (sw.own) guessed = true;
-    if (!sw.clean) { R.broken = 'switch'; cannot('switch'); R.against = againstOf(g, aim); if (Gs.assumed) R.assumed = Object.assign({}, Gs.assumed); return R; }
+    if (!sw.clean) { R.broken = 'switch'; cannot('switch'); R.against = againstOf(g, aim); if (Gs.assumed) R.assumed = Object.assign({}, Gs.assumed); return flagged(R); }
     /* the gate, made of the switch's contract at your voltage */
     const V = F.V, L = LIB[F.lib], vtb = S.vt - 3 * S.sigma / 1000, z = 6 * (V - vtb) / (S.vmin - vtb);
     const p = V <= vtb ? 0.5 : Math.min(0.5, Q(z)), d = (V / VREF) * IREF / Math.max(Irel(S, V), 1e-30), en = Math.pow(V / VREF, 2);
@@ -402,8 +429,15 @@ function carryOf(g, F, aim, ref, made, Gs = GUESSED) {
      the machine's tiers (and a memory tier bonded on) come out whole as the tiers model says (wholeOf): tested dies lose
      only to their joins, wafers joined untested compound. Held in more, so the chip below is never changed by it */
   const BR = bondOf(pk.pitch), nPieces = tiers + (memOn && TR.route === 'bond' ? 1 : 0), whole = wholeOf(K.yield, nPieces, BR.route);
-  const Mh = put('machine', { ips, energy: Emi, power: ips * Emi, moveShare: move / Emi, fetch: Ef * 0.25 / (eP * eS) + Eb, wrong: K.wrong,
-    moving: (move + think * K.moving) / Emi, heat }, { units, latency: lat, think, move, tiers, place,
+  let mh = { ips, energy: Emi, power: ips * Emi, moveShare: move / Emi, fetch: Ef * 0.25 / (eP * eS) + Eb, wrong: K.wrong, moving: (move + think * K.moving) / Emi, heat }, mem = null;
+  if (ME) {
+    const claims = { id: ME.id, changes: ME.changes.filter(c => c.claimed && !c.measured) }, applied = [];
+    if (!meBy) { let I = innovate('machine', mh, ME, { side: 'measured' }); applied.push(...I.applied);
+      if (Gs.claims) { I = innovate('machine', I.hands, claims, { side: 'claimed' }); applied.push(...I.applied); }
+      if (applied.length) { mh = Object.assign(I.hands, { power: I.hands.ips * I.hands.energy }); guessed = true; } }
+    mem = { choice: F.mem, entry: ME.id, refused: meBy, applied, beside: Gs.claims && !meBy ? [] : claims.changes.map(c => ({ at: c.at, value: c.claimed.value, fact: c.claimed.fact })) };
+  }
+  const Mh = put('machine', mh, { units, latency: lat, think, move, tiers, place, mem,
     stack: tiersOf(F.mat, tiers, TR ? { mat: TR.mat, route: TR.route, cell: TR.cell } : null),
     pack: { pitch: pk.pitch, sink: pk.sink, links: pk.links, linked: pk.linked, shed: pk.shed, limit, pace, full, by: pace >= 1 ? null : pk.linked <= heatAt ? 'links' : 'heat',
       hot: heat * fHot, hotLimit: limit * CO.hotRatio, heatBy: hs < 1 ? 'hotspot' : 'average', bond: BR.route, whole } });
@@ -420,13 +454,14 @@ function carryOf(g, F, aim, ref, made, Gs = GUESSED) {
       { boundary: { chips: Ea, system: Ea * ANSWER_WH.system / ANSWER_WH.chips } }));
   R.against = againstOf(g, aim);
   if (Gs.assumed) R.assumed = Object.assign({}, Gs.assumed);
-  return R;
+  return flagged(R);
 }
 /* today's computer, the lab's example, carried: the contract every fork replaces, and the good die every chip's cost
    is set against */
 const REF_COST = carryOf(A.TODAY, normalFine(EXAMPLE), AIM, null).rungs.chip.more.die.cost;
 export const X0 = carryOf(A.TODAY, normalFine(EXAMPLE), AIM, REF_COST);
-export const carryWith = (stack, made, opts) => { const Gs = guessesOf(opts && opts.assume);
+/* opts: { assume (a what-if on the guesses), claims (count the makers' claims too, #1164: memory bonded on the accelerator) } */
+export const carryWith = (stack, made, opts) => { const G0 = guessesOf(opts && opts.assume), Gs = opts && opts.claims ? Object.assign({}, G0, { claims: true }) : G0;
   return carryOf(recipeOf(stack), fineOf(stack), aimOf(stack), REF_COST, made || null, Gs); };
 export const carry = (stack, opts) => carryWith(stack, null, opts);
 
@@ -459,7 +494,7 @@ export function alongTo(rung, stage) {
 const RUNG_OF_LAYER = Object.fromEntries(Object.entries(LAYER).map(([r, l]) => [l, r]));
 export const rungOfChallenge = id => { const p = PLACED.find(x => x[0] === 'ch:' + id); return (p && RUNG_OF_LAYER[p[2]]) || null; };
 
-/* ---- what moved most (#576, docs/ONE-WORLD.md §5): the thread is a diff ----
+/* ---- what moved most (#576, docs/SYSTEM.md §5): the thread is a diff ----
    After a change, the figures of two carries compared. MOVED is the figures the stack shows on its rungs, each once: a
    chance is named where it starts (a gate's copies wrong; above it, how often the mind is right says what it did), and
    each figure is { rung, field, ratio, from, to, score }. How far a figure moved is its ratio on a log scale (decades);

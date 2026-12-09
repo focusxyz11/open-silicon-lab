@@ -91,7 +91,7 @@ export const voices = () => (cur ? cur.score.voices : null);
 export const heard = audioOn;
 export const setBuzz = on => { buzz = !!on; };
 
-/* The mind's heartbeat, heard (docs/ONE-WORLD.md §5, #575): off until asked for, driven only by the engines through
+/* The mind's heartbeat, heard (docs/SYSTEM.md §5, #575): off until asked for, driven only by the engines through
    the stack (src/v2/stack/view.js): each beat a short falling tone whose pitch is the chip's clock, a crackle for the
    errors (as often as copies go wrong), silence for a wreck (no beat comes). Beside a score of Listen, never in it. */
 let heartOn = false;

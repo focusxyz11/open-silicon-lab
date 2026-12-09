@@ -11,13 +11,16 @@
    your stack (arch.js state), tree its family tree (arch.js treeOf), done a challenge won, title its name, keep what the
    ledger's form shows (the slip of the attempt kept, a refusal, the signature's field), ghosts the ledger's attempts at
    the same recipe, each grown again by the engine (src/engines/population.js ledgerAttempts: { st, who, agent, draft }),
-   drawn as other people's runs on the race (#613). */
+   drawn as other people's runs on the race (#613). Under the two challenges, the graveyard of machines (#1159,
+   src/v2/stack/graves.js): machines that lost, judged again by the engine in a year you choose, and its challenge,
+   bring one back. */
 import * as A from '../../engines/arch.js';
 import { t } from '../../core/i18n.js';
 import { esc } from '../../core/esc.js';
 import { mark as fidMark } from '../fid.js';
 import { forksAt } from '../../engines/ledger.js';
 import { ARCH_AGENTS } from '../../engines/population.js';
+import { gravesHtml, GOAL_ID as GRAVE_ID } from './graves.js';
 
 export const GOAL_IDS = ['archniche', 'archspread'];
 const f1 = v => (+v).toFixed(1);
@@ -103,7 +106,7 @@ export function keepHtml(st, k) {
 export function growHtml(c) {
   const st = c.st;
   return '<div class="sk-grow"><p class="small">' + esc(t('ar.grow.lead')) + '</p>' + GOAL_IDS.map(id => goalHtml(st, id, c.title(id), c.done(id))).join('') +
-    curveHtml(st, c.tree, c.ghosts) + keepHtml(st, c.keep) + treeHtml(c.tree) + '</div>';
+    gravesHtml({ st, done: c.done(GRAVE_ID), title: c.title(GRAVE_ID) }) + curveHtml(st, c.tree, c.ghosts) + keepHtml(st, c.keep) + treeHtml(c.tree) + '</div>';
 }
 
 /* the ledger's forks your stack can take (#823): the kept forks made at the recipe your attempt stands at now (entries:

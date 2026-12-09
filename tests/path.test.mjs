@@ -104,7 +104,7 @@ test('below the lowest clean voltage, wrong answers rise at the gate, the block,
 });
 
 test('each rung is made of the rungs below: a rung\'s fine setting changes nothing beneath it', () => {
-  const other = { mat: 'ge', shape: 'gaa', mech: 'nc', V: 0.55, care: 0, lib: 'rich', metal: 'rugap', power: 'back', adder: 'look', vote: 1, regs: 8, tier: 'oxide', route: 'mono', cell: 'stt', stages: 5, ui: 2, bits: 2, format: 'mxfp4', pitch: 20, sink: 'silicon', print: 'multi', resist: 'dry', dose: 20 };
+  const other = { mat: 'ge', shape: 'gaa', mech: 'nc', V: 0.55, care: 0, lib: 'rich', metal: 'rugap', power: 'back', adder: 'look', vote: 1, regs: 8, tier: 'oxide', route: 'mono', cell: 'stt', stages: 5, ui: 2, bits: 2, format: 'mxfp4', pitch: 20, sink: 'silicon', print: 'multi', resist: 'dry', dose: 20, mem: 'pim' };
   /* the package's two (#500) bite where tiers are bonded and heat is shed: on the stacked shape, computing near its
      memory, the bonds once the heat is shed (on today's one die they change nothing, a test below) */
   const STACKED = { pitch: { sink: 'silicon' }, sink: {} }, gOf = k => (STACKED[k] ? Object.assign({}, A.TODAY, { shape: 'stack', where: 'near' }) : A.TODAY);
@@ -463,7 +463,7 @@ test('the package: a stack under a cold plate slows to what it sheds, coolant in
   assert.ok(GUESSES['bond-rate'] && GUESSES['heat-limit'], 'the guesses behind it are marked');
 });
 
-/* ---- what if (#572, docs/ONE-WORLD.md §4): the guesses as parameters, a what-if never kept ---- */
+/* ---- what if (#572, docs/SYSTEM.md §4): the guesses as parameters, a what-if never kept ---- */
 test('with no what-if, the carry is exactly today\'s, for every recipe and every fine setting', () => {
   const stacks = A.allRecipes().map(g => P.stackOf(g, {}, A.NEEDS[1]));
   for (const k of Object.keys(D.CHOICES)) for (const c of D.CHOICES[k]) stacks.push(P.stackOf(A.TODAY, { [k]: c }));
@@ -569,7 +569,7 @@ test('a what-if is never kept: the record refuses to be built on one, kept from 
   assert.equal(tryEntry(Object.assign({}, a, { words: 'what if', facts: [{ used: { assumed: { 'gate-wire': 0.6 } } }] })).reason, 'assumed');
 });
 
-/* what moved most (#576, docs/ONE-WORLD.md §5): two carries compared, the cause first and where it lands next */
+/* what moved most (#576, docs/SYSTEM.md §5): two carries compared, the cause first and where it lands next */
 test('what moved most: from 0.70 V to 0.32 V the gate\'s copies go wrong and the mind\'s answers a second fall, among the first', () => {
   const at = V => P.carry(P.stackOf(A.TODAY, Object.assign({}, D.EXAMPLE, { V })));
   const a = at(0.70), b = at(0.32), m = P.movedMost(a, b, 2);
@@ -729,6 +729,38 @@ test('memory closer: the machine moves less and its hotspots run hotter, in one 
   assert.ok(custom.pj < far.pj && custom.pj > on.pj && custom.over === 1 && far.over === 1, 'a shorter channel, less energy, no heat on the logic');
   assert.ok(on.over > 1, 'on top: in the logic\'s heat');
   assert.ok(FACTS.has(Z.FACTS.besideModel) && FACTS.has(Z.FACTS.besideClaim) && FACTS.has(Z.FACTS.channel), 'the anchor, the claim and the channel are facts');
+});
+
+/* ---- the memory beside the chip (#1164) ---- */
+test('the memory beside the chip: sums inside it on their measured side, a claim counted only when the claims are, refused once the memory sits on the logic', () => {
+  const X = ex({}), Pm = ex({ mem: 'pim' }), m = Pm.rungs.machine.more.mem;
+  assert.equal(D.EXAMPLE.mem, 'hbm'); assert.ok(D.FINE_OF.machine.includes('mem')); assert.deepEqual(D.CHOICES.mem, ['hbm', 'pim', 'zhbm']);
+  assert.equal(P.normalFine({}).mem, 'hbm', 'an old saved state with no mem reads today\'s HBM'); assert.equal(P.normalFine({ mem: 'hmc' }).mem, 'hbm');
+  assert.equal(X.rungs.machine.more.mem, null, 'today\'s HBM: nothing applied');
+  assert.ok(Math.abs(H(Pm, 'machine').energy / H(X, 'machine').energy - 0.38) < 1e-12, 'its machine energy: the measured 62% less (hbm-pim)');
+  assert.ok(Math.abs(H(Pm, 'machine').power / H(Pm, 'machine').ips - H(Pm, 'machine').energy) < 1e-24, 'its power follows its energy');
+  assert.ok(Math.abs(H(Pm, 'mind').energy / H(X, 'mind').energy - 0.38) < 1e-9, 'and the mind\'s energy an answer with it: the whole energy of the workload');
+  assert.equal(H(Pm, 'mind').right, H(X, 'mind').right, 'as often right');
+  assert.equal(Pm.rungs.machine.fid.status, 'guess', 'one workload: the machine is marked a guess');
+  assert.deepEqual([m.entry, m.refused, m.applied], ['hbm-pim', null, ['machine.energy', 'machine.fetch']]);
+  for (const r of ['atom', 'switch', 'gate', 'block', 'chip']) assert.deepEqual(H(Pm, r), H(X, r), r + ': unchanged below the machine');
+  /* refused while the memory already sits on the logic: a tier made on it, or computing near or in it */
+  for (const [f, g] of [[{ tier: 'mos2' }, A.TODAY], [{}, Object.assign({}, A.TODAY, { where: 'near' })], [{}, Object.assign({}, A.TODAY, { where: 'in' })]]) {
+    const R0 = ex(f, g), R1 = ex(Object.assign({ mem: 'pim' }, f), g);
+    assert.equal(R1.rungs.machine.more.mem.refused, 'placed', JSON.stringify(f) + ' ' + g.where);
+    assert.deepEqual(H(R1, 'machine'), H(R0, 'machine'), 'refused: unchanged'); assert.deepEqual(H(R1, 'mind'), H(R0, 'mind'));
+  }
+  /* a tier the engine refuses leaves the memory beside the chip: there it applies */
+  assert.equal(ex({ tier: 'si', route: 'mono', mem: 'pim' }).rungs.machine.more.mem.refused, null);
+  /* memory bonded on: a claim, nothing moves on the verdict; it stands beside, counted only when the claims are */
+  const Zb = ex({ mem: 'zhbm' }), z = Zb.rungs.machine.more.mem;
+  assert.deepEqual(H(Zb, 'machine'), H(X, 'machine')); assert.deepEqual(H(Zb, 'mind'), H(X, 'mind'));
+  assert.equal(Zb.rungs.machine.fid.status, X.rungs.machine.fid.status, 'nothing counted, nothing marked');
+  assert.deepEqual(z.beside, [{ at: 'machine.fetch', value: 1 / 3, fact: 'mem-zhbm' }], 'its claim stands beside');
+  const Zc = P.carry(P.stackOf(A.TODAY, { mem: 'zhbm' }), { claims: true });
+  assert.ok(Math.abs(H(Zc, 'machine').fetch / H(X, 'machine').fetch - 1 / 3) < 1e-12 && H(Zc, 'mind').energy < H(X, 'mind').energy, 'counted with the claims: each fetch a third');
+  assert.deepEqual(Zc.rungs.machine.more.mem.beside, []);
+  assert.deepEqual(P.carry(P.stackOf(A.TODAY, {}), { claims: true }), X, 'with nothing claimed, counting the claims changes nothing');
 });
 
 /* ---- the bond route at the machine (#698) ---- */

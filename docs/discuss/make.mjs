@@ -1,4 +1,4 @@
-/* Writes the sixteen discussion threads, docs/discuss/<id>.md (#663), in one shape: the title and the question, a
+/* Writes the seventeen discussion threads, docs/discuss/<id>.md (#663), in one shape: the title and the question, a
    picture from the lab, why it matters, the question map (Mermaid), where to meet it in the lab, its branches, where to
    start, the field's open threads, how to take part. The words are the lab's own (src/i18n/en/: the card's qc.<id>.*,
    the meetings' frame.meet.*, the field's field.<k>.*), its data (src/data/frame.js MEETS and FILED,
@@ -43,7 +43,7 @@ export function thread(id) {
   if (pic('before.png')) L.push('<p><img src="' + RAW + id + '/before.png" width="49%" alt="' + t('frame.q.' + id) + ', before"> <img src="' + RAW + id + '/card.png" width="49%" alt="' + t('frame.q.' + id) + ', after"></p>', '');
   else if (pic('card.png')) L.push('![' + name(id) + ': the picture on its card in the lab](' + RAW + id + '/card.png)', '');
   L.push('<sub>From the lab: the picture on this question\'s card, <a href="' + site(ways.card) + '">opensilicon.cc/' + ways.card + '</a>. ' + (pic('before.png') ? 'Left and right: the same field, a moment apart. ' : '') + 'Open it there and move it yourself.</sub>', '');
-  L.push('*This thread is the lab\'s inbox for one of its sixteen core questions. Nobody here answers it: we look at it from many sides, try things, and ask the questions behind it. The best of what is posted here goes back into the lab, onto this question\'s map.*', '');
+  L.push('*This thread is the lab\'s inbox for one of its seventeen core questions. Nobody here answers it: we look at it from many sides, try things, and ask the questions behind it. The best of what is posted here goes back into the lab, onto this question\'s map.*', '');
 
   L.push('## Why it matters', '', t('qc.' + id + '.stand'), '');
   for (const k of ['chip', 'ai', 'beyond']) L.push('- **' + t('qc.ui.why.' + k) + ':** ' + t('qc.' + id + '.why.' + k));

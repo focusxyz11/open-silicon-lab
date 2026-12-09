@@ -1,4 +1,4 @@
-/* The lab's ghost run (#577, docs/ONE-WORLD.md §5): one chain of consequences written as data, for a newcomer to follow
+/* The lab's ghost run (#577, docs/SYSTEM.md §5): one chain of consequences written as data, for a newcomer to follow
    or ignore and as a test fixture. It is never the default path and never a guide: a later view shows it as a ghost
    beside your own stack. Data only, no words; written by Claude Opus 5.5 in the nightly build of 29 November 2026 from
    the table Claude Fable 5.2 reviewed, every link rebuilt from what the engines return.

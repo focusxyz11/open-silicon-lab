@@ -18,6 +18,8 @@ import { furnisher, lump } from './furnish.js';
 import { CORNERS, HOUSE } from '../data/studio.js';
 import { PLACES, partName, ISLE_COAST, ISLE_ROAD, ISLE_YAW, LINE_EYE } from '../data/views3d.js';
 import { LABS } from '../data/labs/index.js';
+import { buildBay } from './fabbay.js';
+import { TOOLS as BAY_TOOLS } from '../engines/fabbay.js';
 
 /* what each lab grows, and each need's machine (src/v2/growers/machines.js, #674), from its own file (src/v2/growers/<lab>.js): { <growth>: { at, grow } }, fetched beside the island;
    a lab's growth won before they are in is built the moment they are */
@@ -159,7 +161,7 @@ export function createMap(canvas, host, on = {}) {
   /* ---- trees where nothing stands ---- */
   const loopPts = loop.curve.getSpacedPoints(120).map(p => [p.x, p.z]);
   /* the ground between: a footpath from every building's way in to the road, and car parks with their bays marked and
-     some cars in them (docs/INTERACTION.md: grown up, not a toy; colour only where it means something) */
+     some cars in them (docs/SYSTEM.md §3: grown up, not a toy; colour only where it means something) */
   const ENTRANCES = [[-50.6, -25.4], [-18.2, -7.9], [25.9, 2.1], [57.6, 17.5], [25.8, -30.9]];
   const nearRoad = ([x, z]) => loopPts.reduce((b, p) => (Math.hypot(p[0] - x, p[1] - z) < Math.hypot(b[0] - x, b[1] - z) ? p : b));
   const PATHS = ENTRANCES.map(e => [[e[0], e[1] + 1.4], nearRoad([e[0], e[1] + 1.4])]);
@@ -241,7 +243,7 @@ export function createMap(canvas, host, on = {}) {
 
   /* 1 design: the studio, a campus at the start of the loop. The design halls, a plaza, and on the road
      the mask house, where a finished design leaves as masks for the factory (the mask truck grows from it) */
-  /* ---- buildings that open where they stand (docs/INTERACTION.md) ----
+  /* ---- buildings that open where they stand (docs/SYSTEM.md §3) ----
      each has a lid that lifts away, near walls that fade (south and west: the camera looks from the south-west), a
      little that hides (windows on the near walls), and an inside with its parts, each one picked as itself */
   const OPEN = {}, working = [];   /* what moves inside the open buildings, each frame */
@@ -300,13 +302,14 @@ export function createMap(canvas, host, on = {}) {
     box(g, 8, 3.2, 6, mat(P.white), 5, 0, 1, 0.3);
     [3, 5, 7].forEach(x => { cyl(g, 0.55, 0.55, 2.8, metal(P.metal), x, 3.2, 1); pulses.push(cyl(g, 0.3, 0.3, 0.3, glow(P.warm, 1.4), x, 6, 1)); });
     const ingot = cyl(g, 0.7, 0.7, 4, metal(0x8c95a3, { roughness: 0.2 }), 5, 0.7, 5.2); ingot.rotation.z = Math.PI / 2; ingot.position.y = 0.75; }
-  /* the factory opens where it stands (docs/INTERACTION.md): come close and its roof lifts away and the near walls
+  /* the factory opens where it stands (docs/SYSTEM.md §3): come close and its roof lifts away and the near walls
      fade, and inside are the tools of the loop in their bays along an aisle, carriers riding the overhead rail
      between them. Every tool can be picked; its name stands over it once the factory is open. */
   const FAB = opening('fab', { lidUp: 20, oht: null, carriers: [] });
   const FAB_W = 26, FAB_D = 16, FAB_H = 6.4, FAB_T = 0.4;
-  /* the six steps of the loop, in the order a wafer meets them: along the far row, then back along the near one */
-  const FAB_TOOLS = [['clean', -8, -1], ['deposit', 0, -1], ['print', 8, -1], ['etch', 8, 1], ['implant', 0, 1], ['wires', -8, 1]];
+  /* the six steps of the loop, in the order a wafer meets them: along the far row, then back along the near one (the bay's
+     one layout, src/engines/fabbay.js TOOLS) */
+  const FAB_TOOLS = BAY_TOOLS;
   { const g = place('fab');
     /* the cleanroom floor, and the shell: the far walls stay, the near ones fade, the roof lifts */
     box(g, FAB_W - 0.6, 0.12, FAB_D - 0.6, mat(night ? 0x2b323d : 0xc6cbcf, { roughness: 0.45 }), 0, 0, 0, 0.02, { cast: false });
@@ -326,63 +329,11 @@ export function createMap(canvas, host, on = {}) {
     [-21.5, -18.5, -15.5].forEach(x => cyl(g, 1.2, 1.2, 6, metal(P.metal), x, 0, -4));
     [[-22, 8], [-15, 8]].forEach(([x, z]) => { cyl(g, 0.45, 0.6, 12, mat(P.wall), x, 0, z, 16); cyl(g, 0.48, 0.48, 0.8, mat(A.trim), x, 12, z, 16); });
 
-    /* ---- inside ---- */
+    /* ---- inside: the bay, one scene with the factory row's Exact level (src/v2/fabbay.js, #1219) ---- */
     const IN = FAB.inside = group(g, 0, 0, 0); IN.visible = false;
-    const shell = mat(night ? 0xc3cad4 : 0xf4f4f1, { roughness: 0.45 }), panel = mat(night ? 0x8d97a5 : 0xd9dbd8, { roughness: 0.55 }), dark = glass(P.dark, { opacity: 0.8 });
-    const steel = metal(night ? 0x8a929e : 0xb9c0c8), run = glow(P.good, 0.9);
-    box(IN, FAB_W - 3, 0.02, 2.4, mat(night ? 0x232a33 : 0xb3b9bf, { roughness: 0.4 }), 0, 0.12, 0, 0.01, { cast: false });
-    const tool = (id, x, side) => {
-      const tg = group(IN, x, 0.12, side * 4.3, side < 0 ? 0 : Math.PI);
-      /* the front of every tool faces the aisle: a load port where carriers set down, and a light that says it runs */
-      box(tg, 1.6, 0.9, 0.7, panel, -1.9, 0, 2.3, 0.06); box(tg, 0.5, 0.06, 0.5, steel, -1.9, 0.9, 2.3, 0.02, { cast: false });
-      pulses.push(box(tg, 1.2, 0.08, 0.05, run, -1.9, 0.6, 2.67, 0.01, { cast: false }));
-      if (id === 'clean') {
-        /* a wet bench: a long cabinet under a glass hood, three wafers spinning in their bowls */
-        box(tg, 6.2, 2.1, 2.4, shell, 0.4, 0, 0, 0.1); box(tg, 6, 0.8, 2.2, glass(P.glass, { opacity: 0.3 }), 0.4, 2.1, 0, 0.05);
-        [-1.6, 0.4, 2.4].forEach(bx => { cyl(tg, 0.62, 0.62, 0.14, steel, bx, 2.1, 0.1, 24); spinning.push(cyl(tg, 0.5, 0.5, 0.05, glow(0x8cc8ff, night ? 0.8 : 0.35), bx, 2.25, 0.1, 24)); });
-        box(tg, 6.2, 0.35, 0.08, dark, 0.4, 1.2, 1.22, 0.02, { cast: false });
-      } else if (id === 'deposit' || id === 'etch') {
-        /* a cluster tool: a robot in a six-sided hub hands each wafer to the chambers around it; deposition glows
-           warm with heat, etch violet with plasma */
-        const c = id === 'etch' ? 0xb48cff : 0xffab5c;
-        cyl(tg, 1.35, 1.35, 1.5, shell, 0, 0, 0, 6); cyl(tg, 1.4, 1.4, 0.12, panel, 0, 1.5, 0, 6);
-        [[-2.2, -0.4], [0, -2.3], [2.2, -0.4]].forEach(([cx, cz], i) => { cyl(tg, 0.95, 0.95, 2, shell, cx, 0, cz, 20); pulses.push(cyl(tg, 0.5, 0.5, 0.06, glow(c, night ? 1.4 : 0.8), cx, 2, cz, 20)); box(tg, 0.4, 0.5, 0.4, panel, cx * 0.55, 0.5, cz * 0.55, 0.04); });
-        box(tg, 2, 1.7, 1, shell, 0, 0, 1.7, 0.08);
-      } else if (id === 'print') {
-        /* lithography: the scanner, the largest tool in the room, joined to its coating track; the bay is lit
-           yellow, because the coating it prints into is changed by ordinary light */
-        flat(IN, [[x - 4.6, side * 4.3 - 2.6], [x + 4.6, side * 4.3 - 2.6], [x + 4.6, side * 4.3 + 2.8], [x - 4.6, side * 4.3 + 2.8]], mat(night ? 0x4a4126 : 0xeee0a8, { roughness: 0.5, emissive: night ? 0x3a3014 : 0, emissiveIntensity: 0.6 }), 0.15);
-        box(tg, 4.6, 3.3, 3.2, shell, 1.2, 0, -0.2, 0.15); box(tg, 4.62, 0.5, 3.22, panel, 1.2, 2.5, -0.2, 0.05, { cast: false });
-        box(tg, 0.08, 1.5, 2, dark, 3.52, 0.8, -0.2, 0.02, { cast: false });
-        box(tg, 2.4, 2.2, 3, panel, -2.5, 0, -0.2, 0.1); box(tg, 2.2, 0.3, 0.06, dark, -2.5, 1.5, 1.32, 0.02, { cast: false });
-        pulses.push(box(tg, 8, 0.12, 0.3, glow(0xffd25a, night ? 1.3 : 0.7), 0, 5.6, 0, 0.02, { cast: false }));
-      } else if (id === 'implant') {
-        /* an ion implanter: a source, a magnet that bends the beam to pick one kind of atom, a long beamline, and the
-           end station where the wafer waits */
-        box(tg, 1.8, 2.4, 2, shell, -2.6, 0, -0.2, 0.1);
-        const bl = cyl(tg, 0.32, 0.32, 3.8, steel, 0, 1.2, -0.2, 16); bl.rotation.z = Math.PI / 2; bl.position.set(0.1, 1.55, -0.2);
-        box(tg, 1.1, 1.6, 1.6, mat(night ? 0x5d6878 : 0x7f8a99, { roughness: 0.4 }), -0.9, 0.7, -0.2, 0.08);
-        const beam = box(tg, 3.6, 0.06, 0.06, glow(0x7fc4ff, night ? 1.6 : 1), 0.1, 1.52, 0.18, 0.01, { cast: false }); pulses.push(beam);
-        box(tg, 2, 2.6, 2.2, shell, 2.6, 0, -0.2, 0.1); box(tg, 0.06, 1.2, 1.6, dark, 3.62, 0.8, -0.2, 0.02, { cast: false });
-      } else if (id === 'wires') {
-        /* copper: plating tanks fill the trenches, then a polisher grinds the wafer flat on a turning platen */
-        box(tg, 3.4, 1.3, 2.8, shell, -1.4, 0, -0.2, 0.1);
-        spinning.push(cyl(tg, 1.15, 1.15, 0.12, metal(night ? 0x77808c : 0xa7aeb6, { roughness: 0.25 }), -1.4, 1.3, -0.2, 32));
-        const arm = box(tg, 0.2, 0.2, 1.6, steel, -0.3, 1.9, -0.2, 0.04); arm.rotation.y = 0.5; cyl(tg, 0.12, 0.12, 0.5, steel, 0.2, 1.4, -0.2, 8);
-        [1.6, 2.9].forEach(bx => { box(tg, 1.1, 1.6, 2.2, shell, bx, 0, -0.2, 0.08); box(tg, 0.9, 0.06, 1.9, metal(0xb87333, { roughness: 0.3 }), bx, 1.6, -0.2, 0.02, { cast: false }); });
-      }
-      tagParts(FAB, id, tg);
-    };
-    FAB_TOOLS.forEach(([id, x, side]) => tool(id, x, side));
-    /* the overhead rail: one loop over the aisle, past every tool's load port, and the carriers riding it */
-    const railPts = [[-11, -2.0], [11, -2.0], [12.2, 0], [11, 2.0], [-11, 2.0], [-12.2, 0]].map(([x, z]) => new THREE.Vector3(x, 5.6, z));
-    const rail = FAB.oht = new THREE.CatmullRomCurve3(railPts, true, 'catmullrom', 0.2);
-    const railM = new THREE.Mesh(new THREE.TubeGeometry(rail, 120, 0.08, 6, true), steel); IN.add(railM);
-    for (let i = 0; i < 8; i++) { const p = rail.getPointAt(i / 8); box(IN, 0.08, 0.8, 0.08, steel, p.x, 5.6, p.z, 0.01, { cast: false }); }
-    for (let i = 0; i < 7; i++) {
-      const c = new THREE.Group(); box(c, 0.8, 0.45, 0.6, shell, 0, -0.5, 0, 0.06); box(c, 0.05, 0.4, 0.05, steel, 0, -0.1, 0, 0.01, { cast: false });
-      box(c, 0.6, 0.55, 0.5, glass(night ? 0x7fa6d6 : 0x9ab7cf, { opacity: 0.75 }), 0, -1.1, 0, 0.08); IN.add(c); c.position.copy(rail.getPointAt(i / 7)); FAB.carriers.push({ obj: c, u: i / 7 });
-    }
+    const bay = buildBay(IN, { P, night, pulses, spinning });
+    Object.entries(bay.tools).forEach(([id, tg]) => tagParts(FAB, id, tg));
+    FAB.oht = bay.rail; FAB.carriers = bay.carriers;
   }
   /* 3 test: the hall where every chip is probed before it is cut and packed */
   { const g = place('test'), O = opening('test', { lidUp: 12 });
@@ -643,7 +594,7 @@ export function createMap(canvas, host, on = {}) {
   /* the plane */
   const plane = new THREE.Group(); { const f = cyl(plane, 0.5, 0.55, 8, paleM, 0, -4, 0, 12); f.geometry = f.geometry.clone().rotateZ(-Math.PI / 2); f.position.set(0, 0, 0); box(plane, 1.7, 0.14, 10, paleM, 0.4, -0.15, 0, 0.05); box(plane, 0.9, 0.1, 3.4, paleM, -3.4, 0.3, 0, 0.03); box(plane, 1, 1.8, 0.12, paleM, -3.5, 0.3, 0, 0.03); scene.add(plane); } tagMover(plane, { kind: 'plane' });
   const flight = new THREE.CatmullRomCurve3([[-62, 40, -190], [40, 44, -150], [110, 42, -40], [60, 40, 40], [-80, 38, 30], [-150, 36, -110]].map(([x, y, z]) => new THREE.Vector3(x, y, z)), true, 'centripetal');
-  /* ---- what calls, standing in the world (docs/INTERACTION.md, "What calls"): by the door of every place that holds
+  /* ---- what calls, standing in the world (docs/WORLD.md, "What calls, standing in the world"): by the door of every place that holds
      questions or challenges, a small paved square with a board for the questions asked there (a light for each), a
      standing bench for each challenge played there (its screen lit while it waits, green once done), and a lantern for
      each question someone added under one of them. Never a sign floating over a place (docs/framework/rebuild.md,
@@ -737,7 +688,7 @@ export function createMap(canvas, host, on = {}) {
   };
   const spotOf = id => GROW_SPOT[id] || (LAB_GROWERS[id] && LAB_GROWERS[id].at) || [0, 0];
   GROWTH.forEach(gw => { const [x, z, y] = spotOf(gw.id), g = group(G[gw.at], x, y || 0, z); g.visible = false; g.scale.setScalar(0.001); growing.push({ id: gw.id, at: gw.at, g, built: false, t0: 0 }); });
-  /* the stage is a material (#573, docs/ONE-WORLD.md §4): what is designed is drawn, not lit; glow and motion mean in
+  /* the stage is a material (#573, docs/SYSTEM.md §4): what is designed is drawn, not lit; glow and motion mean in
      use. A growth at the studio is a design: its lit parts lose their glow (src/v2/material.js unlit) and stand still */
   const asDesigned = gr => { if (gr.at !== 'studio') return; const own = new Set(); gr.g.traverse(o => { own.add(o); if (!o.isMesh) return; const was = o.material; o.material = Array.isArray(was) ? was.map(unlit) : unlit(was); });
     for (const L of [pulses, spinning]) for (let k = L.length - 1; k >= 0; k--) { const f = L[k]; if (own.has(f) || own.has(f.rotor) || own.has(f.hand) || own.has(f.jib)) L.splice(k, 1); }
@@ -789,7 +740,7 @@ export function createMap(canvas, host, on = {}) {
   }
   /* the ring of light under the part selected (placed again once a building's machines have arrived) */
   const placeRing = (place, part) => { const T = OPEN[place] && OPEN[place].tools[part]; if (!T) return; const v = new THREE.Vector3(); T.getWorldPosition(v); ring.position.set(v.x, 0.25, v.z); ring.scale.setScalar(RING_R[part] || RING_R[place] || 3.6); };
-  /* ---- the line's stations, where they stand on the island (one camera, no cut: docs/INTERACTION.md) ----
+  /* ---- the line's stations, where they stand on the island (one camera, no cut: docs/SYSTEM.md §3) ----
      Each machine of the factory is the line's own station in the same metres (src/app/journey3d.js machineModel), so
      a point of a station on the line is a point here too. The factory's six tools stand at a known place in their bays
      (0.12 up, 3.1 toward the aisle in each tool's own turn); the test house and the port hold a whole station, scaled,
@@ -861,7 +812,7 @@ export function createMap(canvas, host, on = {}) {
   /* the island is always seen at its own turn: a flight from a turn the line lent it turns back on the way */
   const flyTo = (x, z, d, ms = 1100) => { pinned = false; fly = { from: { ...cam }, to: { x, z, d, yaw: yawNear(cam.yaw, ISLE_YAW), pitch: d < 90 ? 0.8 : d > 400 ? 1.0 : 0.92 }, t0: performance.now(), ms: reduced() ? 1 : ms }; };
 
-  /* ---- the minimap (docs/INTERACTION.md: an overview kept in step with the view): the island, its road, every
+  /* ---- the minimap (docs/SYSTEM.md §3: an overview kept in step with the view): the island, its road, every
      place, and what the camera sees now; a place on it is picked as on the island, anywhere else flies there ---- */
   const mini = document.createElement('div'); mini.className = 'mini3'; mini.setAttribute('aria-label', t('mini.aria')); host.appendChild(mini);
   { const M0 = { x0: -90, z0: -60, w: 180, h: 112 }, pt = ([x, z]) => (x - M0.x0).toFixed(1) + ',' + (z - M0.z0).toFixed(1);
@@ -901,7 +852,7 @@ export function createMap(canvas, host, on = {}) {
       if (u.mover) return { mover: u.mover };
       return u.poi ? { poi: u.poi } : u.question ? { q: u.question } : { place: u.place, part: open && u.part ? u.part : null }; }
     return null; };
-  /* what is selected (docs/INTERACTION.md): a place, and inside an open one a part; zooming further into it goes
+  /* what is selected (docs/SYSTEM.md §3): a place, and inside an open one a part; zooming further into it goes
      deeper, zooming far enough out leaves it */
   let sel = null, push = 0, pinchDeep = false;
   /* how close the camera must come before pushing on goes in: a part, an opened building as a whole (its first level), or a place */
@@ -910,7 +861,7 @@ export function createMap(canvas, host, on = {}) {
   const deeper = () => { if (!sel || !on.deeper) return; const s0 = sel; push = 0; on.deeper(s0.place, s0.part); };
   const MAXD = innerWidth > 720 ? 1100 : 1400;
   canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId);
-    /* your chip is picked up and carried (docs/INTERACTION.md, "Carry your chip") */
+    /* your chip is picked up and carried (docs/WORLD.md, "The world is the interface") */
     { const h0 = ptrs.size ? null : pickAt(e); if (h0 && h0.token) { carrying = { id: e.pointerId, over: null, x: e.clientX, y: e.clientY, moved: 0 }; fly = null; follow = null; canvas.style.cursor = 'grabbing'; on.interact && on.interact(); return; } } if (follow) { follow = null; on.unfollow && on.unfollow(); } ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, g: ground(e) }); downAt = { x: e.clientX, y: e.clientY }; moved = 0; fly = null; if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = { dist: Math.hypot(a.x - b.x, a.y - b.y), d: cam.d }; } on.interact && on.interact(); });
   canvas.addEventListener('pointermove', e => {
     if (carrying && e.pointerId === carrying.id) { carrying.moved += Math.abs(e.clientX - carrying.x) + Math.abs(e.clientY - carrying.y); carrying.x = e.clientX; carrying.y = e.clientY; if (carrying.pin && carrying.moved < 8) return; const g = ground(e); if (!g) return; tokenGoal.set(g.x, 4, g.z); token.position.x = g.x; token.position.z = g.z;
@@ -1026,7 +977,7 @@ export function createMap(canvas, host, on = {}) {
     /* under a lens, what was built or set out just now drains like the rest */
     if (lensMats) { if (walked) [W3.body, W3.head].forEach(m => m.instanceColor && lensKeep(m.instanceColor)); lensTake(); lensPaint(lensK); }
   }
-  /* ---- the pull, walking (docs/INTERACTION.md, "What calls"): what is open pulls attention, read from the traces
+  /* ---- the pull, walking (docs/WORLD.md, "What calls, standing in the world"): what is open pulls attention, read from the traces
      alone (src/engines/ledger.js, frontier), and the island shows it as figures setting out from the Lab for where the
      pull is, more of them the louder the call. People walk the roads; agents (AI) fly straight from the open port
      where they dock. They come in the shares the record shows of who has made what. They are the pull made visible,
@@ -1102,7 +1053,7 @@ export function createMap(canvas, host, on = {}) {
         WM.compose(WT.set(WP.x, 0.4 + bob, WP.z), WQ, WS); W3.legs.setMatrixAt(w.slot, WM); WM.compose(WT.set(WP.x, 1.11 + bob, WP.z), WQ, WS); W3.body.setMatrixAt(w.slot, WM);
         WM.compose(WT.set(WP.x, 1.56 + bob, WP.z), WQ, WS.set(1.6, 1.6, 1.6)); W3.head.setMatrixAt(w.slot, WM); WS.set(1, 1, 1); }
   }
-  /* ---- lenses (docs/INTERACTION.md, "Lenses"): the same world seen for one thing at a time. The world drains to grey
+  /* ---- lenses (docs/WORLD.md, "The world is the interface"): the same world seen for one thing at a time. The world drains to grey
      and what the lens is about rises out of it: a column of light over each place, as tall as that place has of it.
      The values are relative and qualitative (no figures without a source): where the heat is, where things fail,
      where a chip spends its time; flow lights everything that moves. ---- */

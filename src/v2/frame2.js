@@ -1,5 +1,5 @@
 /* The frame (#271): one frame, three modes, and one rule: whatever you are working on gets the stage. How it wears the
-   frame's elements (the caption, the side panel, the stage, Read), boot() and attach(): docs/SYSTEM.md, §4, "How
+   frame's elements (the caption, the side panel, the stage, Read), boot() and attach(): docs/SYSTEM.md, §7, "How
    src/v2/frame2.js wears it" (moved there to keep the first page under its budget). */
 import { still, phone } from '../core/ui.js';
 import { esc } from '../core/esc.js';

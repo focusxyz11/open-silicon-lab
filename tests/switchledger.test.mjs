@@ -39,8 +39,9 @@ test('two attempts replay and draw: people\'s and agents\' told apart, the front
   assert.deepEqual(A.map(a => a.id), [EXAMPLE, two.id, g.id].sort().filter(id => A.some(a => a.id === id)), 'in the order kept');
   const o = A.find(a => a.id === two.id), q = A.find(a => a.id === g.id), ex = A.find(a => a.id === EXAMPLE);
   assert.equal(o.agent, true); assert.equal(o.guess, false); assert.equal(W.byId[two.id].facts.own, true);
-  /* the invented material is on the front only if nothing beats it on both swing and energy */
-  assert.equal(o.state, ex.x <= o.x && ex.y <= o.y ? 'beaten' : 'front');
+  /* the invented material is on the front only if nothing beats it on the engine's four counts (#1194) */
+  const pt = a => ({ swing: a.x, energy: a.y, speed: a.speed, ready: a.ready });
+  assert.equal(o.state, SW.beats(pt(ex), pt(o)) ? 'beaten' : 'front');
   assert.equal(q.guess, true); assert.equal(q.state, 'guess'); assert.equal(W.byId[g.id].state, 'guess');
   assert.deepEqual(W.byId[g.id].facts.goals, [], 'a guess wins nothing');
   assert.equal(ex.state, 'front', 'a guess never pushes a real attempt off the front');
@@ -86,4 +87,50 @@ test('the port tries a switch as the lab does, reads the attempts, and prepares 
   assert.equal(API.trySwitch({ sw: 'si/gaa/nc', author: 'Ada', kind: 'person' }).ok, false);
   assert.equal(API.trySwitch({ sw: 'si/gaa/fin', kind: 'ai' }).ok, false);
   assert.equal(API.trySwitch({ sw: 'ge/gaa/tunnel', kind: 'ai' }).ok, false, 'an agent says how AI was used');
+});
+
+/* #1194: an AI with only the port beat the two-count front (swing and energy) by switching silicon's gate-all-around
+   switch to tunnelling, at under 1% of silicon's speed. The front now weighs four counts (src/engines/switch.js
+   FRONT_AXES): swing, energy, speed and how sure it is to be made. No switch wins on all four, so joining the front is a
+   trade-off a person weighs, and the AI's exact winning switch no longer wins by itself */
+const pt = a => ({ swing: a.x, energy: a.y, speed: a.speed, ready: a.ready });
+const KNOWN = [...new Set(SW.MATERIAL_IDS.flatMap(mat => SW.SHAPE_IDS.flatMap(shape => SW.MECH_IDS.map(mech => SW.specKey({ mat, shape, mech })))))];
+test('the switch front weighs a trade-off: the AI\'s tunnelling switch joins it beside the example and pushes nothing off (#1194)', () => {
+  const TUN = 'si/gaa/tunnel', tun = SW.pointOf(switchFacts(SW.switchOf(SW.specOf(TUN)))), nc = SW.pointOf(switchFacts(SW.switchOf(SW.specOf('si/gaa/nc'))));
+  /* the trade-off: tunnelling is steeper and spends less, but is far slower; neither beats the other */
+  assert.ok(tun.swing < nc.swing && tun.energy < nc.energy && tun.speed < nc.speed / 100, 'steeper and cheaper, under a hundredth of the speed');
+  assert.equal(SW.beats(tun, nc), false); assert.equal(SW.beats(nc, tun), false);
+  /* kept beside the example, as the AI's attempt would be: both on the front, neither displaced */
+  const ai = att({ sw: TUN, words: 'Tunnelling in silicon, gate all around.' }, 'agent si tunnel'), W = settle(collect().concat([ai])), A = switchAttemptsAt(W);
+  assert.deepEqual(W.refused.map(e => e.id), []);
+  assert.equal(A.find(a => a.id === ai.id).state, 'front'); assert.equal(A.find(a => a.id === EXAMPLE).state, 'front', 'the example stays on the front');
+  /* through the port, as the AI tried it: it joins, it does not beat */
+  const R = API.trySwitch({ sw: TUN, words: 'Tunnelling in silicon.', author: 'Switch Agent', kind: 'ai', ai: 'the weekly AI-alone test' });
+  assert.equal(R.ok, true, R.reason);
+  assert.equal(R.standing.verdict, 'joins'); assert.deepEqual(R.standing.displaces, []);
+  assert.deepEqual(R.standing.axes.map(a => [a.axis, a.better]), SW.FRONT_AXES);
+  assert.deepEqual(R.front.axes.map(a => a.axis), ['swing', 'energy', 'speed', 'ready']); assert.deepEqual(R.front.yours, tun);
+  /* no switch the engine knows wins on all four: the front of every clean known switch holds several trade-offs,
+     the steepest (tunnelling) and the fastest among them, and none of them beats every other */
+  const all = KNOWN.map(k => SW.switchOf(SW.specOf(k))).filter(r => r.clean).map(r => ({ k: SW.specKey(r.spec), p: SW.pointOf(switchFacts(r)) }));
+  const front = all.filter(a => !all.some(b => b !== a && SW.beats(b.p, a.p)));
+  assert.ok(front.length >= 3, front.map(f => f.k).join(', '));
+  assert.ok(front.some(f => f.k === TUN) && front.some(f => f.k === 'si/gaa/nc'));
+  assert.ok(!front.some(a => front.every(b => b === a || SW.beats(a.p, b.p))), 'no one switch beats the whole front');
+  /* a material of your own at the band's edge buys speed with certainty: faster than the example at its swing and
+     energy, but nobody has made it, so it joins the front and pushes no switch that has been made off it */
+  const B = SW.band(0.9), mine = att({ sw: SW.specKey({ mat: 'own', shape: 'gaa', mech: 'nc', own: { eg: 0.9, me: B.me, mh: B.mh, dit: 1e10 } }), words: 'As fast as the band allows.' }, 'agent own edge');
+  const W2 = settle(collect().concat([mine])), o = switchAttemptsAt(W2).find(a => a.id === mine.id), ex = switchAttemptsAt(W2).find(a => a.id === EXAMPLE);
+  assert.equal(o.guess, false); assert.ok(o.speed > ex.speed && o.x <= ex.x && o.y <= ex.y, 'faster, as steep, as cheap');
+  assert.equal(o.state, 'front'); assert.equal(ex.state, 'front', 'certainty is a count: a material nobody has made does not push a made switch off');
+});
+
+test('the switch attempts kept before the four-count front replay with the states they had (#1194: the ledger is never edited)', () => {
+  const BEFORE = '2026-12-09', W = settled(), A = switchAttemptsAt(W).filter(a => a.id < BEFORE);
+  assert.ok(A.length >= 1);
+  /* the two-count rule as it was: steeper and cheaper (or one equal and the other better), an equal earlier one ahead */
+  const old = A.filter(a => !a.guess), better = (o, a) => o.x <= a.x && o.y <= a.y && (o.x < a.x || o.y < a.y);
+  const was = A.map(a => [a.id, a.guess ? 'guess' : old.some(o => o !== a && (better(o, a) || (o.n < a.n && o.x === a.x && o.y === a.y))) ? 'beaten' : 'front']);
+  const now = switchAttemptsAt(settle(collect().filter(e => !(e.sw != null && e.id >= BEFORE)))).map(a => [a.id, a.state]);
+  assert.deepEqual(now, was);
 });

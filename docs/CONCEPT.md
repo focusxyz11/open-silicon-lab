@@ -42,7 +42,7 @@ The lab is made of five layers. Each one makes sense from its own angle. They ar
 | Layer | In one line | Read more |
 | --- | --- | --- |
 | **Questions** | Sixteen core questions are the hidden frame: everything is filed under them, and they are met on the picture one at a time | [QUESTIONS.md](QUESTIONS.md) |
-| **World** | One grid, a chip's life across and scale down, seen through a few kinds of camera | [SYSTEM.md](SYSTEM.md), [ONE-WORLD.md](ONE-WORLD.md) |
+| **World** | One grid, a chip's life across and scale down, seen through a few kinds of camera | [SYSTEM.md](SYSTEM.md) |
 | **Spine** | *Your stack*: seven rungs from matter to mind, each made of the one below | [PATH.md](PATH.md) |
 | **Engines** | Small, tested models that check every challenge and compute what the pictures show | [ARCHITECTURE.md](ARCHITECTURE.md), [LABS.md](LABS.md) |
 | **Community** | The ledger, *Break it* on every screen, and the open port for AI | [../community/](../community/README.md), [MCP.md](MCP.md) |
@@ -234,7 +234,7 @@ The canonical list (the owner, 3 December 2026). `CLAUDE.md` carries the same ke
 
 **What makes a challenge real.** It is judged by an engine with its trade-offs (a dial's position never counts, #668); it is open-ended, worth playing again, carried into your stack, and credited when it beats your own best or the field's (#755). It comes before any explanation. And a challenge an AI can finish alone is a trick: a real one still needs a person's judgment after the AI has done its work.
 
-**The kernel test.** Does it change or show your machine on the thread (`docs/ONE-WORLD.md` §5)? It names a turn, a rung or a lens; if it names none, it is a perspective, reached from the kernel, never a world of its own (#851).
+**The kernel test.** Does it change or show your machine on the thread (`docs/SYSTEM.md` §5)? It names a turn, a rung or a lens; if it names none, it is a perspective, reached from the kernel, never a world of its own (#851).
 
 **Rules that follow.**
 
@@ -245,7 +245,7 @@ The canonical list (the owner, 3 December 2026). `CLAUDE.md` carries the same ke
 - **Diverse.** No single winner: the best is the best for a need. Agents explore; people choose.
 - **Few and deep.** Never a textbook, a wiki or a project for everything (the lesson of the restart, 9 November 2026).
 - **Nothing outside the grid** (8 December 2026, #1187). New work is a cell (a level × a part) of an existing row, or a new row for the flagship's machines; no view stands outside the grid, and one that fits no cell is a candidate to move out. Rigor lives in the levels and the fidelity marks: each link of the carry states its unit and the range it holds in.
-- **Levels × parts.** Every level (Principle, Intuition, Engineering, Exact, Ensemble) holds the same parts of what it shows: its looks, concept, mechanism, model and what you set; levels differ in goal and in what they give up for it. One view, one goal, one judge. Mostly a level is a judge an idea climbs, today's thing the bar at each step; by situation, a view of a known thing (`docs/ONE-WORLD.md` §4).
+- **Levels × parts.** Every level (Principle, Intuition, Engineering, Exact, Ensemble) holds the same parts of what it shows: its looks, concept, mechanism, model and what you set; levels differ in goal and in what they give up for it. One view, one goal, one judge. Mostly a level is a judge an idea climbs, today's thing the bar at each step; by situation, a view of a known thing (`docs/SYSTEM.md` §4).
 
 **Quality bars.**
 
@@ -272,10 +272,9 @@ The canonical list (the owner, 3 December 2026). `CLAUDE.md` carries the same ke
 
 | Read | When you want |
 | --- | --- |
-| [ONE-WORLD.md](ONE-WORLD.md) | The shared state, the six moves, the design system, the levels × parts grid and the main thread |
+| [SYSTEM.md](SYSTEM.md) | The one rulebook of the how: the shared state, the moves, the kinds of view, the levels × parts grid and how a picture explains, the main thread, the atlas, the frame and its card |
 | [PATH.md](PATH.md) | The spine in full: rungs, the carry, forks |
 | [QUESTIONS.md](QUESTIONS.md) | How the core questions file everything and work as lenses |
-| [SYSTEM.md](SYSTEM.md) | The grid, the atlas, the kinds of view, the frame and its card |
 | [MACHINES.md](MACHINES.md) | Machines from shared blocks: the first priority |
 | [DECISIONS.md](DECISIONS.md) | Every decision, dated, with its reason |
 | [STATUS.md](STATUS.md), [ROADMAP.md](ROADMAP.md) | Where things stand and what comes next |

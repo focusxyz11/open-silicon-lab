@@ -1,4 +1,4 @@
-/* Tried or verified (#668, docs/ONE-WORLD.md §4, Lever; src/engines/verdict.js): after a change, whether the limit you
+/* Tried or verified (#668, docs/SYSTEM.md §4, Lever; src/engines/verdict.js): after a change, whether the limit you
    are up against moved and what it cost, on the lab's ghost run (THREAD, src/data/thread.js) and the package's own
    fixtures (tests/path.test.mjs, #500). And the rule's test: no challenge's win reads a dial's position alone. Every
    entry of the engines' CHECKS (src/engines/paradigms.js, src/engines/grover.js) is set against the engine's own

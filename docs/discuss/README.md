@@ -13,11 +13,11 @@ happened, what would change your mind) or *a question behind this question*; an 
 
 | File | Is |
 | --- | --- |
-| `<id>.md` | one thread per core question (sixteen), front matter `title` and `label: q:<id>`, then the body |
+| `<id>.md` | one thread per core question (seventeen), front matter `title` and `label: q:<id>`, then the body |
 | `<id>/card.png` | the picture on the question's card, taken from the lab (Emergence also has `before.png`, `level.png`, `stack.png`) |
 | `<id>/ways.json` | the card's own ways out (a lit level with the lens on, a rung of your stack, the field's questions), read by `make.mjs` |
 | `start.mjs` | the discussions' own part: each question's short title, one thing to try and one to notice |
-| `make.mjs` | writes the sixteen threads from the lab's words and data and `start.mjs`; the branches and the questions under them come from their one home, `src/data/cards.js` `MAP` and the words `qc.map.<id>.b.*` (`src/i18n/en/cards.json`), which the card's living map reads too (#757) |
+| `make.mjs` | writes the seventeen threads from the lab's words and data and `start.mjs`; the branches and the questions under them come from their one home, `src/data/cards.js` `MAP` and the words `qc.map.<id>.b.*` (`src/i18n/en/cards.json`), which the card's living map reads too (#757) |
 | `capture.mjs` | takes the pictures and the ways from the running lab |
 | `../../.github/DISCUSSION_TEMPLATE/core-questions.yml` | the reply form of the category (noticed, tried, a question behind it, and which branch) |
 

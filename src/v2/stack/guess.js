@@ -1,4 +1,4 @@
-/* The guesses as dotted dials (#825; docs/ONE-WORLD.md, "Pins, dials and guesses"). The carry leans on guesses
+/* The guesses as dotted dials (#825; docs/SYSTEM.md §4, "Pins, dials and guesses"). The carry leans on guesses
    (src/engines/path.js ASSUMES, each held to its range in src/data/fidelity.js GUESSES); two of them are drawn at the
    machine rung of Your stack as used: what a cold plate takes off a chip (heat-limit, W/cm²) and the bits a second one
    bond between stacked tiers carries (bond-rate, on a scale of powers of ten). A guess is touched, never set: the dial

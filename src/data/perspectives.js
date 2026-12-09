@@ -1,4 +1,4 @@
-/* Perspectives (#851, the kernel test: docs/ONE-WORLD.md §5, docs/LABS.md): the challenges that name no turn of the
+/* Perspectives (#851, the kernel test: docs/SYSTEM.md §5, docs/LABS.md): the challenges that name no turn of the
    main thread (src/data/turns.js), no rung of your stack (src/data/path.js RUNGS, the rung the Map places its level on)
    and no lens that rises on it (a home question with a row in RISES, src/data/frame.js). They do not change or show
    your machine on the thread: each is reached from the kernel, never a world of its own. What becomes of each (kept
