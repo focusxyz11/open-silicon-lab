@@ -398,6 +398,8 @@ export default async function run() {
   await callFirst();
   await levelStrip();
   await togetherDoors();
+  await memBeside();
+  await memDevice();
 }
 
 /* hold means carry (#579): from the first page's last block, holding its picture carries the square into your stack with
@@ -1169,4 +1171,85 @@ async function togetherDoors() {
       .catch(() => problems.push(tag + ': the line that many chips share the work ' + (shows ? 'does not show' : 'shows') + ' on the time lens when the machine\'s step is ' + (shows ? 'shorter' : 'not shorter') + ' than the chip\'s'));
   }
   await tp.close();
+}
+
+/* the memory beside the chip (#1164): at the machine rung, sums inside the memory (the innovation hbm-pim) is a choice in
+   the card's Do, its catch under it; choosing it cuts the machine's energy by the measured factor, and what moved most
+   names the entry with its evidence (reported) and a guess (one workload). With a memory tier on the logic it is refused,
+   said under the row, and nothing moves. Desktop at night */
+async function memBeside() {
+  const { browser3d, base, problems } = S;
+  const tag = 'stack: the memory beside the chip', mp = await browser3d.newPage({ viewport: { width: 1280, height: 820 }, colorScheme: 'dark', reducedMotion: 'reduce' });
+  mp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+  await mp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-stack'); localStorage.removeItem('osl-lang'); } catch (e) { /* no storage */ } });
+  await mp.goto(base + 'index.html#/stack/machine');
+  const open = await mp.waitForFunction(() => { const v = window.__stack; if (!v || v.busy()) return false;
+    if (v.view.level !== 'rung' || v.view.i !== 5) { v.goRung(5); return false; }
+    const d = document.querySelector('#stackv .skframe .modes3 [data-mode="do"]'); if (d && d.getAttribute('aria-selected') !== 'true') { d.click(); return false; }
+    return !!document.querySelector('#stackv .sk-ctl [data-k="mem"][data-v="pim"]') && !!document.querySelector('#stackv .sk-ctl .sk-memsay'); }, null, { timeout: 40000, polling: 500 }).then(() => true, () => false);
+  if (!open) { problems.push(tag + ': the machine rung does not offer the memory beside the chip, with its catch, in its controls'); await mp.close(); return; }
+  const was = await mp.evaluate(() => window.__stack.carry().R.rungs.machine.hands.energy);
+  const pim = await mp.waitForFunction(was => { const v = window.__stack, D = v.diffs();
+    if (v.S.F.mem !== 'pim' || !D.on || !D.items.length) { if (v.S.F.mem === 'pim') v.setFine('mem', 'hbm'); const b = document.querySelector('#stackv .sk-ctl [data-k="mem"][data-v="pim"]'); if (b && !v.busy()) b.click(); return null; }
+    const R = v.carry().R, first = D.items[0];
+    return R.fine.mem === 'pim' && Math.abs(R.rungs.machine.hands.energy / was - 0.38) < 1e-6 && first.ev.includes('reported') && first.ev.includes('guess') && D.items.some(d => d.rung === 'mind' && d.better === 'true') ? D.items.map(d => d.rung) : null; }, was, { timeout: 30000, polling: 700 }).then(r => r.jsonValue(), () => null);
+  if (!pim) problems.push(tag + ': sums inside the memory does not cut the machine\'s energy by the measured factor and show what moved most with its evidence (reported, and a guess): ' + await mp.evaluate(() => JSON.stringify(window.__stack.diffs())));
+  /* a memory tier on the logic: the choice is refused, said under the row, and the machine is as without it */
+  const refused = await mp.waitForFunction(() => { const v = window.__stack; if (v.busy()) return false;
+    if (v.S.F.tier !== 'mos2') { v.setFine('tier', 'mos2'); return false; }
+    const R = v.carry().R, m = R.rungs.machine.more.mem, say = document.querySelector('#stackv .sk-ctl .sk-memsay');
+    return !!m && m.refused === 'placed' && m.applied.length === 0 && !!say && say.classList.contains('warn') && say.textContent.length > 20; }, null, { timeout: 30000, polling: 700 }).then(() => true, () => false);
+  if (!refused) problems.push(tag + ': with a memory tier on the logic, sums inside the memory is not refused with its reason under the row');
+  await mp.close();
+}
+
+/* the memory device a tier holds (#1165): at the block rung, with a tier on, a row of the eight cells and the device drawn
+   against its three judges; each bar passes or fails as src/engines/tiers.js deviceOf says, for every cell, on both
+   routes; STT-MRAM is refused for wear, said in what moved most with its writes. With no tier, no row. A phone: the row
+   and one line, no bars, no sideways scroll */
+async function memDevice() {
+  const { browser3d, base, problems } = S;
+  for (const [w, h, scheme] of [[1280, 820, 'dark'], [390, 844, 'light']]) {
+    const tag = 'stack: the memory device ' + w, dp = await browser3d.newPage({ viewport: { width: w, height: h }, colorScheme: scheme, reducedMotion: 'reduce' });
+    dp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await dp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-stack'); localStorage.removeItem('osl-lang'); } catch (e) { /* no storage */ } });
+    await dp.goto(base + 'index.html#/stack/block');
+    const open = await dp.waitForFunction(() => { const v = window.__stack; if (!v || v.busy()) return false;
+      if (v.view.level !== 'rung' || v.view.i !== 3) { v.goRung(3); return false; }
+      const d = document.querySelector('#stackv .skframe .modes3 [data-mode="do"]'); if (d && d.getAttribute('aria-selected') !== 'true') { d.click(); return false; }
+      return !!document.querySelector('#stackv .sk-ctl [data-k="tier"][data-v="mos2"]') && !document.querySelector('#stackv .sk-ctl [data-k="cell"]'); }, null, { timeout: 40000, polling: 500 }).then(() => true, () => false);
+    if (!open) { problems.push(tag + ': the block rung does not offer a memory tier with no device row while no tier is on'); await dp.close(); continue; }
+    await dp.evaluate(() => import(new URL('src/engines/tiers.js', location.href).href).then(m => { window.__tiersSmoke = m; }));
+    if (w < 500) {
+      const one = await dp.waitForFunction(() => { const v = window.__stack; if (v.busy()) return false;
+        if (v.S.F.tier !== 'mos2' || v.S.F.cell !== 'stt') { v.setFine('tier', 'mos2'); v.setFine('cell', 'stt'); return false; }
+        const el = document.querySelector('#stackv .sk-ctl .sk-dev');
+        return !!el && el.classList.contains('one') && !el.querySelector('.sk-dj') && el.dataset.why === 'wear' && /10⁶/.test(el.textContent) && !!document.querySelector('#stackv .sk-ctl [data-k="cell"][data-v="stt"]') && document.documentElement.scrollWidth <= innerWidth; }, null, { timeout: 30000, polling: 700 }).then(() => true, () => false);
+      if (!one) problems.push(tag + ': on a phone, a tier holding STT-MRAM does not show the device row and its refusal in one line, without sideways scroll');
+      await dp.close(); continue;
+    }
+    /* every cell, on both routes: the three bars are deviceOf's */
+    const bad = [];
+    for (const route of ['bond', 'mono']) for (const cell of ['gain', 'sram', 'stt', 'sot', 'fecap', 'igzo', 'pcm', 'dram']) {
+      const got = await dp.waitForFunction(([route, cell]) => { const v = window.__stack, Z = window.__tiersSmoke; if (v.busy() || !Z) return null;
+        if (v.S.F.tier !== 'mos2' || v.S.F.route !== route || v.S.F.cell !== cell) { v.setFine('tier', 'mos2'); v.setFine('route', route); v.setFine('cell', cell); return null; }
+        const el = document.querySelector('#stackv .sk-ctl .sk-dev[data-cell="' + cell + '"]'); if (!el) return null;
+        const D = Z.deviceOf(cell, route, 'cache'), J = Object.fromEntries([...el.querySelectorAll('.sk-dj')].map(j => [j.dataset.judge, j]));
+        const pass = k => J[k] && J[k].dataset.pass === '1', first = ['stage', 'writes', 'heat'].find(k => !pass(k)) || null;
+        const want = { stage: 'stage', wear: 'writes', unknown: 'writes', hot: 'heat' }[D.why] || null;
+        const ok = Object.keys(J).length === 3 && el.dataset.ok === String(D.ok) && el.dataset.why === (D.why || '') && first === want && (J.writes.dataset.fill === 'none') === (D.cycles == null && cell !== 'gain') &&
+          (D.cycles == null || !Number.isFinite(D.cycles) || Math.abs(+J.writes.dataset.fill - (Math.log10(D.cycles) - 4) / 12) < 1e-3) && (D.why !== 'hot' || !pass('heat'));
+        return { ok, why: D.why }; }, [route, cell], { timeout: 30000, polling: 500 }).then(r => r.jsonValue(), () => null);
+      if (!got || !got.ok) bad.push(route + '/' + cell);
+    }
+    if (bad.length) problems.push(tag + ': the device\'s three bars do not match the engine (deviceOf) for ' + bad.join(', '));
+    /* STT-MRAM bonded on: refused for wear, on the block, with its writes */
+    const stt = await dp.waitForFunction(() => { const v = window.__stack, D = v.diffs(); if (v.busy()) return false;
+      if (v.S.F.route !== 'bond') { v.setFine('route', 'bond'); return false; }
+      if (v.S.F.cell !== 'stt' || !D.on || !D.items.length) { if (v.S.F.cell === 'stt') v.setFine('cell', 'gain'); const b = document.querySelector('#stackv .sk-ctl [data-k="cell"][data-v="stt"]'); if (b) b.click(); return false; }
+      const R = v.carry().R, d = D.items[0];
+      return !!R.refused && R.refused.why === 'wear' && d.refused && d.rung === 'block' && /STT-MRAM/.test(d.text) && /10⁶/.test(d.text) && document.documentElement.scrollWidth <= innerWidth; }, null, { timeout: 30000, polling: 700 }).then(() => true, () => false);
+    if (!stt) problems.push(tag + ': STT-MRAM on a tier is not refused for wear in what moved most, named with its writes: ' + await dp.evaluate(() => JSON.stringify(window.__stack.diffs())));
+    await dp.close();
+  }
 }
