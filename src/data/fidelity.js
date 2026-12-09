@@ -266,8 +266,8 @@ export const FAB_GUESSES = {
    and its range. Beside GUESSES, not in it: not a parameter of the carry. tests/fabway.test.mjs checks each value lies in
    its range, and the giant fab's days a try, which lean on the mask days, inside silicon-turnaround's */
 export const FAB_WAY_GUESSES = {
-  /* the share of a full lot's days a layer a lone wafer keeps (fab.js FLOW_KEEP, 0.42): Rapidus's claimed 50 days
-     against 120 for a mixed batch line (a claim) applied to every layer; from a quarter to most of it */
+  /* the share of a full lot's days a layer a lone wafer keeps (fab.js FLOW_KEEP, 0.42): to be set against
+     Rapidus's claimed single-wafer line once its fact is filed (#1214); from a quarter to most of it */
   'fab-flow-keep': GUESS('fab', 'FLOW_KEEP', [0.25, 0.8]),
   /* a one-wafer line's wafers a day against a lot line's (fab.js FLOW_PACE, 0.8): every wafer handled on its own */
   'fab-flow-pace': GUESS('fab', 'FLOW_PACE', [0.6, 1]),
@@ -296,7 +296,10 @@ export const FAB_WAY_GUESSES = {
      hundredth to a fifth), and the most prints a layer splits over before physics says no (MAX_SPLIT, 4, as SAQP
      quarters the pitch: from 2 to 8) */
   'fab-way-edge': GUESS('fabway', 'EDGE', [0.01, 0.2]),
-  'fab-max-split': GUESS('fabway', 'MAX_SPLIT', [2, 8])
+  'fab-max-split': GUESS('fabway', 'MAX_SPLIT', [2, 8]),
+  /* the fewest wafers a real line moves together (fabway.js REAL_LOT, 5): fewer runs only on a pilot line so far; from
+     two to half a lot */
+  'fab-real-lot': GUESS('fabway', 'REAL_LOT', [2, 13])
 };
 
 /* the vote engine's own guess (src/engines/vote.js voterCost): what a majority voter costs, in gate uses, grows with the

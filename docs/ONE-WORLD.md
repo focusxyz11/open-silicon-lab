@@ -467,8 +467,8 @@ Dec 8–9; the prototype `docs/prototypes/fab-next/`). No new page: the factory 
   (`silicon-turnaround`, pinned in `tests/fabway.test.mjs`).
 - **A way of making** (`src/engines/fabway.js`): the chip, how its layers print (DUV, EUV, High-NA, and now X-rays,
   a stamp, a beam with no mask, each read by `fab.js PRINT` and `fabloop.js singleHalfPitch`, `NEW_TOOLS`), how many
-  wafers travel together (`flowOf`: a lone wafer keeps `FLOW_KEEP` of a lot's days, calibrated on Rapidus's claimed 50
-  against 120 days), and the line Engineering sets. Held in the view's state at every level; its chip, print and lot in
+  wafers travel together (`flowOf`: a lone wafer keeps `FLOW_KEEP` of a lot's days, a guess to be set against Rapidus's
+  claimed single-wafer line once its fact is filed), and the line Engineering sets. Held in the view's state at every level; its chip, print and lot in
   the address (`?way=<chip>.<print>.<lot>`). Every guess it leans on is in `FAB_WAY_GUESSES` (`src/data/fidelity.js`)
   with its range.
 - **The climb** (`judged`, read by `src/engines/levels.js climb`), today's line the bar: *Principle* (does physics

@@ -31,8 +31,8 @@
    smaller lot waits less. opts.lot of line() is the wafers that travel together (1 to 25):
      flowOf(lot)             { days, pace }: the share of a full lot's days a layer the line takes, and of its wafers a
                              day. A lone wafer keeps FLOW_KEEP of the days (batch tools, holds and moves that do not
-                             shrink with the lot: calibrated on Rapidus's claimed 50 days against 120 for a mixed batch
-                             line, a claim) and runs FLOW_PACE of the wafers a day (every wafer handled on its own);
+                             shrink with the lot: a guess, to be set against Rapidus's claimed
+                             single-wafer line once its fact is filed, #1214) and runs FLOW_PACE of the wafers a day (every wafer handled on its own);
                              between, in proportion to the lot. Both guesses, with their ranges in src/data/fidelity.js
                              FAB_WAY_GUESSES. */
 

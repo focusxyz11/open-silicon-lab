@@ -36,8 +36,8 @@ export const WAY0 = { product: 'phone', print: 'euv', pattern: 'le', lot: LOT, l
    src/data/fidelity.js FAB_WAY_GUESSES */
 export const MAX_SPLIT = 4;
 export const EDGE = 0.05;
-/* the least wafers a real line moves together: fewer than that, a line runs one wafer at a time only as a pilot
-   (Rapidus, a claim) */
+/* the least wafers a real line moves together: fewer than that runs only on a pilot line so far (a guess with its range,
+   FAB_WAY_GUESSES) */
 export const REAL_LOT = 5;
 /* the ways of printing a real line runs, each with the fact it rests on; the others have no line making chips yet */
 export const REAL = { duv: 'duv-immersion-price', euv: 'euv-throughput', highna: 'litho-na-specs' };

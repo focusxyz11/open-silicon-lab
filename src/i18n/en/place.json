@@ -1028,8 +1028,6 @@
  "fab.lv.way.in.write": "You can see how: a beam draws the pattern line by line, with no mask, and slowly.",
  "fab.lv.way.en.tries": "×{x} the tries a year",
  "fab.lv.way.en.cost": "a good die at ×{x}",
- "fab.lv.way.en.triesLose": "×{x} the tries a year",
- "fab.lv.way.en.costLose": "a good die at ×{x}",
  "fab.lv.way.en.bar": "Today's line, the bar at every judge: {d} days a try. Change a choice and see what it buys and what it costs.",
  "fab.lv.way.en.beats": "Beats today's line, with {wins}. A try takes {d} days against {d0}.",
  "fab.lv.way.en.niche": "Beats today's line with {wins}, but with {loses}: a niche, not a winner. A try takes {d} days against {d0}.",

@@ -465,7 +465,7 @@ export function createFab5(el) {
     if (at.level === 'principle') return t('fab.lv.way.pr.' + (w.key === 'ok' && !w.half ? 'any' : w.key), { s: rough(w.single), h: n(w.half || 0), k: n(w.prints) });
     if (at.level === 'intuition') return W('way.in.' + o.print);
     if (at.level === 'engineering') { const said = x => t('fab.lv.way.en.' + x, { x: ratio(x.startsWith('tries') ? w.tries : w.cost) });
-      return t('fab.lv.way.en.' + (w.key === 'no' && !w.loses.length ? 'same' : w.key), { wins: w.wins.map(said).join(W('way.and')), loses: w.loses.map(x => said(x + 'Lose')).join(W('way.and')),   /* i18n-ok: a key's tail */ d: fDays(R.turn.days), d0: fDays(J.today.turn.days) }); }
+      return t('fab.lv.way.en.' + (w.key === 'no' && !w.loses.length ? 'same' : w.key), { wins: w.wins.map(said).join(W('way.and')), loses: w.loses.map(said).join(W('way.and')), d: fDays(R.turn.days), d0: fDays(J.today.turn.days) }); }
     if (at.level === 'exact') return w.key === 'frontier' ? t('fab.lv.way.ex.frontier', { none: w.none.map(x => t('fab.lv.way.none.' + x, { k: n(REAL_LOT) })).join('; ') }) : W('way.ex.' + w.key);
     return W('way.ens');
   }
