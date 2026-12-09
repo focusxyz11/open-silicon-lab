@@ -57,6 +57,35 @@ built.
 | Machine → mind | instructions a second, energy an instruction with memory, power, share spent moving data |
 | Every rung | **moving**, the share of its energy spent moving bits, and **heat**, its power over its own area (W a cm², #494) |
 
+**The links** (#1199, 9 December 2026; the owner's decision 1 of #1187: no new contract system, the rigor lives in the
+levels and the marks). Every figure one rung hands to the next states its **unit** and the **range it holds in**: where
+the model that computes it was built to hold. They live in one table beside the guesses, `LINKS` in
+`src/data/fidelity.js`, one entry a figure by `rung.field`, in the shape a guess takes: its mark (the most it can be: the
+atom's figures are sourced, the switch's computed by the switch engine, everything from the gate up an idea drawn), the
+engine it comes from, its unit and its range. In plain words:
+
+- *The atom* holds the switch engine's materials and a material of your own within its dials (a gap from none to
+  3.4 eV).
+- *The switch* holds its voltages within the supply the stack can set (0.15 to 1 V), a swing from the steepest measured
+  (about 31 mV a tenfold) to twice the 60 mV line, and an on-current from about a thousandth of today's fin to ten times
+  it: below that, tunnelling through a wide gap is the model's shape alone.
+- *The gate* is today's gate scaled, so it holds near today's: from a picosecond to ten nanoseconds. Slower than that, a
+  gate deep below its threshold leaks more while it waits than it spends switching, and the model never counts the leak.
+- *Every rung above* holds what its own counts make of a gate inside its range (an ALU slice is 16 to 210 gate delays, a
+  tick twelve to a few hundred), rounded out to whole tenfolds; a share or a chance holds from nothing to all, a die up
+  to one scanner field (26 by 33 mm), a cost within ten times the example's.
+
+A figure carried outside its range is **still carried, never clamped**: it is the model's extrapolation, no longer its
+answer, and the carry says so in `carry().outside`, a list from the atom up of `{ rung, field, value, range }` (left out
+when every figure is inside, so a carry inside every range is exactly today's). Because the ranges above the gate are
+rounded out from the gate's, the first figure on the list is where the model stopped holding: the voltage taken down to
+0.15 V flags the gate's delay (about two thousand times today's); tunnelling through gallium nitride flags the switch's
+current; living cells hand up a chip a million times slower than today's, far below any chip the model draws, and flag its clock. Today's
+example, every one setting changed, and every recipe of a carrier of charge stay inside. A switch that never runs clean
+already breaks the carry, and its missing lowest clean voltage is that break, not a flag. `tests/links.test.mjs` runs
+the carry over the recipes, settings and what-ifs and fails if a figure has no link, its unit differs from `HANDS`, or it
+leaves its range unflagged. Nothing is drawn from it yet: a view may show the flag later as the marks are shown.
+
 **Moving bits and heat** (#494, decided 27 November 2026). What each rung means by them (`carry` in
 `src/engines/path.js`):
 
