@@ -1236,6 +1236,9 @@
  "game.ch.archspread.t": "From one need to three",
  "game.ch.archspread.goal": "Grow a recipe nobody has built until it beats today's computer at three needs at once, within 40 years.",
  "game.ch.archspread.why": "A new architecture becomes dominant when it wins one need and the people who join it carry it into the next. Is your recipe broad enough to spread?",
+ "game.ch.archgrave.t": "Back from the graveyard",
+ "game.ch.archgrave.goal": "Carry the recipe of a machine that lost into your stack, change at most one of its genes, and grow it until it beats today's computer at one need, within 25 years. Nobody may have built it, and it must be at least two genes from today's computer.",
+ "game.ch.archgrave.why": "The Lisp machine, the dataflow machines, the Connection Machine, Itanium and Cell all lost. Did they lose for good, or only in their time? Ideas come back when the work and the pace of today's computer change.",
  "game.ch.bridge.t": "One spec, two matters",
  "game.ch.bridge.goal": "Run the same AND, then the same choice, in silicon and in a test tube of DNA strands: set each kind of gate's threshold and fuel so the tube answers right on every input within 45 minutes.",
  "game.ch.bridge.why": "Logic is not made of silicon. The same truth table can run as strands of DNA that push each other off their partners: slowly, but with no factory, in a drop of liquid where a chip cannot go. What is each matter good at?",
@@ -1322,5 +1325,8 @@
  "game.ch.chain.why": "A computer keeps its parts apart and needs every gate exact. Von Neumann asked in 1956 whether parts acting together could give a whole more reliable than any of them. They can, but only while each part is good enough: past a threshold, more copies do not help.",
  "game.ch.settle.t": "Spins that remember",
  "game.ch.settle.goal": "Store at least 0.1 patterns per spin and still recall in 90 of 100 histories. Then try neighbours only.",
- "game.ch.settle.why": "A memory chip keeps each bit apart and spends energy keeping it exact. Coupled spins do the opposite: they pull on one another until they settle, and what they settle into can be a memory. The same physics makes a magnet. It is where AI-native and physics-native meet: a network that remembers by settling, as a material would."
+ "game.ch.settle.why": "A memory chip keeps each bit apart and spends energy keeping it exact. Coupled spins do the opposite: they pull on one another until they settle, and what they settle into can be a memory. The same physics makes a magnet. It is where AI-native and physics-native meet: a network that remembers by settling, as a material would.",
+ "game.ch.dark-budget.t": "The dark silicon budget",
+ "game.ch.dark-budget.goal": "Place blocks on a die of 1 cm² and light them under a cold plate's limit. Beat today's die, four general cores, on two of three jobs: a camera, a language model and a sensor.",
+ "game.ch.dark-budget.why": "A die now holds more transistors than its power can switch at once, so part of it must stay dark. That is why chips became sets of blocks, each made for one kind of work and dark the rest of the time, rather than more copies of one core."
 }

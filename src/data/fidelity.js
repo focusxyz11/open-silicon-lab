@@ -55,7 +55,9 @@ export const ENGINES = {
   time: 'src/engines/time.js',
   mesh: 'src/engines/mesh.js', settle: 'src/engines/settle.js',
   generations: 'src/engines/generations.js',
-  fabloop: 'src/engines/fabloop.js', fab: 'src/engines/fab.js'
+  fabloop: 'src/engines/fabloop.js', fab: 'src/engines/fab.js', fabway: 'src/engines/fabway.js',
+  dark: 'src/engines/dark.js',
+  spec: 'src/engines/spec.js', speclevels: 'src/engines/speclevels.js'
 };
 
 const C = by => ({ f: 'computed', by });
@@ -98,7 +100,7 @@ export const LABS = {
   'light-mesh': C('mesh'),
   /* grow an architecture: a toy model of how architectures win, whose lesson is a shape (worse at first, one need, then
      more); its numbers are its own choices, so it is an idea drawn even though an engine runs it (src/engines/arch.js) */
-  archniche: IDEA, archspread: IDEA,
+  archniche: IDEA, archspread: IDEA, archgrave: IDEA,
   /* one spec, two matters: silicon from the bench's cell library, the tube from a kinetic model of seesaw gates and a
      winner-take-all network with honest trends, not a chemistry simulator (src/engines/strands.js) */
   bridge: C('strands'), dnawta: C('strands'),
@@ -114,7 +116,9 @@ export const LABS = {
   diode: C('dope'),
   /* each need's machine (#674): its goals' least energy is the machine engine's, over every plan (src/engines/machine.js) */
   'machine-hearing': C('machine'), 'machine-wildfire': C('machine'), 'machine-rover': C('machine'), 'machine-radio': C('machine'),
-  'machine-outbreak': C('machine')
+  'machine-outbreak': C('machine'),
+  /* the dark silicon budget (#1160): the dark engine's blocks are guesses, its limit the cold plate's, its clock the power curve's */
+  'dark-budget': C('dark')
 };
 /* the challenges the ledger makes: a design someone kept, to be broken */
 export const KINDS = { break: C('design'), design: C('design') };
@@ -261,6 +265,47 @@ export const FAB_GUESSES = {
   'fab-desk-volts': GUESS('machine', 'DESK_VOLTS', [3, 15])
 };
 
+/* a way of making's guesses (#1209, #1210): the figures the factory row's turnaround and its new ways of printing lean on
+   that no fact backs, each by the engine that sets it, the constant (at: an export of that engine, a dotted path into it)
+   and its range. Beside GUESSES, not in it: not a parameter of the carry. tests/fabway.test.mjs checks each value lies in
+   its range, and the giant fab's days a try, which lean on the mask days, inside silicon-turnaround's */
+export const FAB_WAY_GUESSES = {
+  /* the share of a full lot's days a layer a lone wafer keeps (fab.js FLOW_KEEP, 0.42): to be set against
+     Rapidus's claimed single-wafer line once its fact is filed (#1214); from a quarter to most of it */
+  'fab-flow-keep': GUESS('fab', 'FLOW_KEEP', [0.25, 0.8]),
+  /* a one-wafer line's wafers a day against a lot line's (fab.js FLOW_PACE, 0.8): every wafer handled on its own */
+  'fab-flow-pace': GUESS('fab', 'FLOW_PACE', [0.6, 1]),
+  /* days to make a set of masks for a scanner (fab.js MASK_DAYS.euv, 21): from a week and a half to five weeks */
+  'fab-mask-days': GUESS('fab', 'MASK_DAYS.euv', [10, 35]),
+  /* an X-ray mask, full size and held close (MASK_DAYS.xray, 30), and a stamp's template (MASK_DAYS.stamp, 40) */
+  'fab-xray-mask-days': GUESS('fab', 'MASK_DAYS.xray', [15, 60]),
+  'fab-stamp-days': GUESS('fab', 'MASK_DAYS.stamp', [20, 80]),
+  /* hours a beam takes to write one wafer's layer with no mask (fab.js WRITE_HOURS, 72): from half a day to two weeks */
+  'fab-write-hours': GUESS('fab', 'WRITE_HOURS', [12, 336]),
+  /* the finest half pitch in one print, nm: a stamp (fabloop.js NEW_SINGLE.stamp, 14) and a writing beam (5); X-rays'
+     12 is Substrate's claim (facts.json xray-litho), not a guess */
+  'fab-stamp-single': GUESS('fabloop', 'NEW_SINGLE.stamp', [10, 20]),
+  'fab-write-single': GUESS('fabloop', 'NEW_SINGLE.write', [2, 10]),
+  /* the price of a printing tool no line runs yet, millions (fabloop.js NEW_TOOLS, read at the middle of each) */
+  'fab-xray-price': GUESS('fabloop', 'NEW_TOOLS.xray.usd', [5, 180]),
+  'fab-stamp-price': GUESS('fabloop', 'NEW_TOOLS.stamp.usd', [10, 180]),
+  'fab-write-price': GUESS('fabloop', 'NEW_TOOLS.write.usd', [10, 180]),
+  /* the specks a cm² a stamp's contact adds (fabloop.js STAMP_SPECKS, 0.1): from a fifth of today's line's to five times */
+  'fab-stamp-specks': GUESS('fabloop', 'STAMP_SPECKS', [0.02, 0.5]),
+  /* Ensemble's learning curve (fabway.js LEARN): a new process's specks a cm² at its first try (0.5) and the share left
+     after each try (0.6), falling to today's line's */
+  'fab-learn-start': GUESS('fabway', 'LEARN.start', [0.2, 2]),
+  'fab-learn-keep': GUESS('fabway', 'LEARN.keep', [0.4, 0.85]),
+  /* the judges' own choices (fabway.js): the least a ratio must move to beat today's line (EDGE, a twentieth: from a
+     hundredth to a fifth), and the most prints a layer splits over before physics says no (MAX_SPLIT, 4, as SAQP
+     quarters the pitch: from 2 to 8) */
+  'fab-way-edge': GUESS('fabway', 'EDGE', [0.01, 0.2]),
+  'fab-max-split': GUESS('fabway', 'MAX_SPLIT', [2, 8]),
+  /* the fewest wafers a real line moves together (fabway.js REAL_LOT, 5): fewer runs only on a pilot line so far; from
+     two to half a lot */
+  'fab-real-lot': GUESS('fabway', 'REAL_LOT', [2, 13])
+};
+
 /* the vote engine's own guess (src/engines/vote.js voterCost): what a majority voter costs, in gate uses, grows with the
    inputs it reads. Beside GUESSES, not in it: not a parameter of the carry (tests/path.test.mjs, #618) */
 export const VOTE_GUESSES = {
@@ -277,6 +322,26 @@ export const ADC_GUESSES = {
   /* joules a conversion step (ADC_FOM, 20e-15, a sample of b bits costing it times 2^b): a factor of ten each side, from a
      converter among the most frugal to one ten times dearer than the lab's */
   'adc-fom': GUESS('analog', 'ADC_FOM', [2e-15, 200e-15])
+};
+
+/* the event spec's own guesses (#1200, #1201: src/engines/spec.js, src/engines/speclevels.js): the array's energy a cell,
+   and how far a copy of each machine strays from its design (Ensemble's spreads), each by the engine that sets it, its
+   constant and its range. Beside GUESSES, not in it: not a parameter of the carry. The array's cells' own spread is
+   cim-room (CIM_GUESSES), read through bits.js CIM_ERR; Ensemble's spread dial multiplies these within their ranges
+   (speclevels.js SPREAD_RANGE: from half to four times) */
+export const SPEC_GUESSES = {
+  /* pJ a memory cell read, or a held sample written (spec.js E_CELL, 0.01, the array's figure of paradigms.js
+     cimEnergy): from a tenth of it to ten times it. Compute in memory's energy rests on it: at ten times, its work costs
+     more than the spiking neurons' */
+  'cim-cell': GUESS('spec', 'E_CELL', [0.001, 0.1]),
+  /* the converter's offset from one copy to the next, in steps rms (speclevels.js ADC_OFFSET, 1) */
+  'spec-adc-offset': GUESS('speclevels', 'ADC_OFFSET', [0.25, 4]),
+  /* the converter's gain error from one copy to the next, a share rms (ADC_GAIN, 1%) */
+  'spec-adc-gain': GUESS('speclevels', 'ADC_GAIN', [0.002, 0.05]),
+  /* each neuron's gain off its design, a share rms (NEURON_GAIN, 5%) */
+  'spec-neuron-gain': GUESS('speclevels', 'NEURON_GAIN', [0.01, 0.2]),
+  /* a comparator's offset, in converter steps rms (CMP_OFFSET, 1): the spiking neurons' encoder and the array's readout */
+  'spec-cmp-offset': GUESS('speclevels', 'CMP_OFFSET', [0.25, 4])
 };
 
 /* a fork's trait effects computed by an engine, by gene.option (src/engines/arch.js EFFECT, effectFid): the stacked
@@ -298,5 +363,15 @@ export const GRID = {
      idea drawn, however much it counts: every case is made of sourced figures (fab-build-region and the facts beside it,
      src/engines/fabworld.js), but how the cases fall inside each range and how far one fab strays from its region's
      average are assumptions */
-  fab: { principle: C('fabloop'), intuition: IDEA, engineering: C('fab'), exact: { f: 'figures', fact: 'fab-cycle-time' }, ensemble: { f: 'idea', fact: 'fab-build-region' } }
+  fab: { principle: C('fabloop'), intuition: IDEA, engineering: C('fab'), exact: { f: 'figures', fact: 'fab-cycle-time' }, ensemble: { f: 'idea', fact: 'fab-build-region' } },
+  /* the flagship's three machines on the event spec (#1201, src/engines/speclevels.js, src/v2/levels/machines.js):
+     Principle the closed form of one tick's energy (speclevels); Intuition an idea drawn, one event larger than life,
+     however much the engines run it; Engineering the spec harness (spec), the same run for all three; Exact only the
+     core's: the lab's own ALU slice (design), lifted to checked by the ledger where a real tool agreed on it (Yosys, a
+     reality entry; src/engines/reality.js markOf, never kept here), as a challenge's mark is: the spiking neurons
+     and compute in memory have no real tool yet, an open step with no mark; Ensemble an idea drawn, however much it
+     runs: every copy's spread is a guess (SPEC_GUESSES, CIM_GUESSES) */
+  core: { principle: C('speclevels'), intuition: IDEA, engineering: C('spec'), exact: C('design'), ensemble: IDEA },
+  snn: { principle: C('speclevels'), intuition: IDEA, engineering: C('spec'), ensemble: IDEA },
+  cim: { principle: C('speclevels'), intuition: IDEA, engineering: C('spec'), ensemble: IDEA }
 };

@@ -738,3 +738,22 @@ well yet and asked for both its design and its freedom to evolve for the next ge
 - **What real fabs look like is the next design work** (owner, 9 December 2026), at *Exact*: the real bay, its tools
   and the way wafers ride between them, from sources, in the island's 3D fab, waiting for the look of someone who works
   in a fab. The tasks and further design live in the open issues.
+
+## Dec 9, 2026: the switch front weighs a trade-off
+
+- **The switch front weighs a trade-off, four counts** (#1194, from the weekly AI-alone test; settled with the
+  recommended option, 9 December 2026, which can be changed): an AI with only the port beat the two-count front (swing
+  and energy) by switching to tunnelling, at under 1% of silicon's speed. A switch is now judged on its swing, energy,
+  speed and how sure it is to be made (`FRONT_AXES` in `src/engines/switch.js`), and is on the front while no other is as
+  good on all four and better on one. No switch the engine knows wins on all four, so which point to build on is a
+  person's judgment. The attempts kept before replay with the states they had.
+
+## Dec 9, 2026 (night): the flagship's third machine
+
+- **The third machine is compute in memory, picked by evidence** (#1200, carrying out Dec 8's decision 2): both
+  candidates ran through the event spec's harness; the array's weighted sum is its own detector, while the p-bits on
+  this task were a noisy comparator behind an analog subtraction (one plain comparator on the same front scored as well),
+  and the array carries marked guesses with ranges. Its trade-off: the cheapest and quickest, with more false alarms, a
+  shape change that rewrites its cells, and copies that break as the cells' spread grows (`docs/SPECS.md`, "The third
+  machine"). The p-bits' prototype is kept on `claude/proto-flagship-pbit`. The three machines are the grid's rows
+  `core`, `snn` and `cim` (#1201).

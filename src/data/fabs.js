@@ -25,17 +25,25 @@
    TRY_DAYS: a try with nothing to make (software and bought parts) takes a day to build and test: a choice of the
    model. YEAR: days in a year, for tries a year. */
 
+import { line, summary, capacity, turnaround, PRODUCTS, TODAY_LOAD } from '../engines/fab.js';
+
 export const TRY_DAYS = 1;
+/* the giant fab's days a try (#1209): the factory row's own turnaround (src/engines/fab.js turnaround: the masks, the
+   line's days run 85% full, then assembly and test), for today's line making a 7 nm-class chip and a 5 nm-class one.
+   Computed, with one guess inside it: the mask days (fab.js MASK_DAYS, src/data/fidelity.js fab-mask-days).
+   One model: tests/fabway.test.mjs pins it inside Pragmatic's 18 to 26 weeks (silicon-turnaround) */
+const giantTry = k => { const n = PRODUCTS[k].layers, L = line({}, { print: 'euv' }); return turnaround(summary(L, n, TODAY_LOAD * capacity(L, n)), 'euv').days; };
+export const GIANT_DAYS = [Math.round(giantTry('phone')), Math.round(giantTry('ai'))];
 export const YEAR = 365;
 /* a chip made on a desk runs at a supply no source gives (FAB_GUESSES fab-desk-volts) */
 export const DESK_VOLTS = 5;
 
 export const FABS = [
-  /* the giant fab: every form but living matter; months a try (Pragmatic's comparison: 18 to 26 weeks from tape-out
-     to tested wafers). P-bits are made in plain CMOS (Extropic's Z1, taped out); superconducting logic (#926) needs a
+  /* the giant fab: every form but living matter; months a try, computed by the factory row's turnaround (GIANT_DAYS),
+     inside Pragmatic's comparison (18 to 26 weeks from tape-out to tested wafers). P-bits are made in plain CMOS (Extropic's Z1, taped out); superconducting logic (#926) needs a
      line of niobium junctions, and no source for such a line is filed here, so that it is made here is a guess */
   { id: 'giant', makes: ['circuit', 'matter:cim', 'matter:light', 'matter:spikes', 'matter:reversible', 'matter:switch', 'matter:pbit', 'matter:superconducting'], claims: [
-    { id: 'giantDays', status: 'product', fid: 'figures', kind: 'days', value: [126, 182], fact: 'silicon-turnaround' },
+    { id: 'giantDays', status: 'product', fid: 'computed', engine: 'src/engines/fab.js', kind: 'days', value: GIANT_DAYS, fact: 'silicon-turnaround' },
     { id: 'giantCost', status: 'product', fid: 'figures', kind: 'cost', value: 1, fact: 'fab-module-cost' },
     /* its line: the 45 nm table every energy in Machines is counted on, at its 0.9 V (a giant fab today prints finer;
        the yardstick stays the table's) */

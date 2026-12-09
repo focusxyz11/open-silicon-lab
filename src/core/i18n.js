@@ -75,7 +75,9 @@ export const AREAS = {
     /* one way through, the p-n junction (#683) */
     'jn',
     /* coupled spins that settle store memories (#803) */
-    'settle'],
+    'settle',
+    /* the dark silicon budget (#1160) */
+    'dk'],
   blueprint: ['bp'],
   /* Hold, the first page (src/v2/hold.js) */
   hold: ['hd'],

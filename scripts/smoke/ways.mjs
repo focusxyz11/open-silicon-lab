@@ -313,4 +313,26 @@ export default async function run() {
         .catch(() => problems.push(tag + ': #/ecosystem, map3d.js let go, does not bring the world view behind its card'));
       await ep.close(); }
   }
+
+  /* the flagship's machines at their levels (#1201): the array's row at Engineering, the same scorecard for the three; the
+     strip holds the part to Ensemble; the spiking neurons' Exact is open in the strip (the frontier, no link); the core's
+     Exact reads Yosys's verdict from the ledger */
+  S.at = 'ways machines'; { const tag = 'ways machines', mp = await browser.newPage({ viewport: { width: 1280, height: 820 } });
+    mp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await mp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } });
+    await mp.goto(base + 'index.html#/level/cim/engineering/model');
+    await mp.waitForFunction(() => { const v = document.getElementById('lvm'); return !!v && !v.hidden && !!v.querySelector('.lvstrip .lvon[data-lv="engineering"]') && v.querySelectorAll('.lvfig svg rect.lvm-on').length === 4 && !!v.querySelector('.lvside .fid') && !!v.querySelector('.lvclimb li.yes'); }, null, { timeout: 90000, polling: 1000 })
+      .catch(() => problems.push(tag + ': #/level/cim/engineering/model does not show the scorecard with the array lit, its strip, its mark and its climb'));
+    await mp.waitForFunction(() => { const a = document.querySelector('#lvm:not([hidden]) .lvstrip a[data-lv="ensemble"]'); if (a && !/\/ensemble\//.test(location.hash)) a.click();
+      return location.hash === '#/level/cim/ensemble/model' && document.querySelectorAll('#lvm:not([hidden]) .lvfig rect.lvchip').length === 24; }, null, { timeout: 60000, polling: 2000 })
+      .catch(() => problems.push(tag + ': the strip does not move the array to Ensemble holding the model, or Ensemble draws no copies'));
+    await mp.evaluate(() => { location.hash = '#/level/snn/principle/looks'; });
+    await mp.waitForFunction(() => { if (location.hash !== '#/level/snn/principle/looks') location.hash = '#/level/snn/principle/looks';
+      const v = document.getElementById('lvm'); return !!v && !v.hidden && !!v.querySelector('.lvstrip .lvopen[data-lv="exact"]') && !v.querySelector('.lvstrip a[data-lv="exact"]') && !!v.querySelector('.lvfig .lvcurve.on'); }, null, { timeout: 60000, polling: 1500 })
+      .catch(() => problems.push(tag + ': the spiking neurons\' Exact is not shown open in the strip, or Principle draws no curve'));
+    await mp.evaluate(() => { location.hash = '#/level/core/exact/looks'; });
+    await mp.waitForFunction(() => { if (location.hash !== '#/level/core/exact/looks') location.hash = '#/level/core/exact/looks';
+      const v = document.getElementById('lvm'); return !!v && !v.hidden && v.querySelectorAll('.lvfig rect.lvm-on').length > 0 && !!v.querySelector('.lvside .fid[data-fid="checked"]'); }, null, { timeout: 60000, polling: 1500 })
+      .catch(() => problems.push(tag + ': the core\'s Exact does not draw Yosys\'s cells, or its mark is not lifted to Checked by the ledger'));
+    await mp.close(); }
 }

@@ -15,6 +15,8 @@ import { factsNow } from '../../core/facts.js';
 import { BETTER } from '../../engines/verdict.js';
 import { P, SW, oneIn, fmtX, rungName } from './model.js';
 import { routeOf, resistOf, SWEET } from '../../engines/litho.js';
+import { tierOf, deviceOf } from '../../engines/tiers.js';
+import { whyWords } from './device.js';
 
 /* the figure's own words, as the rung shows it (src/v2/stack/model.js see) */
 export const WORD = { 'gate.delay': 'sk.f.delay', 'gate.energy': 'sk.f.energy', 'gate.fail': 'sk.f.wrong', 'chip.clock': 'sk.f.clock', 'chip.energy': 'sk.f.perInstr',
@@ -57,6 +59,11 @@ export function evidenceOf(Ra, Rb) {
        the wafer cost, which is the model's guess (src/data/inventions.js) */
     fact('bspdn-powervia-test', t('sk.ev.bspdn.test')); fact('bspdn-a16-gains', t('sk.ev.bspdn.claim')); fact('bspdn-heat', t('sk.ev.bspdn.heat'));
     out.push({ kind: 'guess', what: t('sk.ev.bspdn.cost') });
+  } else if (memSet(Ra, Rb)) {
+    /* the memory beside the chip (#1164): sums inside the memory, measured on one workload (so that it holds for this
+       network is a guess), or memory bonded on, the maker's claim */
+    const m = memAt(Rb);
+    if (m && !m.refused) { if (m.choice === 'pim') { fact('mem-hbm-pim', t('sk.ev.mem.pim')); out.push({ kind: 'guess', what: t('sk.ev.mem.one') }); } else fact('mem-zhbm', t('sk.ev.mem.zhbm')); }
   } else if (lineSet(Ra, Rb)) {
     /* the print route, the resist or the dose (#824, #885, src/engines/litho.js): the route's facts, then the resist's,
        its gain a claim, and where the fewest defects come; each fact once */
@@ -73,13 +80,26 @@ export function evidenceOf(Ra, Rb) {
 }
 /* the print route, the resist or the dose let go (#824, #885) */
 export const lineSet = (Ra, Rb) => !!(Ra && Rb && Ra.fine && Rb.fine && (Ra.fine.print !== Rb.fine.print || Ra.fine.resist !== Rb.fine.resist || Ra.fine.dose !== Rb.fine.dose));
-/* a tier the engine refused, newly (the carry left it out and says why): the item named first, on its rung */
+/* the memory beside the chip as the carry holds it (#1164, the machine's more.mem), and whether that dial was let go */
+const memAt = R => (R && R.rungs && R.rungs.machine && R.rungs.machine.more && R.rungs.machine.more.mem) || null;
+export const memSet = (Ra, Rb) => !!(Ra && Rb && Ra.fine && Rb.fine && Ra.fine.mem !== Rb.fine.mem && Rb.fine.mem !== 'hbm');
+/* a tier the engine refused, newly (the carry left it out and says why): the item named first, on its rung. A tier whose
+   matter can be made but whose device cannot (#1165, tiers.js deviceOf) names the device and its own reason */
 function refusedOf(Ra, Rb) {
   const r = Rb && Rb.refused; if (!r) return null;
-  const a = Ra && Ra.refused; if (a && a.mat === r.mat && a.route === r.route && a.why === r.why) return null;
+  const a = Ra && Ra.refused; if (a && a.mat === r.mat && a.route === r.route && a.why === r.why && a.cell === r.cell) return null;
+  if (r.cell && tierOf(r.mat, r.route).ok) return { rung: r.rung, field: 'refused', refused: true, still: false, tag: t('sk.diff.refusedTag'), b: t('sk.diff.refused'), word: t('sk.cell.' + r.cell), sub: whyWords(deviceOf(r.cell, r.route, 'cache')) };
   const M = SW.materialOf(r.mat), name = M ? t('sw.mat.' + M.id) : '';
   return { rung: r.rung, field: 'refused', refused: true, still: false, tag: t('sk.diff.refusedTag'), b: t('sk.diff.refused'), word: name,
     sub: t('sk.diff.why.' + (r.why === 'heat' ? 'heat' : r.why === 'off' ? 'off' : 'unknown'), { make: fmtNum(r.make || 0), limit: fmtNum(r.limit || 0) }) };
+}
+/* the memory beside the chip let go (#1164): refused while the memory already sits on the logic, said on the machine; or
+   a claim that moved nothing (counted only when the claims are), standing beside as what the maker claims */
+function memOf(Ra, Rb) {
+  const m = memSet(Ra, Rb) ? memAt(Rb) : null; if (!m) return null;
+  if (m.refused) return { rung: 'machine', field: 'refused', refused: true, still: false, tag: t('sk.diff.refusedTag'), b: t('sk.diff.refused'), word: t('sk.mem.' + m.choice), sub: t('sk.mem.refused') };
+  const c = m.beside[0];
+  return c ? { rung: 'machine', field: 'beside', still: true, better: null, bar: 0, b: c.value < 1 ? t('sk.diff.fall', { p: Math.round((1 - c.value) * 100) }) : t('sk.diff.times', { x: fmtX(c.value) }), word: t('sk.mem.claim'), tag: t('sk.mem.notCounted'), sub: '' } : null;
 }
 /* the two carries compared: the items to show, each { rung, field, b, word, tag, sub, still, better, bar, refused, ev } */
 export function diffsOf(Ra, Rb) {
@@ -92,6 +112,8 @@ export function diffsOf(Ra, Rb) {
   if (lineSet(Ra, Rb)) { const made = P.madeMoves(Ra, Rb).map((m, k) => Object.assign(one(m, k === 0 ? t('sk.diff.most') : '', ''), { better: m.better }));
     if (made.length) out = made.concat(out.map(o => Object.assign(o, { tag: '' }))).slice(0, 2); }
   if (no) out = [no].concat(out).slice(0, 2);
+  const mem = memOf(Ra, Rb);
+  if (mem && (mem.refused || !out.length)) out = [mem].concat(out).slice(0, 2);
   const ev = evidenceOf(Ra, Rb);
   if (out.length && ev.length) out[0].ev = ev;
   return out;

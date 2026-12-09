@@ -1,0 +1,63 @@
+/* The lab darkbudget's own styles (src/data/labs/darkbudget.js, css: true), loaded when its challenge is played (src/core/styles.js). */
+/* the dark silicon budget (src/v2/labs/darkbudget.js): the die, its blocks lit or dark, the heat bar beside it */
+.dkintro { margin: 4px 0 10px; }
+.dkfig { margin: 8px 0; }
+ .dksvg { display: block; width: 100%; height: auto; }
+/* each block's colour names its kind; lit it is bright, dark it is a dim outline; the hottest past the limit is red */
+.dkblk.core, .dkrow.core { --c: var(--ink); }
+ .dkblk.vector, .dkrow.vector { --c: var(--hm-scale); }
+ .dkblk.matrix, .dkrow.matrix { --c: var(--accent); }
+ .dkblk.codec, .dkrow.codec { --c: var(--hm-thread); }
+ .dkblk.sensor, .dkrow.sensor { --c: var(--good); }
+ .dkblk.cache, .dkrow.cache { --c: var(--muted); }
+.dksvg .dkdie { fill: color-mix(in srgb, var(--ink) 6%, var(--bg)); stroke: var(--line); stroke-width: 1.2; }
+.dksvg .dkblk { cursor: pointer; }
+.dksvg .dkblk rect { fill: color-mix(in srgb, var(--c) 9%, var(--bg)); stroke: color-mix(in srgb, var(--c) 55%, transparent); stroke-width: 1.2; stroke-dasharray: 3 3; transition: fill .2s, stroke .2s; }
+ .dksvg .dkblk.on rect { fill: color-mix(in srgb, var(--c) 52%, var(--panel-solid)); stroke: var(--c); stroke-dasharray: none; stroke-width: 1.6; }
+ .dksvg .dkblk.hot rect { fill: color-mix(in srgb, var(--bad) 72%, var(--panel-solid)); stroke: var(--bad); stroke-width: 2.2; }
+ .dksvg .dkblk:hover rect { stroke-width: 2.4; }
+.dksvg .dkblk text { font: 600 10.5px var(--sans); fill: var(--muted); pointer-events: none; }
+ .dksvg .dkblk.on text { fill: var(--ink); paint-order: stroke; stroke: color-mix(in srgb, var(--panel-solid) 65%, transparent); stroke-width: 3px; }
+.dksvg .dkfree { fill: url(#dkfree); stroke: var(--line); stroke-width: 1; }
+ .dksvg .dkhatch { stroke: color-mix(in srgb, var(--ink) 14%, transparent); stroke-width: 1.5; }
+.dksvg .dkbar { fill: color-mix(in srgb, var(--ink) 7%, var(--bg)); stroke: var(--line); }
+ .dksvg .dkfull { fill: color-mix(in srgb, var(--warm) 22%, transparent); stroke: color-mix(in srgb, var(--warm) 60%, transparent); stroke-dasharray: 3 2; }
+ .dksvg .dkfull.over { fill: color-mix(in srgb, var(--bad) 22%, transparent); stroke: var(--bad); }
+ .dksvg .dkrun { fill: var(--warm); transition: y .25s, height .25s; }
+ .dksvg .dkrun.over { fill: var(--bad); }
+.dksvg .dklimit { stroke: var(--ink); stroke-width: 1.6; }
+.dksvg .dkk { font: 600 10px var(--sans); fill: var(--muted); }
+/* the readings over the picture */
+.dkread { display: grid; grid-template-columns: repeat(auto-fit, minmax(88px, 1fr)); gap: 6px 12px; margin: 0 0 6px; }
+ .dkread > span { display: grid; gap: 1px; min-width: 0; }
+ .dkread b { font: 600 14px/1.25 var(--mono); font-variant-numeric: tabular-nums; }
+ .dkread .bad b { color: var(--bad); }
+.dksay { margin: 4px 0 8px; min-height: 2.8em; }
+ .dksay.good { color: var(--good); }
+ .dksay.bad { color: var(--bad); }
+.dklight { margin: 4px 0 12px; }
+/* placing blocks: one row a block, its swatch, its name and size, one fewer or one more */
+.dkpal { display: grid; gap: 6px; margin: 6px 0 12px; }
+.dkrow { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+ .dksw { width: 14px; height: 14px; border-radius: 3px; background: color-mix(in srgb, var(--c) 52%, var(--panel-solid)); border: 1.5px solid var(--c); }
+ .dkname { display: grid; gap: 1px; min-width: 0; }
+ .dkcount { display: inline-flex; align-items: center; gap: 6px; }
+ .dkcount .chipb { min-width: 44px; min-height: 40px; justify-content: center; font: 600 18px var(--mono); padding: 0; }
+ .dkcount b { min-width: 1.2em; text-align: center; }
+/* a job: its tabs, its steps (each lights the die as it runs), the verdict */
+.dktabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 6px; }
+ .dktabs .chipb[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.dkphases { list-style: none; margin: 6px 0 2px; padding: 0; display: grid; gap: 6px; }
+ .dkphases .chipb { width: 100%; min-height: 44px; display: grid; justify-items: start; gap: 1px; text-align: left; white-space: normal; padding: 6px 12px; }
+.dkverdict, .dkbest { margin: 8px 0; padding-left: 18px; display: grid; gap: 4px; }
+ .dkverdict .good { color: var(--good); }
+ .dkverdict .bad { color: var(--bad); }
+.dkcredit { margin: 4px 0 10px; padding-left: 10px; border-left: 3px solid var(--good); }
+.dknote { margin-top: 12px; }
+/* on the stage: the readings over a die as large as the stage allows */
+main.stage .f2stage .dkfig[data-f2="instrument"] > svg { max-width: 100%; }
+@media (max-width: 720px) {
+  .dkread { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 8px; }
+  .dkread b { font-size: 13px; }
+  main.stage .f2stage .dkfig[data-f2="instrument"] { gap: 4px; }
+}

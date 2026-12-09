@@ -58,10 +58,12 @@ export const PLACED = [
   ['ch:fast', 'silicon', 'processor'], ['ch:oxen', 'silicon', 'processor'], ['ch:cores', 'silicon', 'processor'], ['ch:spot', 'silicon', 'processor'],
   ['ch:dieread', 'silicon', 'processor'], ['ch:months', 'silicon', 'processor'], ['ch:quick', 'silicon', 'processor'], ['ch:cheaper', 'silicon', 'processor'],
   ['ch:onebad', 'silicon', 'processor'],
+  /* the dark silicon budget (#1160): which blocks a die lights under its heat limit */
+  ['ch:dark-budget', 'silicon', 'processor'],
   ['lv:datacentre/chip', 'silicon', 'processor'], ['lv:phones/soc', 'silicon', 'processor'], ['lv:cars/mcu', 'silicon', 'processor'],
   ['lv:fab/die', 'silicon', 'processor'], ['lv:test/test', 'silicon', 'processor'],
   ['ch:jobs', 'silicon', 'machine'], ['ch:piece', 'silicon', 'machine'], ['ch:ai-chip', 'silicon', 'machine'], ['ch:archniche', 'silicon', 'machine'],
-  ['ch:archspread', 'silicon', 'machine'], ['ch:thousand', 'silicon', 'machine'], ['ch:fed', 'silicon', 'machine'], ['ch:batch', 'silicon', 'machine'],
+  ['ch:archspread', 'silicon', 'machine'], ['ch:archgrave', 'silicon', 'machine'], ['ch:thousand', 'silicon', 'machine'], ['ch:fed', 'silicon', 'machine'], ['ch:batch', 'silicon', 'machine'],
   ['ch:phone', 'silicon', 'machine'], ['ch:car', 'silicon', 'machine'], ['ch:dclife', 'silicon', 'machine'], ['ch:silent', 'silicon', 'machine'],
   ['ch:newest', 'silicon', 'machine'], ['ch:sig-heart', 'silicon', 'machine'], ['ch:sig-bearing', 'silicon', 'machine'], ['ch:reg-jobs', 'silicon', 'machine'],
   ['ch:jevons', 'silicon', 'machine'],

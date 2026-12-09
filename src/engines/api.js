@@ -16,6 +16,8 @@ import { NEEDS, GOAL } from '../data/build.js';
 import { plan, progress, needOf, needForProject, childrenOf } from './build.js';
 import { MAP_KINDS, settled, frontier, draft, tryEntry, fileOf, proposeUrl, runCase, caseOk, attemptsAt, choicesAt, frontAttemptsAt, archAttempts, forksOn, forksAt, purposesOf, ARCH_AGENTS, switchAttemptsAt, switchFacts, builtOn, evidenceOn, machineAttemptsAt, machinePlanOk, DEPTHS, seasonState, standingOf } from './ledger.js';
 import * as SW from './switch.js';
+import * as TZ from './tiers.js';
+import { innovationFor } from '../data/inventions.js';
 import * as Arch from './arch.js';
 import * as Pop from './population.js';
 import { DAY_CAP } from '../data/field.js';
@@ -29,7 +31,7 @@ import { TESTS, START_PROGRAM } from './core.js';
 import { live, MISSION_IDS, PERFECT } from './life.js';
 import { carry, stackOf, ASSUMES, guessNow } from './path.js';
 import { GUESSES, labFid } from '../data/fidelity.js';
-import { RUNGS } from '../data/path.js';
+import { RUNGS, CHOICES } from '../data/path.js';
 import TC from './tinychip.js';
 import { timeDesign, chained, periodOf } from './timing.js';
 import { rulesOf, allKept, maskSet, RULES } from './rules.js';
@@ -420,7 +422,8 @@ export function submitMachine({ need, plan, words, author, kind, ai, about } = {
 /* ---- Invent a transistor (#612, src/engines/switch.js): a switch tried as the lab tries it (its short word, or its
    material, shape and way of switching, an invented material's dials), the engine's answer against today's silicon
    fin and the 60 mV line, the lab's four goals, and every attempt the ledger keeps (switchAttemptsAt: points on the
-   60 mV front, people's and agents' told apart, never ranked by anyone). With kind given, the attempt also comes back as
+   60 mV front, weighed on the engine's four counts, SW.FRONT_AXES, #1194; people's and agents' told apart, never ranked
+   by anyone). With kind given, the attempt also comes back as
    a try entry for a person to send, like every proposal ---- */
 const swDial = o => (o && typeof o === 'object' && !Array.isArray(o) ? Object.fromEntries(['eg', 'me', 'mh', 'dit'].filter(k => typeof o[k] === 'number').map(k => [k, o[k]])) : undefined);
 export function trySwitch(a = {}) {
@@ -428,7 +431,8 @@ export function trySwitch(a = {}) {
   if (typeof x.sw === 'string' && SW.specKey(spec) !== x.sw) return { ok: false, reason: t('ledger.no.sw'), materials: SW.MATERIAL_IDS.concat(['own']), shapes: SW.SHAPE_IDS, ways: SW.MECH_IDS };
   const key = SW.specKey(spec), r = SW.switchOf(spec), L = switchAttemptsAt(settled());
   const out = { sw: key, switch: switchFacts(r), clean: r.clean, goals: Object.fromEntries(SW.GOALS.map(k => [k, r.goals[k]])), line60: sig(SW.swingLimit()), silicon: switchFacts(SW.SILICON),
-    attempts: L.map(e => ({ id: e.id, by: e.by, made: e.made, agent: e.agent, words: e.words, sw: e.sw, swing: e.x, energy: e.y, guess: e.guess, state: e.state })), how: t('api.switch.how'), note: t('api.untrusted') };
+    front: { axes: SW.FRONT_AXES.map(([axis, better]) => ({ axis, better })), ready: SW.READY, yours: SW.pointOf(switchFacts(r)) },
+    attempts: L.map(e => ({ id: e.id, by: e.by, made: e.made, agent: e.agent, words: e.words, sw: e.sw, swing: e.x, energy: e.y, speed: e.speed, ready: e.ready, guess: e.guess, state: e.state })), how: t('api.switch.how'), note: t('api.untrusted') };
   if (x.kind == null) return out;
   const bad = whoOk(x.kind, x.ai); if (bad) return Object.assign(out, { ok: false, reason: bad });
   return entryOut(draftE({ kind: 'try', sw: key, by: x.author || t('api.anon'), made: x.kind, ai: x.ai || '', words: x.words || '', about: x.about || null }, txt(x.author) + ' switch'), out);
@@ -744,4 +748,33 @@ export function movingBits(a = {}) {
   const W = settled(), ids = W.chef && Object.hasOwn(W.chef, K.level) ? W.chef[K.level] : [];
   return Object.assign({ ok: true, level: K.level, kitchen: K, hint: MB.hint(K.level, plan), trip: MB.trip(at, ghz), ghz,
     attempts: ids.map(id => W.byId[id]).map(e => ({ id: e.id, by: e.by, made: e.made, plan: e.plan, waiting: sig(e.facts.wait), joulesPerAnswer: sig(e.facts.energy), cleared: e.facts.cleared, best: (W.bestChef || {})[K.level] === e.id })) }, base);
+}
+
+/* ---- the tiers model (src/engines/tiers.js, #482, #697, #698): stack tiers of logic, put memory on them, cool between
+   them, split into chiplets, choose the chiplets' link, the bonds' pitch, the cooler, the memory tier's device and its
+   route, and read the curve the memory's placement sits on. Read-only, nothing kept (#1167). Every field is optional,
+   left out the lab's start; one out of range is refused, naming it ---- */
+const PACK_FIELDS = { tiers: TZ.TIERS, chiplets: TZ.CHIPLETS, link: TZ.LINK_LADDER, pitch: TZ.PITCHES, sink: TZ.SINKS, cell: CHOICES.cell, route: TZ.ROUTES };
+const PACK_MM = [0, 13];
+/* a count JSON can carry: a device that never wears out (Infinity) is said, never turned into null (null: no source) */
+const countOut = n => (n === Infinity ? 'unlimited' : n);
+export function packageOf(a = {}) {
+  const x = a || {}, no = (field, allowed) => ({ ok: false, field, reason: t('api.package.no', { field, allowed }) });
+  for (const [k, L] of Object.entries(PACK_FIELDS)) if (x[k] != null && !L.includes(x[k])) return no(k, L.join(', '));
+  for (const k of ['memOn', 'cool']) if (x[k] != null && typeof x[k] !== 'boolean') return no(k, 'true, false');
+  if (x.mm != null && !(typeof x.mm === 'number' && x.mm >= PACK_MM[0] && x.mm <= PACK_MM[1])) return no('mm', PACK_MM.join(' to '));
+  const s = TZ.normal(x), K = TZ.packOf(x), link = x.link == null ? 'interposer' : x.link, cell = x.cell == null ? TZ.CELLS_DEFAULT : x.cell, route = x.route == null ? TZ.ROUTES[0] : x.route;
+  const o = Object.assign({}, s, { pitch: K.pitch, sink: K.sink, link }), B = TZ.build(o), C = TZ.coolerOf(K.sink);
+  const factsOf = e => (e ? (e.changes || []).map(c => c.fact).filter(Boolean) : []);
+  const device = c => { const D = TZ.deviceOf(c, route, 'cache'), e = c === TZ.CELLS_DEFAULT ? null : innovationFor('cell', c);
+    return { cell: c, chosen: c === cell, ok: D.ok, why: D.why, stage: D.stage, cycles: countOut(D.cycles), need: D.need, lifeSeconds: countOut(D.life), tmax: D.tmax, limit: D.limit, entry: D.entry, facts: factsOf(e) }; };
+  const marks = [0, TZ.ON_TOP, TZ.CUSTOM, TZ.CHANNEL, 13].concat(x.mm != null ? [x.mm] : []);
+  return { ok: true, setting: { tiers: s.tiers, memOn: s.memOn, cool: s.cool, chiplets: s.chiplets, link, pitch: K.pitch, sink: K.sink, bond: K.bond, cell, route },
+    build: { E: B.E, watts: B.watts, T: B.T, hot: B.hot, hotAt: B.hotAt, limit: TZ.T_MAX, coolant: TZ.T_COOL, footprint: B.footprint, topsPerW: B.topsPerW, good: B.good, ok: B.ok },
+    goal: TZ.GOAL, met: TZ.met(o), whyNot: TZ.whyNot(o), links: TZ.links(o),
+    ladder: TZ.LINK_LADDER.map(TZ.linkOf).map(L => Object.assign(L, { chosen: L.id === link })),
+    curve: marks.map((d, i) => Object.assign(TZ.placeOf(d, K.pitch), { asked: i === 5 })),
+    devices: CHOICES.cell.map(device),
+    facts: Object.assign({}, TZ.FACTS, { pitchFacts: TZ.PITCH_FACTS[K.pitch] || [], cooler: C.fact, bondRoute: TZ.BONDS[K.bond].fact }),
+    how: t('api.package.how') };
 }

@@ -3,7 +3,7 @@
    words; tests in tests/spec.test.mjs.
 
    The first spec is `event` (src/data/specs/event.js): a synthetic sensor stream, seeded, with labelled events.
-   Two implementations so far:
+   Three implementations so far:
      core  a program for the lab's RISC-V core (riscv.js), every add, subtract, compare and branch through 32 copies of
            the ALU slice (alu.js, the plan's right slice from design.js). It takes one sample every tick from the
            converter's register, keeps a fast and a slow running average, and reports an event when the two part by
@@ -11,6 +11,10 @@
      snn   a send-on-delta encoder (two comparators: a spike up or down when the signal has moved a step since the
            last spike) feeding six leaky integrate-and-fire neurons (paradigms.js lif) that differ only in their gain,
            and one readout neuron that fires when enough of them fire together. Its spikes are counted.
+     cim   compute in memory (#1200): the sensor's samples held on a delay line and weighed by one column of memory
+           cells, the currents adding on a wire (the weighted sum is the array's physics), read by two comparators.
+           Its cell reads are counted. Picked by evidence over p-bits (docs/SPECS.md, "The third machine"; the p-bits'
+           prototype is kept on the branch claude/proto-flagship-pbit).
 
    The harness measures, with NeuroBench's split of correctness and complexity: precision, recall and F1 against the
    labels; latency from onset to detection (ticks, and the core's cycles inside the tick); footprint (bytes),
@@ -28,6 +32,7 @@ import { solutionOf } from './design.js';
 import { rng, gauss, lif, E16 } from './paradigms.js';
 import { SPECS } from '../data/specs/event.js';
 import { ADC_FOM } from '../data/converter.js';
+import { CIM_ERR } from './bits.js';
 
 export { SPECS };
 
@@ -135,20 +140,24 @@ export function runCore(x, p, spec) {
 /* ---------- implementation 2: a population of spiking neurons ---------- */
 /* send-on-delta: a spike up (or down) when the signal has moved `delta` steps above (below) the level of the last
    spike, at most one a tick on each channel; two comparators decide every tick */
-export function deltaEncode(x, delta) {
+export function deltaEncode(x, delta, off = [0, 0]) {
   let ref = x[0], spikes = 0;
-  const up = [], down = [];
+  const up = [], down = [], du = delta + off[0], dd = delta + off[1];
   for (const v of x) {
     let u = 0, d = 0;
-    if (v - ref >= delta) { u = 1; ref += delta; } else if (ref - v >= delta) { d = 1; ref -= delta; }
+    if (v - ref >= du) { u = 1; ref += delta; } else if (ref - v >= dd) { d = 1; ref -= delta; }
     up.push(u); down.push(d); spikes += u + d;
   }
   return { trains: [up, down], spikes, comparisons: 2 * x.length };
 }
-export function runSnn(x, p, spec) {
-  const S = spec.snn, n = S.gains.length, enc = deltaEncode(x, p.delta);
+/* chip: { seed, gain, cmp } a copy of the design (Ensemble's): each neuron's gain off by a share drawn once, each
+   comparator off by steps drawn once; none given, the lab's own chip, exactly as designed */
+export function runSnn(x, p, spec, chip = {}) {
+  const S = spec.snn, n = S.gains.length, r = chip.seed ? rng(chip.seed) : null;
+  const gains = r ? S.gains.map(g => g * (1 + (chip.gain || 0) * gauss(r))) : S.gains;
+  const enc = deltaEncode(x, p.delta, r ? [(chip.cmp || 0) * gauss(r), (chip.cmp || 0) * gauss(r)] : undefined);
   /* the population: each neuron adds its gain for a spike up and takes it away for a spike down */
-  const pop = lif(enc.trains, S.gains.map(g => [g, -g]), { threshold: 1, leak: p.leak });
+  const pop = lif(enc.trains, gains.map(g => [g, -g]), { threshold: 1, leak: p.leak });
   /* the readout: one neuron that hears every neuron of the population, and fires when k of them fire close together */
   const ro = lif(pop.S, [S.gains.map(() => 1)], { threshold: p.k, leak: S.readoutLeak });
   const dets = [];
@@ -162,9 +171,54 @@ export function runSnn(x, p, spec) {
   };
 }
 
+/* ---------- implementation 3: compute in memory, an analog array ---------- */
+/* The sensor's voltage is held, tick by tick, on a row of sample-and-hold cells (a delay line of charges); a column of
+   memory cells, one per held sample, weighs each by its conductance, and the currents add on one wire (Ohm's law, then
+   Kirchhoff's): the weighted sum is the array's physics, not a program. The weights are +1 on the newest n samples and
+   -1 on the n samples g ticks before them (a box difference: the recent level against the earlier), so every weight is
+   one cell on the plus or the minus line and the sum is zero on a flat line. Each cell is off its weight by a share drawn
+   once per chip (the lab's 2%, bits.js CIM_ERR, a guess with its range: fidelity.js CIM_GUESSES cim-room), the same
+   mismatch model as paradigms.js crossbar. Two comparators against reference currents read the column every tick: one
+   detects when the difference passes n times the threshold, one re-arms it when the difference falls back under half.
+   No converter at the input: the array takes the voltage as it is (the stream's 8-bit values stand in for it; their
+   rounding, 0.3 steps rms, is small beside the noise). Left out: the held charge's droop, the column's own noise, the
+   wires' resistance. chip: { seed, sigma, cmp } overrides the lab's chip (Ensemble's copies): the cells' spread, and
+   the comparators' offset in converter steps */
+/* pJ a cell read (or a held sample written), the array's figure in paradigms.js cimEnergy (0.01 a cell), a guess of the
+   lab: fidelity.js CIM_GUESSES cim-cell, with its range */
+export const E_CELL = 0.01;
+export function cimWeights(p, sigma, seed) {
+  const r = rng(seed), w = [], lag = [];
+  for (let i = 0; i < p.n; i++) { w.push(1 + sigma * gauss(r)); lag.push(i); }
+  for (let i = 0; i < p.n; i++) { w.push(-(1 + sigma * gauss(r))); lag.push(p.n + p.g + i); }
+  return { w, lag };
+}
+export function runCim(x, p, spec, chip = {}) {
+  const C = spec.cim, sigma = chip.sigma ?? CIM_ERR, W = cimWeights(p, sigma, chip.seed ?? C.chip), cmp = chip.cmp || 0;
+  const rows = W.w.length, span = 2 * p.n + p.g, ref = p.n * p.th, dets = [], out = new Float64Array(x.length);
+  let armed = true;
+  for (let t = 0; t < x.length; t++) {
+    /* the delay line starts full of the first sample */
+    let sum = 0; for (let i = 0; i < rows; i++) sum += W.w[i] * x[Math.max(0, t - W.lag[i])];
+    out[t] = sum / p.n;
+    if (armed && sum > ref + cmp * p.n) { dets.push(t); armed = false; } else if (!armed && sum < ref / 2 + cmp * p.n) armed = true;
+  }
+  const N = x.length;
+  /* numbers kept: the cells, the held samples and the three settings, each counted at 2 bytes as the network's are,
+     though a cell holds one weight of 1 and a held sample is a charge */
+  return { dets, out, reads: rows * N, writes: N, ops: rows * N + N, comparisons: 2 * N, rows, span, footprint: (rows + span + 3) * 2 };
+}
+
 /* ---------- the harness ---------- */
-const GRID_KEYS = { core: ['th', 'kf', 'kb'], snn: ['delta', 'leak', 'k'] };
-const RUN = { core: runCore, snn: runSnn };
+const GRID_KEYS = { core: ['th', 'kf', 'kb'], snn: ['delta', 'leak', 'k'], cim: ['n', 'g', 'th'] };
+const RUN = { core: runCore, snn: runSnn, cim: runCim };
+/* how each implementation is counted: its engine (the mark's by), its operations, its conversions at the input and the
+   output, and their energy */
+const KIND = {
+  core: { by: 'riscv', ops: r => r.steps, conv: (r, N) => N, io: (r, N, spec) => N * E_SAMPLE(spec.bits), sparsity: () => 0 },
+  snn: { by: 'paradigms', ops: r => r.events, conv: r => r.enc.comparisons, io: r => r.enc.comparisons * E_SAMPLE(1), sparsity: r => 1 - r.events / r.dense },
+  cim: { by: 'paradigms', ops: r => r.ops, conv: r => r.comparisons, io: r => r.comparisons * E_SAMPLE(1), sparsity: () => 0 }
+};
 export const IMPLS = Object.keys(RUN);
 /* every setting of an implementation's grid, in order */
 export function gridOf(impl, spec) {
@@ -176,7 +230,7 @@ export function gridOf(impl, spec) {
 export function tune(impl, spec, variant = 'A', sig = signalOf(spec, variant)) {
   let best = null;
   for (const p of gridOf(impl, spec)) {
-    const r = RUN[impl](sig.x, p, spec), f1 = scorePart(r.dets, sig, 0, sig.half).f1, ops = impl === 'core' ? r.steps : r.events;
+    const r = RUN[impl](sig.x, p, spec), f1 = scorePart(r.dets, sig, 0, sig.half).f1, ops = KIND[impl].ops(r);
     if (!best || f1 > best.f1 + 1e-12 || (Math.abs(f1 - best.f1) <= 1e-12 && ops < best.ops)) best = { p, f1, ops };
   }
   return { params: best.p, f1: best.f1 };
@@ -193,26 +247,27 @@ const mean = a => (a.length ? a.reduce((s, v) => s + v, 0) / a.length : 0);
 
 /* every metric of one implementation on one stream, with its settings; correctness on the second half (never tuned on),
    the counts over the whole stream */
-export function measure(impl, spec, sig, params) {
-  const r = RUN[impl](sig.x, params, spec), by = impl === 'core' ? 'riscv' : 'paradigms', N = sig.x.length;
+export function measure(impl, spec, sig, params, chip) {
+  const K = KIND[impl], r = RUN[impl](sig.x, params, spec, chip), by = K.by, N = sig.x.length;
   const sc = scorePart(r.dets, sig, sig.half, spec.length), lat = sc.pairs.map(([L, d]) => d - L);
-  const ops = impl === 'core' ? r.steps : r.events, energy = ops * E_OP;
-  const conversions = impl === 'core' ? N : r.enc.comparisons, io = impl === 'core' ? N * E_SAMPLE(spec.bits) : r.enc.comparisons * E_SAMPLE(1);
+  const ops = K.ops(r), energy = ops * (impl === 'cim' ? E_CELL : E_OP);
+  const conversions = K.conv(r, N), io = K.io(r, N, spec);
   const M = {
     precision: mark(sc.precision, by), recall: mark(sc.recall, by), f1: mark(sc.f1, by),
     latency: mark(mean(lat), by), latencyMax: mark(lat.length ? Math.max(...lat) : 0, by),
     footprint: mark(r.footprint, by), ops: mark(ops, by), opsPerTick: mark(ops / N, by),
-    sparsity: mark(impl === 'core' ? 0 : 1 - r.events / r.dense, by),
-    energy: mark(energy, 'paradigms', 'energy-moving-data'),
+    sparsity: mark(K.sparsity(r), by),
+    /* the array's energy rests on the lab's guess of a cell's (cim-cell): marked so, by the engine that counts it */
+    energy: impl === 'cim' ? { v: energy, f: 'computed', by, guess: 'cim-cell' } : mark(energy, 'paradigms', 'energy-moving-data'),
     conversions: mark(conversions, by), ioEnergy: mark(io, 'analog'), ioShare: mark(io / (io + energy), 'analog'),
     outputs: mark(r.dets.length, by)
   };
   if (impl === 'core') {
     const inHalf = r.dets.map((d, i) => [d, r.cyclesIn[i]]).filter(([d]) => sc.pairs.some(pr => pr[1] === d)).map(([, c]) => c);
     Object.assign(M, { latencyCycles: mark(mean(inHalf), by), cycles: mark(r.cycles, by), aluOps: mark(r.aluOps, by), worstCycles: mark(r.worst, by), overrun: mark(r.overrun, by) });
-  } else {
+  } else if (impl === 'snn') {
     Object.assign(M, { spikesIn: mark(r.enc.spikes, by), spikesOut: mark(r.popSpikes, by) });
-  }
+  } else Object.assign(M, { cells: mark(r.rows, by), reads: mark(r.reads, by) });
   return { impl, variant: sig.variant, params, input: sig.x, dets: r.dets, score: sc, metrics: M, run: r };
 }
 /* what has to change when the event's shape changes: the core counts the program's instruction words that differ, the
@@ -222,6 +277,13 @@ function changes(impl, spec, a, b) {
     const wa = RV.assemble(coreSource(a, spec.core), {}).prog.map(e => e.word), wb = RV.assemble(coreSource(b, spec.core), {}).prog.map(e => e.word);
     return { changed: wa.filter((w, i) => w !== wb[i]).length, of: wa.length, unit: 'words' };
   }
+  if (impl === 'cim') {
+    /* the array: the cells whose weight differs (a cell of a longer window, or one that moved with the gap, is written
+       again), of the cells the larger of the two uses, beside the settings that differ */
+    const A = cimWeights(a, 0, 1), B = cimWeights(b, 0, 1), cell = W => new Map(W.lag.map((l, i) => [l, Math.sign(W.w[i])]));
+    const ca = cell(A), cb = cell(B), lags = new Set([...ca.keys(), ...cb.keys()]);
+    return { changed: [...lags].filter(l => ca.get(l) !== cb.get(l)).length, of: lags.size, unit: 'cells' };
+  }
   const keys = GRID_KEYS.snn;
   return { changed: keys.filter(k => a[k] !== b[k]).length, of: keys.length + spec.snn.gains.length + 2, unit: 'settings' };
 }
@@ -230,7 +292,7 @@ function changes(impl, spec, a, b) {
 export function runImpl(impl, spec, sigs = { A: signalOf(spec, 'A'), B: signalOf(spec, 'B') }) {
   const t = tune(impl, spec, 'A', sigs.A), A = measure(impl, spec, sigs.A, t.params);
   const before = measure(impl, spec, sigs.B, t.params), tb = tune(impl, spec, 'B', sigs.B), after = measure(impl, spec, sigs.B, tb.params);
-  const ch = changes(impl, spec, t.params, tb.params), by = impl === 'core' ? 'riscv' : 'paradigms';
+  const ch = changes(impl, spec, t.params, tb.params), by = KIND[impl].by;
   return {
     impl, params: t.params, A, B: { before, after, params: tb.params },
     adapt: { f1Before: mark(before.metrics.f1.v, by), changed: mark(ch.changed, by), of: mark(ch.of, by), unit: ch.unit, f1After: mark(after.metrics.f1.v, by) }
