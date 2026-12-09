@@ -25,4 +25,17 @@ export default async ({ fp, playLab, problems, tag }) => {
     else if (!(await linkAt('bond', 'lower'))) problems.push(tag + ': a hybrid bond does not lower the links\' part of the energy');
     else if (!(await linkAt('cpo', 'same'))) problems.push(tag + ': co-packaged optics does not keep the interposer\'s figure, or does not say so');
   }
+  /* the side view's labels (#1245): at one to four tiers, with the memory on the logic and then beside it, no label's box
+     meets a slab's, the plate's or another label's */
+  {
+    const clear = (n, on) => fp.waitForFunction(([n, on]) => { const P = '.player[data-ch="tiers"] ', i = document.querySelector(P + '[data-tr-tog="memOn"]');
+      if (i && i.checked !== on) { i.checked = on; i.dispatchEvent(new Event('input', { bubbles: true })); return false; }
+      const b = document.querySelector(P + '[data-tr="tiers:' + n + '"]'); if (b && b.getAttribute('aria-pressed') !== 'true') { b.click(); return false; }
+      const svg = document.querySelector(P + '.trfig svg'); if (!svg) return false;
+      const bx = e => e.getBoundingClientRect(), hit = (a, c) => a.left < c.right - .5 && c.left < a.right - .5 && a.top < c.bottom - .5 && c.top < a.bottom - .5;
+      const ts = [...svg.querySelectorAll('text.ax')], rs = [...svg.querySelectorAll('rect.trtier, rect.trplate')];
+      if (svg.querySelectorAll('rect.trtier').length < n || !ts.length) return false;
+      return !ts.some((a, x) => rs.some(r => hit(bx(a), bx(r))) || ts.some((c, y) => y > x && hit(bx(a), bx(c)))); }, [n, on], { timeout: 30000, polling: 1500 }).then(() => true).catch(() => false);
+    for (const on of [true, false]) for (const n of [1, 2, 3, 4]) if (!(await clear(n, on))) { problems.push(tag + ': at ' + n + ' tier(s), memory ' + (on ? 'on the logic' : 'beside') + ', a label of the side view overlaps a slab or another label'); break; }
+  }
 };

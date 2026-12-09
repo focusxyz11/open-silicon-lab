@@ -126,7 +126,7 @@ export const LABS = {
 export const KINDS = { break: C('design'), design: C('design') };
 export const labFid = ch => (ch && (LABS[ch.id] || KINDS[ch.kind])) || null;
 
-/* each level of the dive, its picture. The dive is an Intuition view (docs/ONE-WORLD.md §4, #877): larger than life,
+/* each level of the dive, its picture. The dive is an Intuition view (docs/SYSTEM.md §4, #877): larger than life,
    rough numbers marked so, and its mark describes its picture, never its strongest overlay (One mark per thing). So
    every depth is an idea drawn, the chip, the gate and the wafer too: the chip engine sets how fast your chip's tick
    beats there, how late its slowest signal runs and which chips a speck kills, but those are drawn, never read out;
@@ -151,7 +151,7 @@ export const PAIRS = { 'eff.geo': C('lens'), 'dig.physics': C('lens'), 'copy.phy
 export const FRONTS = { machines: C('machine') };
 
 /* figures a model leans on that no fact backs yet (#494: the carry's moving bits and heat, src/engines/path.js). Each
-   has its range (#572, docs/ONE-WORLD.md §4): the values a what-if may give it, so a dotted dial knows its limits. The
+   has its range (#572, docs/SYSTEM.md §4): the values a what-if may give it, so a dotted dial knows its limits. The
    carry takes those it leans on as parameters (path.js ASSUMES, carry(stack, { assume })); a value outside the range
    is held to it. The value itself stays where the engine sets it (at) */
 const GUESS = (by, at, range) => ({ f: 'idea', status: 'guess', by, at, range });

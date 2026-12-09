@@ -1,4 +1,4 @@
-/* The flagship's machines at their levels (#1201, docs/SPECS.md "The three machines at their levels", docs/ONE-WORLD.md §4):
+/* The flagship's machines at their levels (#1201, docs/SPECS.md "The three machines at their levels", docs/SYSTEM.md §4):
    the three machines of the event spec (src/engines/spec.js: the RISC-V core, the spiking neurons, compute in memory),
    each a row of the grid of levels (src/data/levels.js), climbing the same five judges on the same task with today's
    computer, the core, as the bar. Pure logic, no DOM, no words; the view is src/v2/levels/machines.js, the tests
@@ -40,12 +40,20 @@
                           offset wander, the core's converter's offset too. The core's program has nothing analog to
                           drift; how far its logic slows with age is not modelled (its slack, coreSlack: it uses at
                           most 17 of its 64 cycles a tick). Year 0 is the copies as made.
-                          Ensemble's verdict is at ENSEMBLE_YEARS (ten), at the guesses' own spread */
+                          Ensemble's verdict is at ENSEMBLE_YEARS (ten), at the guesses' own spread
+     climbOf(m, p, W)     a setting of the challenge kept on the ledger as a climb (#1236), judged again from the setting
+                          alone (src/engines/ledger.js climbsAt): the machine's own judges, with Engineering's the
+                          challenge on your setting (challengeOf passes); Exact the machine's (the core's ALU as a real
+                          tool checked it, W), asked only once the climb reaches it. Ensemble's copies run the harness's
+                          own setting, never yours, so for a climb it has no judge yet: the frontier, never a guess. Null
+                          when the setting is not one of the challenge's grid as written. Its measures: the energy and the
+                          delay of the challenge (both lower is better), the trade the person chooses */
 import { SPECS, compare, measure, runCore, runSnn, runCim, deltaEncode, cimWeights, CORE_STEPS, E_OP, E_SAMPLE, E_CELL } from './spec.js';
 import { rng, gauss, K_B } from './paradigms.js';
 import { CIM_ERR } from './bits.js';
 import { exactOf } from './reality.js';
 import { solutionOf } from './design.js';
+import { climb } from './levels.js';
 
 export const MACHINES = ['core', 'snn', 'cim'];
 export const TODAY = 'core';
@@ -235,4 +243,18 @@ export function verdictsOf(m, W) {
     exact: m === TODAY ? (X && X.state === 'checked' ? true : X && X.state === 'differs' ? false : null) : null,
     ensemble: ensembleOf(m, { spread: 1, years: ENSEMBLE_YEARS }).passes
   };
+}
+
+/* a climb of the ledger (#1236): the verdicts in order, each asked only once the ones before it passed; Ensemble none */
+export function climbOf(m, p, W) {
+  if (!MACHINES.includes(m) || !p || typeof p !== 'object' || Array.isArray(p)) return null;
+  const keys = challengeKeys(m);
+  if (Object.keys(p).length !== keys.length || !keys.every(k => Object.hasOwn(p, k) && challengeValues(m, k).includes(p[k]))) return null;
+  const C = challengeOf(m, p), v = { principle: principleOf(m).over > 1 };
+  if (v.principle) v.intuition = true;
+  if (v.intuition) v.engineering = C.passes;
+  if (v.engineering) { const X = m === TODAY ? coreExact(W) : null; v.exact = X && X.state === 'checked' ? true : X && X.state === 'differs' ? false : null; }
+  const c = climb(v);
+  return { key: m + ':' + keys.map(k => p[k]).join(','), height: c.passed.length, at: c.at, verdict: c.verdict, next: c.next || null, today: false,
+    axes: [[C.energy, 'lower'], [C.delay, 'lower']], why: C.why };
 }

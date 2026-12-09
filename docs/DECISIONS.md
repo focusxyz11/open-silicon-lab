@@ -757,3 +757,15 @@ well yet and asked for both its design and its freedom to evolve for the next ge
   shape change that rewrites its cells, and copies that break as the cells' spread grows (`docs/SPECS.md`, "The third
   machine"). The p-bits' prototype is kept on `claude/proto-flagship-pbit`. The three machines are the grid's rows
   `core`, `snn` and `cim` (#1201).
+
+## Dec 9, 2026 (night): the owner's lingering "look" items, settled by default (#1206)
+
+Each was a detail waiting for the owner's look; each is settled by default under the owner's rule of 6 December ("I don't check details"), with the recommended option written on its issue, and each can be changed.
+
+- **#928, a part's energy by where it is made:** settled by default (9 December 2026): accept the engine's result and leave the unmet *Done when* line unmet (already settled on #928, 6 December): with sourced figures a fabric configured in a day beats every part made on a fast line, and no number is fitted. A need where tries should matter more than energy is a new task if one is found.
+- **#731 and #732, the two prototypes:** settled by default (9 December 2026): the engines are merged and a prototype is a sketch beside the line, never a gate; the drawings stay on `claude/proto-731` and `claude/proto-732` with their notes in `docs/prototypes/`, and nothing waits for a look. A real build, if wanted, is filed as a task from the recommended option.
+- **#660, the first moment's wording:** settled by default (9 December 2026): "How many atoms does it take to make a switch?" (`hd.first.a.q`) stays; the other two wordings stay on the issue as alternatives. The translations are read by a native speaker, as every translation is.
+- **#663, the drafted discussions:** settled by default (9 December 2026): the seventeen threads in `docs/discuss/` are final as drafted. Posting them on GitHub is an outward action and stays the owner's.
+- **#626, the question on time's field questions:** settled by default (9 December 2026): the two built (Gray and Putzolu's five-minute rule, Bennett's logical reversibility) stay; RAIDR and Wirth's lean software stay proposed in #646.
+- **The question on time and `MAX_AT`:** settled by default (9 December 2026): the question joins only levels with room; at the chip it does not push out Perfect fails, and its repaint at the block opens in the dive when a lens there makes room.
+- **The bar in `docs/FINISHED.md`:** settled by default (9 December 2026): the bar stands as written and the next level is walked against it; the look at the live block no longer gates it.

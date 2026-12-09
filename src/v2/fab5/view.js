@@ -45,8 +45,11 @@
    (fabway.js seenOf), rough and feeding no number; Ensemble's looks (#1222) is the field, every fab by the finest line
    it prints against its tries a year (fabworld.js fieldMap), each landmark by its fact's kind, your way
    among them, the world's advanced capacity beside it. Exact still shows today's line; its bay is its own task (#1219).
-   Engines compute, this draws; words fab.lv.* (place) and fid.grid.* (atlas). createFab5(el) -> { show(level, part),
-   hide() }. */
+   A way that clears Engineering can be kept on the ledger as a climb (#1236, src/engines/ledger.js climbsAt, judged
+   again by fabway.js climbOf): under the climb, the field's best climb, whether yours would be credited (it beats the
+   field), and Keep this climb, signed, then its slip (src/v2/commons.js).
+   Engines compute, this draws; words fab.lv.* (place) and fid.grid.* (atlas). createFab5(el, o) -> { show(level, part),
+   hide() }; o.S and o.save: your state and its keeping (the shell's), for the climbs you keep. */
 import { esc } from '../../core/esc.js';
 import { t, fmtNum, fmtDate } from '../../core/i18n.js';
 import { facts, factsNow } from '../../core/facts.js';
@@ -58,7 +61,10 @@ import { LOOP_STEPS } from '../../engines/fabline.js';
 import { loopOf, perStepFor, perStepOfNines, principlePasses, PRINCIPLE_START, PRINCIPLE_GOAL, STEPS_PER_LOOP, NODES, SCANNER, STEPS_REAL, nodeOf } from '../../engines/fabloop.js';
 import { litho, resistLines, THRESHOLD, sourceOf } from '../../engines/litho.js';
 import { line as fabLine, summary, curve, capacity, PRODUCTS, LOT, turnaround, WAFERS } from '../../engines/fab.js';
-import { judged, wayOf, WAY0, FIELD, PRINTS, REAL, REAL_LOT, wayParam, wayFrom, learnAt, WAFER_IDS, RUNS, HALF_FINEST, seenOf, isToday } from '../../engines/fabway.js';
+import { judged, wayOf, WAY0, FIELD, PRINTS, REAL, REAL_LOT, wayParam, wayFrom, learnAt, WAFER_IDS, RUNS, HALF_FINEST, seenOf, isToday, climbOf as wayClimb } from '../../engines/fabway.js';
+import { ledger, useLedger, climbsAt, climbWould, CLIMB_CREDIT } from '../../engines/ledger.js';
+import { world } from '../game.js';
+import { signHtml, signOf, keep, refusal, slipHtml, slipClick } from '../commons.js';
 import { rng } from '../../engines/fabkit.js';
 import { lineOf, toolDie, dieCurve, today, DIE_SIZES, DIE_START, TOOLS, toolPrice, bindingTool, toolsBar, toolsPass, DAYS_LIMIT, PATTERNS, patternOf } from '../../engines/fabloop.js';
 import { dies as chipDies, hits as chipHits, defects as chipSpecks, SIDES, WAFER, START as CHIP0, diesGrid } from '../../engines/chip.js';
@@ -467,7 +473,7 @@ const START = { layers: PRINCIPLE_START.layers, nines: PRINCIPLE_START.nines, sr
 /* the way of making in the address: ?way=<chip>.<print>.<lot> (fabway.js wayParam), on the factory row's own cells */
 const wayInHash = h => { const m = /[?&]way=([^&]+)/.exec(String(h || '')); return m ? wayFrom(decodeURIComponent(m[1])) : null; };
 const VERDICT = s => (s === true ? 'yes' : s === false ? 'no' : 'open');
-export function createFab5(el) {
+export function createFab5(el, o = {}) {
   const S = Object.assign({}, START, { tools: {} });
   let at = { level: 'principle', part: 'looks' }, bestEns = null;
   const bests = {};
@@ -599,6 +605,37 @@ export function createFab5(el) {
       return '<li class="' + s + (L.id === at.level ? ' at' : '') + '" data-f5j="' + L.id + '"><a href="' + esc(levelAddress('fab', L.id, 'concept')) + '">' + esc(t(L.judge)) + '</a><span>' + esc(s === 'off' ? W('way.offK') : t('fid.grid.v.verdict.' + s)) + '</span></li>'; }).join('') +
       '</ol><p class="small f5why">' + esc(whyHtml(J)) + '</p><p class="small muted">' + esc(t('fid.grid.v.climb.' + c.verdict, { level: c.at ? t(LEVELS.find(L => L.id === c.at).name) : '', next: c.next ? t(LEVELS.find(L => L.id === c.next).name) : '' })) + '</p></div>';
   }
+  /* the field's climbs (#1236): the ledger's, with your drafts, each judged again by the engine from its way alone; the
+     field's best, where yours would stand, and the keep step (signed, then its slip). The ledger is read once, as the
+     other views read it */
+  let lw = !!ledger().length, lwP = null, keepNo = null;
+  const ledgerP = () => lwP || (lwP = (ledger().length ? Promise.resolve() : fetch('community/ledger.json').then(r => (r.ok ? r.json() : [])).then(l => { if (!ledger().length) useLedger(l); }))
+    .then(() => { lw = true; }, () => { lwP = null; }));
+  /* each way judged once (a dial's every step asks again): the last few hundred remembered */
+  const judgedWays = new Map(), climbOf = p => { const k = JSON.stringify(p); if (!judgedWays.has(k)) { if (judgedWays.size > 300) judgedWays.clear(); judgedWays.set(k, wayClimb(p)); } return judgedWays.get(k); };
+  const fabM = j => t('fid.grid.climb.fabM', { x: sig(j.axes[0][0], 2), c: Number.isFinite(j.axes[1][0]) ? sig(j.axes[1][0], 2) : '∞' });
+  function keepHtml() {
+    if (!o.S || !lw) return '';
+    const Wd = world(o.S), F = climbsAt(Wd, 'fab', climbOf), B = F.best, me = climbWould(Wd, 'fab', climbOf, way());
+    let h = '<div class="lvkeep f5keep" data-lvfield="fab"><p class="kicker">' + esc(t('fid.grid.climb.k')) + '</p><p class="small">' +
+      esc(B ? t('fid.grid.climb.best', { by: B.by, level: t(LEVELS.find(L => L.id === B.j.at).name), m: fabM(B.j) }) : t('fid.grid.climb.none')) + (F.all.length ? ' ' + esc(t('fid.grid.climb.n', { n: n(F.all.length), f: n(F.front.length) })) : '') + '</p>';
+    const kept = me.same, mine = kept && kept.draft;
+    if (mine) return h + '<p class="small' + (kept.credited ? ' good' : '') + '" data-lvkept="' + (kept.credited ? 'yes' : 'no') + '">' + esc(t(kept.credited ? 'fid.grid.climb.yes' : 'fid.grid.climb.no')) + '</p>' + slipHtml(o.S, kept.id) + '</div>';
+    if (kept) return h + '<p class="small muted">' + esc(t('fid.grid.climb.there', { by: kept.by })) + '</p></div>';
+    if (me.state === 'bar') return h + '<p class="small muted">' + esc(t('fid.grid.climb.bar')) + '</p></div>';
+    if (!me.j || me.j.height < CLIMB_CREDIT) return h + '<p class="small muted">' + esc(t('fid.grid.climb.below.fab')) + '</p></div>';
+    return h + '<p class="small" data-lvwould="' + (me.credited ? 'yes' : 'no') + '">' + esc(me.credited ? t('fid.grid.climb.would.yes') : t('fid.grid.climb.would.no', { by: me.beatenBy ? me.beatenBy.by : '' })) + '</p>' +
+      '<div class="keep">' + signHtml(o.S) + (keepNo ? '<p class="small bad">' + esc(keepNo) + '</p>' : '') + '<button type="button" class="btn primary" data-lvkeep>' + esc(t('fid.grid.climb.keep')) + '</button></div></div>';
+  }
+  /* a dial moved: the field's line again, what you had typed to sign it kept */
+  function keepAgain() {
+    const k = side.querySelector('.lvkeep'); if (!k) return;
+    const typed = k.querySelector('[data-sign]') ? signOf(k) : null, w = document.createElement('div'); w.innerHTML = keepHtml();
+    k.replaceWith(...w.childNodes);
+    const b = side.querySelector('.lvkeep'); if (!typed || !b) return;
+    const set = (q, v) => { const i = b.querySelector(q); if (i) i.value = v; };
+    set('[data-sign]', typed.by); set('[data-gh]', typed.github); set('[data-made]', typed.made);
+  }
   /* the strip shows how high the way climbed: each level marked by its judge's verdict */
   function markStrip() {
     const J = judge(), c = J.c, stop = c.verdict === 'no' ? LEVELS.findIndex(L => L.id === c.at) : -1;
@@ -618,7 +655,7 @@ export function createFab5(el) {
       '<p class="lvgoal">' + esc(t('fid.grid.v.goal', { goal: t(L.goal), gives: t(L.gives) })) + '</p>' +
       '<p class="lvjudge"><span>' + esc(t('fid.grid.v.judge')) + '</span> ' + esc(W(at.level + '.judge')) + '</p>' + challengeHtml() +
       '<nav class="lvparts" aria-label="' + esc(t('fid.grid.v.parts')) + '">' + PARTS.map(P => '<a href="' + esc(levelAddress('fab', at.level, P.id)) + '"' + (P.id === at.part ? ' aria-current="page"' : '') + '>' + esc(t(P.name)) + '</a>').join('') + '</nav>' +
-      '<p class="lvwords">' + esc(W(at.level + '.' + at.part)) + (at.level === 'engineering' && at.part === 'set' ? ' ' + esc(W('en.setDie')) : '') + '</p>' + readHtml() + dialsHtml() + wayHtml() + climbHtml() +
+      '<p class="lvwords">' + esc(W(at.level + '.' + at.part)) + (at.level === 'engineering' && at.part === 'set' ? ' ' + esc(W('en.setDie')) : '') + '</p>' + readHtml() + dialsHtml() + wayHtml() + climbHtml() + keepHtml() +
       (near.length ? '<p class="lvnear small">' + esc(t('fid.grid.v.near')) + ' ' + near.map(a => '<a href="' + esc(a) + '">' + esc(W('near.' + a.replace(/[^a-z]+/g, ''))) + '</a>').join(' · ') + '</p>' : '');
   }
   function draw(all) {
@@ -630,12 +667,17 @@ export function createFab5(el) {
     const c = side.querySelector('.lvch'); if (c) c.outerHTML = challengeHtml();
     side.querySelectorAll('[data-f5v]').forEach(v => { v.textContent = dialVal(v.dataset.f5v); });
     const cl = side.querySelector('.f5climb'); if (cl) cl.outerHTML = climbHtml();
-    markStrip(); syncAddress();
+    keepAgain(); markStrip(); syncAddress();
   }
   side.addEventListener('input', e => { const i = e.target.closest('input[data-f5k]'); if (!i) return; S[i.dataset.f5k] = +i.value; draw(false); });
   side.addEventListener('click', e => {
+    /* the climb kept (#1236): your way as it stands, signed; the slip's own buttons after */
+    const kb = e.target.closest('[data-lvkeep]');
+    if (kb && o.S) { const r = keep(o.S, { kind: 'try', climb: 'fab', plan: way(), words: '' }, 'climb fab', signOf(kb.closest('.lvkeep')));
+      keepNo = r.ok ? null : refusal(r.r); if (r.ok && o.save) o.save(); return draw(true); }
+    if (o.S && e.target.closest('.lvkeep') && slipClick(e, o.S, () => { if (o.save) o.save(); draw(true); })) return;
     const b = e.target.closest('button[data-f5k]');
-    if (b) { const k = b.dataset.f5k, v = b.dataset.f5o; S[k] = k === 'run' ? (v === 'life' ? null : +v) : NUMERIC.includes(k) ? +v : v; return draw(true); }
+    if (b) { const k = b.dataset.f5k, v = b.dataset.f5o; S[k] = k === 'run' ? (v === 'life' ? null : +v) : NUMERIC.includes(k) ? +v : v; keepNo = null; return draw(true); }
     const tg = e.target.closest('button[data-f5tool-g]');
     if (tg) { const id = tg.dataset.f5toolG, G = fabLine(S.tools, { print: S.print }).find(g => g.id === id); S.tools[id] = Math.max(1, G.tools + (+tg.dataset.f5d || 1)); return draw(true); }
     if (e.target.closest('[data-f5tool]')) { const s = eng().sum, L = fabLine(S.tools, { print: S.print }); S.tools[s.bottleneck] = L.find(g => g.id === s.bottleneck).tools + 1; return draw(true); }
@@ -654,6 +696,8 @@ export function createFab5(el) {
       draw(true);
       /* the field's evidence is read from its facts (#706): drawn again once they are in */
       if (!factsNow()) facts().then(() => { if (!el.hidden) draw(true); });
+      /* the ledger, for the field's climbs: drawn again once it is read */
+      if (!lw && o.S) ledgerP().then(() => { if (!el.hidden && lw) draw(true); });
     },
     hide() { el.hidden = true; }
   };

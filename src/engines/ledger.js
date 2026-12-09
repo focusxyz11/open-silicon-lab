@@ -26,6 +26,13 @@
                must turn off cleanly and be new among the attempts; its facts are the switch engine's answer, and an
                invented material outside the band the known materials make is marked a guess, which wins nothing
                (switchAttemptsAt below: the points on the 60 mV front);
+               or a climb (#1236): an idea held up the five judges of a row of the grid (CLIMBS below: the factory row's
+               way of making, fab, src/engines/fabway.js; the flagship's machines, core, snn and cim,
+               src/engines/speclevels.js), its setting (plan: the way, or the machine's setting of its challenge). Here
+               the ledger checks the setting's form and keeps the climbs in order; how high each climbs is the row's
+               own engine's, judged again from the setting alone wherever the climbs are read (climbsAt takes the judge,
+               as frontAttemptsAt takes the front's model), never trusted from the entry, so the ledger loads without
+               the engines' harnesses (the machines' takes seconds);
                or an attempt at an architecture nobody has built (#410, src/engines/arch.js): its history (the recipe
                it started from, the focus of each year, the forks and stones in order) and the needs it claims its
                recipe wins at the end. The ledger grows it again with the same engine: a claimed win the replay does
@@ -136,7 +143,7 @@ const FIELDS = {
   break: ['kind', 'of', 'by', 'github', 'made', 'ai', 'words', 'case', 'about', 'on'],
   /* a try: cases that were meant to break a design and did not. The trace of an attack that failed: what a
      design has survived is why it can be trusted, and where the next attacker need not look */
-  try: ['kind', 'of', 'by', 'github', 'made', 'ai', 'words', 'cases', 'puzzle', 'machine', 'chef', 'front', 'plan', 'choice', 'pick', 'arch', 'season', 'forkOf', 'sw', 'about', 'on'],
+  try: ['kind', 'of', 'by', 'github', 'made', 'ai', 'words', 'cases', 'puzzle', 'machine', 'chef', 'front', 'plan', 'choice', 'pick', 'arch', 'season', 'forkOf', 'sw', 'climb', 'about', 'on'],
   question: ['kind', 'at', 'part', 'under', 'q', 'noticed', 'by', 'github', 'made', 'ai', 'about', 'on'],
   report: ['kind', 'at', 'part', 'say', 'words', 'by', 'github', 'made', 'ai'],
   fix: ['kind', 'of', 'words', 'pr', 'by', 'github', 'made', 'ai'],
@@ -178,6 +185,17 @@ export const FRONTS = { 'eff.geo': { level: 'block', plan: ['p', 'n'] } };
 const tenth = v => typeof v === 'number' && v >= 0 && v <= 1 && Math.abs(v * 10 - Math.round(v * 10)) < 1e-9;
 const frontPlanOk = (F, p) => p && typeof p === 'object' && !Array.isArray(p) && Object.keys(p).length === F.plan.length && F.plan.every(k => tenth(p[k]));
 const frontKey = (F, p) => F.plan.map(k => Math.round(p[k] * 10)).join(',');
+/* the rows whose climb the ledger keeps (#1236): the factory row's way of making and the flagship's three machines. A
+   climb's setting as an entry holds it: a record of at most twelve settings, each named in a short plain word, each a
+   number, a short word, nothing (null), or (a way's tools) a record of short words to whole numbers; the engine checks
+   the values. Its key is the setting with its keys in order, so the same setting written in two orders is the same */
+export const CLIMBS = ['fab', 'core', 'snn', 'cim'];
+const KEYW = k => /^[a-z]{1,12}$/.test(k);
+const climbVal = v => v === null || (typeof v === 'number' && Number.isFinite(v)) || (typeof v === 'string' && /^[a-z0-9]{1,12}$/.test(v));
+const climbTools = v => isObj(v) && Object.keys(v).length <= 12 && Object.entries(v).every(([k, n]) => KEYW(k) && Number.isInteger(n) && n >= 0 && n <= 999);
+export const climbPlanOk = p => isObj(p) && Object.keys(p).length >= 1 && Object.keys(p).length <= 12 && Object.entries(p).every(([k, v]) => KEYW(k) && (climbVal(v) || climbTools(v)));
+const sorted = x => (isObj(x) ? Object.fromEntries(Object.keys(x).sort().map(k => [k, sorted(x[k])])) : x);
+export const climbKey = p => JSON.stringify(sorted(p));
 /* an attempt at a switch (#612): the switch engine's answer as an entry keeps it, each number to four figures so the
    replay is the same everywhere; energy and speed against today's silicon fin (1 is silicon) */
 const sig = v => (Number.isFinite(v) ? +v.toPrecision(4) : null);
@@ -290,6 +308,17 @@ export function checkEntry(e, W) {
   /* an attempt at a switch: its short word, the engine's own spelling of it, a switch that turns off cleanly, new among the
      attempts; refused with any other kind of attempt's fields (it is checked first among the attempts, so no other
      kind's check sees an sw) */
+  /* a climb (#1236): a row of the grid that keeps climbs, a setting in its form, new among that row's climbs; refused with
+     any other kind of attempt's fields (it is checked first among the attempts, so no other kind's check sees a climb).
+     How high it climbs is the row's engine's (climbsAt) */
+  if (e.kind === 'try' && e.climb != null) {
+    if (['of', 'cases', 'puzzle', 'machine', 'chef', 'front', 'choice', 'pick', 'arch', 'season', 'sw'].some(k => e[k] != null)) return no('fields');
+    if (!CLIMBS.includes(e.climb)) return no('climb');
+    if (!climbPlanOk(e.plan)) return no('climbPlan');
+    if (!plain(e.words || '', 0, 300)) return no('words');
+    if (((W.climbs || {})[e.climb] || []).some(id => climbKey(W.byId[id].plan) === climbKey(e.plan))) return no('same');
+    return { ok: true, facts: {} };
+  }
   if (e.kind === 'try' && e.sw != null) {
     if (['of', 'cases', 'puzzle', 'machine', 'chef', 'front', 'plan', 'choice', 'pick', 'arch', 'season'].some(k => e[k] != null)) return no('fields');
     if (typeof e.sw !== 'string' || e.sw.length > 80 || SW.specKey(SW.specOf(e.sw)) !== e.sw) return no('sw');
@@ -484,7 +513,7 @@ const table = () => Object.create(null);
 const beats = (a, b) => a.facts.transistors <= b.facts.transistors && a.facts.ps <= b.facts.ps && (a.facts.transistors < b.facts.transistors || a.facts.ps < b.facts.ps);
 /* opts (for the tests): the engine's season and the closed seasons' record, as they would stand after a season closes */
 export function settle(list, opts = {}) {
-  const W = { version: Number.isInteger(opts.version) ? opts.version : Arch.VERSION, past: isObj(opts.past) ? opts.past : PAST, entries: [], byId: table(), pieces: table(), cases: table(), puzzles: table(), machines: table(), chef: table(), fronts: table(), switches: [], choices: table(), built: table(), on: table(), reality: [], arch: [], archPast: [], archOver: [], archState: table(), forks: table(), purposes: [], purposesPast: [], genome: [], refused: [], feed: [] };
+  const W = { version: Number.isInteger(opts.version) ? opts.version : Arch.VERSION, past: isObj(opts.past) ? opts.past : PAST, entries: [], byId: table(), pieces: table(), cases: table(), puzzles: table(), machines: table(), chef: table(), fronts: table(), climbs: table(), switches: [], choices: table(), built: table(), on: table(), reality: [], arch: [], archPast: [], archOver: [], archState: table(), forks: table(), purposes: [], purposesPast: [], genome: [], refused: [], feed: [] };
   const daily = table();
   const key = x => (isObj(x) && typeof x.id === 'string' ? x.id : '');
   (Array.isArray(list) ? list : []).slice().sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0)).forEach(raw => {
@@ -520,6 +549,7 @@ export function settle(list, opts = {}) {
         W.feed.push({ type: 'attempted', id: e.id });
       }
     }
+    else if (e.kind === 'try' && e.climb != null) { (W.climbs[e.climb] = W.climbs[e.climb] || []).push(e.id); e.state = 'stands'; W.feed.push({ type: 'attempted', id: e.id }); }
     else if (e.kind === 'try' && e.sw != null) { W.switches.push(e.id); e.state = e.facts.guess ? 'guess' : 'tried'; W.feed.push({ type: 'attempted', id: e.id }); }
     else if (e.kind === 'try' && e.front != null) { (W.fronts[e.front] = W.fronts[e.front] || []).push(e.id); e.state = 'stands'; W.feed.push({ type: 'attempted', id: e.id }); }
     else if (e.kind === 'try' && e.chef != null) { (W.chef[e.chef] = W.chef[e.chef] || []).push(e.id); e.state = 'front'; W.feed.push({ type: 'attempted', id: e.id }); }
@@ -704,6 +734,51 @@ export function switchAttemptsAt(W) {
   const fair = A.filter(a => !a.guess), P = swPoint;
   A.forEach(a => { a.state = a.guess ? 'guess' : fair.some(o => o !== a && (SW.beats(P(o), P(a)) || (o.n < a.n && SW.samePoint(P(o), P(a))))) ? 'beaten' : 'front'; });
   return A;
+}
+/* the climbs kept for a row (#1236), in the order kept, each judged again by the row's own engine from its setting alone:
+   judge(plan) -> null (a setting the engine does not read as written) or { key, height (the judges passed, in
+   order: src/engines/levels.js climb), at, verdict, next, axes: [[value, 'lower' | 'higher'], …] (the measures the
+   judge at Engineering weighs, the same for every climb of the row), today (today's thing itself, the bar: never an
+   idea) }. Standings, from the entries alone (nobody votes):
+     a climb beats another when it climbs higher, or as high and no worse on every measure and better on one (an equal
+     one kept earlier beats it too); it is on the field's front while none beats it (state front, else beaten);
+     credited when it beats the field: it cleared Engineering (today's thing clears every step before it: a climb
+     that stops there is not above the bar), and no climb kept before it beats it (#755);
+     unread (the engine cannot read it as written), same (the same setting as one kept before, as the engine reads
+     it) and bar (today's thing itself) stand outside the field: never on its front, never credited.
+   best: the field's best, the highest on the front, then the best on the first measure, then the earliest. People and
+   agents are kept together here: the judges are the engines', and a climb's maker is said beside it */
+export const CLIMB_CREDIT = 3;
+export function climbsAt(W, thing, judge) {
+  const A = (((W && W.climbs) || {})[thing] || []).map(id => W.byId[id]).map((e, i) => {
+    let j = null; try { j = judge(e.plan); } catch (err) { j = null; }
+    return { n: i + 1, id: e.id, by: e.by, made: e.made, words: e.words || '', plan: e.plan, draft: !!e.draft, j };
+  });
+  const better = (x, y, dir) => (dir === 'lower' ? x < y : x > y);
+  const beats = (o, a) => o.j.height > a.j.height || (o.j.height === a.j.height && o.j.axes.every(([v, dir], k) => !better(a.j.axes[k][0], v, dir)) &&
+    (o.j.axes.some(([v, dir], k) => better(v, a.j.axes[k][0], dir)) || o.n < a.n));
+  const keys = new Set(), field = [];
+  A.forEach(a => {
+    if (!a.j || !Number.isInteger(a.j.height) || !Array.isArray(a.j.axes)) { a.state = 'unread'; a.credited = false; return; }
+    if (a.j.today) { a.state = 'bar'; a.credited = false; return; }
+    if (keys.has(a.j.key)) { a.state = 'same'; a.credited = false; return; }
+    keys.add(a.j.key);
+    a.credited = a.j.height >= CLIMB_CREDIT && !field.some(o => beats(o, a));
+    field.push(a);
+  });
+  field.forEach(a => { a.state = field.some(o => o !== a && beats(o, a)) ? 'beaten' : 'front'; });
+  const front = field.filter(a => a.state === 'front'), first = (a, b) => { const [x, dir] = a.j.axes[0] || [], y = (b.j.axes[0] || [])[0]; return better(x, y, dir) ? -1 : better(y, x, dir) ? 1 : 0; };
+  const best = front.filter(a => a.j.height >= CLIMB_CREDIT).sort((a, b) => b.j.height - a.j.height || first(a, b) || a.n - b.n)[0] || null;
+  return { all: A, front, best };
+}
+/* where a setting would stand if it were kept now (#1236): the row's climbs with it added last, read the same way; its
+   row of climbsAt (its j null when the engine cannot read it), and the climb that beats it, if one does */
+export function climbWould(W, thing, judge, plan) {
+  const id = '~would', byId = Object.assign(table(), (W && W.byId) || {}, { [id]: { id, plan, by: '', made: 'person' } });
+  const climbs = Object.assign(table(), (W && W.climbs) || {}, { [thing]: (((W && W.climbs) || {})[thing] || []).concat(id) });
+  const C = climbsAt({ byId, climbs }, thing, judge), me = C.all[C.all.length - 1];
+  const by = me.j && me.state !== 'same' && me.state !== 'bar' ? C.all.find(o => o !== me && o.j && ['front', 'beaten'].includes(o.state) && (o.j.height > me.j.height || (o.j.height === me.j.height && o.j.axes.every(([v, dir], k) => (dir === 'lower' ? v <= me.j.axes[k][0] : v >= me.j.axes[k][0]))))) || null : null;
+  return Object.assign({}, me, { beatenBy: me.credited ? null : by, same: me.state === 'same' ? C.all.find(o => o !== me && o.j && o.j.key === me.j.key) || null : null });
 }
 /* the choices kept for a need of A thousand that pass, as two groups that are never mixed: people's and AI agents',
    each in the order kept. Read from the entries alone: nobody votes, nothing is counted as a score */

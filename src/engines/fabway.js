@@ -21,6 +21,10 @@
    judged(way)      { v (verdictsOf), c (climb), why: { level: { key, … } } }: the words each judge says, as keys
    FIELD            the field's ways, starting points and landmarks, never the answer: each the choices it changes, the
                     fact it rests on and the evidence that fact is (a claim drawn dashed, #706)
+   climbOf(plan)    a way kept on the ledger as a climb (#1236), judged again from its setting alone (src/engines/ledger.js
+                    climbsAt): null when the engine does not read the setting as written (a choice it would change), else
+                    { key, height (the judges passed), at, verdict, next, axes: the tries a year and the cost of a good die,
+                    each against today's line, today (today's line itself: the bar, never an idea) }
    learnAt(n, area) Ensemble's learning curve (#1209): the share of good dies after n tries, the specks a cm² falling
                     from LEARN.start by LEARN.keep a try to today's line's (fabloop.js SPECKS). An idea drawn: how much a
                     try teaches is a guess (src/data/fidelity.js FAB_WAY_GUESSES) */
@@ -149,4 +153,19 @@ const MASK = { duv: 'far', euv: 'far', highna: 'far', xray: 'close', stamp: 'sta
 export function seenOf(w) {
   const o = wayOf(w), ph = physicsOf(o);
   return { print: o.print, optic: OPTIC[o.print], mask: MASK[o.print], prints: Math.min(MAX_SPLIT, ph.prints), travel: WAFERS[o.wafer].open ? 'shuttle' : o.lot === 1 ? 'one' : 'lot', lot: o.lot, wafer: o.wafer };
+}
+
+/* a way as the ledger keeps a climb (#1236): every choice of it, the line's tools by group (the groups fabloop.js TOOLS
+   prices, at least one tool each); read back exactly, or not at all */
+const TOOL_GROUPS = ['depo', 'litho', 'etch', 'clean', 'implant', 'anneal', 'cmp', 'metro'];
+export const wayKey = w => { const o = wayOf(w); return JSON.stringify(Object.assign({}, o, { tools: Object.fromEntries(Object.keys(o.tools).sort().map(k => [k, o.tools[k]])) })); };
+export function climbOf(plan) {
+  if (!plan || typeof plan !== 'object' || Array.isArray(plan) || Object.keys(plan).some(k => !Object.hasOwn(WAY0, k))) return null;
+  const T = plan.tools;
+  if (T != null && (typeof T !== 'object' || Array.isArray(T) || Object.entries(T).some(([k, n]) => !TOOL_GROUPS.includes(k) || !Number.isInteger(n) || n < 1 || n > 99))) return null;
+  const o = wayOf(plan);
+  if (Object.keys(plan).some(k => k !== 'tools' && plan[k] !== o[k])) return null;
+  const J = judged(o);
+  return { key: wayKey(o), height: J.c.passed.length, at: J.c.at, verdict: J.c.verdict, next: J.c.next || null, today: isToday(o),
+    axes: [[J.run.turn.tries / J.today.turn.tries, 'higher'], [J.run.die.ratio, 'lower']] };
 }
