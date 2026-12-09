@@ -769,3 +769,42 @@ Each was a detail waiting for the owner's look; each is settled by default under
 - **#626, the question on time's field questions:** settled by default (9 December 2026): the two built (Gray and Putzolu's five-minute rule, Bennett's logical reversibility) stay; RAIDR and Wirth's lean software stay proposed in #646.
 - **The question on time and `MAX_AT`:** settled by default (9 December 2026): the question joins only levels with room; at the chip it does not push out Perfect fails, and its repaint at the block opens in the dive when a lens there makes room.
 - **The bar in `docs/FINISHED.md`:** settled by default (9 December 2026): the bar stands as written and the next level is walked against it; the look at the live block no longer gates it.
+
+## Dec 9, 2026 (day, in chat): the open issues settled
+The owner, going through what the night left open, plus two picks from the morning's chat on #1187 not logged yet.
+- **A view that fits no cell folds, else moves out** (#1202, morning): it folds into an existing cell or the view that
+  owns it, else moves to the archive branch (kept on a named branch first); nothing is deleted, and the owner sees the
+  list once. Why: nothing outside the grid, without losing work. The audit's four owner choices stay open (#1263); its
+  namings that are only details are task #1262.
+- **#1187's points 2 and 9 attach to the first flagship** (morning) as choices with defaults the night may take
+  (#1264 continuity of agency, #1265 one testable cross-question), and the contributor is asked to review the
+  flagship's *Done when* lines. Why: taken up inside the levels, on the flagship, not as new systems. Points 6 and 8 and
+  the later flagships stay open on #1187.
+- **Translations: the rule stands** (#1205, option 1): a page is translated only with the owner's `stable` label naming
+  it; the translations already merged stay; #1175's second half waits for the label. Why: every translated word must
+  change in four languages while the lab changes fast; a rule the shifts don't follow is a source of conflict.
+- **Branches: delete the merged and closed, keep the named** (#1207, option 3): the 725 branches whose pull request
+  merged or closed go; `main`, `pr-shots`, `claude/before-*`, `claude/proto-*`, `claude/archive-*` and every branch
+  cited in `docs/` or `CLAUDE.md` stay, and branches with no pull request are left alone; GitHub's automatic deletion of
+  head branches goes on. Why: the branches that matter were lost among 796. Both steps are the owner's (the sessions
+  cannot delete branches or change settings).
+- **The seventeenth question is counted by two ledgers and closure, never one score** (#1212): information (bits in →
+  bits out, plus build steps) and precision (the maker's error, measurement, heat → the product's error), with closure,
+  the share of its own parts a builder makes, beside both. Why: no source joins the two, so one number would draw an
+  analogy as a measurement (`docs/reviews/self-2026-12.md`).
+- **The seventeenth question reaches wider than chips from the start** (#1212): the cell, software, precision tools and
+  self-building machines, as a lens where each lives, with no new row (task #1261). Why: the strongest evidence is
+  outside chips. Which challenge comes first stays open on #1212.
+- **Bond and stack connect into the factory row** (#1211): stacking stays the chip rung's fork (as designed), and bond
+  and package stay stations of the line (as made); the factory row's *Engineering* and *Ensemble* cells draw them from
+  the engines that exist, with no new engine or page (task #1260). Why: connect, don't add; the lab already computed
+  stacking, and only the levels did not show it.
+- **Designed like a game: one continuous world, a layer above it** (#1267, later the same day). The owner: "The island
+  is a continuous exploration experience. It's like someone playing a 3D game. We cannot break it abruptly into a
+  completely different view. The zoom-in experience has to be continuous. The design has to align with the scene. The
+  real looks level cannot mix with the concept level. If we have another layer, it should be designed above it. We
+  should design it like a game. Besides the island view, the same as other visual systems." And: "There's no point to
+  prototype again. It would create another visual system." Why: the island had become one picture compromised for
+  many purposes (a row of challenge desks on the map, the Lab's floors, turbines for progress, question stakes, lens
+  overlays), and leaving it jumped into views with other looks. The rule goes into `CLAUDE.md`'s principles; the
+  existing systems are redesigned to it, starting with the island, with no new system.
