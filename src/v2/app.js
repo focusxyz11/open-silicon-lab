@@ -361,7 +361,7 @@ export function start() {
     $('chipCanvas').hidden = $('chipLabels').hidden = true; cui.hidden = true; V.chip && V.chip.pause();
     $('placeCanvas').hidden = $('placeLabels').hidden = true; pui.hidden = true; V.dc && V.dc.pause(); V.hidePh(); V.hideCa(); V.hideSw();
   }
-  function hideIsland() { $('mapCanvas').hidden = $('mapLabels').hidden = true; $('hero').hidden = true; $('outbtn').hidden = true; lensbar.hidden = true; showStage(false); if (V.map) V.map.pause(); }
+  function hideIsland() { document.body.classList.remove('underworld'); $('mapCanvas').hidden = $('mapLabels').hidden = true; $('hero').hidden = true; $('outbtn').hidden = true; lensbar.hidden = true; showStage(false); if (V.map) V.map.pause(); }
   function hideAll() { hideViews(); hideIsland(); closeSheet(); page.hidden = true; V.hideL3(); }
   /* ---- Hold, the first page (#/, src/v2/hold.js): fifty years of computing under one finger, from one transistor to
      the wall, then the four walls, the arrangement, your machine and the island. Nothing 3D is made or drawn here: the
@@ -411,7 +411,7 @@ export function start() {
   }
 
   /* ---- the pages ---- */
-  const page = $('page');
+  const page = $('page'); V.ensureMap = ensureMap;   /* the world under the layer above (V.underWorld, src/v2/shell.js, #1269) */
   V.pageNow = 'build';
 
   /* ---- routes ---- */
