@@ -217,7 +217,7 @@ section.f2.f2stage .lvstrip :is(a, .lvopen) { padding: 7px 9px; font-size: 13px;
 .f5way > p { margin: 0 0 6px; }
 .f5way .lvdials { margin-bottom: 8px; }
 .lvc.f5field { border-style: solid; }
-.lvc.f5field.ev-claim { border-style: dashed; }
+.lvc.f5field:is(.ev-claim, .ev-unsourced) { border-style: dashed; }
 .lvc .f5ev { font-weight: 400; color: var(--muted); }
 .lvclimb li.off { border-left-color: transparent; opacity: .55; }
 .f5why { margin: 6px 0 4px; }

@@ -291,7 +291,12 @@ export const FAB_WAY_GUESSES = {
   /* Ensemble's learning curve (fabway.js LEARN): a new process's specks a cm² at its first try (0.5) and the share left
      after each try (0.6), falling to today's line's */
   'fab-learn-start': GUESS('fabway', 'LEARN.start', [0.2, 2]),
-  'fab-learn-keep': GUESS('fabway', 'LEARN.keep', [0.4, 0.85])
+  'fab-learn-keep': GUESS('fabway', 'LEARN.keep', [0.4, 0.85]),
+  /* the judges' own choices (fabway.js): the least a ratio must move to beat today's line (EDGE, a twentieth: from a
+     hundredth to a fifth), and the most prints a layer splits over before physics says no (MAX_SPLIT, 4, as SAQP
+     quarters the pitch: from 2 to 8) */
+  'fab-way-edge': GUESS('fabway', 'EDGE', [0.01, 0.2]),
+  'fab-max-split': GUESS('fabway', 'MAX_SPLIT', [2, 8])
 };
 
 /* the vote engine's own guess (src/engines/vote.js voterCost): what a majority voter costs, in gate uses, grows with the

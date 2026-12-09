@@ -447,7 +447,8 @@ export function createFab5(el) {
   }
   /* the way of making (#1210): its row of choices, and the field's ways as starting points with their evidence (a claim
      dashed, #706), each saying how high it climbs; never the answer */
-  const evidenceOf = F => { const f = (factsNow() || {})[F.fact]; return (f && f.kind) || F.evidence; };
+  /* the evidence is the fact's kind; a fact not filed yet is said so, never given a kind */
+  const evidenceOf = F => { const f = (factsNow() || {})[F.fact]; return (f && f.kind) || 'unsourced'; };
   function wayHtml() {
     const climbOf = F => { const c = judged(wayOf(F.way)).c; return t('fab.lv.way.reach.' + c.verdict, { level: c.at ? t(LEVELS.find(L => L.id === c.at).name) : '' }); };
     return '<div class="f5way"><p class="kicker">' + esc(W('way.k')) + '</p><p class="small muted">' + esc(W('way.lead')) + '</p>' + dialsHtml(WAY_DIALS) +

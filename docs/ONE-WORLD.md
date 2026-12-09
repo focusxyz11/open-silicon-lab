@@ -479,7 +479,7 @@ Dec 8–9; the prototype `docs/prototypes/fab-next/`). No new page: the factory 
   frontier); *Ensemble* not judged yet. Listed beside every level (`Your way climbs`, each judge a link to its level's
   concept) and marked on the strip. The field's ways are starting points with their evidence, never the answer:
   Substrate (X-rays, `xray-litho`, a claim, drawn dashed), Canon's stamp and Rapidus (one wafer at a time), whose facts
-  come with #1214. How high a way climbed is not yet credited on the ledger: it needs a ledger entry kind of its own.
+  come with #1214 (until then each says no source is filed yet). How high a way climbed is not yet credited on the ledger: it needs a ledger entry kind of its own.
 - **At the levels:** *Principle*'s what you set draws the second loop, a try as a ring (masks, the line, test), today's
   line outside and yours inside, with the tries a year and the physics checked. *Engineering*'s model draws a year of
   tries under the days a layer, and its challenge says the tries a year a line buys; the challenge stays for today's

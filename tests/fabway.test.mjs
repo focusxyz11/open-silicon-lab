@@ -125,8 +125,8 @@ test('the field\'s ways: at least one light and one flow, each on its fact\'s ev
   assert.ok(kinds.has('light') && kinds.has('flow'));
   for (const f of WY.FIELD) {
     /* a fact still to come (#1214) stands by the evidence said here; once in, the two agree */
-    if (FACT[f.fact]) assert.equal(FACT[f.fact].kind, f.evidence, f.id + ': its evidence is its fact\'s kind');
-    assert.ok(['claim', 'product', 'estimate', 'reported'].includes(f.evidence), f.id);
+    if (FACT[f.fact]) assert.equal(FACT[f.fact].kind, f.expects, f.id + ': filed as the kind it expects');
+    assert.ok(['claim', 'product', 'estimate', 'reported'].includes(f.expects), f.id);
     /* none is today's line, and none climbs every judge: the frontier, drawn honestly */
     assert.ok(!WY.isToday(f.way), f.id); assert.notEqual(WY.judged(f.way).c.verdict, 'yes', f.id);
   }

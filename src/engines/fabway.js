@@ -31,6 +31,9 @@ import { climb } from './levels.js';
 export const PRINTS = Object.keys(PRINT);
 export const PRODUCT_IDS = Object.keys(PRODUCTS);
 export const WAY0 = { product: 'phone', print: 'euv', pattern: 'le', lot: LOT, load: TODAY_LOAD, tools: {}, die: DIE_START };
+/* the most prints a layer can be split over (MAX_SPLIT, 4: SAQP's quartered pitch) and the least a ratio must move to
+   count as beating today's line (EDGE, a twentieth): choices of the judges, guesses with their ranges in
+   src/data/fidelity.js FAB_WAY_GUESSES */
 export const MAX_SPLIT = 4;
 export const EDGE = 0.05;
 /* the least wafers a real line moves together: fewer than that, a line runs one wafer at a time only as a pilot
@@ -87,12 +90,13 @@ export function judged(w) {
 }
 
 /* the field's ways: starting points and landmarks (#1210), each the choices it changes on today's line for an AI chip;
-   fact: the entry of src/data/facts.json it rests on (rapidus-single-wafer and canon-nil come with #1214: until then
-   the evidence said here stands for it, and tests/fabway.test.mjs checks the two agree once the fact is in) */
+   fact: the entry of src/data/facts.json it rests on, whose kind is the evidence drawn (rapidus-single-wafer and
+   canon-nil come with #1214: until then the view says no source is filed yet; expects is the kind the fact is filed
+   as, and tests/fabway.test.mjs checks the two agree once the fact is in) */
 export const FIELD = [
-  { id: 'substrate', kind: 'light', way: { product: 'ai', print: 'xray' }, fact: 'xray-litho', evidence: 'claim' },
-  { id: 'canon', kind: 'light', way: { product: 'ai', print: 'stamp' }, fact: 'canon-nil', evidence: 'product' },
-  { id: 'rapidus', kind: 'flow', way: { product: 'ai', lot: 1 }, fact: 'rapidus-single-wafer', evidence: 'claim' }
+  { id: 'substrate', kind: 'light', way: { product: 'ai', print: 'xray' }, fact: 'xray-litho', expects: 'claim' },
+  { id: 'canon', kind: 'light', way: { product: 'ai', print: 'stamp' }, fact: 'canon-nil', expects: 'product' },
+  { id: 'rapidus', kind: 'flow', way: { product: 'ai', lot: 1 }, fact: 'rapidus-single-wafer', expects: 'claim' }
 ];
 
 /* Ensemble's learning curve: specks a cm² on a new process, start, the share left after each try, falling to today's

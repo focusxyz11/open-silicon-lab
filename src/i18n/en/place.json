@@ -1003,7 +1003,7 @@
  "fab.lv.field.canon": "Canon's stamp",
  "fab.lv.field.canon.d": "Nanoimprint: a patterned stamp pressed into liquid resist, with no lens",
  "fab.lv.field.rapidus": "Rapidus",
- "fab.lv.field.rapidus.d": "Every front-end step done one wafer at a time, so no wafer waits for the others: a claim",
+ "fab.lv.field.rapidus.d": "Every front-end step done one wafer at a time, so no wafer waits for the others",
  "fab.lv.ev.claim": "a claim",
  "fab.lv.ev.product": "in products",
  "fab.lv.ev.estimate": "an estimate",
@@ -1041,7 +1041,7 @@
  "fab.lv.way.none.xray": "no line prints chips with X-rays yet (Substrate's is a claim)",
  "fab.lv.way.none.stamp": "no line stamps logic chips in volume yet",
  "fab.lv.way.none.write": "a beam writes masks, never a whole line's chips",
- "fab.lv.way.none.lot": "fewer than {k} wafers together runs only as a pilot (Rapidus's is a claim)",
+ "fab.lv.way.none.lot": "fewer than {k} wafers together runs only on a pilot line so far",
  "fab.lv.way.ens": "Not judged yet: how a way fares over many fabs and many years comes with the field.",
  "fab.lv.pr.try.perYear": "tries a year",
  "fab.lv.pr.try.cannot": "cannot be made",
@@ -1203,5 +1203,6 @@
  "grow.way-light-mesh": "a wider slab beside the first, a lattice of glowing glass guides crossing in columns, the light spreading out across them",
  "grow.studio-chain": "a long row of small blocks in bundles beside the studio, voters lit between them",
  "grow.way-settle": "beside the Lab, a square of tiles lit as one pattern, a few the other way",
- "fab.lv.en.chNew": "The challenge is for today's tools; {p} has no line yet and its price is a guess, so it is judged by the climb below, never credited here."
+ "fab.lv.en.chNew": "The challenge is for today's tools; {p} has no line yet and its price is a guess, so it is judged by the climb below, never credited here.",
+ "fab.lv.ev.unsourced": "no source filed yet"
 }
