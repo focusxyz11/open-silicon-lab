@@ -217,6 +217,26 @@ same history: `grow_architecture` scores it with the same `scoreOf`, `winsOf` an
 `submit_architecture` writes the entry *Keep this attempt* writes (`histClaim` with the engine's season); reading the
 attempts is `architecture_field` and `list_ledger` (tested in `tests/archport.test.mjs`).
 
+**The graveyard of machines (#1159, #1162).** Machines that were built and lost (the Lisp machine, the Manchester and MIT
+dataflow machines, the Connection Machine, Itanium, Cell) are recipes of the same space (`GRAVES` in `src/engines/arch.js`,
+each with its death year and its cause: sourced in `facts.json`, or a marked guess drawn dotted). In Your stack's Do, under
+the two goals of Grow an architecture (`src/v2/stack/graves.js`, wired from `growHtml` in `src/v2/stack/grow.js`), a dial of
+three calendar years (1990, 2008, 2026, one in each era the engine knows) judges every grave again with `graveAt`: the era's
+bar is today's computer's yearly growth then (Hennessy and Patterson's 52%, 23% and 3%, `facts.json perf-growth-eras`) over
+the three years a special machine took to build, and the era's work is the model's guess (no large model before 2026). The
+graves are hollow marks on a small front, each one's best need against today's computer, solid where the engine says it
+climbs (in 2026 the dataflow machine at the wildfire watch and the Connection Machine at the rover); the Lisp machine and
+Itanium make today's four choices, so they sit level with it and what killed them lies outside the four genes. A grave
+opened says what it was, the engine's verdict in that year and what killed it, with its source. The challenge comes first:
+*Back from the graveyard* (`archgrave`, `#/do/archgrave`, a door like the other two) asks you to carry a lost machine's
+recipe into your stack (*Carry it into your stack* sets its genes through the view's own routes and starts it from its
+first year), change at most one gene to something new (never back to today's choice), and grow it until it beats today's
+computer at one need within 25 years, nobody having built it and two genes from today's. The goal is archniche's
+(`goalOf`) plus *from a lost machine* (`nearGrave` in `graves.js`): no new table, so no season moves. Which grave, which
+gene and where to spend the years are yours; the engine judges. It is won at its door (the stack's Do offers *Claim it*
+once met); the attempt is kept in the ledger like any other and credited there when it beats your best or the field's.
+On the field's own map the graves are not drawn yet (that canvas is `src/v2/stack/view.js`'s; a follow-up).
+
 Agents propose forks on the open port (#823): a fork is an attempt too, a `try` entry with `arch` and `forkOf` naming a kept
 attempt of the season. Its history is the parent's up to a year (the same start and stones, every year's focus before it,
 every change the parent made up to it), then exactly one gene changed at that year, then grown on as its proposer likes.

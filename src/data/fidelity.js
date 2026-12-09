@@ -98,7 +98,7 @@ export const LABS = {
   'light-mesh': C('mesh'),
   /* grow an architecture: a toy model of how architectures win, whose lesson is a shape (worse at first, one need, then
      more); its numbers are its own choices, so it is an idea drawn even though an engine runs it (src/engines/arch.js) */
-  archniche: IDEA, archspread: IDEA,
+  archniche: IDEA, archspread: IDEA, archgrave: IDEA,
   /* one spec, two matters: silicon from the bench's cell library, the tube from a kinetic model of seesaw gates and a
      winner-take-all network with honest trends, not a chemistry simulator (src/engines/strands.js) */
   bridge: C('strands'), dnawta: C('strands'),

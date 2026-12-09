@@ -1094,6 +1094,7 @@
  "fab.lv.en.saNote": "Spacers (self-aligned patterning) split a layer another way. Print every second line once (the mandrel), coat it with a thin film that lies on its sides too, etch the film back to the sidewalls and pull the mandrel out: two lines stand where one stood, at half the pitch (SADP). Once more and the pitch is quartered (SAQP, which DUV needs for a 5 nm-class chip). The film places the lines, so nothing overlays line to line; but the lines must be cut where the circuit ends them, and the cut mask overlays. Each split layer pays its mandrel mask and one cut mask (a guess: a complex layout can need up to four), a deposit and two etches for each spacer pass, and a print and an etch for the cut: fewer masks and scanner visits than three litho-etch passes, far more etching. Rough line edges and pitch walk (the spacing drifting with the mandrel's width) are not counted.",
  "grow.lab-grow": "a small new chip on a plinth at the Lab, one of its tiles lit",
  "grow.lab-spread": "three new chips at the Lab, joined by light",
+ "grow.lab-grave": "a chip that lost at the Lab, and beside it the same chip lit again",
  "grow.way-bridge": "a stand of glowing test tubes beside a chip at the Lab",
  "grow.way-dnawta": "three tubes at the Lab, one lit brighter than the others",
  "grow.way-latch": "two gate blocks at the Lab, joined by two crossing bars, keeping a lamp lit",

@@ -215,6 +215,8 @@ export const FILED = {
   'transistor': ['physics', 'moore', 'nat'],
   /* grow an architecture that does not exist yet: win one need, then spread to three */
   'archniche': ['line', 'sutton', 'moore'], 'archspread': ['moore', 'human', 'line'],
+  /* bring a machine that lost back to life: the graveyard of machines judged again in today's work (#1159) */
+  'archgrave': ['line', 'moore', 'sutton'],
   /* one spec, two matters: the same logic in silicon and in DNA strands, and a tube that sorts shapes (#412) */
   'bridge': ['physics', 'dig', 'nat'], 'dnawta': ['emerge', 'physics', 'dig'],
   /* new ways to compute: reversible logic at the switch, dataflow at the chip (#323) */
