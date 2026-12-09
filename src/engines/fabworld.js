@@ -71,17 +71,19 @@ export function planOf(p) {
 }
 export const passes = P => P.ok >= ENS_GOAL.share;
 
-/* ---- the field (#1222): every fab placed by the finest half pitch its light prints in one exposure against its tries a
-   year, by the one turnaround model (src/engines/fab.js turnaround, through src/engines/fabway.js runOf), and your way
+/* ---- the field (#1222): every fab placed by the finest line it prints against its tries a year, by the one turnaround model (src/engines/fab.js turnaround, through src/engines/fabway.js runOf), and your way
    among them. The field's ways (fabway.js FIELD) and wafer.space's shuttle are landmarks, each with the fact it rests
-   on, whose kind is the evidence drawn (a claim dashed, never like a measurement, #706); a landmark whose fact gives its
-   own line (Minimal Fab's finest gate, wafer.space's GF180 process) stands at that line. Terafab's claim is a direction
+   on, whose kind is the evidence drawn (a claim dashed, never like a measurement, #706). The finest line is a line's
+   width: for a way, the finest half pitch its light prints in one exposure (a line as wide as the space beside it); a
+   landmark whose fact gives its own finest line stands there instead: Minimal Fab's finest gate, 1 µm (minimal-fab-gate),
+   and wafer.space's 180 nm process (GF180MCU, named for its finest gate). Lines of different kinds, a gate and a half
+   pitch, are compared only roughly: the map reads in decades, never in nanometres. Terafab's claim is a direction
    only: no figure for its loop is published, so it is an arrow, never a point; xLight (EUV's light from an accelerator)
    and Fab2 (factories that build small fabs) are claims that move no point, said beside the place they would change.
    The empty corner: a try a month or faster (CORNER.tries, a choice of the picture) at a half pitch finer than a 7
    nm-class chip's (fabloop.js PITCH.phone, metal-pitch-node). How a fab fares over years (fabway.js learnAt) is drawn on
    the ramp (Ensemble's mechanism).
-     fineOf(way)      the finest half pitch the way's light prints in one exposure, nm (fabloop.js singleHalfPitch)
+     fineOf(way)      the finest line the way prints, nm: its light's half pitch in one exposure (fabloop.js singleHalfPitch)
      fieldMap(way)    { points: [{ id, tries, nm, fact, today?, mine? }], arrows, notes, corner } */
 export const fineOf = w => singleHalfPitch(wayOf(w).print);
 export const LANDMARKS = FIELD.map(F => ({ id: F.id, way: F.way, fact: F.fact, line: F.id === 'minimal' ? HALF_FINEST : null })).concat([

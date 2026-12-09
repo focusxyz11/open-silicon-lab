@@ -514,7 +514,8 @@ Dec 8–9; the prototype `docs/prototypes/fab-next/`). No new page: the factory 
   and it feeds no number: `tests/fabway.test.mjs` pins that the way's verdicts and run are the same whatever
   *Intuition*'s own dials say.
 - ***Ensemble*'s looks: the field** (#1222, `fieldMap` in `src/engines/fabworld.js`): every fab placed by the finest
-  half pitch its light prints in one exposure against its tries a year, by the one turnaround model; the field's ways
+  line it prints (a way's light: its half pitch in one exposure; a real small line: its finest gate, from its fact; read
+  in decades, never in nanometres) against its tries a year, by the one turnaround model; the field's ways
   and wafer.space's shuttle as landmarks drawn by their facts' kinds (a claim dashed and hollow, never like a
   measurement, #706; Minimal Fab and wafer.space at their own lines from their facts), Terafab's claim a direction only
   (an arrow toward the corner, no figure for its loop), xLight and Fab2 as claims that move no point, the corner of fine

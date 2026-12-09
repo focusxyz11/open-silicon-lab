@@ -42,8 +42,8 @@
    an idea drawn). The way holds its wafer (300 mm, 200 mm, Minimal Fab's half-inch with no cleanroom) and the run (the
    good chips you need); Engineering's die draws a wafer of another size with the dies counted on it. Intuition's looks
    (#1221) draws the way you chose, how one layer prints and how its wafers travel, today's line small beside it
-   (fabway.js seenOf), rough and feeding no number; Ensemble's looks (#1222) is the field, every fab by the finest half
-   pitch its light prints against its tries a year (fabworld.js fieldMap), each landmark by its fact's kind, your way
+   (fabway.js seenOf), rough and feeding no number; Ensemble's looks (#1222) is the field, every fab by the finest line
+   it prints against its tries a year (fabworld.js fieldMap), each landmark by its fact's kind, your way
    among them, the world's advanced capacity beside it. Exact still shows today's line; its bay is its own task (#1219).
    Engines compute, this draws; words fab.lv.* (place) and fid.grid.* (atlas). createFab5(el) -> { show(level, part),
    hide() }. */
@@ -380,8 +380,8 @@ const quarter = y => { const Y = Math.floor(y + 1e-9); return t('fab.lv.ens.q', 
 const tenth = v => fmtNum(Math.round(v * 100) / 10, { maximumFractionDigits: 1 });
 const yearAx = (X, y0, a, b) => { let g = ''; for (let y = a; y <= b; y++) g += line(X(y), y0, X(y), y0 + 6, 'lvink') + tx(X(y), y0 + 24, String(y), 'lvl', MID); return g; };
 const ENS = {
-  /* the field (#1222): every fab by the finest half pitch its light prints in one exposure (up: finer) against its
-     tries a year (right: faster), by the one turnaround model (fabworld.js fieldMap); each landmark drawn by its fact's
+  /* the field (#1222): every fab by the finest line it prints (up: finer; fabworld.js fineOf, or a landmark's own line
+     from its fact) against its tries a year (right: faster), by the one turnaround model (fabworld.js fieldMap); each landmark drawn by its fact's
      kind (a claim dashed, #706), Terafab an arrow, never a point; the empty corner of fine and fast; your way among them.
      Beside it, the world's advanced capacity (16/14 nm and below) in 2024 and as projected for 2027 */
   looks: (P, J) => { const M = fieldMap(J.run.way), x0 = 86, x1 = 540, y0 = 380, y1 = 44, T = [0.5, 100], N = [4, 1500];
