@@ -53,6 +53,7 @@ to 100 layers by node, 4 to 8 weeks of test (`fab-cycle-time`); a giant fab's 18
 | a wafer's cost by size | 300 mm 1, 200 mm 0.55, half-inch 0.004 | Minimal Fab's "a hundredth to a thousandth" of the tools |
 | a stamp's added defects | 0.3 a cm² | contact printing |
 | a light's finest single print | deep UV 40 nm, EUV 11.5, High-NA 6.9 (k₁ 0.28 × λ ÷ NA); X-ray 6 and stamp 14 (claims); direct write 5 | half pitch |
+| Terafab's arrow on the map | a direction only, ending at the empty corner | no figure for its loop is published; its claims enter `facts.json` with #1214 |
 | each chip's half pitch, layers, die | AI 14 nm, 100, 400 mm²; phone 20, 85, 100; car 45, 45, 60; sensor 500, 15, 20 | layers from `fab-cycle-time`; pitches from `metal-pitch-node` where it gives them |
 
 **Why the page is standalone.** Like the other prototypes in `docs/prototypes/`, it is a self-contained page for the

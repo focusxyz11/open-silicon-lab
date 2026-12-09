@@ -192,8 +192,8 @@ function climb(w) {
   if (isToday) s.push({ st: 'bar', t: `This is today's line, the bar at every judge: ${fx(t.tries)} tries a year. Change one choice and see what it buys and what it costs.` });
   else {
     const wins = [], loses = [];
-    (tr > 1.05 ? wins : tr < .95 ? loses : []).push(`${ratio(tr > 1 ? tr : 1 / tr)} ${tr > 1 ? 'more' : 'fewer'} tries a year`);
-    (cr < .95 ? wins : cr > 1.05 ? loses : []).push(`good chips ${ratio(cr < 1 ? 1 / cr : cr)} ${cr < 1 ? 'cheaper' : 'dearer'} at your run`);
+    (tr > 1.05 ? wins : tr < .95 ? loses : []).push(`~${ratio(tr > 1 ? tr : 1 / tr)} ${tr > 1 ? 'more' : 'fewer'} tries a year`);
+    (cr < .95 ? wins : cr > 1.05 ? loses : []).push(`good chips ~${ratio(cr < 1 ? 1 / cr : cr)} ${cr < 1 ? 'cheaper' : 'dearer'} at your run`);
     const pass = wins.length > 0;
     s.push({ st: pass ? 'pass' : 'fail', t: pass
       ? `<span class="v">Beats today</span> on ${wins.join(' and ')}${loses.length ? `, but ${loses.join(' and ')}: a niche, not a winner` : ''}.`
@@ -393,7 +393,7 @@ function map(W, H, R) {
   FIELD.slice(1).forEach(f => { const mm = model(Object.assign({ run: state.run }, f.way)); if (mm.ok) pts.push({ x: mm.tries, y: CHIPS[f.way.chip].half, name: f.name, kind: f.mark }); });
   const tAI = pts[0];
   h += `<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="${C('--warm')}" stroke-width="1.6"/></marker></defs>`;
-  h += `<line x1="${lx(tAI.x) + 10}" y1="${ly(tAI.y) - 14}" x2="${lx(60)}" y2="${ly(tAI.y) - 14}" stroke="${C('--warm')}" stroke-width="1.5" stroke-dasharray="6 5" marker-end="url(#ah)"/><text x="${lx(60) + 8}" y="${ly(tAI.y) - 10}" style="fill:${C('--warm')}">Terafab's claim: as fine, a far faster loop</text>`;
+  h += `<line x1="${lx(tAI.x) + 10}" y1="${ly(tAI.y) - 14}" x2="${lx(25) - 6}" y2="${ly(tAI.y) - 14}" stroke="${C('--warm')}" stroke-width="1.5" stroke-dasharray="6 5" marker-end="url(#ah)"/><text x="${lx(25) + 8}" y="${ly(tAI.y) - 10}" style="fill:${C('--warm')}">Terafab's claim: as fine, a far faster loop (a direction only: no figure published)</text>`;
   const boxes = [], P = pts.map(p => ({ X: lx(p.x), Y: ly(p.y) }));
   const hit = (x, y, w, self) => boxes.some(b => x < b.x + b.w + 6 && x + w > b.x - 6 && Math.abs(y - b.y) < 16)
     || P.some((q, i) => i !== self && q.X > x - 8 && q.X < x + w + 8 && Math.abs(q.Y - (y - 4)) < 13) || x + w > x1;
@@ -446,7 +446,7 @@ function render() {
     const h = R.s.map(x => x.st).lastIndexOf('pass');
     if (!best || h > best.h || (h === best.h && R.tr > best.tr)) best = { h, tr: R.tr, txt: `${LIGHTS[state.light].name}, ${WAFERS[state.wafer].name}, lots of ${R.m.lot}` };
   }
-  $('#best').textContent = best ? `Your best so far: ${best.txt}, climbed to ${STEP_NAMES[best.h]} (${ratio(best.tr)} tries a year).` : '';
+  $('#best').textContent = best ? `Your best so far: ${best.txt}, climbed to ${STEP_NAMES[best.h]} (~${ratio(best.tr)} tries a year).` : '';
   for (const [id, set, key] of [['#o-chip', CHIPS, 'chip'], ['#o-light', LIGHTS, 'light'], ['#o-wafer', WAFERS, 'wafer']])
     $(id).innerHTML = Object.entries(set).sort((a, b) => key === 'wafer' ? b[0] - a[0] : 0).map(([k, v]) => `<button class="opt" data-k="${key}" data-v="${k}" aria-pressed="${String(state[key]) === k}">${v.name}<small>${v.sub}</small></button>`).join('');
   $('#lot').value = state.lot; $('#lot').disabled = !!WAFERS[state.wafer].dpl;
