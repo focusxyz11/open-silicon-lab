@@ -518,4 +518,22 @@ export default async function run() {
       .catch(() => problems.push(tag + ': Engineering\'s die does not draw the half-inch wafer with the die counted on it'));
     if (await fp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) problems.push(tag + ': the factory\'s field scrolls sideways');
     await fp.close(); }
+  /* the ledger credits a climb (#1236): today's line is the bar and is not kept; the X-ray way clears Engineering, the
+     field's best is said under the climb, yours would be credited, and Keep this climb signs it and gives its slip */
+  S.at = 'studio factory climb kept'; { const tag = 'studio factory climb kept', kp = await browser3d.newPage({ viewport: { width: 1280, height: 820 } });
+    kp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await kp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } });
+    await kp.goto(base + 'index.html#/level/fab/engineering/looks');
+    await kp.waitForFunction(() => { const k = document.querySelector('#f5v:not([hidden]) .lvkeep[data-lvfield="fab"]'); return !!k && !k.querySelector('[data-lvkeep]') && !k.querySelector('[data-lvwould]'); }, null, { timeout: 90000, polling: 1000 })
+      .catch(() => problems.push(tag + ': today\'s line shows no field of climbs, or offers to keep the bar as a climb'));
+    await kp.waitForFunction(() => { const v = document.getElementById('f5v'); if (!v) return false;
+      const b = v.querySelector('button[data-f5field="substrate"]'); if (b && !/way=ai\.xray\.25/.test(location.hash)) { b.click(); return false; }
+      const k = v.querySelector('.lvkeep'); return !!k && !!k.querySelector('[data-lvwould="yes"]') && !!k.querySelector('button[data-lvkeep]') && !!k.querySelector('input[data-sign]'); }, null, { timeout: 60000, polling: 1000 })
+      .catch(() => problems.push(tag + ': the X-ray way does not say it would be credited, or offers no Keep this climb'));
+    await kp.waitForFunction(() => { const v = document.getElementById('f5v'); if (!v) return false;
+      const k = v.querySelector('.lvkeep'); if (!k) return false;
+      if (k.querySelector('[data-lvkept="yes"]')) return !!k.querySelector('.slip') && /climb-fab/.test(k.querySelector('.slip .path').textContent);
+      const n = k.querySelector('input[data-sign]'), b = k.querySelector('button[data-lvkeep]'); if (n && b) { n.value = 'Smoke Tester'; b.click(); } return false; }, null, { timeout: 60000, polling: 1000 })
+      .catch(() => problems.push(tag + ': Keep this climb does not keep the way as a credited climb with its slip'));
+    await kp.close(); }
 }

@@ -286,3 +286,9 @@ rect.f5y.f5fade { opacity: .35; }
 .f5note { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 3 3; }
 .lvl.mono.f5in { fill: var(--bg); font-size: 12px; }
 .f5waf.open { stroke-dasharray: 5 4; }
+/* the field's climbs (#1236): the field's best, where yours would stand, and the keep step under the climb */
+.lvkeep { margin: 6px 0 10px; padding-top: 12px; border-top: 1px solid var(--line); display: grid; gap: 6px; }
+.lvch .lvkeep { margin: 10px 0 0; padding-top: 10px; border-top-color: color-mix(in srgb, var(--ink) 18%, transparent); }
+.lvkeep p { margin: 0; }
+.lvkeep .keep { margin: 4px 0 0; }
+.lvkeep .keep .btn { justify-self: start; }

@@ -25,7 +25,7 @@ export function create() {
     V.hideAll(); V.loading(false);
     if (el) el.hidden = true;
     if (!mel) { mel = document.createElement('section'); mel.className = 'lvv lvm'; mel.id = 'lvm'; $('stage').appendChild(mel); }
-    if (!mv) mv = m.createMachines(mel, { still });
+    if (!mv) mv = m.createMachines(mel, { still, S: V.S, save: V.save });
     mv.show(thing, level, c.part);
   });
   /* SkyWater's runs, fetched once, the first time a level that needs them is shown */
