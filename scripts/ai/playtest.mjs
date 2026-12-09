@@ -21,7 +21,13 @@ const b = await chromium.launch();
 for (const [w, h, scheme] of [[1280, 820, 'dark'], [390, 844, 'light']]) {
   const p = await b.newPage({ viewport: { width: w, height: h }, colorScheme: scheme });
   p.on('pageerror', e => notes.push(`${w}px error: ${e.message}`));
-  const snap = async label => { const path = `play/${w}-${String(shots.length).padStart(2, '0')}-${label}.png`; await p.screenshot({ path }); shots.push({ path, label: `${w}px, ${label}` }); };
+  // a busy 3D page can keep a screenshot waiting: allow a minute, and a picture that still will not come is a note, not
+  // the end of the visit (the first weekly run stopped on one, 9 December 2026)
+  const snap = async label => {
+    const path = `play/${w}-${String(shots.length).padStart(2, '0')}-${label.replace(/[^\w#/ -]/g, '').replace(/[\/ #]+/g, '_')}.png`;
+    try { await p.screenshot({ path, timeout: 60000, animations: 'disabled' }); shots.push({ path, label: `${w}px, ${label}` }); }
+    catch (e) { notes.push(`${w}px: no picture of "${label}" (${e.message.split('\n')[0]})`); }
+  };
   await p.goto('https://opensilicon.cc/', { waitUntil: 'networkidle' }).catch(e => notes.push(String(e)));
   await p.waitForTimeout(3000); await snap('first view');
   await p.mouse.move(w / 2, h / 2); await p.mouse.down(); await p.waitForTimeout(2500); await p.mouse.up(); await p.waitForTimeout(1500); await snap('after holding the middle');
