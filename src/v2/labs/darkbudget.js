@@ -49,7 +49,7 @@ function pack(items, R) {
 }
 
 export default function lab(L) {
-  const { S, ch, el, esc, t, head, reward, doneNote, win, draw } = L, view = L.view;
+  const { S, ch, esc, t, head, reward, doneNote, win, draw } = L, view = L.view;
   const st = () => {
     if (view.dk) return view.dk;
     const lay = D.normal(START), mine = loadBest();
@@ -64,13 +64,13 @@ export default function lab(L) {
   const against = (lay, id) => { const r = D.runNeed(lay, id); return { r, x: r.ok ? bar(id) / r.score : 0, pass: D.CHALLENGES[id].check(lay) }; };
   const layoutWords = lay => fmtList(D.BLOCKS.filter(b => lay[b.id]).map(b => t('dk.copies', { b: name(b.id), n: lay[b.id] })));
 
-  /* ---- the die: each copy of each block, lit (coloured by its heat) or dark; the hottest red past the limit ---- */
+  /* ---- the die: each copy of each block, lit (bright, in its kind's colour) or dark; the hottest red past the limit ---- */
   function figure(s) {
     const lay = s.lay, full = D.dieOf(lay, s.lit), clk = D.clockOf(lay, s.lit), ph = phone();
     const litIds = D.BLOCKS.filter(b => (s.lit[b.id] || 0) > 0).map(b => b.id);
     const top = litIds.reduce((m, id) => Math.max(m, D.blockOf(id).density), 0), over = !full.ok;
     const k = DIE * DIE / D.DIE_MM2, items = [];
-    for (const b of [...D.BLOCKS].sort((a, c) => c.area - a.area)) for (let j = 0; j < lay[b.id]; j++) items.push({ id: b.id, j, v: b.area * k });
+    for (const b of D.BLOCKS) for (let j = 0; j < lay[b.id]; j++) items.push({ id: b.id, j, v: b.area * k });
     const free = (D.DIE_MM2 - D.areaOf(lay)) * k;
     if (free > 0.5) items.push({ id: 'free', j: 0, v: free });
     const R = pack(items.sort((a, c) => c.v - a.v), { x: S0, y: TOP, w: DIE, h: DIE });
@@ -82,7 +82,7 @@ export default function lab(L) {
       const b = D.blockOf(it.id), on = it.j < (s.lit[it.id] || 0), hot = on && over && b.density === top;
       const nm = name(it.id), fits = nm.length * 6.2 <= w - 6 && h >= 15;
       g += '<g class="dkblk ' + it.id + (on ? ' on' : '') + (hot ? ' hot' : '') + '" data-dk-blk="' + it.id + ':' + it.j + '">' +
-        '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="3" style="--h:' + (b.density / 300).toFixed(3) + '"/>' +
+        '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="3"/>' +
         (fits ? '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (y + h / 2 + 3.5).toFixed(1) + '" text-anchor="middle">' + esc(nm) + '</text>' : '') + '</g>';
     }
     /* the heat bar: the hottest block at full clock (outlined, red past the limit), and as it runs after the step-down */
