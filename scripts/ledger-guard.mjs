@@ -2,7 +2,8 @@
 // The ledger's floor in CI (#484; docs/reviews/community.md, "Known holes, for stage 1"): a pull request that adds a
 // ledger entry adds exactly one new file under community/ledger/ and changes no existing one (entries are never
 // edited); the date in its name is the day the pull request was opened (UTC, a day either side allowed); and its
-// `github` field names the pull request's author (an entry `made: example` comes only from the owner). A pull request
+// `github` field names the pull request's author (an entry `made: example` comes only from the owner; a Reality Port
+// verdict from the lab's own job, made: program on a claude/exact-* branch opened by github-actions[bot], names none). A pull request
 // that mixes an entry with code is allowed only from the owner or the nightly build. Its traces (#665), `from` and `on`,
 // when present, name an entry (its id's form) or a part (PART, 'p-' and 12 hex digits). Merging stays by hand.
 //
@@ -19,6 +20,10 @@ import { fileURLToPath } from 'node:url';
 export const DIR = 'community/ledger/';
 export const OWNER = 'focusxyz11';
 export const NIGHTLY = /^claude\/(task|train)-/;
+/* a real tool's verdict written by the lab's own job (.github/workflows/exact-verdict.yml, 8 December 2026): GitHub's own
+   account opens its pull request on a claude/exact-* branch, which no fork can do, and the entry names no person */
+export const BOT = 'github-actions[bot]';
+export const EXACT = /^claude\/exact-/;
 const DAY = 86400000;
 /* the forms an entry's traces take: another entry's id, or a part's (src/engines/lineage.js PART, repeated here because
    this script runs none of the lab's code; tests/lineage.test.mjs keeps the two the same) */
@@ -63,6 +68,7 @@ export function guard({ changes, author, opened, entry, owner = OWNER, branch = 
   if (bad.length) return no('link', 'the entry\'s ' + bad.join(' and ') + ' must name an entry (<date>-<kind>-<name>) or a part (p- and 12 hex digits)');
   /* who sent it: an example only from the owner; any other entry names its author's GitHub account */
   if (entry.made === 'example') return isOwner ? { ok: true, ledger: true } : no('example', 'only the lab\'s owner adds entries made: example');
+  if (login(author) === BOT && EXACT.test(branch || '') && entry.kind === 'reality' && entry.made === 'program' && entry.github == null) return { ok: true, ledger: true };
   if (login(entry.github) !== login(author)) return no('who', 'the entry\'s github field (' + (entry.github || 'missing') + ') is not the pull request\'s author (' + author + ')');
   return { ok: true, ledger: true };
 }
