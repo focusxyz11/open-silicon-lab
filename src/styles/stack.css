@@ -779,3 +779,5 @@
 .sk-gcause .kicker { margin: 0 0 2px; }
 .sk-gcause p { margin: 0; }
 .sk-gone .btn { margin-top: 4px; }
+.sk-growd .goalbox { position: static; box-shadow: none; }
+.sk-graves .goalbox { margin: 8px 0; }
