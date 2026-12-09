@@ -799,3 +799,12 @@ The owner, going through what the night left open, plus two picks from the morni
   and package stay stations of the line (as made); the factory row's *Engineering* and *Ensemble* cells draw them from
   the engines that exist, with no new engine or page (task #1260). Why: connect, don't add; the lab already computed
   stacking, and only the levels did not show it.
+- **Designed like a game: one continuous world, a layer above it** (#1267, later the same day). The owner: "The island
+  is a continuous exploration experience. It's like someone playing a 3D game. We cannot break it abruptly into a
+  completely different view. The zoom-in experience has to be continuous. The design has to align with the scene. The
+  real looks level cannot mix with the concept level. If we have another layer, it should be designed above it. We
+  should design it like a game. Besides the island view, the same as other visual systems." And: "There's no point to
+  prototype again. It would create another visual system." Why: the island had become one picture compromised for
+  many purposes (a row of challenge desks on the map, the Lab's floors, turbines for progress, question stakes, lens
+  overlays), and leaving it jumped into views with other looks. The rule goes into `CLAUDE.md`'s principles; the
+  existing systems are redesigned to it, starting with the island, with no new system.
