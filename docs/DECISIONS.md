@@ -687,3 +687,32 @@ From a chat with the owner on what made Nand to Tetris work and what still holds
   answered by the owner in the evening session). Reason: a season is the field's history; opening one on a computed
   figure for a carrier nobody has measured at the system level would rank attempts on the lab's model rather than on the
   world (a switch's energy is not a machine's: #732).
+
+## Dec 8, 2026 (evening): Closed Kernel, Open Frontier, inside the levels
+
+Answering #1187 (an outside contributor's ten recommendations) and #807, in chat with the owner. The owner's standard
+for all four: they must align with the levels of the visual and simulation system (`docs/ONE-WORLD.md` §4), or they
+make the design more complicated and cause problems later. A first draft that added its own "contract" rules beside
+the levels was rewritten for that reason.
+
+- **No new contract system.** #1187's call for rigor (every link between scales with units, assumptions, ranges and
+  uncertainty; measured kept apart from modeled) is met by the levels and the fidelity marks already in place: a level's
+  numbers keep its fidelity, and an *Intuition* picture never feeds another level's result. What is really missing goes
+  there: each link of the carry states its unit and the range it holds in, as the guesses already do (`GUESSES` in
+  `src/data/fidelity.js`). Reason: the lab already has two systems for how sure and what for (the levels, the marks); a
+  third would overlap them.
+- **The first flagship is One task, many machines: three machines climb one ladder.** #667's event detection (a RISC-V
+  core and spiking neurons today) gains a third machine running on its own mechanism, not on multipliers of today's
+  computer. Each machine climbs the same five judges on the same task, today's computer the bar; the head-to-head is at
+  *Engineering*, one benchmark for all; "its own mechanism" means its own row of the grid (looks, concept, mechanism,
+  model, what you set). Where no real tool exists yet the machine stops at *Engineering*, and that empty step is drawn as
+  the frontier. The third machine (compute in memory or p-bits) is picked by evidence in the evening's prototype.
+  Matter to machine and Machine to new machine stay as later flagships. Reason: it serves the first priority directly
+  and tests #1187's sharpest point (new architectures today are mostly multipliers).
+- **Nothing outside the grid.** New work enters the grid as a cell (a level × a part) of an existing row; a new row only
+  for the flagship's machines; no new view stands outside the grid. A view that fits no cell is a candidate to move out,
+  so the kernel shrinks over time. The ways in already outside it (the island, Hold: Dec 3, 2026) stay. Reason: #1187's
+  "smaller kernel" and the restart's lesson, few and deep, said in the levels' own terms.
+- **#807 closes: the chip's life is its three faces.** As designed, as made, as used (the axis along); the main thread
+  is the order on the bar (#852). The levels are a different axis, so the two do not collide. #1187's point 8,
+  innovation as feedback loops over time rather than stages, belongs to *Ensemble* (many over time) and stays open there.
