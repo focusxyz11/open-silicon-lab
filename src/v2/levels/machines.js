@@ -24,14 +24,14 @@
    Engines compute, this only draws. createMachines(el, o) -> { show(thing, level, part), hide() }. */
 import { esc } from '../../core/esc.js';
 import { t, fmtNum } from '../../core/i18n.js';
-import { LEVELS, PARTS, CELLS, MACHINE_THINGS, levelAddress } from '../../data/levels.js';
+import { CELLS, MACHINE_THINGS, levelAddress } from '../../data/levels.js';
 import { GRID as GRID_FID } from '../../data/fidelity.js';
 import { mark } from '../fid.js';
 import { stripHtml } from '../levelstrip.js';
-import { climb } from '../../engines/levels.js';
 import { ledger, useLedger, settled } from '../../engines/ledger.js';
 import { markOf } from '../../engines/reality.js';
 import * as SL from '../../engines/speclevels.js';
+import * as SIDE from './side.js';
 
 const VW = 800, VH = 460;
 const svg = (body, label) => '<svg class="lvsvg" viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="' + esc(label) + '">' + body + '</svg>';
@@ -222,10 +222,7 @@ export function createMachines(el, o = {}) {
      frontier, an open job, never a failure */
   function climbHtml() {
     if (!ready) return '';
-    const m = at.thing, v = SL.verdictsOf(m, W), c = climb(v);
-    return '<div class="lvclimb"><p class="kicker">' + esc(t('fid.grid.m.climbK', { thing: short(m) })) + '</p><ol>' + LEVELS.map(L => { const s = v[L.id] === true ? 'yes' : v[L.id] === false ? 'no' : 'open', a = CELLS[m][L.id].concept;
-      return '<li class="' + s + (c.at === L.id ? ' at' : '') + '">' + (a ? '<a href="' + esc(a) + '">' + esc(t(L.judge)) + '</a>' : '<span class="lvm-front" title="' + esc(t('fid.grid.m.frontier')) + '">' + esc(t(L.judge)) + '</span>') + '<span>' + esc(t(a ? 'fid.grid.v.verdict.' + s : 'fid.grid.m.frontierS')) + '</span></li>'; }).join('') +
-      '</ol><p class="small muted">' + esc(t('fid.grid.v.climb.' + c.verdict, { level: c.at ? t(LEVELS.find(L => L.id === c.at).name) : '', next: c.next ? t(LEVELS.find(L => L.id === c.next).name) : '' })) + '</p></div>';
+    return SIDE.climbHtml(t('fid.grid.m.climbK', { thing: short(at.thing) }), SL.verdictsOf(at.thing, W), l => CELLS[at.thing][l].concept, { title: 'fid.grid.m.frontier', short: 'fid.grid.m.frontierS' });
   }
   /* the same level of the other machines: the same task, another principle */
   function othersHtml() {
@@ -239,13 +236,9 @@ export function createMachines(el, o = {}) {
     return mark(markOf(W, 'alu', base).rec);
   }
   function sideHtml() {
-    const L = LEVELS.find(x => x.id === at.level), i = LEVELS.indexOf(L);
-    return '<p class="kicker">' + esc(t('fid.grid.v.k', { thing: t('fid.grid.thing.' + at.thing), i: i + 1 })) + '</p>' +
-      '<h2 class="lvt">' + esc(t(L.name)) + ' ' + markHtml() + '</h2>' +
-      '<p class="lvgoal">' + esc(t('fid.grid.v.goal', { goal: t(L.goal), gives: t(L.gives) })) + '</p>' +
-      '<p class="lvjudge"><span>' + esc(t('fid.grid.v.judge')) + '</span> ' + esc(t(L.judge)) + '</p>' +
+    return SIDE.headHtml(at.thing, at.level, markHtml()) +
       '<p class="lvwords">' + esc(t('fid.grid.m.' + at.thing + '.' + at.level)) + '</p>' +
-      '<nav class="lvparts" aria-label="' + esc(t('fid.grid.v.parts')) + '">' + PARTS.map(P => '<a href="' + esc(levelAddress(at.thing, at.level, P.id)) + '"' + (P.id === at.part ? ' aria-current="page"' : '') + '>' + esc(t(P.name)) + '</a>').join('') + '</nav>' +
+      SIDE.partsHtml(at.part, p => levelAddress(at.thing, at.level, p)) +
       '<p class="lvwords">' + esc(t('fid.grid.m.at.' + at.level + '.' + at.part)) + '</p>' +
       readHtml() + dialsHtml() + climbHtml() + othersHtml();
   }

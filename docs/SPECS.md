@@ -164,7 +164,7 @@ half of variant A and scored on the second:
 | The machine | the box difference above, in one column of cells | eight p-bits, each hearing the difference of two held samples *lag* ticks apart and flipping at random, leaning by β toward 1 when it passes the threshold; the readout fires when *k* are 1 in the same tick |
 | Settings (tuned) | *n* = 1, *g* = 2, threshold 40 | lag 4, threshold 48, β 0.3, *k* = 4 |
 | F1 on A | 0.94 | 1 |
-| Energy of the work | 0.12 nJ (a guess, marked, with its range) | 3.2 nJ (0.1 pJ an update: `paradigms.js E_UPDATE`, illustrative, no mark) |
+| Energy of the work | 0.12 nJ (a guess, marked, with its range) | 3.2 nJ (0.1 pJ an update: `paradigms.js E_UPDATE`, illustrative, no mark; the pick does not rest on it) |
 | Does its own mechanism detect? | yes: the weighted sum in the array is the detector | no: the same analog front read by one plain comparator (β = 1000, no randomness) also scores F1 = 1. The difference of the two held samples does the detecting; the p-bits' sampling adds nothing to it |
 
 **The pick: compute in memory.** The issue's three tests: (1) it runs on its own mechanism, the array's sum, while the
@@ -184,7 +184,7 @@ December.
 | Settings (tuned on the first half) | threshold 16, averages 2 and 8 ticks | step 12, leak 0.2, *k* = 1 | *n* = 1, *g* = 2, threshold 40 |
 | Precision · recall · F1 | 1 · 1 · 1 | 1 · 0.87 · 0.93 | 0.88 · 1 · 0.94 |
 | Latency, mean (worst) | 0.67 ticks (1) | 1.8 ticks (2) | 0.47 ticks (1) |
-| Footprint | 176 bytes | 62 bytes | 18 bytes (two cells, five held samples and three settings, counted at 2 bytes each) |
+| Footprint | 176 bytes | 62 bytes | 18 bytes (two cells, four held samples and three settings, counted at 2 bytes each) |
 | Operations (whole stream) | 56,303 instructions | 6,689 events | 12,000 cell reads and writes |
 | Energy of the work | 16.9 nJ | 2.0 nJ | 0.12 nJ (a guess: 1.2 nJ at its range's top) |
 | Input and output, energy | 20.5 nJ (a converter) | 0.32 nJ (two comparators) | 0.32 nJ (two comparators) |
