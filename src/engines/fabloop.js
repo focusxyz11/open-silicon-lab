@@ -1,4 +1,4 @@
-/* The fab at Principle, and the figures its Exact level stands on (#895, docs/ONE-WORLD.md §4, "The fab, at every
+/* The fab at Principle, and the figures its Exact level stands on (#895, docs/SYSTEM.md §4, "The fab, at every
    level"). Pure, no DOM; tests in tests/fabloop.test.mjs; drawn by src/v2/fab5/view.js.
 
    Principle: no factory. One wafer goes round the same loop of steps (src/engines/fabline.js LOOP_STEPS: clean,
@@ -22,8 +22,8 @@
    Engineering's good die (goodDie, dieCurve, at the end) reads the chip engine's die model, never the loop. */
 import { LOOP_STEPS, erfc, VIA } from './fabline.js';
 import { dieAt, NODES as WAFER_NODES } from './stations.js';
-import { defectsOf, SIDES, START as CHIP0 } from './chip.js';
-import { line as fabLine, summary, capacity } from './fab.js';
+import { defectsOf, SIDES, START as CHIP0, diesOn } from './chip.js';
+import { line as fabLine, summary, capacity, TODAY_LOAD, WAFERS, WAFER0 } from './fab.js';
 import { ROUTES, litho, sourceOf, naOf } from './litho.js';
 
 export const STEPS_PER_LOOP = LOOP_STEPS.length;
@@ -109,7 +109,7 @@ export const nodeOf = id => NODES.find(n => n.id === id) || NODES[1];
                     exposure), overlay (the share of dies the overlay keeps), pattern, passes (spacer passes), cuts }
    toolDie adds: masks, extraMasks (against today's line), maskShare (of a wafer), overlay; its yield is the specks' and
    the overlay's together, and its ratio is against today's line with its own masks and overlay */
-export const PACE0_LOAD = 0.85;
+export const PACE0_LOAD = TODAY_LOAD;
 export const DIE_SIZES = SIDES.map((_, i) => i);
 export const DIE_START = CHIP0.size;
 export const SPECKS = defectsOf(CHIP0.gen);
@@ -130,7 +130,11 @@ export const TOOLS = {
     duv: { usd: [79, 79], facts: ['duv-immersion-price'] } },
   etch: GUESS, clean: GUESS, implant: GUESS, anneal: GUESS, cmp: GUESS, metro: GUESS
 };
-export const toolPrice = (id, print = 'euv') => { const T = id === 'litho' ? TOOLS.litho[print] || TOOLS.litho.euv : TOOLS[id]; return T ? mid(T.usd) : 0; };
+/* the printing tools no line runs yet (#1210, a way of making): no published price, so each a guess (millions, its range
+   in src/data/fidelity.js FAB_WAY_GUESSES): an X-ray tool fed by an accelerator (Substrate claims a tenth of EUV's cost:
+   a claim, facts.json xray-litho), a stamp (nanoimprint), a beam that writes with no mask */
+export const NEW_TOOLS = { xray: { usd: [15, 40], guess: true, facts: ['xray-litho'] }, stamp: { usd: [30, 60], guess: true }, write: { usd: [20, 60], guess: true } };
+export const toolPrice = (id, print = 'euv') => { const T = id === 'litho' ? TOOLS.litho[print] || NEW_TOOLS[print] || TOOLS.litho.euv : TOOLS[id]; return T ? mid(T.usd) : 0; };
 export const toolCost = L => L.reduce((s, g) => s + g.tools * toolPrice(g.id, L.print), 0);
 export const TODAY_PRINT = 'euv';
 const COST0 = toolCost(fabLine({}, { print: TODAY_PRINT }));
@@ -156,7 +160,11 @@ export const OVERLAY = { sigma: 1.3, range: [1, 1.6], guess: true, facts: ['duv-
    best lighting, dipole), nm; a layer finer than it is split over k masks, each printing k times the pitch:
    k = ceil(single ÷ half pitch), at least the two the line prints (fab.js) */
 const SRC = { duv: 'arf-imm', euv: 'euv', highna: 'high-na' }, singleCache = {};
+/* the ways of printing litho.js does not image (#1210), their finest half pitch in one print, nm: X-rays 12 (Substrate's
+   claimed features, facts.json xray-litho, a claim), a stamp 14 and a writing beam 5 (guesses, FAB_WAY_GUESSES) */
+export const NEW_SINGLE = { xray: 12, stamp: 14, write: 5 };
 export function singleHalfPitch(print) {
+  if (NEW_SINGLE[print]) return NEW_SINGLE[print];
   if (singleCache[print]) return singleCache[print];
   const src = SRC[print] || SRC.euv, NA = naOf(sourceOf(src), 9); let best = Infinity;
   for (let hp = 60; hp >= 4; hp -= 0.25) if (litho({ src, na: NA, hp, dose: 0.86, illum: 'dipole', dp: false }).status !== 'bad') best = hp;
@@ -209,18 +217,35 @@ export function patternOf(sum, print = 'euv', pattern = 'le') {
   return { layers, masks, extra: sa ? more / CUTS.masks : more / Math.max(1, k - 1), exposures: k, more, steps, pitch: P ? P.nm : null, budget, lost, overlay: Math.pow(1 - lost, more),
     pattern: sa ? 'sa' : 'le', passes: sa ? spacerPasses(print, P && P.nm) : 0, cuts: sa ? CUTS.masks : 0 };
 }
-export function toolDie(L, sum, sum0, size = DIE_START) {
+/* a stamp touches the wafer: the specks a cm² its contact adds to the line's (a guess, FAB_WAY_GUESSES); a beam that
+   writes needs no mask (#1210) */
+export const STAMP_SPECKS = 0.1;
+const masksOf = (P, print) => (print === 'write' ? 0 : P.masks);
+/* The wafer and the run (#1210, a way of making). A wafer of another size (L.wafer, fab.js WAFERS) holds the dies counted
+   on it (chip.js diesOn) against a 300 mm wafer's count, costs its share of a 300 mm wafer (W.cost) and, with no
+   cleanroom, carries its own specks (W.specks). The run is the good chips you need (run, or none: a mask set's life,
+   MASK_WAFERS): the masks are paid over the wafers the run takes (run ÷ the good dies a wafer), for your line and for
+   today's line alike, so a first run of a hundred chips pays a whole set of masks while a beam that writes pays none.
+   A wafer's price already holds today's masks over a set's life; the masks are counted against that, so with no run
+   today's line stays ×1 exactly and nothing else moves */
+export const RUNS = [100, 1e4, 1e6, 1e8];
+export const runNeed = r => (RUNS.includes(+r) ? +r : null);
+export function toolDie(L, sum, sum0, size = DIE_START, run = null) {
   const d = goodDie(sum, sum0, size), money = toolCost(L) / COST0, fixed = FIXED * money / Math.max(d.pace, 1e-9);
-  const P = patternOf(sum, L.print, L.pattern), P0 = patternOf(sum0 || sum, TODAY_PRINT), usd0 = WAFER_NODES[0].usd[0];
-  const masks = (P.masks - P0.masks) * MASK_USD / (MASK_WAFERS.wafers * usd0), wafer = (1 - FIXED) * P.steps / P0.steps + fixed + masks;
-  const d0 = dieAt(d.area, SPECKS, 1), y = d.yield * P.overlay, good = d.dies * y, cost = good > 0 ? wafer / good : Infinity, cost0 = d0.cost / P0.overlay;
-  return Object.assign({}, d, { wafer, money, toolShare: fixed / wafer, masks: P.masks, extraMasks: P.masks - P0.masks, maskShare: masks / wafer, overlay: P.overlay,
-    yield: y, cost, ratio: cost / cost0, usd: cost * usd0 });
+  const W = WAFERS[L.wafer] || WAFERS[WAFER0], fit = L.wafer && L.wafer !== WAFER0 ? diesOn(d.side, W.mm) / Math.max(1, diesOn(d.side, WAFERS[WAFER0].mm)) : 1;
+  const P = patternOf(sum, L.print, L.pattern), P0 = patternOf(sum0 || sum, TODAY_PRINT), usd0 = WAFER_NODES[0].usd[0], mk = masksOf(P, L.print);
+  const stamp = L.print === 'stamp' ? Math.exp(-STAMP_SPECKS * d.area) : 1, open = W.specks ? Math.exp(-(W.specks - SPECKS) * d.area) : 1;
+  const d0 = dieAt(d.area, SPECKS, 1), dies = d.dies * fit, y = d.yield * P.overlay * stamp * open, good = dies * y, good0 = d0.dies * d0.yield * P0.overlay;
+  const R = runNeed(run), per = (n, g) => n * MASK_USD / ((R ? R / Math.max(g, 1e-9) : MASK_WAFERS.wafers) * usd0), base = P0.masks * MASK_USD / (MASK_WAFERS.wafers * usd0);
+  const masks = per(mk, good) - base * (W.cost ?? 1), wafer = (W.cost ?? 1) * ((1 - FIXED) * P.steps / P0.steps + fixed - base) + per(mk, good);
+  const cost = good > 0 ? wafer / good : Infinity, cost0 = (1 + per(P0.masks, good0) - base) * d0.cost / P0.overlay;
+  return Object.assign({}, d, { dies, wafer, money, toolShare: fixed / wafer, masks: mk, extraMasks: mk - P0.masks, maskShare: masks / wafer, overlay: P.overlay,
+    yield: y, cost, ratio: cost / cost0, usd: cost * usd0, run: R, wafers: R && good > 0 ? R / good : null });
 }
 /* the line with one tool more (or fewer) at a group */
-const withTool = (L, layers, id, k = 1) => lineOf(Object.fromEntries(L.map(g => [g.id, g.id === id ? g.tools + k : g.tools])), { print: L.print, pattern: L.pattern }, layers);
-export function bindingTool(L, sum, layers, size = DIE_START) {
-  const s0 = today(layers), load = sum.load, r = M => toolDie(M, summary(M, layers, load * capacity(M, layers)), s0, size).ratio, here = r(L);
+const withTool = (L, layers, id, k = 1) => lineOf(Object.fromEntries(L.map(g => [g.id, g.id === id ? g.tools + k : g.tools])), { print: L.print, pattern: L.pattern, lot: L.lot, wafer: L.wafer }, layers);
+export function bindingTool(L, sum, layers, size = DIE_START, run = null) {
+  const s0 = today(layers), load = sum.load, r = M => toolDie(M, summary(M, layers, load * capacity(M, layers)), s0, size, run).ratio, here = r(L);
   /* the wall binds while a tool more there makes a good die cheaper */
   if (r(withTool(L, layers, sum.bottleneck)) < here - 1e-12) return sum.bottleneck;
   /* else the group whose last tool buys least: taking it away saves the most */
@@ -229,16 +254,16 @@ export function bindingTool(L, sum, layers, size = DIE_START) {
   return best ? best.id : sum.bottleneck;
 }
 const LOADS = Array.from({ length: 69 }, (_, i) => 0.3 + i * 0.01);
-export function toolsBar(layers, size = DIE_START) {
+export function toolsBar(layers, size = DIE_START, run = null) {
   const s0 = today(layers); let bar = Infinity;
   /* every route the field prints with: each scanner, its split layers by litho-etch or by spacers (#1131) */
   for (const print of ['duv', 'euv', 'highna']) for (const pattern of PATTERNS) { const L = lineOf({}, { print, pattern }, layers), c = capacity(L, layers);
-    for (const load of LOADS) { const s = summary(L, layers, load * c); if (s.daysPerLayer <= DAYS_LIMIT) bar = Math.min(bar, toolDie(L, s, s0, size).ratio); } }
+    for (const load of LOADS) { const s = summary(L, layers, load * c); if (s.daysPerLayer <= DAYS_LIMIT) bar = Math.min(bar, toolDie(L, s, s0, size, run).ratio); } }
   return bar;
 }
 export const toolsPass = (sum, die, bar) => Number.isFinite(sum.daysPerLayer) && sum.daysPerLayer <= DAYS_LIMIT && die.ratio < bar - 1e-9;
-export function dieCurve(L, layers, size = DIE_START, points = 40, maxLoad = 0.98) {
+export function dieCurve(L, layers, size = DIE_START, points = 40, maxLoad = 0.98, run = null) {
   const cap = capacity(L, layers), s0 = today(layers), out = [];
-  for (let i = 1; i <= points; i++) { const load = maxLoad * i / points, s = summary(L, layers, load * cap); out.push({ load, ratio: toolDie(L, s, s0, size).ratio, daysPerLayer: s.daysPerLayer }); }
+  for (let i = 1; i <= points; i++) { const load = maxLoad * i / points, s = summary(L, layers, load * cap); out.push({ load, ratio: toolDie(L, s, s0, size, run).ratio, daysPerLayer: s.daysPerLayer }); }
   return out;
 }

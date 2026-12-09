@@ -1,6 +1,6 @@
 /* Parts acting together (#849, #/together/<level>, docs/TOGETHER.md): the third core visual system, beside the dive
    (scale) and Your stack (composition): what many parts do together over time, the Ensemble level of the grid
-   (docs/ONE-WORLD.md §4). One picture language at every level:
+   (docs/SYSTEM.md §4). One picture language at every level:
      the parts      a grid of agents, each in line with the whole's right answer or not, at the moment you pick; one
                     part in the middle ringed, with lines to the parts it listens to (its local rule, drawn);
      the fan        a fan of histories, each the share of parts in line over time, coloured by how it ended, the

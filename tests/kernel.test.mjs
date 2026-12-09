@@ -1,4 +1,4 @@
-/* The kernel test (#851, docs/ONE-WORLD.md §5, docs/LABS.md): does it change or show your machine on the thread? Every
+/* The kernel test (#851, docs/SYSTEM.md §5, docs/LABS.md): does it change or show your machine on the thread? Every
    lab and every challenge names where it does, by a turn of the main thread (src/data/turns.js), a rung of your stack
    (src/data/path.js RUNGS) or a lens that rises on it (a core question with a row in RISES, src/data/frame.js), or it
    is a perspective, listed once in src/data/perspectives.js. Every name is one the engines already compute, never a

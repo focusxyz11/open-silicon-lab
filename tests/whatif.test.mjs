@@ -1,4 +1,4 @@
-/* What if, through the open port (#572, docs/ONE-WORLD.md §4; src/engines/api.js whatIf, the MCP tool what_if): an agent
+/* What if, through the open port (#572, docs/SYSTEM.md §4; src/engines/api.js whatIf, the MCP tool what_if): an agent
    may ask what a guess would change, read-only. Nothing it gets back can be kept or submitted. */
 import './ledger.setup.mjs';
 import { test } from 'node:test';
@@ -36,6 +36,7 @@ test('with no what-if the port gives the lab\'s carry alone; a what-if of nothin
   const R = API.whatIf({});
   assert.equal(R.whatIf, null); assert.equal(R.assumed, null); assert.equal(R.yours.broken, null);
   assert.ok(R.yours.rungs.mind.aps > 0);
+  assert.equal(API.whatIf({ fine: { mem: 'pim' } }).fine.mem, 'pim', 'the memory beside the chip is a fine setting the port takes (#1164)');
   const N = API.whatIf({ assume: { 'cold-plate': 2e9, 'bond-rate': 'fast' } });
   assert.equal(N.ok, false); assert.ok(N.reason);
 });

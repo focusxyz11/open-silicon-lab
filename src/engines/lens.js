@@ -111,7 +111,7 @@ const ARRAY = 16, ADC = 8, CHECK = 72 / 64, ROOM = 298.15;
 
 /* The analog array's error with heat (#909). It once grew as the drawn noise does (the lab's compute-in-memory error
    grown with silicon's own carriers, dope.js ni: about twelve times by 105 °C), a drawing's exaggeration read as a
-   result. Now, as for the clean-1 chain (#878, docs/ONE-WORLD.md §4: an Intuition picture never feeds a result):
+   result. Now, as for the clean-1 chain (#878, docs/SYSTEM.md §4: an Intuition picture never feeds a result):
    - heat: a resistive memory cell's conductance moves with temperature, R(T) = R0 (1 + Tα (T − T0)), and no two cells
      move alike. In a measured HfOx RRAM array the cells of the low conductance range share Tα ≈ −0.004 per kelvin,
      spread between cells by a coefficient of variation of 5.48% (Xu et al. 2021, facts.json leak2-rram-tc). The shift
@@ -240,7 +240,7 @@ export function timeLens(F, years = 0) {
     measures: { cpu: round(W.cpu, 2), mem: round(W.mem, 2), gap: round(W.gap, 2) } };
 }
 
-/* A measure at the precision its level claims (#877, docs/ONE-WORLD.md §4): a lens is opened on the dive, an Intuition
+/* A measure at the precision its level claims (#877, docs/SYSTEM.md §4): a lens is opened on the dive, an Intuition
    view, where a figure shows only rough and marked so, never as the engine's exact readout. Three ways, by measure:
      order   to its order of magnitude, the power of ten nearest it (a figure that spans many: a length, an energy, a
              one-in-so-many; nearest as the eye reads a log scale): orderOf(300) = 100, orderOf(400) = 1000
@@ -318,7 +318,7 @@ export function memoryFork(F = defaultFacts(), celsius = 25, assume = {}) {
    check bits (72 kept for 64 correct one). A bigger swing on the wire buys margin, at the square of its voltage in
    energy. Controls: how hot it runs, and the swing against today's. Each step lights once it is past its threshold.
 
-   Drawing and computing are kept apart (#878, docs/ONE-WORLD.md §4: an Intuition picture never feeds a result):
+   Drawing and computing are kept apart (#878, docs/SYSTEM.md §4: an Intuition picture never feeds a result):
    - the result is a real wire's (realNoise): the jiggle heat gives the charge on a wire, √(kT/C) (Johnson and Nyquist,
      facts.json leak-ktc), on the block's wire that shakes most (the shortest: least charge to jiggle; its length from
      the block's plan, at 0.2 fF a µm, leak-wire-cap; the gate at its end only adds charge, so this is the most it can

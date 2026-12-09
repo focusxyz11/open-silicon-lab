@@ -738,3 +738,34 @@ well yet and asked for both its design and its freedom to evolve for the next ge
 - **What real fabs look like is the next design work** (owner, 9 December 2026), at *Exact*: the real bay, its tools
   and the way wafers ride between them, from sources, in the island's 3D fab, waiting for the look of someone who works
   in a fab. The tasks and further design live in the open issues.
+
+## Dec 9, 2026: the switch front weighs a trade-off
+
+- **The switch front weighs a trade-off, four counts** (#1194, from the weekly AI-alone test; settled with the
+  recommended option, 9 December 2026, which can be changed): an AI with only the port beat the two-count front (swing
+  and energy) by switching to tunnelling, at under 1% of silicon's speed. A switch is now judged on its swing, energy,
+  speed and how sure it is to be made (`FRONT_AXES` in `src/engines/switch.js`), and is on the front while no other is as
+  good on all four and better on one. No switch the engine knows wins on all four, so which point to build on is a
+  person's judgment. The attempts kept before replay with the states they had.
+
+## Dec 9, 2026 (night): the flagship's third machine
+
+- **The third machine is compute in memory, picked by evidence** (#1200, carrying out Dec 8's decision 2): both
+  candidates ran through the event spec's harness; the array's weighted sum is its own detector, while the p-bits on
+  this task were a noisy comparator behind an analog subtraction (one plain comparator on the same front scored as well),
+  and the array carries marked guesses with ranges. Its trade-off: the cheapest and quickest, with more false alarms, a
+  shape change that rewrites its cells, and copies that break as the cells' spread grows (`docs/SPECS.md`, "The third
+  machine"). The p-bits' prototype is kept on `claude/proto-flagship-pbit`. The three machines are the grid's rows
+  `core`, `snn` and `cim` (#1201).
+
+## Dec 9, 2026 (night): the owner's lingering "look" items, settled by default (#1206)
+
+Each was a detail waiting for the owner's look; each is settled by default under the owner's rule of 6 December ("I don't check details"), with the recommended option written on its issue, and each can be changed.
+
+- **#928, a part's energy by where it is made:** settled by default (9 December 2026): accept the engine's result and leave the unmet *Done when* line unmet (already settled on #928, 6 December): with sourced figures a fabric configured in a day beats every part made on a fast line, and no number is fitted. A need where tries should matter more than energy is a new task if one is found.
+- **#731 and #732, the two prototypes:** settled by default (9 December 2026): the engines are merged and a prototype is a sketch beside the line, never a gate; the drawings stay on `claude/proto-731` and `claude/proto-732` with their notes in `docs/prototypes/`, and nothing waits for a look. A real build, if wanted, is filed as a task from the recommended option.
+- **#660, the first moment's wording:** settled by default (9 December 2026): "How many atoms does it take to make a switch?" (`hd.first.a.q`) stays; the other two wordings stay on the issue as alternatives. The translations are read by a native speaker, as every translation is.
+- **#663, the drafted discussions:** settled by default (9 December 2026): the seventeen threads in `docs/discuss/` are final as drafted. Posting them on GitHub is an outward action and stays the owner's.
+- **#626, the question on time's field questions:** settled by default (9 December 2026): the two built (Gray and Putzolu's five-minute rule, Bennett's logical reversibility) stay; RAIDR and Wirth's lean software stay proposed in #646.
+- **The question on time and `MAX_AT`:** settled by default (9 December 2026): the question joins only levels with room; at the chip it does not push out Perfect fails, and its repaint at the block opens in the dive when a lens there makes room.
+- **The bar in `docs/FINISHED.md`:** settled by default (9 December 2026): the bar stands as written and the next level is walked against it; the look at the live block no longer gates it.

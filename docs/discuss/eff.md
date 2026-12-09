@@ -9,7 +9,7 @@ label: q:eff
 
 <sub>From the lab: the picture on this question's card, <a href="https://opensilicon.cc/#/q/eff">opensilicon.cc/#/q/eff</a>. Open it there and move it yourself.</sub>
 
-*This thread is the lab's inbox for one of its sixteen core questions. Nobody here answers it: we look at it from many sides, try things, and ask the questions behind it. The best of what is posted here goes back into the lab, onto this question's map.*
+*This thread is the lab's inbox for one of its seventeen core questions. Nobody here answers it: we look at it from many sides, try things, and ask the questions behind it. The best of what is posted here goes back into the lab, onto this question's map.*
 
 ## Why it matters
 

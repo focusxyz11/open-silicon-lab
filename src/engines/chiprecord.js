@@ -20,7 +20,7 @@
      would do to energy beside what the engine found, as the optional calls (normalCalls: numbers and ids, the newest
      twenty); keepOf keeps them and fromKept gives them back. A record without them is the record of before (v stays 1);
      they are never part of an id (lineage) nor of the ledger.
-   - A what-if is never kept (#572, docs/ONE-WORLD.md §4): a carry run with a guess assumed (path.js carry(stack,
+   - A what-if is never kept (#572, docs/SYSTEM.md §4): a carry run with a guess assumed (path.js carry(stack,
      { assume }), its R.assumed set) is the engine's answer to a question, not your chip. recordOf refuses to be built on
      one (null), keepOf refuses a record that holds one (null), and fromKept refuses a kept record that names one.
    - Lineage (#665, src/engines/lineage.js, docs/CHIP.md "Lineage"): partsOf(stack, design) the parts your chip is made of

@@ -1,4 +1,4 @@
-/* The fab at Ensemble: fabs around the world and a new fab ramping up over years (#895, docs/ONE-WORLD.md §4, "The
+/* The fab at Ensemble: fabs around the world and a new fab ramping up over years (#895, docs/SYSTEM.md §4, "The
    fab, at every level"). Pure, no DOM; tests in tests/fabworld.test.mjs; drawn by src/v2/fab5/view.js.
 
    Ensemble answers how often, never one history: a plan is counted over many cases, and every number a case is made of
@@ -26,6 +26,9 @@
                                       ($ billion), wpm (wafers a month at full) }
    passes(plan)                        Ensemble's challenge: the first wafers out before ENS_GOAL.by, in budget, in at
                                       least nine cases of ten; scored by the wafers a month at full */
+
+import { runOf as wayRun, wayOf, FIELD, HALF_FINEST } from './fabway.js';
+import { singleHalfPitch, PITCH } from './fabloop.js';
 
 export const NOW = 2026;
 export const WORLD = { days: 682, fact: 'fab-build-region' };
@@ -67,3 +70,34 @@ export function planOf(p) {
     cost: [m * MODULE.usd[0], m * MODULE.usd[1]], wpm: m * MODULE.wpm };
 }
 export const passes = P => P.ok >= ENS_GOAL.share;
+
+/* ---- the field (#1222): every fab placed by the finest line it prints against its tries a year, by the one turnaround model (src/engines/fab.js turnaround, through src/engines/fabway.js runOf), and your way
+   among them. The field's ways (fabway.js FIELD) and wafer.space's shuttle are landmarks, each with the fact it rests
+   on, whose kind is the evidence drawn (a claim dashed, never like a measurement, #706). The finest line is a line's
+   width: for a way, the finest half pitch its light prints in one exposure (a line as wide as the space beside it); a
+   landmark whose fact gives its own finest line stands there instead: Minimal Fab's finest gate, 1 µm (minimal-fab-gate),
+   and wafer.space's 180 nm process (GF180MCU, named for its finest gate). Lines of different kinds, a gate and a half
+   pitch, are compared only roughly: the map reads in decades, never in nanometres. Terafab's claim is a direction
+   only: no figure for its loop is published, so it is an arrow, never a point; xLight (EUV's light from an accelerator)
+   and Fab2 (factories that build small fabs) are claims that move no point, said beside the place they would change.
+   The empty corner: a try a month or faster (CORNER.tries, a choice of the picture) at a half pitch finer than a 7
+   nm-class chip's (fabloop.js PITCH.phone, metal-pitch-node). How a fab fares over years (fabway.js learnAt) is drawn on
+   the ramp (Ensemble's mechanism).
+     fineOf(way)      the finest line the way prints, nm: its light's half pitch in one exposure (fabloop.js singleHalfPitch)
+     fieldMap(way)    { points: [{ id, tries, nm, fact, today?, mine? }], arrows, notes, corner } */
+export const fineOf = w => singleHalfPitch(wayOf(w).print);
+export const LANDMARKS = FIELD.map(F => ({ id: F.id, way: F.way, fact: F.fact, line: F.id === 'minimal' ? HALF_FINEST : null })).concat([
+  /* wafer.space: a shuttle of 1,000 dies on GlobalFoundries' 180 nm process (GF180MCU), a 28 nm-class line's turnaround
+     standing for its older, simpler one */
+  { id: 'waferspace', way: { product: 'mature', print: 'duv' }, fact: 'wafer-space', line: { nm: 180, fact: 'wafer-space' } }
+]);
+export const ARROWS = [{ id: 'terafab', fact: 'terafab', from: 'today' }];
+export const NOTES = [{ id: 'xlight', fact: 'xlight-fel', at: 'today' }, { id: 'fab2', fact: 'fab2', at: 'minimal' }];
+export const CORNER = { tries: 12, nm: PITCH.phone.nm / 2, fact: PITCH.phone.fact };
+export function fieldMap(w) {
+  const o = wayOf(w), at = (id, way, extra) => Object.assign({ id, tries: wayRun(way).turn.tries, nm: fineOf(way) }, extra);
+  const points = [at('today', { product: o.product, die: o.die }, { today: true })]
+    .concat(LANDMARKS.map(L => at(L.id, L.way, { fact: L.fact, nm: L.line ? L.line.nm : fineOf(L.way), lineFact: L.line ? L.line.fact : null })))
+    .concat([at('you', o, { mine: true })]);
+  return { points, arrows: ARROWS, notes: NOTES, corner: CORNER };
+}

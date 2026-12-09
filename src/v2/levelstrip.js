@@ -1,4 +1,4 @@
-/* The level strip (#876, docs/ONE-WORLD.md §4, "The Level move"): on the thing, wherever a view shows a cell of the
+/* The level strip (#876, docs/SYSTEM.md §4, "The Level move"): on the thing, wherever a view shows a cell of the
    grid of levels (src/data/levels.js), its five levels in the order an idea climbs them. A level is a link to the same
    thing and the same part at that level (src/engines/levels.js moveLevel), so the part you hold stays: a view with no
    part of its own in its path says it after it (?lv=<level>.<part>, src/engines/focus.js). A level that draws no such

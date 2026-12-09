@@ -1,4 +1,4 @@
-/* The glue of the factory at its levels (#/level/fab/<level>/<part>, #895; docs/ONE-WORLD.md §4): loaded when the view
+/* The glue of the factory at its levels (#/level/fab/<level>/<part>, #895; docs/SYSTEM.md §4): loaded when the view
    first opens, with the words of the atlas and the place (fid.grid.*, fab.lv.*, fab.loop.*) and its styles (the level
    view's, src/styles/levelstrip.css, which holds its few marks of its own). It makes the view (src/v2/fab5/view.js) over the
    stage, hides the other views while it shows (the transistor's level view too, which shares #/level), and hides it again
@@ -19,7 +19,7 @@ export function create() {
     V.hideAll(); V.loading(false);
     const lv = document.getElementById('lvv'); if (lv) lv.hidden = true;
     if (!el) { el = document.createElement('section'); el.className = 'lvv f5v'; el.id = 'f5v'; $('stage').appendChild(el); }
-    if (!view) view = m.createFab5(el);
+    if (!view) view = m.createFab5(el, { S: V.S, save: V.save });
     view.show(c.level, c.part);
   });
 }

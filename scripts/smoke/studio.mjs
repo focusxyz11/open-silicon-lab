@@ -460,4 +460,106 @@ export default async function run() {
       .catch(() => problems.push(tag + ': back on litho-etch, the 5 nm-class DUV chip does not pay three masks a split layer again'));
     if (await sp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) problems.push(tag + ': the factory\'s spacers scroll sideways');
     await sp.close(); }
+
+  /* a way of making (#1209, #1210): one way held across the factory row's levels and said in the address; Substrate's
+     X-rays as a starting point climb past Engineering and stand there (no real line: the frontier), the strip marked by
+     the judges; one wafer at a time said in the address; Principle draws a try as a ring; Engineering's challenge leaves
+     a new way to the climb and says the tries a year; today's line takes back today's print and lot, the chip kept */
+  S.at = 'studio fab way'; { const tag = 'studio fab way', wp = await browser3d.newPage({ viewport: { width: 1280, height: 820 } });
+    wp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await wp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } });
+    await wp.goto(base + 'index.html#/level/fab/principle/set');
+    await wp.waitForFunction(() => { const v = document.getElementById('f5v'); if (!v || v.hidden) return false;
+      const b = v.querySelector('button[data-f5field="substrate"]'); if (b && !/way=ai\.xray\.25/.test(location.hash)) { b.click(); return false; }
+      const j = l => v.querySelector('.f5climb li[data-f5j="' + l + '"]');
+      return /way=ai\.xray\.25/.test(location.hash) && !!j('engineering') && j('engineering').classList.contains('yes') && j('exact').classList.contains('open') &&
+        !!v.querySelector('.lvstrip a[data-lv="engineering"].f5yes') && !!v.querySelector('.lvfig svg path.f5tmake.lvacc'); }, null, { timeout: 90000, polling: 1000 })
+      .catch(() => problems.push(tag + ': Substrate\'s way is not held in the address, does not climb past Engineering to stand there, or Principle draws no try ring'));
+    await wp.waitForFunction(() => { const v = document.getElementById('f5v'), i = v && v.querySelector('input[data-f5k="lot"]'); if (!i) return false;
+      if (i.value !== '1') { i.value = '1'; i.dispatchEvent(new Event('input', { bubbles: true })); }
+      return /way=ai\.xray\.1(&|$)/.test(location.hash) && /one at a time/.test(v.querySelector('[data-f5v="lot"]').textContent); }, null, { timeout: 60000, polling: 1000 })
+      .catch(() => problems.push(tag + ': one wafer at a time is not said in the address'));
+    await wp.waitForFunction(() => { const a = document.querySelector('#f5v .lvstrip a[data-lv="engineering"]'); if (a && !/\/engineering\//.test(location.hash)) a.click();
+      const ch = document.querySelector('#f5v .lvch');
+      return /^#\/level\/fab\/engineering\/set\?way=ai\.xray\.1$/.test(location.hash) && !!ch && !ch.classList.contains('ok') && /climb/.test(ch.textContent) && /tries a year/.test(ch.textContent) &&
+        !!document.querySelector('#f5v .f5turn'); }, null, { timeout: 60000, polling: 1500 })
+      .catch(() => problems.push(tag + ': the strip does not keep the way at Engineering, or its challenge credits a new way or says no tries a year'));
+    await wp.evaluate(() => { location.hash = '#/level/fab/engineering/model'; });
+    await wp.waitForFunction(() => { const v = document.getElementById('f5v'); if (!v) return false;
+      const b = v.querySelector('button[data-f5today]'); if (b && /xray/.test(location.hash)) { b.click(); return false; }
+      return location.hash === '#/level/fab/engineering/model?way=ai.euv.25' && v.querySelectorAll('.lvfig rect.f5y').length >= 6 && !!v.querySelector('.f5climb li[data-f5j="exact"].yes'); }, null, { timeout: 60000, polling: 1000 })
+      .catch(() => problems.push(tag + ': today\'s line does not take back today\'s print and lot in the address, or Engineering draws no year of tries'));
+    if (await wp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) problems.push(tag + ': the factory\'s way of making scrolls sideways');
+    await wp.close(); }
+
+  /* the way's wafer and run (#1210), Intuition's looks of the way (#1221) and Ensemble's field (#1222) */
+  S.at = 'studio fab field'; { const tag = 'studio fab field', fp = await browser3d.newPage({ viewport: { width: 1280, height: 820 } });
+    fp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await fp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } });
+    await fp.goto(base + 'index.html#/level/fab/intuition/looks');
+    await fp.waitForFunction(() => { const v = document.getElementById('f5v'); if (!v || v.hidden) return false;
+      const b = v.querySelector('button[data-f5field="canon"]'); if (b && !/way=ai\.stamp\.25/.test(location.hash)) { b.click(); return false; }
+      return /way=ai\.stamp\.25/.test(location.hash) && !!v.querySelector('.lvfig svg .f5ghost') && !!v.querySelector('.lvfig svg .f5arrow') && !!v.querySelector('.lvfig svg .f5slice'); }, null, { timeout: 90000, polling: 1000 })
+      .catch(() => problems.push(tag + ': Intuition does not draw the stamp you chose, its lot, and today\'s line beside it'));
+    await fp.waitForFunction(() => { const v = document.getElementById('f5v'); if (!v) return false;
+      const b = v.querySelector('button[data-f5field="minimal"]'); if (b && !/\.half/.test(location.hash)) { b.click(); return false; }
+      const r = v.querySelector('button[data-f5k="run"][data-f5o="100"]'); if (r && /\.half/.test(location.hash) && !/\.100$/.test(location.hash)) { r.click(); return false; }
+      const j = l => v.querySelector('.f5climb li[data-f5j="' + l + '"]');
+      return /way=mature\.write\.1\.half\.100$/.test(location.hash) && !!v.querySelector('.lvfig svg .f5shuttle') && !!j('principle') && j('principle').classList.contains('yes') &&
+        j('engineering').classList.contains('yes') && j('exact').classList.contains('open') && !!v.querySelector('input[data-f5k="lot"][disabled]'); }, null, { timeout: 60000, polling: 1000 })
+      .catch(() => problems.push(tag + ': Minimal Fab\'s way with a first run of a hundred is not held in the address, not drawn in its shuttle, or does not stand at Engineering'));
+    await fp.waitForFunction(() => { const a = document.querySelector('#f5v .lvstrip a[data-lv="ensemble"]'); if (a && !/\/ensemble\//.test(location.hash)) a.click();
+      const v = document.getElementById('f5v'), fig = v && v.querySelector('.lvfig svg');
+      return /^#\/level\/fab\/ensemble\/looks\?way=mature\.write\.1\.half\.100$/.test(location.hash) && !!fig && !!fig.querySelector('circle.f5pt.ev-you[data-f5pt="you"]') &&
+        !!fig.querySelector('circle.f5pt.ev-claim[data-f5pt="rapidus"]') && !!fig.querySelector('circle.f5pt.ev-reported[data-f5pt="waferspace"]') && !!fig.querySelector('.f5corner') && !!fig.querySelector('path.f5dir'); }, null, { timeout: 60000, polling: 1500 })
+      .catch(() => problems.push(tag + ': Ensemble does not show the field with your way, each place by its evidence, the empty corner and Terafab\'s direction'));
+    await fp.evaluate(() => { location.hash = '#/level/fab/engineering/set'; });
+    await fp.waitForFunction(() => { const v = document.getElementById('f5v'); return !!v && /\/engineering\/set\?way=mature\.write\.1\.half\.100$/.test(location.hash) && !!v.querySelector('.lvfig svg circle.f5waf.open') && v.querySelectorAll('.lvfig svg rect.f5good').length >= 1; }, null, { timeout: 60000, polling: 1000 })
+      .catch(() => problems.push(tag + ': Engineering\'s die does not draw the half-inch wafer with the die counted on it'));
+    if (await fp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) problems.push(tag + ': the factory\'s field scrolls sideways');
+    await fp.close(); }
+  /* the ledger credits a climb (#1236): today's line is the bar and is not kept; the X-ray way clears Engineering, the
+     field's best is said under the climb, yours would be credited, and Keep this climb signs it and gives its slip */
+  S.at = 'studio factory climb kept'; { const tag = 'studio factory climb kept', kp = await browser3d.newPage({ viewport: { width: 1280, height: 820 } });
+    kp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await kp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } });
+    await kp.goto(base + 'index.html#/level/fab/engineering/looks');
+    await kp.waitForFunction(() => { const k = document.querySelector('#f5v:not([hidden]) .lvkeep[data-lvfield="fab"]'); return !!k && !k.querySelector('[data-lvkeep]') && !k.querySelector('[data-lvwould]'); }, null, { timeout: 90000, polling: 1000 })
+      .catch(() => problems.push(tag + ': today\'s line shows no field of climbs, or offers to keep the bar as a climb'));
+    await kp.waitForFunction(() => { const v = document.getElementById('f5v'); if (!v) return false;
+      const b = v.querySelector('button[data-f5field="substrate"]'); if (b && !/way=ai\.xray\.25/.test(location.hash)) { b.click(); return false; }
+      const k = v.querySelector('.lvkeep'); return !!k && !!k.querySelector('[data-lvwould="yes"]') && !!k.querySelector('button[data-lvkeep]') && !!k.querySelector('input[data-sign]'); }, null, { timeout: 60000, polling: 1000 })
+      .catch(() => problems.push(tag + ': the X-ray way does not say it would be credited, or offers no Keep this climb'));
+    await kp.waitForFunction(() => { const v = document.getElementById('f5v'); if (!v) return false;
+      const k = v.querySelector('.lvkeep'); if (!k) return false;
+      if (k.querySelector('[data-lvkept="yes"]')) return !!k.querySelector('.slip') && /climb-fab/.test(k.querySelector('.slip .path').textContent);
+      const n = k.querySelector('input[data-sign]'), b = k.querySelector('button[data-lvkeep]'); if (n && b) { n.value = 'Smoke Tester'; b.click(); } return false; }, null, { timeout: 60000, polling: 1000 })
+      .catch(() => problems.push(tag + ': Keep this climb does not keep the way as a credited climb with its slip'));
+    await kp.close(); }
+  /* Exact's real bay (#1219): today's bay in 3D with its names (the scanner marked ~, the sealed carrier at its size); your
+     way changes it where a real line runs it (Rapidus's grid, a claim; Minimal Fab's row with no clean room), the figures
+     still under it; on a phone one still picture, no sideways scroll */
+  S.at = 'studio factory real bay'; for (const [w, h, scheme] of [[1280, 820, 'dark'], [390, 844, 'light']]) { const tag = 'studio factory real bay ' + w, bp = await browser3d.newPage({ viewport: { width: w, height: h }, colorScheme: scheme });
+    bp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await bp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } });
+    await bp.goto(base + 'index.html#/level/fab/exact/looks');
+    await bp.waitForFunction(() => { const v = document.getElementById('f5v'), c = v && v.querySelector('.f5bay canvas.f5bay-cv'); if (!c || v.hidden || !c.width) return false;
+      const name = k => v.querySelector('.f5bayn[data-f5bay="' + k + '"]');
+      return !!name('scanner') && /~/.test(name('scanner').textContent) && !!name('carrier') && /426/.test(name('carrier').textContent) && !!v.querySelector('.f5bay-note') && !!v.querySelector('.f5cannot'); }, null, { timeout: 90000, polling: 1000 })
+      .catch(() => problems.push(tag + ': Exact does not draw today\'s bay with its names (the scanner marked ~, the carrier at its sourced size) and its note'));
+    if (w > 760) {
+      await bp.waitForFunction(() => { const v = document.getElementById('f5v'); if (!v) return false;
+        const b = v.querySelector('button[data-f5field="rapidus"]'); if (b && !/way=ai\.euv\.1(&|$)/.test(location.hash)) { b.click(); return false; }
+        return /way=ai\.euv\.1$/.test(location.hash) && !!v.querySelector('.f5bayn[data-f5bay="grid"]') && /Rapidus/.test(v.querySelector('.f5bay-note').textContent); }, null, { timeout: 60000, polling: 1000 })
+        .catch(() => problems.push(tag + ': one wafer at a time does not change the bay to Rapidus\'s grid, drawn as a claim'));
+      await bp.waitForFunction(() => { const v = document.getElementById('f5v'); if (!v) return false;
+        const b = v.querySelector('button[data-f5field="minimal"]'); if (b && !/\.half/.test(location.hash)) { b.click(); return false; }
+        return /\.half/.test(location.hash) && !!v.querySelector('.f5bayn[data-f5bay="minimal"]') && !v.querySelector('.f5bayn[data-f5bay="grid"]'); }, null, { timeout: 60000, polling: 1000 })
+        .catch(() => problems.push(tag + ': Minimal Fab\'s way does not stand its row of small tools beside today\'s bay'));
+      await bp.evaluate(() => { location.hash = '#/level/fab/exact/set'; });
+      await bp.waitForFunction(() => { const v = document.getElementById('f5v'); return !!v && /\/exact\/set/.test(location.hash) && !v.querySelector('.f5bay') && !!v.querySelector('.lvfig svg'); }, null, { timeout: 60000, polling: 1000 })
+        .catch(() => problems.push(tag + ': leaving the bay for what you set does not draw the flow in its place'));
+    }
+    if (await bp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) problems.push(tag + ': the bay scrolls sideways');
+    await bp.close(); }
 }

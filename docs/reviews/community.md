@@ -227,6 +227,21 @@ plan's form, a form for some of the need's parts by their ids and perhaps `fab` 
 by `machinePlanOk` in `src/engines/ledger.js` and refused in a word of its own (`ledger.no.machinePlan`, which speaks of
 the need's parts, not a puzzle's levers). The open port imports both, so the check and the word have one home.
 
+**A climb** (9 December 2026, #1236). An idea held up the five judges of a row of the grid is kept as a `try` with
+`climb` (the row: `fab`, the factory row's way of making; `core`, `snn` or `cim`, the flagship's machines) and `plan`
+(its setting: the way, `src/engines/fabway.js` `wayOf`; or the machine's setting of its Engineering challenge,
+`src/engines/speclevels.js` `challengeKeys`). The replay checks the setting's form (`climbPlanOk`, refused as
+`ledger.no.climbPlan`) and that it is new for its row; how high it climbs is never in the entry: `climbsAt(W, row,
+judge)` judges every climb again from its setting alone with the row's own engine (`fabway.js climbOf`,
+`speclevels.js climbOf`), as a front's points are placed by its model, so the ledger loads without the machines'
+harness (seconds). Standing, from the entries alone: one climb beats another when it climbs higher, or as high and no
+worse on both of Engineering's measures (the tries a year and the cost of a good die against today's line; the
+challenge's energy and delay) and better on one, an equal earlier one beating a later. A climb is **credited** when it
+cleared Engineering (below it, today's thing is still ahead) and no climb kept before it beats it (#755); today's line
+itself is the bar, never credited; the field's best is the highest on the front. Ensemble has no judge for a
+machine's climb yet (its copies run the harness's own setting): the frontier, never a guess. The factory's levels and
+the machines' Engineering show the field's best, whether yours would be credited, and *Keep this climb*.
+
 ### Lineage in the ledger (1 December 2026, #665)
 
 Every part of a chip has an id: `p-` and 12 hex digits, a hash of what the part is and what it was made from, never of
@@ -256,7 +271,7 @@ The rule, plainly:
 
 ### Your design at Exact: a verdict through the ledger (4 December 2026, #879)
 
-A design reaches *Exact* (a real tool agrees, `docs/ONE-WORLD.md` §4) through the ledger, so the site stays static and
+A design reaches *Exact* (a real tool agrees, `docs/SYSTEM.md` §4) through the ledger, so the site stays static and
 never runs a tool. Built with the default after its deadline (option 1, which the owner can change):
 
 1. **You send it** from the studio (*Exact · a real tool*, under the card's ways): the studio makes the entry of your

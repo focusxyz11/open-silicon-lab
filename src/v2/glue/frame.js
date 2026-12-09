@@ -1,4 +1,4 @@
-/* What every view below the island shares in the frame (src/v2/frame.js, docs/SYSTEM.md): the frame made for a view,
+/* What every view below the island shares in the frame (src/v2/frame.js, docs/SYSTEM.md §7): the frame made for a view,
    the core questions as lenses under Ask (src/engines/frame.js), something to look for at a level (src/data/seek.js), the
    way a picture is fitted beside the card, and the dives' worlds.
    Glue of the shell (src/v2/app.js): create() runs once, when the view first opens; what it shares with the shell and
@@ -24,7 +24,7 @@ import * as Paint from '../lenspaint.js';
 export function create() {
   Object.assign(V, { seekHtml, seekTap });
 
-  /* ---- the frame: every view below the island wears it (src/v2/frame.js, docs/SYSTEM.md) ---- */
+  /* ---- the frame: every view below the island wears it (src/v2/frame.js, docs/SYSTEM.md §7) ---- */
   /* the open things of the ledger that sit at a level: a design nobody has broken where designs are checked, a
      piece nobody has built where the job is chosen. The commons is on the thing itself, not on a page of its own */
   const openAt = d => { const C = Game.community(V.S); return (d === 'check' ? C.breaks.map(b => V.chOf('break:' + b.of)) : []).filter(Boolean); };
@@ -152,7 +152,7 @@ export function create() {
   }
   const withFrame = () => FrameM ? Promise.resolve(FrameM) : import('../frame.js').then(m => (FrameM = m));
      /* a move along is spent by the next route, or forgotten when it changed nothing */
-  /* around a level (docs/INTERACTION.md, "An open world"): the levels on either side, and the same level seen at
+  /* around a level (docs/SYSTEM.md §3, "An open world"): the levels on either side, and the same level seen at
      other stages of a chip's life (as designed, as made, in use), all as one row of ways, none of them "next" */
   const elsewhere = () => { const W = Way.whereOf(location.hash); return Way.STAGES.filter(st => st !== W.stage && Way.holds(W, st)).map(st => '<a class="chipb else" href="' + esc(Way.alongTo(W, st)) + '">' + esc(t('around.as.' + st)) + '</a>').join(''); };
   const aroundRow = (...ways) => '<span class="kicker">' + esc(t('around.k')) + '</span><span class="chips">' + ways.filter(Boolean).join('') + elsewhere() + '</span>';

@@ -107,7 +107,6 @@
  .tswqfig .gl.one { stroke: var(--muted); stroke-dasharray: 1 3; }
 .tswqfig .wall { fill: color-mix(in srgb, var(--warm) 15%, transparent); }
 .tswqfig .line60 { stroke: var(--warm); stroke-width: 1.8; stroke-dasharray: 5 4; }
-.tswqfig .fr { fill: none; stroke: var(--accent); stroke-width: 1.4; stroke-dasharray: 3 3; opacity: .8; }
 .tswqfig .sip { fill: var(--panel-solid); stroke: var(--muted); stroke-width: 1.6; }
 .tswqfig .pt { stroke-width: 1.4; }
  .tswqfig .pt.front { fill: var(--accent); stroke: var(--accent); }
@@ -120,7 +119,10 @@
  .tswqfig .t60 { fill: color-mix(in srgb, var(--warm) 80%, var(--ink)); }
  .tswqfig .tsi { fill: var(--muted); }
  .tswqfig .tyou { fill: var(--accent); }
- .tswkey .k.pp { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
- .tswkey .k.ag { width: 7px; height: 7px; border-radius: 1px; transform: rotate(45deg); background: var(--accent); }
+ .tswkey .k.pp { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+ .tswkey .k.ag { width: 7px; height: 7px; border-radius: 1px; transform: rotate(45deg); background: var(--muted); }
  .tswkey .k.gs { width: 8px; height: 8px; border-radius: 50%; border: 1.5px dashed var(--muted); background: transparent; }
- .tswkey .k.fr { background: repeating-linear-gradient(90deg, var(--accent) 0 3px, transparent 3px 6px); }
+ .tswkey .k.fr { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+ .tswkey .k.sz { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--muted); background: transparent; }
+.tswwould { margin: 4px 0 0; }
+ .tswkey .kk { white-space: nowrap; margin-right: 6px; }
