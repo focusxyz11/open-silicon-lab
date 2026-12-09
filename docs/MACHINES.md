@@ -340,7 +340,8 @@ how many tries fit in a year. A machine's plan now names a place to make its par
 Parts anyone can buy (a sensor, a memory, a core: `stock` in `src/data/blocks.js`) are bought, not made; living matter
 is grown, and its days are not known, so they count as never. The giant fab's days are the factory row's own turnaround (#1209, 9 December
 2026): the masks, today's line run 85% full for a 7 nm-class and a 5 nm-class chip, and assembly and test, one model for
-both (`GIANT_DAYS` in `src/data/fabs.js`, `turnaround` in `src/engines/fab.js`). The engine adds a rule, **fab** (a place makes only
+both (`GIANT_DAYS` in `src/data/fabs.js`, `turnaround` in `src/engines/fab.js`); the days to make the masks in it are a
+guess (`fab-mask-days`, 10 to 35 days, in `FAB_WAY_GUESSES`). The engine adds a rule, **fab** (a place makes only
 what it makes), a range of days a try (if a guessed number fails, the days are not known) and tries a year. The agent
 now weighs four things at once: energy, change, exactness and days.
 

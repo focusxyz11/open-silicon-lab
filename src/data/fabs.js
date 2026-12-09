@@ -30,6 +30,7 @@ import { line, summary, capacity, turnaround, PRODUCTS, TODAY_LOAD } from '../en
 export const TRY_DAYS = 1;
 /* the giant fab's days a try (#1209): the factory row's own turnaround (src/engines/fab.js turnaround: the masks, the
    line's days run 85% full, then assembly and test), for today's line making a 7 nm-class chip and a 5 nm-class one.
+   Computed, with one guess inside it: the mask days (fab.js MASK_DAYS, src/data/fidelity.js fab-mask-days).
    One model: tests/fabway.test.mjs pins it inside Pragmatic's 18 to 26 weeks (silicon-turnaround) */
 const giantTry = k => { const n = PRODUCTS[k].layers, L = line({}, { print: 'euv' }); return turnaround(summary(L, n, TODAY_LOAD * capacity(L, n)), 'euv').days; };
 export const GIANT_DAYS = [Math.round(giantTry('phone')), Math.round(giantTry('ai'))];
