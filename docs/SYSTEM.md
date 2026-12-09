@@ -455,6 +455,11 @@ drawn to a sourced figure. Every picture of the dive is an idea drawn: the dive 
 its mark describes its picture, not the chip engine's overlays (your chip's tick, its slowest signal, the specks that
 kill), which are drawn, never read out. Something marked checked has its comparison run in the test, so it cannot quietly drift.
 
+**A link's range** (#1199, the owner's decision 1 of #1187: no contract system beside the marks). A mark says how far a
+picture goes; a range says how far a figure goes. Every figure the carry hands from one rung to the next has one entry in
+`LINKS` (`src/data/fidelity.js`), in a guess's shape: its mark, its engine, its unit and the range it holds in. A figure
+carried outside its range is flagged in the carry's answer (`carry().outside`), never clamped (`docs/PATH.md`, "The links").
+
 **Checked from outside: the Reality Port** (#666, 1 December 2026). The Open Port connects the lab to intelligence; the
 Reality Port connects it to reality, so that no design is generated, judged and confirmed only by the lab's own models.
 For a design of the bench, *checked* now means one more thing: **a tool from outside the lab agreed with the lab's
