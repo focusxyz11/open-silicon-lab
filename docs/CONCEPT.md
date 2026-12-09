@@ -244,6 +244,7 @@ The canonical list (the owner, 3 December 2026). `CLAUDE.md` carries the same ke
 - **True, and honest about how true.** Every number has a source; every picture has a mark; guesses are labelled as guesses; no rule or connection is invented.
 - **Diverse.** No single winner: the best is the best for a need. Agents explore; people choose.
 - **Few and deep.** Never a textbook, a wiki or a project for everything (the lesson of the restart, 9 November 2026).
+- **Nothing outside the grid** (8 December 2026, #1187). New work is a cell (a level × a part) of an existing row, or a new row for the flagship's machines; no view stands outside the grid, and one that fits no cell is a candidate to move out. Rigor lives in the levels and the fidelity marks: each link of the carry states its unit and the range it holds in.
 - **Levels × parts.** Every level (Principle, Intuition, Engineering, Exact, Ensemble) holds the same parts of what it shows: its looks, concept, mechanism, model and what you set; levels differ in goal and in what they give up for it. One view, one goal, one judge. Mostly a level is a judge an idea climbs, today's thing the bar at each step; by situation, a view of a known thing (`docs/ONE-WORLD.md` §4).
 
 **Quality bars.**
@@ -257,13 +258,13 @@ The canonical list (the owner, 3 December 2026). `CLAUDE.md` carries the same ke
 
 ## 11. Where it is heading, and what is still open
 
-**Now:** one world (the shared state, the six moves and a design system for how a picture explains), the seventeen questions as the spine, the studio and the factory as two faces of the same rungs, and a simpler phone version.
+**Now:** one world (the shared state, the six moves and a design system for how a picture explains), the levels × parts grid with a level as a judge an idea climbs, the main thread of seven turns, three core visual systems (the dive, your stack, parts acting together), the seventeen questions as the spine, the studio and the factory as two faces of the same rungs, and a simpler phone version.
 
-**First priority:** the next generation of computer architecture: machines built from shared blocks for each need, inventing a transistor, growing architectures that do not exist yet, and new ways to compute (light, spikes, reversible logic, dataflow) as matter for the stack. See [ROADMAP.md](ROADMAP.md).
+**First priority:** the next generation of computer architecture: machines built from shared blocks for each need, inventing a transistor, growing architectures that do not exist yet, and new ways to compute (light, spikes, reversible logic, dataflow) as matter for the stack. The first flagship (8 December 2026): *One task, many machines*, three machines climbing one ladder of five judges on one real task, one of them on its own mechanism ([SPECS.md](SPECS.md)). See [ROADMAP.md](ROADMAP.md).
 
 **Long-term ideas:** plug in real hardware, learners who become contributors, a community chip, exporting designs toward a real tape-out (Tiny Tapeout), and "from need to chip" as a public MCP server.
 
-**Still open:** where the need finally sits in the stack, more core visual systems beyond the dive and your stack, more islands (phones, cars, materials, power) as one connected ecosystem, the community's licence and who writes what, and a possible sixteenth core question on time.
+**Still open:** where the need finally sits in the stack, more islands (phones, cars, materials, power) as one connected ecosystem, the community's licence and who writes what, and from #1187 the later flagships (Matter to machine, Machine to new machine) and innovation as feedback loops over time at the *Ensemble* level.
 
 ---
 
@@ -271,7 +272,7 @@ The canonical list (the owner, 3 December 2026). `CLAUDE.md` carries the same ke
 
 | Read | When you want |
 | --- | --- |
-| [ONE-WORLD.md](ONE-WORLD.md) | The shared state, the six moves, the design system and the main thread |
+| [ONE-WORLD.md](ONE-WORLD.md) | The shared state, the six moves, the design system, the levels × parts grid and the main thread |
 | [PATH.md](PATH.md) | The spine in full: rungs, the carry, forks |
 | [QUESTIONS.md](QUESTIONS.md) | How the core questions file everything and work as lenses |
 | [SYSTEM.md](SYSTEM.md) | The grid, the atlas, the kinds of view, the frame and its card |

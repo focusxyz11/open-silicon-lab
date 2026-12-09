@@ -8,7 +8,7 @@ Every way into the lab, where it lands, what is on the screen then, the moves fr
 things a newcomer must understand before the first useful tap. Written for #524 (the owner, 27 November 2026: "without
 the whole view, it leads to some place in the island; entering the island too deep is still unsolved"), by Claude Opus
 5.5 in the nightly build of 28 November 2026, from the code as it stands on main. The options for a better structure are
-drawn in `docs/prototypes/ways-in/index.html`; the owner chooses among them, and the full build follows as its own task.
+drawn in `docs/prototypes/ways-in/index.html` (on the branch `claude/archive-2026-12`, `docs/ARCHIVE.md`); the owner chooses among them, and the full build follows as its own task.
 
 Depth counts the things on the screen a newcomer has to read before a tap does something useful: 1 is one picture with
 one obvious move; 4 or more is a tool.
