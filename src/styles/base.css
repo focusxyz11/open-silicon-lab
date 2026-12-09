@@ -86,7 +86,7 @@ button { font: inherit; color: inherit; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .55s; animation-fill-mode: both; transform-origin: 50% 46%; }
 ::view-transition-old(root) { animation-timing-function: cubic-bezier(.5, 0, .7, .4); }
 ::view-transition-new(root) { animation-timing-function: cubic-bezier(.2, .7, .2, 1); }
-/* in and out go through a portal (docs/INTERACTION.md): going in, the scene swells round what you chose and the view
+/* in and out go through a portal (SYSTEM.md §3): going in, the scene swells round what you chose and the view
    inside opens from that point; going out, the view inside closes back into it while the scene settles round it */
 html[data-move=in]::view-transition-old(root) { animation-name: vt-past; transform-origin: var(--vx, 50%) var(--vy, 46%); }
 html[data-move=in]::view-transition-new(root) { animation-name: vt-portal-in; animation-duration: .7s; }

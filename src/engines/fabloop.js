@@ -1,4 +1,4 @@
-/* The fab at Principle, and the figures its Exact level stands on (#895, docs/ONE-WORLD.md §4, "The fab, at every
+/* The fab at Principle, and the figures its Exact level stands on (#895, docs/SYSTEM.md §4, "The fab, at every
    level"). Pure, no DOM; tests in tests/fabloop.test.mjs; drawn by src/v2/fab5/view.js.
 
    Principle: no factory. One wafer goes round the same loop of steps (src/engines/fabline.js LOOP_STEPS: clean,

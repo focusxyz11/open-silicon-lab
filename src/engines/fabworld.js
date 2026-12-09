@@ -1,4 +1,4 @@
-/* The fab at Ensemble: fabs around the world and a new fab ramping up over years (#895, docs/ONE-WORLD.md §4, "The
+/* The fab at Ensemble: fabs around the world and a new fab ramping up over years (#895, docs/SYSTEM.md §4, "The
    fab, at every level"). Pure, no DOM; tests in tests/fabworld.test.mjs; drawn by src/v2/fab5/view.js.
 
    Ensemble answers how often, never one history: a plan is counted over many cases, and every number a case is made of

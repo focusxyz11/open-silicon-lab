@@ -129,7 +129,7 @@ button.node:hover { border-color: var(--accent); }
 .sheet.part { max-height: 42vh; }
 .tool3.sel { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
 .sheet h2.cap::first-letter, .tool3::first-letter { text-transform: uppercase; }
-/* the first page (docs/INTERACTION.md): the hero folds into a button in the corner while you explore, places show
+/* the first page (SYSTEM.md §3): the hero folds into a button in the corner while you explore, places show
    one line when pointed at, and a minimap keeps the whole island in view */
 .hero .herofold { display: none; }
 .hero .herox { position: absolute; top: 12px; right: 12px; }

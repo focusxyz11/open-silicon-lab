@@ -383,7 +383,7 @@ export function createStack(host, opts = {}) {
     const box = $('.sk-diffs'); dfTimers.forEach(clearTimeout); dfTimers = []; box.classList.remove('on'); box.innerHTML = ''; DF = [];
     dirty = true; ui();
   }
-  /* the lab's ghost run (#615, docs/ONE-WORLD.md §5; src/engines/thread.js): the next link of the lab's own chain,
+  /* the lab's ghost run (#615, docs/SYSTEM.md §5; src/engines/thread.js): the next link of the lab's own chain,
      computed from where your stack is, stands faintly beside the rung it touches as a dotted copy of the control it
      moves (the voltage's dial, the line's care), never a sentence. Taken, it plays through the same setFine as your own
      hand, so what moves (the beat, the cracks, what moved most, the questions RISES raises) is what the engines answer;
@@ -774,7 +774,7 @@ export function createStack(host, opts = {}) {
     /* the gene that chooses each fork: a bracket beside the rungs it rules */
     if (!ph && words && PL[NR - 1] && focus < 0) for (const k of A.GENES) { const [lo, hi] = GENE_AT[k], x = PL[lo].x - 12, y0 = PL[lo].y + 2, y1 = PL[hi].y - PL[hi].d * 0.7; ctx.beginPath(); ctx.moveTo(x + 6, y0); ctx.lineTo(x, y0); ctx.lineTo(x, y1); ctx.lineTo(x + 6, y1); ctx.strokeStyle = C.acc(0.75 * fade); ctx.lineWidth = 1.3; ctx.stroke(); }
   }
-  /* ---------- the mind's heartbeat and the carry's spine (#575, docs/ONE-WORLD.md §5) ----------
+  /* ---------- the mind's heartbeat and the carry's spine (#575, docs/SYSTEM.md §5) ----------
      The mind's three figures beat as a heart on the top rung, from the carry alone (model.js beatOf): answers a second
      set its pace, how often right its shape, today's computer faint beside it. The beat comes down the carry's spine to
      every rung; a break (a wrong copy) climbs it as a red pulse from the first rung that goes wrong, at most three at
@@ -1370,7 +1370,7 @@ export function createStack(host, opts = {}) {
       else setLens({ rung: m.rung, id: q }); };
     requestAnimationFrame(go);
   }
-  /* hold means carry (#579, docs/ONE-WORLD.md §3): press and hold on your stack picks up your chip; it comes with the
+  /* hold means carry (#579, docs/SYSTEM.md §3): press and hold on your stack picks up your chip; it comes with the
      pointer, and dropped on a rung the camera goes there and asks what your chip would do at it */
   let held = null;
   cv.addEventListener('pointerdown', e => { if (view.level === 'field' || splitDrag || e.button) return; const [X, Y0] = local(e);

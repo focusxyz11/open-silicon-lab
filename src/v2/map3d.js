@@ -159,7 +159,7 @@ export function createMap(canvas, host, on = {}) {
   /* ---- trees where nothing stands ---- */
   const loopPts = loop.curve.getSpacedPoints(120).map(p => [p.x, p.z]);
   /* the ground between: a footpath from every building's way in to the road, and car parks with their bays marked and
-     some cars in them (docs/INTERACTION.md: grown up, not a toy; colour only where it means something) */
+     some cars in them (docs/SYSTEM.md §3: grown up, not a toy; colour only where it means something) */
   const ENTRANCES = [[-50.6, -25.4], [-18.2, -7.9], [25.9, 2.1], [57.6, 17.5], [25.8, -30.9]];
   const nearRoad = ([x, z]) => loopPts.reduce((b, p) => (Math.hypot(p[0] - x, p[1] - z) < Math.hypot(b[0] - x, b[1] - z) ? p : b));
   const PATHS = ENTRANCES.map(e => [[e[0], e[1] + 1.4], nearRoad([e[0], e[1] + 1.4])]);
@@ -241,7 +241,7 @@ export function createMap(canvas, host, on = {}) {
 
   /* 1 design: the studio, a campus at the start of the loop. The design halls, a plaza, and on the road
      the mask house, where a finished design leaves as masks for the factory (the mask truck grows from it) */
-  /* ---- buildings that open where they stand (docs/INTERACTION.md) ----
+  /* ---- buildings that open where they stand (docs/SYSTEM.md §3) ----
      each has a lid that lifts away, near walls that fade (south and west: the camera looks from the south-west), a
      little that hides (windows on the near walls), and an inside with its parts, each one picked as itself */
   const OPEN = {}, working = [];   /* what moves inside the open buildings, each frame */
@@ -300,7 +300,7 @@ export function createMap(canvas, host, on = {}) {
     box(g, 8, 3.2, 6, mat(P.white), 5, 0, 1, 0.3);
     [3, 5, 7].forEach(x => { cyl(g, 0.55, 0.55, 2.8, metal(P.metal), x, 3.2, 1); pulses.push(cyl(g, 0.3, 0.3, 0.3, glow(P.warm, 1.4), x, 6, 1)); });
     const ingot = cyl(g, 0.7, 0.7, 4, metal(0x8c95a3, { roughness: 0.2 }), 5, 0.7, 5.2); ingot.rotation.z = Math.PI / 2; ingot.position.y = 0.75; }
-  /* the factory opens where it stands (docs/INTERACTION.md): come close and its roof lifts away and the near walls
+  /* the factory opens where it stands (docs/SYSTEM.md §3): come close and its roof lifts away and the near walls
      fade, and inside are the tools of the loop in their bays along an aisle, carriers riding the overhead rail
      between them. Every tool can be picked; its name stands over it once the factory is open. */
   const FAB = opening('fab', { lidUp: 20, oht: null, carriers: [] });
@@ -643,7 +643,7 @@ export function createMap(canvas, host, on = {}) {
   /* the plane */
   const plane = new THREE.Group(); { const f = cyl(plane, 0.5, 0.55, 8, paleM, 0, -4, 0, 12); f.geometry = f.geometry.clone().rotateZ(-Math.PI / 2); f.position.set(0, 0, 0); box(plane, 1.7, 0.14, 10, paleM, 0.4, -0.15, 0, 0.05); box(plane, 0.9, 0.1, 3.4, paleM, -3.4, 0.3, 0, 0.03); box(plane, 1, 1.8, 0.12, paleM, -3.5, 0.3, 0, 0.03); scene.add(plane); } tagMover(plane, { kind: 'plane' });
   const flight = new THREE.CatmullRomCurve3([[-62, 40, -190], [40, 44, -150], [110, 42, -40], [60, 40, 40], [-80, 38, 30], [-150, 36, -110]].map(([x, y, z]) => new THREE.Vector3(x, y, z)), true, 'centripetal');
-  /* ---- what calls, standing in the world (docs/INTERACTION.md, "What calls"): by the door of every place that holds
+  /* ---- what calls, standing in the world (docs/WORLD.md, "What calls, standing in the world"): by the door of every place that holds
      questions or challenges, a small paved square with a board for the questions asked there (a light for each), a
      standing bench for each challenge played there (its screen lit while it waits, green once done), and a lantern for
      each question someone added under one of them. Never a sign floating over a place (docs/framework/rebuild.md,
@@ -737,7 +737,7 @@ export function createMap(canvas, host, on = {}) {
   };
   const spotOf = id => GROW_SPOT[id] || (LAB_GROWERS[id] && LAB_GROWERS[id].at) || [0, 0];
   GROWTH.forEach(gw => { const [x, z, y] = spotOf(gw.id), g = group(G[gw.at], x, y || 0, z); g.visible = false; g.scale.setScalar(0.001); growing.push({ id: gw.id, at: gw.at, g, built: false, t0: 0 }); });
-  /* the stage is a material (#573, docs/ONE-WORLD.md §4): what is designed is drawn, not lit; glow and motion mean in
+  /* the stage is a material (#573, docs/SYSTEM.md §4): what is designed is drawn, not lit; glow and motion mean in
      use. A growth at the studio is a design: its lit parts lose their glow (src/v2/material.js unlit) and stand still */
   const asDesigned = gr => { if (gr.at !== 'studio') return; const own = new Set(); gr.g.traverse(o => { own.add(o); if (!o.isMesh) return; const was = o.material; o.material = Array.isArray(was) ? was.map(unlit) : unlit(was); });
     for (const L of [pulses, spinning]) for (let k = L.length - 1; k >= 0; k--) { const f = L[k]; if (own.has(f) || own.has(f.rotor) || own.has(f.hand) || own.has(f.jib)) L.splice(k, 1); }
@@ -789,7 +789,7 @@ export function createMap(canvas, host, on = {}) {
   }
   /* the ring of light under the part selected (placed again once a building's machines have arrived) */
   const placeRing = (place, part) => { const T = OPEN[place] && OPEN[place].tools[part]; if (!T) return; const v = new THREE.Vector3(); T.getWorldPosition(v); ring.position.set(v.x, 0.25, v.z); ring.scale.setScalar(RING_R[part] || RING_R[place] || 3.6); };
-  /* ---- the line's stations, where they stand on the island (one camera, no cut: docs/INTERACTION.md) ----
+  /* ---- the line's stations, where they stand on the island (one camera, no cut: docs/SYSTEM.md §3) ----
      Each machine of the factory is the line's own station in the same metres (src/app/journey3d.js machineModel), so
      a point of a station on the line is a point here too. The factory's six tools stand at a known place in their bays
      (0.12 up, 3.1 toward the aisle in each tool's own turn); the test house and the port hold a whole station, scaled,
@@ -861,7 +861,7 @@ export function createMap(canvas, host, on = {}) {
   /* the island is always seen at its own turn: a flight from a turn the line lent it turns back on the way */
   const flyTo = (x, z, d, ms = 1100) => { pinned = false; fly = { from: { ...cam }, to: { x, z, d, yaw: yawNear(cam.yaw, ISLE_YAW), pitch: d < 90 ? 0.8 : d > 400 ? 1.0 : 0.92 }, t0: performance.now(), ms: reduced() ? 1 : ms }; };
 
-  /* ---- the minimap (docs/INTERACTION.md: an overview kept in step with the view): the island, its road, every
+  /* ---- the minimap (docs/SYSTEM.md §3: an overview kept in step with the view): the island, its road, every
      place, and what the camera sees now; a place on it is picked as on the island, anywhere else flies there ---- */
   const mini = document.createElement('div'); mini.className = 'mini3'; mini.setAttribute('aria-label', t('mini.aria')); host.appendChild(mini);
   { const M0 = { x0: -90, z0: -60, w: 180, h: 112 }, pt = ([x, z]) => (x - M0.x0).toFixed(1) + ',' + (z - M0.z0).toFixed(1);
@@ -901,7 +901,7 @@ export function createMap(canvas, host, on = {}) {
       if (u.mover) return { mover: u.mover };
       return u.poi ? { poi: u.poi } : u.question ? { q: u.question } : { place: u.place, part: open && u.part ? u.part : null }; }
     return null; };
-  /* what is selected (docs/INTERACTION.md): a place, and inside an open one a part; zooming further into it goes
+  /* what is selected (docs/SYSTEM.md §3): a place, and inside an open one a part; zooming further into it goes
      deeper, zooming far enough out leaves it */
   let sel = null, push = 0, pinchDeep = false;
   /* how close the camera must come before pushing on goes in: a part, an opened building as a whole (its first level), or a place */
@@ -910,7 +910,7 @@ export function createMap(canvas, host, on = {}) {
   const deeper = () => { if (!sel || !on.deeper) return; const s0 = sel; push = 0; on.deeper(s0.place, s0.part); };
   const MAXD = innerWidth > 720 ? 1100 : 1400;
   canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId);
-    /* your chip is picked up and carried (docs/INTERACTION.md, "Carry your chip") */
+    /* your chip is picked up and carried (docs/WORLD.md, "The world is the interface") */
     { const h0 = ptrs.size ? null : pickAt(e); if (h0 && h0.token) { carrying = { id: e.pointerId, over: null, x: e.clientX, y: e.clientY, moved: 0 }; fly = null; follow = null; canvas.style.cursor = 'grabbing'; on.interact && on.interact(); return; } } if (follow) { follow = null; on.unfollow && on.unfollow(); } ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, g: ground(e) }); downAt = { x: e.clientX, y: e.clientY }; moved = 0; fly = null; if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = { dist: Math.hypot(a.x - b.x, a.y - b.y), d: cam.d }; } on.interact && on.interact(); });
   canvas.addEventListener('pointermove', e => {
     if (carrying && e.pointerId === carrying.id) { carrying.moved += Math.abs(e.clientX - carrying.x) + Math.abs(e.clientY - carrying.y); carrying.x = e.clientX; carrying.y = e.clientY; if (carrying.pin && carrying.moved < 8) return; const g = ground(e); if (!g) return; tokenGoal.set(g.x, 4, g.z); token.position.x = g.x; token.position.z = g.z;
@@ -1026,7 +1026,7 @@ export function createMap(canvas, host, on = {}) {
     /* under a lens, what was built or set out just now drains like the rest */
     if (lensMats) { if (walked) [W3.body, W3.head].forEach(m => m.instanceColor && lensKeep(m.instanceColor)); lensTake(); lensPaint(lensK); }
   }
-  /* ---- the pull, walking (docs/INTERACTION.md, "What calls"): what is open pulls attention, read from the traces
+  /* ---- the pull, walking (docs/WORLD.md, "What calls, standing in the world"): what is open pulls attention, read from the traces
      alone (src/engines/ledger.js, frontier), and the island shows it as figures setting out from the Lab for where the
      pull is, more of them the louder the call. People walk the roads; agents (AI) fly straight from the open port
      where they dock. They come in the shares the record shows of who has made what. They are the pull made visible,
@@ -1102,7 +1102,7 @@ export function createMap(canvas, host, on = {}) {
         WM.compose(WT.set(WP.x, 0.4 + bob, WP.z), WQ, WS); W3.legs.setMatrixAt(w.slot, WM); WM.compose(WT.set(WP.x, 1.11 + bob, WP.z), WQ, WS); W3.body.setMatrixAt(w.slot, WM);
         WM.compose(WT.set(WP.x, 1.56 + bob, WP.z), WQ, WS.set(1.6, 1.6, 1.6)); W3.head.setMatrixAt(w.slot, WM); WS.set(1, 1, 1); }
   }
-  /* ---- lenses (docs/INTERACTION.md, "Lenses"): the same world seen for one thing at a time. The world drains to grey
+  /* ---- lenses (docs/WORLD.md, "The world is the interface"): the same world seen for one thing at a time. The world drains to grey
      and what the lens is about rises out of it: a column of light over each place, as tall as that place has of it.
      The values are relative and qualitative (no figures without a source): where the heat is, where things fail,
      where a chip spends its time; flow lights everything that moves. ---- */

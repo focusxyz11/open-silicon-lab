@@ -1,4 +1,4 @@
-/* The flagship's machines at their levels (#1201, docs/SPECS.md "The three machines at their levels", docs/ONE-WORLD.md §4):
+/* The flagship's machines at their levels (#1201, docs/SPECS.md "The three machines at their levels", docs/SYSTEM.md §4):
    the three machines of the event spec (src/engines/spec.js: the RISC-V core, the spiking neurons, compute in memory),
    each a row of the grid of levels (src/data/levels.js), climbing the same five judges on the same task with today's
    computer, the core, as the bar. Pure logic, no DOM, no words; the view is src/v2/levels/machines.js, the tests

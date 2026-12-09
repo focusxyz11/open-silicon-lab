@@ -101,7 +101,7 @@
      (delay); the memory tier's device (cell) is judged for where it is made, its wear and its heat (tiers.js deviceOf).
      Every one of them reads its numbers from its innovation (src/data/inventions.js, by choice).
 
-   - What if (#572, docs/ONE-WORLD.md §4): a guess the model leans on (src/data/fidelity.js GUESSES: the gate's wire,
+   - What if (#572, docs/SYSTEM.md §4): a guess the model leans on (src/data/fidelity.js GUESSES: the gate's wire,
      gate-wire; the block's trip, block-trip; the heat limit, heat-limit; the bits a second one bond carries between
      stacked tiers, bond-rate, #618) is a parameter of the carry, never a setting:
      carry(stack, { assume }) and carryWith(stack, made, { assume }) take any of them by its id, held to its range
@@ -494,7 +494,7 @@ export function alongTo(rung, stage) {
 const RUNG_OF_LAYER = Object.fromEntries(Object.entries(LAYER).map(([r, l]) => [l, r]));
 export const rungOfChallenge = id => { const p = PLACED.find(x => x[0] === 'ch:' + id); return (p && RUNG_OF_LAYER[p[2]]) || null; };
 
-/* ---- what moved most (#576, docs/ONE-WORLD.md §5): the thread is a diff ----
+/* ---- what moved most (#576, docs/SYSTEM.md §5): the thread is a diff ----
    After a change, the figures of two carries compared. MOVED is the figures the stack shows on its rungs, each once: a
    chance is named where it starts (a gate's copies wrong; above it, how often the mind is right says what it did), and
    each figure is { rung, field, ratio, from, to, score }. How far a figure moved is its ratio on a log scale (decades);
