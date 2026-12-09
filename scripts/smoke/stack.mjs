@@ -399,6 +399,7 @@ export default async function run() {
   await levelStrip();
   await togetherDoors();
   await graveyard();
+  await gravesOnField();
   await memBeside();
   await memDevice();
 }
@@ -1292,4 +1293,36 @@ async function memDevice() {
     if (!stt) problems.push(tag + ': STT-MRAM on a tier is not refused for wear in what moved most, named with its writes: ' + await dp.evaluate(() => JSON.stringify(window.__stack.diffs())));
     await dp.close();
   }
+}
+
+/* the graveyard on the field's own canvas, and Back from the graveyard won inside Your stack (#1235): on the field the five
+   graves stand on their recipes' plots, in the need each comes closest at, those drawn solid exactly the ones graveAt says
+   climb in the dial's year; then a lost machine's recipe (the Cell's, one gene changed) grown in the stack wins the
+   challenge there, with no Claim it. Desktop at night */
+async function gravesOnField() {
+  const { browser3d, base, problems } = S;
+  const tag = 'stack: the graves on the field', fp = await browser3d.newPage({ viewport: { width: 1280, height: 820 }, colorScheme: 'dark', reducedMotion: 'reduce' });
+  fp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+  await fp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-stack'); localStorage.removeItem('osl-lang'); } catch (e) { /* no storage */ } });
+  await fp.goto(base + 'index.html#/stack');
+  for (const y of [2026, 1990]) {
+    const ok = await fp.waitForFunction(y => { const v = window.__stack; if (!v || !v.graves) return false;
+      if (v.graves().year !== y) { v.graveYear(y); return false; }
+      if (v.view.level !== 'field') { if (!v.busy()) v.goField(); return false; } if (v.busy()) return false;
+      const A = v.A, M = v.graves().marks, want = A.GRAVES.map(k => { const r = A.graveAt(k, y), ns = Object.keys(r.now); return { id: k.id, up: r.climbs.length > 0, n: A.NEEDS.indexOf(ns.reduce((b, n) => (r.now[n] > r.now[b] ? n : b), ns[0])), ri: v.RIDX.get(A.keyOf(A.normal(k.g))) }; });
+      return M.length === 5 && want.every(w => M.some(m => m.id === w.id && m.up === w.up && m.n === w.n && m.ri === w.ri)) && (y !== 2026 || M.some(m => m.up)) && (y !== 1990 || !M.some(m => m.up)); }, y, { timeout: 40000, polling: 700 }).then(() => true, () => false);
+    if (!ok) problems.push(tag + ': in ' + y + ' the field does not draw the five graves on their plots, solid exactly where the engine says they climb: ' + await fp.evaluate(() => JSON.stringify(window.__stack && window.__stack.graves && window.__stack.graves())));
+  }
+  /* won inside the stack: the Cell's recipe with what it is told fixed in hardware, grown year by year (the engine's
+     suggestion each year), wins Back from the graveyard in the Do, and no Claim it is offered */
+  const G = '#stackv .skframe .sk-growd .sk-graves ';
+  const won = await fp.waitForFunction(G => { const v = window.__stack, A = v.A; if (v.busy()) return false;
+    if (v.view.level !== 'stack') { v.goStack(...v.mine()); return false; }
+    if (!document.querySelector(G)) { const d = document.querySelector('#stackv .skframe .modes3 [data-mode="do"]'); if (d) d.click(); return false; }
+    if (document.querySelector(G + '[data-sk-goal="archgrave"][data-won]')) return !document.querySelector(G + '[data-gclaim]');
+    const g = A.recipeOf('near/charge/fixed/few'), st = v.S.A;
+    if (A.keyOf(st.g) !== 'near/charge/fixed/few' || st.year >= 25) { if (st.year >= 25) { const b = document.querySelector('#stackv .sk-dock .sk-again'); if (b) b.click(); return false; } for (const k of A.GENES) if (v.S.A.g[k] !== g[k]) v.setGene(k, g[k]); return false; }
+    v.S.focus = A.suggest(st, 'archniche').dirs.slice(); v.grow(1); return false; }, G, { timeout: 60000, polling: 700 }).then(() => true, () => false);
+  if (!won) problems.push(tag + ': a lost machine\'s recipe, one gene changed and grown in your stack, does not win Back from the graveyard there without Claim it: ' + await fp.evaluate(() => JSON.stringify({ g: window.__stack.S.A.g, y: window.__stack.S.A.year })));
+  await fp.close();
 }

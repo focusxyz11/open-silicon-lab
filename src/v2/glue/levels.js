@@ -1,4 +1,4 @@
-/* The glue of the level view (#/level/<thing>/<level>/<part>, #876; docs/ONE-WORLD.md §4): loaded when the view first
+/* The glue of the level view (#/level/<thing>/<level>/<part>, #876; docs/SYSTEM.md §4): loaded when the view first
    opens, with the frame's words (the grid's are fid.grid.* in the atlas area) and its styles (src/styles/levelstrip.css,
    the strip's and the view's). It makes the view (src/v2/levels/view.js) over the stage, hides the other views while
    it shows, and hides it again when the address leaves it. An address that names no cell this view draws goes to the

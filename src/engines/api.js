@@ -646,7 +646,7 @@ export function proposePlacement({ job, code, place } = {}) {
   return { ok: true, job: p, cells: B.M.cells.length, grid: Placer.gridOf(B), clockPs: Math.round(period), yours: o(R.yours), proposed: o(R.proposed), place: R.place, better: R.better, how: t('api.place.how'), note: t('api.propose.take') };
 }
 
-/* ---- what if (#572, docs/ONE-WORLD.md §4): your stack carried from the atom to the mind (src/engines/path.js carry), and
+/* ---- what if (#572, docs/SYSTEM.md §4): your stack carried from the atom to the mind (src/engines/path.js carry), and
    the same carry with guesses it leans on assumed (GUESSES, each held to its range). Read-only: no tool submits a what-if,
    no record is built on one (src/engines/chiprecord.js) and the ledger refuses an entry that holds one ---- */
 const handsOut = h => (h ? Object.fromEntries(Object.entries(h).map(([k, v]) => [k, typeof v === 'number' && Number.isFinite(v) ? sig(v) : typeof v === 'boolean' ? v : null])) : null);

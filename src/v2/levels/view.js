@@ -1,4 +1,4 @@
-/* The level view (#876, #/level/<thing>/<level>/<part>, docs/ONE-WORLD.md §4): the cells of the grid no other view
+/* The level view (#876, #/level/<thing>/<level>/<part>, docs/SYSTEM.md §4): the cells of the grid no other view
    draws yet. For the transistor: Principle (an energy hill, no chip), Intuition's model and what you set there (a toy,
    larger than life, #1009), Exact (SkyWater's 130 nm kit, run ahead in ngspice) and Ensemble (a chip's worth of copies,
    the worst deciding). Intuition's other parts and Engineering live where they were (the dive's switch, Invent a

@@ -1,4 +1,4 @@
-// The stage is a material (#573, docs/ONE-WORLD.md §4; src/v2/material.js): as designed a drawn line, as made solid
+// The stage is a material (#573, docs/SYSTEM.md §4; src/v2/material.js): as designed a drawn line, as made solid
 // matter, in use lit and flowing, on one axis so along eases between them; plates turn from the bottom up, at once when
 // still. One helper for every view: no other module of the stack, the studio, the line's stations or the island sets a
 // stage's weights itself. And the ground (#574): grain for how sure, the model horizon where the engines stop; the mind's

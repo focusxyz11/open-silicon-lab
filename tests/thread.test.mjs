@@ -1,4 +1,4 @@
-/* The lab's ghost run (#577, docs/ONE-WORLD.md §5; src/data/thread.js): every link played on the lab's example through
+/* The lab's ghost run (#577, docs/SYSTEM.md §5; src/data/thread.js): every link played on the lab's example through
    the carry (src/engines/path.js) and the carry conditions (RISES in src/data/frame.js, read by whenOf in
    src/engines/frame.js). A link whose expectation or rising question the engines do not compute fails here, and so
    would a chain that drifted: the test also breaks links on purpose and checks it notices. */

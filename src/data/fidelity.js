@@ -26,6 +26,8 @@
      FRONTS   a front drawn beside a machine (src/v2/machines.js);
      GUESSES  figures a model leans on that no fact backs yet, each by its engine and where it is set: a guess until a
               fact in src/data/facts.json replaces it;
+     LINKS    every figure the carry hands from one rung to the next (src/engines/path.js), by rung.field, in a
+              guess's shape: its mark, its engine, its unit and the range it holds in (#1199);
      GRID     each level of a thing the level view draws (src/data/levels.js), by thing and level;
      EFFECTS  the architecture engine's fork options (src/engines/arch.js EFFECT, by gene.option) whose trait effects
               an engine computes; every other option's are a guess (arch.js effectFid).
@@ -168,6 +170,102 @@ export const GUESSES = {
      tiers pass. A parameter of the carry since #618 (path.js ASSUMES): from a tenth of today's guess to ten times it */
   'bond-rate': GUESS('tiers', 'BOND_RATE', [1e8, 1e10])
 };
+/* the links of the carry (#1199; #1187, decision 1: no new contract system, the rigor lives in the levels and the
+   marks): every figure one rung hands up to the next (src/data/path.js HANDS), by 'rung.field', in the shape a guess
+   takes: its mark (FIDS: the most it can be; a fork or a material of your own lowers the rung's own mark, never this),
+   the engine it comes from, its unit (HANDS's, kept one by tests/links.test.mjs) and the range it holds in, [least,
+   most]: where the model that computes it was built to hold. A figure carried outside it is still carried, never
+   clamped, and the carry says so (src/engines/path.js outsideOf, carry().outside): it is the model's extrapolation, no
+   longer its answer. A yes or no has no range (null). The gate and the rungs above are today's example scaled (path.js
+   T0, EG0): the gate's range is where that scaling is drawn to hold, and each rung above holds what its own counts make
+   of a gate inside it, rounded out to whole tenfolds, so the first figure flagged is where the model stopped holding */
+const LINK = (by, unit, range, f = 'idea') => ({ f, by, unit, range });
+const ALL = [0, 1], NONE = [0, 0];
+export const LINKS = {
+  /* the atom: the switch engine's materials (src/engines/switch.js MATERIALS, each with its source), from graphene's
+     missing gap to gallium nitride's 3.4 eV, and where it holds a material of your own (OWN_RANGE). A material makes a
+     bit and moves none, and nothing switches there yet: its moving and heat are nothing (path.js, an idea drawn) */
+  'atom.gap': LINK('switch', 'eV', [0, 3.4], 'figures'),
+  'atom.electrons': LINK('switch', 'cm2/Vs', [10, 1e5], 'figures'),
+  'atom.holes': LINK('switch', 'cm2/Vs', [1, 1e5], 'figures'),
+  'atom.traps': LINK('switch', 'per cm2 eV', [1e10, 1e13], 'figures'),
+  'atom.moving': LINK('path', 'share', NONE),
+  'atom.heat': LINK('path', 'W/cm2', NONE),
+  /* the switch: the switch engine's compact model, its spread and lowest clean voltage as made on your line. Its
+     voltages within the supply the stack can set (path.js V_RANGE, 0.15 to 1 V; a threshold at least about four
+     tenfolds of the steepest swing above nothing); its swing from the steepest measured (tfet-2d, 31 mV a tenfold) to
+     twice the 60 mV line; its spread from a careful print on a dry resist to a flat doped channel on a hurried line; its
+     on-current on the engine's own scale (today's fin about 900), from about a thousandth of the fin's, below which
+     tunnelling through a wide gap is the model's shape alone (its constant the lab's choice), to about ten times it,
+     where velocity saturation caps every channel */
+  'switch.vmin': LINK('switch', 'V', [0.15, 1], 'computed'),
+  'switch.vt': LINK('switch', 'V', [0.1, 1], 'computed'),
+  'switch.swing': LINK('switch', 'mV', [30, 120], 'computed'),
+  'switch.sigma': LINK('switch', 'mV', [5, 60], 'computed'),
+  'switch.ion': LINK('switch', 'x', [1, 1e4], 'computed'),
+  'switch.pair': LINK('switch', 'yes', null, 'computed'),
+  'switch.survives': LINK('switch', 'yes', null, 'computed'),
+  'switch.moving': LINK('path', 'share', NONE),
+  'switch.heat': LINK('path', 'W/cm2', NONE),
+  /* the gate: today's gate (15 ps and 1 fJ at 0.70 V) scaled by the switch's current and V². From a picosecond to ten
+     nanoseconds, about seven hundred times today's (slower, a gate deep below its threshold leaks more while it waits
+     than it spends switching, which the model never counts); from ten attojoules to a hundred times today's energy; a
+     chance of at most a half (a gate failing half the time is a coin); the library's switches (path.js LIB) and the
+     shapes' areas (a stacked pair half a fin gate's); its wire's share where the gate-wire guess holds; its heat at
+     full speed up to a million W a cm², about a hundred and fifty times today's (about 6,000) */
+  'gate.delay': LINK('path', 's', [1e-12, 1e-8]),
+  'gate.energy': LINK('path', 'J', [1e-17, 1e-13]),
+  'gate.fail': LINK('path', 'p', [0, 0.5]),
+  'gate.switches': LINK('path', 'n', [4, 6]),
+  'gate.area': LINK('path', 'x', [0.5, 1]),
+  'gate.moving': LINK('path', 'share', GUESSES['gate-wire'].range),
+  'gate.heat': LINK('path', 'W/cm2', [0, 1e6]),
+  /* the block: an ALU slice of about 16 to 210 gate delays and 120 to 750 gate energies (a tree or a ripple, a vote of
+     three); a register read of 8 to 14 delays; 3,000 to 14,000 gates (8 to 32 registers, a vote); shares and chances
+     whole */
+  'block.aluDelay': LINK('path', 's', [1e-11, 1e-5]),
+  'block.aluEnergy': LINK('path', 'J', [1e-15, 1e-10]),
+  'block.aluWrong': LINK('path', 'p', ALL),
+  'block.readDelay': LINK('path', 's', [1e-12, 1e-6]),
+  'block.readEnergy': LINK('path', 'J', [1e-15, 1e-10]),
+  'block.readWrong': LINK('path', 'p', ALL),
+  'block.wireShare': LINK('path', 'share', ALL),
+  'block.gates': LINK('path', 'n', [1e3, 3e4]),
+  'block.moving': LINK('path', 'share', ALL),
+  'block.heat': LINK('path', 'W/cm2', [0, 1e6]),
+  /* the chip: a tick of twelve to a few hundred gate delays; the cycles an instruction of its pipelines (path.js CPI);
+     an instruction's energy of its block's and control's, less as it is told another way; its die from a square
+     millimetre to a standard scanner's whole field, 26 by 33 mm (litho.js FIELD: one exposure prints no larger),
+     counted whole and priced by the Test station (chip.js), its cost within ten times the lab's example either way */
+  'chip.clock': LINK('path', 'Hz', [1e5, 1e11]),
+  'chip.cpi': LINK('path', 'n', [1, 1.25]),
+  'chip.energy': LINK('path', 'J', [1e-16, 1e-9]),
+  'chip.wrong': LINK('path', 'p', ALL),
+  'chip.gates': LINK('path', 'n', [1e3, 1e5]),
+  'chip.area': LINK('chip', 'cm2', [0.01, 8.58]),
+  'chip.yield': LINK('chip', 'share', ALL),
+  'chip.cost': LINK('chip', 'x', [0.1, 10]),
+  'chip.moving': LINK('path', 'share', ALL),
+  'chip.heat': LINK('path', 'W/cm2', [0, 1e6]),
+  /* the machine: its units of that chip at the chip's clock, waiting on memory, at the pace its package allows
+     (src/engines/tiers.js); its energy an instruction with memory and a fetch's, from the 45 nm table the carry reads
+     (paradigms.js E16) and the where gene's factors */
+  'machine.ips': LINK('path', 'per s', [1e3, 1e14]),
+  'machine.energy': LINK('path', 'J', [1e-14, 1e-8]),
+  'machine.power': LINK('path', 'W', [1e-11, 1e6]),
+  'machine.moveShare': LINK('path', 'share', ALL),
+  'machine.fetch': LINK('path', 'J', [1e-12, 1e-8]),
+  'machine.wrong': LINK('path', 'p', ALL),
+  'machine.moving': LINK('path', 'share', ALL),
+  'machine.heat': LINK('path', 'W/cm2', [0, 1e6]),
+  /* the mind: a small network's answers, a few hundred to a few thousand instructions each; right from a guess among
+     ten digits (a tenth) to always */
+  'mind.aps': LINK('path', 'per s', [0.1, 1e12]),
+  'mind.energy': LINK('path', 'J', [1e-12, 1e-4]),
+  'mind.right': LINK('path', 'share', [0.1, 1]),
+  'mind.moving': LINK('path', 'share', ALL),
+  'mind.heat': LINK('path', 'W/cm2', [0, 1e6])
+};
 /* a wanted poster's own guesses (#732, src/engines/poster.js): how it reads what the carry hands up as a need's trait.
    They are not the carry's (path.js ASSUMES takes none of them, so they are kept apart from GUESSES) but the poster's
    choices, each by the engine whose figure it stands in for and where it is set; a guess until a fact or an engine
@@ -303,7 +401,16 @@ export const FAB_WAY_GUESSES = {
   'fab-max-split': GUESS('fabway', 'MAX_SPLIT', [2, 8]),
   /* the fewest wafers a real line moves together (fabway.js REAL_LOT, 5): fewer runs only on a pilot line so far; from
      two to half a lot */
-  'fab-real-lot': GUESS('fabway', 'REAL_LOT', [2, 13])
+  'fab-real-lot': GUESS('fabway', 'REAL_LOT', [2, 13]),
+  /* the wafer (#1210, fab.js WAFERS): what a 200 mm wafer costs against a 300 mm one (0.55: from 0.4 to 0.8), and a
+     half-inch one (0.004: Minimal Fab claims a hundredth to a thousandth of a fab's cost, facts.json minimal-fab); a
+     half-inch line's share of a full lot's days a layer (0.07), its days of test (3), and its specks a cm² with no
+     cleanroom (0.3: today's line's three times, from about today's to ten times) */
+  'fab-w200-cost': GUESS('fab', 'WAFERS.w200.cost', [0.4, 0.8]),
+  'fab-half-cost': GUESS('fab', 'WAFERS.half.cost', [0.001, 0.02]),
+  'fab-half-keep': GUESS('fab', 'WAFERS.half.keep', [0.02, 0.3]),
+  'fab-half-test': GUESS('fab', 'WAFERS.half.test', [1, 14]),
+  'fab-half-specks': GUESS('fab', 'WAFERS.half.specks', [0.1, 1])
 };
 
 /* the vote engine's own guess (src/engines/vote.js voterCost): what a majority voter costs, in gate uses, grows with the
@@ -341,7 +448,17 @@ export const SPEC_GUESSES = {
   /* each neuron's gain off its design, a share rms (NEURON_GAIN, 5%) */
   'spec-neuron-gain': GUESS('speclevels', 'NEURON_GAIN', [0.01, 0.2]),
   /* a comparator's offset, in converter steps rms (CMP_OFFSET, 1): the spiking neurons' encoder and the array's readout */
-  'spec-cmp-offset': GUESS('speclevels', 'CMP_OFFSET', [0.25, 4])
+  'spec-cmp-offset': GUESS('speclevels', 'CMP_OFFSET', [0.25, 4]),
+  /* wear over years (#1237, speclevels.js WEAR): how far a part strays in one year, growing as the square root of the
+     years (a random walk); no fact here follows these parts for years. A memory cell's weight, a share rms after a
+     year (CELL_DRIFT, 1%): from a fifth of it to five times, a measured array's relaxation after programming
+     (facts.json leak2-neurram-relax) being the nearest figure, measured after programming, not years on */
+  'spec-cell-drift': GUESS('speclevels', 'CELL_DRIFT', [0.002, 0.05]),
+  /* a neuron's gain, a share rms after a year (NEURON_DRIFT, 1%): from a fifth of it to five times */
+  'spec-neuron-drift': GUESS('speclevels', 'NEURON_DRIFT', [0.002, 0.05]),
+  /* a comparator's offset, converter steps rms after a year (CMP_DRIFT, a quarter step): the neurons' encoder, the
+     array's readout and the core's converter; from a fifth of it to six times */
+  'spec-cmp-drift': GUESS('speclevels', 'CMP_DRIFT', [0.05, 1.5])
 };
 
 /* a fork's trait effects computed by an engine, by gene.option (src/engines/arch.js EFFECT, effectFid): the stacked
@@ -370,7 +487,7 @@ export const GRID = {
      core's: the lab's own ALU slice (design), lifted to checked by the ledger where a real tool agreed on it (Yosys, a
      reality entry; src/engines/reality.js markOf, never kept here), as a challenge's mark is: the spiking neurons
      and compute in memory have no real tool yet, an open step with no mark; Ensemble an idea drawn, however much it
-     runs: every copy's spread is a guess (SPEC_GUESSES, CIM_GUESSES) */
+     runs: every copy's spread, and its wear over years, is a guess (SPEC_GUESSES, CIM_GUESSES) */
   core: { principle: C('speclevels'), intuition: IDEA, engineering: C('spec'), exact: C('design'), ensemble: IDEA },
   snn: { principle: C('speclevels'), intuition: IDEA, engineering: C('spec'), ensemble: IDEA },
   cim: { principle: C('speclevels'), intuition: IDEA, engineering: C('spec'), ensemble: IDEA }

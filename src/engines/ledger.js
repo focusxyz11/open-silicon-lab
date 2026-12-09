@@ -82,7 +82,7 @@
    entries built on it) and W.on (an entry's or a part's id -> the entries that are evidence about it), read with builtOn
    and evidenceOn.
 
-   A what-if is never an entry (#572, docs/ONE-WORLD.md §4): an engine's answer with a guess assumed (src/engines/path.js
+   A what-if is never an entry (#572, docs/SYSTEM.md §4): an engine's answer with a guess assumed (src/engines/path.js
    carry(stack, { assume }), its result marked assumed) asks a question and keeps nothing. An entry that carries one,
    anywhere in it, is refused (assumed), so the field of attempts stays comparable.
 

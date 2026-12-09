@@ -1,4 +1,4 @@
-/* The main thread's seven turns (#850, docs/ONE-WORLD.md §5; src/data/turns.js, src/engines/turns.js): the table well
+/* The main thread's seven turns (#850, docs/SYSTEM.md §5; src/data/turns.js, src/engines/turns.js): the table well
    formed, every id it names real, and turnOf read from the state of a machine, turn by turn, with each refinement the
    data records checked against the engines. */
 import { test } from 'node:test';

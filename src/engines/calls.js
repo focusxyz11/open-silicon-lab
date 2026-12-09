@@ -1,4 +1,4 @@
-/* Predict, then reveal (#852, docs/ONE-WORLD.md §5): your call on what a change does to the energy of your stack, rung by
+/* Predict, then reveal (#852, docs/SYSTEM.md §5): your call on what a change does to the energy of your stack, rung by
    rung, set before the engine shows it, and what the engine says, side by side. The gap is the lesson: nothing is scored
    right or wrong, no points, no rank. Pure: ids and numbers, no DOM, no words. Written by Claude Opus 5.5 in the nightly
    build of 7 December 2026.

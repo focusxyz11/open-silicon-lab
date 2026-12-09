@@ -25,7 +25,7 @@ export const INSIDE = {
 };
 export { SHARED };
 
-/* above the zoom, not a size: mind (docs/SYSTEM.md §1) */
+/* above the zoom, not a size: mind (docs/SYSTEM.md §6) */
 export const ABOVE = { datacentre: [{ world: 'datacentre', depth: 'mind' }] };
 export const levelsOf = place => (ABOVE[place] || []).concat(INSIDE[place] || []);
 export const aboveOf = depth => Object.keys(ABOVE).find(p => ABOVE[p].some(l => l.depth === depth)) || null;

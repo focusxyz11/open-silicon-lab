@@ -1,4 +1,4 @@
-/* What moved most (#576, docs/ONE-WORLD.md §5): after a dial is let go, the two figures of your stack that moved most,
+/* What moved most (#576, docs/SYSTEM.md §5): after a dial is let go, the two figures of your stack that moved most,
    each beside its rung, for a few seconds, then they fade (still: they show and go without fading). The engine compares
    the two carries (src/engines/path.js movedMost, stillOf); this file only words them and places them. A large rise
    reads as times (×281), a fall as a percentage, a chance in its own words (1 in 10⁵, was never); a figure that a

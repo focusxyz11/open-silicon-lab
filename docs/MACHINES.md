@@ -240,9 +240,15 @@ recipe into your stack (*Carry it into your stack* sets its genes through the vi
 first year), change at most one gene to something new (never back to today's choice), and grow it until it beats today's
 computer at one need within 25 years, nobody having built it and two genes from today's. The goal is archniche's
 (`goalOf`) plus *from a lost machine* (`nearGrave` in `graves.js`): no new table, so no season moves. Which grave, which
-gene and where to spend the years are yours; the engine judges. It is won at its door (the stack's Do offers *Claim it*
-once met); the attempt is kept in the ledger like any other and credited there when it beats your best or the field's.
-On the field's own map the graves are not drawn yet (that canvas is `src/v2/stack/view.js`'s; a follow-up).
+gene and where to spend the years are yours; the engine judges. Met in your stack it is won there at once, like the other
+two (`goals()` in `src/v2/stack/view.js` reads `graves.js goalOf`, #1235), and at its door as before; *Claim it* stays only
+for a stack kept in this browser that met it before and has not grown since. The attempt is kept in the ledger like any
+other and credited there when it beats your best or the field's. On the field's own canvas (#1235) each grave is a
+headstone standing on its recipe's plot, in the need it comes closest at in the dial's year (`fieldMarks` and `drawMark`
+in `graves.js`, drawn by `drawGround` in `view.js`): hollow below today's computer, solid where `graveAt` says it climbs,
+its outline dotted where the cause is a guess, a bar across where its four choices are today's. On today's computer's band
+and on your own plot the graves stand beside the plot, not on it (the Lisp machine and Itanium share today's plot). The
+plot's line under the pointer, and the keyboard's mirror, say each grave's verdict that year.
 
 Agents propose forks on the open port (#823): a fork is an attempt too, a `try` entry with `arch` and `forkOf` naming a kept
 attempt of the season. Its history is the parent's up to a year (the same start and stones, every year's focus before it,

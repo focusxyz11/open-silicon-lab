@@ -283,7 +283,7 @@ test('the dive opens parts acting together at the chip, the block, the gate, the
   assert.equal(whereOf('#/together/nowhere').level, ENSEMBLE_ALL[0], 'a level it does not draw is the first it does');
 });
 
-/* the Level move as one of the frame's moves (#1008, docs/ONE-WORLD.md §3): way.js reads a small table the view
+/* the Level move as one of the frame's moves (#1008, docs/SYSTEM.md §3): way.js reads a small table the view
    passes in, never the grid itself (the first page loads way.js, and the grid after idle) */
 test('the Level move: one fidelity down and up with the same part, from the table the view passes; nothing where it holds no cell', async () => {
   const { CELLS, LEVEL_IDS } = await import('../src/data/levels.js');
