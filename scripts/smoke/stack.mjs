@@ -398,6 +398,7 @@ export default async function run() {
   await callFirst();
   await levelStrip();
   await togetherDoors();
+  await graveyard();
 }
 
 /* hold means carry (#579): from the first page's last block, holding its picture carries the square into your stack with
@@ -1169,4 +1170,43 @@ async function togetherDoors() {
       .catch(() => problems.push(tag + ': the line that many chips share the work ' + (shows ? 'does not show' : 'shows') + ' on the time lens when the machine\'s step is ' + (shows ? 'shorter' : 'not shorter') + ' than the chip\'s'));
   }
   await tp.close();
+}
+
+/* the graveyard of machines (#1159, src/v2/stack/graves.js): in the stack's Do, under Grow an architecture, five machines
+   that lost judged again by the engine in a year chosen on a dial of three; what climbs above today's computer is the
+   engine's (arch.js graveAt), drawn as solid marks on a desktop and as rows on a phone; a grave opened says what killed
+   it, and carrying it sets your stack to its recipe from its first year. Desktop at night, phone by day */
+async function graveyard() {
+  const { browser3d, base, problems } = S;
+  for (const [w, h, scheme] of [[1280, 820, 'dark'], [390, 844, 'light']]) {
+    const tag = 'stack graveyard ' + w, gp = await browser3d.newPage({ viewport: { width: w, height: h }, colorScheme: scheme, reducedMotion: 'reduce' });
+    gp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await gp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-stack'); localStorage.removeItem('osl-lang'); } catch (e) { /* no storage */ } });
+    await gp.goto(base + 'index.html#/stack');
+    const G = '#stackv .skframe .sk-growd .sk-graves ';
+    const open = await gp.waitForFunction(G => { const v = window.__stack; if (!v || v.busy() || v.view.level !== 'stack') return false;
+      if (!document.querySelector(G)) { const d = document.querySelector('#stackv .skframe .modes3 [data-mode="do"]'); if (d) d.click(); return false; }
+      return document.querySelectorAll(G + '[data-gy]').length === 3 && !!document.querySelector(G + '[data-sk-goal="archgrave"] [data-argoal="grave"]') && document.querySelectorAll(G + '[data-ggr]').length === 5; }, G, { timeout: 60000, polling: 1000 }).then(() => true, () => false);
+    if (!open) { problems.push(tag + ': the stack\'s Do does not hold the graveyard: its goal, a dial of three years and five graves'); await gp.close(); continue; }
+    /* what climbs in each year is the engine's: the marks (or rows) drawn solid are the graves graveAt says climb */
+    for (const y of [2026, 1990]) {
+      await gp.waitForFunction(([G, y]) => { const box = document.querySelector(G.trim()); if (+box.dataset.gyear !== y) { document.querySelector(G + '[data-gy="' + y + '"]').click(); return false; }
+        const A = window.__stack.A, want = A.GRAVES.filter(k => A.graveAt(k, y).climbs.length).map(k => k.id).sort();
+        const drawn = [...document.querySelectorAll(G + '[data-ggr]')].filter(el => el.matches('.up') || !!el.querySelector('.gm.up')).map(el => el.dataset.ggr).sort();
+        return JSON.stringify(drawn) === JSON.stringify(want) && (y !== 2026 || want.length > 0); }, [G, y], { timeout: 30000, polling: 1000 })
+        .catch(() => problems.push(tag + ': the graves drawn climbing in ' + y + ' are not the ones the engine computes'));
+    }
+    /* a grave that climbs in 2026, opened: what killed it, and the way to carry it; carried, your stack takes its recipe */
+    await gp.waitForFunction(G => { const box = document.querySelector(G.trim()); if (+box.dataset.gyear !== 2026) { document.querySelector(G + '[data-gy="2026"]').click(); return false; }
+      const A = window.__stack.A, id = A.GRAVES.find(k => A.graveAt(k, 2026).climbs.length).id, o = document.querySelector(G + '[data-gopen]');
+      if (!o || o.dataset.gopen !== id) { document.querySelector(G + '[data-ggr="' + id + '"]').dispatchEvent(new MouseEvent('click', { bubbles: true })); return false; }
+      return !!o.querySelector('.sk-gcause') && o.querySelector('.sk-gcause').textContent.length > 30 && !!o.querySelector('[data-gcarry="' + id + '"]'); }, G, { timeout: 30000, polling: 1000 })
+      .catch(() => problems.push(tag + ': a grave opened does not say what killed it and offer to carry it into your stack'));
+    await gp.waitForFunction(G => { const v = window.__stack, A = v.A, o = document.querySelector(G + '[data-gopen]'), id = o ? o.dataset.gopen : null, gr = id && A.GRAVES.find(k => k.id === id);
+      if (!gr) return false; if (A.keyOf(v.S.g) === A.keyOf(A.normal(gr.g))) return v.S.A.year === 0;
+      const b = document.querySelector(G + '[data-gcarry]'); if (b && !v.busy()) b.click(); return false; }, G, { timeout: 30000, polling: 1000 })
+      .catch(() => problems.push(tag + ': carrying a grave does not set your stack to its recipe from its first year'));
+    if (await gp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) problems.push(tag + ': the graveyard scrolls sideways');
+    await gp.close();
+  }
 }

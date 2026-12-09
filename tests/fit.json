@@ -423,5 +423,11 @@
  "lgt.mesh.fig.in": 9,
  "lgt.mesh.fig.out": 17,
  "evolve.depth.now": 8,
- "evolve.ui.depthOff": 5
+ "evolve.ui.depthOff": 5,
+ "ar.grave.lisp.short": 9,
+ "ar.grave.dataflow.short": 9,
+ "ar.grave.cm.short": 9,
+ "ar.grave.itanium.short": 9,
+ "ar.grave.cell.short": 9,
+ "ar.grave.alive": 9
 }
