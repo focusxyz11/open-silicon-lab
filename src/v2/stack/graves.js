@@ -77,7 +77,7 @@ function frontHtml(J, year, sel, mine) {
   const cw = (W - L0 - R0) / J.length, cx = i => L0 + cw * (i + 0.5);
   let g = '';
   for (const v of [0.1, 0.3, 1, 3]) g += '<line class="gl" x1="' + L0 + '" x2="' + (W - R0) + '" y1="' + f1(Y(v)) + '" y2="' + f1(Y(v)) + '"/><text class="ax" x="' + (L0 - 4) + '" y="' + f1(Y(v) + 3) + '" text-anchor="end">×' + fmtNum(v) + '</text>';
-  g += '<line class="today" x1="' + L0 + '" x2="' + (W - R0) + '" y1="' + f1(Y(1)) + '" y2="' + f1(Y(1)) + '"/><text class="tl" x="' + (W - R0) + '" y="' + f1(Y(1) - 4) + '" text-anchor="end">' + esc(t('ar.race.today')) + '</text>';
+  g += '<line class="today" x1="' + L0 + '" x2="' + (W - R0) + '" y1="' + f1(Y(1)) + '" y2="' + f1(Y(1)) + '"/><text class="tl" x="' + (W - R0) + '" y="' + f1(Y(1) - 10) + '" text-anchor="end">' + esc(t('ar.race.today')) + '</text>';
   J.forEach((j, i) => {
     const c = cx(i), on = j.id === sel, base = H - B0 + 4, guess = j.gr.cause.kind !== 'sourced', up = j.climbs.length > 0;
     const label = t('ar.grave.' + j.id + '.name') + ': ' + verdict(j, year);
