@@ -222,6 +222,21 @@ today's computer, the core, as the bar:
   in proportion. A machine beats today when its F1 on both variants (B tuned again) is within 0.1 of the core's and
   its energy, work and input together, is lower; on this stream both do. You set the stream read: A, B with A's
   settings, B tuned again. *Computed* (spec).
+  It opens with its **challenge** (#1237, `speclevels.js challengeOf`), before any explanation: *one setting for both
+  kinds of event, short and slow: miss none, raise few false alarms, and spend less than today's core.* You set your
+  machine from its own grid (the core also its converter's bits, three to eight); the harness runs that one setting
+  on both streams, each scored on its second half, and passes it when it finds every event (recall 1) with F1 at least
+  0.9 on A and on B, for less energy than the core as the harness tuned it (by a twentieth at least: Engineering is
+  right in ratio, not in the last digit). Your setting is your machine's row of the scorecard, against the other two
+  as the harness tuned them. Each machine starts short, for its own reason: the core catches both but costs its own
+  37 nJ (fewer bits are its way down), the spiking neurons miss some events, and the array tuned on short events
+  finds only 60% of the slow ones. No setting wins both streams (the cheapest that catches A is not the cheapest that
+  catches B, for all three: `winnerOf`, tested), and among the settings that pass a cheaper one answers later (the
+  core: 17.6 nJ in 5.3 ticks to 22.1 nJ in 4.2; the neurons: 3.83 nJ in 4.3 ticks or 3.89 in 4.2; the array: 0.44 nJ
+  in 6.3 ticks or 0.52 in 3.9). Which trade to keep is the person's, so your best is kept as a front: a passing try is
+  credited, "a new best", when nothing you tried before beats it on both energy and delay (`frontOf`, `credited`; kept
+  for the visit, as the transistor's challenges keep theirs). The climb's verdict stays the harness's own tuning: a
+  dial's position never counts (#668). Crediting the climb on the ledger is #1236.
 - **Exact** (*Does a real tool agree?*): only the core has one. Its ALU slice, the arithmetic every instruction goes
   through, was proved equal to its truth table by Yosys (the ledger's reality entry `2026-12-01-reality-alu`: 15
   cells against the lab's 22); the view reads the verdict from the ledger, and the mark is lifted to *Checked* by it
@@ -231,13 +246,23 @@ today's computer, the core, as the bar:
 - **Ensemble** (*Does it survive a chip's worth of copies?*): 24 seeded copies of each machine, each off its design by
   the spreads of `SPEC_GUESSES` and `CIM_GUESSES` (the core's converter: offset 1 step and gain 1%; the neurons: gain
   5%, comparators 1 step; the array: its cells 2%, comparators 1 step), run with the settings tuned on the lab's own
-  chip, as a chip would ship. It passes when nine copies in ten keep F1 at 0.9. At the guesses' own spread all three
-  pass; you set the spread from half to four times, and at four times the array keeps 11 of 24, the neurons 15, the
-  core all. Wear over years is not drawn yet. *Idea drawn*.
+  chip, as a chip would ship. It passes when nine copies in ten keep F1 at 0.9. As made, at the guesses' own spread,
+  all three pass; you set the spread from half to four times, and at four times the array keeps 11 of 24, the neurons
+  15, the core all.
+  **Over years** (#1237): each copy's parts stray further as they age, as the square root of the years (a random walk,
+  each copy's wear drawn from a stream of its own, so year 0 is the copies as made), by the wear guesses of
+  `SPEC_GUESSES` (`speclevels.js WEAR`): a memory cell's weight 1% a year (`spec-cell-drift`), a neuron's gain 1%
+  (`spec-neuron-drift`), a comparator's offset a quarter step (`spec-cmp-drift`: the neurons' encoder, the array's
+  readout, the core's converter), each with its range; the spread dial multiplies them too. The core's program does
+  not wear (its logic slows with age, but it uses at most 17 of its 64 cycles a tick), and its converter's drifting offset
+  cancels in its two averages: all 24 copies keep the bar at twenty years. The verdict is taken at ten years: the
+  array keeps 22 of 24 and passes; the spiking neurons keep 20 of 24 and fall under the bar, at these guesses (they
+  stood at 23 as made). You pick the year (as made, 1, 2, 5, 10, 20); *Mechanism* draws each copy's F1 year by year,
+  *Model* the share kept against the bar, on a square-root scale of years. *Idea drawn*.
 
 How high each machine climbed: the core all five; the spiking neurons and compute in memory to Engineering, Exact open.
-Still to come: crediting each climb on the ledger, as Invent a transistor's is; a real tool for the other two (a
-neuromorphic simulator, an analog circuit simulator); wear over years at Ensemble.
+Still to come: crediting each climb on the ledger, as Invent a transistor's is (#1236); a real tool for the other two
+(a neuromorphic simulator, an analog circuit simulator); a fact for any of the wear guesses.
 
 ## Later tasks
 

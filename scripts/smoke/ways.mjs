@@ -320,12 +320,12 @@ export default async function run() {
   S.at = 'ways machines'; { const tag = 'ways machines', mp = await browser.newPage({ viewport: { width: 1280, height: 820 } });
     mp.on('pageerror', e => problems.push(tag + ': ' + e.message));
     await mp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } });
-    await mp.goto(base + 'index.html#/level/cim/engineering/model');
+    await mp.goto(base + 'index.html#/level/cim/engineering/looks');
     await mp.waitForFunction(() => { const v = document.getElementById('lvm'); return !!v && !v.hidden && !!v.querySelector('.lvstrip .lvon[data-lv="engineering"]') && v.querySelectorAll('.lvfig svg rect.lvm-on').length === 4 && !!v.querySelector('.lvside .fid') && !!v.querySelector('.lvclimb li.yes'); }, null, { timeout: 90000, polling: 1000 })
-      .catch(() => problems.push(tag + ': #/level/cim/engineering/model does not show the scorecard with the array lit, its strip, its mark and its climb'));
+      .catch(() => problems.push(tag + ': #/level/cim/engineering/looks does not show the scorecard with the array lit, its strip, its mark and its climb'));
     await mp.waitForFunction(() => { const a = document.querySelector('#lvm:not([hidden]) .lvstrip a[data-lv="ensemble"]'); if (a && !/\/ensemble\//.test(location.hash)) a.click();
-      return location.hash === '#/level/cim/ensemble/model' && document.querySelectorAll('#lvm:not([hidden]) .lvfig rect.lvchip').length === 24; }, null, { timeout: 60000, polling: 2000 })
-      .catch(() => problems.push(tag + ': the strip does not move the array to Ensemble holding the model, or Ensemble draws no copies'));
+      return location.hash === '#/level/cim/ensemble/looks' && document.querySelectorAll('#lvm:not([hidden]) .lvfig rect.lvchip').length === 24; }, null, { timeout: 60000, polling: 2000 })
+      .catch(() => problems.push(tag + ': the strip does not move the array to Ensemble holding the looks, or Ensemble draws no copies'));
     await mp.evaluate(() => { location.hash = '#/level/snn/principle/looks'; });
     await mp.waitForFunction(() => { if (location.hash !== '#/level/snn/principle/looks') location.hash = '#/level/snn/principle/looks';
       const v = document.getElementById('lvm'); return !!v && !v.hidden && !!v.querySelector('.lvstrip .lvopen[data-lv="exact"]') && !v.querySelector('.lvstrip a[data-lv="exact"]') && !!v.querySelector('.lvfig .lvcurve.on'); }, null, { timeout: 60000, polling: 1500 })
@@ -335,4 +335,24 @@ export default async function run() {
       const v = document.getElementById('lvm'); return !!v && !v.hidden && v.querySelectorAll('.lvfig rect.lvm-on').length > 0 && !!v.querySelector('.lvside .fid[data-fid="checked"]'); }, null, { timeout: 60000, polling: 1500 })
       .catch(() => problems.push(tag + ': the core\'s Exact does not draw Yosys\'s cells, or its mark is not lifted to Checked by the ledger'));
     await mp.close(); }
+
+  /* the machines' challenge and their wear (#1237): Engineering opens with the challenge, the array tuned on short events
+     missing slow ones; setting it by the box's chips, the harness's verdict turns and the try is kept as your best;
+     Ensemble's model draws the share of copies kept year by year */
+  S.at = 'ways machines challenge'; { const tag = 'ways machines challenge', cp = await browser.newPage({ viewport: { width: 1280, height: 820 } });
+    cp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await cp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } });
+    await cp.goto(base + 'index.html#/level/cim/engineering/looks');
+    await cp.waitForFunction(() => { const c = document.querySelector('#lvm:not([hidden]) .lvside .lvch[data-lvch]'); return !!c && c.dataset.lvch === 'miss' && c.querySelectorAll('button[data-lvk="ch"]').length >= 12; }, null, { timeout: 90000, polling: 1000 })
+      .catch(() => problems.push(tag + ': the array\'s Engineering does not open with its challenge, or its start is not shown missing the slow events'));
+    /* two cells on each side, four ticks apart, threshold 24: caught, for less than the core */
+    await cp.waitForFunction(() => { const c = document.querySelector('#lvm:not([hidden]) .lvch[data-lvch]'); if (!c) return false;
+      for (const [k, v] of [['n', '2'], ['g', '4'], ['th', '24']]) { const b = c.querySelector('button[data-lvk="ch"][data-lvc="' + k + '"][data-lvo="' + v + '"]'); if (b && b.getAttribute('aria-pressed') !== 'true') { b.click(); return false; } }
+      const d = document.querySelector('#lvm .lvch[data-lvch]'); return d.dataset.lvch === 'yes' && !!d.querySelector('.lvm-best span') && document.querySelectorAll('#lvm .lvfig rect.lvm-on').length === 4; }, null, { timeout: 60000, polling: 1500 })
+      .catch(() => problems.push(tag + ': setting the array in the challenge\'s box does not turn the harness\'s verdict, keep the try as your best, or light your row of the scorecard'));
+    await cp.evaluate(() => { location.hash = '#/level/cim/ensemble/model'; });
+    await cp.waitForFunction(() => { if (location.hash !== '#/level/cim/ensemble/model') location.hash = '#/level/cim/ensemble/model';
+      const v = document.getElementById('lvm'); return !!v && !v.hidden && !!v.querySelector('.lvfig path.lvm-kept') && v.querySelectorAll('.lvside button[data-lvk="years"]').length === 6; }, null, { timeout: 60000, polling: 1500 })
+      .catch(() => problems.push(tag + ': the array\'s Ensemble does not draw the copies kept year by year, or its years to pick'));
+    await cp.close(); }
 }

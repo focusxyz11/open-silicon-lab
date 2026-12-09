@@ -12,15 +12,21 @@
                core's two averages, the spikes and the neurons that fire, the column's current against its threshold);
                every number rough, marked ~, never fed to another level (traceOf). You set which event.
    Engineering the head-to-head: the spec harness, the same run for all three (src/engines/spec.js compare), as a
-               scorecard, yours lit and the core marked as today's bar. You set the variant read: A, B with A's
-               settings, B tuned again.
+               scorecard, yours lit and the core marked as today's bar. It opens with its challenge (#1237,
+               speclevels.js challengeOf): one setting of your machine's own grid (the core's also its converter's
+               bits) for both kinds of event, judged by the harness on both streams; your best kept as a front of
+               energy against delay, since no setting wins both and a cheaper one answers later. Your setting is
+               your machine's row of the scorecard; the other two stand as the harness tuned them. You set your
+               machine and the stream read: A, B with A's settings, B tuned again (the others').
    Exact       the core only: its ALU slice, the arithmetic every instruction goes through, as Yosys checked it (a
                reality entry of the ledger, src/engines/reality.js exactOf), the lab's cells beside the tool's. The
                spiking neurons and compute in memory have no real tool yet: their Exact is open in the strip and the
                climb, the frontier, never filled with a guess.
    Ensemble    a chip's worth of copies, each off its design by the marked guesses' spreads (SPEC_GUESSES,
                CIM_GUESSES), run with the settings tuned on the lab's own chip; how many keep F1 at the bar
-               (ensembleOf). You set the spread, a guess, from half to four times.
+               (ensembleOf), and over years as their parts wear (wearOf, the wear guesses): each copy's F1 year by
+               year, and the share kept against the bar, the verdict taken at ten years. You set the year and the
+               spread, a guess, from half to four times (the wear's too).
    Engines compute, this only draws. createMachines(el, o) -> { show(thing, level, part), hide() }. */
 import { esc } from '../../core/esc.js';
 import { t, fmtNum } from '../../core/i18n.js';
@@ -123,21 +129,24 @@ const INT = (m, S) => { const T = SL.traceOf(m, S.k); return svg(IN_DRAW[m](T) +
 /* ================= Engineering: the head-to-head ================= */
 const VARIANTS = ['A', 'B0', 'B1'];
 const runOf = (r, o, v) => (v === 'A' ? r[o].A : v === 'B0' ? r[o].B.before : r[o].B.after);
+/* a machine's row of the scorecard: yours from your setting (the challenge's run), the others as the harness tuned them */
+const sumOf = M => ({ f1: M.f1.v, delay: M.latency.v, energy: SL.totalEnergy(M) / 1000, footprint: M.footprint.v, precision: M.precision.v, recall: M.recall.v, io: M.ioShare.v });
 const ROWS = [
-  { k: 'f1', v: M => M.f1.v, f: v => n(v, 2), up: true },
-  { k: 'latency', v: M => M.latency.v, f: v => n(v, 1) },
-  { k: 'energy', v: M => SL.totalEnergy(M) / 1000, f: v => sig(v, 2) + ' nJ' },
-  { k: 'footprint', v: M => M.footprint.v, f: v => n(v) + ' B' }
+  { k: 'f1', v: s => s.f1, f: v => n(v, 2), up: true },
+  { k: 'latency', v: s => s.delay, f: v => n(v, 1) },
+  { k: 'energy', v: s => s.energy, f: v => sig(v, 2) + ' nJ' },
+  { k: 'footprint', v: s => s.footprint, f: v => n(v) + ' B' }
 ];
-function engChart(m, S) {
-  const r = SL.engineering(); let g = '';
+function engChart(m, S, C) {
+  const r = SL.engineering(), mine = S.variant === 'A' ? C.A : C.B; let g = '';
+  const rows = SL.MACHINES.map(o => (o === m ? mine : sumOf(runOf(r, o, S.variant).metrics)));
   ROWS.forEach((R, i) => {
-    const y0 = 44 + i * 104, vals = SL.MACHINES.map(o => R.v(runOf(r, o, S.variant).metrics)), max = Math.max(...vals);
+    const y0 = 44 + i * 104, vals = rows.map(R.v), max = Math.max(...vals);
     /* in proportion, never on a log scale: Engineering's numbers are right in ratio */
     const W = v => 440 * v / (max || 1);
     g += tx(30, y0 + 14, t('fid.grid.m.en.row.' + R.k), 'lvl');
     SL.MACHINES.forEach((o, j) => { const y = y0 + 24 + j * 24, me = o === m, w = Math.max(2, W(vals[j]));
-      g += tx(200, y + 15, short(o) + (o === SL.TODAY ? ' · ' + t('fid.grid.m.today') : ''), me ? 'lvl acc' : 'lvl mut', END) + '<rect x="212" y="' + y + '" width="' + w.toFixed(1) + '" height="18" rx="3" class="' + (me ? 'lvm-on' : o === SL.TODAY ? 'lvm-today' : 'lvm-off') + '"/>' +
+      g += tx(200, y + 15, short(o) + (me ? ' · ' + t('fid.grid.m.ch.yours') : o === SL.TODAY ? ' · ' + t('fid.grid.m.today') : ''), me ? 'lvl acc' : 'lvl mut', END) + '<rect x="212" y="' + y + '" width="' + w.toFixed(1) + '" height="18" rx="3" class="' + (me ? 'lvm-on' : o === SL.TODAY ? 'lvm-today' : 'lvm-off') + '"/>' +
         tx(220 + w, y + 15, R.f(vals[j]), 'lvl mono'); });
   });
   return svg(tx(30, 20, t('fid.grid.m.en.v.' + S.variant), 'lvl mut') + g, t('fid.grid.m.en.alt'));
@@ -163,21 +172,66 @@ function ensChart(m, E) {
   for (const f of [0, 0.5, 1]) g += tx(X(f), 324, n(f, 1), 'lvl mono', MID);
   E.chips.forEach((c, i) => { g += '<circle cx="' + X(c.f1).toFixed(1) + '' + '" cy="' + (280 - (i % 12) * 17) + '" r="6" class="' + (c.ok ? 'lvm-okdot' : 'lvm-baddot') + '"/>'; });
   g += tx(x1, 350, t('fid.grid.m.ens.axf'), 'lvl', END);
-  return svg(g + tx(60, 400, t('fid.grid.m.ens.kept', { ok: E.ok, of: E.chips.length }), 'lvl big') + tx(60, 432, t('fid.grid.m.ens.guess'), 'lvl mut'), t('fid.grid.m.ens.alt'));
+  return svg(g + tx(60, 400, t('fid.grid.m.ens.kept', { ok: E.ok, of: E.chips.length, when: yearsOf(E.years) }), 'lvl big') + tx(60, 432, t('fid.grid.m.ens.guess'), 'lvl mut'), t('fid.grid.m.ens.alt'));
+}
+const yearsOf = y => (y ? t('fid.grid.m.ens.after', { n: y }) : t('fid.grid.m.ens.made'));
+/* the years on a square-root scale, as the wear grows: a part that strays as a random walk draws a straight line */
+const YR = { x0: 90, x1: 620, y0: 380, y1: 60 };
+const yrX = y => YR.x0 + (YR.x1 - YR.x0) * Math.sqrt(y / SL.YEARS[SL.YEARS.length - 1]);
+function yrAxes(Wr, S) {
+  let g = line(YR.x0, YR.y0, YR.x1, YR.y0, 'lvink') + line(YR.x0, YR.y0, YR.x0, YR.y1, 'lvink');
+  for (const y of Wr.years) g += tx(yrX(y), YR.y0 + 22, n(y), 'lvl mono', MID);
+  g += line(yrX(SL.ENSEMBLE_YEARS), YR.y0, yrX(SL.ENSEMBLE_YEARS), YR.y1 - 10, 'lvdim') + tx(yrX(SL.ENSEMBLE_YEARS) + 6, YR.y1 - 14, t('fid.grid.m.ens.term', { n: SL.ENSEMBLE_YEARS }), 'lvl mut');
+  return g + '<circle cx="' + yrX(S.years).toFixed(1) + '" cy="' + YR.y0 + '" r="6" class="lvdot"/>' + tx(YR.x1, YR.y0 + 46, t('fid.grid.m.ens.axy'), 'lvl', END);
+}
+/* each copy's F1 as the years pass, a line each: warm where it falls under the bar */
+function wearChart(Wr, S) {
+  /* from a tenth under the worst copy (half at most) to a perfect F1: the copies' lines kept apart */
+  const lo = Math.min(0.5, Math.floor(Math.min(...Wr.at.map(E => E.worst)) * 10) / 10), Y = f => YR.y0 - (YR.y0 - YR.y1) * (Math.max(lo, f) - lo) / (1 - lo); let g = yrAxes(Wr, S);
+  for (const f of [lo, (lo + 1) / 2, 1]) g += line(YR.x0, Y(f), YR.x1, Y(f), 'lvgrid') + tx(YR.x0 - 8, Y(f) + 5, n(f, 2), 'lvl mono', END);
+  g += line(YR.x0, Y(SL.BAR_F1), YR.x1, Y(SL.BAR_F1), 'lvgood dash') + tx(YR.x1 + 10, Y(SL.BAR_F1) + 5, t('fid.grid.m.ens.bar', { f: n(SL.BAR_F1, 1) }), 'lvl good');
+  Wr.fails.forEach((fail, i) => { g += path(Wr.at.map((E, j) => [yrX(Wr.years[j]), Y(E.chips[i].f1)]), 'lvwear lvm-copy' + (fail !== null ? ' worn' : '')); });
+  return svg(g + tx(YR.x0 + 8, YR.y1 - 14, t('fid.grid.m.ens.axf1'), 'lvl') + tx(YR.x0 + 8, 446, t('fid.grid.m.ens.guess'), 'lvl mut'), t('fid.grid.m.ens.wearAlt'));
+}
+/* the share of copies at the bar, year by year, against the bar of nine in ten */
+function keptChart(Wr, S) {
+  const Y = a => YR.y0 - (YR.y0 - YR.y1) * a; let g = yrAxes(Wr, S);
+  for (const a of [0, 0.5, 1]) g += line(YR.x0, Y(a), YR.x1, Y(a), 'lvgrid') + tx(YR.x0 - 8, Y(a) + 5, n(a * 100) + '%', 'lvl mono', END);
+  g += line(YR.x0, Y(SL.BAR_SHARE), YR.x1, Y(SL.BAR_SHARE), 'lvgood dash') + tx(YR.x1 + 10, Y(SL.BAR_SHARE) + 5, t('fid.grid.m.ens.barShare', { n: n(SL.BAR_SHARE * 10) }), 'lvl good');
+  g += path(Wr.at.map((E, j) => [yrX(Wr.years[j]), Y(E.share)]), 'lvm-kept');
+  Wr.at.forEach((E, j) => { g += '<circle cx="' + yrX(Wr.years[j]).toFixed(1) + '" cy="' + Y(E.share).toFixed(1) + '" r="5" class="' + (E.passes ? 'lvm-okdot' : 'lvm-baddot') + '"/>'; });
+  return svg(g + tx(YR.x0 + 8, YR.y1 - 14, t('fid.grid.m.ens.axk'), 'lvl') + tx(YR.x0 + 8, 446, t('fid.grid.m.ens.guess'), 'lvl mut'), t('fid.grid.m.ens.keptAlt'));
 }
 
 /* ================= the view ================= */
-const START = { a: SL.PRINCIPLE_START.a, bits: SL.PRINCIPLE_START.bits, k: 2, variant: 'A', spread: 1 };
+const START = { a: SL.PRINCIPLE_START.a, bits: SL.PRINCIPLE_START.bits, k: 2, variant: 'A', spread: 1, years: SL.ENSEMBLE_YEARS };
 const DIALS = {
   principle: [['a', 0, 1, 0.01], ['bits', 1, 12, 1]],
   intuition: [['k', 0, 14, 1]],
   engineering: [['variant']],
   exact: [],
-  ensemble: [['spread', SL.SPREAD_RANGE[0], SL.SPREAD_RANGE[1], 0.25]]
+  ensemble: [['years'], ['spread', SL.SPREAD_RANGE[0], SL.SPREAD_RANGE[1], 0.25]]
 };
+/* a setting of the challenge as its words name it: the core's averages are 2^k ticks long */
+const chVal = (m, k, v) => (m === 'core' && (k === 'kf' || k === 'kb') ? n(2 ** v) : k === 'leak' ? n(v, 2) : n(v));
+const sameP = (a, b) => Object.keys(a).every(k => a[k] === b[k]);
 export function createMachines(el, o = {}) {
   const S = Object.assign({}, START);
   let at = { thing: 'core', level: 'principle', part: 'looks' }, ready = false, W = null, wP = null;
+  /* the challenge: your setting of each machine, your passing tries (your best is their front) and the last one credited */
+  const CH = {}, TRIES = {}, NEW = {};
+  const chOf = m => CH[m] || (CH[m] = SL.challengeStart(m));
+  /* the copies over years, aged a year at a time off the main beat (the core's copies run its program: a second or two) */
+  const WEARS = new Map(); let ageing = null;
+  function age(m, k) {
+    const key = m + '|' + k; if (WEARS.has(key) || ageing === key) return; ageing = key;
+    let i = 0;
+    const step = () => { if (ageing !== key) return; SL.ensembleOf(m, { spread: k, years: SL.YEARS[i++] });
+      if (i < SL.YEARS.length) { setTimeout(step, 0); return; }
+      WEARS.set(key, SL.wearOf(m, { spread: k })); ageing = null;
+      if (!el.hidden && at.level === 'ensemble' && at.thing === m && S.spread === k) draw(false); };
+    setTimeout(step, 0);
+  }
   el.innerHTML = '<div class="lvv-in"><div class="lvpic"><div class="lvhost"></div><figure class="lvfig" data-lvfig></figure><p class="lvcap" data-lvcap></p></div><aside class="lvside" data-lvside></aside></div>';
   const fig = el.querySelector('[data-lvfig]'), cap = el.querySelector('[data-lvcap]'), side = el.querySelector('[data-lvside]'), host = el.querySelector('.lvhost');
   /* the ledger, for the core's Exact: read as the other views read it, once */
@@ -189,8 +243,13 @@ export function createMachines(el, o = {}) {
     if (!ready && L !== 'principle') return '<p class="lvwait">' + esc(t('fid.grid.m.running')) + '</p>';
     if (L === 'principle') return PR[p](m, S);
     if (L === 'intuition') return INT(m, S);
-    if (L === 'engineering') return engChart(m, S);
+    if (L === 'engineering') return engChart(m, S, SL.challengeOf(m, chOf(m)));
     if (L === 'exact') return exChart(W ? X() : null);
+    if (p === 'mechanism' || p === 'model') {
+      const Wr = WEARS.get(m + '|' + S.spread);
+      if (!Wr) { age(m, S.spread); return '<p class="lvwait">' + esc(t('fid.grid.m.ens.ageing')) + '</p>'; }
+      return p === 'model' ? keptChart(Wr, S) : wearChart(Wr, S);
+    }
     return ensChart(m, SL.ensembleOf(m, S));
   }
   const row = (k, v) => '<div><dt>' + esc(t(k)) + '</dt><dd>' + v + '</dd></div>';
@@ -201,19 +260,43 @@ export function createMachines(el, o = {}) {
     if (!ready) return '';
     if (L === 'intuition') { const T = SL.traceOf(m, S.k);
       return '<dl class="lvread">' + row('fid.grid.m.in.rT', esc(t('fid.grid.m.in.rTv', { n: ro(T.dets.length ? T.dets[0] - T.on : 0) }))) + row('fid.grid.m.in.rW.' + m, esc(ro(m === 'snn' ? T.perTick * 100 : T.perTick, m === 'snn' ? 0 : 0))) + '</dl>'; }
-    if (L === 'engineering') { const r = SL.engineering(), M = runOf(r, m, S.variant).metrics, P = runOf(r, m, S.variant).params;
-      return '<dl class="lvread">' + row('fid.grid.m.en.row.f1', n(M.f1.v, 2)) + row('fid.grid.m.en.rP', n(M.precision.v, 2) + ' · ' + n(M.recall.v, 2)) + row('fid.grid.m.en.row.energy', sig(SL.totalEnergy(M) / 1000, 2) + ' nJ') + row('fid.grid.m.en.rIo', n(M.ioShare.v * 100) + '%') + '</dl>' +
+    if (L === 'engineering') { const r = SL.engineering(), C = SL.challengeOf(m, chOf(m)), M = S.variant === 'A' ? C.A : C.B, P = runOf(r, m, S.variant).params;
+      return '<dl class="lvread">' + row('fid.grid.m.en.row.f1', n(M.f1, 2)) + row('fid.grid.m.en.rP', n(M.precision, 2) + ' · ' + n(M.recall, 2)) + row('fid.grid.m.en.row.energy', sig(M.energy, 2) + ' nJ') + row('fid.grid.m.en.rIo', n(M.io * 100) + '%') + '</dl>' +
         '<p class="lvtool">' + esc(t('fid.grid.m.en.params.' + m, paramsOf(m, P))) + '</p>'; }
     if (L === 'exact') { const x = X(), e = x && x.entry; if (!e) return '';
       return '<dl class="lvread">' + row('fid.grid.m.ex.rA', esc(t(e.agrees ? 'fid.grid.m.ex.yes' : 'fid.grid.m.ex.no'))) + row('fid.grid.m.ex.rC', n(e.outside) + ' · ' + n(e.lab)) + '</dl><p class="lvtool">' + esc(t('fid.grid.m.ex.toolv', { tool: t('fid.tool.' + e.tool), version: e.version, entry: e.id })) + '</p>'; }
-    const E = SL.ensembleOf(m, S);
-    return '<dl class="lvread">' + row('fid.grid.m.ens.rK', n(E.share * 100) + '%') + row('fid.grid.m.ens.rW', n(E.worst, 2)) + '</dl><p class="lvtool">' + esc(t('fid.grid.m.ens.which.' + m)) + '</p>';
+    const E = SL.ensembleOf(m, S), T = SL.ensembleOf(m, { spread: 1, years: SL.ENSEMBLE_YEARS });
+    return '<dl class="lvread">' + row('fid.grid.m.ens.rK', n(E.share * 100) + '%') + row('fid.grid.m.ens.rW', n(E.worst, 2)) + row('fid.grid.m.ens.rY', esc(t('fid.grid.m.ens.rYv', { ok: T.ok, of: T.chips.length }))) + '</dl>' +
+      '<p class="lvtool">' + esc(t('fid.grid.m.ens.which.' + m)) + ' ' + esc(t('fid.grid.m.ens.wears.' + m)) + '</p>';
+  }
+  /* Engineering's challenge comes first (#1237): one setting for both streams, judged by the harness; your best kept as
+     the front of your passing tries, energy against delay (speclevels.js frontOf), the newest credited one said so */
+  function challengeHtml() {
+    if (at.level !== 'engineering' || !ready) return '';
+    const m = at.thing, c = SL.challengeOf(m, chOf(m)), T = TRIES[m] || (TRIES[m] = []);
+    if (c.passes && !T.some(o => sameP(o.p, c.p))) { if (SL.credited(c, T)) NEW[m] = c.p; T.push(c); }
+    const F = SL.frontOf(T).sort((a, b) => a.energy - b.energy), fresh = NEW[m] && sameP(NEW[m], c.p) && F.some(o => sameP(o.p, c.p));
+    const say = c.passes ? t('fid.grid.m.ch.yes', { e: sig(c.energy, 3), d: n(c.delay, 1) })
+      : c.why === 'miss' ? t('fid.grid.m.ch.miss', { a: n(c.A.recall * 100), b: n(c.B.recall * 100) })
+      : c.why === 'alarm' ? t('fid.grid.m.ch.alarm', { a: n(c.A.f1, 2), b: n(c.B.f1, 2), f: n(SL.BAR_F1, 1) })
+      : t('fid.grid.m.ch.dear', { e: sig(c.energy, 3), c: sig(c.bar.energy, 3) });
+    return '<div class="lvch' + (c.passes ? ' ok' : '') + '" data-lvch="' + (c.passes ? 'yes' : c.why) + '"><p class="kicker">' + esc(t('fid.grid.m.ch.k')) + '</p><p class="lvcht">' + esc(t('fid.grid.m.ch.t')) + '</p><p class="small">' +
+      esc(say) + (fresh ? ' <strong>' + esc(t('fid.grid.m.ch.new')) + '</strong>' : '') + '</p><div class="lvdials">' + chHtml(m) + '</div>' +
+      (F.length ? '<p class="small lvm-best">' + esc(t('fid.grid.m.ch.best')) + ' ' + F.map(o => '<span>' + esc(t('fid.grid.m.ch.pt', { e: sig(o.energy, 3), d: n(o.delay, 1) })) + '</span>').join(' · ') + '</p>' : '<p class="small muted">' + esc(t('fid.grid.m.ch.trade')) + '</p>') + '</div>';
   }
   const dialVal = k => k === 'a' ? n(S.a, 2) : k === 'bits' ? n(S.bits) : k === 'k' ? t('fid.grid.m.dialv.k', { n: S.k + 1 }) : k === 'spread' ? '×' + n(S.spread, 2) : '';
+  /* the years, a row of chips: as made, then the years */
+  const yearsHtml = lab => '<div class="lvdial">' + lab + '<span class="lvchips" role="group" aria-label="' + esc(t('fid.grid.m.dial.years')) + '">' +
+    SL.YEARS.map(v => '<button type="button" class="lvc" data-lvk="years" data-lvo="' + v + '" aria-pressed="' + (v === S.years) + '">' + esc(v ? n(v) : t('fid.grid.m.ens.madeS')) + '</button>').join('') + '</span></div>';
+  /* your machine's settings, set in the challenge's box: a row of chips a setting, its grid's values */
+  const chHtml = m => SL.challengeKeys(m).map(k => { const word = t('fid.grid.m.ch.dial.' + m + '.' + k), cur = chOf(m)[k];
+    return '<div class="lvdial">' + '<span class="lvdk">' + esc(word) + '</span><span class="lvchips" role="group" aria-label="' + esc(word) + '">' +
+      SL.challengeValues(m, k).map(v => '<button type="button" class="lvc" data-lvk="ch" data-lvc="' + k + '" data-lvo="' + v + '" aria-pressed="' + (v === cur) + '">' + esc(chVal(m, k, v)) + '</button>').join('') + '</span></div>'; }).join('');
   function dialsHtml() {
     const D = DIALS[at.level]; if (!D.length || (!ready && at.level !== 'principle')) return '';
     return '<div class="lvdials">' + D.map(([k, a, b, st]) => {
       const guess = k === 'spread', lab = '<span class="lvdk">' + esc(t('fid.grid.m.dial.' + k)) + (guess ? ' <em class="lvguess">' + esc(t('fid.grid.v.guess')) + '</em>' : '') + '</span>';
+      if (k === 'years') return yearsHtml(lab);
       if (k === 'variant') return '<div class="lvdial">' + lab + '<span class="lvchips" role="group" aria-label="' + esc(t('fid.grid.m.dial.variant')) + '">' + VARIANTS.map(v => '<button type="button" class="lvc" data-lvk="variant" data-lvo="' + v + '" aria-pressed="' + (v === S.variant) + '">' + esc(t('fid.grid.m.en.vs.' + v)) + '</button>').join('') + '</span></div>';
       return '<label class="lvdial' + (guess ? ' guess' : '') + '">' + lab + '<span class="lvdv" data-lvv="' + k + '">' + esc(dialVal(k)) + '</span><input type="range" min="' + a + '" max="' + b + '" step="' + st + '" value="' + S[k] + '" data-lvk="' + k + '"></label>';
     }).join('') + '</div>';
@@ -236,24 +319,27 @@ export function createMachines(el, o = {}) {
     return mark(markOf(W, 'alu', base).rec);
   }
   function sideHtml() {
-    return SIDE.headHtml(at.thing, at.level, markHtml()) +
+    return SIDE.headHtml(at.thing, at.level, markHtml()) + challengeHtml() +
       '<p class="lvwords">' + esc(t('fid.grid.m.' + at.thing + '.' + at.level)) + '</p>' +
       SIDE.partsHtml(at.part, p => levelAddress(at.thing, at.level, p)) +
       '<p class="lvwords">' + esc(t('fid.grid.m.at.' + at.level + '.' + at.part)) + '</p>' +
-      readHtml() + dialsHtml() + climbHtml() + othersHtml();
+      '<div data-lvread>' + readHtml() + '</div>' + dialsHtml() + climbHtml() + othersHtml();
   }
   function draw(all) {
     fig.innerHTML = picture();
     cap.textContent = t('fid.grid.m.cap.' + at.level);
     if (all) { side.innerHTML = sideHtml(); host.innerHTML = stripHtml(at); return; }
-    const r = side.querySelector('.lvread'); if (r) r.outerHTML = readHtml();
+    /* the readouts and the line under them, together: neither is left behind twice */
+    const r = side.querySelector('[data-lvread]'); if (r) r.innerHTML = readHtml();
     side.querySelectorAll('[data-lvv]').forEach(v => { v.textContent = dialVal(v.dataset.lvv); });
   }
   /* the spread runs a chip's worth of copies again: on release, not on every step */
   side.addEventListener('input', e => { const i = e.target.closest('input[data-lvk]'); if (!i) return; const k = i.dataset.lvk; S[k] = +i.value;
     if (k === 'spread') { side.querySelectorAll('[data-lvv="spread"]').forEach(v => { v.textContent = dialVal('spread'); }); return; } draw(false); });
   side.addEventListener('change', e => { const i = e.target.closest('input[data-lvk="spread"]'); if (!i) return; S.spread = +i.value; draw(false); });
-  side.addEventListener('click', e => { const b = e.target.closest('button[data-lvk]'); if (!b) return; S[b.dataset.lvk] = b.dataset.lvo; draw(true); });
+  side.addEventListener('click', e => { const b = e.target.closest('button[data-lvk]'); if (!b) return; const k = b.dataset.lvk;
+    if (k === 'ch') chOf(at.thing)[b.dataset.lvc] = +b.dataset.lvo; else S[k] = k === 'years' ? +b.dataset.lvo : b.dataset.lvo;
+    draw(true); });
   return {
     show(thing, level, part) {
       at = { thing, level, part }; el.hidden = false; draw(true);

@@ -151,11 +151,12 @@ export function deltaEncode(x, delta, off = [0, 0]) {
   return { trains: [up, down], spikes, comparisons: 2 * x.length };
 }
 /* chip: { seed, gain, cmp } a copy of the design (Ensemble's): each neuron's gain off by a share drawn once, each
-   comparator off by steps drawn once; none given, the lab's own chip, exactly as designed */
+   comparator off by steps drawn once; none given, the lab's own chip, exactly as designed. Or { gains, off }: a copy's
+   gains and its two comparators' offsets given whole (Ensemble's copies over years, speclevels.js ensembleOf) */
 export function runSnn(x, p, spec, chip = {}) {
   const S = spec.snn, n = S.gains.length, r = chip.seed ? rng(chip.seed) : null;
-  const gains = r ? S.gains.map(g => g * (1 + (chip.gain || 0) * gauss(r))) : S.gains;
-  const enc = deltaEncode(x, p.delta, r ? [(chip.cmp || 0) * gauss(r), (chip.cmp || 0) * gauss(r)] : undefined);
+  const gains = chip.gains || (r ? S.gains.map(g => g * (1 + (chip.gain || 0) * gauss(r))) : S.gains);
+  const enc = deltaEncode(x, p.delta, chip.off || (r ? [(chip.cmp || 0) * gauss(r), (chip.cmp || 0) * gauss(r)] : undefined));
   /* the population: each neuron adds its gain for a spike up and takes it away for a spike down */
   const pop = lif(enc.trains, gains.map(g => [g, -g]), { threshold: 1, leak: p.leak });
   /* the readout: one neuron that hears every neuron of the population, and fires when k of them fire close together */
@@ -183,7 +184,7 @@ export function runSnn(x, p, spec, chip = {}) {
    No converter at the input: the array takes the voltage as it is (the stream's 8-bit values stand in for it; their
    rounding, 0.3 steps rms, is small beside the noise). Left out: the held charge's droop, the column's own noise, the
    wires' resistance. chip: { seed, sigma, cmp } overrides the lab's chip (Ensemble's copies): the cells' spread, and
-   the comparators' offset in converter steps */
+   the comparators' offset in converter steps; chip.w gives a copy's weights whole (its cells years on, speclevels.js) */
 /* pJ a cell read (or a held sample written), the array's figure in paradigms.js cimEnergy (0.01 a cell), a guess of the
    lab: fidelity.js CIM_GUESSES cim-cell, with its range */
 export const E_CELL = 0.01;
@@ -194,7 +195,8 @@ export function cimWeights(p, sigma, seed) {
   return { w, lag };
 }
 export function runCim(x, p, spec, chip = {}) {
-  const C = spec.cim, sigma = chip.sigma ?? CIM_ERR, W = cimWeights(p, sigma, chip.seed ?? C.chip), cmp = chip.cmp || 0;
+  const C = spec.cim, sigma = chip.sigma ?? CIM_ERR, cmp = chip.cmp || 0;
+  const W = chip.w ? { w: chip.w, lag: cimWeights(p, 0, 1).lag } : cimWeights(p, sigma, chip.seed ?? C.chip);
   const rows = W.w.length, span = 2 * p.n + p.g, ref = p.n * p.th, dets = [], out = new Float64Array(x.length);
   let armed = true;
   for (let t = 0; t < x.length; t++) {

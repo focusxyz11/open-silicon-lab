@@ -117,3 +117,71 @@ test('Ensemble: seeded copies, the spreads marked guesses in their ranges, the v
   const room = CIM_GUESSES['cim-room'];
   for (const k of SL.SPREAD_RANGE) assert.ok(CIM_ERR * k >= room.range[0] && CIM_ERR * k <= room.range[1], 'the cells\' spread ×' + k);
 });
+
+/* #1237: a challenge at the machines' Engineering, before any explanation, judged by the harness; and wear over years at
+   Ensemble, each wear a marked guess with its range */
+test('Engineering\'s challenge: the harness judges one setting on both streams; each machine starts short of it, for its own reason', () => {
+  const bar = SL.challengeBar(), r = SL.engineering();
+  assert.ok(Math.abs(bar.A.energy - SL.totalEnergy(r.core.A.metrics) / 1000) < 1e-9, 'the bar is today\'s core as the harness tuned it');
+  for (const m of SL.MACHINES) {
+    assert.deepEqual(SL.challengeKeys(m).slice(0, 3), Object.keys(S.SPECS.event[m].grid), m + ': the machine\'s own grid');
+    const c = SL.challengeOf(m, SL.challengeStart(m));
+    assert.equal(c.passes, false, m + ': the start leaves something to face');
+    /* the verdict is the harness's: the same run as measure, on both streams */
+    const A = S.measure(m, S.SPECS.event, r.sigs.A, c.p).metrics;
+    if (m !== 'core') assert.equal(c.A.f1, A.f1.v, m);
+  }
+  assert.equal(SL.challengeOf('core', SL.challengeStart('core')).why, 'dear', 'the core catches both, at its own cost');
+  assert.equal(SL.challengeOf('snn', SL.challengeStart('snn')).why, 'miss');
+  assert.equal(SL.challengeOf('cim', SL.challengeStart('cim')).why, 'miss', 'the array tuned on short events misses slow ones');
+  /* fewer bits make the core cheaper; a value off the grid falls back to where you began */
+  const few = SL.challengeOf('core', { ...SL.challengeStart('core'), bits: 4 });
+  assert.ok(few.energy < bar.energy * (1 - SL.CH_EDGE) && few.passes, 'four bits: cheaper, still catching both');
+  assert.equal(SL.challengeOf('cim', { n: 3, g: 2, th: 40 }).p.n, SL.challengeStart('cim').n);
+  assert.equal(SL.challengeOf('quark', {}), null);
+});
+
+test('no single setting wins both streams, and a cheaper setting answers later: the choice is a person\'s', () => {
+  for (const m of SL.MACHINES) {
+    const a = SL.winnerOf(m, 'A'), b = SL.winnerOf(m, 'B');
+    assert.ok(a && b, m);
+    assert.notDeepEqual(a.p, b.p, m + ': the best on short events is not the best on slow ones');
+    /* among every setting that passes, more than one is on the front of energy against delay */
+    const all = SL.settingsOf(m).map(p => SL.challengeOf(m, p)), F = SL.frontOf(all);
+    assert.ok(F.length >= 2, m + ': ' + F.length + ' on the front');
+    const byE = [...F].sort((x, y) => x.energy - y.energy);
+    for (let i = 1; i < byE.length; i++) assert.ok(byE[i].delay < byE[i - 1].delay, m + ': dearer only if sooner');
+    /* a dial's position never counts (#668): the climb's Engineering is the harness's, whatever you set */
+    const v = SL.verdictsOf(m, W).engineering;
+    SL.challengeOf(m, byE[0].p);
+    assert.equal(SL.verdictsOf(m, W).engineering, v);
+  }
+  /* your best is a front: a try is credited when nothing tried before beats it on both */
+  const F = SL.frontOf(SL.settingsOf('cim').map(p => SL.challengeOf('cim', p))).sort((x, y) => x.energy - y.energy);
+  assert.equal(SL.credited(F[0], []), true);
+  assert.equal(SL.credited(F[1], [F[0]]), true, 'sooner, though dearer: a new best');
+  assert.equal(SL.credited(SL.challengeOf('cim', F[0].p), [F[0], F[1]]), false, 'the same again: nothing new');
+  assert.equal(SL.credited(SL.challengeOf('cim', SL.challengeStart('cim')), []), false, 'a failing try is never credited');
+});
+
+test('Ensemble over years: the copies as made at year 0, their parts straying further as they age, each wear a marked guess', () => {
+  for (const m of SL.MACHINES) {
+    assert.deepEqual(SL.ensembleOf(m, { years: 0 }).chips.map(c => c.f1), SL.ensembleOf(m).chips.map(c => c.f1), m + ': year 0 is the copies as made');
+    for (const id of SL.WEAR[m]) assert.ok(SPEC_GUESSES[id], m + ': ' + id + ' is no marked guess');
+  }
+  assert.equal(SL.YEARS[0], 0); assert.ok(SL.YEARS.includes(SL.ENSEMBLE_YEARS));
+  /* the core's program does not wear and its converter's drift cancels in its two averages; the array's cells drift */
+  const W0 = SL.wearOf('cim', { spread: 2 });
+  assert.deepEqual(W0.years, SL.YEARS);
+  assert.ok(W0.at[W0.at.length - 1].ok < W0.at[0].ok, 'the array loses copies as its cells drift');
+  assert.ok(W0.fails.some(y => y !== null && y > 0));
+  assert.equal(SL.ensembleOf('core', { years: SL.ENSEMBLE_YEARS }).ok, SL.CHIPS);
+  /* the verdict is taken ten years on, at the guesses' own spread, whatever you set (#668) */
+  for (const m of SL.MACHINES) {
+    const v = SL.verdictsOf(m, W).ensemble;
+    assert.equal(v, SL.ensembleOf(m, { spread: 1, years: SL.ENSEMBLE_YEARS }).passes, m);
+    SL.ensembleOf(m, { spread: 4, years: 20 });
+    assert.equal(SL.verdictsOf(m, W).ensemble, v, m);
+  }
+  for (const id of ['spec-cell-drift', 'spec-neuron-drift', 'spec-cmp-drift']) assert.equal(SPEC_GUESSES[id].by, 'speclevels', id);
+});
