@@ -92,6 +92,13 @@ function terrain(coast, T) {
   m.receiveShadow = true; return m;
 }
 
+/* Designed like a game (the owner, 9 December 2026, #1267; #1269): the island's world shows real looks only. What
+   called from the ground before (a board of questions, a bench per challenge, lanterns, report barriers, the
+   sandbank's stakes, the Lab's outlines of floors not built, the village's plots and lamps, the counts on the names)
+   is the concept level: it lives in the layer above (a place's card, its Do and Ask, the Lab's card, Break it). The
+   earlier world is kept on the branch claude/before-island-game-2026-12. */
+const CONCEPT_IN_WORLD = false;
+
 export function createMap(canvas, host, on = {}) {
   const P = PALETTES[theme()], night = P.emissive > 0;
   const st = stage(canvas), { env } = st;
@@ -594,7 +601,7 @@ export function createMap(canvas, host, on = {}) {
   /* the plane */
   const plane = new THREE.Group(); { const f = cyl(plane, 0.5, 0.55, 8, paleM, 0, -4, 0, 12); f.geometry = f.geometry.clone().rotateZ(-Math.PI / 2); f.position.set(0, 0, 0); box(plane, 1.7, 0.14, 10, paleM, 0.4, -0.15, 0, 0.05); box(plane, 0.9, 0.1, 3.4, paleM, -3.4, 0.3, 0, 0.03); box(plane, 1, 1.8, 0.12, paleM, -3.5, 0.3, 0, 0.03); scene.add(plane); } tagMover(plane, { kind: 'plane' });
   const flight = new THREE.CatmullRomCurve3([[-62, 40, -190], [40, 44, -150], [110, 42, -40], [60, 40, 40], [-80, 38, 30], [-150, 36, -110]].map(([x, y, z]) => new THREE.Vector3(x, y, z)), true, 'centripetal');
-  /* ---- what calls, standing in the world (docs/WORLD.md, "What calls, standing in the world"): by the door of every place that holds
+  /* ---- what calls, standing in the world (docs/WORLD.md, "The world, and the layer above it"): by the door of every place that holds
      questions or challenges, a small paved square with a board for the questions asked there (a light for each), a
      standing bench for each challenge played there (its screen lit while it waits, green once done), and a lantern for
      each question someone added under one of them. Never a sign floating over a place (docs/framework/rebuild.md,
@@ -634,7 +641,9 @@ export function createMap(canvas, host, on = {}) {
     const old = takeOut(squaresG, stakesG);
     poiLabels.forEach(lb => { lb.el.remove(); const i = L.list.indexOf(lb); if (i >= 0) L.list.splice(i, 1); }); poiLabels = []; poiPick.length = 0;
     for (let i = pulses.length - 1; i >= 0; i--) if (pulses[i].userData.square) pulses.splice(i, 1);
-    Object.entries(SQUARE).forEach(([pl, at]) => {
+    /* nothing stands on the ground for what calls (#1269, the game standard of #1267): challenges, questions, asked
+       questions and reports are the layer above, in a place's card and the bar's Break it, never objects in the world */
+    if (CONCEPT_IN_WORLD) Object.entries(SQUARE).forEach(([pl, at]) => {
       const s = (st.square || {})[pl] || { n: 0, chs: [] }, asks = (st.asks || []).filter(a => a.at === pl).slice(0, 4), reps = (st.reports || []).filter(rp => (SQUARE[rp.at] ? rp.at : 'lab') === pl).slice(0, 3);
       if (!s.n && !s.chs.length && !asks.length && !reps.length) return;
       const g = group(squaresG, at[0], 0, at[1], FACE), r = 2.3 + Math.max(s.chs.length, 1) * 0.5;
@@ -645,7 +654,7 @@ export function createMap(canvas, host, on = {}) {
       reps.forEach((rp, i) => barrier(g, -r * 0.55 + i * 2, r * 0.82, rp));
     });
     /* on the sandbank, a stake for every question nobody can try yet, flagged in the colour of its world */
-    const W = st.wanted || [], rows = Math.ceil(W.length / 6);
+    const W = CONCEPT_IN_WORLD ? st.wanted || [] : [], rows = Math.ceil(W.length / 6);
     W.forEach((w, i) => { const x = -5 + (i % 6) * 2.2, z = -2 + Math.floor(i / 6) * 2.4 - rows * 0.6, sg = group(stakesG, x, -0.45, z);
       box(sg, 0.1, 1.6, 0.1, mat(night ? 0x8a7a63 : 0xb59a72), 0, 0, 0, 0.02); box(sg, 0.55, 0.32, 0.03, mat(new THREE.Color().setHSL(w.hue / 360, 0.5, night ? 0.45 : 0.55).getHex(), { roughness: 0.7 }), 0.3, 1.2, 0, 0.01, { cast: false }); });
     if (W.length) { const pts = [[-6, -2.8 - rows * 0.6], [7.4, -2.8 - rows * 0.6], [7.4, -1 + (rows - 1) * 2.4 - rows * 0.6 + 0.8], [-6, -1 + (rows - 1) * 2.4 - rows * 0.6 + 0.8]];
@@ -921,7 +930,7 @@ export function createMap(canvas, host, on = {}) {
     growing.forEach(gr => { const make = growerOf(gr.id); if (st.grown.has(gr.id) && !gr.built && make) { make(gr.g); asDesigned(gr); gr.built = true; gr.g.visible = true; grew = true; gr.t0 = animate && !reduced() ? performance.now() : -1; if (gr.t0 < 0) gr.g.scale.setScalar(1); if (animate) sparkle(gr.g); } });
     /* names, with a flag for what is left to do */
     PLACES.forEach(p => { const s = st.places[p.id];
-      const flag = s && s.total ? (s.done === s.total ? '<span class="flag done">✓</span>' : '<span class="flag">' + (s.total - s.done) + '</span>') : p.id === 'village' && st.jobList.length ? '<span class="flag job">' + st.jobList.length + '</span>' : '';
+      const flag = !CONCEPT_IN_WORLD ? '' : s && s.total ? (s.done === s.total ? '<span class="flag done">✓</span>' : '<span class="flag">' + (s.total - s.done) + '</span>') : p.id === 'village' && st.jobList.length ? '<span class="flag job">' + st.jobList.length + '</span>' : '';
       names[p.id].el.innerHTML = esc(t('map.' + p.id + '.t')) + flag + '<span class="peek">' + esc(t('map.' + p.id + '.d')) + '</span>'; });
     /* your chip, at the pin of its step */
     const [x, z] = PINS[st.chipAt] || NEED_AT; tokenHome = new THREE.Vector3(x + 3, 1.2, z + 2.4); if (!carriedTo) tokenGoal = tokenHome.clone();
@@ -931,15 +940,15 @@ export function createMap(canvas, host, on = {}) {
     st.floors.forEach((f, i) => {
       const y = i * 1.6;
       if (f === 'built' || f === 'yours') { box(floors, 9, 1.4, 9, f === 'yours' ? glow(P.accent, night ? 0.9 : 0.5) : mat(P.white), 0, y, 0, 0.15); box(floors, 9.1, 0.3, 9.1, mat(P.slate), 0, y + 1.25, 0, 0.05); for (let k = 0; k < 4; k++) box(floors, 1.6, 0.6, 0.06, winCool, -3 + k * 2, y + 0.4, 4.53, 0.02, { cast: false }); }
-      else { const edges = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(9, 1.4, 9)), new THREE.LineBasicMaterial({ color: f === 'engine' ? P.bad : P.slate, transparent: true, opacity: 0.8 })); edges.position.set(0, y + 0.7, 0); floors.add(edges); }
+      else if (CONCEPT_IN_WORLD) { const edges = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(9, 1.4, 9)), new THREE.LineBasicMaterial({ color: f === 'engine' ? P.bad : P.slate, transparent: true, opacity: 0.8 })); edges.position.set(0, y + 0.7, 0); floors.add(edges); }
     });
-    names.lab.offset.y = st.floors.length * 1.6 + 4;
+    names.lab.offset.y = (CONCEPT_IN_WORLD ? st.floors.length : st.floors.filter(f => f === 'built' || f === 'yours').length) * 1.6 + 4;
     /* the village: a workshop for each community design, a plot for each open job, a sign for each engine wanted */
     takeOut(slotsG).forEach(x => old.add(x));
     slotLabels.forEach(lb => { lb.el.remove(); const i = L.list.indexOf(lb); if (i >= 0) L.list.splice(i, 1); }); slotLabels = [];
     /* a design stands as a workshop: lit while it holds a record, dark once another beats it, its roof grey and a red
        lamp beside it when a case has broken it; one of yours that is not in the ledger yet is only its outline */
-    const items = st.designs.map(d => ({ kind: 'design', d })).concat(st.jobList.map(j => ({ kind: 'job', j })), st.engineList.map(e => ({ kind: 'engine', e })));
+    const items = CONCEPT_IN_WORLD ? st.designs.map(d => ({ kind: 'design', d })).concat(st.jobList.map(j => ({ kind: 'job', j })), st.engineList.map(e => ({ kind: 'engine', e }))) : st.designs.filter(d => !d.draft).map(d => ({ kind: 'design', d }));
     const loud = st.loud || {};
     const seenNow = new Set(), vp = m => { m.userData.village = true; pulses.push(m); };
     for (let i = pulses.length - 1; i >= 0; i--) if (pulses[i].userData.village) pulses.splice(i, 1);
@@ -950,9 +959,9 @@ export function createMap(canvas, host, on = {}) {
         const d = it.d, stt = d.draft ? 'draft' : d.state; seenNow.add(d.id);
         if (d.draft) { [[new THREE.BoxGeometry(3, 2, 2.8), 1.1], [houseRoof, 2.1]].forEach(([geo, y]) => { const e = new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: P.accent })); e.position.y = y; g.add(e); }); }
         else house(g, 0, 0, 0, d.state === 'broken' ? P.bad : ({ example: P.accent, person: P.dark, ai: P.warm, both: P.sand, program: P.metal }[d.kind] || P.accent), d.state === 'holds');
-        if (d.state === 'broken') { box(g, 0.18, 3.4, 0.18, metal(P.dark), 2.2, 0.15, 1.8, 0.02); vp(box(g, 0.5, 0.5, 0.5, glow(P.bad, 1.6), 2.2, 3.5, 1.8, 0.1, { cast: false })); }
+        if (CONCEPT_IN_WORLD && d.state === 'broken') { box(g, 0.18, 3.4, 0.18, metal(P.dark), 2.2, 0.15, 1.8, 0.02); vp(box(g, 0.5, 0.5, 0.5, glow(P.bad, 1.6), 2.2, 3.5, 1.8, 0.1, { cast: false })); }
         /* what it has survived: a small green light in front for every try that held */
-        for (let k = 0; k < Math.min(d.tries || 0, 6); k++) vp(box(g, 0.34, 0.34, 0.34, glow(P.good, 1.3), -1.6 + k * 0.62, 0.15, 2.5, 0.08, { cast: false }));
+        for (let k = 0; k < (CONCEPT_IN_WORLD ? Math.min(d.tries || 0, 6) : 0); k++) vp(box(g, 0.34, 0.34, 0.34, glow(P.good, 1.3), -1.6 + k * 0.62, 0.15, 2.5, 0.08, { cast: false }));
         const lb = L.add(g, new THREE.Vector3(0, 4.6, 0), d.title, { cls: 'work3 ent ' + stt + (loud.kind === 'break' && loud.of === d.id ? ' loud' : ''), button: true, data: { entry: d.id }, max: 150 });
         lb.el.title = t('map.house.' + stt, { by: d.author }); slotLabels.push(lb);
         if (animate && villageSeen && !villageSeen.has(d.id)) sparkle(g);
@@ -963,7 +972,7 @@ export function createMap(canvas, host, on = {}) {
     });
     /* every case a break added to a check stands guard at the village's edge: a watchtower with its lamp lit
        (an outline, while the break is only yours) */
-    (st.cases || []).slice(0, 6).forEach((c, i) => {
+    (CONCEPT_IN_WORLD ? st.cases || [] : []).slice(0, 6).forEach((c, i) => {
       const g = group(slotsG, -12.5 + i * 4.2, 0, -11); seenNow.add(c.id);
       box(g, 1, 6.4, 1, mat(P.white), 0, 0, 0, 0.1); box(g, 1.9, 0.3, 1.9, mat(P.slate), 0, 6.4, 0, 0.05); box(g, 1.2, 0.5, 1.2, mat(P.wall), 0, 0, 0, 0.05);
       vp(box(g, 0.8, 0.8, 0.8, glow(c.draft ? P.accent : P.good, 1.6), 0, 6.9, 0, 0.14, { cast: false }));
@@ -977,7 +986,7 @@ export function createMap(canvas, host, on = {}) {
     /* under a lens, what was built or set out just now drains like the rest */
     if (lensMats) { if (walked) [W3.body, W3.head].forEach(m => m.instanceColor && lensKeep(m.instanceColor)); lensTake(); lensPaint(lensK); }
   }
-  /* ---- the pull, walking (docs/WORLD.md, "What calls, standing in the world"): what is open pulls attention, read from the traces
+  /* ---- the pull, walking (docs/WORLD.md, "The world, and the layer above it"): what is open pulls attention, read from the traces
      alone (src/engines/ledger.js, frontier), and the island shows it as figures setting out from the Lab for where the
      pull is, more of them the louder the call. People walk the roads; agents (AI) fly straight from the open port
      where they dock. They come in the shares the record shows of who has made what. They are the pull made visible,

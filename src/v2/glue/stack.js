@@ -25,7 +25,7 @@ export function create() {
   window.addEventListener('hashchange', () => { if (view && !here()) view.hide(); });
   V.showStack = () => Promise.all([import('../stack/view.js'), import('../stack/card.js'), V.withFrame()]).then(([m, C]) => {
     if (!here()) return;
-    V.hideAll(); V.loading(false);
+    V.hideAll(); V.loading(false); V.underWorld('datacentre');   /* the stack is your machine: drawn over the chip the data centre runs (#1269) */
     if (!el) { el = document.createElement('section'); el.className = 'stackv'; el.id = 'stackv'; $('stage').appendChild(el); }
     if (!view) {
       const W = () => Game.world(V.S), ON = {}, o = { still, lensesAt: V.lensIds,
