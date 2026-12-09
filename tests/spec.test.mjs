@@ -9,7 +9,7 @@ import { CONST, capture } from '../src/engines/analog.js';
 import { ADC_FOM } from '../src/data/converter.js';
 import { buildCore, TESTS } from '../src/engines/core.js';
 import { solutionOf } from '../src/engines/design.js';
-import { FIDS, ENGINES } from '../src/data/fidelity.js';
+import { FIDS, ENGINES, SPEC_GUESSES } from '../src/data/fidelity.js';
 
 const spec = S.SPECS.event;
 const FACTS = new Set(JSON.parse(readFileSync(new URL('../src/data/facts.json', import.meta.url), 'utf8')).facts.map(f => f.id));
@@ -72,6 +72,28 @@ test('the spiking population: one event per spike that arrives at a neuron and p
   assert.deepEqual(S.runSnn(Array(100).fill(spec.baseline), p, spec).dets, [], 'a flat line sends no spikes');
 });
 
+/* the third machine (#1200): compute in memory, the weighted sum the array's own physics; picked by evidence over p-bits,
+   whose prototype is kept on the branch claude/proto-flagship-pbit (docs/SPECS.md, "The third machine") */
+test('compute in memory: the cells weigh the held samples, a flat line sums to nothing, each cell off by its spread', () => {
+  assert.deepEqual(S.IMPLS, ['core', 'snn', 'cim'], 'three machines, p-bits not among them');
+  const flat = Array(200).fill(spec.baseline), p = { n: 2, g: 2, th: 24 };
+  /* an ideal array: weights exactly +1 and -1, the sum zero on a flat line */
+  const ideal = S.runCim(flat, p, spec, { sigma: 0 });
+  assert.deepEqual(ideal.dets, []); assert.ok(ideal.out.every(v => Math.abs(v) < 1e-9));
+  assert.equal(ideal.reads, 4 * flat.length, 'every cell read every tick'); assert.equal(ideal.comparisons, 2 * flat.length);
+  /* the lab's chip: each cell off its weight by the lab's 2% (bits.js CIM_ERR), a flat line now leaks a little through */
+  const W = S.cimWeights(p, 0.02, spec.cim.chip);
+  assert.equal(W.w.length, 4); assert.deepEqual(W.lag, [0, 1, 4, 5]);
+  assert.ok(W.w.slice(0, 2).every(w => w > 0.9 && w < 1.1) && W.w.slice(2).every(w => w < -0.9 && w > -1.1));
+  const lab = S.runCim(flat, p, spec);
+  assert.ok(lab.out.some(v => Math.abs(v) > 1e-6) && lab.out.every(v => Math.abs(v) < 4), 'a small offset, far under the threshold');
+  /* a step up is found on its own tick, once, and the comparator re-arms when the difference falls back */
+  const step = flat.map((v, t) => (t >= 100 ? v + 80 : v)), s = S.runCim(step, p, spec, { sigma: 0 });
+  assert.deepEqual(s.dets, [100]);
+  /* a copy whose comparator is off by a whole threshold misses it */
+  assert.deepEqual(S.runCim(step, p, spec, { sigma: 0, cmp: 80 }).dets, []);
+});
+
 test('tuning sees only the first half: change the second half and the chosen settings stay', () => {
   const sig = S.signalOf(spec, 'A'), h = sig.half;
   const cut = { ...sig, x: sig.x.map((v, t) => (t < h ? v : spec.baseline)), labels: sig.labels.filter(l => l < h) };
@@ -101,11 +123,16 @@ test('energy is operations times the lab\'s figures; the converter\'s cost is fo
   assert.ok(Math.abs(S.E_OP - op) < 1e-12);
   assert.equal(S.FOM, CONST.fom, 'the converter\'s figure is analog.js\'s own');
   assert.equal(S.FOM, ADC_FOM, 'from its one home, src/data/converter.js');
-  for (const impl of S.IMPLS) {
+  for (const impl of ['core', 'snn']) {
     const M = r[impl].A.metrics;
     assert.ok(Math.abs(M.energy.v - M.ops.v * op) < 1e-6, impl);
     assert.equal(M.energy.fact, 'energy-moving-data');
   }
+  /* the array's: its cell reads and held samples written times the lab's guess of a cell's energy, marked so */
+  const C = r.cim.A.metrics;
+  assert.ok(Math.abs(C.energy.v - C.ops.v * S.E_CELL) < 1e-6);
+  assert.equal(C.energy.guess, 'cim-cell'); assert.equal(SPEC_GUESSES['cim-cell'].at, 'E_CELL');
+  assert.ok(Math.abs(C.ioEnergy.v - 2 * spec.length * CONST.fom * 2 * 1e12) < 1e-6, 'two comparators a tick, no converter at the input');
   assert.ok(Math.abs(r.core.A.metrics.ioEnergy.v - spec.length * CONST.fom * 2 ** 8 * 1e12) < 1e-6, '5.12 pJ a sample at 8 bits');
   assert.ok(Math.abs(r.snn.A.metrics.ioEnergy.v - 2 * spec.length * CONST.fom * 2 * 1e12) < 1e-6, 'a comparator decides one bit');
   assert.equal(r.core.A.metrics.ops.v, r.core.A.run.steps, 'the core\'s operations are its instructions');
@@ -139,6 +166,13 @@ const PIN = {
     A: { precision: 1, recall: 0.8667, f1: 0.9286, latency: 1.8462, latencyMax: 2, footprint: 62, ops: 6689, sparsity: 0.9071, energy: 2006.7, conversions: 8000, ioEnergy: 320, ioShare: 0.1375, spikesIn: 1087, spikesOut: 57 },
     adapt: { f1Before: 0.9286, changed: 2, of: 11, f1After: 0.9655 },
     B: { latency: 7.7143 }
+  },
+  /* the third machine (#1200, 9 December 2026) */
+  cim: {
+    params: { n: 1, g: 2, th: 40 },
+    A: { precision: 0.8824, recall: 1, f1: 0.9375, latency: 0.4667, latencyMax: 1, footprint: 18, ops: 12000, sparsity: 0, energy: 120, conversions: 8000, ioEnergy: 320, ioShare: 0.7273, cells: 2, reads: 8000 },
+    adapt: { f1Before: 0.6429, changed: 7, of: 8, f1After: 1 },
+    B: { latency: 5.0667 }
   }
 };
 const near = (got, want, where) => (want === 0 ? assert.equal(got, 0, where) : assert.ok(Math.abs(got - want) <= 0.05 * Math.abs(want), where + ': ' + got + ' is not within 5% of ' + want));

@@ -56,7 +56,8 @@ export const ENGINES = {
   mesh: 'src/engines/mesh.js', settle: 'src/engines/settle.js',
   generations: 'src/engines/generations.js',
   fabloop: 'src/engines/fabloop.js', fab: 'src/engines/fab.js',
-  dark: 'src/engines/dark.js'
+  dark: 'src/engines/dark.js',
+  spec: 'src/engines/spec.js', speclevels: 'src/engines/speclevels.js'
 };
 
 const C = by => ({ f: 'computed', by });
@@ -282,6 +283,26 @@ export const ADC_GUESSES = {
   'adc-fom': GUESS('analog', 'ADC_FOM', [2e-15, 200e-15])
 };
 
+/* the event spec's own guesses (#1200, #1201: src/engines/spec.js, src/engines/speclevels.js): the array's energy a cell,
+   and how far a copy of each machine strays from its design (Ensemble's spreads), each by the engine that sets it, its
+   constant and its range. Beside GUESSES, not in it: not a parameter of the carry. The array's cells' own spread is
+   cim-room (CIM_GUESSES), read through bits.js CIM_ERR; Ensemble's spread dial multiplies these within their ranges
+   (speclevels.js SPREAD_RANGE: from half to four times) */
+export const SPEC_GUESSES = {
+  /* pJ a memory cell read, or a held sample written (spec.js E_CELL, 0.01, the array's figure of paradigms.js
+     cimEnergy): from a tenth of it to ten times it. Compute in memory's energy rests on it: at ten times, its work costs
+     more than the spiking neurons' */
+  'cim-cell': GUESS('spec', 'E_CELL', [0.001, 0.1]),
+  /* the converter's offset from one copy to the next, in steps rms (speclevels.js ADC_OFFSET, 1) */
+  'spec-adc-offset': GUESS('speclevels', 'ADC_OFFSET', [0.25, 4]),
+  /* the converter's gain error from one copy to the next, a share rms (ADC_GAIN, 1%) */
+  'spec-adc-gain': GUESS('speclevels', 'ADC_GAIN', [0.002, 0.05]),
+  /* each neuron's gain off its design, a share rms (NEURON_GAIN, 5%) */
+  'spec-neuron-gain': GUESS('speclevels', 'NEURON_GAIN', [0.01, 0.2]),
+  /* a comparator's offset, in converter steps rms (CMP_OFFSET, 1): the spiking neurons' encoder and the array's readout */
+  'spec-cmp-offset': GUESS('speclevels', 'CMP_OFFSET', [0.25, 4])
+};
+
 /* a fork's trait effects computed by an engine, by gene.option (src/engines/arch.js EFFECT, effectFid): the stacked
    shape's energy and ruggedness are the tiers lab's model (src/engines/tiers.js stackShape, #482), read since season 2;
    every other option's are the architecture engine's own choices, a guess */
@@ -301,5 +322,15 @@ export const GRID = {
      idea drawn, however much it counts: every case is made of sourced figures (fab-build-region and the facts beside it,
      src/engines/fabworld.js), but how the cases fall inside each range and how far one fab strays from its region's
      average are assumptions */
-  fab: { principle: C('fabloop'), intuition: IDEA, engineering: C('fab'), exact: { f: 'figures', fact: 'fab-cycle-time' }, ensemble: { f: 'idea', fact: 'fab-build-region' } }
+  fab: { principle: C('fabloop'), intuition: IDEA, engineering: C('fab'), exact: { f: 'figures', fact: 'fab-cycle-time' }, ensemble: { f: 'idea', fact: 'fab-build-region' } },
+  /* the flagship's three machines on the event spec (#1201, src/engines/speclevels.js, src/v2/levels/machines.js):
+     Principle the closed form of one tick's energy (speclevels); Intuition an idea drawn, one event larger than life,
+     however much the engines run it; Engineering the spec harness (spec), the same run for all three; Exact only the
+     core's: the lab's own ALU slice (design), lifted to checked by the ledger where a real tool agreed on it (Yosys, a
+     reality entry; src/engines/reality.js markOf, never kept here), as a challenge's mark is: the spiking neurons
+     and compute in memory have no real tool yet, an open step with no mark; Ensemble an idea drawn, however much it
+     runs: every copy's spread is a guess (SPEC_GUESSES, CIM_GUESSES) */
+  core: { principle: C('speclevels'), intuition: IDEA, engineering: C('spec'), exact: C('design'), ensemble: IDEA },
+  snn: { principle: C('speclevels'), intuition: IDEA, engineering: C('spec'), ensemble: IDEA },
+  cim: { principle: C('speclevels'), intuition: IDEA, engineering: C('spec'), ensemble: IDEA }
 };

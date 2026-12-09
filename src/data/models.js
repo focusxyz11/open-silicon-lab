@@ -129,5 +129,7 @@ export const NOT_YET = [
   /* machines that build machines (#908) */
   'generations',
   /* the dark silicon budget (#1160) */
-  'dark'
+  'dark',
+  /* the event spec's harness (#667, #1200) and its machines' closed forms at their levels (#1201) */
+  'spec', 'speclevels'
 ];

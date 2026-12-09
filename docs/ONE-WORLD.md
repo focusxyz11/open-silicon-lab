@@ -246,6 +246,16 @@ into resist, then etch. *Engineering*: the line as stations and queues, the bott
 line engines. *Exact*: a real bay as built, its tool types and sizes, the overhead track, a real process flow, judged by
 someone who works in a fab. *Ensemble*: fabs around the world, capacity, a new fab ramping up over years.
 
+**The flagship's machines, at every level** (#1201, 9 December 2026; `docs/SPECS.md`, "The three machines at their
+levels"). Three rows, the only new ones the grid takes (#1187): the RISC-V core, the spiking neurons and compute in
+memory, on one task (detect each event in one stream), today's core the bar. *Principle*: the closed form of one tick's
+energy by each mechanism against how busy the input is, beside the floor of one decision. *Intuition*: one event larger
+than life, each machine's inner signal as its engine runs it, rough and never fed on. *Engineering*: the spec harness,
+one run for all three, a scorecard in proportion. *Exact*: the core's ALU slice as Yosys proved it, read from the
+ledger; the other two have no real tool, and their step is open, the frontier. *Ensemble*: a chip's worth of seeded
+copies, each off its design by marked guesses, run with the lab's settings; nine in ten at the bar. Drawn by
+`src/v2/levels/machines.js` from `src/engines/speclevels.js`.
+
 **Moving through the grid.**
 - **By choice:** on any object, the level strip changes the level, and the parts are always at hand.
 - **Hold a part, change the level:** keep looking at the mechanism and slide from *Intuition*'s drifting electrons to

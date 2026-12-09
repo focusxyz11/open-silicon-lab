@@ -747,3 +747,13 @@ well yet and asked for both its design and its freedom to evolve for the next ge
   speed and how sure it is to be made (`FRONT_AXES` in `src/engines/switch.js`), and is on the front while no other is as
   good on all four and better on one. No switch the engine knows wins on all four, so which point to build on is a
   person's judgment. The attempts kept before replay with the states they had.
+
+## Dec 9, 2026 (night): the flagship's third machine
+
+- **The third machine is compute in memory, picked by evidence** (#1200, carrying out Dec 8's decision 2): both
+  candidates ran through the event spec's harness; the array's weighted sum is its own detector, while the p-bits on
+  this task were a noisy comparator behind an analog subtraction (one plain comparator on the same front scored as well),
+  and the array carries marked guesses with ranges. Its trade-off: the cheapest and quickest, with more false alarms, a
+  shape change that rewrites its cells, and copies that break as the cells' spread grows (`docs/SPECS.md`, "The third
+  machine"). The p-bits' prototype is kept on `claude/proto-flagship-pbit`. The three machines are the grid's rows
+  `core`, `snn` and `cim` (#1201).

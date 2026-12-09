@@ -13,15 +13,16 @@
    by id), data() (a promise of ./sky130.json) }. */
 import { esc } from '../../core/esc.js';
 import { t, fmtNum } from '../../core/i18n.js';
-import { LEVELS, PARTS, NEAR, levelAddress } from '../../data/levels.js';
+import { NEAR, levelAddress } from '../../data/levels.js';
 import { GRID as GRID_FID } from '../../data/fidelity.js';
 import { mark } from '../fid.js';
 import { stripHtml, hrefOf } from '../levelstrip.js';
-import { climb, cellOf } from '../../engines/levels.js';
+import { cellOf } from '../../engines/levels.js';
 import { swingLimit } from '../../engines/switch.js';
 import { specOf } from '../../engines/switch.js';
 import { keptSwitch } from '../kept.js';
 import * as M from '../../engines/levelmodel.js';
+import * as SIDE from './side.js';
 
 const VW = 800, VH = 460;
 const svg = (body, label) => '<svg class="lvsvg" viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="' + esc(label) + '">' + body + '</svg>';
@@ -277,23 +278,18 @@ export function createLevels(el, o) {
   /* your switch against the five judges, in order (src/engines/levels.js climb): it stops at the first that says no,
      and an idea with no real tool at Engineering */
   function climbHtml() {
-    const spec = specOf(keptSwitch() || 'si/fin/therm'), v = M.verdictsOf(spec, D), c = climb(v);
-    return '<div class="lvclimb"><p class="kicker">' + esc(t('fid.grid.v.climbK')) + '</p><ol>' + LEVELS.map(L => { const s = v[L.id] === true ? 'yes' : v[L.id] === false ? 'no' : 'open';
-      return '<li class="' + s + (c.at === L.id ? ' at' : '') + '"><a href="' + esc(levelOfClimb(L.id)) + '">' + esc(t(L.judge)) + '</a><span>' + esc(t('fid.grid.v.verdict.' + s)) + '</span></li>'; }).join('') +
-      '</ol><p class="small muted">' + esc(t('fid.grid.v.climb.' + c.verdict, { level: c.at ? t(LEVELS.find(L => L.id === c.at).name) : '', next: c.next ? t(LEVELS.find(L => L.id === c.next).name) : '' })) + '</p></div>';
+    const spec = specOf(keptSwitch() || 'si/fin/therm'), v = M.verdictsOf(spec, D);
+    return SIDE.climbHtml(t('fid.grid.v.climbK'), v, levelOfClimb);
   }
   /* a stop opens that level's view as the explanation: its concept */
   const levelOfClimb = l => (DRAWN.includes(l) ? levelAddress(at.thing, l, 'concept') : l === 'intuition' ? '#/dive/switch?lv=intuition.concept' : '#/do/transistor?lv=engineering.concept');
   /* a part of this level another view draws (Intuition's looks at the dive's switch): its own address, the part held */
   const partHref = p => { const c = cellOf(at.thing, at.level, p); return (c && hrefOf(c)) || levelAddress(at.thing, at.level, p); };
   function sideHtml() {
-    const L = LEVELS.find(x => x.id === at.level), i = LEVELS.indexOf(L), near = ((NEAR[at.thing] || {})[at.level] || []);
-    return '<p class="kicker">' + esc(t('fid.grid.v.k', { thing: t('fid.grid.thing.' + at.thing), i: i + 1 })) + '</p>' +
-      '<h2 class="lvt">' + esc(t(L.name)) + ' ' + mark(GRID_FID[at.thing][at.level]) + '</h2>' +
-      '<p class="lvgoal">' + esc(t('fid.grid.v.goal', { goal: t(L.goal), gives: t(L.gives) })) + '</p>' +
-      '<p class="lvjudge"><span>' + esc(t('fid.grid.v.judge')) + '</span> ' + esc(t(L.judge)) + '</p>' +
+    const near = ((NEAR[at.thing] || {})[at.level] || []);
+    return SIDE.headHtml(at.thing, at.level, mark(GRID_FID[at.thing][at.level])) +
       challengeHtml() +
-      '<nav class="lvparts" aria-label="' + esc(t('fid.grid.v.parts')) + '">' + PARTS.map(P => '<a href="' + esc(partHref(P.id)) + '"' + (P.id === at.part ? ' aria-current="page"' : '') + '>' + esc(t(P.name)) + '</a>').join('') + '</nav>' +
+      SIDE.partsHtml(at.part, partHref) +
       '<p class="lvwords">' + esc(t('fid.grid.tr.' + at.level + '.' + at.part)) + '</p>' +
       readHtml() + (at.level === 'intuition' ? '<p class="lvtool">' + esc(t('fid.grid.tr.in.roughK')) + '</p>' : '') + dialsHtml() + climbHtml() +
       (near.length ? '<p class="lvnear small">' + esc(t('fid.grid.v.near')) + ' ' + near.map(a => '<a href="' + esc(a) + '">' + esc(t('fid.grid.v.nearTo.' + a.replace(/[^a-z]+/g, ''))) + '</a>').join(' · ') + '</p>' : '');
