@@ -291,6 +291,12 @@ function carryOf(g, F, aim, ref, made, Gs = GUESSED) {
   /* the device it holds (#697, tiers.js deviceOf): one made where the tier cannot be, or that wears out as working memory,
      or loses its data below the chip's limit, is refused the same way (why 'stage', 'wear', 'unknown' or 'hot') */
   const TR = F.tier && F.tier !== 'none' ? memTierOf(F.tier, F.route, F.cell) : null, memOn = !!(TR && TR.ok), place = memOn && g.where === 'far' ? 'near' : g.where;
+  /* the memory beside the chip (#1164, the machine's fine setting mem): HBM that does sums inside the memory (hbm-pim, read
+     on its measured side, one workload: so the machine and the mind are marked a guess) or memory bonded on the
+     accelerator (zhbm, a maker's claim: counted only when the claims are, Gs.claims; otherwise it stands beside, in more).
+     Only while the memory stands beside the chip: with a tier made on the logic, or computing near or in the memory, the
+     memory already sits on the logic, so the choice is refused (why 'placed') and nothing is counted twice */
+  const ME = F.mem && F.mem !== 'hbm' ? innovationFor('mem', F.mem) : null, meBy = ME && (memOn || g.where !== 'far') ? 'placed' : null;
   if (TR && !TR.ok) R.refused = Object.assign({ rung: 'block', part: 'memory', mat: TR.mat, route: TR.route, why: TR.why, make: TR.make, limit: TR.limit },
     TR.cell !== 'gain' ? { cell: TR.cell, cycles: TR.device.cycles, need: TR.device.need, life: TR.device.life } : {});
   let guessed = false;
@@ -402,8 +408,15 @@ function carryOf(g, F, aim, ref, made, Gs = GUESSED) {
      the machine's tiers (and a memory tier bonded on) come out whole as the tiers model says (wholeOf): tested dies lose
      only to their joins, wafers joined untested compound. Held in more, so the chip below is never changed by it */
   const BR = bondOf(pk.pitch), nPieces = tiers + (memOn && TR.route === 'bond' ? 1 : 0), whole = wholeOf(K.yield, nPieces, BR.route);
-  const Mh = put('machine', { ips, energy: Emi, power: ips * Emi, moveShare: move / Emi, fetch: Ef * 0.25 / (eP * eS) + Eb, wrong: K.wrong,
-    moving: (move + think * K.moving) / Emi, heat }, { units, latency: lat, think, move, tiers, place,
+  let mh = { ips, energy: Emi, power: ips * Emi, moveShare: move / Emi, fetch: Ef * 0.25 / (eP * eS) + Eb, wrong: K.wrong, moving: (move + think * K.moving) / Emi, heat }, mem = null;
+  if (ME) {
+    const claims = { id: ME.id, changes: ME.changes.filter(c => c.claimed && !c.measured) }, applied = [];
+    if (!meBy) { let I = innovate('machine', mh, ME, { side: 'measured' }); applied.push(...I.applied);
+      if (Gs.claims) { I = innovate('machine', I.hands, claims, { side: 'claimed' }); applied.push(...I.applied); }
+      if (applied.length) { mh = Object.assign(I.hands, { power: I.hands.ips * I.hands.energy }); guessed = true; } }
+    mem = { choice: F.mem, entry: ME.id, refused: meBy, applied, beside: Gs.claims && !meBy ? [] : claims.changes.map(c => ({ at: c.at, value: c.claimed.value, fact: c.claimed.fact })) };
+  }
+  const Mh = put('machine', mh, { units, latency: lat, think, move, tiers, place, mem,
     stack: tiersOf(F.mat, tiers, TR ? { mat: TR.mat, route: TR.route, cell: TR.cell } : null),
     pack: { pitch: pk.pitch, sink: pk.sink, links: pk.links, linked: pk.linked, shed: pk.shed, limit, pace, full, by: pace >= 1 ? null : pk.linked <= heatAt ? 'links' : 'heat',
       hot: heat * fHot, hotLimit: limit * CO.hotRatio, heatBy: hs < 1 ? 'hotspot' : 'average', bond: BR.route, whole } });
@@ -426,7 +439,8 @@ function carryOf(g, F, aim, ref, made, Gs = GUESSED) {
    is set against */
 const REF_COST = carryOf(A.TODAY, normalFine(EXAMPLE), AIM, null).rungs.chip.more.die.cost;
 export const X0 = carryOf(A.TODAY, normalFine(EXAMPLE), AIM, REF_COST);
-export const carryWith = (stack, made, opts) => { const Gs = guessesOf(opts && opts.assume);
+/* opts: { assume (a what-if on the guesses), claims (count the makers' claims too, #1164: memory bonded on the accelerator) } */
+export const carryWith = (stack, made, opts) => { const G0 = guessesOf(opts && opts.assume), Gs = opts && opts.claims ? Object.assign({}, G0, { claims: true }) : G0;
   return carryOf(recipeOf(stack), fineOf(stack), aimOf(stack), REF_COST, made || null, Gs); };
 export const carry = (stack, opts) => carryWith(stack, null, opts);
 

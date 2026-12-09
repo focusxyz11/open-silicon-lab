@@ -65,7 +65,7 @@ export const FORK_BY = 'arch';
 export const GENE_RUNGS = { carrier: ['atom', 'switch', 'gate'], where: ['block', 'machine'], told: ['chip'], shape: ['machine'] };
 
 /* the fine settings, rung by rung: what you change on a rung without changing the recipe */
-export const FINE_OF = { atom: ['mat'], switch: ['shape', 'mech', 'V', 'care', 'print', 'resist', 'dose'], gate: ['lib', 'metal'], block: ['adder', 'vote', 'regs', 'tier', 'route', 'cell'], chip: ['stages', 'power'], machine: ['ui', 'pitch', 'sink'], mind: ['bits', 'format'] };
+export const FINE_OF = { atom: ['mat'], switch: ['shape', 'mech', 'V', 'care', 'print', 'resist', 'dose'], gate: ['lib', 'metal'], block: ['adder', 'vote', 'regs', 'tier', 'route', 'cell'], chip: ['stages', 'power'], machine: ['ui', 'pitch', 'sink', 'mem'], mind: ['bits', 'format'] };
 /* the choices of each fine setting but the switch engine's three (mat, shape, mech: its MATERIALS, SHAPES and MECHS) and
    the memory tier's matter (tier: 'none', memory beside the chip, or one of the same MATERIALS, a tier of memory built on
    the logic; #692). route: how that tier is made, bonded on or built in place (src/engines/tiers.js ROUTES). sink: the
@@ -89,8 +89,12 @@ export const FINE_OF = { atom: ['mat'], switch: ['shape', 'mech', 'V', 'care', '
    apart from the care so a resist can be printed at its own sweet spot (litho.js sweetOf: a dry resist's and
    self-assembly's near 20, today's near 60); none (the example's null) is the care's own dose (CARE.dose), so today's
    line is the care's to the byte. Every choice is one the scanner can be set to (litho.js EUV_RANGE). Held at the
-   switch beside the care and the resist, for the same reason: the dose sets the copies' spread first */
-export const CHOICES = { care: [0, 1, 2], lib: ['nand', 'rich'], adder: ['ripple', 'look'], vote: [0, 1], regs: [8, 16, 32], stages: [1, 3, 5], ui: [0, 1, 2], bits: [1, 2, 4, 8], pitch: [20, 9, 6, 4.5, 1, 0.2], sink: ['plate', 'single', 'twophase', 'direct', 'silicon', 'immerse'], route: ['bond', 'mono'], metal: ['cu', 'ruco', 'ruvia', 'rugap', 'mo'], power: ['front', 'back'], cell: ['gain', 'sram', 'stt', 'sot', 'fecap', 'igzo', 'pcm', 'dram'], format: ['int', 'mxint8', 'mxfp6', 'mxfp4', 'nvfp4'], print: ['single', 'multi', 'high'], resist: ['car', 'dry', 'dsa'], dose: [20, 30, 50, 60, 80] };
+   switch beside the care and the resist, for the same reason: the dose sets the copies' spread first. mem: the memory
+   beside the chip (#1164): HBM as today, HBM that does sums inside the memory (pim, the innovation hbm-pim, read on its
+   measured side, one workload) or memory bonded on the accelerator (zhbm, a maker's claim, counted only when the
+   claims are: src/engines/path.js carryOf). Only while the memory stands beside the chip: with a memory tier on the
+   logic, or computing near or in the memory, the choice is refused, never counted twice */
+export const CHOICES = { care: [0, 1, 2], lib: ['nand', 'rich'], adder: ['ripple', 'look'], vote: [0, 1], regs: [8, 16, 32], stages: [1, 3, 5], ui: [0, 1, 2], bits: [1, 2, 4, 8], pitch: [20, 9, 6, 4.5, 1, 0.2], sink: ['plate', 'single', 'twophase', 'direct', 'silicon', 'immerse'], route: ['bond', 'mono'], metal: ['cu', 'ruco', 'ruvia', 'rugap', 'mo'], power: ['front', 'back'], cell: ['gain', 'sram', 'stt', 'sot', 'fecap', 'igzo', 'pcm', 'dram'], format: ['int', 'mxint8', 'mxfp6', 'mxfp4', 'nvfp4'], print: ['single', 'multi', 'high'], resist: ['car', 'dry', 'dsa'], dose: [20, 30, 50, 60, 80], mem: ['hbm', 'pim', 'zhbm'] };
 /* the supply voltage, volts: least and most */
 export const V_RANGE = [0.15, 1];
 /* the lab's example: today's silicon fin at 0.70 V on a line run with today's care, a library of NAND gates, a ripple
@@ -98,8 +102,8 @@ export const V_RANGE = [0.15, 1];
    middle number of units, eight-bit weights, copper wires and power fed from the front (#696), a gain cell if a memory
    tier is named (#697); the package (#500, set at the line's Package station: src/engines/tiers.js) bonds stacked tiers
    at 9 µm and cools them with a lidded cold plate; its gate's finest layers printed by one standard EUV exposure on
-   today's resist (#824), at the care's own dose (#885) */
-export const EXAMPLE = { mat: 'si', shape: 'fin', mech: 'therm', V: 0.70, care: 1, lib: 'nand', metal: 'cu', adder: 'ripple', vote: 0, regs: 32, tier: 'none', route: 'bond', cell: 'gain', stages: 1, power: 'front', ui: 1, bits: 8, format: 'int', pitch: 9, sink: 'plate', print: 'single', resist: 'car', dose: null };
+   today's resist (#824), at the care's own dose (#885), beside today's HBM (#1164) */
+export const EXAMPLE = { mat: 'si', shape: 'fin', mech: 'therm', V: 0.70, care: 1, lib: 'nand', metal: 'cu', adder: 'ripple', vote: 0, regs: 32, tier: 'none', route: 'bond', cell: 'gain', stages: 1, power: 'front', ui: 1, bits: 8, format: 'int', pitch: 9, sink: 'plate', print: 'single', resist: 'car', dose: null, mem: 'hbm' };
 /* the number formats of the mind's weights (#700; docs/PATH.md, "Number formats at the mind"): each value of a block of
    weights is stored in bits, and the block shares one scale of scale bits (block values to a scale), so a weight costs
    bits + scale / block to fetch. rule: how often the network is right, the format's accuracy rule as measured (reported,

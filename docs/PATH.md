@@ -199,9 +199,19 @@ bonds, 18% on microbumps), so moving memory closer cuts the machine's moving sha
 same carry. The **placement curve** (`placeOf`) is distance against energy and heat: `MEM_CORE` close by, `MEM_BESIDE`
 across a standard 6.5 mm channel, Marvell's custom 1.5 mm between (`mem-channel`), and the logic's heat raised only
 within its footprint. The *where* gene's far, near and in keep their own numbers; the curve is what they sit on. HBM-PIM
-(−62% energy on one workload, reported) and zHBM (3× claimed) are entries at the machine (`hbm-pim`, `zhbm`). Left: the
+(−62% energy on one workload, reported) and zHBM (3× claimed) are entries at the machine (`hbm-pim`, `zhbm`), and since
+#1164 the machine's fine setting `mem` (below, "The memory beside the chip"). Left: the
 device's own energy and speed do not yet change the tier's numbers (it is the near place's), and the guesses `WRITES`,
-`HBM_W` and `R_TWO` are marked, with their ranges, in `src/data/fidelity.js` `TIERS_GUESSES` (beside `GUESSES`, not in it: they are not the carry's parameters yet); no view draws the devices yet.
+`HBM_W` and `R_TWO` are marked, with their ranges, in `src/data/fidelity.js` `TIERS_GUESSES` (beside `GUESSES`, not in it: they are not the carry's parameters yet).
+
+**The memory device, drawn** (#1165, 9 December 2026): with a tier on, the block rung of Your stack (as used and as made)
+has one more row, the memory device the tier holds (`cell`: its own switches, SRAM, STT-MRAM, SOT-MRAM, a ferroelectric
+capacitor, IGZO, phase-change, 4F² DRAM), and under it the device drawn against its three judges (`src/v2/stack/device.js`,
+read from `deviceOf`, never typed): made where (front end, back end, a wafer of its own; built in place takes only the
+back end), the writes it survives on a scale of powers of ten with five years of working memory marked (`WRITES × LIFE`;
+no source drawn dashed, never guessed), and the hottest it keeps its data at against the chip's 110 °C. A refused device
+is named in what moved most with its own reason (`sk.diff.why.stage`, `wear`, `cycles`, `hot`). The phone keeps the row
+and the verdict in one line, no bars (`docs/PHONE.md`).
 
 **The package: bond route, link ladder and substrate** (#698, 1 December 2026; from the frontier research). Bond pitch
 is the machine rung's main dial in 2026: bonds a mm² grow as one over its square. The pitch (`pitch`, a fine setting of
@@ -413,6 +423,15 @@ the tier on its wiring (bonds beneath it when bonded, dashed red and crossed out
 gauge against the back end's limit, its figures the tier's matter and that heat. The phone keeps what moved most without
 the bar or the badges (`docs/PHONE.md`). Not yet a dial: the entries of `src/data/inventions.js` whose changes the carry
 cannot take yet; each becomes one more row of its rung's controls once the carry takes it.
+
+**The memory beside the chip** (#1164, 9 December 2026) became one: the machine rung's row `mem`, HBM as today, sums
+inside the memory (`hbm-pim`) or memory bonded on the accelerator (`zhbm`). PIM is read on its measured side (#700): its
+62% is the whole energy of one workload, so the machine's energy and every fetch fall by it and the mind's energy an
+answer with them, and the machine and the mind are marked a guess (one workload). zHBM is a maker's claim: on the
+verdict nothing moves and its claim stands beside (`more.mem.beside`, said in what moved most as *not counted*); it counts
+only when the claims are (`carry(stack, { claims: true })`). Both only while the memory stands beside the chip: with a
+memory tier made on the logic, or computing near or in the memory, the choice is refused (`more.mem.refused`, `placed`),
+said under the row, and nothing is counted twice.
 
 **The guesses as dotted dials** (#825, 3 December 2026): the machine rung as used holds two guesses the carry leans on,
 the heat a cold plate takes off a chip and the bits a second one bond carries, as dotted dials (`src/v2/stack/guess.js`,

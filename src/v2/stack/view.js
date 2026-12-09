@@ -52,6 +52,7 @@ import { switchOfFine } from './keep.js';
 import { diffsOf, diffHtml, SHOW_MS } from './diffs.js';
 import { mountVerdict } from './verdict.js';
 import { guessRows, wireGuess } from './guess.js';
+import { deviceHtml } from './device.js';
 import { createMap } from './map.js';
 import { mountCall, changeOf } from './call.js';
 import { normalCalls } from '../../engines/calls.js';
@@ -872,7 +873,7 @@ export function createStack(host, opts = {}) {
     /* how the chip is fed (#748): from the front as today, or from the back (the innovation bspdn, #696, a fine setting the
        carry already reads); its catch is said under the choice, and what moved most names it with its evidence */
     if (r === 'chip' && !Rn.rungs.chip.passed) h += row(c('power'), seg('power', CHOICES.power.map(v => [v, t('sk.power.' + v), t('sk.power.' + v + '.d')]), F.power)) + '<p class="small muted sk-catch">' + esc(t('sk.power.catch.' + F.power)) + '</p>';
-    if (r === 'machine') h += row(c('units'), seg('ui', CHOICES.ui.map(k => [k, t('sk.unit.' + S.g.shape, { n: fmtNum(A.CARRY.shape[S.g.shape].units[k]) })]), F.ui)) + guessRows(P.guessNow, phone());
+    if (r === 'machine') h += row(c('units'), seg('ui', CHOICES.ui.map(k => [k, t('sk.unit.' + S.g.shape, { n: fmtNum(A.CARRY.shape[S.g.shape].units[k]) })]), F.ui)) + memRows() + guessRows(P.guessNow, phone());
     if (r === 'mind') h += row(c('aim'), seg('aim', NEEDS.map(n => [n, need(n)]), S.aim, NEEDS.filter(n => !A.potentialOf(S.g, n)))) + formatRows();
     return h + stonesRow(r) + doneBtn();
   }
@@ -923,10 +924,21 @@ export function createStack(host, opts = {}) {
      the switch engine knows, dropped where you like, built in place or bonded on; the engine judges, and a tier it refuses
      is said on the face and in what moved most (src/v2/stack/diffs.js). Letting go is the same setFine as every dial, so
      the carry rises from the block (the wave, off when still) and what moved most names its ripple */
+  /* the memory device the tier holds (#1165, the block's fine setting cell, judged by src/engines/tiers.js deviceOf): one
+     row while a tier is on, and the device drawn against its three judges (src/v2/stack/device.js; a phone, one line) */
   function tierRows() {
     const F = S.F, c = k => t('sk.ctl.' + k);
     return row(c('route'), seg('route', CHOICES.route.map(v => [v, t('sk.route.' + v), t('sk.route.' + v + '.d')]), F.route)) +
-      row(c('tier'), seg('tier', [['none', t('sk.tier.none'), t('sk.tier.none.d')]].concat(SW.MATERIALS.map(m => [m.id, t('sw.mat.' + m.id)])), F.tier));
+      row(c('tier'), seg('tier', [['none', t('sk.tier.none'), t('sk.tier.none.d')]].concat(SW.MATERIALS.map(m => [m.id, t('sw.mat.' + m.id)])), F.tier)) +
+      (F.tier !== 'none' ? row(c('cell'), seg('cell', CHOICES.cell.map(v => [v, t('sk.cell.' + v), t('sk.cell.' + v + '.d')]), F.cell)) + deviceHtml(F.cell, F.route, phone()) : '');
+  }
+  /* the memory beside the chip (#1164, the machine's fine setting mem): today's HBM, sums inside the memory (hbm-pim, on
+     its measured side) or memory bonded on the accelerator (zhbm, a claim, never counted here); its catch under it, or,
+     while the memory already sits on the logic (a tier made on it, or computing near or in it), why it is refused */
+  function memRows() {
+    const F = S.F, M = R().rungs.machine, m = M && M.more && M.more.mem;
+    return row(t('sk.ctl.mem'), seg('mem', CHOICES.mem.map(v => [v, t('sk.mem.' + v), t('sk.mem.' + v + '.d')]), F.mem)) +
+      (m && m.refused ? '<p class="warn sk-catch sk-memsay">' + esc(t('sk.mem.refused')) + '</p>' : '<p class="small muted sk-catch sk-memsay">' + esc(t('sk.mem.catch.' + F.mem)) + '</p>');
   }
   function stonesRow(r) {
     /* the rung's stepping stones: every challenge on it, the won ones inked, each a way to play it */

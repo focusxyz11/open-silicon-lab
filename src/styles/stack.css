@@ -781,3 +781,28 @@
 .sk-gone .btn { margin-top: 4px; }
 .sk-growd .goalbox { position: static; box-shadow: none; }
 .sk-graves .goalbox { margin: 8px 0; }
+/* the memory device a tier holds, against its three judges (#1165, src/v2/stack/device.js): one bar a judge, its own
+   words over it and its scale under it; passed in the accent, failed in red, no source dashed. A phone: one line */
+.stackv .sk-dev { display: grid; gap: 10px; width: 100%; max-width: 420px; flex-basis: 100%; min-width: 0; }
+.stackv .sk-dj { display: grid; gap: 3px; min-width: 0; }
+.stackv .sk-dj .hd { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font-size: 12.5px; line-height: 1.3; }
+.stackv .sk-dj .hd b { font-weight: 600; color: var(--ink); }
+.stackv .sk-dj .hd em { font-style: normal; color: var(--muted); }
+.stackv .sk-dj.no .hd em { color: var(--bad); }
+.stackv .sk-dbar2 { display: block; width: 100%; height: 12px; overflow: visible; }
+.stackv .sk-dbar2 .tr { fill: color-mix(in srgb, var(--muted) 30%, transparent); }
+.stackv .sk-dbar2 .fill { fill: var(--accent); }
+.stackv .sk-dj.no .sk-dbar2 .fill { fill: var(--bad); }
+.stackv .sk-dbar2 .none { fill: none; stroke: var(--bad); stroke-width: 1; stroke-dasharray: 3 2; vector-effect: non-scaling-stroke; }
+.stackv .sk-dbar2 .mk { fill: var(--ink); }
+.stackv .sk-dbar2 .take { fill: none; stroke: var(--accent); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.stackv .sk-dbar2 .shut { fill: color-mix(in srgb, var(--muted) 18%, transparent); }
+.stackv .sk-dbar2 .at { fill: var(--accent); }
+.stackv .sk-dj.no .sk-dbar2 .at { fill: var(--bad); }
+.stackv .sk-dj .sc { position: relative; display: flex; justify-content: space-between; font: 500 11px/1.2 var(--mono); font-stretch: 85%; color: var(--muted); }
+.stackv .sk-dj .sc i { font-style: normal; white-space: nowrap; }
+.stackv .sk-dj .sc i.m { position: absolute; top: 0; transform: translateX(-50%); color: var(--ink); }
+.stackv .sk-dj .sc.three i { flex: 1; text-align: center; font-family: var(--sans); }
+.stackv .sk-devsay { margin: 0; font-size: 13px; color: var(--muted); }
+.stackv .sk-devsay.no { color: var(--bad); }
+.stackv .sk-dev.one { gap: 0; }
