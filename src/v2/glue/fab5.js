@@ -19,7 +19,7 @@ export function create() {
     V.hideAll(); V.loading(false);
     const lv = document.getElementById('lvv'); if (lv) lv.hidden = true;
     if (!el) { el = document.createElement('section'); el.className = 'lvv f5v'; el.id = 'f5v'; $('stage').appendChild(el); }
-    if (!view) view = m.createFab5(el);
+    if (!view) view = m.createFab5(el, { S: V.S, save: V.save });
     view.show(c.level, c.part);
   });
 }

@@ -355,4 +355,20 @@ export default async function run() {
       const v = document.getElementById('lvm'); return !!v && !v.hidden && !!v.querySelector('.lvfig path.lvm-kept') && v.querySelectorAll('.lvside button[data-lvk="years"]').length === 6; }, null, { timeout: 60000, polling: 1500 })
       .catch(() => problems.push(tag + ': the array\'s Ensemble does not draw the copies kept year by year, or its years to pick'));
     await cp.close(); }
+  /* the ledger credits a climb (#1236): the array set to catch both kinds of event clears Engineering; the field's best is
+     said in the challenge's box, yours would be credited, and Keep this climb signs it and gives its slip */
+  S.at = 'ways machines climb kept'; { const tag = 'ways machines climb kept', kp = await browser.newPage({ viewport: { width: 1280, height: 820 } });
+    kp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await kp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } });
+    await kp.goto(base + 'index.html#/level/cim/engineering/looks');
+    await kp.waitForFunction(() => { const c = document.querySelector('#lvm:not([hidden]) .lvch[data-lvch]'); if (!c) return false;
+      for (const [k, v] of [['n', '2'], ['g', '4'], ['th', '24']]) { const b = c.querySelector('button[data-lvk="ch"][data-lvc="' + k + '"][data-lvo="' + v + '"]'); if (b && b.getAttribute('aria-pressed') !== 'true') { b.click(); return false; } }
+      const k = document.querySelector('#lvm .lvch .lvkeep[data-lvfield="cim"]'); return !!k && !!k.querySelector('[data-lvwould="yes"]') && !!k.querySelector('button[data-lvkeep]'); }, null, { timeout: 90000, polling: 1500 })
+      .catch(() => problems.push(tag + ': the array\'s passing setting does not say it would be credited, or offers no Keep this climb'));
+    await kp.waitForFunction(() => { const k = document.querySelector('#lvm .lvch .lvkeep'); if (!k) return false;
+      if (k.querySelector('[data-lvkept="yes"]')) return !!k.querySelector('.slip') && /climb-cim/.test(k.querySelector('.slip .path').textContent);
+      const n = k.querySelector('input[data-sign]'), b = k.querySelector('button[data-lvkeep]'); if (n && b) { n.value = 'Smoke Tester'; b.click(); } return false; }, null, { timeout: 60000, polling: 1000 })
+      .catch(() => problems.push(tag + ': Keep this climb does not keep the array\'s setting as a credited climb with its slip'));
+    if (await kp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) problems.push(tag + ': the machines\' challenge scrolls sideways');
+    await kp.close(); }
 }

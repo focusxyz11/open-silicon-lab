@@ -285,6 +285,8 @@
  "ledger.no.same": "This is already in the ledger.",
  "ledger.no.sw": "The switch is not one the switch engine can read: write it as the engine does (material/shape/way, such as si/gaa/nc).",
  "ledger.no.swLeaks": "This switch never turns off cleanly: it leaks too much when off to be drawn against the 60 mV line.",
+ "ledger.no.climb": "There is no such row of the grid that keeps climbs: the factory row (fab) or one of the flagship’s machines (core, snn, cim).",
+ "ledger.no.climbPlan": "The climb’s setting is not in the form the ledger keeps: a few settings, each a number or a short word, as the row’s view writes it.",
  "ledger.no.assumed": "This holds a what-if: an answer with a guess assumed asks a question, and is never kept.",
  "ledger.no.piece": "That piece cannot take a design yet: no engine can check it.",
  "ledger.no.words": "Keep the words short and plain: no links, no markup.",

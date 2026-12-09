@@ -17,7 +17,10 @@
                bits) for both kinds of event, judged by the harness on both streams; your best kept as a front of
                energy against delay, since no setting wins both and a cheaper one answers later. Your setting is
                your machine's row of the scorecard; the other two stand as the harness tuned them. You set your
-               machine and the stream read: A, B with A's settings, B tuned again (the others').
+               machine and the stream read: A, B with A's settings, B tuned again (the others'). A setting that clears
+               Engineering can be kept on the ledger as a climb (#1236, src/engines/ledger.js climbsAt, judged again by
+               speclevels.js climbOf): the field's best climb is said in the challenge's box, whether yours would be
+               credited (it beats the field), and Keep this climb signs it and gives its slip (src/v2/commons.js).
    Exact       the core only: its ALU slice, the arithmetic every instruction goes through, as Yosys checked it (a
                reality entry of the ledger, src/engines/reality.js exactOf), the lab's cells beside the tool's. The
                spiking neurons and compute in memory have no real tool yet: their Exact is open in the strip and the
@@ -27,14 +30,17 @@
                (ensembleOf), and over years as their parts wear (wearOf, the wear guesses): each copy's F1 year by
                year, and the share kept against the bar, the verdict taken at ten years. You set the year and the
                spread, a guess, from half to four times (the wear's too).
-   Engines compute, this only draws. createMachines(el, o) -> { show(thing, level, part), hide() }. */
+   Engines compute, this only draws. createMachines(el, o) -> { show(thing, level, part), hide() }; o.S and o.save: your
+   state and its keeping (the shell's), for the climbs you keep. */
 import { esc } from '../../core/esc.js';
 import { t, fmtNum } from '../../core/i18n.js';
-import { CELLS, MACHINE_THINGS, levelAddress } from '../../data/levels.js';
+import { CELLS, MACHINE_THINGS, LEVELS, levelAddress } from '../../data/levels.js';
 import { GRID as GRID_FID } from '../../data/fidelity.js';
 import { mark } from '../fid.js';
 import { stripHtml } from '../levelstrip.js';
-import { ledger, useLedger, settled } from '../../engines/ledger.js';
+import { ledger, useLedger, settled, climbsAt, climbWould, CLIMB_CREDIT } from '../../engines/ledger.js';
+import { world } from '../game.js';
+import { signHtml, signOf, keep, refusal, slipHtml, slipClick } from '../commons.js';
 import { markOf } from '../../engines/reality.js';
 import * as SL from '../../engines/speclevels.js';
 import * as SIDE from './side.js';
@@ -271,6 +277,23 @@ export function createMachines(el, o = {}) {
   }
   /* Engineering's challenge comes first (#1237): one setting for both streams, judged by the harness; your best kept as
      the front of your passing tries, energy against delay (speclevels.js frontOf), the newest credited one said so */
+  /* the field's climbs (#1236): the ledger's, with your drafts, each judged again by the engine from its setting alone;
+     the field's best, where yours would stand, and the keep step (signed, then its slip) */
+  const levelName = l => t(LEVELS.find(L => L.id === l).name);
+  let keepNo = null;
+  function fieldHtml(m) {
+    if (!W || !o.S) return '';
+    const Wd = world(o.S), judge = p => SL.climbOf(m, p, W), F = climbsAt(Wd, m, judge), B = F.best, p = chOf(m), me = climbWould(Wd, m, judge, p);
+    const pt = j => t('fid.grid.m.ch.pt', { e: sig(j.axes[0][0], 3), d: n(j.axes[1][0], 1) });
+    let h = '<div class="lvkeep" data-lvfield="' + m + '"><p class="kicker">' + esc(t('fid.grid.climb.k')) + '</p><p class="small">' +
+      esc(B ? t('fid.grid.climb.best', { by: B.by, level: levelName(B.j.at), m: pt(B.j) }) : t('fid.grid.climb.none')) + (F.all.length ? ' ' + esc(t('fid.grid.climb.n', { n: n(F.all.length), f: n(F.front.length) })) : '') + '</p>';
+    const kept = me.same, mine = kept && kept.draft;
+    if (mine) return h + '<p class="small' + (kept.credited ? ' good' : '') + '" data-lvkept="' + (kept.credited ? 'yes' : 'no') + '">' + esc(t(kept.credited ? 'fid.grid.climb.yes' : 'fid.grid.climb.no')) + '</p>' + slipHtml(o.S, kept.id) + '</div>';
+    if (kept) return h + '<p class="small muted">' + esc(t('fid.grid.climb.there', { by: kept.by })) + '</p></div>';
+    if (!me.j || me.j.height < CLIMB_CREDIT) return h + '<p class="small muted">' + esc(t('fid.grid.climb.below.m')) + '</p></div>';
+    return h + '<p class="small" data-lvwould="' + (me.credited ? 'yes' : 'no') + '">' + esc(me.credited ? t('fid.grid.climb.would.yes') : t('fid.grid.climb.would.no', { by: me.beatenBy ? me.beatenBy.by : '' })) + '</p>' +
+      '<div class="keep">' + signHtml(o.S) + (keepNo ? '<p class="small bad">' + esc(keepNo) + '</p>' : '') + '<button type="button" class="btn primary" data-lvkeep>' + esc(t('fid.grid.climb.keep')) + '</button></div></div>';
+  }
   function challengeHtml() {
     if (at.level !== 'engineering' || !ready) return '';
     const m = at.thing, c = SL.challengeOf(m, chOf(m)), T = TRIES[m] || (TRIES[m] = []);
@@ -282,7 +305,7 @@ export function createMachines(el, o = {}) {
       : t('fid.grid.m.ch.dear', { e: sig(c.energy, 3), c: sig(c.bar.energy, 3) });
     return '<div class="lvch' + (c.passes ? ' ok' : '') + '" data-lvch="' + (c.passes ? 'yes' : c.why) + '"><p class="kicker">' + esc(t('fid.grid.m.ch.k')) + '</p><p class="lvcht">' + esc(t('fid.grid.m.ch.t')) + '</p><p class="small">' +
       esc(say) + (fresh ? ' <strong>' + esc(t('fid.grid.m.ch.new')) + '</strong>' : '') + '</p><div class="lvdials">' + chHtml(m) + '</div>' +
-      (F.length ? '<p class="small lvm-best">' + esc(t('fid.grid.m.ch.best')) + ' ' + F.map(o => '<span>' + esc(t('fid.grid.m.ch.pt', { e: sig(o.energy, 3), d: n(o.delay, 1) })) + '</span>').join(' · ') + '</p>' : '<p class="small muted">' + esc(t('fid.grid.m.ch.trade')) + '</p>') + '</div>';
+      (F.length ? '<p class="small lvm-best">' + esc(t('fid.grid.m.ch.best')) + ' ' + F.map(o => '<span>' + esc(t('fid.grid.m.ch.pt', { e: sig(o.energy, 3), d: n(o.delay, 1) })) + '</span>').join(' · ') + '</p>' : '<p class="small muted">' + esc(t('fid.grid.m.ch.trade')) + '</p>') + fieldHtml(m) + '</div>';
   }
   const dialVal = k => k === 'a' ? n(S.a, 2) : k === 'bits' ? n(S.bits) : k === 'k' ? t('fid.grid.m.dialv.k', { n: S.k + 1 }) : k === 'spread' ? '×' + n(S.spread, 2) : '';
   /* the years, a row of chips: as made, then the years */
@@ -337,8 +360,14 @@ export function createMachines(el, o = {}) {
   side.addEventListener('input', e => { const i = e.target.closest('input[data-lvk]'); if (!i) return; const k = i.dataset.lvk; S[k] = +i.value;
     if (k === 'spread') { side.querySelectorAll('[data-lvv="spread"]').forEach(v => { v.textContent = dialVal('spread'); }); return; } draw(false); });
   side.addEventListener('change', e => { const i = e.target.closest('input[data-lvk="spread"]'); if (!i) return; S.spread = +i.value; draw(false); });
-  side.addEventListener('click', e => { const b = e.target.closest('button[data-lvk]'); if (!b) return; const k = b.dataset.lvk;
-    if (k === 'ch') chOf(at.thing)[b.dataset.lvc] = +b.dataset.lvo; else S[k] = k === 'years' ? +b.dataset.lvo : b.dataset.lvo;
+  side.addEventListener('click', e => {
+    /* the climb kept (#1236): your setting as it stands, signed; the slip's own buttons after */
+    const kb = e.target.closest('[data-lvkeep]');
+    if (kb && o.S) { const box = kb.closest('.lvkeep'), m = at.thing, r = keep(o.S, { kind: 'try', climb: m, plan: Object.assign({}, chOf(m)), words: '' }, 'climb ' + m, signOf(box));
+      keepNo = r.ok ? null : refusal(r.r); if (r.ok && o.save) o.save(); draw(true); return; }
+    if (o.S && e.target.closest('.lvkeep') && slipClick(e, o.S, () => { if (o.save) o.save(); draw(true); })) return;
+    const b = e.target.closest('button[data-lvk]'); if (!b) return; const k = b.dataset.lvk;
+    if (k === 'ch') { chOf(at.thing)[b.dataset.lvc] = +b.dataset.lvo; keepNo = null; } else S[k] = k === 'years' ? +b.dataset.lvo : b.dataset.lvo;
     draw(true); });
   return {
     show(thing, level, part) {
