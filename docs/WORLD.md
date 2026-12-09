@@ -1,9 +1,15 @@
 # The chip world
 
-How the chip world (`index.html`, `src/v2/`) holds everything together. The island is the first page; this
-note is about what connects it: one main thread, the same three doors everywhere, and an island that grows.
+How the chip world (`index.html`, `src/v2/`) holds everything together. The first page is Hold (`docs/HOLD.md`);
+the island is the place you dive into after it. This note is about what connects the island: the loop road, the
+same three doors everywhere, and an island that grows.
 
-## The main thread: a chip's life, round the loop
+> **The main thread is not the loop** (8 December 2026, #807 closed). The lab's main thread is the seven turns read
+> from your machine (`docs/ONE-WORLD.md` §5), drawn on the bar (#852). A chip's life is its three faces, *as designed*,
+> *as made*, *as used* (the axis along; `docs/DECISIONS.md`, 8 December 2026). The loop below is the island's road
+> and the stages its places stand for, not the order of exploring.
+
+## The loop road: a chip's life on the island
 
 A chip is the brain of almost anything, so the lab does not draw everything a chip goes into. It follows one
 chip round the loop every chip goes round (`docs/SYSTEM.md` §2, `src/engines/way.js`):
@@ -17,7 +23,8 @@ Lab, and the Lab's card shows both ways in.
 
 The loop is on the island as a ring road, with your chip standing at the stage you are looking at, and across the
 Map as its six columns. It was also in the bar on every screen until 3 December 2026, when the owner took the six
-steps off it (#806; that bar is kept on `claude/before-bar-2026-12`): the process is to be redefined (#807).
+steps off it (#806; that bar is kept on `claude/before-bar-2026-12`); on 8 December the owner closed #807: the
+chip's life is its three faces and the order is the main thread (see the note above).
 *Along* stays as it was (`src/engines/way.js`): ← → in a view of levels moves you round the loop, keeping your level. Each stage has a
 place: Open at the Lab (and the village), Design at the studio, Make at the factory (the crystal is the first
 part of making), Test at the test house, Ship at the port, Use at the data centre. Every place's card offers

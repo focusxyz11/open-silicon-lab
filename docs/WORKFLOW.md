@@ -129,7 +129,7 @@ What every job must do (learned from the first runs):
 - **A picture is taken only when the page has settled** (a fresh browser, the tests' quality flag, a wait), or the job files false breaks (seven on 7 December, #1054).
 - **An unreadable answer is never a red check.** Ask once more, then say "could not check" (`askJson`, `askJsonOr` in `scripts/ai/lib.mjs`).
 - **No duplicates.** A job files one issue per thing (a key in the title, open or recently closed), and one kind of work has one owner.
-- **Its cost is in its log** ("Estimated API cost of this run"), and the monthly compare report weighs each job's cost against what it found.
+- **Its cost is in its log** ("Estimated API cost of this run"); the owner weighs each job's cost against what it found from the Actions summary (the monthly compare job was taken out on 8 December).
 
 **Taken out of the jobs by this rule (8 December 2026; the earlier versions are on `claude/before-ai-trim-2026-12`):**
 - **Sweep red checks** (fixed red pull requests between the shifts): fixing until green is building, and it needs the browser suite a job cannot run. A red pull request waits a few hours for the next shift, which fixes its own.

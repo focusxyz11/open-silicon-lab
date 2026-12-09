@@ -82,7 +82,7 @@ the levels were rethought in three rounds and version 3 approved: five registers
 
 ## Levels: what three prototype rounds taught (3 December 2026, evening)
 
-The registers above lasted one afternoon. Three rounds of prototype (`docs/prototypes/876/`) showed why:
+The registers above lasted one afternoon. Three rounds of prototype (`docs/prototypes/876/`, on the branch `claude/proto-876`) showed why:
 
 | Round | What it drew | What failed |
 | --- | --- | --- |
@@ -99,7 +99,7 @@ the Reality Port is the *Real* level, hidden (#879); parts acting together is *S
 
 ## The grid (3 December 2026, late)
 
-Round four (`docs/prototypes/876/round4/`) asked one comparison at five levels; the owner pointed out two last errors.
+Round four (`docs/prototypes/876/round4/`, same branch) asked one comparison at five levels; the owner pointed out two last errors.
 First, the subject of a level is one whole thing (a transistor, the fab), not a comparison: every level shows how it
 looks, its concept, how it works and how it is calculated. Second, the level names (Concept, Mechanism, Model, Real,
 System) were the names of parts every level must hold. So the structure is a grid: five levels by goal (Principle,
