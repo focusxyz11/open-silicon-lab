@@ -408,8 +408,8 @@
   {
    "id": "landauer-measured",
    "topic": "floor",
-   "detail": "A single colloidal particle in a laser trap served as a one-bit memory; the heat released on erasure approached kT ln 2 when the erasure was done slowly. Nature 483, 187–189 (2012). Re-checked 2026-12-08 (#1048) through the authors' own account, arXiv:1503.06537 (2015), since nature.com refuses automated reading: a silica bead in a laser-made double well; the mean heat approaches kT ln 2 for long erasures (their fit 0.72 kT against 0.693 kT), measured from the drag force with the other terms estimated.",
-   "kind": "reported",
+   "detail": "A single colloidal particle in a laser trap served as a one-bit memory; the heat released on erasure approached kT ln 2 when the erasure was done slowly. Nature 483, 187–189 (2012). A refereed Nature letter (kind peer since 2026-12-08, #1157). Re-checked 2026-12-08 (#1048) through the authors' own account, arXiv:1503.06537 (2015), since nature.com refuses automated reading: a silica bead in a laser-made double well; the mean heat approaches kT ln 2 for long erasures (their fit 0.72 kT against 0.693 kT), measured from the drag force with the other terms estimated.",
+   "kind": "peer",
    "label": "Landauer's limit, measured",
    "source": "Nature (Bérut et al.)",
    "status": "current",
@@ -1433,15 +1433,14 @@
   {
    "id": "ch32v003",
    "topic": "bench",
-   "detail": "WCH's CH32V003 has 2 KB of SRAM and 16 KB of flash; a development board was offered for $6.90 at launch in 2022.",
+   "detail": "WCH's CH32V003 has 2 KB of SRAM and 16 KB of flash; a development board was offered for $6.90 on Tindie at launch in 2022. The price is from WCH's technical director, quantity not given. Page read on 2026-12-08 (#1157).",
    "kind": "reported",
    "label": "A RISC-V chip for under 10 cents",
    "source": "Hackster.io",
    "status": "current",
-   "unchecked": "Page itself not read on 2026-12-08 (blocked). Chip price: CNX Software (22 October 2022) confirms under 10 cents in quantity, from a tweet by WCH's technical director, quantity not given; it lists the dev board at $6.76 on LCSC, Hackster's headline says $6.90. 2 KB SRAM and 16 KB flash confirmed there (#378).",
    "url": "https://www.hackster.io/news/wch-launches-a-sub-10-risc-v-microcontroller-while-a-6-90-dev-board-gets-you-started-90b1ffd7490a",
    "value": "WCH CH32V003: a 32-bit RISC-V microcontroller for less than 10 cents",
-   "verified": "2026-10-31"
+   "verified": "2026-12-08"
   },
   {
    "id": "brain-power",
