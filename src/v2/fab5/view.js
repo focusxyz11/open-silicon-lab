@@ -300,7 +300,7 @@ function waferOf(E, cx, cy, R) {
   const mm = WAFERS[E.wafer].mm, k = R / (mm / 2), ds = diesGrid(SIDES[E.size], mm);
   let g = '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" class="f5waf' + (WAFERS[E.wafer].open ? ' open' : '') + '"/>';
   ds.forEach(d => { g += rect(cx + d[0] * k, cy + d[1] * k, d[2] * k, d[2] * k, 'f5good'); });
-  return g + tx(cx, cy + R + 30, t(ds.length ? 'fab.lv.en.diesOn' : 'fab.lv.en.diesNone', { n: n(ds.length), w: W('wafern.' + E.wafer), y: pctOf(E.die.yield) }), 'lvl', MID);
+  return g + tx(cx, cy + R + 30, t(ds.length > 1 ? 'fab.lv.en.diesOn' : ds.length ? 'fab.lv.en.diesOn1' : 'fab.lv.en.diesNone', { n: n(ds.length), w: W('wafern.' + E.wafer), y: pctOf(E.die.yield) }), 'lvl', MID);
 }
 ENG.set = (E) => { const cx = 190, cy = 225, R = 165, k = R / WAFER.R, ds = chipDies(E.size), hit = chipHits(E.size, CHIP0.gen);
   if (E.wafer !== WAY0.wafer) return svg(waferOf(E, cx, cy, R) + splitGlyph(E.split) + dieCostOf(E), W('en.dieAlt'));
@@ -387,7 +387,7 @@ const ENS = {
   looks: (P, J) => { const M = fieldMap(J.run.way), x0 = 86, x1 = 540, y0 = 380, y1 = 44, T = [0.5, 100], N = [4, 1500];
     const X = v => x0 + (x1 - x0) * (Math.log10(Math.min(T[1], Math.max(T[0], v))) - Math.log10(T[0])) / (Math.log10(T[1]) - Math.log10(T[0]));
     const Y = v => y1 + (y0 - y1) * (Math.log10(Math.min(N[1], Math.max(N[0], v))) - Math.log10(N[0])) / (Math.log10(N[1]) - Math.log10(N[0]));
-    let g = rect(X(M.corner.tries), y1, x1 - X(M.corner.tries), Y(M.corner.nm) - y1, 'f5corner') + tx(x1 - 8, y1 + 20, W('ens.f.corner'), 'lvl good', END);
+    let g = rect(X(M.corner.tries), y1, x1 - X(M.corner.tries), Y(M.corner.nm) - y1, 'f5corner') + tx(X(M.corner.tries) + 8, Y(M.corner.nm) - 10, W('ens.f.corner'), 'lvl good');
     g += line(x0, y0, x1, y0, 'lvink') + line(x0, y0, x0, y1, 'lvink');
     for (const v of [1, 2, 5, 10, 20, 50, 100]) g += line(X(v), y0, X(v), y0 + 5, 'lvink') + tx(X(v), y0 + 22, n(v), 'lvl', MID);
     for (const v of [5, 10, 20, 50, 100, 200, 500, 1000]) g += line(x0 - 5, Y(v), x0, Y(v), 'lvink') + tx(x0 - 9, Y(v) + 5, n(v), 'lvl', END);
@@ -395,7 +395,7 @@ const ENS = {
     const F = factsNow() || {}, ev = id => { const f = id && F[id]; return (f && f.kind) || (id ? 'unsourced' : 'today'); }, at = id => M.points.find(p => p.id === id);
     /* each place, its label placed to read clear of its neighbours (left of today's, right of the others) */
     const SIDE = { today: [-12, 18, END], substrate: [-12, -10, END], canon: [-12, 22, END], rapidus: [12, -10, ''], minimal: [-12, -12, END], waferspace: [12, 5, ''], you: [12, 20, ''] };
-    for (const p of M.points) { const x = X(p.tries), y = Y(p.nm), k = p.mine ? 'you' : p.today ? 'today' : ev(p.fact), [dx, dy, a] = SIDE[p.id] || [12, 5, ''];
+    for (const p of M.points) { const x = X(p.tries), y = Y(p.nm), k = p.mine ? 'you' : p.today ? 'today' : ev(p.fact), [dx, dy, a] = p.mine && x > x1 - 110 ? [-12, 22, END] : SIDE[p.id] || [12, 5, ''];
       g += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (p.mine ? 8 : 6) + '" class="f5pt ev-' + k + '" data-f5pt="' + p.id + '"/>' +
         tx(x + dx, y + dy, p.mine ? W('ens.f.you') : p.today ? W('ens.f.today') : W('field.' + p.id), 'lvl' + (p.mine ? ' acc' : p.today ? ' f5today' : ' mut'), a); }
     /* Terafab: a direction only, from today's line towards the empty corner */
