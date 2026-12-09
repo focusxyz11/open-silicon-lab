@@ -398,6 +398,10 @@ export default async function run() {
   await callFirst();
   await levelStrip();
   await togetherDoors();
+  await graveyard();
+  await gravesOnField();
+  await memBeside();
+  await memDevice();
 }
 
 /* hold means carry (#579): from the first page's last block, holding its picture carries the square into your stack with
@@ -1169,4 +1173,156 @@ async function togetherDoors() {
       .catch(() => problems.push(tag + ': the line that many chips share the work ' + (shows ? 'does not show' : 'shows') + ' on the time lens when the machine\'s step is ' + (shows ? 'shorter' : 'not shorter') + ' than the chip\'s'));
   }
   await tp.close();
+}
+
+/* the graveyard of machines (#1159, src/v2/stack/graves.js): in the stack's Do, under Grow an architecture, five machines
+   that lost judged again by the engine in a year chosen on a dial of three; what climbs above today's computer is the
+   engine's (arch.js graveAt), drawn as solid marks on a desktop and as rows on a phone; a grave opened says what killed
+   it, and carrying it sets your stack to its recipe from its first year. Desktop at night, phone by day */
+async function graveyard() {
+  const { browser3d, base, problems } = S;
+  for (const [w, h, scheme] of [[1280, 820, 'dark'], [390, 844, 'light']]) {
+    const tag = 'stack graveyard ' + w, gp = await browser3d.newPage({ viewport: { width: w, height: h }, colorScheme: scheme, reducedMotion: 'reduce' });
+    gp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await gp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-stack'); localStorage.removeItem('osl-lang'); } catch (e) { /* no storage */ } });
+    await gp.goto(base + 'index.html#/stack');
+    const G = '#stackv .skframe .sk-growd .sk-graves ';
+    const open = await gp.waitForFunction(G => { const v = window.__stack; if (!v || v.busy() || v.view.level !== 'stack') return false;
+      if (!document.querySelector(G)) { const d = document.querySelector('#stackv .skframe .modes3 [data-mode="do"]'); if (d) d.click(); return false; }
+      return document.querySelectorAll(G + '[data-gy]').length === 3 && !!document.querySelector(G + '[data-sk-goal="archgrave"] [data-argoal="grave"]') && document.querySelectorAll(G + '[data-ggr]').length === 5; }, G, { timeout: 60000, polling: 1000 }).then(() => true, () => false);
+    if (!open) { problems.push(tag + ': the stack\'s Do does not hold the graveyard: its goal, a dial of three years and five graves'); await gp.close(); continue; }
+    /* what climbs in each year is the engine's: the marks (or rows) drawn solid are the graves graveAt says climb */
+    for (const y of [2026, 1990]) {
+      await gp.waitForFunction(([G, y]) => { const box = document.querySelector(G.trim()); if (+box.dataset.gyear !== y) { document.querySelector(G + '[data-gy="' + y + '"]').click(); return false; }
+        const A = window.__stack.A, want = A.GRAVES.filter(k => A.graveAt(k, y).climbs.length).map(k => k.id).sort();
+        const drawn = [...document.querySelectorAll(G + '[data-ggr]')].filter(el => el.matches('.up') || !!el.querySelector('.gm.up')).map(el => el.dataset.ggr).sort();
+        return JSON.stringify(drawn) === JSON.stringify(want) && (y !== 2026 || want.length > 0); }, [G, y], { timeout: 30000, polling: 1000 })
+        .catch(() => problems.push(tag + ': the graves drawn climbing in ' + y + ' are not the ones the engine computes'));
+    }
+    /* a grave that climbs in 2026, opened: what killed it, and the way to carry it; carried, your stack takes its recipe */
+    await gp.waitForFunction(G => { const box = document.querySelector(G.trim()); if (+box.dataset.gyear !== 2026) { document.querySelector(G + '[data-gy="2026"]').click(); return false; }
+      const A = window.__stack.A, id = A.GRAVES.find(k => A.graveAt(k, 2026).climbs.length).id, o = document.querySelector(G + '[data-gopen]');
+      if (!o || o.dataset.gopen !== id) { document.querySelector(G + '[data-ggr="' + id + '"]').dispatchEvent(new MouseEvent('click', { bubbles: true })); return false; }
+      return !!o.querySelector('.sk-gcause') && o.querySelector('.sk-gcause').textContent.length > 30 && !!o.querySelector('[data-gcarry="' + id + '"]'); }, G, { timeout: 30000, polling: 1000 })
+      .catch(() => problems.push(tag + ': a grave opened does not say what killed it and offer to carry it into your stack'));
+    await gp.waitForFunction(G => { const v = window.__stack, A = v.A, o = document.querySelector(G + '[data-gopen]'), id = o ? o.dataset.gopen : null, gr = id && A.GRAVES.find(k => k.id === id);
+      if (!gr) return false; if (A.keyOf(v.S.g) === A.keyOf(A.normal(gr.g))) return v.S.A.year === 0;
+      const b = document.querySelector(G + '[data-gcarry]'); if (b && !v.busy()) b.click(); return false; }, G, { timeout: 30000, polling: 1000 })
+      .catch(() => problems.push(tag + ': carrying a grave does not set your stack to its recipe from its first year'));
+    if (await gp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) problems.push(tag + ': the graveyard scrolls sideways');
+    await gp.close();
+  }
+}
+
+/* the memory beside the chip (#1164): at the machine rung, sums inside the memory (the innovation hbm-pim) is a choice in
+   the card's Do, its catch under it; choosing it cuts the machine's energy by the measured factor, and what moved most
+   names the entry with its evidence (reported) and a guess (one workload). With a memory tier on the logic it is refused,
+   said under the row, and nothing moves. Desktop at night */
+async function memBeside() {
+  const { browser3d, base, problems } = S;
+  const tag = 'stack: the memory beside the chip', mp = await browser3d.newPage({ viewport: { width: 1280, height: 820 }, colorScheme: 'dark', reducedMotion: 'reduce' });
+  mp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+  await mp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-stack'); localStorage.removeItem('osl-lang'); } catch (e) { /* no storage */ } });
+  await mp.goto(base + 'index.html#/stack/machine');
+  const open = await mp.waitForFunction(() => { const v = window.__stack; if (!v || v.busy()) return false;
+    if (v.view.level !== 'rung' || v.view.i !== 5) { v.goRung(5); return false; }
+    const d = document.querySelector('#stackv .skframe .modes3 [data-mode="do"]'); if (d && d.getAttribute('aria-selected') !== 'true') { d.click(); return false; }
+    return !!document.querySelector('#stackv .sk-ctl [data-k="mem"][data-v="pim"]') && !!document.querySelector('#stackv .sk-ctl .sk-memsay'); }, null, { timeout: 40000, polling: 500 }).then(() => true, () => false);
+  if (!open) { problems.push(tag + ': the machine rung does not offer the memory beside the chip, with its catch, in its controls'); await mp.close(); return; }
+  const was = await mp.evaluate(() => window.__stack.carry().R.rungs.machine.hands.energy);
+  const pim = await mp.waitForFunction(was => { const v = window.__stack, D = v.diffs();
+    if (v.S.F.mem !== 'pim' || !D.on || !D.items.length) { if (v.S.F.mem === 'pim') v.setFine('mem', 'hbm'); const b = document.querySelector('#stackv .sk-ctl [data-k="mem"][data-v="pim"]'); if (b && !v.busy()) b.click(); return null; }
+    const R = v.carry().R, first = D.items[0];
+    return R.fine.mem === 'pim' && Math.abs(R.rungs.machine.hands.energy / was - 0.38) < 1e-6 && first.ev.includes('reported') && first.ev.includes('guess') && D.items.some(d => d.rung === 'mind' && d.better === 'true') ? D.items.map(d => d.rung) : null; }, was, { timeout: 30000, polling: 700 }).then(r => r.jsonValue(), () => null);
+  if (!pim) problems.push(tag + ': sums inside the memory does not cut the machine\'s energy by the measured factor and show what moved most with its evidence (reported, and a guess): ' + await mp.evaluate(() => JSON.stringify(window.__stack.diffs())));
+  /* a memory tier on the logic: the choice is refused, said under the row, and the machine is as without it */
+  const refused = await mp.waitForFunction(() => { const v = window.__stack; if (v.busy()) return false;
+    if (v.S.F.tier !== 'mos2') { v.setFine('tier', 'mos2'); return false; }
+    const R = v.carry().R, m = R.rungs.machine.more.mem, say = document.querySelector('#stackv .sk-ctl .sk-memsay');
+    return !!m && m.refused === 'placed' && m.applied.length === 0 && !!say && say.classList.contains('warn') && say.textContent.length > 20; }, null, { timeout: 30000, polling: 700 }).then(() => true, () => false);
+  if (!refused) problems.push(tag + ': with a memory tier on the logic, sums inside the memory is not refused with its reason under the row');
+  await mp.close();
+}
+
+/* the memory device a tier holds (#1165): at the block rung, with a tier on, a row of the eight cells and the device drawn
+   against its three judges; each bar passes or fails as src/engines/tiers.js deviceOf says, for every cell, on both
+   routes; STT-MRAM is refused for wear, said in what moved most with its writes. With no tier, no row. A phone: the row
+   and one line, no bars, no sideways scroll */
+async function memDevice() {
+  const { browser3d, base, problems } = S;
+  for (const [w, h, scheme] of [[1280, 820, 'dark'], [390, 844, 'light']]) {
+    const tag = 'stack: the memory device ' + w, dp = await browser3d.newPage({ viewport: { width: w, height: h }, colorScheme: scheme, reducedMotion: 'reduce' });
+    dp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await dp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-stack'); localStorage.removeItem('osl-lang'); } catch (e) { /* no storage */ } });
+    await dp.goto(base + 'index.html#/stack/block');
+    const open = await dp.waitForFunction(() => { const v = window.__stack; if (!v || v.busy()) return false;
+      if (v.view.level !== 'rung' || v.view.i !== 3) { v.goRung(3); return false; }
+      const d = document.querySelector('#stackv .skframe .modes3 [data-mode="do"]'); if (d && d.getAttribute('aria-selected') !== 'true') { d.click(); return false; }
+      return !!document.querySelector('#stackv .sk-ctl [data-k="tier"][data-v="mos2"]') && !document.querySelector('#stackv .sk-ctl [data-k="cell"]'); }, null, { timeout: 40000, polling: 500 }).then(() => true, () => false);
+    if (!open) { problems.push(tag + ': the block rung does not offer a memory tier with no device row while no tier is on'); await dp.close(); continue; }
+    await dp.evaluate(() => import(new URL('src/engines/tiers.js', location.href).href).then(m => { window.__tiersSmoke = m; }));
+    if (w < 500) {
+      const one = await dp.waitForFunction(() => { const v = window.__stack; if (v.busy()) return false;
+        if (v.S.F.tier !== 'mos2' || v.S.F.cell !== 'stt') { v.setFine('tier', 'mos2'); v.setFine('cell', 'stt'); return false; }
+        const el = document.querySelector('#stackv .sk-ctl .sk-dev');
+        return !!el && el.classList.contains('one') && !el.querySelector('.sk-dj') && el.dataset.why === 'wear' && /10⁶/.test(el.textContent) && !!document.querySelector('#stackv .sk-ctl [data-k="cell"][data-v="stt"]') && document.documentElement.scrollWidth <= innerWidth; }, null, { timeout: 30000, polling: 700 }).then(() => true, () => false);
+      if (!one) problems.push(tag + ': on a phone, a tier holding STT-MRAM does not show the device row and its refusal in one line, without sideways scroll');
+      await dp.close(); continue;
+    }
+    /* every cell, on both routes: the three bars are deviceOf's */
+    const bad = [];
+    for (const route of ['bond', 'mono']) for (const cell of ['gain', 'sram', 'stt', 'sot', 'fecap', 'igzo', 'pcm', 'dram']) {
+      const got = await dp.waitForFunction(([route, cell]) => { const v = window.__stack, Z = window.__tiersSmoke; if (v.busy() || !Z) return null;
+        if (v.S.F.tier !== 'mos2' || v.S.F.route !== route || v.S.F.cell !== cell) { v.setFine('tier', 'mos2'); v.setFine('route', route); v.setFine('cell', cell); return null; }
+        const el = document.querySelector('#stackv .sk-ctl .sk-dev[data-cell="' + cell + '"]'); if (!el) return null;
+        const D = Z.deviceOf(cell, route, 'cache'), J = Object.fromEntries([...el.querySelectorAll('.sk-dj')].map(j => [j.dataset.judge, j]));
+        const pass = k => J[k] && J[k].dataset.pass === '1', first = ['stage', 'writes', 'heat'].find(k => !pass(k)) || null;
+        const want = { stage: 'stage', wear: 'writes', unknown: 'writes', hot: 'heat' }[D.why] || null;
+        const ok = Object.keys(J).length === 3 && el.dataset.ok === String(D.ok) && el.dataset.why === (D.why || '') && first === want && (J.writes.dataset.fill === 'none') === (D.cycles == null && cell !== 'gain') &&
+          (D.cycles == null || !Number.isFinite(D.cycles) || Math.abs(+J.writes.dataset.fill - (Math.log10(D.cycles) - 4) / 12) < 1e-3) && (D.why !== 'hot' || !pass('heat'));
+        return { ok, why: D.why }; }, [route, cell], { timeout: 30000, polling: 500 }).then(r => r.jsonValue(), () => null);
+      if (!got || !got.ok) bad.push(route + '/' + cell);
+    }
+    if (bad.length) problems.push(tag + ': the device\'s three bars do not match the engine (deviceOf) for ' + bad.join(', '));
+    /* STT-MRAM bonded on: refused for wear, on the block, with its writes */
+    const stt = await dp.waitForFunction(() => { const v = window.__stack, D = v.diffs(); if (v.busy()) return false;
+      if (v.S.F.route !== 'bond') { v.setFine('route', 'bond'); return false; }
+      if (v.S.F.cell !== 'stt' || !D.on || !D.items.length) { if (v.S.F.cell === 'stt') v.setFine('cell', 'gain'); const b = document.querySelector('#stackv .sk-ctl [data-k="cell"][data-v="stt"]'); if (b) b.click(); return false; }
+      const R = v.carry().R, d = D.items[0];
+      return !!R.refused && R.refused.why === 'wear' && d.refused && d.rung === 'block' && /STT-MRAM/.test(d.text) && /10⁶/.test(d.text) && document.documentElement.scrollWidth <= innerWidth; }, null, { timeout: 30000, polling: 700 }).then(() => true, () => false);
+    if (!stt) problems.push(tag + ': STT-MRAM on a tier is not refused for wear in what moved most, named with its writes: ' + await dp.evaluate(() => JSON.stringify(window.__stack.diffs())));
+    await dp.close();
+  }
+}
+
+/* the graveyard on the field's own canvas, and Back from the graveyard won inside Your stack (#1235): on the field the five
+   graves stand on their recipes' plots, in the need each comes closest at, those drawn solid exactly the ones graveAt says
+   climb in the dial's year; then a lost machine's recipe (the Cell's, one gene changed) grown in the stack wins the
+   challenge there, with no Claim it. Desktop at night */
+async function gravesOnField() {
+  const { browser3d, base, problems } = S;
+  const tag = 'stack: the graves on the field', fp = await browser3d.newPage({ viewport: { width: 1280, height: 820 }, colorScheme: 'dark', reducedMotion: 'reduce' });
+  fp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+  await fp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); localStorage.removeItem('osl-stack'); localStorage.removeItem('osl-lang'); } catch (e) { /* no storage */ } });
+  await fp.goto(base + 'index.html#/stack');
+  for (const y of [2026, 1990]) {
+    const ok = await fp.waitForFunction(y => { const v = window.__stack; if (!v || !v.graves) return false;
+      if (v.graves().year !== y) { v.graveYear(y); return false; }
+      if (v.view.level !== 'field') { if (!v.busy()) v.goField(); return false; } if (v.busy()) return false;
+      const A = v.A, M = v.graves().marks, want = A.GRAVES.map(k => { const r = A.graveAt(k, y), ns = Object.keys(r.now); return { id: k.id, up: r.climbs.length > 0, n: A.NEEDS.indexOf(ns.reduce((b, n) => (r.now[n] > r.now[b] ? n : b), ns[0])), ri: v.RIDX.get(A.keyOf(A.normal(k.g))) }; });
+      return M.length === 5 && want.every(w => M.some(m => m.id === w.id && m.up === w.up && m.n === w.n && m.ri === w.ri)) && (y !== 2026 || M.some(m => m.up)) && (y !== 1990 || !M.some(m => m.up)); }, y, { timeout: 40000, polling: 700 }).then(() => true, () => false);
+    if (!ok) problems.push(tag + ': in ' + y + ' the field does not draw the five graves on their plots, solid exactly where the engine says they climb: ' + await fp.evaluate(() => JSON.stringify(window.__stack && window.__stack.graves && window.__stack.graves())));
+  }
+  /* won inside the stack: the Cell's recipe with what it is told fixed in hardware, grown year by year (the engine's
+     suggestion each year), wins Back from the graveyard in the Do, and no Claim it is offered */
+  const G = '#stackv .skframe .sk-growd .sk-graves ';
+  const won = await fp.waitForFunction(G => { const v = window.__stack, A = v.A; if (v.busy()) return false;
+    if (v.view.level !== 'stack') { v.goStack(...v.mine()); return false; }
+    if (!document.querySelector(G)) { const d = document.querySelector('#stackv .skframe .modes3 [data-mode="do"]'); if (d) d.click(); return false; }
+    if (document.querySelector(G + '[data-sk-goal="archgrave"][data-won]')) return !document.querySelector(G + '[data-gclaim]');
+    const g = A.recipeOf('near/charge/fixed/few'), st = v.S.A;
+    if (A.keyOf(st.g) !== 'near/charge/fixed/few' || st.year >= 25) { if (st.year >= 25) { const b = document.querySelector('#stackv .sk-dock .sk-again'); if (b) b.click(); return false; } for (const k of A.GENES) if (v.S.A.g[k] !== g[k]) v.setGene(k, g[k]); return false; }
+    v.S.focus = A.suggest(st, 'archniche').dirs.slice(); v.grow(1); return false; }, G, { timeout: 60000, polling: 700 }).then(() => true, () => false);
+  if (!won) problems.push(tag + ': a lost machine\'s recipe, one gene changed and grown in your stack, does not win Back from the graveyard there without Claim it: ' + await fp.evaluate(() => JSON.stringify({ g: window.__stack.S.A.g, y: window.__stack.S.A.year })));
+  await fp.close();
 }

@@ -15,5 +15,7 @@ function chip(g, { P, night, pulses }, x, z, lit) {
 export default {
   'lab-grow': { at: [-3, 12], grow: (g, I) => chip(g, I, 0, 0, [4]) },
   'lab-spread': { at: [-11, 18], grow: (g, I) => { chip(g, I, -2.6, 0, [1, 4]); chip(g, I, 0.4, 1.6, [3, 4, 5]); chip(g, I, 2.6, -1.2, [4, 7]);
-    for (const [a, b, c, d] of [[-2.6, 0, 0.4, 1.6], [0.4, 1.6, 2.6, -1.2]]) { const dx = c - a, dz = d - b, len = Math.hypot(dx, dz), m = box(g, len, 0.05, 0.08, glow(I.P.warm, I.night ? 1.2 : 0.6), (a + c) / 2, 0.42, (b + d) / 2, 0.02, { cast: false }); m.rotation.y = -Math.atan2(dz, dx); } } }
+    for (const [a, b, c, d] of [[-2.6, 0, 0.4, 1.6], [0.4, 1.6, 2.6, -1.2]]) { const dx = c - a, dz = d - b, len = Math.hypot(dx, dz), m = box(g, len, 0.05, 0.08, glow(I.P.warm, I.night ? 1.2 : 0.6), (a + c) / 2, 0.42, (b + d) / 2, 0.02, { cast: false }); m.rotation.y = -Math.atan2(dz, dx); } } },
+  /* back from the graveyard (#1159): a chip that lost, dark, and beside it the same chip lit again */
+  'lab-grave': { at: [-6, 20], grow: (g, I) => { chip(g, I, -1.3, 0, []); chip(g, I, 1.4, 0.4, [1, 3, 4]); } }
 };

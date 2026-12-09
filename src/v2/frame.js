@@ -1,4 +1,4 @@
-/* The frame (docs/SYSTEM.md §3, docs/reviews/structure.md): the one set of things every view wears around its scene.
+/* The frame (docs/SYSTEM.md §7, docs/reviews/structure.md): the one set of things every view wears around its scene.
    Two rails say where you are, one for each move: the loop in the bar (the chip's life, along: drawn by the shell)
    and the levels at the side (scale, in · out). The way out is top left, with the place's name. Everything else is
    one card at the bottom, the same on the island and in every view: its three faces Look · Do · Ask at the top, with

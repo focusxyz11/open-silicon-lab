@@ -45,6 +45,7 @@ import * as PU from './purpose.js';
 import { PIC, passedPic, makePen, glyph } from './pics.js';
 import * as FX from './faces.js';
 import * as GR from './grow.js';
+import * as GV from './graves.js';
 import { unOn } from '../../engines/way.js';
 import { tailFor, mapOf, versionOf, versionKey } from '../../engines/focus.js';
 import { ADDRESS } from '../levelstrip.js';
@@ -52,6 +53,7 @@ import { switchOfFine } from './keep.js';
 import { diffsOf, diffHtml, SHOW_MS } from './diffs.js';
 import { mountVerdict } from './verdict.js';
 import { guessRows, wireGuess } from './guess.js';
+import { deviceHtml } from './device.js';
 import { createMap } from './map.js';
 import { mountCall, changeOf } from './call.js';
 import { normalCalls } from '../../engines/calls.js';
@@ -60,7 +62,7 @@ const NR = RUNGS.length, KEY = 'osl-stack';
 const lerp = (a, b, u) => a + (b - a) * u, ease = u => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2), smooth = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
 const optName = (k, o) => t('ar.opt.' + k + '.' + o), optSub = (k, o) => t('ar.opt.' + k + '.' + o + '.d'), need = n => t('ar.need.' + n), asNeed = n => t('sk.as.' + n);
 /* colour: the lab's ground and ink (base.css); blue is a way in, red the signal, warm a question */
-const THEMES = { dark: { bg: '#0b1120', ink: '#eef2f8', mut: '#9aa8bd', acc: '#5aa9ff', bad: '#ff6b62', warm: '#ffb347', panel: '#121b2e' }, light: { bg: '#dfe8f2', ink: '#16202e', mut: '#5b6a80', acc: '#2f7de1', bad: '#d8403a', warm: '#b86f0c', panel: '#f6f9fc' } };
+const THEMES = { dark: { bg: '#0b1120', ink: '#eef2f8', mut: '#9aa8bd', acc: '#5aa9ff', bad: '#ff6b62', warm: '#ffb347', panel: '#121b2e', good: '#45d08a' }, light: { bg: '#dfe8f2', ink: '#16202e', mut: '#5b6a80', acc: '#2f7de1', bad: '#d8403a', warm: '#b86f0c', panel: '#f6f9fc', good: '#1f9d5c' } };
 const mk = h => { const r = parseInt(h.slice(1, 3), 16), g = parseInt(h.slice(3, 5), 16), b = parseInt(h.slice(5, 7), 16); return a => 'rgba(' + r + ',' + g + ',' + b + ',' + a + ')'; };
 
 /* the sheet: six needs across, genes away from today's computer going away from you */
@@ -126,7 +128,9 @@ export function createStack(host, opts = {}) {
   const restartH = () => { S.H = A.histOf(S.A); }, changeH = c => { if (S.H) S.H.changes.push(c); };
   const slipKey = () => (S.H ? JSON.stringify([S.H.start, S.H.years.length, S.H.changes.filter(c => c.gene != null)]) : '');
   let keepNo = null;
-  function goals() { if (!opts.win) return; for (const id of GR.GOAL_IDS) if (A.goalOf(S.A, id).met && opts.win(id)) say(t('ar.done.' + id)); }
+  /* and Back from the graveyard (#1235, src/v2/stack/graves.js goalOf: archniche's goal, from a lost machine's recipe),
+     won here the same way */
+  function goals() { if (!opts.win) return; for (const id of GR.GOAL_IDS) if (A.goalOf(S.A, id).met && opts.win(id)) say(t('ar.done.' + id)); if (GV.goalOf(S.A).met && opts.win(GV.GOAL_ID)) say(t('ar.done.' + GV.GOAL_ID)); }
   function growHtml() {
     const won = opts.done ? opts.done() : {}, slip = S.slip && S.slipKey === slipKey() && opts.archSlip ? opts.archSlip(S.slip) : '';
     return GR.growHtml({ st: S.A, tree: S.T, ghosts: POP.filter(a => a.by === 'ledger' && a.key === mineKey()), done: id => !!won[id], title: id => (opts.titleOf ? opts.titleOf(id) : id), keep: { on: !!opts.keepArch && A.novelty(S.g) > 0 && S.A.year > 0 && !!S.H, slip, no: keepNo, sign: opts.signHtml ? opts.signHtml() : '' } });
@@ -379,7 +383,7 @@ export function createStack(host, opts = {}) {
     const box = $('.sk-diffs'); dfTimers.forEach(clearTimeout); dfTimers = []; box.classList.remove('on'); box.innerHTML = ''; DF = [];
     dirty = true; ui();
   }
-  /* the lab's ghost run (#615, docs/ONE-WORLD.md §5; src/engines/thread.js): the next link of the lab's own chain,
+  /* the lab's ghost run (#615, docs/SYSTEM.md §5; src/engines/thread.js): the next link of the lab's own chain,
      computed from where your stack is, stands faintly beside the rung it touches as a dotted copy of the control it
      moves (the voltage's dial, the line's care), never a sentence. Taken, it plays through the same setFine as your own
      hand, so what moves (the beat, the cracks, what moved most, the questions RISES raises) is what the engines answer;
@@ -569,6 +573,10 @@ export function createStack(host, opts = {}) {
       ctx.fillStyle = C.warm(0.07 * gf); ctx.fill(po); ctx.lineWidth = wpx < 30 ? 1.2 : 2; ctx.strokeStyle = C.warm(0.45 * gf); ctx.stroke(pc); ctx.lineWidth = 1; }
     /* your line through the sheet: every start and fork, in the need you aim at */
     if (S.T.nodes.length > 1) { ctx.beginPath(); for (const nd of S.T.nodes) { if (nd.from == null) continue; const pa = A.nodeOf(S.T, nd.from); if (!pa || !RIDX.has(pa.g) || !RIDX.has(nd.g)) continue; const r0 = plotRect(an, RIDX.get(pa.g)), r1 = plotRect(an, RIDX.get(nd.g)), a = proj(r0.x + PW / 2, r0.y + PD / 2), b = proj(r1.x + PW / 2, r1.y + PD / 2); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); } ctx.strokeStyle = C.acc(0.55 * Math.max(gf, 0.3)); ctx.lineWidth = 1.2; ctx.setLineDash([2, 4]); ctx.stroke(); ctx.setLineDash([]); }
+    /* the graveyard on the field (#1235, src/v2/stack/graves.js fieldMarks): each machine that lost a headstone standing on
+       its recipe's plot, in the need it comes closest at in the dial's year; hollow below today's computer, solid where
+       the engine says it climbs, dotted where what killed it is a guess; graves on one plot stand side by side */
+    drawGraves(gf, la, flat, wpx, hpx, skew, snap);
     /* agents landing */
     pings = pings.filter(pg => now - pg.t0 < 1600); for (const pg of pings) { const u = (now - pg.t0) / 1600; if (u < 0) continue; const rc = plotRect(pg.n, pg.ri), a = proj(rc.x + PW / 2, rc.y + PD / 2); ctx.beginPath(); ctx.arc(a[0], a[1], 4 + u * 34, 0, 6.283); ctx.strokeStyle = C.ink(0.9 * (1 - u)); ctx.lineWidth = 1.5; ctx.stroke(); }
     if (la < 0.03) return;
@@ -591,11 +599,40 @@ export function createStack(host, opts = {}) {
     if (s * COLW > 170) { const a = proj(COLW / 2, (BY[4].y0 + BY[4].y1) / 2); label(a[0], a[1], t('sk.field.cannot'), fSerif(12.5, 400, true), 12.5, C.mut(la), { align: 'center', pri: 18, max: COLW * s }); const b = proj(2 * CSTEP + COLW / 2, BY[4].y0 + 11.2 * (PD + GY) - 0.6); label(b[0], b[1], t('sk.field.nobody'), fSerif(12.5, 400, true), 12.5, C.ink(la), { align: 'center', pri: 18, bg: true }); }
     if (hover && flat) { const rc = plotRect(hover.n, hover.ri), a = proj(rc.x, rc.y);
       ctx.strokeStyle = C.acc(1); ctx.lineWidth = 1.5; ctx.strokeRect(a[0] - 1.5, a[1] - hpx - 1.5, wpx + 3, hpx + 3);
-      const up = a[1] - hpx - 26 > chrome().top, y = up ? a[1] - hpx - 24 : a[1] + 18; label(a[0], y, recipeName(RECIPES[hover.ri].g), fSans(13, 700), 13, C.ink(1), { pri: 200, bg: true, force: true }); label(a[0], y + 15, plotLine(hover), fMono(10.5), 10.5, C.mut(1), { pri: 199, bg: true, force: true }); }
+      /* a plot with graves on it: above their headstones, a line each for what the engine found for them this year */
+      const gs = gravesAt(hover.n, hover.ri), gh = gs.length ? clamp(wpx * 0.26, 6, 13) * 1.3 + 4 + gs.length * 14 : 0;
+      const up = a[1] - hpx - gh - 26 > chrome().top, y = up ? a[1] - hpx - gh - 24 : a[1] + 18; label(a[0], y, recipeName(RECIPES[hover.ri].g), fSans(13, 700), 13, C.ink(1), { pri: 200, bg: true, force: true }); label(a[0], y + 15, plotWords(hover), fMono(10.5), 10.5, C.mut(1), { pri: 199, bg: true, force: true });
+      gs.forEach((m, i) => label(a[0], y + 29 + i * 14, m.words, fMono(10.5), 10.5, m.up ? C.good(1) : C.ink(0.9), { pri: 198 - i, bg: true, force: true })); }
   }
+  /* the graves drawn last, with where (for the plot's line and the lab's checks) */
+  let GMK = [];
+  function drawGraves(gf, la, flat, wpx, hpx, skew, snap) {
+    const M = GV.fieldMarks(), at = {}, k = clamp(wpx * 0.26, 6, 13), an = aimN(), mr = mineRi();
+    GMK = [];
+    for (const m of M) { const n = NEEDS.indexOf(m.need), ri = RIDX.get(m.key); if (n < 0 || ri == null) continue; (at[n + '/' + ri] = at[n + '/' + ri] || []).push(m); }
+    for (const id in at) {
+      const L = at[id], [n, ri] = id.split('/').map(Number), rc = plotRect(n, ri), a = proj(rc.x, rc.y), a0 = snap(a[0]), a1 = snap(a[1]);
+      if (a[0] > vw + 20 || a[0] + wpx + skew < -20 || a[1] < -20 || a[1] - hpx > vh + 20) continue;
+      /* on the plot's top edge; beside it, to the right, on today's computer's band (one plot to a need, and the room
+         beside it free) and on your own plot (its words stand over it) */
+      const side = !RECIPES[ri].d || (n === an && ri === mr), step = k * 1.35;
+      const cxOf = i => (side ? a0 + wpx + skew * 0.5 + k * 0.9 + i * step : a0 + skew + wpx / 2 + (i - (L.length - 1) / 2) * step), base = side ? a1 - Math.max(0, (hpx - k * 1.3) / 2) : a1 - hpx - 1;
+      L.forEach((m, i) => { const cx = cxOf(i); GV.drawMark(ctx, cx, base, k, m, C.ink, C.good, C.bg, gf); GMK.push({ id: m.id, n, ri, up: m.up, level: m.level, guess: m.guess, x: cx, y: base - k * 0.65, words: m.words }); });
+      /* their names, once for the plot, over them */
+      if (la > 0.3 && flat && wpx >= 40) { const up = L.some(m => m.up), mid = (cxOf(0) + cxOf(L.length - 1)) / 2;
+        label(mid, base - k * 1.3 - 5, L.map(m => m.short).join(' · '), fSans(11, up ? 700 : 500), 11, up ? C.good(la) : C.mut(la), { align: 'center', pri: up ? 48 : 26, bg: true }); }
+    }
+  }
+  /* the graves on a plot this year, drawn or not (the plot's line and the keyboard's mirror say them) */
+  const gravesAt = (n, ri) => GV.fieldMarks().filter(m => NEEDS.indexOf(m.need) === n && RIDX.get(m.key) === ri);
+  GV.onYear(() => { dirty = true; });
   const isChamp = (n, ri) => { const c = CEN.champ[n][RECIPES[ri].d]; return !!c && RECIPES[ri].d > 0 && c.ri === ri; };
   /* one plot in words: what stands on it, or what it could be */
   function plotLine(h) {
+    const gv = gravesAt(h.n, h.ri).map(m => ' · ' + m.words).join('');
+    return plotWords(h) + gv;
+  }
+  function plotWords(h) {
     const e = CEN.P[h.n][h.ri], pot = POT[h.n][h.ri], g = RECIPES[h.ri].g, F = (k, v) => t('sk.field.' + k, v);
     if (e) return F('now', { x: times(e.now) }) + ' · ' + F('could', { x: times(e.could) }) + (e.a.mine ? ' · ' + F('yours') : e.a.by === 'ledger' ? ' · ' + credit(e.a) : e.a.id ? ' · ' + t('ar.st.' + e.a.by) + (A.novelty(g) ? ' · ' + evWords(pointEv(e.a)) : '') + (e.a.waits ? ' · ' + t('sk.land.waits', { n: Math.min(...e.a.landmarks.map(k => k.from)) }) : '') : '') + (isChamp(h.n, h.ri) ? ' · ' + F('champ') : '');
     if (pot) return F('nobody') + ' · ' + F('could', { x: times(pot) });
@@ -737,7 +774,7 @@ export function createStack(host, opts = {}) {
     /* the gene that chooses each fork: a bracket beside the rungs it rules */
     if (!ph && words && PL[NR - 1] && focus < 0) for (const k of A.GENES) { const [lo, hi] = GENE_AT[k], x = PL[lo].x - 12, y0 = PL[lo].y + 2, y1 = PL[hi].y - PL[hi].d * 0.7; ctx.beginPath(); ctx.moveTo(x + 6, y0); ctx.lineTo(x, y0); ctx.lineTo(x, y1); ctx.lineTo(x + 6, y1); ctx.strokeStyle = C.acc(0.75 * fade); ctx.lineWidth = 1.3; ctx.stroke(); }
   }
-  /* ---------- the mind's heartbeat and the carry's spine (#575, docs/ONE-WORLD.md §5) ----------
+  /* ---------- the mind's heartbeat and the carry's spine (#575, docs/SYSTEM.md §5) ----------
      The mind's three figures beat as a heart on the top rung, from the carry alone (model.js beatOf): answers a second
      set its pace, how often right its shape, today's computer faint beside it. The beat comes down the carry's spine to
      every rung; a break (a wrong copy) climbs it as a red pulse from the first rung that goes wrong, at most three at
@@ -872,7 +909,7 @@ export function createStack(host, opts = {}) {
     /* how the chip is fed (#748): from the front as today, or from the back (the innovation bspdn, #696, a fine setting the
        carry already reads); its catch is said under the choice, and what moved most names it with its evidence */
     if (r === 'chip' && !Rn.rungs.chip.passed) h += row(c('power'), seg('power', CHOICES.power.map(v => [v, t('sk.power.' + v), t('sk.power.' + v + '.d')]), F.power)) + '<p class="small muted sk-catch">' + esc(t('sk.power.catch.' + F.power)) + '</p>';
-    if (r === 'machine') h += row(c('units'), seg('ui', CHOICES.ui.map(k => [k, t('sk.unit.' + S.g.shape, { n: fmtNum(A.CARRY.shape[S.g.shape].units[k]) })]), F.ui)) + guessRows(P.guessNow, phone());
+    if (r === 'machine') h += row(c('units'), seg('ui', CHOICES.ui.map(k => [k, t('sk.unit.' + S.g.shape, { n: fmtNum(A.CARRY.shape[S.g.shape].units[k]) })]), F.ui)) + memRows() + guessRows(P.guessNow, phone());
     if (r === 'mind') h += row(c('aim'), seg('aim', NEEDS.map(n => [n, need(n)]), S.aim, NEEDS.filter(n => !A.potentialOf(S.g, n)))) + formatRows();
     return h + stonesRow(r) + doneBtn();
   }
@@ -923,10 +960,21 @@ export function createStack(host, opts = {}) {
      the switch engine knows, dropped where you like, built in place or bonded on; the engine judges, and a tier it refuses
      is said on the face and in what moved most (src/v2/stack/diffs.js). Letting go is the same setFine as every dial, so
      the carry rises from the block (the wave, off when still) and what moved most names its ripple */
+  /* the memory device the tier holds (#1165, the block's fine setting cell, judged by src/engines/tiers.js deviceOf): one
+     row while a tier is on, and the device drawn against its three judges (src/v2/stack/device.js; a phone, one line) */
   function tierRows() {
     const F = S.F, c = k => t('sk.ctl.' + k);
     return row(c('route'), seg('route', CHOICES.route.map(v => [v, t('sk.route.' + v), t('sk.route.' + v + '.d')]), F.route)) +
-      row(c('tier'), seg('tier', [['none', t('sk.tier.none'), t('sk.tier.none.d')]].concat(SW.MATERIALS.map(m => [m.id, t('sw.mat.' + m.id)])), F.tier));
+      row(c('tier'), seg('tier', [['none', t('sk.tier.none'), t('sk.tier.none.d')]].concat(SW.MATERIALS.map(m => [m.id, t('sw.mat.' + m.id)])), F.tier)) +
+      (F.tier !== 'none' ? row(c('cell'), seg('cell', CHOICES.cell.map(v => [v, t('sk.cell.' + v), t('sk.cell.' + v + '.d')]), F.cell)) + deviceHtml(F.cell, F.route, phone()) : '');
+  }
+  /* the memory beside the chip (#1164, the machine's fine setting mem): today's HBM, sums inside the memory (hbm-pim, on
+     its measured side) or memory bonded on the accelerator (zhbm, a claim, never counted here); its catch under it, or,
+     while the memory already sits on the logic (a tier made on it, or computing near or in it), why it is refused */
+  function memRows() {
+    const F = S.F, M = R().rungs.machine, m = M && M.more && M.more.mem;
+    return row(t('sk.ctl.mem'), seg('mem', CHOICES.mem.map(v => [v, t('sk.mem.' + v), t('sk.mem.' + v + '.d')]), F.mem)) +
+      (m && m.refused ? '<p class="warn sk-catch sk-memsay">' + esc(t('sk.mem.refused')) + '</p>' : '<p class="small muted sk-catch sk-memsay">' + esc(t('sk.mem.catch.' + F.mem)) + '</p>');
   }
   function stonesRow(r) {
     /* the rung's stepping stones: every challenge on it, the won ones inked, each a way to play it */
@@ -1322,7 +1370,7 @@ export function createStack(host, opts = {}) {
       else setLens({ rung: m.rung, id: q }); };
     requestAnimationFrame(go);
   }
-  /* hold means carry (#579, docs/ONE-WORLD.md §3): press and hold on your stack picks up your chip; it comes with the
+  /* hold means carry (#579, docs/SYSTEM.md §3): press and hold on your stack picks up your chip; it comes with the
      pointer, and dropped on a rung the camera goes there and asks what your chip would do at it */
   let held = null;
   cv.addEventListener('pointerdown', e => { if (view.level === 'field' || splitDrag || e.button) return; const [X, Y0] = local(e);
@@ -1336,7 +1384,7 @@ export function createStack(host, opts = {}) {
     ctx.fillStyle = C.ink(0.12); ctx.fillRect(x + 4, y + 8, s, s); ctx.fillStyle = MC.panel; ctx.fillRect(x, y, s, s);
     ctx.strokeStyle = C.ink(0.35); ctx.lineWidth = 1; ctx.beginPath(); for (let k = 1; k < 3; k++) { ctx.moveTo(x + k * s / 3, y); ctx.lineTo(x + k * s / 3, y + s); ctx.moveTo(x, y + k * s / 3); ctx.lineTo(x + s, y + k * s / 3); } ctx.stroke();
     ctx.fillStyle = C.acc(0.95); ctx.fillRect(x + 2 * s / 3, y, s / 3, s / 3); ctx.strokeStyle = C.acc(0.95); ctx.lineWidth = 2; ctx.strokeRect(x, y, s, s); }
-  const api = { S, view, cam, A, setLens, timeShare: sharesWork, outlines: () => Object.assign({}, OUTL), landmarks: () => POP.filter(a => a.built).map(a => ({ key: a.key, ids: a.landmarks.map(k => k.id), ev: pointEv(a), waits: !!a.waits })), card: () => $('.sk-card').hidden ? '' : $('.sk-card').textContent, plotOf: key => ({ n: aimN(), ri: RIDX.get(key) }), paintNow: () => (lens && SL.REPAINT.includes(lens.id) ? SL.paint(R(), lens.id, whoAt) : null), pair: () => { const P = pairNow(shown()); return P && { shape: P.shape, measure: P.measure, gene: P.gene || null, option: P.option || null, chain: P.chain || null, left: P.left, right: P.right || null, split, front: P.shape === 'front' ? frontNow() : null }; }, setSplit, setForkOpt, setNeedB, grown: () => ({ st: S.A, tree: S.T, hist: S.H, slip: S.slip }), backTo, face: () => face, setFace, setStep, step: r => stepAt(r), goField, goNear, goStack, goRung, goOut, setGene, setFine, setAim, grow, port, propose, purpose: () => ({ col: COL, form: PFORM, on: purposeOn }), field: () => ({ POP, CEN, since: SINCE }), mapOn: () => root.classList.contains('mapon'), ask: extra => askAgents(extra), proposals: () => (proposals || []).map(p => ({ gene: p.gene, option: p.option, ledger: p.ledger ? Object.assign({}, p.ledger) : null })), busy: () => !!anim, mine: () => [aimN(), mineRi()], at: (n, ri) => { const rc = plotRect(n, ri), b = root.getBoundingClientRect(), a = proj(rc.x + PW / 2, rc.y + PD / 2); return [a[0] + b.left, a[1] + b.top]; }, plates: () => PL, labelBoxes: () => { const b = root.getBoundingClientRect(); return PB.map(q => ({ x0: q[0] + b.left, y0: q[1] + b.top, x1: q[2] + b.left, y1: q[3] + b.top })); }, figureBoxes: () => { const b = root.getBoundingClientRect(); return FB.map(q => ({ x0: q[0] + b.left, y0: q[1] + b.top, x1: q[2] + b.left, y1: q[3] + b.top })); }, readouts: () => RB.slice(), carry: () => Y, materials: () => TURN.vals.slice(), horizon: () => (HZ ? { k: HZ.k, below: RUNGS[HZ.k - 1], above: RUNGS[HZ.k], y: HZ.y } : null), grains: () => { const sh = shown(); return Object.fromEntries(RUNGS.map(r => [r, grainOf(face === 'use' ? sh.Y.V.fid[r] : FX.fidOf(sh.Y.R, r, face))])); }, beat: () => { const b = life.beat; return { bpm: b.bpm, clean: b.clean, falters: b.falters, wreck: b.wreck, right: b.right, pitch: b.pitch, from: life.cracks[0] || null, cracks: life.cracks.slice(), pulses: life.pulses.reduce((o, q) => (o[q.k] = (o[q.k] || 0) + 1, o), {}), at: life.at && life.at.where, sound: heart.on() }; }, marks: () => marks, verdict: () => VD.now(), letGo: (k, v) => { const b4 = R(); setFine(k, v); if (R() !== b4) settle(b4); return R() !== b4; }, diffs: () => ({ on: $('.sk-diffs').classList.contains('on') && !$('.sk-diffs').classList.contains('away'), since: performance.now() - dfT, items: $$('.sk-diffs .sk-diff').map(el => { const r = el.getBoundingClientRect(); return { rung: el.dataset.rung, text: el.textContent, x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, off: el.dataset.off || '', refused: el.classList.contains('refused'), better: el.dataset.better || '', ev: [...el.querySelectorAll('.ev b')].map(b => b.className.slice(2)), opacity: +getComputedStyle(el.parentNode).opacity }; }) }), top: () => stackMarks(QB, 3), lens: () => lens, questions: () => Object.fromEntries(RUNGS.map(r => [r, (QB[r] || []).map(m => m.id)])), ghost: () => { const el = $('.sk-ghost'), r = el.getBoundingClientRect(); return GH ? { id: GH.link.id, rung: GH.link.at.rung, changes: GH.changes.map(c => Object.assign({}, c)), on: !el.hidden && !el.classList.contains('away'), x: r.left + r.width / 2, y: r.top + r.height / 2, off: el.dataset.off || '' } : null; }, takeGhost, taken: () => ghTaken.slice(), held: () => !!(held && held.on), guess: () => (GU ? Object.assign({}, GU) : null), assumed: () => R().assumed || null, letGoGuess: () => GW.release(), call: () => CL.now(), setCall: (r, v) => CL.set(r, v), openCall: () => CL.open(), RECIPES, RIDX };
+  const api = { S, view, cam, A, setLens, graves: () => ({ year: GV.state().year, marks: GMK.map(m => { const b = root.getBoundingClientRect(); return Object.assign({}, m, { x: m.x + b.left, y: m.y + b.top }); }) }), graveYear: y => GV.setYear(y), timeShare: sharesWork, outlines: () => Object.assign({}, OUTL), landmarks: () => POP.filter(a => a.built).map(a => ({ key: a.key, ids: a.landmarks.map(k => k.id), ev: pointEv(a), waits: !!a.waits })), card: () => $('.sk-card').hidden ? '' : $('.sk-card').textContent, plotOf: key => ({ n: aimN(), ri: RIDX.get(key) }), paintNow: () => (lens && SL.REPAINT.includes(lens.id) ? SL.paint(R(), lens.id, whoAt) : null), pair: () => { const P = pairNow(shown()); return P && { shape: P.shape, measure: P.measure, gene: P.gene || null, option: P.option || null, chain: P.chain || null, left: P.left, right: P.right || null, split, front: P.shape === 'front' ? frontNow() : null }; }, setSplit, setForkOpt, setNeedB, grown: () => ({ st: S.A, tree: S.T, hist: S.H, slip: S.slip }), backTo, face: () => face, setFace, setStep, step: r => stepAt(r), goField, goNear, goStack, goRung, goOut, setGene, setFine, setAim, grow, port, propose, purpose: () => ({ col: COL, form: PFORM, on: purposeOn }), field: () => ({ POP, CEN, since: SINCE }), mapOn: () => root.classList.contains('mapon'), ask: extra => askAgents(extra), proposals: () => (proposals || []).map(p => ({ gene: p.gene, option: p.option, ledger: p.ledger ? Object.assign({}, p.ledger) : null })), busy: () => !!anim, mine: () => [aimN(), mineRi()], at: (n, ri) => { const rc = plotRect(n, ri), b = root.getBoundingClientRect(), a = proj(rc.x + PW / 2, rc.y + PD / 2); return [a[0] + b.left, a[1] + b.top]; }, plates: () => PL, labelBoxes: () => { const b = root.getBoundingClientRect(); return PB.map(q => ({ x0: q[0] + b.left, y0: q[1] + b.top, x1: q[2] + b.left, y1: q[3] + b.top })); }, figureBoxes: () => { const b = root.getBoundingClientRect(); return FB.map(q => ({ x0: q[0] + b.left, y0: q[1] + b.top, x1: q[2] + b.left, y1: q[3] + b.top })); }, readouts: () => RB.slice(), carry: () => Y, materials: () => TURN.vals.slice(), horizon: () => (HZ ? { k: HZ.k, below: RUNGS[HZ.k - 1], above: RUNGS[HZ.k], y: HZ.y } : null), grains: () => { const sh = shown(); return Object.fromEntries(RUNGS.map(r => [r, grainOf(face === 'use' ? sh.Y.V.fid[r] : FX.fidOf(sh.Y.R, r, face))])); }, beat: () => { const b = life.beat; return { bpm: b.bpm, clean: b.clean, falters: b.falters, wreck: b.wreck, right: b.right, pitch: b.pitch, from: life.cracks[0] || null, cracks: life.cracks.slice(), pulses: life.pulses.reduce((o, q) => (o[q.k] = (o[q.k] || 0) + 1, o), {}), at: life.at && life.at.where, sound: heart.on() }; }, marks: () => marks, verdict: () => VD.now(), letGo: (k, v) => { const b4 = R(); setFine(k, v); if (R() !== b4) settle(b4); return R() !== b4; }, diffs: () => ({ on: $('.sk-diffs').classList.contains('on') && !$('.sk-diffs').classList.contains('away'), since: performance.now() - dfT, items: $$('.sk-diffs .sk-diff').map(el => { const r = el.getBoundingClientRect(); return { rung: el.dataset.rung, text: el.textContent, x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, off: el.dataset.off || '', refused: el.classList.contains('refused'), better: el.dataset.better || '', ev: [...el.querySelectorAll('.ev b')].map(b => b.className.slice(2)), opacity: +getComputedStyle(el.parentNode).opacity }; }) }), top: () => stackMarks(QB, 3), lens: () => lens, questions: () => Object.fromEntries(RUNGS.map(r => [r, (QB[r] || []).map(m => m.id)])), ghost: () => { const el = $('.sk-ghost'), r = el.getBoundingClientRect(); return GH ? { id: GH.link.id, rung: GH.link.at.rung, changes: GH.changes.map(c => Object.assign({}, c)), on: !el.hidden && !el.classList.contains('away'), x: r.left + r.width / 2, y: r.top + r.height / 2, off: el.dataset.off || '' } : null; }, takeGhost, taken: () => ghTaken.slice(), held: () => !!(held && held.on), guess: () => (GU ? Object.assign({}, GU) : null), assumed: () => R().assumed || null, letGoGuess: () => GW.release(), call: () => CL.now(), setCall: (r, v) => CL.set(r, v), openCall: () => CL.open(), RECIPES, RIDX };
   /* the questions on the stack, for the card: the strongest at a rung (or across the stack), the one marked at a rung */
   const marksAt = (key, n = 6) => (view.level === 'field' || !onMine() ? [] : stackMarks(QB, n, RUNGS.includes(key) ? [key] : null));
   return {

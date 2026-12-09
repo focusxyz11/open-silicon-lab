@@ -57,15 +57,13 @@ async function island(page, tag, at) {
   /* the first challenge is fixed by tapping the wrong gate: OR becomes XOR, and the table checks at once */
   await page.waitForSelector('#sheet .player .tapcode [data-op]', { timeout: 10000 }).catch(() => problems.push(tag + ': the first challenge did not open with its gates to tap'));
   if (!(await page.$('#sheet .verdict.bad'))) problems.push(tag + ': the first challenge does not show its wrong row before any tap');
-  /* the studio's name on the island counts what is left to do there: the win takes one off */
-  const left = () => page.evaluate(() => { const f = document.querySelector('#mapLabels .place3[data-place="studio"] .flag'); return f ? f.textContent : ''; });
-  const leftBefore = await left();
+  /* the studio's name on the island is only its name: what is left to do there is counted in its card's Do, the layer
+     above, never on the world (docs/WORLD.md, "The world, and the layer above it", #1269) */
+  if (await page.evaluate(() => !!document.querySelector('#mapLabels .place3 .flag'))) problems.push(tag + ': a place\'s name in the world carries a count');
   await page.click('#sheet [data-op="0"]');
   await page.waitForSelector('#sheet .won', { timeout: 10000 }).catch(() => problems.push(tag + ': a right design did not win the challenge'));
   if (!/grew/i.test(await page.textContent('#toast').catch(() => ''))) problems.push(tag + ': winning did not say what grew');
   if (!(await page.$('#sheet .opens[href^="#/ask/"]'))) problems.push(tag + ': the first win opens no question');
-  await page.waitForFunction(b => { const f = document.querySelector('#mapLabels .place3[data-place="studio"] .flag'); return !!f && /^\d+$/.test(b) && (f.textContent === String(+b - 1) || (b === '1' && f.textContent === '✓')); }, leftBefore, { timeout: 10000 })
-    .catch(async () => problems.push(tag + ': the studio\'s count on the island did not take the win off (' + leftBefore + ' → ' + await left() + ')'));
   await page.click('#sheet [data-next]').catch(() => problems.push(tag + ': no way on to the next challenge'));
   if (!/voter/i.test(await page.textContent('#sheet .player h3').catch(() => ''))) problems.push(tag + ': the next challenge is not the majority voter');
   /* back to the studio's card: in Do mode on a desktop the way back is where you are, over the picture (the player's

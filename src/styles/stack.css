@@ -566,7 +566,7 @@
 .stackv .sk-vd-tag[data-off=down] b::before { content: '↓ '; }
 .stackv .sk-vd-cost.short span, .stackv .sk-vd-cost.short small { display: none; }
 
-/* the guesses as dotted dials (#825, src/v2/stack/guess.js; docs/ONE-WORLD.md, "Pins, dials and guesses"): a dotted track
+/* the guesses as dotted dials (#825, src/v2/stack/guess.js; docs/SYSTEM.md §4, "Pins, dials and guesses"): a dotted track
    and a dotted thumb, the guess's own line, the engine's value a tick; held, it is a what-if, let go, it springs back */
 .sk-glead { margin: 10px 0 2px; }
 .sk-guess .sk-lbl { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
@@ -718,3 +718,91 @@
 .sk-doori { display: inline-grid; grid-template-columns: repeat(3, 4px); gap: 2px; flex: none; }
 .sk-doori i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: .75; }
 .sk-tmach { margin: 8px 0 0; }
+
+/* the graveyard of machines (#1159, src/v2/stack/graves.js): the dial of three years, the graves on a small front (each
+   one's best need against today's computer: hollow below, solid above, a bar level with it), headstones solid for a
+   sourced cause and dotted for a guess; a phone gets the dial and a list (docs/PHONE.md) */
+.sk-graves { margin: 16px 0 6px; padding-top: 12px; border-top: 1px solid var(--line); }
+.sk-graves > .kicker { margin: 0 0 4px; }
+.sk-graves [data-gclaim] { display: inline-flex; margin: 0 0 8px; }
+.sk-gdial { display: inline-grid; grid-template-columns: repeat(3, auto); margin: 8px 0 4px; padding: 3px; gap: 2px; border-radius: 999px; border: 1px solid var(--line); background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.sk-gdial button { min-width: 64px; min-height: 32px; padding: 4px 12px; border: 0; border-radius: 999px; background: none; font: 600 13px var(--mono); color: var(--muted); cursor: pointer; }
+.sk-gdial button:hover { color: var(--ink); }
+.sk-gdial button.on { background: var(--accent); color: var(--accent-ink); }
+.sk-gdial button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sk-gfront { margin: 4px 0 0; }
+.sk-gfront svg { display: block; width: 100%; max-width: 420px; height: auto; }
+.sk-gfront .gl { stroke: var(--line); stroke-width: 1; }
+.sk-gfront .ax { font: 9px var(--mono); fill: var(--muted); }
+.sk-gfront .today { stroke: var(--ink); stroke-width: 1.4; stroke-dasharray: 4 3; }
+.sk-gfront .tl { font: 600 9.5px var(--sans); fill: var(--ink); }
+.sk-gfront .gcol { cursor: pointer; outline: none; }
+.sk-gfront .ghit { fill: transparent; }
+.sk-gfront .gcol:hover .ghit, .sk-gfront .gcol:focus-visible .ghit { fill: color-mix(in srgb, var(--ink) 5%, transparent); }
+.sk-gfront .gcol.on .ghit { fill: color-mix(in srgb, var(--accent) 10%, transparent); stroke: color-mix(in srgb, var(--accent) 45%, transparent); }
+.sk-gfront .gstem { stroke: var(--line); stroke-width: 1; stroke-dasharray: 1 3; }
+.sk-gfront .gd { fill: var(--muted); opacity: .55; transition: transform .7s cubic-bezier(.3, .7, .2, 1); }
+.sk-gfront .gm { fill: var(--panel-solid); stroke: var(--muted); stroke-width: 2; transition: transform .7s cubic-bezier(.3, .7, .2, 1); }
+.sk-gfront .gm.up { fill: var(--good); stroke: var(--good); }
+.sk-gfront .gm.alive { stroke-dasharray: 3 2; }
+.sk-gfront .gm.level { fill: var(--panel-solid); stroke: var(--ink); stroke-width: 1.6; }
+.sk-gfront .gcol.on .gm { stroke: var(--accent); }
+.sk-gfront .gcol.on .gm.up { stroke: var(--ink); }
+.sk-gfront .gs { fill: color-mix(in srgb, var(--ink) 8%, transparent); stroke: var(--muted); stroke-width: 1.3; }
+.sk-gfront .gs.guess { stroke-dasharray: 1.5 2; }
+.sk-gfront .gcol.mine .gs { stroke: var(--accent); fill: color-mix(in srgb, var(--accent) 18%, transparent); }
+.sk-gfront .gn { font: 600 9.5px var(--sans); fill: var(--ink); }
+.sk-gfront .gy { font: 8.5px var(--mono); fill: var(--muted); }
+.sk-gfront .gy.alive { fill: var(--good); }
+.sk-glist { display: grid; gap: 6px; margin: 6px 0 0; }
+.sk-gitem { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: baseline; width: 100%; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--line); background: none; text-align: left; cursor: pointer; }
+.sk-gitem.guess { border-style: dotted; }
+.sk-gitem.on { border-color: var(--accent); }
+.sk-gitem.mine .gn { color: var(--accent); }
+.sk-gitem .gn { font-weight: 600; font-size: 13.5px; }
+.sk-gitem .gy { font: 11px var(--mono); color: var(--muted); grid-row: 2; }
+.sk-gitem .gv { font: 600 12px var(--mono); grid-row: 1 / 3; grid-column: 2; align-self: center; }
+.sk-gitem.up .gv { color: var(--good); }
+.sk-gitem .gbar { position: relative; grid-column: 1 / -1; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 10%, transparent); }
+.sk-gitem .gbar b { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: var(--muted); transition: width .5s; }
+.sk-gitem.up .gbar b { background: var(--good); }
+.sk-gitem .gbar i { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--ink); }
+.sk-gask { margin: 8px 0 0; font-weight: 600; }
+.sk-gera { margin: 8px 0 6px; color: var(--muted); }
+.sk-gone { margin: 6px 0 0; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line); }
+.sk-gone > p { margin: 0 0 6px; }
+.sk-gname { font-size: 14px; }
+.sk-gverd { font-weight: 600; font-size: 13.5px; }
+.sk-gverd.up { color: var(--good); }
+.sk-gcause { margin: 8px 0; padding: 2px 0 2px 10px; border-left: 3px solid var(--muted); }
+.sk-gcause.guess { border-left-style: dotted; }
+.sk-gcause .kicker { margin: 0 0 2px; }
+.sk-gcause p { margin: 0; }
+.sk-gone .btn { margin-top: 4px; }
+.sk-growd .goalbox { position: static; box-shadow: none; }
+.sk-graves .goalbox { margin: 8px 0; }
+/* the memory device a tier holds, against its three judges (#1165, src/v2/stack/device.js): one bar a judge, its own
+   words over it and its scale under it; passed in the accent, failed in red, no source dashed. A phone: one line */
+.stackv .sk-dev { display: grid; gap: 10px; width: 100%; max-width: 420px; flex-basis: 100%; min-width: 0; }
+.stackv .sk-dj { display: grid; gap: 3px; min-width: 0; }
+.stackv .sk-dj .hd { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font-size: 12.5px; line-height: 1.3; }
+.stackv .sk-dj .hd b { font-weight: 600; color: var(--ink); }
+.stackv .sk-dj .hd em { font-style: normal; color: var(--muted); }
+.stackv .sk-dj.no .hd em { color: var(--bad); }
+.stackv .sk-dbar2 { display: block; width: 100%; height: 12px; overflow: visible; }
+.stackv .sk-dbar2 .tr { fill: color-mix(in srgb, var(--muted) 30%, transparent); }
+.stackv .sk-dbar2 .fill { fill: var(--accent); }
+.stackv .sk-dj.no .sk-dbar2 .fill { fill: var(--bad); }
+.stackv .sk-dbar2 .none { fill: none; stroke: var(--bad); stroke-width: 1; stroke-dasharray: 3 2; vector-effect: non-scaling-stroke; }
+.stackv .sk-dbar2 .mk { fill: var(--ink); }
+.stackv .sk-dbar2 .take { fill: none; stroke: var(--accent); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.stackv .sk-dbar2 .shut { fill: color-mix(in srgb, var(--muted) 18%, transparent); }
+.stackv .sk-dbar2 .at { fill: var(--accent); }
+.stackv .sk-dj.no .sk-dbar2 .at { fill: var(--bad); }
+.stackv .sk-dj .sc { position: relative; display: flex; justify-content: space-between; font: 500 11px/1.2 var(--mono); font-stretch: 85%; color: var(--muted); }
+.stackv .sk-dj .sc i { font-style: normal; white-space: nowrap; }
+.stackv .sk-dj .sc i.m { position: absolute; top: 0; transform: translateX(-50%); color: var(--ink); }
+.stackv .sk-dj .sc.three i { flex: 1; text-align: center; font-family: var(--sans); }
+.stackv .sk-devsay { margin: 0; font-size: 13px; color: var(--muted); }
+.stackv .sk-devsay.no { color: var(--bad); }
+.stackv .sk-dev.one { gap: 0; }

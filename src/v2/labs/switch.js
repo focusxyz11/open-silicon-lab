@@ -10,8 +10,10 @@
    up the scales: kept, it is your chip's switch, the switch rung of your stack, and every rung above is made of it
    (src/v2/stack/keep.js keepSwitch, #611); and a machine's block can be made of it (src/v2/machines.js, src/engines/machine.js).
    Below it the 60 mV front (#612): every switch attempt the ledger keeps (src/engines/ledger.js switchAttemptsAt), a
-   point by its swing and its energy against silicon, people's and agents' told apart, a guess dotted and beating
-   nothing; Keep adds yours as a try entry, signed (src/v2/commons.js), ringed with its slip.
+   point by its swing and its energy against silicon, its size its speed (the front weighs four counts, #1194: swing,
+   energy, speed and how sure it is to be made), people's and agents' told apart, a guess dotted and beating nothing;
+   where yours would stand (behind, beside or ahead); Keep adds yours as a try entry, signed (src/v2/commons.js),
+   ringed with its slip.
    A lab of the challenge player (src/v2/play.js): lab(L) -> { draw, click, input }. */
 import * as W from '../../engines/switch.js';
 import { mark as fidMark } from '../fid.js';
@@ -20,7 +22,7 @@ import { keptSwitch, keepSwitch as keep } from '../kept.js';
 /* and your chip's switch, in the one record (#611): your stack's switch rung is made of it, and the carry above it */
 import { keepSwitch as keepStack, switchKept } from '../stack/keep.js';
 /* everyone's switches, as points on the 60 mV front (#612): the ledger's attempts (yours as drafts), kept signed */
-import { switchAttemptsAt } from '../../engines/ledger.js';
+import { switchAttemptsAt, switchFacts } from '../../engines/ledger.js';
 import { world } from '../game.js';
 import { signHtml, signOf, keep as keepEntry, refusal, slipHtml, draftOf } from '../commons.js';
 
@@ -43,6 +45,9 @@ const bx = g => B0 + (B1 - B0) * g / W.OWN_RANGE.eg[1], by = lm => BB - (BB - BT
 const QW = 360, QH = 192, Q0 = 46, Q1 = 348, QT = 12, QB = 156, SLO = 20, SHI = 140, ELO = -1, EHI = 0.7;
 const clampv = (v, a, b) => Math.min(b, Math.max(a, v));
 const qx = sw => Q0 + (Q1 - Q0) * (clampv(sw, SLO, SHI) - SLO) / (SHI - SLO), qy = e => QB - (QB - QT) * (clampv(Math.log10(e), ELO, EHI) - ELO) / (EHI - ELO);
+/* the front's third count, speed against silicon, as a point's size (#1194): a thousandth of silicon's or slower the
+   smallest, three times faster the largest, on a scale of powers of ten */
+const qr = sp => 2.5 + 4.5 * (clampv(Math.log10(sp > 0 ? sp : 1e-12), -3, 0.5) + 3) / 3.5;
 /* an invented material's dials, as the sliders hold them (mobility and traps as powers of ten) */
 const DIALS = [['eg', 0, 3.4, 0.02], ['me', 1, 5, 0.05], ['mh', 0, 5, 0.05], ['dit', 10, 13, 0.1]];
 const toDial = (k, v) => (k === 'eg' ? v : Math.log10(v)), fromDial = (k, v) => (k === 'eg' ? v : Math.pow(10, v));
@@ -223,24 +228,36 @@ export default function lab(L) {
     /* the steeper side of the 60 mV line: only a new way to switch gets there */
     s += '<rect class="wall" x="' + Q0 + '" y="' + QT + '" width="' + f1(qx(lim) - Q0) + '" height="' + (QB - QT) + '"/><line class="line60" x1="' + f1(qx(lim)) + '" x2="' + f1(qx(lim)) + '" y1="' + QT + '" y2="' + QB + '"/>';
     s += '<text class="lt t60" x="' + f1(qx(lim) + 4) + '" y="' + (QT + 12) + '">' + esc(t('sw.fig.line', { mv: Math.round(lim) })) + '</text>';
-    /* the ledger's front: the corner nothing beats on both, as a step down and to the left */
-    if (on.length) { let d = 'M' + f1(qx(on[0].x)) + ' ' + QT; on.forEach((a, i) => { d += 'V' + f1(qy(a.y)) + (i < on.length - 1 ? 'H' + f1(qx(on[i + 1].x)) : 'H' + Q1); }); s += '<path class="fr" d="' + d + '"/>'; }
+    /* the ledger's front weighs four counts (swing, energy, speed and how sure it is to be made, W.FRONT_AXES, #1194), so
+       it is no corner of this plane: a point on it is filled, one behind it grey, and its size is its speed */
     /* today's silicon fin */
     const sx = qx(W.SILICON.swing), sy = qy(1);
     s += '<path class="sip" d="M' + f1(sx) + ' ' + f1(sy - 5) + 'l5 5-5 5-5-5z"/><text class="lt tsi" x="' + f1(sx + 8) + '" y="' + f1(sy - 6) + '">' + esc(t('sw.front.si')) + '</text>';
     for (const a of A) {
-      const x = f1(qx(a.x)), y = f1(qy(a.y)), c = 'pt ' + a.state + (a.agent ? ' ag' : '') + (a.draft ? ' mine' : ''), tip = '<title>' + esc(a.by + ' · ' + a.sw) + '</title>';
-      s += a.agent ? '<rect class="' + c + '" x="' + (x - 3.6) + '" y="' + (y - 3.6) + '" width="7.2" height="7.2" transform="rotate(45 ' + x + ' ' + y + ')">' + tip + '</rect>' : '<circle class="' + c + '" cx="' + x + '" cy="' + y + '" r="4">' + tip + '</circle>';
-      if (a.draft) s += '<circle class="ring" cx="' + x + '" cy="' + y + '" r="8.5"/>';
+      const x = f1(qx(a.x)), y = f1(qy(a.y)), q = qr(a.speed), h = f1(q * 0.9), c = 'pt ' + a.state + (a.agent ? ' ag' : '') + (a.draft ? ' mine' : ''), tip = '<title>' + esc(a.by + ' · ' + a.sw) + '</title>';
+      s += a.agent ? '<rect class="' + c + '" x="' + f1(x - h) + '" y="' + f1(y - h) + '" width="' + f1(2 * h) + '" height="' + f1(2 * h) + '" transform="rotate(45 ' + x + ' ' + y + ')">' + tip + '</rect>' : '<circle class="' + c + '" cx="' + x + '" cy="' + y + '" r="' + f1(q) + '">' + tip + '</circle>';
+      if (a.draft) s += '<circle class="ring" cx="' + x + '" cy="' + y + '" r="' + f1(q + 4.5) + '"/>';
     }
     /* yours now, before it is kept: an open ring where it would land */
-    if (r.clean && !mine) s += '<circle class="now' + (r.fair ? '' : ' guess') + '" cx="' + f1(qx(r.swing)) + '" cy="' + f1(qy(r.energy)) + '" r="6"/><text class="lt tyou" x="' + f1(qx(r.swing) + 7) + '" y="' + f1(Math.max(QT + 10, qy(r.energy) - 9)) + '">' + esc(t('sw.front.you')) + '</text>';
+    if (r.clean && !mine) s += '<circle class="now' + (r.fair ? '' : ' guess') + '" cx="' + f1(qx(r.swing)) + '" cy="' + f1(qy(r.energy)) + '" r="' + f1(qr(r.speed) + 2) + '"/><text class="lt tyou" x="' + f1(qx(r.swing) + 7) + '" y="' + f1(Math.max(QT + 10, qy(r.energy) - 9)) + '">' + esc(t('sw.front.you')) + '</text>';
     s += '<text class="cap" x="' + Q1 + '" y="' + (QH - 4) + '" text-anchor="end">' + esc(t('sw.front.x')) + '</text><text class="cap" x="' + Q0 + '" y="' + (QT - 3) + '">' + esc(t('sw.front.y')) + '</text>';
-    return '<figure class="tswqfig">' + s + '</svg><figcaption class="small muted tswkey"><span class="k pp"></span>' + esc(t('sw.front.key.people')) + ' <span class="k ag"></span>' + esc(t('sw.front.key.agents')) + ' <span class="k gs"></span>' + esc(t('sw.front.key.guess')) + ' <span class="k fr"></span>' + esc(t('sw.front.key.front')) + '</figcaption></figure>';
+    return '<figure class="tswqfig">' + s + '</svg><figcaption class="small muted tswkey">' + [['pp', 'people'], ['ag', 'agents'], ['gs', 'guess'], ['fr', 'front'], ['sz', 'speed']].map(([k, w]) => '<span class="kk"><span class="k ' + k + '"></span>' + esc(t('sw.front.key.' + w)) + '</span>').join(' ') + '</figcaption></figure>';
+  }
+  /* where yours would stand, by the engine's four counts against the points on the front now, read from the numbers a
+     kept attempt would keep (switchFacts): behind one no worse on all four, ahead of those it beats on them, or beside
+     the rest (a trade-off of its own) */
+  const ptOf = a => ({ swing: a.x, energy: a.y, speed: a.speed, ready: a.ready });
+  function wouldOf(r, A) {
+    const me = W.pointOf(switchFacts(r)), on = A.filter(a => a.state === 'front'), by = on.find(a => W.beats(ptOf(a), me) || W.samePoint(ptOf(a), me));
+    if (by) return { k: 'behind', o: { sw: by.sw } };
+    const n = on.filter(a => W.beats(me, ptOf(a))).length;
+    return n ? { k: 'beats', o: { n } } : { k: on.length ? 'joins' : 'first', o: {} };
   }
   function frontHtml(r) {
     const A = switchAttemptsAt(world(S)), key = W.specKey(r.spec), mine = swDraft(key), there = A.find(a => a.sw === key && !a.draft), on = A.filter(a => a.state === 'front').length;
     let h = '<section class="tswfront" data-swfront><p class="kicker">' + esc(t('sw.front.kicker')) + '</p><p class="small">' + esc(t('sw.front.lead')) + '</p>' + frontFig(r, A) + '<p class="small muted">' + esc(t('sw.front.n', { n: A.length, f: on })) + '</p>';
+    const w = !mine && !there && r.clean && r.fair ? wouldOf(r, A) : null;
+    if (w) h += '<p class="small tswwould" data-swwould="' + w.k + '">' + esc(t('sw.front.would.' + w.k, w.o)) + '</p>';
     if (mine) h += '<p class="small good">' + esc(t('sw.front.yours')) + '</p>' + slipHtml(S, mine.id);
     else if (there) h += '<p class="small">' + esc(t('sw.front.there', { by: there.by })) + '</p>';
     else if (!r.clean) h += '<p class="small muted">' + esc(t('sw.front.leaks')) + '</p>';

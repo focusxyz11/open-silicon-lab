@@ -1,4 +1,4 @@
-/* Focus (src/engines/focus.js, docs/ONE-WORLD.md §1 to §3, #571 and #578): where you are is one object, always in the
+/* Focus (src/engines/focus.js, docs/SYSTEM.md §1 to §3, #571 and #578): where you are is one object, always in the
    address; every move is declared, and a test fails on a move the router makes that no route declares. */
 import './ledger.setup.mjs';
 import { test } from 'node:test';

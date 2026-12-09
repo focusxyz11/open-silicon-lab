@@ -181,8 +181,15 @@ to a machine, whatever its band: its gain counts only if the guesses hold.
 *Make it your chip's switch* (#611) also makes it the switch your stack is built from: its switch rung and every rung
 above take their voltage, energy and speed from it (`keepSwitch` in `src/v2/stack/keep.js`, `docs/CHIP.md`). Below the
 curve, *The 60 mV front* (#612) shows every switch attempt the ledger keeps as a point by its swing and its energy
-against silicon: a `try` entry with `sw` (the same short word), checked by the switch engine, on the front while no other
-is both steeper and spends less, a guess drawn dotted and beating nothing (`switchAttemptsAt` in `src/engines/ledger.js`).
+against silicon, its size its speed: a `try` entry with `sw` (the same short word), checked by the switch engine, a guess
+drawn dotted and beating nothing (`switchAttemptsAt` in `src/engines/ledger.js`). The front weighs four counts since
+9 December 2026 (#1194, `FRONT_AXES` in `src/engines/switch.js`): a steeper swing, less energy, more speed, and how sure
+it is to be made (`READY`: in products, shown in a lab, a material of your own nobody has made). A switch is on it while
+no other is as good on all four and better on one. Before, it weighed swing and energy alone, and an AI with only the
+port beat it by switching silicon's gate-all-around switch to tunnelling, at under 1% of silicon's speed: now that switch
+joins the front beside the ferroelectric one and pushes nothing off. No switch the engine knows wins on all four, so
+which point to build on is a person's judgment; the lab says where yours would stand (behind, beside or ahead) before
+you keep it. The attempts kept before replay with the states they had (`tests/switchledger.test.mjs`).
 *Keep this switch on the front* adds yours, signed; agents try and keep switches through the open port (`try_switch`).
 
 **The architecture (the third scale).** *Grow an architecture that does not exist yet* (`#/do/archniche`, then
@@ -216,6 +223,32 @@ people's solid and agents' dashed, an attempt you kept marked, never ranked (`gh
 same history: `grow_architecture` scores it with the same `scoreOf`, `winsOf` and `goalOf` the stack shows, and
 `submit_architecture` writes the entry *Keep this attempt* writes (`histClaim` with the engine's season); reading the
 attempts is `architecture_field` and `list_ledger` (tested in `tests/archport.test.mjs`).
+
+**The graveyard of machines (#1159, #1162).** Machines that were built and lost (the Lisp machine, the Manchester and MIT
+dataflow machines, the Connection Machine, Itanium, Cell) are recipes of the same space (`GRAVES` in `src/engines/arch.js`,
+each with its death year and its cause: sourced in `facts.json`, or a marked guess drawn dotted). In Your stack's Do, under
+the two goals of Grow an architecture (`src/v2/stack/graves.js`, wired from `growHtml` in `src/v2/stack/grow.js`), a dial of
+three calendar years (1990, 2008, 2026, one in each era the engine knows) judges every grave again with `graveAt`: the era's
+bar is today's computer's yearly growth then (Hennessy and Patterson's 52%, 23% and 3%, `facts.json perf-growth-eras`) over
+the three years a special machine took to build, and the era's work is the model's guess (no large model before 2026). The
+graves are hollow marks on a small front, each one's best need against today's computer, solid where the engine says it
+climbs (in 2026 the dataflow machine at the wildfire watch and the Connection Machine at the rover); the Lisp machine and
+Itanium make today's four choices, so they sit level with it and what killed them lies outside the four genes. A grave
+opened says what it was, the engine's verdict in that year and what killed it, with its source. The challenge comes first:
+*Back from the graveyard* (`archgrave`, `#/do/archgrave`, a door like the other two) asks you to carry a lost machine's
+recipe into your stack (*Carry it into your stack* sets its genes through the view's own routes and starts it from its
+first year), change at most one gene to something new (never back to today's choice), and grow it until it beats today's
+computer at one need within 25 years, nobody having built it and two genes from today's. The goal is archniche's
+(`goalOf`) plus *from a lost machine* (`nearGrave` in `graves.js`): no new table, so no season moves. Which grave, which
+gene and where to spend the years are yours; the engine judges. Met in your stack it is won there at once, like the other
+two (`goals()` in `src/v2/stack/view.js` reads `graves.js goalOf`, #1235), and at its door as before; *Claim it* stays only
+for a stack kept in this browser that met it before and has not grown since. The attempt is kept in the ledger like any
+other and credited there when it beats your best or the field's. On the field's own canvas (#1235) each grave is a
+headstone standing on its recipe's plot, in the need it comes closest at in the dial's year (`fieldMarks` and `drawMark`
+in `graves.js`, drawn by `drawGround` in `view.js`): hollow below today's computer, solid where `graveAt` says it climbs,
+its outline dotted where the cause is a guess, a bar across where its four choices are today's. On today's computer's band
+and on your own plot the graves stand beside the plot, not on it (the Lisp machine and Itanium share today's plot). The
+plot's line under the pointer, and the keyboard's mirror, say each grave's verdict that year.
 
 Agents propose forks on the open port (#823): a fork is an attempt too, a `try` entry with `arch` and `forkOf` naming a kept
 attempt of the season. Its history is the parent's up to a year (the same start and stones, every year's focus before it,
@@ -332,13 +365,16 @@ how many tries fit in a year. A machine's plan now names a place to make its par
 
 | Place | Makes | Days a try | A line costs, against a giant fab | Rests on |
 | --- | --- | --- | --- | --- |
-| A giant fab | every form but living matter | 126–182 (in products) | 1, the yardstick | Pragmatic's comparison, 18–26 weeks |
+| A giant fab | every form but living matter | 150–176 (computed) | 1, the yardstick | the factory row's turnaround (`fab.js turnaround`), inside Pragmatic's 18–26 weeks |
 | A small fab | circuits | 3–14 (a guess) | 1/1,000–1/100 (in products) | Minimal Fab (AIST, Yokogawa) |
 | A flexible line | circuits | 2–7 (in products) | 1/100 (the maker's claim) | Pragmatic FlexLogic: under 48 hours a run |
 | A fab on a desk | circuits | 1–7 (a guess) | 1/10,000 (a guess) | a garage chip of 1,200 transistors; Fab2's "fab fab" |
 
 Parts anyone can buy (a sensor, a memory, a core: `stock` in `src/data/blocks.js`) are bought, not made; living matter
-is grown, and its days are not known, so they count as never. The engine adds a rule, **fab** (a place makes only
+is grown, and its days are not known, so they count as never. The giant fab's days are the factory row's own turnaround (#1209, 9 December
+2026): the masks, today's line run 85% full for a 7 nm-class and a 5 nm-class chip, and assembly and test, one model for
+both (`GIANT_DAYS` in `src/data/fabs.js`, `turnaround` in `src/engines/fab.js`); the days to make the masks in it are a
+guess (`fab-mask-days`, 10 to 35 days, in `FAB_WAY_GUESSES`). The engine adds a rule, **fab** (a place makes only
 what it makes), a range of days a try (if a guessed number fails, the days are not known) and tries a year. The agent
 now weighs four things at once: energy, change, exactness and days.
 

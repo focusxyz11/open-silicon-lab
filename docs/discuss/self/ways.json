@@ -1,0 +1,17 @@
+{
+ "card": "#/q/self",
+ "level": {
+  "href": "#/on/self/bench/need",
+  "name": "The job",
+  "place": "Design studio"
+ },
+ "rung": {
+  "href": "#/stack/mind",
+  "name": "Mind"
+ },
+ "asks": [
+  "#/on/self/line/clean",
+  "#/on/self/line/test",
+  "#/on/self/stack/mind"
+ ]
+}

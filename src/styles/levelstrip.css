@@ -209,4 +209,96 @@ section.f2.f2stage .lvstrip :is(a, .lvopen) { padding: 7px 9px; font-size: 13px;
 .f5over { fill: none; stroke: var(--bad); stroke-width: 1.5; }
 /* a phone: the long source lines under Ensemble's pictures would run past the picture at the phone's larger type; the
    sources stay in the card under it (docs/PHONE.md) */
-@media (max-width: 760px) { .lvl.f5foot { display: none; } }
+@media (max-width: 760px) { .lvl.f5foot, g.f5foot { display: none; } }
+/* Exact's bay (#1219, src/v2/fab5/bay3d.js): the 3D picture fills the figure, its names over it (kit3d.js labels; a
+   name marked ~ is a plain block), the note under it; a phone gets one still picture of a fixed height */
+.lvfig.f5bayfig { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 6px; }
+.f5bay { position: relative; flex: 1; min-height: 260px; border-radius: var(--r); overflow: hidden; border: 1px solid var(--line); }
+.f5bay-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; }
+.f5bay .lbl3.part3.f5bayn { font-size: 12px; padding: 3px 8px; }
+.f5bay-note { flex: none; margin: 0; max-width: 92ch; align-self: center; text-align: center; }
+.f5bay-note .muted { color: var(--muted); }
+.lvtool.f5baysrc { margin-top: -4px; }
+@media (max-width: 760px) { .f5bay { flex: none; height: 340px; min-height: 0; } .f5bay-cv { cursor: default; } .f5bay .lbl3.part3.f5bayn { font-size: 11px; } }
+
+/* ---- the flagship's machines at their levels (#1201, #/level/<core|snn|cim>/<level>/<part>, src/v2/levels/machines.js):
+   the level view's language, and these few marks of its own: yours lit, today's core and the others quiet ---- */
+.lvm-on { fill: var(--accent); }
+.lvm-off { fill: color-mix(in srgb, var(--ink) 22%, transparent); }
+.lvm-today { fill: color-mix(in srgb, var(--ink) 42%, transparent); }
+.lvm-io { fill: color-mix(in srgb, var(--warm) 55%, transparent); }
+.lvm-dot { fill: var(--muted); }
+.lvm-work { fill: color-mix(in srgb, var(--ink) 16%, transparent); }
+.lvm-okdot { fill: var(--good); stroke: var(--bg); stroke-width: 1.5; }
+.lvm-baddot { fill: var(--bad); stroke: var(--bg); stroke-width: 1.5; }
+.lvm-front { color: var(--muted); border-bottom: 1px dashed var(--line); cursor: help; }
+.lvclimb li span.lvm-front { flex: 1 1 auto; border: 0; font: 400 13.5px/1.45 var(--sans); color: var(--muted); }
+/* Engineering's challenge (#1237): your best, a front of energy against delay, each point kept whole on its line */
+.lvch .lvdials { margin: 10px 0 4px; gap: 8px; }
+.lvch .lvm-best { margin-top: 6px; }
+.lvm-best span { white-space: nowrap; font: 500 12.5px var(--mono); }
+/* Ensemble over years: a copy's F1 year by year, solid and quiet; warm once it falls under the bar */
+.lvwear.lvm-copy { stroke-dasharray: none; stroke-width: 1.4; opacity: .5; }
+.lvwear.lvm-copy.worn { opacity: .95; }
+.lvm-kept { stroke: var(--accent); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+
+/* a way of making held across the factory row's levels (#1209, #1210): its row of choices, the field's ways (a claim
+   dashed, never drawn like a measurement, #706), the judges it climbs and the strip marked by them; a try as a ring and a
+   year of tries (the masks warm, the line ink or accent for yours, the test muted); Ensemble's learning, dashed */
+.f5way { margin: 6px 0 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+.f5way > p { margin: 0 0 6px; }
+.f5way .lvdials { margin-bottom: 8px; }
+.lvc.f5field { border-style: solid; }
+.lvc.f5field:is(.ev-claim, .ev-unsourced) { border-style: dashed; }
+.lvc .f5ev { font-weight: 400; color: var(--muted); }
+.lvclimb li.off { border-left-color: transparent; opacity: .55; }
+.f5why { margin: 6px 0 4px; }
+.lvstrip a.f5yes:not(.lvon) .lvn { border-color: var(--good); color: var(--good); }
+.lvstrip a.f5no:not(.lvon) .lvn { border-color: var(--bad); color: var(--bad); }
+.lvstrip a.f5open:not(.lvon) .lvn { border-style: dashed; }
+.lvstrip a.f5off:not(.lvon) { opacity: .6; }
+.f5tmask, .f5tmake, .f5ttest { fill: none; stroke-width: 12; stroke-linecap: round; }
+.f5tmask { stroke: var(--warm); }
+.f5tmake { stroke: var(--ink); }
+.f5tmake.mine { stroke: var(--accent); opacity: 1; stroke-width: 16; }
+.f5ttest { stroke: var(--muted); stroke-dasharray: 1 9; }
+.f5tmask.mine, .f5ttest.mine { stroke-width: 16; }
+.f5ttest.mine { stroke-dasharray: 1 11; }
+line.f5key.f5ttest { stroke-dasharray: 1 7; }
+.f5key { stroke-width: 8; }
+.lvl.f5today { font-weight: 600; }
+.lvl.f5mid { font-size: 40px; }
+rect.f5y.f5y { stroke: none; }
+rect.f5y.f5tmask { fill: var(--warm); }
+rect.f5y.f5tmake { fill: var(--ink); }
+rect.f5y.f5tmake.mine { fill: var(--accent); }
+rect.f5y.f5ttest { fill: color-mix(in srgb, var(--muted) 45%, transparent); }
+rect.f5y.f5fade { opacity: .35; }
+.f5learn { stroke: var(--accent); stroke-width: 2; }
+/* a way of making at Intuition (#1221): how a layer prints and how wafers travel, today's line small beside */
+.f5rayp { fill: none; }
+.f5mirror { fill: none; stroke: var(--accent); stroke-width: 5; stroke-linecap: round; }
+.f5arrow { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.f5beam { fill: color-mix(in srgb, var(--warm) 35%, transparent); stroke: var(--warm); stroke-width: 1; }
+.f5slice { stroke: var(--ink); stroke-width: 1.5; }
+.f5disc { fill: color-mix(in srgb, var(--ink) 20%, transparent); stroke: var(--ink); stroke-width: 1.2; }
+.f5disc.on { fill: var(--accent); stroke: var(--accent); }
+.f5shuttle { fill: color-mix(in srgb, var(--panel-solid) 85%, transparent); stroke: var(--accent); stroke-width: 2; }
+.f5ghost { opacity: .55; }
+/* the field at Ensemble (#1222): each place by its evidence, a claim dashed and hollow, never like a measurement (#706) */
+.f5corner { fill: color-mix(in srgb, var(--good) 10%, transparent); stroke: var(--good); stroke-width: 1; stroke-dasharray: 4 4; }
+.f5pt { fill: var(--ink); stroke: var(--ink); stroke-width: 1.5; }
+.f5pt:is(.ev-claim, .ev-unsourced) { fill: var(--bg); stroke-dasharray: 3 2.5; }
+.f5pt:is(.ev-estimate) { fill: var(--bg); }
+.f5pt.ev-today { fill: var(--muted); stroke: var(--ink); }
+.f5pt.ev-you { fill: var(--accent); stroke: var(--accent); }
+.f5dir { fill: none; stroke: var(--ink); stroke-width: 2; stroke-dasharray: 6 5; opacity: .7; }
+.f5note { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 3 3; }
+.lvl.mono.f5in { fill: var(--bg); font-size: 12px; }
+.f5waf.open { stroke-dasharray: 5 4; }
+/* the field's climbs (#1236): the field's best, where yours would stand, and the keep step under the climb */
+.lvkeep { margin: 6px 0 10px; padding-top: 12px; border-top: 1px solid var(--line); display: grid; gap: 6px; }
+.lvch .lvkeep { margin: 10px 0 0; padding-top: 10px; border-top-color: color-mix(in srgb, var(--ink) 18%, transparent); }
+.lvkeep p { margin: 0; }
+.lvkeep .keep { margin: 4px 0 0; }
+.lvkeep .keep .btn { justify-self: start; }

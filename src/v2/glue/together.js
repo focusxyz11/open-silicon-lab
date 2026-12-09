@@ -16,7 +16,7 @@ export function create() {
   V.showTogether = level => import('../together/view.js').then(m => {
     if (!here()) return;
     if (!LEVEL_IDS.includes(level)) { location.replace('#/together/' + LEVEL_IDS[0]); return; }
-    V.hideAll(); V.loading(false);
+    V.hideAll(); V.loading(false); V.underWorld('datacentre');   /* many parts over time: over the place their chip runs (#1269) */
     if (!el) { el = document.createElement('section'); el.className = 'tgv'; el.id = 'tgv'; $('stage').appendChild(el); }
     if (!view) { view = m.createTogether(el, { still }); import('../levelstrip.js').then(l => l.mount(el)).catch(() => { /* the view stands without it */ }); }
     view.show(level);

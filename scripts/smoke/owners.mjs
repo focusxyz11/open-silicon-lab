@@ -40,7 +40,8 @@ export const LAB_ALSO = {
   /* the labs `readable` opens on a phone (#606) */
   ...Object.fromEntries(['agent', 'analog', 'crystal', 'implant', 'overlay', 'films', 'cim', 'grover', 'aibuild', 'serve',
     'vote', 'mortal', 'dies', 'errors', 'pbits', 'thousand', 'search', 'listen', 'corearch', 'spikes', 'bridge', 'tiers', 'trigger',
-    'latch', 'sensor'].map(l => [l, ['explore-phone']])),
+    'latch', 'sensor',
+    'darkbudget'].map(l => [l, ['explore-phone']])),
   /* energy per token and the cluster, played in the data centre's flight, one from a lens at the rack (#930, #944) */
   serve: ['explore-phone', 'flights'],
   /* the errors puzzle, its way in beside a machine's silent answers (#985) */
@@ -53,7 +54,8 @@ export const LAB_ALSO = {
 const LAB_ENGINES = { analog: ['analog'], corearch: ['corearch'], dies: ['dies'],
   evolve: ['evolve'], fabsteps: ['overlay', 'implant', 'semiconductor', 'junction'], grover: ['grover'], halt: ['halt'],
   rvpuzzles: ['rv'], search: ['search'], strands: ['bridge'], trigger: ['trigger'],
-  latch: ['latch'], sensor: ['sensor'] };
+  latch: ['latch'], sensor: ['sensor'],
+  dark: ['darkbudget'] };
 /* gates that vote (#802) and spins that remember (#803) left the labs' own engines on 7 December 2026: the Ensemble
    view draws them too (src/v2/together/, #849), so they are core, as the redundancy engine is: the `together`
    section (8 December 2026) plays the view, but the labs read these two engines too */

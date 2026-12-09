@@ -1,11 +1,13 @@
-# The chip world
+# The chip world: the island
 
-How the chip world (`index.html`, `src/v2/`) holds everything together. The first page is Hold (`docs/HOLD.md`);
-the island is the place you dive into after it. This note is about what connects the island: the loop road, the
-same three doors everywhere, and an island that grows.
+What the island holds: the loop road and its places, every place's inside, the islands across the sea, what calls
+standing in the world, how it grows, and how to add to it. The first page is Hold (`docs/HOLD.md`); the island is the
+place you dive into after it. The island and Hold are ways in, outside the grid of levels × parts (the owner,
+3 December 2026). The rules the island keeps with every view (the moves, the frame and its one card, the bar, the Map
+and the footer, no cuts, one look) are in `docs/SYSTEM.md`; this document says only what the island holds.
 
 > **The main thread is not the loop** (8 December 2026, #807 closed). The lab's main thread is the seven turns read
-> from your machine (`docs/ONE-WORLD.md` §5), drawn on the bar (#852). A chip's life is its three faces, *as designed*,
+> from your machine (`docs/SYSTEM.md` §5), drawn on the bar (#852). A chip's life is its three faces, *as designed*,
 > *as made*, *as used* (the axis along; `docs/DECISIONS.md`, 8 December 2026). The loop below is the island's road
 > and the stages its places stand for, not the order of exploring.
 
@@ -28,7 +30,7 @@ chip's life is its three faces and the order is the main thread (see the note ab
 *Along* stays as it was (`src/engines/way.js`): ← → in a view of levels moves you round the loop, keeping your level. Each stage has a
 place: Open at the Lab (and the village), Design at the studio, Make at the factory (the crystal is the first
 part of making), Test at the test house, Ship at the port, Use at the data centre. Every place's card offers
-*Next*, the next place round the loop, so the thread can be followed from anywhere and left at any tap. Where a
+*Next*, the next place round the loop, so the road can be followed from anywhere and left at any tap. Where a
 chip goes after the port (a phone, a car, a data centre) is a challenge at Ship, because what it must survive
 depends on where it lives. The five steps after Open keep a tick each when their challenges are done; Open has
 none, because it is never finished.
@@ -64,58 +66,93 @@ each mask, and one speck of dust that leaves a wire stuck, in a copy that looks 
 hunt at the test house, where the four copies are of your own design once you have won it (`spotCode`). On the island, the studio is a campus at the start of the loop, and its mask
 house sends the first masks you make down the road to the factory, on a truck.
 
-## Scene, ornaments, story: no side panel (prototype: the board, `#/board`)
+## Every place has one card
 
-Where content meets the picture, three layers, each with one job, wired both ways:
-
-- **The scene** fills the screen. Every piece of content has a type and a home on a part: its name sits on the
-  part, a figure is a reading on it, a question is a mark you can tap. Tap a part and the story goes to its step.
-- **Ornaments** at the edges say where you are, never paragraphs: the depth rail, the way back up, a live goal.
-- **The story** is docked below, one step at a time (steps, not scrolling), and it drives the scene: each step
-  moves the camera and lights a part. Its words are touchable: `[[part|words]]` lights that part, `[[#name]]` is a
-  live number you drag, and the scene answers (the cores light up as much as they are busy, the numbers stream
-  from memory as light). A step can ask for a prediction before the number moves.
-
-A story is data (`src/v2/stories.js`, played by `src/v2/story.js`); its numbers come from the engines, never from
-the words. Long reading belongs in a reading view opened on purpose, never beside the picture.
-
-## Inside a chip: the dive's levels as made
-
-The dive is the one way down through a chip (`#/dive/<level>`, the chip as used). The same levels as made are
-`#/chip/<row>/build` (`src/v2/chip3d.js`), the lower half of the Make column: a cut through a chip, its layers
-stacked as they are, the package, the wires of a block, the gates, the switches, the silicon. Each row is a level
-of the dive and the factory steps that make it: crystal and implant make the silicon, etch makes the switches,
-print makes the gates, wires join them, packaging closes it (`MADE` in `src/data/weave.js`). You reach it along
-the loop from the dive (← round to Make), at the level you are at, and go back the same way (#230); in · out moves
-through its rows, the layers above you not made yet, so climbing it builds it, one step at a time. Its card is
-the dive's: up, deeper, the step on the factory's line, and the level at the other stages. Once you have won a
-design at the studio, your design is in these layers too: its gates printed at Print, its transistors etched at
-Etch, its wires laid at Wires (`yourDesign`).
-
-## Every place has one card, with three faces
-
-Whatever you tap opens the same card at the bottom, on the island and inside every view (`docs/SYSTEM.md` §4):
-
-- **Look**: one line on what this is, and the two moves from here: *Go inside* (tap the place again to go in)
-  and *Next* round the loop. Then the place's insides: its **steps**, where they follow each other in time
-  (drawn with arrows), and its **levels**, where one is inside the next, each with how many questions wait there
-  and a dot where a challenge waits; then any other way in (the supply map at the port).
-- **Do**: challenges, each checked for real by one of the lab's engines. A circuit by the tiny-chip engine
-  (`src/engines/design.js`), your chip's settings by `src/engines/chip.js`, a chip's years in a phone, a car or
-  a data centre by `src/engines/life.js`, a broken copy by the design engine's factory faults. A challenge is
-  played in the card of the view that shows its level (`doHome` in `src/engines/way.js`): the bench, the dive, the
-  line, or the data centre's flight, where energy per token is played at the rack and the cluster at the building
-  (#930); only the board's challenge (`fed`) is met at its place on the island, since the board's story holds its own
-  dock. Under Do also sit the open things of the ledger that
-  belong there: designs nobody has broken where designs are checked, pieces nobody has built where the job is
-  chosen. AI can propose; the check decides.
-- **Ask**: the questions that stop here (stops of the threads), what people and agents asked, its debates, and
-  at the Lab the new ways to compute, first.
+Whatever you tap on the island opens the same card as in every view (`docs/SYSTEM.md` §7). On the island, **Look**
+says in one line what the place is, with the two moves from here: *Go inside* (tap the place again to go in) and
+*Next* round the loop. Then the place's insides: its **steps**, where they follow each other in time (drawn with
+arrows), and its **levels**, where one is inside the next, each with how many questions wait there and a dot where a
+challenge waits; then any other way in (the supply map at the port). **Do** holds the challenges met at the place
+itself (the board's `fed`, the power island's bet) and the open things of the ledger that sit there; **Ask** holds
+the questions that stop here, what people and agents asked, its debates, and at the Lab the new ways to compute,
+first.
 
 There is no menu. *Your log* (`#/log`) keeps the questions you met, what you did, the challenges by step, and a
 jump to anything by name; the Lab's inside (`#/build`, in the Lab's own card) goes from the shared computer to a piece of it to the
 designs for that piece, with the record, who is here and who makes what beside it; the world around
 the island (the islands across the sea, the supply map) is the way out from it, ↑ on the island.
+
+## The islands across the sea
+
+The world around the island is many islands, each one kind of place a chip depends on, in an arc beyond the north
+shore so you see them on the horizon: the phone makers' town and the car works (where chips are used), the machine
+makers and the materials works (where what a factory needs comes from), the power island (where a data centre's
+electricity comes from), and the sandbank (what is not here yet). What joins them is drawn and moving: lanes on the
+sea with a ship of its own kind on each (container ship, car carrier, heavy-lift ship with a machine in crates, gas
+carrier), a power cable from the wind and the sun to the data centre and a data cable from the Lab's open port, each
+a line of moving light under the water, and a plane, since finished chips are small and dear and mostly fly. Sand,
+gases and machines come ashore at a jetty by the quarry; everything else at the port. Going closer at the machine or the materials island
+follows what they make across the world map, and going out of it comes back to that island.
+
+## The world, and the layer above it (9 December 2026, #1267, #1269)
+
+The island is explored like a 3D game: one continuous world, never broken abruptly into a completely different view
+(the owner's standard, `CLAUDE.md`, "Designed like a game"). **The world shows real looks only:** the places, the
+roads, the sea and the islands across it, what moves on them (trucks, ships, the plane, the figures walking), and
+what has grown (the Lab's built floors, the workshops of the designs kept in the ledger, a lab's growths). **The
+concept level never stands in it.** What there is to do and to ask is the layer above, designed in the scene's own
+style: a place's card (its *Look*, *Do* and *Ask*), the Lab's card, the bar's *Break it* (⚑), the minimap.
+
+Until 9 December 2026 what called stood on the ground by each door: a board of questions, a standing bench (a desk
+with a screen) for every challenge, a lantern for each asked question, a striped barrier for each report, stakes on
+the sandbank, outlines of the Lab's floors not built, the village's plots and lamps, and counts on the names. That
+mixed the concept level into the world, and is gone (`CONCEPT_IN_WORLD` in `src/v2/map3d.js`; the earlier world is
+on the branch `claude/before-island-game-2026-12`). Everything it offered is still in the layer above: a place's
+challenges under *Do*, its questions under *Ask*, the staked questions in the idea island's card, asked questions
+and reports in the Lab's card and in *Break it*.
+
+**The world stays under the layer.** A thing's levels (`#/level/...`), Your stack and parts acting together are
+drawn over the island on a wide screen, the camera flown to the thing's place (the factory for the fab's levels,
+the data centre for the rest), seen through the glass of the view (`V.underWorld` in `src/v2/shell.js`,
+`body.underworld` in `src/styles/base.css`). It is the world you came from: a link opened cold to a level does not
+build the island just to stand behind it. On a phone they stay whole on their own (`docs/PHONE.md`). Still to do
+(the audit, #1268): the dive, the studio, the line and the flights are their own scenes, reached by a zoom of the
+page rather than the island's camera.
+
+What is open pulls, and the island shows where. The pull is read from the traces alone (src/engines/ledger.js,
+`frontier`): a piece whose designs were all broken calls loudest, a question nobody has worked on calls louder than
+one with work under it, and so on. Figures set out from the Lab for each open thing, more of them the louder it
+calls, stay there a while and come back. People walk the roads; agents (AI) fly straight over from the open port
+where they dock. They come in the shares the record shows of who has made what (the lab's own examples left out), so
+an island whose record is all agents shows only drones until people add to it. They are the pull made visible, never
+anyone in particular, and the place where something waits is the place they gather.
+
+## The world is the interface: lenses and your chip carried
+
+The card beside the picture was the problem: words in a window, a few questions in a list, the picture to look at.
+On the island it gave way to the one card (`docs/SYSTEM.md` §7) and to two things learned from games rather than
+from documents.
+
+- **Lenses.** The same island seen for one thing at a time: heat, flow, failure, time. The world drains to grey and
+  what the lens is about rises out of it, a column of light over each place as tall as that place has of it (relative,
+  never a figure without a source). Each lens says in one line what it shows and opens onto the question it belongs
+  to, one at a time; seen through a lens, a place's card offers that question where it is asked there; while the card is a
+  caption the lens bar stands as a row under the way out, clear of it. What if?
+  lends the island its own lens while it is open and gives yours back when it closes; the lens bar always shows the
+  lens that is on, and what grows while a lens is on drains with the rest.
+- **Carry your chip.** Your chip on the island can be picked up (or the pin with its name pressed, by mouse or by
+  finger) and carried to any place. The place reacts: the chip goes in, and its card says what that place would do
+  with it, with the way to try it. The pin tapped without moving opens its place, like any other name; a touch the
+  browser cancels carries nothing.
+
+## Change it in place
+
+Your chip's settings are dials at the places that decide them: its clock and its size at the studio, its switch
+generation and how full the factory runs at the factory, where its memory sits and how often each number is reused at
+the data centre (src/engines/chip.js, the same model every challenge uses). Turning one is seen where it shows: the
+camera pulls back, a light travels from the place you changed to the places it reaches and rings out there, the lens
+that shows it comes on (a faster clock: failure, so the test house's column rises; a fuller factory: time, and the
+trucks round the loop slow down), and the numbers that moved are said in one line beside the dial.
 
 ## The island grows
 
@@ -134,13 +171,6 @@ Nothing on the island is decoration that never changes. Two things make it grow:
 
 Phones and cars are islands of their own across the sea, reached from the Ecosystem or by shipping your chip
 there. A sandbank waits for what the world does not have yet: propose a place, a challenge or a question.
-
-## Challenges as instruments
-
-A challenge keeps its goal in view: a goal box at the top of the player stays put while you work. For a chip
-challenge it shows gauges, each a value of your chip's model against the bound it must reach (`GAUGES` in
-`game.js`, tested to agree with the goal itself); for a life challenge, what the place asks of the chip and what
-it has now.
 
 ## How to add something
 
@@ -161,10 +191,11 @@ All of it is data in `src/v2/game.js`, drawn by the island and the pages; words 
 - **A new place or island:** add it to `PLACES` in `game.js` and `map3d.js` with words `map.<id>.t`, `.d` and
   `.kind`. Draw it only if it can be drawn well.
 
-## The ways round: the blueprint, the stations, the bar, the Map and the footer
+## The ways in beside the island: the blueprint and the stations
 
-Moved here from `CLAUDE.md` on 29 November 2026 (#620), unchanged in meaning. The first page is in [HOLD.md](HOLD.md).
-
-The blueprint the first page replaced, the whole ecosystem as one wheel, translated into Chinese, French and Spanish, is at `#/blueprint` (`src/v2/blueprint.js`); the map of stations, with toys and the first things to try, is at `#/stations` (`src/v2/stations.js`); the island (`#/island`) is one way in from all of them. The chip world is held together by one main thread, a chip's life round the loop: it starts with what is open (a thing someone needs, or a thing that has just become possible; the community stands there, at the Lab), then Design → Make → Test → Ship → Use, and what is learned opens the next. Every place and level has one card with three faces, Look (what it is, and the moves from here), Do (challenges checked by engines, played in that card) and Ask (the questions there, and what people asked); a place's levels are in `src/data/places.js`; the studio and the factory are joined by the masks; the dive and the line are one stack of layers inside a chip, read top down or built bottom up; what you finish and what the community builds grows the island (`docs/WORLD.md`, `src/v2/game.js`). There is no menu of sections (the comparison behind `?menu=1` was retired in 2026-11, #384); the bar holds the logo (a square of silicon left open, and the one cell you hold, lit: the line, the cell and the open inside each double the last), *Reading* while you read (the place's name on a page that is a place, such as machines from shared blocks; the six chip-life steps that stood here left the bar on 3 December 2026, #806), Break it (its panel names where you are in words, starts with no kind chosen, and closes when you move or press outside it, #1068), three ways in as one pill (28 November, drawn in `index.html`): *Island* (`#/island`), *Map* and *Stack* (`#/stack`), each its mark and its word (the island's and the stack's words drop below 1240 px, all three on a phone), GitHub beside them (its mark, not on a phone), *Map* (`#/log`: the world pulled back, 29 November 2026, #578, `src/v2/glue/pages.js`: one grid of how close and the stage, a chip's life across and down from the island's places, standing on the loop as the ground line, through your stack's rungs to the atom, the four every chip shares at the foot; every view of the lab stands in the cell of its rung and stage by its focus (`src/engines/focus.js`), with challenge dots that name themselves. The bar's *Map* pulls back from any view (`#/log/from/<address>`), the view closing into the cell where you were, lit with *Back in*; your trail runs through the cells you went to, in order, a cell with more to meet says +n, *How sure* tints each cell by the most the lab does there, and a jump goes to anything by name; on a phone a cell is a square, tapped to open; or, arranged by matter and layers, the lattice, `#/log/lattice`: kinds of matter across, layers from physics to intelligence up, what the lab has in each cell, what is real elsewhere with its source or still open, and six paths lit one at a time), the language (one small menu on every page; on a narrow phone, only on the pages translated so far) and day or night, the Lab's inside is the record of the build, and the world around the island is the way out from it. Phones and cars are islands of their own; places are flown through continuously, nothing pops in.
-
-The footer (28 November, `src/v2/foot.js`): at the foot of the Map alone (the owner: GitHub is in the bar, the rest stays in the Map), and as one line the first page's last picture (the sources, GitHub, Contribute, the licence). Who you are here (*Your log*, `#/you`, with how many challenges are done), the ways in, the lab (sources, the record of the build, Report a problem, which is Break it, the open port for AI) and how to join (Contribute, the licence). *Your log* lives there, not on the Map: three counts, then what you did (the next challenge, each step's challenges folded into one row with how far you have come) beside what you met (the questions met, the next one, what you found and kept, what people asked: the latest three).
+The blueprint the first page replaced, the whole ecosystem as one wheel, translated into Chinese, French and Spanish,
+is at `#/blueprint` (`src/v2/blueprint.js`); the map of stations, with toys and the first things to try, is at
+`#/stations` (`src/v2/stations.js`); the island (`#/island`) is one way in from all of them. Both fit no cell of the
+grid (`docs/reviews/grid-audit-2026-12.md`, where the owner may decide what becomes of them). The bar, the Map and
+the footer that every page shares are in `docs/SYSTEM.md` §7 (*The bar, the Map and the footer, in full*); the first
+page is in [HOLD.md](HOLD.md).

@@ -1,4 +1,4 @@
-/* Levels × parts (src/data/levels.js, src/engines/levels.js, docs/ONE-WORLD.md §4, #980): five levels by five parts
+/* Levels × parts (src/data/levels.js, src/engines/levels.js, docs/SYSTEM.md §4, #980): five levels by five parts
    for each thing; the Level move keeps the thing and the part; the judge an idea climbs stops at the first level that
    says no, and an idea with no real tool at Engineering; every cell names a real address of src/engines/focus.js, or
    says it has none. */

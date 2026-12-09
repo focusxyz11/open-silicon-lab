@@ -51,7 +51,7 @@ From the *Emergence* question, the same at every level: **scale, organization, i
 
 `#/together/<level>` (`src/v2/together/view.js`, its models read in one way by `src/v2/together/model.js`, the levels'
 data `src/data/together.js`, its words the `together` area, `tg.*`, its styles `src/styles/together.css`; tests
-`tests/together-view.test.mjs`). It is the grid's *Ensemble* level (`docs/ONE-WORLD.md` §4): opened from the dive at
+`tests/together-view.test.mjs`). It is the grid's *Ensemble* level (`docs/SYSTEM.md` §4): opened from the dive at
 the block or the atom by a door over the picture (`src/v2/together/portal.js`, mounted by the frame), it shows the same
 level with many of its parts acting together over time, and leads back to the dive at that level and to the level's
 lab, which stays its challenge.

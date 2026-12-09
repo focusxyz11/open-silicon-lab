@@ -1,4 +1,4 @@
-/* Predict, then reveal, on Your stack (#852, docs/ONE-WORLD.md §5; the prototype's option A, settled 6 December 2026):
+/* Predict, then reveal, on Your stack (#852, docs/SYSTEM.md §5; the prototype's option A, settled 6 December 2026):
    before the engine shows what your next change moves, you make your call, a mark on every energy rung (the gate, the
    chip, the mind: src/engines/calls.js CALLED), each dragged to the energy you think that rung will take after it. Then
    you make the change, any of them: a dial let go, a choice, the lab's dotted try (the ghost run). The engine's answer

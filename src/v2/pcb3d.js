@@ -1,6 +1,6 @@
 /* A phone's board and a car's control unit in 3D (docs/reviews/art-direction.md, "Phone board" and "Car controller"):
    the same kind of thing as the data centre's board, smaller, so they are built from the same table of board
-   materials (kit3d.js BOARD) and the same kinds of part, which makes "a board is a board" (docs/FRAME.md) true to the
+   materials (kit3d.js BOARD) and the same kinds of part, which makes "a board is a board" (docs/ARCHITECTURE.md, "The dive's data") true to the
    eye. A phone's board: one chip everything else serves, with its memory stacked on it, a power chip with its coils,
    a modem under its shield with its radios, storage, sockets for ribbons, and tiny parts everywhere. A control unit:
    one small chip that decides and big parts that switch real power, on a board in a sealed metal case whose lid lifts

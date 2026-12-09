@@ -215,6 +215,8 @@ export const FILED = {
   'transistor': ['physics', 'moore', 'nat'],
   /* grow an architecture that does not exist yet: win one need, then spread to three */
   'archniche': ['line', 'sutton', 'moore'], 'archspread': ['moore', 'human', 'line'],
+  /* bring a machine that lost back to life: the graveyard of machines judged again in today's work (#1159) */
+  'archgrave': ['line', 'moore', 'sutton'],
   /* one spec, two matters: the same logic in silicon and in DNA strands, and a tube that sorts shapes (#412) */
   'bridge': ['physics', 'dig', 'nat'], 'dnawta': ['emerge', 'physics', 'dig'],
   /* new ways to compute: reversible logic at the switch, dataflow at the chip (#323) */
@@ -246,6 +248,8 @@ export const FILED = {
      machines (#863) joins, the structure that holds the memory set by the spins settling, not drawn by anyone (at the
      atom, which holds six: it lives there only if the owner lets it in) */
   'settle': ['physics', 'emerge', 'self'],
+  /* the dark silicon budget (#1160): a die that cannot light all its blocks at once, so specialists, mostly dark, win */
+  'dark-budget': ['eff', 'geo'],
   }
 };
 
@@ -408,7 +412,7 @@ export const RISES = [
   { rung: 'chip', q: 'line', w: 3.4, when: { gene: 'told', is: 'fixed' }, say: 'lineFixed' },
   { rung: 'chip', q: 'line', w: 3.4, when: { gene: 'told', is: 'learns' }, say: 'lineLearns' },
   { rung: 'chip', q: 'line', w: 2, when: { more: 'chip.core.stages', is: 5 }, say: 'line5' },
-  /* heat over the limit (#618, docs/ONE-WORLD.md §5): the chips make more heat than their package sheds, so the machine
+  /* heat over the limit (#618, docs/SYSTEM.md §5): the chips make more heat than their package sheds, so the machine
      runs them below their pace; where a chip makes its heat and how it leaves now decide it */
   { rung: 'chip', q: 'geo', w: 3, when: { more: 'machine.pack.by', is: 'heat' }, say: 'geoHeat' },
   { rung: 'machine', q: 'geo', w: 3, up: { hand: 'machine.moveShare', x: 2 }, when: { hand: 'machine.moveShare', over: 0.5 }, say: 'geo' },

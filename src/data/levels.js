@@ -1,5 +1,5 @@
-/* Levels × parts: the grid (docs/ONE-WORLD.md §4, #980). Data only: the five levels, the five parts every level holds,
-   and for the transistor and the fab where each cell is already shown today. The Level move and the judge an idea
+/* Levels × parts: the grid (docs/SYSTEM.md §4, #980). Data only: the five levels, the five parts every level holds,
+   and for the transistor, the fab and the flagship's three machines where each cell is already shown today. The Level move and the judge an idea
    climbs are src/engines/levels.js; tests/levels.test.mjs checks the grid is whole and every address is real.
 
    LEVELS, in the order an idea climbs them, each { id, name, goal, gives, judge }: word keys (fid.grid.* in
@@ -39,8 +39,15 @@ export const THINGS = [
   { id: 'gate', name: 'fid.grid.thing.gate' },
   { id: 'block', name: 'fid.grid.thing.block' },
   { id: 'chip', name: 'fid.grid.thing.chip' },
-  { id: 'atom', name: 'fid.grid.thing.atom' }
+  { id: 'atom', name: 'fid.grid.thing.atom' },
+  /* the flagship's machines (#1187 decisions 2 and 3, #1201): the three machines of the event spec (src/engines/spec.js),
+     one row each, the only new rows the grid takes; today's computer, the core, is the bar at every level */
+  { id: 'core', name: 'fid.grid.thing.core' },
+  { id: 'snn', name: 'fid.grid.thing.snn' },
+  { id: 'cim', name: 'fid.grid.thing.cim' }
 ];
+/* the rows of the flagship's machines, drawn by the level view's machines (src/v2/levels/machines.js) */
+export const MACHINE_THINGS = ['core', 'snn', 'cim'];
 export const THING_IDS = THINGS.map(x => x.id);
 
 const none = () => ({ looks: null, concept: null, mechanism: null, model: null, set: null });
@@ -93,6 +100,13 @@ export const CELLS = {
        history (src/engines/fabworld.js) */
     ensemble: lv('fab', 'ensemble')
   },
+  /* the flagship's machines at their levels (#1201, src/v2/levels/machines.js, src/engines/speclevels.js): Principle the
+     closed form of a tick's energy; Intuition one event larger than life; Engineering the spec harness, the same run
+     for all three; Exact the core's ALU slice as Yosys checked it; Ensemble a chip's worth of copies. The spiking
+     neurons and compute in memory have no real tool yet: their Exact is the frontier, an open job, never a guess */
+  core: { principle: lv('core', 'principle'), intuition: lv('core', 'intuition'), engineering: lv('core', 'engineering'), exact: lv('core', 'exact'), ensemble: lv('core', 'ensemble') },
+  snn: { principle: lv('snn', 'principle'), intuition: lv('snn', 'intuition'), engineering: lv('snn', 'engineering'), exact: none(), ensemble: lv('snn', 'ensemble') },
+  cim: { principle: lv('cim', 'principle'), intuition: lv('cim', 'intuition'), engineering: lv('cim', 'engineering'), exact: none(), ensemble: lv('cim', 'ensemble') },
   gate: together('gate'),
   block: together('block'),
   chip: together('chip'),
@@ -124,7 +138,7 @@ export const NEAR = {
 /* the view that draws the cells no other view draws yet: #/level/<thing>/<level>/<part> (src/v2/glue/levels.js) */
 export const levelAddress = (thing, level, part) => '#/level/' + thing + '/' + level + '/' + part;
 
-/* what the visitor is doing opens one cell (docs/ONE-WORLD.md §4, "By situation"); 'stopped' opens the concept of the
+/* what the visitor is doing opens one cell (docs/SYSTEM.md §4, "By situation"); 'stopped' opens the concept of the
    level whose judge said no (src/engines/levels.js levelBySituation) */
 export const SITUATIONS = {
   challenge: { level: 'engineering', part: 'model' },

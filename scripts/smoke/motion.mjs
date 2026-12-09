@@ -10,7 +10,7 @@ export default async function run() {
   await page.addInitScript(() => { window.GL = 0; const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, ...a) { if (/webgl/.test(k) && !this.__gl) { this.__gl = 1; window.GL++; } return g.call(this, k, ...a); };
     window.MOVES = []; const o = document.startViewTransition && document.startViewTransition.bind(document); if (!o) return;
     document.startViewTransition = f => { const tr = o(f); window.MOVES.push(document.documentElement.dataset.move); tr.ready.catch(e => window.MOVES.push('failed: ' + e.message)); return tr; }; });
-  /* the factory opens where it stands (docs/INTERACTION.md): its six tools are named in the scene, a tool is selected
+  /* the factory opens where it stands (docs/SYSTEM.md §3, "The rules of moving"): its six tools are named in the scene, a tool is selected
      in place, and going closer from it reaches the line */
   await page.goto(base + 'index.html#/place/fab');
   await page.waitForFunction(() => document.querySelectorAll('#mapLabels .tool3[data-place="fab"]').length === 6, null, { timeout: 15000 }).catch(() => problems.push(tag + ': the open factory does not name its tools'));
@@ -54,14 +54,15 @@ export default async function run() {
   await page.evaluate(() => { const b = document.querySelector('#sheet [data-dial="clock"][data-d="1"]'); if (b) b.click(); });
   await page.waitForFunction(() => !!document.querySelector('#sheet .dread') && !!document.querySelector('.lensbar [data-lens="fail"][aria-pressed="true"]'), null, { timeout: 10000 }).catch(() => problems.push(tag + ': turning a dial does not show what it changed'));
   await page.evaluate(() => { const b = document.querySelector('#sheet [data-dial="clock"][data-d="-1"]'); if (b) b.click(); const l = document.querySelector('.lensbar [data-lens="look"]'); if (l) l.click(); const x = document.querySelector('#sheet [data-close]'); if (x) x.click(); });
-  /* what calls stands in the world (docs/INTERACTION.md): by the test house, a square with a board of its questions and
-     a bench for each challenge played there; the board opens what is asked there, a bench plays its challenge */
+  /* the world shows real looks only (docs/WORLD.md, "The world, and the layer above it", #1269): no square, board, bench,
+     lantern or barrier stands at the test house; what calls there is the layer above, its card's Do and Ask, and Do plays
+     the challenge from the card */
   await page.evaluate(() => { location.hash = '#/place/test'; });
-  await page.waitForFunction(() => !!document.querySelector('#mapLabels .poi3.qs[data-poi="ask:test"]') && document.querySelectorAll('#mapLabels .poi3.ch').length >= 2, null, { timeout: 15000 }).catch(() => problems.push(tag + ': the test house has no square of what calls there'));
-  await page.evaluate(() => { const b = document.querySelector('#mapLabels .poi3[data-poi="ask:test"]'); if (b) b.click(); });
-  await page.waitForSelector('#sheet [data-door="ask"][aria-selected="true"]', { timeout: 10000 }).catch(() => problems.push(tag + ': the board of a square does not open what is asked there'));
-  await page.evaluate(() => { const b = document.querySelector('#mapLabels .poi3[data-poi="ch:spot"]'); if (b) b.click(); });
-  await page.waitForFunction(() => location.hash === '#/do/spot', null, { timeout: 10000 }).catch(() => problems.push(tag + ': a bench does not play its challenge'));
+  await page.waitForSelector('#sheet [data-door="do"]', { timeout: 15000 }).catch(() => problems.push(tag + ': the test house has no card with its Do'));
+  if (await page.evaluate(() => document.querySelectorAll('#mapLabels .poi3, #mapLabels .plot3').length)) problems.push(tag + ': something of the concept level stands in the island\'s world');
+  await page.waitForFunction(() => { if (document.querySelector('#sheet .chcard[data-open="spot"]')) return true; const d = document.querySelector('#sheet [role="tab"][data-door="do"]'); if (d && d.getAttribute('aria-selected') !== 'true') d.click(); return false; }, null, { timeout: 10000 }).catch(() => problems.push(tag + ': the test house\'s Do does not list its challenge'));
+  await page.evaluate(() => { const b = document.querySelector('#sheet .chcard[data-open="spot"]'); if (b) b.click(); });
+  await page.waitForSelector('#sheet .player[data-ch="spot"]', { timeout: 15000 }).catch(() => problems.push(tag + ': a challenge in the card\'s Do does not play in the card, over the world'));
   /* the world around the island is many islands, each its own kind of place */
   await page.evaluate(() => { location.hash = '#/ecosystem'; });
   await page.waitForFunction(() => document.querySelectorAll('#sheet .isles [data-place]').length === 6, null, { timeout: 15000 }).catch(() => problems.push(tag + ': the world around does not show its six islands'));

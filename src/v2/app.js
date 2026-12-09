@@ -147,7 +147,7 @@ export function start() {
   const preloadHome = () => { if (homeLoaded) return; homeLoaded = true; if (!preloadOk()) { document.documentElement.dataset.preload = 'off'; return; } preloadMark(); needFocus(hud).catch(() => { /* fetched with the next route */ }); beyond().then(b => b.labsReady(null, false)).catch(() => { /* fetched again when a view or a challenge needs it */ }); };
   const preload = () => { if (!preloadOk()) return; preloadMark(); prewarm(); ['./frame.js', './board3d.js', './story.js', './stories.js', '../engines/weave.js', '../app/world.js', '../data/weave.js', '../app/design.js', '../app/journey.js', './level3d.js', './relief3d.js', './wafer3d.js', './pcb3d.js', './phone3d.js', './gate3d.js', './switch3d.js', './atom3d.js', './overlay.js'].forEach(u => import(u).catch(() => { /* fetched again when needed */ })); };
   const ensureMap = () => mapReady || (mapReady = Promise.all([import('./map3d.js'), needWords(...WORDS.island), needStyles('frame', 'island'), glue('island')]).then(([m]) => {   /* made once its glue is in, so its card is ready with it */
-    /* tap selects, zoom goes in and out (docs/INTERACTION.md): a second tap on the same place selects it again, it
+    /* tap selects, zoom goes in and out (docs/SYSTEM.md §3): a second tap on the same place selects it again, it
        does not go in */
     V.map = m.createMap($('mapCanvas'), $('mapLabels'), { whatif: id => V.wf && V.wf.pick(id), place: id => { if (V.wf) return V.wf.pick(id); if (V.cur && V.cur.place === id && !V.cur.part && !sheet.hidden) return; V.quickNext = true; V.openPlace(id); }, part: (place, part) => { V.quickNext = true; location.hash = '#/place/' + place + '/' + part; },
       carry: id => { V.carryNote = carryAt(id); V.quickNext = true; V.openPlace(id); },
@@ -203,7 +203,7 @@ export function start() {
   }
   /* following the chip is no guide: it opens the place where the loop starts, and every place offers the next */
   /* the first page's questions and challenges never go away: exploring folds them into a small button in the corner,
-     which opens them again (docs/INTERACTION.md: a heads-up layer that steps aside, not one that is gone) */
+     which opens them again (docs/SYSTEM.md §3: a heads-up layer that steps aside, not one that is gone) */
   function foldHero() { const h = $('hero'); if (!h.classList.contains('away')) h.classList.add('folded'); }
   $('hero').addEventListener('click', e => { if (e.target.closest('[data-unfold]')) { $('hero').classList.remove('folded'); return; } if (e.target.closest('[data-fold]')) { $('hero').classList.add('folded'); return; } if (e.target.closest('a[href]')) $('hero').classList.add('away'); if (e.target.closest('[data-start]')) { $('hero').classList.add('away'); location.hash = '#/place/' + Way.STAGE_PLACE.open; } });
 
@@ -268,9 +268,9 @@ export function start() {
   };
   const isPart = (place, p) => !!PARTS[place] && PARTS[place].list.includes(p);
   const deeperOf = (place, p) => (p && PARTS[place] ? PARTS[place].deeper(p) : enterOf(place));
-  /* something that moves, followed (docs/INTERACTION.md, "An open world"): what it is, where it is going, and the
+  /* something that moves, followed (docs/SYSTEM.md §3, "An open world"): what it is, where it is going, and the
      way there. A figure is the pull of an open thing made visible; it says which, never who. */
-  /* no one way on (docs/INTERACTION.md, "An open world"): from a place, what stands around it on the island, nearest
+  /* no one way on (docs/SYSTEM.md §3, "An open world"): from a place, what stands around it on the island, nearest
      first, and the next stage of a chip's life as one way among them (→ still takes it) */
   const aroundHtml = (id, nx) => { const me = PLACES.find(p => p.id === id); if (!me) return '';
     const near = PLACES.filter(p => p.id !== id && p.id !== nx && !!p.far === !!me.far).map(p => [p.id, Math.hypot(p.at[0] - me.at[0], p.at[1] - me.at[1])]).sort((a, b) => a[1] - b[1]).slice(0, nx ? 2 : 3).map(x => x[0]);
@@ -361,7 +361,7 @@ export function start() {
     $('chipCanvas').hidden = $('chipLabels').hidden = true; cui.hidden = true; V.chip && V.chip.pause();
     $('placeCanvas').hidden = $('placeLabels').hidden = true; pui.hidden = true; V.dc && V.dc.pause(); V.hidePh(); V.hideCa(); V.hideSw();
   }
-  function hideIsland() { $('mapCanvas').hidden = $('mapLabels').hidden = true; $('hero').hidden = true; $('outbtn').hidden = true; lensbar.hidden = true; showStage(false); if (V.map) V.map.pause(); }
+  function hideIsland() { document.body.classList.remove('underworld'); $('mapCanvas').hidden = $('mapLabels').hidden = true; $('hero').hidden = true; $('outbtn').hidden = true; lensbar.hidden = true; showStage(false); if (V.map) V.map.pause(); }
   function hideAll() { hideViews(); hideIsland(); closeSheet(); page.hidden = true; V.hideL3(); }
   /* ---- Hold, the first page (#/, src/v2/hold.js): fifty years of computing under one finger, from one transistor to
      the wall, then the four walls, the arrangement, your machine and the island. Nothing 3D is made or drawn here: the
@@ -411,7 +411,7 @@ export function start() {
   }
 
   /* ---- the pages ---- */
-  const page = $('page');
+  const page = $('page'); V.ensureMap = ensureMap;   /* the world under the layer above (V.underWorld, src/v2/shell.js, #1269) */
   V.pageNow = 'build';
 
   /* ---- routes ---- */
@@ -437,7 +437,7 @@ export function start() {
     if (entering) return;
     if (still() || !V.map || $('mapCanvas').hidden || !lastFocus()) { location.hash = href; return; }
     /* the camera dives at what is selected, and the view inside opens from that point on the screen, as through a
-       portal (docs/INTERACTION.md) */
+       portal (docs/SYSTEM.md §3) */
     /* a move made while the camera dives wins: the dive does not then take you inside (#365) */
     /* a station of the line that the island stands: the camera flies to the line's own eye over that machine, and the
        line starts from there, one camera (src/v2/map3d.js diveLine); anything else, the dive and the portal */

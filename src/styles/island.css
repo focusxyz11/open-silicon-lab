@@ -117,7 +117,7 @@ button.node:hover { border-color: var(--accent); }
 @media (max-width: 720px) { .hero .herofoot { margin-top: 10px; } .hero .herofoot .row { margin: 0; width: 100%; }
 }
 
-/* one world, one camera (docs/INTERACTION.md): the names of the factory's tools over them, and the card's quiet
+/* one world, one camera (docs/SYSTEM.md §3, "The rules of moving"): the names of the factory's tools over them, and the card's quiet
    reminder of how to go closer */
 .tool3 { pointer-events: auto; cursor: pointer; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); background: color-mix(in srgb, var(--panel-solid) 82%, transparent); font: 600 12px var(--sans); color: var(--ink); box-shadow: 0 2px 8px rgba(0, 0, 0, .18); transition: opacity .3s; }
 .tool3:hover, .tool3.on { background: var(--ink); color: var(--bg); }
@@ -129,7 +129,7 @@ button.node:hover { border-color: var(--accent); }
 .sheet.part { max-height: 42vh; }
 .tool3.sel { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
 .sheet h2.cap::first-letter, .tool3::first-letter { text-transform: uppercase; }
-/* the first page (docs/INTERACTION.md): the hero folds into a button in the corner while you explore, places show
+/* the first page (SYSTEM.md §3): the hero folds into a button in the corner while you explore, places show
    one line when pointed at, and a minimap keeps the whole island in view */
 .hero .herofold { display: none; }
 .hero .herox { position: absolute; top: 12px; right: 12px; }

@@ -57,6 +57,35 @@ built.
 | Machine → mind | instructions a second, energy an instruction with memory, power, share spent moving data |
 | Every rung | **moving**, the share of its energy spent moving bits, and **heat**, its power over its own area (W a cm², #494) |
 
+**The links** (#1199, 9 December 2026; the owner's decision 1 of #1187: no new contract system, the rigor lives in the
+levels and the marks). Every figure one rung hands to the next states its **unit** and the **range it holds in**: where
+the model that computes it was built to hold. They live in one table beside the guesses, `LINKS` in
+`src/data/fidelity.js`, one entry a figure by `rung.field`, in the shape a guess takes: its mark (the most it can be: the
+atom's figures are sourced, the switch's computed by the switch engine, everything from the gate up an idea drawn), the
+engine it comes from, its unit and its range. In plain words:
+
+- *The atom* holds the switch engine's materials and a material of your own within its dials (a gap from none to
+  3.4 eV).
+- *The switch* holds its voltages within the supply the stack can set (0.15 to 1 V), a swing from the steepest measured
+  (about 31 mV a tenfold) to twice the 60 mV line, and an on-current from about a thousandth of today's fin to ten times
+  it: below that, tunnelling through a wide gap is the model's shape alone.
+- *The gate* is today's gate scaled, so it holds near today's: from a picosecond to ten nanoseconds. Slower than that, a
+  gate deep below its threshold leaks more while it waits than it spends switching, and the model never counts the leak.
+- *Every rung above* holds what its own counts make of a gate inside its range (an ALU slice is 16 to 210 gate delays, a
+  tick twelve to a few hundred), rounded out to whole tenfolds; a share or a chance holds from nothing to all, a die up
+  to one scanner field (26 by 33 mm), a cost within ten times the example's.
+
+A figure carried outside its range is **still carried, never clamped**: it is the model's extrapolation, no longer its
+answer, and the carry says so in `carry().outside`, a list from the atom up of `{ rung, field, value, range }` (left out
+when every figure is inside, so a carry inside every range is exactly today's). Because the ranges above the gate are
+rounded out from the gate's, the first figure on the list is where the model stopped holding: the voltage taken down to
+0.15 V flags the gate's delay (about two thousand times today's); tunnelling through gallium nitride flags the switch's
+current; living cells hand up a chip a million times slower than today's, far below any chip the model draws, and flag its clock. Today's
+example, every one setting changed, and every recipe of a carrier of charge stay inside. A switch that never runs clean
+already breaks the carry, and its missing lowest clean voltage is that break, not a flag. `tests/links.test.mjs` runs
+the carry over the recipes, settings and what-ifs and fails if a figure has no link, its unit differs from `HANDS`, or it
+leaves its range unflagged. Nothing is drawn from it yet: a view may show the flag later as the marks are shown.
+
 **Moving bits and heat** (#494, decided 27 November 2026). What each rung means by them (`carry` in
 `src/engines/path.js`):
 
@@ -199,9 +228,19 @@ bonds, 18% on microbumps), so moving memory closer cuts the machine's moving sha
 same carry. The **placement curve** (`placeOf`) is distance against energy and heat: `MEM_CORE` close by, `MEM_BESIDE`
 across a standard 6.5 mm channel, Marvell's custom 1.5 mm between (`mem-channel`), and the logic's heat raised only
 within its footprint. The *where* gene's far, near and in keep their own numbers; the curve is what they sit on. HBM-PIM
-(−62% energy on one workload, reported) and zHBM (3× claimed) are entries at the machine (`hbm-pim`, `zhbm`). Left: the
+(−62% energy on one workload, reported) and zHBM (3× claimed) are entries at the machine (`hbm-pim`, `zhbm`), and since
+#1164 the machine's fine setting `mem` (below, "The memory beside the chip"). Left: the
 device's own energy and speed do not yet change the tier's numbers (it is the near place's), and the guesses `WRITES`,
-`HBM_W` and `R_TWO` are marked, with their ranges, in `src/data/fidelity.js` `TIERS_GUESSES` (beside `GUESSES`, not in it: they are not the carry's parameters yet); no view draws the devices yet.
+`HBM_W` and `R_TWO` are marked, with their ranges, in `src/data/fidelity.js` `TIERS_GUESSES` (beside `GUESSES`, not in it: they are not the carry's parameters yet).
+
+**The memory device, drawn** (#1165, 9 December 2026): with a tier on, the block rung of Your stack (as used and as made)
+has one more row, the memory device the tier holds (`cell`: its own switches, SRAM, STT-MRAM, SOT-MRAM, a ferroelectric
+capacitor, IGZO, phase-change, 4F² DRAM), and under it the device drawn against its three judges (`src/v2/stack/device.js`,
+read from `deviceOf`, never typed): made where (front end, back end, a wafer of its own; built in place takes only the
+back end), the writes it survives on a scale of powers of ten with five years of working memory marked (`WRITES × LIFE`;
+no source drawn dashed, never guessed), and the hottest it keeps its data at against the chip's 110 °C. A refused device
+is named in what moved most with its own reason (`sk.diff.why.stage`, `wear`, `cycles`, `hot`). The phone keeps the row
+and the verdict in one line, no bars (`docs/PHONE.md`).
 
 **The package: bond route, link ladder and substrate** (#698, 1 December 2026; from the frontier research). Bond pitch
 is the machine rung's main dial in 2026: bonds a mm² grow as one over its square. The pitch (`pitch`, a fine setting of
@@ -414,9 +453,18 @@ gauge against the back end's limit, its figures the tier's matter and that heat.
 the bar or the badges (`docs/PHONE.md`). Not yet a dial: the entries of `src/data/inventions.js` whose changes the carry
 cannot take yet; each becomes one more row of its rung's controls once the carry takes it.
 
+**The memory beside the chip** (#1164, 9 December 2026) became one: the machine rung's row `mem`, HBM as today, sums
+inside the memory (`hbm-pim`) or memory bonded on the accelerator (`zhbm`). PIM is read on its measured side (#700): its
+62% is the whole energy of one workload, so the machine's energy and every fetch fall by it and the mind's energy an
+answer with them, and the machine and the mind are marked a guess (one workload). zHBM is a maker's claim: on the
+verdict nothing moves and its claim stands beside (`more.mem.beside`, said in what moved most as *not counted*); it counts
+only when the claims are (`carry(stack, { claims: true })`). Both only while the memory stands beside the chip: with a
+memory tier made on the logic, or computing near or in the memory, the choice is refused (`more.mem.refused`, `placed`),
+said under the row, and nothing is counted twice.
+
 **The guesses as dotted dials** (#825, 3 December 2026): the machine rung as used holds two guesses the carry leans on,
 the heat a cold plate takes off a chip and the bits a second one bond carries, as dotted dials (`src/v2/stack/guess.js`,
-`docs/ONE-WORLD.md`, "Pins, dials and guesses"). Held, the stack is a what-if (the verdict says so); let go, it springs
+`docs/SYSTEM.md`, "Pins, dials and guesses"). Held, the stack is a what-if (the verdict says so); let go, it springs
 back. They are not fine settings: `setFine`, the address and the saved state never see them.
 
 **The print route and the resist** (#824, 3 December 2026): two dials at the gate as made, where the four print entries
@@ -454,7 +502,7 @@ nearly every die is whole, so a die in a thousand is seen.
 
 **What a readout shows** (#896, 4 December 2026; built with the default the night took after the decision's deadline,
 which can be changed). Your stack is the lab's *Engineering* view of the machine: right in direction and ratio
-(`docs/ONE-WORLD.md` §4). So a readout on a rung whose mark is below *Computed* (an idea drawn, or a guess: the gate,
+(`docs/SYSTEM.md` §4). So a readout on a rung whose mark is below *Computed* (an idea drawn, or a guess: the gate,
 the block, the chip, the machine and the mind, and any rung a fork replaces) shows its ratio to today's computer (the
 lab's example, `X0`), rounded to two figures (×0.81), and today's own value once, rounded to one significant figure and
 marked rough (*today about 700 MHz*), beside the ratio in the rung's card and in the keyboard mirror, never on the plates.
@@ -468,7 +516,7 @@ over time); *Your stack* keeps the instrument, the verdict and what moved most.
 
 **The verdict** (#796, 2 December 2026; the owner's pick from the prototype #668, which stays on the named branch
 `claude/proto-668`). A dial's position never counts as a success; only the engine's verdict does
-(`verdictOf(before, after, aim)` in `src/engines/verdict.js`, `docs/ONE-WORLD.md` §4). After a dial is let go, Your stack
+(`verdictOf(before, after, aim)` in `src/engines/verdict.js`, `docs/SYSTEM.md` §4). After a dial is let go, Your stack
 draws the verdict both ways together, from `src/v2/stack/verdict.js`, in HTML and an SVG over the canvas (no words in the
 scene), and it stands until the stack changes again (another dial, a gene, a recipe): a verdict is not a passing toast.
 One line at the top of the picture says the verdict (*aim met*, *the limit moved*, *moved, but the limit did not*, *no

@@ -15,7 +15,7 @@
      power brings it to (THETA, the model's own: degrees for every watt);
    - noise on the wires is a hiss, and a wrong bit is a sharp click, on each of the block's wires once a tick; the block
      has no copies to catch one, so every wrong bit passes unseen (copies() with the errors puzzle's plan,
-     src/engines/errors.js). Drawn larger than life (#878, docs/ONE-WORLD.md §4): the hiss and the clicks play the
+     src/engines/errors.js). Drawn larger than life (#878, docs/SYSTEM.md §4): the hiss and the clicks play the
      chain's drawn noise (cleanOne's drawn, src/engines/lens.js), tens to hundreds of times a real wire's, so they can
      be heard; the numbers the voices give as results (hiss.noise, wrong.perWire, inputs.misread) are a real wire's,
      from sourced figures (cleanOne's noise), and at any of these heats a real wire turns no bit wrong. The ear test's

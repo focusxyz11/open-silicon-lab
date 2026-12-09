@@ -35,3 +35,40 @@
 .trread { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin: 8px 0; }
  .trread > span { display: grid; gap: 2px; }
 .trfig .trlimit { margin: 0 0 4px; }
+/* where memory sits (#1166): the placement curve beside the side view, its key under it; yours the warm dot */
+.trfig .trpair { display: flex; flex-wrap: wrap; gap: 14px 18px; align-items: stretch; }
+ .trfig .trpair > svg { flex: 1.2 1 260px; min-width: 0; }
+.trcurve { flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; gap: 4px; margin: 0; }
+ .trcurve > svg { display: block; width: 100%; height: auto; }
+ .trcurve .trck { margin: 0; }
+ .trcurve .ax { font: 9.5px var(--sans); fill: var(--muted); }
+ .trcurve .trn { fill: var(--ink); }
+ .trcurve .trgrid { stroke: var(--line); stroke-width: .8; }
+ .trcurve .trtick { stroke: var(--muted); stroke-width: 1; }
+ .trcurve .trline { stroke: var(--accent); stroke-width: 2; stroke-linecap: round; }
+ .trcurve .trpt { fill: var(--panel-solid); stroke: var(--ink); stroke-width: 1.4; }
+ .trcurve .trdot { fill: color-mix(in srgb, var(--warm) 70%, transparent); stroke: var(--warm); stroke-width: 2; }
+ .trcurve .trhot { fill: var(--bad); }
+ .trcurve .trhotL { stroke: var(--bad); stroke-width: 1.4; stroke-dasharray: 2 2; }
+ .trcurve .trhotT { fill: var(--bad); font-weight: 600; }
+.trkey { list-style: none; margin: 2px 0 0; padding: 0; display: grid; gap: 4px; font-size: 12.5px; line-height: 1.35; }
+ .trkey li { display: grid; grid-template-columns: 12px minmax(0, 1fr); gap: 6px; align-items: baseline; }
+ .trkey li > i { width: 9px; height: 9px; border-radius: 50%; border: 1.4px solid var(--ink); background: var(--panel-solid); }
+ .trkey li.you > i { width: 11px; height: 11px; border: 2px solid var(--warm); background: color-mix(in srgb, var(--warm) 70%, transparent); }
+ .trkey li.you { color: var(--ink); font-weight: 600; }
+ .trkey .fid, .trlinksay .fid { margin-left: 4px; padding: 1px 7px 1px 5px; font-size: 11.5px; vertical-align: middle; }
+ .trkey .fid.trm > span { display: none; }
+ .trkey .fid.trm { padding: 2px 5px; }
+ .trkey .mst { display: inline-flex; align-items: center; gap: 4px; margin-left: 4px; padding: 1px 7px 1px 5px; border: 1px solid transparent; border-radius: 999px; background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--muted); font: 600 11.5px/1.2 var(--sans); white-space: nowrap; vertical-align: middle; cursor: pointer; }
+ .trkey .mtr { display: inline-block; flex: none; width: 11px; height: 11px; overflow: visible; }
+ .trkey .t-guess circle { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-dasharray: 2.4 1.8; }
+/* on the stage: the pair fills the instrument, each picture drawn to fit its share */
+main.stage .f2stage figure.trfig.trwith > .trpair { flex: 1 1 0; min-height: 0; flex-wrap: nowrap; }
+main.stage .f2stage .trfig .trpair > svg { width: 100%; height: 100%; }
+main.stage .f2stage .trfig .trcurve > svg { flex: 1 1 0; min-height: 0; height: 100%; }
+/* the chiplets' link: six rungs named in words, so the row is set in the sans */
+.trdial.trlink .seg button { font: 600 13px var(--sans); }
+.trlinksay { margin: -4px 0 10px; }
+ .trlinksay.nopj { color: var(--muted); }
+/* on a phone the curve is a picture of its own in the sheet */
+figure.trcurve { margin: 8px 0 12px; }

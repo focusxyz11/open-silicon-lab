@@ -89,7 +89,7 @@ export function landing(end, sources) {
   return () => carryIn(true);
 }
 
-/* ---- the carry (#579, docs/ONE-WORLD.md §3 and §5): hold means carry. From the last block, holding the picture (or the
+/* ---- the carry (#579, docs/SYSTEM.md §3 and §5): hold means carry. From the last block, holding the picture (or the
    way in, or the step on, which play it through) carries the square you held through fifty years into your stack. It
    rises from the chip's rung of the ladder, lies down as the chip's plate while the other six rungs unfold above and
    below it, in one camera, and the stack opens under it (the hold-stack route, src/engines/focus.js), told what it

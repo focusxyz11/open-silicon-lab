@@ -1,4 +1,4 @@
-/* The main thread on the bar (#852, docs/ONE-WORLD.md §5): seven quiet marks in the place the chip-life steps left
+/* The main thread on the bar (#852, docs/SYSTEM.md §5): seven quiet marks in the place the chip-life steps left
    (#806), two told (the story of Hold, dashed) and five played, the turn your machine is at lit (src/engines/turns.js
    turnOf). A tap goes to where that turn is played, on its working default. Read, never followed: no guide, no lock,
    nothing ticked; the bar's count of fronts moved (Hold's tally) stays beside it. Written by Claude Opus 5.5 in the

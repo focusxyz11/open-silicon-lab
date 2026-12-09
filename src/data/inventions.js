@@ -217,11 +217,14 @@ export const ENTRIES = [
   { id: 'dram-4f2', rung: 'block', kind: 'note', choice: { fine: 'cell', value: 'dram' }, device: { stage: 'bonded', cycles: Infinity, tmax: null },
     shows: { rung: 'block', face: 'use', cells: ['silicon.sums'], questions: ['vn', 'eff'] },
     changes: [{ kind: 'note', fact: 'mem-dram-4f2' }] },
-  /* memory closer to the sums, at the machine (#697): sums inside the memory, and memory bonded on the accelerator */
-  { id: 'hbm-pim', rung: 'machine',
+  /* memory closer to the sums, at the machine (#697): sums inside the memory, and memory bonded on the accelerator. Since
+     #1164 the machine's fine setting mem: the carry reads pim on its measured side (one workload, so a guess for any
+     other) and zhbm's claim only when the claims are counted (src/engines/path.js carryOf). PIM's 62% is the whole
+     energy of one workload, so it falls on every step and every fetch alike (the mind's energy an answer falls with it) */
+  { id: 'hbm-pim', rung: 'machine', choice: { fine: 'mem', value: 'pim' },
     shows: { rung: 'machine', face: 'use', cells: ['silicon.machine'], questions: ['vn', 'eff'] },
-    changes: [{ at: 'machine.energy', kind: 'gain', measured: { value: 0.38, fact: 'mem-hbm-pim' } }] },
-  { id: 'zhbm', rung: 'machine',
+    changes: [{ at: 'machine.energy', kind: 'gain', measured: { value: 0.38, fact: 'mem-hbm-pim' } }, { at: 'machine.fetch', kind: 'gain', measured: { value: 0.38, fact: 'mem-hbm-pim' } }] },
+  { id: 'zhbm', rung: 'machine', choice: { fine: 'mem', value: 'zhbm' },
     shows: { rung: 'machine', face: 'use', cells: ['silicon.machine'], questions: ['vn', 'eff'] },
     changes: [{ at: 'machine.fetch', kind: 'gain', claimed: { value: 1 / 3, fact: 'mem-zhbm' } }] },
   /* the package (#698, src/engines/tiers.js BONDS, LINKS): bonds finer than products reach, each a pitch of the package

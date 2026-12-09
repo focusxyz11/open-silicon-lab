@@ -1,4 +1,4 @@
-/* The discussions' own part of the sixteen threads (#663): for each core question, the short form of its title, one
+/* The discussions' own part of the seventeen threads (#663): for each core question, the short form of its title, one
    thing to try and one to notice on its card. Everything else in a thread is read from the lab by make.mjs: its
    branches and the questions under them from the one home every view reads (src/data/cards.js MAP and the words
    qc.map.<id>.b.*, #757), why it matters, the related questions, the field's open threads, the addresses. Questions
@@ -84,5 +84,10 @@ export const START = {
     short: 'how do timescales shape what a system can become?',
     try: 'On the card, change how long the world takes to change.',
     notice: 'Which pace decides what is best to fix, to learn or to fetch, and where that changes.'
+  },
+  self: {
+    short: 'can a machine build a machine more complex than itself?',
+    try: 'On the card, let a row of gates copy itself for sixty generations, first with no copying mistakes, then with three in ten.',
+    notice: 'Which jobs the copies do that the person\'s design never did, and what the test counted as a job.'
   }
 };
