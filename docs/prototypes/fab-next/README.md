@@ -1,22 +1,35 @@
-# The next fab: three directions (#1213)
+# The next fab: one way of making at five levels (#1213)
 
-A day-session prototype, 8 December 2026, for the design of #1209 (the fab judged by how fast it learns) and #1210
-(Invent a way of making). Open `index.html` in a browser; `#ring`, `#year` and `#map` (or keys 1, 2, 3) switch the
-direction. Also in the Open Silicon Lab artifacts folder ("The next fab", https://claude.ai/artifact/RpbZvUJmN7rEVzv2naQEna).
+A day-session prototype, 8–9 December 2026, for the design of #1209 (the fab judged by how fast it learns) and #1210
+(Invent a way of making). Open `index.html` in a browser; `#principle`, `#intuition`, `#engineering`, `#exact`,
+`#ensemble` (or keys 1 to 5) choose the level. Also in the Open Silicon Lab artifacts folder ("The next fab",
+https://claude.ai/artifact/RpbZvUJmN7rEVzv2naQEna).
 
-**One model, three pictures.** You compose a way of making (the chip, how the pattern is printed, how many wafers
-travel together, the wafer) and how many good chips you need. The page computes a try's days (masks, making, test),
-tries a year, the share of good dies after a year of learning and a good chip's cost against today's line, then lets
-the way climb the five judges with today's line as the bar at each: Principle (does the light reach the pitch, does
-the die fit the wafer), Intuition (the mechanism), Engineering (beats today on tries a year or cost, both shown),
-Exact (every choice a real tool or line today), Ensemble (not judged: #1209's learning curve). The field's ways
-(Rapidus, Substrate, Canon's stamp, Minimal Fab) are starting points and landmarks, never answers.
+**Not another system: the factory row's levels.** The first round drew three alternative pictures (ring, year, map).
+The owner's standard (9 December 2026): every design and prototype sits at the levels of visualization and simulation,
+from pure concept to how a real fab looks. So this round holds **one object** (your way of making: the chip, how the
+pattern is printed, how many wafers travel together, the wafer, the run you need) and shows it at the five levels of
+the grid, each with its five parts (the picture is its looks; concept, mechanism and model are captioned under it;
+what you set is the same row of choices at every level, so changing level keeps what you hold). The level strip is
+also the climb: each level is the judge the way meets there, with today's line the bar (#876's climb, decided).
 
-| Direction | Shows best | Gives up |
-| --- | --- | --- |
-| **Ring** | the loop itself: one lap a try, yours inside today's, both running through one year; the mask / make / test split | learning (yield) and the field |
-| **Year** | time as length: tries laid end to end through one year, each try's height its share of good dies, so learning reads as a staircase | the field; the loop's circularity |
-| **Map** | where your way sits among the field's: fineness against tries a year, the empty corner of fine and fast, Terafab's claim as an arrow | the inside of a try |
+| Level | Picture | Judge | Fidelity |
+| --- | --- | --- | --- |
+| **Principle** · pure concept | the loop as a ring, one lap a try, yours inside today's; the two laws; the physics checked (the light's finest print against the pitch, the die against the wafer) | does physics allow it? | computed, no chip shape |
+| **Intuition** · rough, inside | one layer printed (light through a mask and lens or mirrors, X-rays near the mask, a stamp pressed, a beam drawing) and how wafers travel (a lot of 25 waiting at each tool, or one) | can you see how? | rough, marked ~; feeds no number |
+| **Engineering** · the line, in ratio | a year of tries end to end, each try's height its share of good dies, so learning reads as a staircase; cost against today's | does it beat today? | computed, direction and ratio |
+| **Exact** · a real fab | a bay of a real line (tool groups along an overhead track, sealed boxes of 25 or single wafers; Minimal Fab's row of small tools without a cleanroom), and days a try as reported (ranges, not computed) | does a real tool agree? | real figures only; the bay is a drawing from public descriptions that waits for someone who works in a fab |
+| **Ensemble** · many fabs, years | the field by finest half pitch and tries a year, the empty corner of fine and fast, Terafab's claim as an arrow | does it last over years? | not judged yet (#1209's learning curve) |
+
+The field's ways (Rapidus, Substrate, Canon's stamp, Minimal Fab) are starting points and landmarks, never answers:
+Rapidus, Substrate and the stamp stop at Exact (the frontier); Minimal Fab reaches Exact for a 1 µm sensor; an AI
+chip on a half-inch wafer stops at Principle.
+
+**What the build does with it.** No new view: these are cells of the factory row (`#/level/fab/<level>/<part>`,
+`src/v2/fab5/`), which already has all five levels for today's line. Each level gains what this page shows for a
+way of making: Principle the second law (tries a year), Intuition the other ways of printing and the lot, Engineering
+the year of tries and the climb's verdict, Exact the real figures per choice, Ensemble the field. Which pictures to
+keep is the owner's look; the night builds #1209 and #1210 with their defaults either way.
 
 **Fidelity.** Engineering only: right in direction and ratio, never in dollars. Sourced: 1 to 1.5 days a layer and 40
 to 100 layers by node, 4 to 8 weeks of test (`fab-cycle-time`); a giant fab's 18 to 26 weeks a try
@@ -48,5 +61,3 @@ palette and fonts. The build that follows (#1209, #1210) puts the words in `src/
 `fabloop.js` for the model, and enters the factory row as cells of the grid. The model is self-contained here; the build reads `fab.js` and `fabloop.js` instead
 (#1209: one turnaround model).
 
-**Not decided here.** Which direction (or which mix) becomes the factory row's Engineering view is the owner's look.
-The night does not wait for it: #1209 and #1210 build with their defaults.
