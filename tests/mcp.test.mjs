@@ -26,6 +26,8 @@ import { markOf } from '../src/engines/reality.js';
 import { LABS, labFid } from '../src/data/fidelity.js';
 import { designedOf } from '../src/engines/chiprecord.js';
 import { CLOCK_MHZ, GHZ } from '../src/engines/api.js';
+import * as TZ from '../src/engines/tiers.js';
+import { CHOICES } from '../src/data/path.js';
 
 const EN = readWords();
 useTexts(EN, 'en');
@@ -45,7 +47,7 @@ test('an agent connects, lists the tools, reads the plan and takes a job', async
     assert.equal(init.result.serverInfo.name, 'open-silicon-lab');
     assert.ok(init.result.capabilities.tools && init.result.instructions);
     const tools = (await S.call('tools/list', {})).result.tools.map(t => t.name);
-    assert.deepEqual(tools, ['frontier', 'look', 'list_plan', 'get_job', 'check_design', 'at_factory', 'life_of', 'propose_design', 'list_ledger', 'propose_break', 'propose_try', 'propose_report', 'energy_budget', 'submit_attempt', 'block_front', 'submit_front', 'machine_plan', 'submit_machine', 'try_switch', 'propose_question', 'choose_design', 'grow_architecture', 'architecture_forks', 'propose_fork', 'propose_arrangement', 'propose_placement', 'architecture_field', 'submit_architecture', 'propose_gene', 'propose_purpose', 'what_if', 'part_lineage', 'check_timing', 'check_rules', 'get_verilog', 'moving_bits']);
+    assert.deepEqual(tools, ['frontier', 'look', 'list_plan', 'get_job', 'check_design', 'at_factory', 'life_of', 'propose_design', 'list_ledger', 'propose_break', 'propose_try', 'propose_report', 'energy_budget', 'submit_attempt', 'block_front', 'submit_front', 'machine_plan', 'submit_machine', 'try_switch', 'propose_question', 'choose_design', 'grow_architecture', 'architecture_forks', 'propose_fork', 'propose_arrangement', 'propose_placement', 'architecture_field', 'submit_architecture', 'propose_gene', 'propose_purpose', 'what_if', 'part_lineage', 'check_timing', 'check_rules', 'get_verilog', 'moving_bits', 'package_tiers']);
     const plan = (await S.tool('list_plan', {})).structuredContent;
     assert.ok(plan.pieces.some(p => p.id === 'core' && p.engine === 'riscv'));
     const job = (await S.tool('get_job', { job: 'vote' })).structuredContent;
@@ -481,4 +483,36 @@ test('check_design: a counter that counts while paused is not right, though the 
     assert.ok(one.why.includes(EN['api.breaks.bad'].replace('{n}', '1')));
     assert.deepEqual(API.checkDesign({ job: 'count', code: solutionOf('count') }).breaksReplayed.map(b => b.survived), [true]);
   } finally { useLedger(BASE); }
+});
+
+/* the tiers model through the port (#1167): the lab's start with nothing given, the lab's smoke win (three tiers, memory
+   on them, coolant between) met, every number the engine's own called directly, and a field out of range refused by name */
+test('an agent stacks tiers, places memory, climbs the link ladder and judges memory devices through package_tiers', async () => {
+  const S = server(), J = x => JSON.parse(JSON.stringify(x));
+  try {
+    const tool = (await S.call('tools/list', {})).result.tools.find(x => x.name === 'package_tiers');
+    assert.ok(tool && tool.description && Object.values(tool.inputSchema.properties).every(p => p.description), 'every input says what it is');
+    assert.ok(tool.inputSchema.properties.pitch.enum.every(n => typeof n === 'number'), 'the pitches are numbers');
+    const P0 = (await S.tool('package_tiers', {})).structuredContent;
+    assert.equal(P0.ok, true);
+    assert.deepEqual([P0.setting.tiers, P0.setting.memOn, P0.setting.cool, P0.setting.chiplets], [TZ.START.tiers, TZ.START.memOn, TZ.START.cool, TZ.START.chiplets], 'the lab\'s start');
+    const B0 = TZ.build(Object.assign({}, TZ.START, { link: 'interposer' }));
+    assert.deepEqual(P0.build.E, J(B0.E)); assert.deepEqual(P0.build.T, B0.T); assert.equal(P0.build.good, B0.good); assert.equal(P0.met, TZ.met(TZ.START)); assert.equal(P0.whyNot, TZ.whyNot(TZ.START));
+    assert.deepEqual(P0.ladder.map(L => L.id), TZ.LINK_LADDER); assert.ok(P0.ladder.every(L => L.fact), 'every rung names its fact');
+    assert.deepEqual(P0.curve.map(c => c.mm), [0, TZ.ON_TOP, TZ.CUSTOM, TZ.CHANNEL, 13]); assert.deepEqual(P0.curve[3], J(Object.assign(TZ.placeOf(TZ.CHANNEL), { asked: false })));
+    assert.deepEqual(P0.devices.map(d => d.cell), CHOICES.cell);
+    assert.ok(P0.devices.filter(d => d.cell !== 'gain').every(d => d.facts.length), 'every device names the facts behind it');
+    const stt = P0.devices.find(d => d.cell === 'stt'); assert.equal(stt.ok, false); assert.equal(stt.why, 'wear', 'STT-MRAM wears out as a cache');
+    assert.equal(P0.devices.find(d => d.cell === 'sram').cycles, 'unlimited', 'a device that never wears out says so, never null');
+    const win = (await S.tool('package_tiers', { tiers: 3, memOn: true, cool: true })).structuredContent;
+    assert.equal(win.ok, true); assert.equal(win.met, true, 'the lab\'s smoke win'); assert.equal(win.whyNot, null);
+    const far = (await S.tool('package_tiers', { mm: 4, pitch: 20, chiplets: 4, link: 'bond', cell: 'igzo', route: 'mono' })).structuredContent;
+    assert.equal(far.curve.length, 6); assert.equal(far.curve[5].asked, true); assert.deepEqual(far.curve[5].pj, TZ.placeOf(4, 20).pj);
+    assert.equal(far.ladder.find(L => L.chosen).id, 'bond'); assert.equal(far.devices.find(d => d.chosen).cell, 'igzo');
+    assert.ok(far.build.E.link < TZ.build({ chiplets: 4 }).E.link, 'a bond between chiplets costs less than the interposer');
+    for (const [a, field] of [[{ tiers: 7 }, 'tiers'], [{ chiplets: 3 }, 'chiplets'], [{ link: 'wire' }, 'link'], [{ pitch: '9' }, 'pitch'], [{ sink: 'fan' }, 'sink'], [{ cell: 'flash' }, 'cell'], [{ route: 'glue' }, 'route'], [{ memOn: 'yes' }, 'memOn'], [{ mm: 14 }, 'mm']]) {
+      const R = await S.tool('package_tiers', a);
+      assert.equal(R.isError, true, JSON.stringify(a)); assert.equal(R.structuredContent.field, field); assert.ok(R.structuredContent.reason.includes('`' + field + '`'));
+    }
+  } finally { S.stop(); }
 });
