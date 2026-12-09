@@ -34,13 +34,12 @@
    state and its keeping (the shell's), for the climbs you keep. */
 import { esc } from '../../core/esc.js';
 import { t, fmtNum } from '../../core/i18n.js';
-import { CELLS, MACHINE_THINGS, LEVELS, levelAddress } from '../../data/levels.js';
+import { CELLS, MACHINE_THINGS, levelAddress } from '../../data/levels.js';
 import { GRID as GRID_FID } from '../../data/fidelity.js';
 import { mark } from '../fid.js';
 import { stripHtml } from '../levelstrip.js';
-import { ledger, useLedger, settled, climbsAt, climbWould, CLIMB_CREDIT } from '../../engines/ledger.js';
-import { world } from '../game.js';
-import { signHtml, signOf, keep, refusal, slipHtml, slipClick } from '../commons.js';
+import { ledger, useLedger, settled } from '../../engines/ledger.js';
+import { climbKeepHtml, climbKeepClick } from '../climbkeep.js';
 import { markOf } from '../../engines/reality.js';
 import * as SL from '../../engines/speclevels.js';
 import * as SIDE from './side.js';
@@ -279,20 +278,11 @@ export function createMachines(el, o = {}) {
      the front of your passing tries, energy against delay (speclevels.js frontOf), the newest credited one said so */
   /* the field's climbs (#1236): the ledger's, with your drafts, each judged again by the engine from its setting alone;
      the field's best, where yours would stand, and the keep step (signed, then its slip) */
-  const levelName = l => t(LEVELS.find(L => L.id === l).name);
   let keepNo = null;
   function fieldHtml(m) {
     if (!W || !o.S) return '';
-    const Wd = world(o.S), judge = p => SL.climbOf(m, p, W), F = climbsAt(Wd, m, judge), B = F.best, p = chOf(m), me = climbWould(Wd, m, judge, p);
     const pt = j => t('fid.grid.m.ch.pt', { e: sig(j.axes[0][0], 3), d: n(j.axes[1][0], 1) });
-    let h = '<div class="lvkeep" data-lvfield="' + m + '"><p class="kicker">' + esc(t('fid.grid.climb.k')) + '</p><p class="small">' +
-      esc(B ? t('fid.grid.climb.best', { by: B.by, level: levelName(B.j.at), m: pt(B.j) }) : t('fid.grid.climb.none')) + (F.all.length ? ' ' + esc(t('fid.grid.climb.n', { n: n(F.all.length), f: n(F.front.length) })) : '') + '</p>';
-    const kept = me.same, mine = kept && kept.draft;
-    if (mine) return h + '<p class="small' + (kept.credited ? ' good' : '') + '" data-lvkept="' + (kept.credited ? 'yes' : 'no') + '">' + esc(t(kept.credited ? 'fid.grid.climb.yes' : 'fid.grid.climb.no')) + '</p>' + slipHtml(o.S, kept.id) + '</div>';
-    if (kept) return h + '<p class="small muted">' + esc(t('fid.grid.climb.there', { by: kept.by })) + '</p></div>';
-    if (!me.j || me.j.height < CLIMB_CREDIT) return h + '<p class="small muted">' + esc(t('fid.grid.climb.below.m')) + '</p></div>';
-    return h + '<p class="small" data-lvwould="' + (me.credited ? 'yes' : 'no') + '">' + esc(me.credited ? t('fid.grid.climb.would.yes') : t('fid.grid.climb.would.no', { by: me.beatenBy ? me.beatenBy.by : '' })) + '</p>' +
-      '<div class="keep">' + signHtml(o.S) + (keepNo ? '<p class="small bad">' + esc(keepNo) + '</p>' : '') + '<button type="button" class="btn primary" data-lvkeep>' + esc(t('fid.grid.climb.keep')) + '</button></div></div>';
+    return climbKeepHtml({ S: o.S, row: m, judge: p => SL.climbOf(m, p, W), plan: chOf(m), measure: pt, below: 'fid.grid.climb.below.m', no: keepNo });
   }
   function challengeHtml() {
     if (at.level !== 'engineering' || !ready) return '';
@@ -362,10 +352,7 @@ export function createMachines(el, o = {}) {
   side.addEventListener('change', e => { const i = e.target.closest('input[data-lvk="spread"]'); if (!i) return; S.spread = +i.value; draw(false); });
   side.addEventListener('click', e => {
     /* the climb kept (#1236): your setting as it stands, signed; the slip's own buttons after */
-    const kb = e.target.closest('[data-lvkeep]');
-    if (kb && o.S) { const box = kb.closest('.lvkeep'), m = at.thing, r = keep(o.S, { kind: 'try', climb: m, plan: Object.assign({}, chOf(m)), words: '' }, 'climb ' + m, signOf(box));
-      keepNo = r.ok ? null : refusal(r.r); if (r.ok && o.save) o.save(); draw(true); return; }
-    if (o.S && e.target.closest('.lvkeep') && slipClick(e, o.S, () => { if (o.save) o.save(); draw(true); })) return;
+    if (climbKeepClick(e, { S: o.S, row: at.thing, plan: Object.assign({}, chOf(at.thing)), save: o.save, no: v => { keepNo = v; }, redraw: () => draw(true) })) return;
     const b = e.target.closest('button[data-lvk]'); if (!b) return; const k = b.dataset.lvk;
     if (k === 'ch') { chOf(at.thing)[b.dataset.lvc] = +b.dataset.lvo; keepNo = null; } else S[k] = k === 'years' ? +b.dataset.lvo : b.dataset.lvo;
     draw(true); });
