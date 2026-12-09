@@ -332,13 +332,15 @@ how many tries fit in a year. A machine's plan now names a place to make its par
 
 | Place | Makes | Days a try | A line costs, against a giant fab | Rests on |
 | --- | --- | --- | --- | --- |
-| A giant fab | every form but living matter | 126–182 (in products) | 1, the yardstick | Pragmatic's comparison, 18–26 weeks |
+| A giant fab | every form but living matter | 150–176 (computed) | 1, the yardstick | the factory row's turnaround (`fab.js turnaround`), inside Pragmatic's 18–26 weeks |
 | A small fab | circuits | 3–14 (a guess) | 1/1,000–1/100 (in products) | Minimal Fab (AIST, Yokogawa) |
 | A flexible line | circuits | 2–7 (in products) | 1/100 (the maker's claim) | Pragmatic FlexLogic: under 48 hours a run |
 | A fab on a desk | circuits | 1–7 (a guess) | 1/10,000 (a guess) | a garage chip of 1,200 transistors; Fab2's "fab fab" |
 
 Parts anyone can buy (a sensor, a memory, a core: `stock` in `src/data/blocks.js`) are bought, not made; living matter
-is grown, and its days are not known, so they count as never. The engine adds a rule, **fab** (a place makes only
+is grown, and its days are not known, so they count as never. The giant fab's days are the factory row's own turnaround (#1209, 9 December
+2026): the masks, today's line run 85% full for a 7 nm-class and a 5 nm-class chip, and assembly and test, one model for
+both (`GIANT_DAYS` in `src/data/fabs.js`, `turnaround` in `src/engines/fab.js`). The engine adds a rule, **fab** (a place makes only
 what it makes), a range of days a try (if a guessed number fails, the days are not known) and tries a year. The agent
 now weighs four things at once: energy, change, exactness and days.
 

@@ -460,4 +460,35 @@ export default async function run() {
       .catch(() => problems.push(tag + ': back on litho-etch, the 5 nm-class DUV chip does not pay three masks a split layer again'));
     if (await sp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) problems.push(tag + ': the factory\'s spacers scroll sideways');
     await sp.close(); }
+
+  /* a way of making (#1209, #1210): one way held across the factory row's levels and said in the address; Substrate's
+     X-rays as a starting point climb past Engineering and stand there (no real line: the frontier), the strip marked by
+     the judges; one wafer at a time said in the address; Principle draws a try as a ring; Engineering's challenge leaves
+     a new way to the climb and says the tries a year; today's line takes back today's print and lot, the chip kept */
+  S.at = 'studio fab way'; { const tag = 'studio fab way', wp = await browser3d.newPage({ viewport: { width: 1280, height: 820 } });
+    wp.on('pageerror', e => problems.push(tag + ': ' + e.message));
+    await wp.addInitScript(() => { try { localStorage.setItem('osl-quality', 'keep'); localStorage.setItem('osl-hints-v1', JSON.stringify({ seen: {}, off: true })); } catch (e) { /* no storage */ } });
+    await wp.goto(base + 'index.html#/level/fab/principle/set');
+    await wp.waitForFunction(() => { const v = document.getElementById('f5v'); if (!v || v.hidden) return false;
+      const b = v.querySelector('button[data-f5field="substrate"]'); if (b && !/way=ai\.xray\.25/.test(location.hash)) { b.click(); return false; }
+      const j = l => v.querySelector('.f5climb li[data-f5j="' + l + '"]');
+      return /way=ai\.xray\.25/.test(location.hash) && !!j('engineering') && j('engineering').classList.contains('yes') && j('exact').classList.contains('open') &&
+        !!v.querySelector('.lvstrip a[data-lv="engineering"].f5yes') && !!v.querySelector('.lvfig svg path.f5tmake.lvacc'); }, null, { timeout: 90000, polling: 1000 })
+      .catch(() => problems.push(tag + ': Substrate\'s way is not held in the address, does not climb past Engineering to stand there, or Principle draws no try ring'));
+    await wp.waitForFunction(() => { const v = document.getElementById('f5v'), i = v && v.querySelector('input[data-f5k="lot"]'); if (!i) return false;
+      if (i.value !== '1') { i.value = '1'; i.dispatchEvent(new Event('input', { bubbles: true })); }
+      return /way=ai\.xray\.1(&|$)/.test(location.hash) && /one at a time/.test(v.querySelector('[data-f5v="lot"]').textContent); }, null, { timeout: 60000, polling: 1000 })
+      .catch(() => problems.push(tag + ': one wafer at a time is not said in the address'));
+    await wp.waitForFunction(() => { const a = document.querySelector('#f5v .lvstrip a[data-lv="engineering"]'); if (a && !/\/engineering\//.test(location.hash)) a.click();
+      const ch = document.querySelector('#f5v .lvch');
+      return /^#\/level\/fab\/engineering\/set\?way=ai\.xray\.1$/.test(location.hash) && !!ch && !ch.classList.contains('ok') && /climb/.test(ch.textContent) && /tries a year/.test(ch.textContent) &&
+        !!document.querySelector('#f5v .f5turn'); }, null, { timeout: 60000, polling: 1500 })
+      .catch(() => problems.push(tag + ': the strip does not keep the way at Engineering, or its challenge credits a new way or says no tries a year'));
+    await wp.evaluate(() => { location.hash = '#/level/fab/engineering/model'; });
+    await wp.waitForFunction(() => { const v = document.getElementById('f5v'); if (!v) return false;
+      const b = v.querySelector('button[data-f5today]'); if (b && /xray/.test(location.hash)) { b.click(); return false; }
+      return location.hash === '#/level/fab/engineering/model?way=ai.euv.25' && v.querySelectorAll('.lvfig rect.f5y').length >= 6 && !!v.querySelector('.f5climb li[data-f5j="exact"].yes'); }, null, { timeout: 60000, polling: 1000 })
+      .catch(() => problems.push(tag + ': today\'s line does not take back today\'s print and lot in the address, or Engineering draws no year of tries'));
+    if (await wp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) problems.push(tag + ': the factory\'s way of making scrolls sideways');
+    await wp.close(); }
 }

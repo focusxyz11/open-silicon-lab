@@ -124,6 +124,8 @@ export const NOT_YET = [
   'vote',
   /* the factory at its levels (#895): the loop's closed form, and the line's factory physics */
   'fabloop', 'fab',
+  /* a way of making and how fast a fab learns (#1209, #1210) */
+  'fabway',
   /* spins that remember (#803) */
   'settle',
   /* machines that build machines (#908) */

@@ -18,9 +18,33 @@
    fabs expect. A lot is 25 wafers.
 
    The numbers shown to a reader come from summary(). Here your chip's layers (src/engines/chip.js) set
-   how many times a wafer goes round, and how full you run the fab sets how long it waits. */
+   how many times a wafer goes round, and how full you run the fab sets how long it waits.
 
-const LOT = 25;   /* wafers per lot (one FOUP) */
+   How fast it learns (#1209): one turnaround model. A try is one turn of the loop from a finished design to a tested
+   part: the masks are made, the wafers go round the line (summary's days), and the parts are tested. Its days give the
+   tries a year, the pace at which a fab learns; the factory row (src/v2/fab5/view.js) and Machines' fab kinds
+   (src/data/fabs.js, the giant fab's days a try) read the same number.
+     turnaround(sum, print)  { mask, make, test, days, tries }: the days of each part of a try and the tries a year
+     MASK_DAYS               days to make a set of masks (a stamp's template; none for a beam that writes), guesses
+     TEST                    final assembly and test, 4 to 8 weeks (fab-cycle-time), read at its middle
+   And how wafers travel (#1210, a way of making): a lot of 25 waits at every tool until all its wafers are done; a
+   smaller lot waits less. opts.lot of line() is the wafers that travel together (1 to 25):
+     flowOf(lot)             { days, pace }: the share of a full lot's days a layer the line takes, and of its wafers a
+                             day. A lone wafer keeps FLOW_KEEP of the days (batch tools, holds and moves that do not
+                             shrink with the lot: calibrated on Rapidus's claimed 50 days against 120 for a mixed batch
+                             line, a claim) and runs FLOW_PACE of the wafers a day (every wafer handled on its own);
+                             between, in proportion to the lot. Both guesses, with their ranges in src/data/fidelity.js
+                             FAB_WAY_GUESSES. */
+
+export const LOT = 25;   /* wafers per lot (one FOUP) */
+/* how full today's line runs: the factory row's starting load, and the load the giant fab's try is counted at */
+export const TODAY_LOAD = 0.85;
+export const FLOW_KEEP = 0.42, FLOW_PACE = 0.8;
+export const lotOf = v => Math.max(1, Math.min(LOT, Math.round(+v || LOT)));
+export function flowOf(lot) {
+  const f = (lotOf(lot) - 1) / (LOT - 1);
+  return { days: FLOW_KEEP + (1 - FLOW_KEEP) * f, pace: FLOW_PACE + (1 - FLOW_PACE) * f };
+}
 
 /* Tool groups, in the order a lot meets them on each layer. hours: raw time per lot per visit;
    tools: how many in the starting line; avail: share of time a tool is up (the rest is maintenance);
@@ -56,12 +80,30 @@ const VAR_AI = { ca2: 1.0, cs2: 1.0 };
 /* How the finest layers are printed. Without EUV, a fine layer needs a second pattern (deposit,
    print and etch again: double patterning); standard EUV prints most layers in one pass, but the very
    finest layers of the newest chips still need two; High-NA EUV prints those in one. extra: the share
-   of layers that need the second pass, by chip; hours: scanner time per visit. Illustrative values. */
-const PRINT = {
+   of layers that need the second pass, by chip; hours: scanner time per visit. Illustrative values.
+   The ways of printing no line runs yet (#1210, a way of making), each finer in one print than any chip here asks
+   (src/engines/fabloop.js singleHalfPitch), so none needs a second pass: X-rays from an accelerator, a mask held close
+   (a claim, facts.json xray-litho), and a stamp pressed into liquid resist, given an EUV scanner's time a visit (both
+   guesses); a beam that writes the pattern with no mask, WRITE_HOURS a wafer (a guess: days a wafer, not hours a lot) */
+export const WRITE_HOURS = 72;
+export const PRINT = {
   duv: { hours: 1.5, extra: { mature: 0, phone: 0.3, ai: 0.6 } },
   euv: { hours: 2.0, extra: { mature: 0, phone: 0, ai: 0.15 } },
-  highna: { hours: 2.0, extra: { mature: 0, phone: 0, ai: 0 } }
+  highna: { hours: 2.0, extra: { mature: 0, phone: 0, ai: 0 } },
+  xray: { hours: 2.0, extra: { mature: 0, phone: 0, ai: 0 } },
+  stamp: { hours: 2.0, extra: { mature: 0, phone: 0, ai: 0 } },
+  write: { hours: WRITE_HOURS * LOT, extra: { mature: 0, phone: 0, ai: 0 } }
 };
+export const PRINTS = Object.keys(PRINT);
+/* days to make a set of masks: a scanner's (a guess: no source gives it), an X-ray mask held close to the wafer at full
+   size, a stamp's template (guesses); a beam that writes needs none */
+export const MASK_DAYS = { duv: 21, euv: 21, highna: 21, xray: 30, stamp: 40, write: 0 };
+export const TEST = { days: [28, 56], fact: 'fab-cycle-time' };
+export const YEAR_DAYS = 365;
+export function turnaround(sum, print = 'euv') {
+  const mask = MASK_DAYS[print] ?? MASK_DAYS.euv, make = sum ? sum.days : Infinity, test = (TEST.days[0] + TEST.days[1]) / 2, days = mask + make + test;
+  return { mask, make, test, days, tries: Number.isFinite(days) && days > 0 ? YEAR_DAYS / days : 0 };
+}
 const kindOf = layers => layers >= 95 ? 'ai' : layers >= 70 ? 'phone' : 'mature';
 /* Layers that need a second pass: the finest ones, at the bottom of the stack. */
 const extraLayers = (L, layers) => Math.round(PRINT[L.print || 'euv'].extra[kindOf(layers)] * layers);
@@ -72,16 +114,18 @@ const MOVE = 1.0;
 
 /* A line: its tool groups, how it prints (opts.print: duv, euv or highna) and whether AI runs it. */
 export function line(tools = {}, opts = {}) {
-  const print = opts.print || 'euv';
+  const print = PRINT[opts.print] ? opts.print : 'euv';
   const L = GROUPS.map(g => Object.assign({}, g, { tools: Math.max(1, tools[g.id] ?? g.tools) }, g.id === 'litho' ? { hours: PRINT[print].hours } : {}));
-  L.print = print; L.ai = !!opts.ai;
+  L.print = print; L.ai = !!opts.ai; L.lot = lotOf(opts.lot); L.flow = flowOf(L.lot);
   return L;
 }
+/* the share of a lot line's wafers a day this line's flow keeps (1 for a lot of 25) */
+const paceOf = L => (L.flow ? L.flow.pace : 1);
 /* Visits a lot makes to group g over the whole chip. */
 const visitsOf = (L, g, layers) => Math.round(g.share * layers) + (REPEAT.includes(g.id) ? extraLayers(L, layers) : 0);
 
 /* Lots one group could finish per day, counting every visit a lot makes to it. */
-const groupCapacity = (L, g, layers) => g.tools * g.avail * 24 / (g.hours * Math.max(1, visitsOf(L, g, layers)));
+const groupCapacity = (L, g, layers) => g.tools * g.avail * 24 * paceOf(L) / (g.hours * Math.max(1, visitsOf(L, g, layers)));
 
 /* The most lots per day the line can start and finish: the bottleneck's capacity. */
 export function capacity(L, layers) {
@@ -105,12 +149,14 @@ export function summary(L, layers, starts) {
   const groups = L.map(g => {
     const te = g.hours / g.avail;                       /* availability stretches each visit */
     const n = visitsOf(L, g, layers);
-    const u = starts * n * g.hours / (g.tools * g.avail * 24);
+    const u = starts * n * g.hours / (g.tools * g.avail * 24 * paceOf(L));
     const wq = wait(u, g.tools, te, L.ai ? VAR_AI : VAR);
     return { id: g.id, u, wq, te, n, total: n * (wq + te) };
   });
-  const raw = L.reduce((s, g) => s + visitsOf(L, g, layers) * g.hours, 0) / 24;   /* days, never waiting */
-  const days = (groups.reduce((s, g) => s + g.total, 0) + layers * MOVE) / 24;
+  /* a smaller lot waits less: its share of a full lot's days (flowOf) */
+  const keep = L.flow ? L.flow.days : 1;
+  const raw = keep * L.reduce((s, g) => s + visitsOf(L, g, layers) * g.hours, 0) / 24;   /* days, never waiting */
+  const days = keep * (groups.reduce((s, g) => s + g.total, 0) + layers * MOVE) / 24;
   const stable = starts < cap;
   return {
     starts, capacity: cap, load: starts / cap, bottleneck: bottleneck(L, layers),
