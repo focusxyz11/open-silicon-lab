@@ -11,7 +11,9 @@
    Desktop: the graves as hollow marks on a small front (each one's best need against today's computer, the needs it
    is weighed on as faint dots, today's computer the dashed line), headstones below, solid for a sourced cause and
    dotted for a guess. A phone: the dial and the graves as a list (docs/PHONE.md).
-   HTML only; its own clicks (the dial, a grave, carrying one) are handled here, once for the page, and redraw only this
+   The same judgement is drawn on the field's own canvas (#1235, fieldMarks and drawMark, used by src/v2/stack/view.js):
+   each grave a headstone on its recipe's plot, in the need it comes closest at, solid where it climbs in the dial's year.
+   HTML only (but for drawMark); its own clicks (the dial, a grave, carrying one) are handled here, once for the page, and redraw only this
    block. Carrying a grave goes through the view's own routes, as taps on the genes would (data-k "g:<gene>", then
    sk-again to start from its first year): the view holds your stack (src/v2/stack/view.js). Written by Claude Opus 5.5
    in the nightly build. */
@@ -60,6 +62,37 @@ export function goalHtml(st, title, won) {
   return '<div class="goalbox sk-goal' + (G.met || won ? ' ok' : '') + '" data-sk-goal="' + GOAL_ID + '"' + (won ? ' data-won' : '') + '><p class="kicker">' + esc(title) + (won ? ' · ' + esc(t('game.reached')) : '') + '</p>' + rows.map(([k, ok, v, b]) =>
     '<div class="gauge' + (ok && k !== 'years' ? ' ok' : '') + (k === 'years' ? (late ? ' bad' : ' warmg') : '') + '" data-argoal="' + k + '"><span class="gl">' + (ok && k !== 'years' ? '✓ ' : '') + esc(t('ar.g.' + k)) + '</span><span class="gv">' + esc(v) + '</span><span class="gbar"><span style="width:' + (b * 100).toFixed(0) + '%"></span></span></div>').join('') +
     (won ? '<p class="small good">' + esc(t('ar.done.' + GOAL_ID)) + '</p>' : '') + '</div>';
+}
+
+/* the graves on the field's own canvas (#1235, drawn by src/v2/stack/view.js drawGround): each one on its recipe's plot,
+   in the need it comes closest at in the dial's year, as the engine judges it; up where it climbs, level where its four
+   choices are today's, guess where what killed it has no source. words: its name and its verdict that year, for the
+   plot's line */
+export function fieldMarks() {
+  const year = UI.year;
+  return judged(year).map(j => ({ id: j.id, need: j.best, key: A.keyOf(A.normal(j.gr.g)), up: j.climbs.length > 0, level: j.level, dead: j.dead, guess: j.gr.cause.kind !== 'sourced', v: j.v,
+    short: t('ar.grave.' + j.id + '.short') + (j.climbs.length ? ' ' + x(j.v) : ''), words: t('ar.grave.' + j.id + '.name') + ': ' + verdict(j, year) }));
+}
+/* one grave's mark on a canvas: a headstone standing on (cx, base), k wide; hollow (the ground's colour inside) below
+   today's computer, filled where it climbs, its outline dotted where the cause is a guess. col(a) the ink's colour,
+   up(a) the climbing one's, bg(a) the ground's */
+export function drawMark(ctx, cx, base, k, m, col, up, bg, alpha) {
+  const h = k * 1.3, r = k / 2, p = new Path2D();
+  p.moveTo(cx - r, base); p.lineTo(cx - r, base - h + r); p.arc(cx, base - h + r, r, Math.PI, 0); p.lineTo(cx + r, base); p.closePath();
+  ctx.fillStyle = m.up ? up(0.95 * alpha) : bg(0.92 * alpha); ctx.fill(p);
+  ctx.strokeStyle = m.up ? up(alpha) : col((m.level ? 0.6 : 0.85) * alpha); ctx.lineWidth = k < 9 ? 1.2 : 1.5;
+  if (m.guess) ctx.setLineDash([1.5, 2]); ctx.stroke(p); ctx.setLineDash([]);
+  /* level with today's computer: a bar across, as on the Do's front */
+  if (m.level) { ctx.beginPath(); ctx.moveTo(cx - r * 0.55, base - h * 0.45); ctx.lineTo(cx + r * 0.55, base - h * 0.45); ctx.stroke(); }
+}
+/* who wants to know the dial moved (the field redraws its marks) */
+const SUBS = new Set();
+export const onYear = fn => { SUBS.add(fn); return () => SUBS.delete(fn); };
+/* the dial set to a calendar year (one of its three stops): the Do's block redrawn, the field told */
+export function setYear(v) {
+  if (!YEARS.includes(v)) return false;
+  UI.year = v; UI.moved = true; if (!UI.sel) { const up = judged(v).find(j => j.climbs.length); UI.sel = up ? up.id : null; }
+  redraw('[data-gy="' + v + '"]'); SUBS.forEach(fn => fn(v)); return true;
 }
 
 /* the dial: three calendar years, one radio group */
@@ -135,6 +168,8 @@ export function gravesHtml(c) {
   const st = c.st, year = UI.year, J = judged(year), mine = (nearGrave(st.g) || {}).id || null, G = goalOf(st);
   const sel = UI.sel && J.some(j => j.id === UI.sel) ? UI.sel : null, j = sel ? J.find(q => q.id === sel) : null;
   return '<div class="sk-graves" data-gyear="' + year + '">' + '<p class="kicker">' + esc(t('ar.grave.kicker')) + '</p>' + goalHtml(st, c.title, c.done) +
+    /* met in your stack, it is won there at once (src/v2/stack/view.js goals, #1235): Claim it stays only for a stack that
+       met it before, kept in this browser and not grown since */
     (G.met && !c.done ? '<a class="btn primary" href="#/do/' + GOAL_ID + '" data-gclaim>' + esc(t('ar.grave.claim')) + '</a>' : '') +
     dialHtml(year) + (phone() ? listHtml(J, year, sel, mine) : frontHtml(J, year, sel, mine)) +
     (UI.moved ? eraHtml(year) + (j ? detailHtml(j, year, st) : '<p class="small muted">' + esc(t('ar.grave.pick')) + '</p>') : '<p class="small sk-gask">' + esc(t('ar.grave.ask')) + '</p>') + '</div>';
@@ -162,7 +197,7 @@ function carry(id) {
 function act(e) {
   const box = e.target.closest && e.target.closest('.sk-graves'); if (!box) return false;
   const y = e.target.closest('[data-gy]'), gr = e.target.closest('[data-ggr]'), cr = e.target.closest('[data-gcarry]');
-  if (y) { const v = +y.dataset.gy; if (!YEARS.includes(v)) return true; UI.year = v; UI.moved = true; if (!UI.sel) { const up = judged(v).find(j => j.climbs.length); UI.sel = up ? up.id : null; } redraw('[data-gy="' + v + '"]'); return true; }
+  if (y) { setYear(+y.dataset.gy); return true; }
   if (gr) { UI.sel = UI.sel === gr.dataset.ggr ? null : gr.dataset.ggr; UI.moved = true; redraw('[data-ggr="' + gr.dataset.ggr + '"]'); return true; }
   if (cr) { carry(cr.dataset.gcarry); return true; }
   return false;
