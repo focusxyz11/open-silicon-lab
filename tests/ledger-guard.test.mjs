@@ -70,3 +70,13 @@ test('an entry\'s traces (#665): from and on, when present, name an entry or a p
   assert.equal(g({ author: OWNER, entry: { made: 'example', on: 'nothing' } }).guard, 'link', 'an example too');
   assert.equal(g({ entry: { github: 'Ada', made: 'person', from: null, on: null } }).ok, true, 'left out');
 });
+
+test('a Reality Port verdict from the lab\'s own job (exact-verdict.yml) names no person; only that job may send one so', () => {
+  const v = { changes: [A('community/ledger/2026-12-09-reality-vote-ddee736917d5.json')], author: 'github-actions[bot]', opened: '2026-12-09T04:02:19Z', branch: 'claude/exact-reality-vote-ddee736917d5', entry: { kind: 'reality', made: 'program', by: 'Reality Port' } };
+  assert.equal(guard(v).ok, true);
+  assert.equal(guard({ ...v, branch: 'claude/task-x' }).guard, 'who', 'only from the exact job\'s branches');
+  assert.equal(guard({ ...v, author: 'ada' }).guard, 'who', 'a person names themselves');
+  assert.equal(guard({ ...v, entry: { ...v.entry, kind: 'design' } }).guard, 'who', 'only a verdict');
+  assert.equal(guard({ ...v, entry: { ...v.entry, made: 'ai' } }).guard, 'who', 'only a program\'s');
+  assert.equal(guard({ ...v, changes: v.changes.concat(A('src/v2/hold.js')) }).guard, 'entry-only', 'the entry alone');
+});
