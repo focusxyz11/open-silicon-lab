@@ -41,13 +41,14 @@ jobs:
           if [ -z "$new" ]; then echo "No design waits for a verdict." >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
           name=$(basename "$new" .json)
           branch="claude/exact-${name:11}"   # without the date, so a verdict still waiting to merge is not written again the next day
-          if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then echo "$branch already open." >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          # an open pull request for this verdict waits to merge: write nothing; a closed one does not block a new try
+          if [ -n "$(gh pr list --head "$branch" --state open --json number --jq '.[].number')" ]; then echo "$branch already has an open pull request." >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$branch"
           git add "$new"
           git commit -m "Exact: Yosys verdict, $name"
-          git push origin "$branch"
+          git push --force origin "$branch"
           verdict=$(node -e "const r=require(process.argv[1]); const v=Array.isArray(r)?r[0]:r; console.log(v.entry+': '+(v.agrees?'agrees':'does not agree')+', cells Yosys '+v.outside+' / lab '+v.lab)" "$RUNNER_TEMP/verdicts.json")
           gh pr create --head "$branch" --title "Exact: real tool verdict, $name" --body "The Reality Port (Yosys, no AI) checked a design waiting on the ledger: **$verdict**.
 
