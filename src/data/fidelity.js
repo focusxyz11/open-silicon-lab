@@ -448,7 +448,17 @@ export const SPEC_GUESSES = {
   /* each neuron's gain off its design, a share rms (NEURON_GAIN, 5%) */
   'spec-neuron-gain': GUESS('speclevels', 'NEURON_GAIN', [0.01, 0.2]),
   /* a comparator's offset, in converter steps rms (CMP_OFFSET, 1): the spiking neurons' encoder and the array's readout */
-  'spec-cmp-offset': GUESS('speclevels', 'CMP_OFFSET', [0.25, 4])
+  'spec-cmp-offset': GUESS('speclevels', 'CMP_OFFSET', [0.25, 4]),
+  /* wear over years (#1237, speclevels.js WEAR): how far a part strays in one year, growing as the square root of the
+     years (a random walk); no fact here follows these parts for years. A memory cell's weight, a share rms after a
+     year (CELL_DRIFT, 1%): from a fifth of it to five times, a measured array's relaxation after programming
+     (facts.json leak2-neurram-relax) being the nearest figure, measured after programming, not years on */
+  'spec-cell-drift': GUESS('speclevels', 'CELL_DRIFT', [0.002, 0.05]),
+  /* a neuron's gain, a share rms after a year (NEURON_DRIFT, 1%): from a fifth of it to five times */
+  'spec-neuron-drift': GUESS('speclevels', 'NEURON_DRIFT', [0.002, 0.05]),
+  /* a comparator's offset, converter steps rms after a year (CMP_DRIFT, a quarter step): the neurons' encoder, the
+     array's readout and the core's converter; from a fifth of it to six times */
+  'spec-cmp-drift': GUESS('speclevels', 'CMP_DRIFT', [0.05, 1.5])
 };
 
 /* a fork's trait effects computed by an engine, by gene.option (src/engines/arch.js EFFECT, effectFid): the stacked
@@ -477,7 +487,7 @@ export const GRID = {
      core's: the lab's own ALU slice (design), lifted to checked by the ledger where a real tool agreed on it (Yosys, a
      reality entry; src/engines/reality.js markOf, never kept here), as a challenge's mark is: the spiking neurons
      and compute in memory have no real tool yet, an open step with no mark; Ensemble an idea drawn, however much it
-     runs: every copy's spread is a guess (SPEC_GUESSES, CIM_GUESSES) */
+     runs: every copy's spread, and its wear over years, is a guess (SPEC_GUESSES, CIM_GUESSES) */
   core: { principle: C('speclevels'), intuition: IDEA, engineering: C('spec'), exact: C('design'), ensemble: IDEA },
   snn: { principle: C('speclevels'), intuition: IDEA, engineering: C('spec'), ensemble: IDEA },
   cim: { principle: C('speclevels'), intuition: IDEA, engineering: C('spec'), ensemble: IDEA }
