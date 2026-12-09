@@ -13,6 +13,10 @@ import { levelAddress, MACHINE_THINGS } from '../../data/levels.js';
 const here = () => /^#\/level(\/|\?|$)/.test(unOn(location.hash));
 /* an address of a machine's row (#1201): the machines' section stays only there */
 const mine = () => { const m = /^#\/level\/([a-z]+)/.exec(unOn(location.hash)); return !!m && MACHINE_THINGS.includes(m[1]); };
+/* where each thing of the grid stands on the island, so its levels are drawn over that place (#1269): the factory at
+   the factory; the switch, the gate, the block, the chip, the atom and the flagship's machines inside the chip the
+   data centre runs (where the dive starts) */
+export const placeOfThing = thing => (thing === 'fab' ? 'fab' : 'datacentre');
 export function create() {
   let view = null, el = null, data = null, mv = null, mel = null;
   window.addEventListener('hashchange', () => { if (view && !here()) view.hide(); if (mv && !mine()) mv.hide(); });
@@ -22,7 +26,7 @@ export function create() {
     if (!here()) return;
     const c = cellOf(thing, level, part || 'looks');
     if (!c || !c.address) { location.replace('#/'); return; }
-    V.hideAll(); V.loading(false);
+    V.hideAll(); V.loading(false); V.underWorld(placeOfThing(thing));
     if (el) el.hidden = true;
     if (!mel) { mel = document.createElement('section'); mel.className = 'lvv lvm'; mel.id = 'lvm'; $('stage').appendChild(mel); }
     if (!mv) mv = m.createMachines(mel, { still, S: V.S, save: V.save });
@@ -37,7 +41,7 @@ export function create() {
     /* a cell another view draws, or none: the address that holds it */
     if (!c) { location.replace('#/'); return; }
     if (c.address !== levelAddress(thing, level, c.part)) { location.replace(c.address ? c.address + (c.address.includes('?') ? '&' : '?') + 'lv=' + c.level + '.' + c.part : '#/'); return; }
-    V.hideAll(); V.loading(false);
+    V.hideAll(); V.loading(false); V.underWorld(placeOfThing(thing));
     if (!el) { el = document.createElement('section'); el.className = 'lvv'; el.id = 'lvv'; $('stage').appendChild(el); }
     if (!view) view = m.createLevels(el, { still, data: sky });
     view.show(thing, level, c.part);

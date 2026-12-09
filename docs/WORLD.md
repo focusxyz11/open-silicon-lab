@@ -94,21 +94,30 @@ a line of moving light under the water, and a plane, since finished chips are sm
 gases and machines come ashore at a jetty by the quarry; everything else at the port. Going closer at the machine or the materials island
 follows what they make across the world map, and going out of it comes back to that island.
 
-## What calls, standing in the world
+## The world, and the layer above it (9 December 2026, #1267, #1269)
 
-What there is to do and to ask is not a list beside the picture, nor a sign floating over a place (that was tried
-and dropped: docs/framework/rebuild.md, section 3). It stands on the ground, the way a game puts its quests in the
-world: by the door of every place that holds questions or challenges there is a small paved square, with a board
-for the questions asked there (a light for each), a standing bench for each challenge played there (its screen lit
-while it waits, green once done) and a lantern for each question someone added under one of them, where that
-question is. Each is named only when you come near; from far out they fold into the count on the place's name.
-Tapping one does what tapping does everywhere: the board opens the place's questions in the card, a bench plays its
-challenge in the card, a lantern opens its question. Questions nobody has a place for yet stand on the sandbank of
-what is not yet, beside a stake for every question the lab cannot let anyone try yet.
-The lab said to be broken stands there too: a report made with *Break it* (⚑) is a striped barrier with an amber lamp
-at the square of the place where it was seen (a page with no place on the island, such as a world or the record, at
-the Lab's), until a fix names it. It is not part of any plan; tapping it goes back to where it was seen, with what was
-reported there open.
+The island is explored like a 3D game: one continuous world, never broken abruptly into a completely different view
+(the owner's standard, `CLAUDE.md`, "Designed like a game"). **The world shows real looks only:** the places, the
+roads, the sea and the islands across it, what moves on them (trucks, ships, the plane, the figures walking), and
+what has grown (the Lab's built floors, the workshops of the designs kept in the ledger, a lab's growths). **The
+concept level never stands in it.** What there is to do and to ask is the layer above, designed in the scene's own
+style: a place's card (its *Look*, *Do* and *Ask*), the Lab's card, the bar's *Break it* (⚑), the minimap.
+
+Until 9 December 2026 what called stood on the ground by each door: a board of questions, a standing bench (a desk
+with a screen) for every challenge, a lantern for each asked question, a striped barrier for each report, stakes on
+the sandbank, outlines of the Lab's floors not built, the village's plots and lamps, and counts on the names. That
+mixed the concept level into the world, and is gone (`CONCEPT_IN_WORLD` in `src/v2/map3d.js`; the earlier world is
+on the branch `claude/before-island-game-2026-12`). Everything it offered is still in the layer above: a place's
+challenges under *Do*, its questions under *Ask*, the staked questions in the idea island's card, asked questions
+and reports in the Lab's card and in *Break it*.
+
+**The world stays under the layer.** A thing's levels (`#/level/...`), Your stack and parts acting together are
+drawn over the island on a wide screen, the camera flown to the thing's place (the factory for the fab's levels,
+the data centre for the rest), seen through the glass of the view (`V.underWorld` in `src/v2/shell.js`,
+`body.underworld` in `src/styles/base.css`). It is the world you came from: a link opened cold to a level does not
+build the island just to stand behind it. On a phone they stay whole on their own (`docs/PHONE.md`). Still to do
+(the audit, #1268): the dive, the studio, the line and the flights are their own scenes, reached by a zoom of the
+page rather than the island's camera.
 
 What is open pulls, and the island shows where. The pull is read from the traces alone (src/engines/ledger.js,
 `frontier`): a piece whose designs were all broken calls loudest, a question nobody has worked on calls louder than
