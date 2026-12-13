@@ -242,7 +242,9 @@ export function createStack(host, opts = {}) {
   const tailNow = () => new URLSearchParams(unOn(location.hash).split('?')[1] || '');
   /* the level and the part held (?lv=<level>.<part>, the level strip's, #1007) stay while the rung does; the strip is told
      of every rewrite (ADDRESS), as replaceState sends no hashchange */
-  function address() { if (!on) return; const fp = face === 'use' ? '' : '/' + face, T = tailNow(), other = view.level !== 'field' && view.r !== mineRi() && RECIPES[view.r];
+  /* only while the address is still the stack's: a frame or a timer that lands after you left (the hash already moved
+     on, its hashchange not yet heard) would put the stack's address back and take you back to it */
+  function address() { if (!on || !/^#\/stack(\/|\?|$)/.test(unOn(location.hash))) return; const fp = face === 'use' ? '' : '/' + face, T = tailNow(), other = view.level !== 'field' && view.r !== mineRi() && RECIPES[view.r];
     const lv = view.level === 'rung' && unOn(location.hash).split('?')[0].split('/').pop() === RUNGS[view.i] ? T.get('lv') : null;
     const h = (view.level === 'field' ? '#/stack/field' : view.level === 'rung' ? '#/stack' + fp + '/' + RUNGS[view.i] : '#/stack' + fp) + (view.level === 'field' ? '' : tailFor({ thing: T.get('thing'), time: T.get('time'), q: T.get('q'), version: other ? other.key : A.novelty(S.g) || swMine() ? versionKey(mineKey(), swMine() ? swKey() : null) : null, lv })); if (unOn(location.hash) !== h) { history.replaceState(null, '', h); dispatchEvent(new Event(ADDRESS)); if (opts.moved) opts.moved(); } }   /* a face opened by its address (#/on/…/stack/<rung>, #549) is kept while the rung is */
   /* the moves */
@@ -1417,7 +1419,9 @@ export function createStack(host, opts = {}) {
         if (!A.novelty(S.g) && !RUNGS.some(yoursAt)) say(t('sk.say.hello'));
         if (at === 'field') ui();
         else if (still() || ri >= 0) { view.level = 'stack'; view.n = aimN(); view.r = mineRi(); setPose(poseStack(view.n, view.r)); if (ri >= 0) goRung(ri); ui(); }
-        else { ui(); setTimeout(() => { if (on && view.level === 'field' && !anim && !drag) goStack(aimN(), mineRi(), 2100); }, 900); }
+        /* then down to your stack: a move still running waits its end (a slow machine is still framing at 900 ms); a
+           hand on the field keeps it */
+        else { ui(); const down = () => { if (!on || view.level !== 'field' || drag) return; if (anim) { setTimeout(down, 250); return; } goStack(aimN(), mineRi(), 2100); }; setTimeout(down, 900); }
       } else if (at === 'field') { if (view.level !== 'field') goField(); }
       else if (ri >= 0) { if (view.level === 'field') { view.level = 'stack'; view.n = aimN(); view.r = mineRi(); setPose(poseStack(view.n, view.r)); } if (view.i !== ri) goRung(ri); }
       else if (view.level !== 'stack') goStack(aimN(), mineRi());
