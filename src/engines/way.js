@@ -30,7 +30,7 @@ export const nextPlace = place => {
   const s = stageOfPlace(place); return STAGE_PLACE[STAGES[(STAGES.indexOf(s) + 1) % STAGES.length]];
 };
 
-/* the Map (#/log) and Your log (#/you) */
+/* the Map (#/log), and the addresses that open it: Your log's (#/you, #/challenges, #/questions), folded into it */
 export const LOG_PAGES = ['log', 'you', 'challenges', 'questions'];
 /* the data centre is flown through: each stop of the flight shows one level */
 const FLIGHT = ['building', 'building', 'rack', 'rack', 'board', 'chip'];

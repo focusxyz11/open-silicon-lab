@@ -1064,7 +1064,7 @@ Each core question is a world with a page of its own (`#/w/<id>`, `src/v2/worlds
 its document in `content/`, which is the one home of its words. Its visual system sits at the top: live where an
 engine draws it (the crowd of copies; the tries), a view of the site where one exists (the dive, the line, the map),
 else its sketch. A world is a reading page, not a structure a visitor meets (#305): it opens from a lens whose form at
-a level is one of its stops (*Read more* in the lens's card, at `#/w/<id>/at/<level>`) or by name from *Your log*'s
+a level is one of its stops (*Read more* in the lens's card, at `#/w/<id>/at/<level>`) or by name from the Map's
 jump; nothing lists the eleven, and `#/w` alone opens the first page.
 
 Every question asked at a place belongs to one of the eleven core questions already (its thread is the world:
@@ -1184,7 +1184,7 @@ six paths lit one at a time.
 
 **The footer** (28 November, `src/v2/foot.js`) stands at the foot of the Map alone (the owner: GitHub is in the bar, the
 rest stays in the Map), and as one line the first page's last picture (the sources, GitHub, Contribute, the licence):
-who you are here (*Your log*, `#/you`, with how many challenges are done), the ways in, the lab (sources, the record of
+the ways in, the lab (sources, the record of
 the build, Report a problem, which is Break it, the open port for AI) and how to join (Contribute, the licence). *Your
 log* lives there, not on the Map: three counts, then what you did (the next challenge, each step's challenges folded
 into one row with how far you have come) beside what you met (the questions met, the next one, what you found and

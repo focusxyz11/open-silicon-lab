@@ -286,8 +286,6 @@ async function kept() {
   /* the Map shows the first page's four fronts, the one moved, counted with the lab's; Your log lists them */
   await kp.evaluate(() => { location.hash = '#/log'; });
   await play('the Map does not show the first page\'s four fronts, with the one moved', () => document.querySelectorAll('#page:not([hidden]) .wm-first .wm-dots a').length === 4 && document.querySelectorAll('#page .wm-first .wm-dots a.on[href="#/hold/leak"]').length === 1, null, 60000);
-  await kp.evaluate(() => { location.hash = '#/you'; });
-  await play('your log does not list the first page\'s four fronts, with the one moved', () => document.querySelectorAll('#page:not([hidden]) [data-first] .dochip').length === 4 && document.querySelectorAll('#page [data-first] .dochip.done').length === 1, null, 60000);
   /* #/hold/years opens at the start of the fifty years; #/ lands there from the whole chip (landing()) */
   await kp.goto(base + 'index.html?lang=en#/hold/years'); await open();
   await play('#/hold/years does not open at the start', () => window.__hold.state().d < .1 && !window.__hold.state().chip && document.getElementById('home').scrollTop < 5 && location.hash === '#/hold/years');

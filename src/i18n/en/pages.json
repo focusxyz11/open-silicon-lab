@@ -122,7 +122,6 @@
  "page.ecosystem.map": "The supply map",
  "page.ecosystem.mapD": "Follow a data centre chip, a phone chip and a car chip across the world.",
  "page.preview": "The lab grows place by place: some levels are still flat drawings, waiting to be built in 3D.",
- "page.challenges.lead": "Every step of a chip's life has its challenges, each checked by a real engine. Finish one and something new grows on the island.",
  "page.build.progress": "{built} of {total} pieces built",
  "page.build.legend": "Green is built, blue is yours, dashed is an open job, grey needs an engine to check it first. The loudest call comes first.",
  "page.build.how": "Ways to help",
@@ -133,7 +132,6 @@
  "page.questions.next": "Where to meet the next questions",
  "page.questions.where": "On the island, a question glows above every place. Inside a place, switch to Ask and they sit on the parts they are about.",
  "page.questions.asked": "Asked here, by people and agents",
- "page.questions.none": "Nobody has added a question yet. Follow one, and ask yours under it.",
  "page.build.open": "Open now",
  "page.build.openD": "Read from the ledger, not written by anyone: questions asked, designs nobody has broken, pieces nobody has built, checks nobody has written.",
  "page.build.record": "The record",
@@ -146,7 +144,6 @@
  "page.build.empty": "No person has added an entry yet. The agent's counter is waiting for its first break.",
  "page.build.agent": "Run an agent of your own",
  "page.build.agentD": "On your machine, under your name: a search program that attacks designs, or any AI through the open port. The lab runs none.",
- "page.log.lead": "Never a list of everything: these are the questions you have met and what you have done. Each leads on.",
  "page.map.k": "The chip world",
  "page.map.keyHere": "where you came from",
  "page.map.keyBeen": "you have been here",
@@ -1186,24 +1183,7 @@
  "floor.model": "From the earlier site's physics floor: first principles, with your chip's energy from the 45 nm table it already uses. The count of bits a multiply-add erases is an estimate of its order of magnitude.",
  "machines.ui.arch": "One scale up: invent the architecture itself, a recipe nobody has built, and grow it until it wins",
  "machines.ui.together": "Can its blocks act as one, a team serving one hearing aid?",
- "page.log.did": "What you did",
  "page.log.met": "What you met",
- "page.log.sum.ch": {
-  "one": "challenge done",
-  "other": "challenges done"
- },
- "page.log.sum.places": {
-  "one": "place visited",
-  "other": "places visited"
- },
- "page.log.sum.q": {
-  "one": "question met",
-  "other": "questions met"
- },
- "page.log.more": {
-  "one": "One more",
-  "other": "{n} more"
- },
  "page.map.pulled": "The lab pulled back: a chip’s life across, how close down, from the island to the atom. You are lit where you were, your trail runs through the cells you have been to, and a cell with more to meet says so.",
  "page.map.down": "How close ↓",
  "page.map.isle": "The island",

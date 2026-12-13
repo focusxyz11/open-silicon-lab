@@ -276,8 +276,7 @@ async function deeper(page, tag, viewport, scheme, at) {
   await page.waitForFunction(() => location.hash === '#/ask/think/switch', null, { timeout: 15000 }).catch(() => problems.push(tag + ': the next stop is not the switch'));
   await page.waitForSelector('#diveui .dock .root2', { timeout: 15000 }).catch(() => problems.push(tag + ': after two stops the question underneath did not show'));
   at.at = tag + ' ' + '#/challenges'; await page.evaluate(() => { location.hash = '#/challenges'; });
-  await page.waitForSelector('#page .stepsec', { timeout: 10000 }).catch(() => {});
-  if ((await page.$$('#page #log-challenges ~ .stepsec:not([data-first])')).length !== 6) problems.push(tag + ': the log does not show the five steps\' challenges and the open jobs');
+  await page.waitForFunction(() => location.hash === '#/log' && document.querySelectorAll('#page .cwmap .wm-dots a').length >= 40, null, { timeout: 10000 }).catch(() => problems.push(tag + ': the challenges\' old address does not open the Map with its challenges'));
   /* a challenge is played where its level is shown: the card of the factory's line, with the machines behind it */
   at.at = tag + ' do in place'; await page.evaluate(() => { location.hash = '#/do/quick'; });
   await page.waitForSelector('#diveui .dock .player', { timeout: 20000 }).catch(() => problems.push(tag + ': a factory challenge is not played in the line\'s card'));
