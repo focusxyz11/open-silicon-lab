@@ -41,6 +41,11 @@
    the part its entry names with its lineage: both drawn by src/v2/modelcard.js, loaded once a card opens (it brings
    the engines a card computes with, which the card's first paint does not wait for).
 
+   The reading's deeper half (13 December 2026, the same as the core questions' deck): under Why it matters, who first
+   asked it, How it works (three steps; two parts for Beyond computation, What only humans bring, Emergence and Time),
+   the question seen from six fields (chips, AI, life, matter, mind, society) and its trace from the first thought to
+   the newest work; under Still open, its sources, numbered as first cited (deepHtml, sourcesHtml; data READ).
+
    createQCard(stage, { levelHref, still }) → { show(id), hide() }; cardHtml(id, { levelHref, show, been, done }) is
    the card's words and structure alone (no picture drawn, the map without its marks), for the tests, and
    mapHtml(id, M, read) the map with them; the ways out are wayOf, fieldHref, pairHref and addHref. */
@@ -53,7 +58,7 @@ import { FIELD } from '../data/questions.js';
 import { EXPERIMENTS } from '../data/experiments/index.js';
 import { stageOfPlace, STAGES, unOn } from '../engines/way.js';
 import { CHALLENGES, viewOfDepth, stored } from './loop.js';
-import { CARDS, WHY, SHARED_DEPTHS, CUT, MAP, GROW, mapKey } from '../data/cards.js';
+import { CARDS, WHY, SHARED_DEPTHS, CUT, MAP, GROW, mapKey, READ, FIELDS, sourcesOf } from '../data/cards.js';
 import { clamp } from './qckit.js';
 import { keptOf, keepOn } from './qckept.js';
 import { REPO } from '../data/weave.js';
@@ -254,6 +259,34 @@ export function mapHtml(id, M = null, read = {}) {
     '<p class="qm-why">' + esc(t('qc.map.addWhy')) + '</p></div></div></div>';
 }
 
+/* ---- the reading's deeper half (13 December 2026, the same as the core questions' deck): who first asked it, How it
+   works in three steps (two parts for the four that need more), the question seen from six fields, its trace from the
+   first thought to the newest work, and every source, numbered as first cited (src/data/cards.js READ, sourcesOf; the
+   sources themselves in src/data/sources.json, fetched when a card opens and filled in, as its facts are) ---- */
+const refN = (id, k) => sourcesOf(id).indexOf(k) + 1;
+const refs = (id, ks) => '<span class="qc-rn">' + [...new Set(ks)].map(k => '<span aria-label="' + esc(t('qc.ui.refAria', { n: refN(id, k) })) + '">[' + refN(id, k) + ']</span>').join(' ') + '</span>';
+const tagOf = kind => (kind === 'first' || kind === 'new' ? '<span class="qc-tag ' + kind + '">' + esc(t('qc.ui.tag.' + kind)) + '</span>' : '');
+export function deepHtml(id) {
+  const R = READ[id]; if (!R) return '';
+  const first = '<div class="qc-first"><p class="qc-fk"><span>' + esc(t('qc.ui.first')) + ' · ' + R.first[0] + '</span></p>' +
+    '<p class="qc-fwho">' + esc(w(id, 'first.who')) + ' ' + refs(id, [R.first[1]]) + '</p><blockquote class="qc-fthought">' + esc(w(id, 'first.thought')) + '</blockquote></div>';
+  const parts = R.how.map((ks, j) => '<div class="qc-part"><h3 class="qc-howh">' + esc(w(id, 'how.' + (j + 1))) + '</h3><ol class="qc-steps">' +
+    [1, 2, 3].map(i => '<li><b>' + esc(w(id, 'how.' + (j + 1) + '.' + i + '.h')) + '</b><span>' + esc(w(id, 'how.' + (j + 1) + '.' + i + '.t')) + '</span></li>').join('') + '</ol>' +
+    '<p class="qc-hsrc">' + refs(id, ks) + '</p></div>').join('');
+  const fields = FIELDS.map((f, i) => '<div class="qc-fld f-' + f + '"><p class="qc-ftag"><i aria-hidden="true"></i>' + esc(t('qc.ui.fld.' + f)) + '</p><h3>' + esc(w(id, 'f.' + f + '.h')) + '</h3><p>' + esc(w(id, 'f.' + f + '.t')) + ' ' + refs(id, [R.fields[i]]) + '</p></div>').join('');
+  const trace = R.trace.map(([yr, k, kind], i) => '<li class="' + (kind ? 'k-' + kind : '') + '"><p class="qc-yr"><span>' + yr + '</span>' + tagOf(kind) + '</p><b>' + esc(w(id, 'tr.' + (i + 1) + '.who')) + '</b><p>' + esc(w(id, 'tr.' + (i + 1) + '.what')) + ' ' + refs(id, [k]) + '</p></li>').join('');
+  return '<section class="qc-how"><h2>' + esc(t('qc.ui.how')) + '</h2><div class="qc-howgrid">' + first + '<div class="qc-parts">' + parts + '</div></div></section>' +
+    '<section class="qc-fields"><h2>' + esc(t('qc.ui.fields')) + '</h2><div class="qc-fgrid">' + fields + '</div></section>' +
+    '<section class="qc-trace"><h2>' + esc(t('qc.ui.trace')) + '</h2><ol class="qc-tl">' + trace + '</ol></section>';
+}
+/* the sources, numbered as cited: their citations once src/data/sources.json is in (S, by id), else the numbers alone */
+export function sourcesHtml(id, S = null) {
+  if (!READ[id]) return '';
+  return sourcesOf(id).map((k, i) => { const x = S && S[k]; return '<li><span class="qc-sn">' + (i + 1) + '</span><span class="qc-st">' + (x ? tagOf(x.kind) + esc(x.text) : '') + '</span></li>'; }).join('');
+}
+let SRC = null, srcAsked = null;
+const sourcesP = () => srcAsked || (srcAsked = fetch('src/data/sources.json').then(r => r.json()).then(j => (SRC = Object.fromEntries((j.sources || []).map(x => [x.id, x])))).catch(() => { srcAsked = null; return null; }));
+
 /* the card's part Ways in (#686): at most three pills, where it lives, then its challenges and its experiments counted;
    each scrolls to Where it lives below, lit by what it names */
 function inHtml(id) {
@@ -294,8 +327,11 @@ export function cardHtml(id, { levelHref = () => '#/', show = 'lens', been = new
     (asks ? '<section><h2>' + esc(t('qc.ui.asks')) + '</h2><ul class="qc-asks">' + asks + '</ul>' + (field.length > 3 ? '<p class="qc-counts"><span><b>' + fmtNum(field.length) + '</b> ' + esc(t('qc.ui.field', { n: field.length })) + '</span></p>' : '') + talk + '</section>' : '<section>' + talk + '</section>') +
     '</aside>' +
     '<div class="qc-text"><section class="qc-why"><h2>' + esc(t('qc.ui.why')) + '</h2><div class="qc-cols">' + WHY.map(k => '<div><h3>' + esc(t('qc.ui.why.' + k)) + '</h3><p>' + esc(w(id, 'why.' + k)) + '</p></div>').join('') + '</div></section>' +
+    deepHtml(id) +
     '<div class="qc-say"><p class="qc-true"><b>' + esc(t('qc.ui.true')) + '</b>' + esc(w(id, 'true')) + '</p>' +
-    '<p class="qc-open"><b>' + esc(t('qc.ui.open')) + '</b><i>' + esc(C.open ? t(C.open) : w(id, 'open')) + '</i></p></div></div></article>';
+    '<p class="qc-open"><b>' + esc(t('qc.ui.open')) + '</b><i>' + esc(C.open ? t(C.open) : w(id, 'open')) + '</i></p></div>' +
+    (READ[id] ? '<section class="qc-refs"><h2>' + esc(t('qc.ui.sources')) + '</h2><p class="qc-rnote">' + esc(t('qc.ui.srcNote')) + '</p><ol class="qc-rlist" data-qcsources>' + sourcesHtml(id, SRC) + '</ol></section>' : '') +
+    '</div></article>';
 }
 /* what joins two questions, the pair's own question, the way to the other card, and the two held together where a
    view can hold them */
@@ -434,6 +470,7 @@ export function createQCard(stage, { levelHref = () => '#/', still = () => false
     modelIn(id);
     const m = n;
     facts().then(F => { if (m === n) { const s = $('[data-qcsrc]'); if (s) s.innerHTML = srcHtml(id, F); } });
+    sourcesP().then(S => { if (m === n && S) { const s = $('[data-qcsources]'); if (s) s.innerHTML = sourcesHtml(id, S); } });
     if (go) remap();
     mapIn(id, go);
     PIC_MODULES[CARDS[id].pic]().then(mod => { if (m !== n) return;

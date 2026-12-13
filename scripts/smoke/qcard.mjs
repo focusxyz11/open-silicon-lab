@@ -27,7 +27,7 @@ export default async function run() {
       await qp.goto(base + 'index.html#/q/' + id);
       const ok = await qp.waitForFunction(id => { const c = window.__qcard, el = document.getElementById('qcard');
         return !!c && c.state().q === id && c.state().drawn && c.state().frames > 0 && !el.hidden && el.querySelectorAll('h1').length === 1 && el.querySelectorAll('[data-qcreads] .qc-read').length >= 2 &&
-          el.querySelectorAll('.qc-why .qc-cols > div').length === 3 && !!el.querySelector('.qc-open i') && el.querySelectorAll('.qc-foot .c.on').length > 0 && !!el.querySelector('[data-qcsrc]').textContent.trim(); }, id, { timeout: 30000 }).then(() => true, () => false);
+          el.querySelectorAll('.qc-why .qc-cols > div').length === 3 && !!el.querySelector('.qc-open i') && !!el.querySelector('.qc-first .qc-fthought') && el.querySelectorAll('.qc-steps li').length >= 3 && el.querySelectorAll('.qc-fgrid .qc-fld').length === 6 && el.querySelectorAll('.qc-tl li').length === 5 && el.querySelectorAll('[data-qcsources] li').length > 5 && [...el.querySelectorAll('[data-qcsources] .qc-st')].every(x => x.textContent.trim()) && el.querySelectorAll('.qc-foot .c.on').length > 0 && !!el.querySelector('[data-qcsrc]').textContent.trim(); }, id, { timeout: 30000 }).then(() => true, () => false);
       if (!ok) { problems.push(tag + ': #/q/' + id + ' does not open its card whole (one question, a picture with its measures, where it lives, why it matters, True with its source)'); continue; }
       const bad = await qp.evaluate(() => { const el = document.getElementById('qcard'), out = [];
         if (document.documentElement.scrollWidth > innerWidth + 1 || el.scrollWidth > el.clientWidth + 1) out.push('scrolls sideways');
