@@ -162,7 +162,7 @@ export default async function run() {
       .catch(() => problems.push(tag + ': both goals won, but the need\'s challenge is not recorded or nothing says what grew'));
     await fp.evaluate(() => { location.hash = '#/log'; });
     await fp.waitForFunction(() => { if (location.hash !== '#/log') location.hash = '#/log';
-      const n = document.querySelector('.labfoot .lf-n'), dot = document.querySelector('.wm-dots a.on[href="#/machines/hearing/do"]');
+      const n = document.querySelector('#page .cwmap .wm-cnt b'), dot = document.querySelector('.wm-dots a.on[href="#/machines/hearing/do"]');
       return !!n && /\b1\b/.test(n.textContent) && !!dot; }, null, { timeout: 30000, polling: 500 })
       .catch(() => problems.push(tag + ': the Map does not count the need\'s challenge as done'));
     await fp.close(); }
