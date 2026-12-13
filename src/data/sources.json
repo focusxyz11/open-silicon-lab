@@ -1,0 +1,800 @@
+{
+ "about": "The sources a core question’s card cites in its reading (src/v2/qcard.js): kind first (the original thought), classic, or new (2023 on). Read by id from READ in src/data/cards.js; the citation as published.",
+ "sources": [
+  {
+   "id": "keyes1975",
+   "kind": "first",
+   "text": "Keyes, R. W. (1975). Effect of randomness in the distribution of impurity ions on FET thresholds in integrated electronics. IEEE J. Solid-State Circuits 10(4)."
+  },
+  {
+   "id": "llama2024",
+   "kind": "new",
+   "text": "Llama Team, AI @ Meta (2024). The Llama 3 herd of models. arXiv:2407.21783."
+  },
+  {
+   "id": "dixit2022",
+   "kind": "classic",
+   "text": "Dixit, H. D. et al. (2022). Detecting silent data corruptions in the wild. arXiv:2203.08989 (Meta)."
+  },
+  {
+   "id": "elowitz2002",
+   "kind": "classic",
+   "text": "Elowitz, M. B., Levine, A. J., Siggia, E. D. & Swain, P. S. (2002). Stochastic gene expression in a single cell. Science 297."
+  },
+  {
+   "id": "harris1998",
+   "kind": "classic",
+   "text": "Harris, C. M. & Wolpert, D. M. (1998). Signal-dependent noise determines motor planning. Nature 394."
+  },
+  {
+   "id": "tacoma1941",
+   "kind": "classic",
+   "text": "Ammann, O. H., von Kármán, T. & Woodruff, G. B. (1941). The failure of the Tacoma Narrows Bridge. Federal Works Agency."
+  },
+  {
+   "id": "may1979",
+   "kind": "classic",
+   "text": "May, T. C. & Woods, M. H. (1979). Alpha-particle-induced soft errors in dynamic memories. IEEE Trans. Electron Devices 26(1)."
+  },
+  {
+   "id": "ernst2003",
+   "kind": "classic",
+   "text": "Ernst, D. et al. (2003). Razor: a low-power pipeline based on circuit-level timing speculation. MICRO-36."
+  },
+  {
+   "id": "hochschild2021",
+   "kind": "classic",
+   "text": "Hochschild, P. H. et al. (2021). Cores that don’t count. HotOS ’21 (Google)."
+  },
+  {
+   "id": "shannon1938",
+   "kind": "first",
+   "text": "Shannon, C. E. (1938). A symbolic analysis of relay and switching circuits. Trans. AIEE 57."
+  },
+  {
+   "id": "johnson1928",
+   "kind": "classic",
+   "text": "Johnson, J. B. (1928). Thermal agitation of electricity in conductors. Physical Review 32."
+  },
+  {
+   "id": "rabaey2003",
+   "kind": "classic",
+   "text": "Rabaey, J. M., Chandrakasan, A. & Nikolić, B. (2003). Digital Integrated Circuits, 2nd ed. Prentice Hall."
+  },
+  {
+   "id": "rouhani2023",
+   "kind": "new",
+   "text": "Rouhani, B. D. et al. (2023). Microscaling data formats for deep learning. arXiv:2310.10537 (OCP MX)."
+  },
+  {
+   "id": "adrian1926",
+   "kind": "classic",
+   "text": "Adrian, E. D. (1926). The impulses produced by sensory nerve endings. J. Physiology 61."
+  },
+  {
+   "id": "liberman1957",
+   "kind": "classic",
+   "text": "Liberman, A. M. et al. (1957). The discrimination of speech sounds within and across phoneme boundaries. J. Exp. Psychology 54."
+  },
+  {
+   "id": "swets2000",
+   "kind": "classic",
+   "text": "Swets, J. A., Dawes, R. M. & Monahan, J. (2000). Better decisions through science. Scientific American 283(4)."
+  },
+  {
+   "id": "shannon1948",
+   "kind": "classic",
+   "text": "Shannon, C. E. (1948). A mathematical theory of communication. Bell System Technical Journal 27."
+  },
+  {
+   "id": "legallo2023",
+   "kind": "new",
+   "text": "Le Gallo, M. et al. (2023). A 64-core mixed-signal in-memory compute chip based on phase-change memory. Nature Electronics 6."
+  },
+  {
+   "id": "vonneumann1956",
+   "kind": "first",
+   "text": "von Neumann, J. (1956). Probabilistic logics and the synthesis of reliable organisms from unreliable components. Automata Studies, Princeton."
+  },
+  {
+   "id": "hamming1950",
+   "kind": "classic",
+   "text": "Hamming, R. W. (1950). Error detecting and error correcting codes. Bell System Technical Journal 29."
+  },
+  {
+   "id": "wang2023",
+   "kind": "new",
+   "text": "Wang, X. et al. (2023). Self-consistency improves chain of thought reasoning in language models. ICLR 2023."
+  },
+  {
+   "id": "lindahl1993",
+   "kind": "classic",
+   "text": "Lindahl, T. (1993). Instability and decay of the primary structure of DNA. Nature 362."
+  },
+  {
+   "id": "shor1995",
+   "kind": "classic",
+   "text": "Shor, P. W. (1995). Scheme for reducing decoherence in quantum computer memory. Physical Review A 52."
+  },
+  {
+   "id": "lashley1950",
+   "kind": "classic",
+   "text": "Lashley, K. S. (1950). In search of the engram. Symposia of the Society for Experimental Biology 4."
+  },
+  {
+   "id": "condorcet1785",
+   "kind": "classic",
+   "text": "Condorcet, Marquis de (1785). Essai sur l’application de l’analyse à la probabilité des décisions rendues à la pluralité des voix."
+  },
+  {
+   "id": "patterson1988",
+   "kind": "classic",
+   "text": "Patterson, D. A., Gibson, G. & Katz, R. H. (1988). A case for redundant arrays of inexpensive disks (RAID). SIGMOD ’88."
+  },
+  {
+   "id": "google2025",
+   "kind": "new",
+   "text": "Google Quantum AI and collaborators (2025). Quantum error correction below the surface code threshold. Nature 638."
+  },
+  {
+   "id": "sutton2019",
+   "kind": "first",
+   "text": "Sutton, R. (2019). The bitter lesson. incompleteideas.net, 13 March 2019."
+  },
+  {
+   "id": "epochdata",
+   "kind": "new",
+   "text": "Epoch AI (2024). Data on notable AI models: AlexNet training compute estimated at 4.7 × 10¹⁷ FLOP. epoch.ai/data."
+  },
+  {
+   "id": "brown2020",
+   "kind": "classic",
+   "text": "Brown, T. B. et al. (2020). Language models are few-shot learners. NeurIPS 33 (GPT-3: 3.14 × 10²³ FLOP)."
+  },
+  {
+   "id": "epoch2024",
+   "kind": "new",
+   "text": "Sevilla, J. & Roldán, E. (2024). Training compute of frontier AI models grows by 4–5x per year. Epoch AI."
+  },
+  {
+   "id": "hernandez2020",
+   "kind": "classic",
+   "text": "Hernandez, D. & Brown, T. B. (2020). Measuring the algorithmic efficiency of neural networks. arXiv:2005.04305."
+  },
+  {
+   "id": "mirhoseini2021",
+   "kind": "classic",
+   "text": "Mirhoseini, A. et al. (2021). A graph placement methodology for fast chip design. Nature 594. (Its results are disputed.)"
+  },
+  {
+   "id": "deepseek2025",
+   "kind": "new",
+   "text": "Guo, D. et al., DeepSeek-AI (2025). DeepSeek-R1 incentivizes reasoning in LLMs through reinforcement learning. Nature 645."
+  },
+  {
+   "id": "darwin1859",
+   "kind": "classic",
+   "text": "Darwin, C. (1859). On the Origin of Species. John Murray."
+  },
+  {
+   "id": "lam2023",
+   "kind": "new",
+   "text": "Lam, R. et al. (2023). Learning skillful medium-range global weather forecasting. Science 382 (GraphCast)."
+  },
+  {
+   "id": "campbell2002",
+   "kind": "classic",
+   "text": "Campbell, M., Hoane, A. J. & Hsu, F. (2002). Deep Blue. Artificial Intelligence 134."
+  },
+  {
+   "id": "jumper2021",
+   "kind": "classic",
+   "text": "Jumper, J. et al. (2021). Highly accurate protein structure prediction with AlphaFold. Nature 596."
+  },
+  {
+   "id": "krizhevsky2012",
+   "kind": "classic",
+   "text": "Krizhevsky, A., Sutskever, I. & Hinton, G. E. (2012). ImageNet classification with deep convolutional neural networks. NeurIPS 2012."
+  },
+  {
+   "id": "kaplan2020",
+   "kind": "classic",
+   "text": "Kaplan, J. et al. (2020). Scaling laws for neural language models. arXiv:2001.08361."
+  },
+  {
+   "id": "moore1965",
+   "kind": "first",
+   "text": "Moore, G. E. (1965). Cramming more components onto integrated circuits. Electronics 38(8)."
+  },
+  {
+   "id": "dennard1974",
+   "kind": "classic",
+   "text": "Dennard, R. H. et al. (1974). Design of ion-implanted MOSFETs with very small physical dimensions. IEEE J. Solid-State Circuits 9(5)."
+  },
+  {
+   "id": "chipdata",
+   "kind": "classic",
+   "text": "Product data: Intel 4004 (1971), 8086 (1978), i486 (1989), Pentium 4 (2000, 2004), Core 2 Duo (2006); Apple M1 (2020), M1 Ultra (2022); NVIDIA B200 (2024)."
+  },
+  {
+   "id": "nhgri",
+   "kind": "classic",
+   "text": "Wetterstrand, K. A. DNA sequencing costs: data from the NHGRI Genome Sequencing Program. genome.gov/sequencingcosts."
+  },
+  {
+   "id": "feynman1959",
+   "kind": "classic",
+   "text": "Feynman, R. P. (1959). There’s plenty of room at the bottom. Talk at Caltech; Engineering and Science 23(5), 1960."
+  },
+  {
+   "id": "wagenaar1975",
+   "kind": "classic",
+   "text": "Wagenaar, W. A. & Sagaria, S. D. (1975). Misperception of exponential growth. Perception & Psychophysics 18."
+  },
+  {
+   "id": "mack2011",
+   "kind": "classic",
+   "text": "Mack, C. A. (2011). Fifty years of Moore’s law. IEEE Trans. Semiconductor Manufacturing 24(2)."
+  },
+  {
+   "id": "koomey2011",
+   "kind": "classic",
+   "text": "Koomey, J. G. et al. (2011). Implications of historical trends in the electrical efficiency of computing. IEEE Annals of the History of Computing 33(3)."
+  },
+  {
+   "id": "leiserson2020",
+   "kind": "classic",
+   "text": "Leiserson, C. E. et al. (2020). There’s plenty of room at the Top. Science 368."
+  },
+  {
+   "id": "estrin1960",
+   "kind": "first",
+   "text": "Estrin, G. (1960). Organization of computer systems: the fixed plus variable structure computer. Proc. Western Joint Computer Conference."
+  },
+  {
+   "id": "hameed2010",
+   "kind": "classic",
+   "text": "Hameed, R. et al. (2010). Understanding sources of inefficiency in general-purpose chips. ISCA ’10."
+  },
+  {
+   "id": "trimberger2015",
+   "kind": "classic",
+   "text": "Trimberger, S. M. (2015). Three ages of FPGAs. Proceedings of the IEEE 103(3)."
+  },
+  {
+   "id": "hooker2021",
+   "kind": "classic",
+   "text": "Hooker, S. (2021). The hardware lottery. Communications of the ACM 64(12)."
+  },
+  {
+   "id": "baldwin1896",
+   "kind": "classic",
+   "text": "Baldwin, J. M. (1896). A new factor in evolution. The American Naturalist 30."
+  },
+  {
+   "id": "jouppi2023",
+   "kind": "new",
+   "text": "Jouppi, N. P. et al. (2023). TPU v4: an optically reconfigurable supercomputer for machine learning. ISCA ’23."
+  },
+  {
+   "id": "graybiel2008",
+   "kind": "classic",
+   "text": "Graybiel, A. M. (2008). Habits, rituals, and the evaluative brain. Annual Review of Neuroscience 31."
+  },
+  {
+   "id": "kaplow1992",
+   "kind": "classic",
+   "text": "Kaplow, L. (1992). Rules versus standards: an economic analysis. Duke Law Journal 42."
+  },
+  {
+   "id": "vonneumann1945",
+   "kind": "classic",
+   "text": "von Neumann, J. (1945). First draft of a report on the EDVAC. Moore School, University of Pennsylvania."
+  },
+  {
+   "id": "jouppi2017",
+   "kind": "classic",
+   "text": "Jouppi, N. P. et al. (2017). In-datacenter performance analysis of a tensor processing unit. ISCA ’17."
+  },
+  {
+   "id": "thompson1984",
+   "kind": "first",
+   "text": "Thompson, K. (1984). Reflections on trusting trust. Communications of the ACM 27(8)."
+  },
+  {
+   "id": "intel1994",
+   "kind": "classic",
+   "text": "Intel Corporation (1994). Statistical analysis of floating point flaw in the Pentium processor. White paper."
+  },
+  {
+   "id": "klein2009",
+   "kind": "classic",
+   "text": "Klein, G. et al. (2009). seL4: formal verification of an OS kernel. SOSP ’09."
+  },
+  {
+   "id": "templeton2024",
+   "kind": "new",
+   "text": "Templeton, A. et al. (2024). Scaling monosemanticity: extracting interpretable features from Claude 3 Sonnet. Anthropic."
+  },
+  {
+   "id": "medzhitov2002",
+   "kind": "classic",
+   "text": "Medzhitov, R. & Janeway, C. A. (2002). Decoding the patterns of self and nonself by the innate immune system. Science 296."
+  },
+  {
+   "id": "pappu2002",
+   "kind": "classic",
+   "text": "Pappu, R. et al. (2002). Physical one-way functions. Science 297."
+  },
+  {
+   "id": "hardwig1985",
+   "kind": "classic",
+   "text": "Hardwig, J. (1985). Epistemic dependence. The Journal of Philosophy 82(7)."
+  },
+  {
+   "id": "freund2024",
+   "kind": "new",
+   "text": "Freund, A. (2024). Backdoor in upstream xz/liblzma leading to ssh server compromise. oss-security, 29 March 2024 (CVE-2024-3094)."
+  },
+  {
+   "id": "yang2016",
+   "kind": "classic",
+   "text": "Yang, K. et al. (2016). A2: analog malicious hardware. IEEE Symposium on Security and Privacy."
+  },
+  {
+   "id": "mead1990",
+   "kind": "first",
+   "text": "Mead, C. (1990). Neuromorphic electronic systems. Proceedings of the IEEE 78(10)."
+  },
+  {
+   "id": "landauer1961",
+   "kind": "classic",
+   "text": "Landauer, R. (1961). Irreversibility and heat generation in the computing process. IBM J. Research and Development 5(3)."
+  },
+  {
+   "id": "berut2012",
+   "kind": "classic",
+   "text": "Bérut, A. et al. (2012). Experimental verification of Landauer’s principle linking information and thermodynamics. Nature 483."
+  },
+  {
+   "id": "horowitz2014",
+   "kind": "classic",
+   "text": "Horowitz, M. (2014). Computing’s energy problem (and what we can do about it). ISSCC 2014."
+  },
+  {
+   "id": "bray1995",
+   "kind": "classic",
+   "text": "Bray, D. (1995). Protein molecules as computational elements in living cells. Nature 376."
+  },
+  {
+   "id": "attwell2001",
+   "kind": "classic",
+   "text": "Attwell, D. & Laughlin, S. B. (2001). An energy budget for signaling in the grey matter of the brain. J. Cerebral Blood Flow & Metabolism 21."
+  },
+  {
+   "id": "mittal2016",
+   "kind": "classic",
+   "text": "Mittal, S. (2016). A survey of techniques for approximate computing. ACM Computing Surveys 48(4)."
+  },
+  {
+   "id": "borders2019",
+   "kind": "classic",
+   "text": "Borders, W. A. et al. (2019). Integer factorization using stochastic magnetic tunnel junctions. Nature 573."
+  },
+  {
+   "id": "jevons1865",
+   "kind": "first",
+   "text": "Jevons, W. S. (1865). The Coal Question. Macmillan."
+  },
+  {
+   "id": "masanet2020",
+   "kind": "classic",
+   "text": "Masanet, E. et al. (2020). Recalibrating global data center energy-use estimates. Science 367."
+  },
+  {
+   "id": "iea2025",
+   "kind": "new",
+   "text": "International Energy Agency (2025). Energy and AI. IEA, Paris."
+  },
+  {
+   "id": "myers1997",
+   "kind": "classic",
+   "text": "Myers, R. A., Hutchings, J. A. & Barrowman, N. J. (1997). Why do fish stocks collapse? The example of cod in Atlantic Canada. Ecological Applications 7."
+  },
+  {
+   "id": "fouquet2006",
+   "kind": "classic",
+   "text": "Fouquet, R. & Pearson, P. J. G. (2006). Seven centuries of energy services: the price and use of light in the United Kingdom (1300–2000). The Energy Journal 27(1)."
+  },
+  {
+   "id": "simon1971",
+   "kind": "classic",
+   "text": "Simon, H. A. (1971). Designing organizations for an information-rich world. In Computers, Communications, and the Public Interest. Johns Hopkins."
+  },
+  {
+   "id": "duranton2011",
+   "kind": "classic",
+   "text": "Duranton, G. & Turner, M. A. (2011). The fundamental law of road congestion: evidence from US cities. American Economic Review 101(6)."
+  },
+  {
+   "id": "khazzoom1980",
+   "kind": "classic",
+   "text": "Khazzoom, J. D. (1980). Economic implications of mandated efficiency standards for household appliances. The Energy Journal 1(4)."
+  },
+  {
+   "id": "turing1936",
+   "kind": "first",
+   "text": "Turing, A. M. (1936). On computable numbers, with an application to the Entscheidungsproblem. Proc. London Mathematical Society 42."
+  },
+  {
+   "id": "rado1962",
+   "kind": "classic",
+   "text": "Radó, T. (1962). On non-computable functions. Bell System Technical Journal 41(3)."
+  },
+  {
+   "id": "bb2025",
+   "kind": "new",
+   "text": "The bbchallenge Collaboration (2025). Determination of the fifth Busy Beaver value. arXiv:2509.12337."
+  },
+  {
+   "id": "copeland2020",
+   "kind": "classic",
+   "text": "Copeland, B. J. (2020). The Church–Turing thesis. Stanford Encyclopedia of Philosophy."
+  },
+  {
+   "id": "rice1953",
+   "kind": "classic",
+   "text": "Rice, H. G. (1953). Classes of recursively enumerable sets and their decision problems. Trans. American Mathematical Society 74."
+  },
+  {
+   "id": "adleman1994",
+   "kind": "classic",
+   "text": "Adleman, L. M. (1994). Molecular computation of solutions to combinatorial problems. Science 266."
+  },
+  {
+   "id": "cook2004",
+   "kind": "classic",
+   "text": "Cook, M. (2004). Universality in elementary cellular automata. Complex Systems 15."
+  },
+  {
+   "id": "penrose1989",
+   "kind": "classic",
+   "text": "Penrose, R. (1989). The Emperor’s New Mind. Oxford University Press."
+  },
+  {
+   "id": "wolfram2002",
+   "kind": "classic",
+   "text": "Wolfram, S. (2002). A New Kind of Science. Wolfram Media."
+  },
+  {
+   "id": "godel1931",
+   "kind": "classic",
+   "text": "Gödel, K. (1931). Über formal unentscheidbare Sätze der Principia Mathematica und verwandter Systeme I. Monatshefte für Mathematik 38."
+  },
+  {
+   "id": "landman1971",
+   "kind": "first",
+   "text": "Landman, B. S. & Russo, R. L. (1971). On a pin versus block relationship for partitions of logic graphs. IEEE Trans. Computers C-20(12)."
+  },
+  {
+   "id": "gholami2024",
+   "kind": "new",
+   "text": "Gholami, A. et al. (2024). AI and memory wall. IEEE Micro 44(3)."
+  },
+  {
+   "id": "west1997",
+   "kind": "classic",
+   "text": "West, G. B., Brown, J. H. & Enquist, B. J. (1997). A general model for the origin of allometric scaling laws in biology. Science 276."
+  },
+  {
+   "id": "nvidia2025",
+   "kind": "new",
+   "text": "NVIDIA (18 March 2025). NVIDIA announces Spectrum-X Photonics, co-packaged optics networking switches. Press release."
+  },
+  {
+   "id": "chklovskii2002",
+   "kind": "classic",
+   "text": "Chklovskii, D. B., Schikorski, T. & Stevens, C. F. (2002). Wiring optimization in cortical circuits. Neuron 34."
+  },
+  {
+   "id": "bettencourt2007",
+   "kind": "classic",
+   "text": "Bettencourt, L. M. A. et al. (2007). Growth, innovation, scaling, and the pace of life in cities. PNAS 104."
+  },
+  {
+   "id": "wulf1995",
+   "kind": "classic",
+   "text": "Wulf, W. A. & McKee, S. A. (1995). Hitting the memory wall: implications of the obvious. ACM SIGARCH Computer Architecture News 23(1)."
+  },
+  {
+   "id": "cerebras2019",
+   "kind": "classic",
+   "text": "Lie, S. (2019). The Cerebras Wafer Scale Engine. Hot Chips 31."
+  },
+  {
+   "id": "hinton2022",
+   "kind": "first",
+   "text": "Hinton, G. (2022). The forward-forward algorithm: some preliminary investigations. arXiv:2212.13345 (section on mortal computation)."
+  },
+  {
+   "id": "h100",
+   "kind": "new",
+   "text": "NVIDIA (2023). NVIDIA H100 Tensor Core GPU datasheet (SXM: up to 700 W)."
+  },
+  {
+   "id": "hinton2015",
+   "kind": "classic",
+   "text": "Hinton, G., Vinyals, O. & Dean, J. (2015). Distilling the knowledge in a neural network. arXiv:1503.02531."
+  },
+  {
+   "id": "kagan2022",
+   "kind": "classic",
+   "text": "Kagan, B. J. et al. (2022). In vitro neurons learn and exhibit sentience when embodied in a simulated game-world. Neuron 110."
+  },
+  {
+   "id": "wootters1982",
+   "kind": "classic",
+   "text": "Wootters, W. K. & Zurek, W. H. (1982). A single quantum cannot be cloned. Nature 299."
+  },
+  {
+   "id": "liu2012",
+   "kind": "classic",
+   "text": "Liu, X. et al. (2012). Optogenetic stimulation of a hippocampal engram activates fear memory recall. Nature 484."
+  },
+  {
+   "id": "polanyi1966",
+   "kind": "classic",
+   "text": "Polanyi, M. (1966). The Tacit Dimension. Doubleday."
+  },
+  {
+   "id": "vonneumann1958",
+   "kind": "classic",
+   "text": "von Neumann, J. (1958). The Computer and the Brain. Yale University Press."
+  },
+  {
+   "id": "smirnova2023",
+   "kind": "new",
+   "text": "Smirnova, L. et al. (2023). Organoid intelligence (OI): the new frontier in biocomputing and intelligence-in-a-dish. Frontiers in Science 1."
+  },
+  {
+   "id": "licklider1960",
+   "kind": "first",
+   "text": "Licklider, J. C. R. (1960). Man-computer symbiosis. IRE Trans. Human Factors in Electronics HFE-1."
+  },
+  {
+   "id": "dellacqua2023",
+   "kind": "new",
+   "text": "Dell’Acqua, F. et al. (2026). Navigating the jagged technological frontier: field experimental evidence of the effects of AI on knowledge worker productivity and quality. Organization Science. (HBS working paper, 2023.)"
+  },
+  {
+   "id": "brynjolfsson2025",
+   "kind": "new",
+   "text": "Brynjolfsson, E., Li, D. & Raymond, L. (2025). Generative AI at work. Quarterly Journal of Economics 140(2)."
+  },
+  {
+   "id": "galton1907",
+   "kind": "classic",
+   "text": "Galton, F. (1907). Vox populi. Nature 75."
+  },
+  {
+   "id": "dac2026",
+   "kind": "new",
+   "text": "Burke, B. (29 July 2026). Synopsys, Cadence and Siemens take agentic chip design autonomous at DAC. Futurum Group."
+  },
+  {
+   "id": "seeley2010",
+   "kind": "classic",
+   "text": "Seeley, T. D. (2010). Honeybee Democracy. Princeton University Press."
+  },
+  {
+   "id": "moravec1988",
+   "kind": "classic",
+   "text": "Moravec, H. (1988). Mind Children: The Future of Robot and Human Intelligence. Harvard University Press."
+  },
+  {
+   "id": "iyengar2000",
+   "kind": "classic",
+   "text": "Iyengar, S. S. & Lepper, M. R. (2000). When choice is demotivating. J. Personality and Social Psychology 79(6)."
+  },
+  {
+   "id": "engelbart1962",
+   "kind": "classic",
+   "text": "Engelbart, D. C. (1962). Augmenting human intellect: a conceptual framework. SRI Summary Report AFOSR-3223."
+  },
+  {
+   "id": "kasparov2010",
+   "kind": "classic",
+   "text": "Kasparov, G. (2010). The chess master and the computer. The New York Review of Books, 11 February 2010."
+  },
+  {
+   "id": "brooks1991",
+   "kind": "first",
+   "text": "Brooks, R. A. (1991). Intelligence without representation. Artificial Intelligence 47."
+  },
+  {
+   "id": "curcio1990a",
+   "kind": "classic",
+   "text": "Curcio, C. A., Sloan, K. R., Kalina, R. E. & Hendrickson, A. E. (1990). Human photoreceptor topography. J. Comparative Neurology 292(4)."
+  },
+  {
+   "id": "curcio1990b",
+   "kind": "classic",
+   "text": "Curcio, C. A. & Allen, K. A. (1990). Topography of ganglion cells in human retina. J. Comparative Neurology 300(1)."
+  },
+  {
+   "id": "mcgeer1990",
+   "kind": "classic",
+   "text": "McGeer, T. (1990). Passive dynamic walking. International Journal of Robotics Research 9(2)."
+  },
+  {
+   "id": "gallego2022",
+   "kind": "classic",
+   "text": "Gallego, G. et al. (2022). Event-based vision: a survey. IEEE Trans. Pattern Analysis and Machine Intelligence 44(1)."
+  },
+  {
+   "id": "brohan2023",
+   "kind": "new",
+   "text": "Brohan, A. et al. (2023). RT-2: vision-language-action models transfer web knowledge to robotic control. CoRL 2023."
+  },
+  {
+   "id": "hochner2012",
+   "kind": "classic",
+   "text": "Hochner, B. (2012). An embodied view of octopus neurobiology. Current Biology 22(20)."
+  },
+  {
+   "id": "clark1998",
+   "kind": "classic",
+   "text": "Clark, A. & Chalmers, D. (1998). The extended mind. Analysis 58(1)."
+  },
+  {
+   "id": "hutchins1995",
+   "kind": "classic",
+   "text": "Hutchins, E. (1995). Cognition in the Wild. MIT Press."
+  },
+  {
+   "id": "collins2005",
+   "kind": "classic",
+   "text": "Collins, S., Ruina, A., Tedrake, R. & Wisse, M. (2005). Efficient bipedal robots based on passive-dynamic walkers. Science 307."
+  },
+  {
+   "id": "black2024",
+   "kind": "new",
+   "text": "Black, K. et al. (2024). π0: a vision-language-action flow model for general robot control. arXiv:2410.24164."
+  },
+  {
+   "id": "anderson1972",
+   "kind": "first",
+   "text": "Anderson, P. W. (1972). More is different. Science 177."
+  },
+  {
+   "id": "kesten1980",
+   "kind": "classic",
+   "text": "Kesten, H. (1980). The critical probability of bond percolation on the square lattice equals 1/2. Comm. Mathematical Physics 74."
+  },
+  {
+   "id": "wei2022",
+   "kind": "classic",
+   "text": "Wei, J. et al. (2022). Emergent abilities of large language models. Transactions on Machine Learning Research."
+  },
+  {
+   "id": "schaeffer2023",
+   "kind": "new",
+   "text": "Schaeffer, R., Miranda, B. & Koyejo, S. (2023). Are emergent abilities of large language models a mirage? NeurIPS 2023."
+  },
+  {
+   "id": "eccles1919",
+   "kind": "classic",
+   "text": "Eccles, W. H. & Jordan, F. W. (1919). A trigger relay utilising three-electrode thermionic vacuum tubes. The Electrician 83."
+  },
+  {
+   "id": "gordon2010",
+   "kind": "classic",
+   "text": "Gordon, D. M. (2010). Ant Encounters: Interaction Networks and Colony Behavior. Princeton University Press."
+  },
+  {
+   "id": "hopfield1982",
+   "kind": "classic",
+   "text": "Hopfield, J. J. (1982). Neural networks and physical systems with emergent collective computational abilities. PNAS 79."
+  },
+  {
+   "id": "hayek1945",
+   "kind": "classic",
+   "text": "Hayek, F. A. (1945). The use of knowledge in society. American Economic Review 35(4)."
+  },
+  {
+   "id": "gardner1970",
+   "kind": "classic",
+   "text": "Gardner, M. (1970). The fantastic combinations of John Conway’s new solitaire game “life”. Scientific American 223(4)."
+  },
+  {
+   "id": "simon1962",
+   "kind": "first",
+   "text": "Simon, H. A. (1962). The architecture of complexity. Proc. American Philosophical Society 106(6)."
+  },
+  {
+   "id": "jedec",
+   "kind": "classic",
+   "text": "JEDEC (2012). JESD79-4: DDR4 SDRAM standard."
+  },
+  {
+   "id": "gray1987",
+   "kind": "classic",
+   "text": "Gray, J. & Putzolu, F. (1987). The 5 minute rule for trading memory for disc accesses. SIGMOD ’87."
+  },
+  {
+   "id": "mccloskey1989",
+   "kind": "classic",
+   "text": "McCloskey, M. & Cohen, N. J. (1989). Catastrophic interference in connectionist networks. Psychology of Learning and Motivation 24."
+  },
+  {
+   "id": "black1969",
+   "kind": "classic",
+   "text": "Black, J. R. (1969). Electromigration: a brief survey and some recent results. IEEE Trans. Electron Devices 16(4)."
+  },
+  {
+   "id": "lazaridou2021",
+   "kind": "classic",
+   "text": "Lazaridou, A. et al. (2021). Mind the gap: assessing temporal generalization in neural language models. NeurIPS 2021."
+  },
+  {
+   "id": "nobel2017",
+   "kind": "classic",
+   "text": "Nobel Assembly at Karolinska Institutet (2017). The Nobel Prize in Physiology or Medicine 2017: Hall, Rosbash and Young."
+  },
+  {
+   "id": "mcclelland1995",
+   "kind": "classic",
+   "text": "McClelland, J. L., McNaughton, B. L. & O’Reilly, R. C. (1995). Why there are complementary learning systems in the hippocampus and neocortex. Psychological Review 102(3)."
+  },
+  {
+   "id": "brand1999",
+   "kind": "classic",
+   "text": "Brand, S. (1999). The Clock of the Long Now. Basic Books."
+  },
+  {
+   "id": "shumailov2024",
+   "kind": "new",
+   "text": "Shumailov, I. et al. (2024). AI models collapse when trained on recursively generated data. Nature 631."
+  },
+  {
+   "id": "vonneumann1966",
+   "kind": "first",
+   "text": "von Neumann, J. (1966). Theory of Self-Reproducing Automata, ed. A. W. Burks. University of Illinois Press."
+  },
+  {
+   "id": "novikov2025",
+   "kind": "new",
+   "text": "Novikov, A. et al. (2025). AlphaEvolve: a coding agent for scientific and algorithmic discovery. arXiv:2506.13131 (Google DeepMind)."
+  },
+  {
+   "id": "silver2018",
+   "kind": "classic",
+   "text": "Silver, D. et al. (2018). A general reinforcement learning algorithm that masters chess, shogi, and Go through self-play. Science 362."
+  },
+  {
+   "id": "alberts2015",
+   "kind": "classic",
+   "text": "Alberts, B. et al. (2015). Molecular Biology of the Cell, 6th ed. Garland Science."
+  },
+  {
+   "id": "rothemund2006",
+   "kind": "classic",
+   "text": "Rothemund, P. W. K. (2006). Folding DNA to create nanoscale shapes and patterns. Nature 440."
+  },
+  {
+   "id": "thompson1996",
+   "kind": "classic",
+   "text": "Thompson, A. (1996). An evolved circuit, intrinsic in silicon, entwined with physics. ICES ’96, LNCS 1259."
+  },
+  {
+   "id": "goodhart1975",
+   "kind": "classic",
+   "text": "Goodhart, C. A. E. (1975). Problems of monetary management: the U.K. experience. Papers in Monetary Economics, Reserve Bank of Australia."
+  },
+  {
+   "id": "jones2011",
+   "kind": "classic",
+   "text": "Jones, R. et al. (2011). RepRap: the replicating rapid prototyper. Robotica 29(1)."
+  }
+ ]
+}

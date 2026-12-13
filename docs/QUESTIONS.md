@@ -338,6 +338,19 @@ filled with the question, and the branch and place being read; the site writes n
 holds only what was noticed, tried or asked. Marks on the level's picture (the prototype's `notePins`) are left for a
 follow-up.
 
+## The deeper reading, on every card
+
+Since 13 December 2026 each card's reading carries the same depth as the core questions' deck (the owner's Slides
+artifact *Open Silicon: the 17 core questions*, round three). Under *Why it matters*: **who first asked it** (the person,
+the year and their thought in their own terms), **How it works** in three numbered steps (two parts of three for
+*Beyond computation*, *What only humans bring*, *Emergence* and *Time*), the question **seen from six fields** (chips, AI,
+life, matter, mind, society, the same six on every card), and its **trace** from the first thought to the newest work
+in five steps. Under *Still open*, its **sources**, numbered as first cited on the card, in a smaller type: *First*
+marks the original thought, *New* work from 2023 on. Data: `READ`, `FIELDS` and `sourcesOf` in `src/data/cards.js`;
+words `qc.<id>.first.*`, `how.*`, `f.*`, `tr.*` in `src/i18n/en/cards.json`; the citations in `src/data/sources.json`,
+fetched when a card opens (`deepHtml`, `sourcesHtml` in `src/v2/qcard.js`). The deck holds the drawn explanations (a
+chart or diagram per question); bringing them onto the card as pictures, with their words in i18n, is a follow-up.
+
 ## On the map
 
 The map of stations (`#/stations`, `src/data/stationmap.js`) draws the questions as threads through its stations, one at a
