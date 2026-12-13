@@ -29,9 +29,9 @@ export default async function run() {
       .catch(() => problems.push(tag + ': in the phone\'s flight, tapping the cable\'s name on the picture does not find where the energy comes in'));
     /* Your log, at the foot of every page (src/v2/foot.js): its card there leads to it, and it keeps what you found */
     await sp.evaluate(() => { location.hash = '#/log'; });
-    await sp.waitForFunction(() => { const a = document.querySelector('#page:not([hidden]) .labfoot a.lf-log[href="#/you"]'); if (a && location.hash !== '#/you') a.click();
-      return location.hash === '#/you' && document.querySelectorAll('#page .seeklog .strand').length === 4 && document.querySelectorAll('#page .ylog .yl-sum li').length === 3; }, null, { timeout: 20000, polling: 1000 })
-      .catch(() => problems.push(tag + ': the footer does not lead to your log, or your log does not keep what you found'));
+    await sp.waitForFunction(() => { if (location.hash !== '#/log' && location.hash !== '#/you') location.hash = '#/you';
+      return location.hash === '#/log' && document.querySelectorAll('#page .wm-met .seeklog .strand').length === 4 && !!document.querySelector('#page .wm-met .qcard'); }, null, { timeout: 20000, polling: 1000 })
+      .catch(() => problems.push(tag + ': Your log\'s old address does not open the Map, or what you found is not under the map'));
     await sp.evaluate(() => { location.hash = '#/log'; });
     /* the bar's Map: the chip world on one page, six stages across, every place and level a link, challenges as dots, the
        places you have been marked */

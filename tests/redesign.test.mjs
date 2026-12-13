@@ -79,8 +79,10 @@ test('there is no menu: the bar holds the loop, six stages each with its words, 
   assert.doesNotMatch(src('app.js'), /SECTIONS_ON|osl-menu|needWords\('menu'\)/);
   assert.deepEqual(STAGES, ['open', 'design', 'make', 'test', 'ship', 'use']);
   for (const s of STAGES) { assert.ok(EN['loop.stage.' + s] && EN['loop.at.' + s], s); assert.ok(EN['map.' + STAGE_PLACE[s] + '.t'], s); if (s !== 'open') assert.ok(EN['loop.as.' + s], s); }
-  /* the reading views that remain, each opened on purpose: your log, and the Lab's record */
-  for (const k of ['log', 'build', 'ecosystem']) assert.ok(EN['page.' + k + '.lead'], k);
+  /* the reading views that remain, each opened on purpose: the Map (with what you met under it, Your log folded
+     into it on 13 December), and the Lab's record */
+  assert.ok(EN['page.map.k'] && EN['page.log.met'], 'map');
+  for (const k of ['build', 'ecosystem']) assert.ok(EN['page.' + k + '.lead'], k);
 });
 
 test('inside a chip: each row is a depth of the dive and the factory steps that make it, as the weave says', async () => {

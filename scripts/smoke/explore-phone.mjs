@@ -158,7 +158,7 @@ async function phoneViews(here, scheme) {
   const VIEWS = [['#/', '.b-hold'], ['#/hold/chip', '.d-yrs'], ['#/hold/years', '.b-hold'], ['#/island', '#hero [data-start]'], ['#/place/fab', '#sheet [data-door="do"]'],
     ['#/dive/block', '[data-divego]'], ['#/line', '.wigo'], ['#/studio', '[data-sdgo]'], ['#/stack', '.peekbar'], ['#/log', '[data-jump]'],
     ['#/log/lattice', '[data-latpath]'], ['#/do/jobs', '[data-fit-kind]'], ['#/bench/logic/half', '[data-mode="do"]'], ['#/w/fail', '[data-cp]'],
-    ['#/read/fail-ontime', '.f2back'], ['#/you', '[data-open]'], ['#/blueprint', '[data-wall]'], ['#/stations', '[data-tomap]'], ['#/whatif', 'input[type="range"]']];
+    ['#/read/fail-ontime', '.f2back'], ['#/blueprint', '[data-wall]'], ['#/stations', '[data-tomap]'], ['#/whatif', 'input[type="range"]']];
   /* whether the view has opened right; at the end, what is wrong with it */
   const look = ([h, sel, final]) => { const why = (() => {
     const want = h.split('/').slice(0, 2).join('/');
