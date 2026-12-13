@@ -1419,7 +1419,9 @@ export function createStack(host, opts = {}) {
         if (!A.novelty(S.g) && !RUNGS.some(yoursAt)) say(t('sk.say.hello'));
         if (at === 'field') ui();
         else if (still() || ri >= 0) { view.level = 'stack'; view.n = aimN(); view.r = mineRi(); setPose(poseStack(view.n, view.r)); if (ri >= 0) goRung(ri); ui(); }
-        else { ui(); setTimeout(() => { if (on && view.level === 'field' && !anim && !drag) goStack(aimN(), mineRi(), 2100); }, 900); }
+        /* then down to your stack: a move still running waits its end (a slow machine is still framing at 900 ms); a
+           hand on the field keeps it */
+        else { ui(); const down = () => { if (!on || view.level !== 'field' || drag) return; if (anim) { setTimeout(down, 250); return; } goStack(aimN(), mineRi(), 2100); }; setTimeout(down, 900); }
       } else if (at === 'field') { if (view.level !== 'field') goField(); }
       else if (ri >= 0) { if (view.level === 'field') { view.level = 'stack'; view.n = aimN(); view.r = mineRi(); setPose(poseStack(view.n, view.r)); } if (view.i !== ri) goRung(ri); }
       else if (view.level !== 'stack') goStack(aimN(), mineRi());
